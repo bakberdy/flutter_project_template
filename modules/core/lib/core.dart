@@ -24,6 +24,7 @@ export 'bloc/field_state/field_state.dart';
 export 'bloc/state_status/state_status.dart';
 export 'config/env.dart';
 export 'core_navigation/core_navigation_bloc.dart';
+export 'data/sample_data_source.dart';
 export 'di/core_module.dart';
 export 'di/injection.dart';
 export 'di/injection.module.dart';
