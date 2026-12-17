@@ -145,7 +145,7 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared/shared.dart' as _i811;
 
 class ClientProfilePackageModule extends _i526.MicroPackageModule {
-// initializes the registration of main-scope dependencies inside of GetIt
+  // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     final signOutHooksModule = _$SignOutHooksModule();
@@ -157,135 +157,197 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     final sessionsApiModule = _$SessionsApiModule();
     gh.lazySingleton<_i122.OwnProfileChanges>(() => _i122.OwnProfileChanges());
     gh.lazySingleton<_i811.SignOutHooks>(
-        () => signOutHooksModule.signOutHooks());
+      () => signOutHooksModule.signOutHooks(),
+    );
     gh.singleton<_i632.AppSettingsOpener>(
-        () => const _i124.AppSettingsOpenerImpl());
+      () => const _i124.AppSettingsOpenerImpl(),
+    );
     gh.singleton<_i632.PhotoSelector>(
-        () => const _i503.ImagePickerPhotoSelector());
-    gh.singleton<_i694.UserProfileRemoteDataSource>(() =>
-        _i694.UserProfileRemoteDataSourceImpl(
-            gh<_i494.ApiClient>(instanceName: 'protectedApiClient')));
+      () => const _i503.ImagePickerPhotoSelector(),
+    );
+    gh.singleton<_i694.UserProfileRemoteDataSource>(
+      () => _i694.UserProfileRemoteDataSourceImpl(
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+      ),
+    );
     gh.singleton<_i210.DataExportLauncher>(
-        () => const _i199.UrlLauncherDataExportLauncher());
-    gh.lazySingleton<_i27.DataExportApi>(() =>
-        dataExportApiModule.dataExportApi(
-            gh<_i494.ApiClient>(instanceName: 'protectedApiClient')));
-    gh.lazySingleton<_i477.AccountDeletionApi>(() =>
-        accountDeletionApiModule.accountDeletionApi(
-            gh<_i494.ApiClient>(instanceName: 'protectedApiClient')));
-    gh.lazySingleton<_i529.OwnProfileApi>(() =>
-        ownProfileApiModule.ownProfileApi(
-            gh<_i494.ApiClient>(instanceName: 'protectedApiClient')));
-    gh.lazySingleton<_i554.ProfileEditorApi>(() =>
-        profileEditorApiModule.profileEditorApi(
-            gh<_i494.ApiClient>(instanceName: 'protectedApiClient')));
-    gh.lazySingleton<_i321.ProfilePhotosApi>(() =>
-        profilePhotosApiModule.profilePhotosApi(
-            gh<_i494.ApiClient>(instanceName: 'protectedApiClient')));
-    gh.lazySingleton<_i661.SessionsApi>(() => sessionsApiModule
-        .sessionsApi(gh<_i494.ApiClient>(instanceName: 'protectedApiClient')));
+      () => const _i199.UrlLauncherDataExportLauncher(),
+    );
+    gh.lazySingleton<_i27.DataExportApi>(
+      () => dataExportApiModule.dataExportApi(
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+      ),
+    );
+    gh.lazySingleton<_i477.AccountDeletionApi>(
+      () => accountDeletionApiModule.accountDeletionApi(
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+      ),
+    );
+    gh.lazySingleton<_i529.OwnProfileApi>(
+      () => ownProfileApiModule.ownProfileApi(
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+      ),
+    );
+    gh.lazySingleton<_i554.ProfileEditorApi>(
+      () => profileEditorApiModule.profileEditorApi(
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+      ),
+    );
+    gh.lazySingleton<_i321.ProfilePhotosApi>(
+      () => profilePhotosApiModule.profilePhotosApi(
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+      ),
+    );
+    gh.lazySingleton<_i661.SessionsApi>(
+      () => sessionsApiModule.sessionsApi(
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+      ),
+    );
     gh.singleton<_i210.DataExportIdStore>(
-        () => _i168.LocalDataExportIdStore(gh<_i494.LocalStorage>()));
+      () => _i168.LocalDataExportIdStore(gh<_i494.LocalStorage>()),
+    );
     gh.singleton<_i811.AccountRestrictionHolder>(
-        () => _i82.InMemoryAccountRestrictionHolder());
+      () => _i82.InMemoryAccountRestrictionHolder(),
+    );
     gh.lazySingleton<_i116.OpenAppSettingsUseCase>(
-        () => _i116.OpenAppSettingsUseCase(gh<_i632.AppSettingsOpener>()));
+      () => _i116.OpenAppSettingsUseCase(gh<_i632.AppSettingsOpener>()),
+    );
     gh.singleton<_i140.DataExportRemoteDataSource>(
-        () => _i140.DataExportRemoteDataSourceImpl(
-              gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
-              gh<_i27.DataExportApi>(),
-            ));
-    gh.singleton<_i262.ProfileEditorRemoteDataSource>(() =>
-        _i262.ProfileEditorRemoteDataSourceImpl(gh<_i554.ProfileEditorApi>()));
-    gh.singleton<_i418.AccountDeletionRemoteDataSource>(() =>
-        _i418.AccountDeletionRemoteDataSourceImpl(
-            gh<_i477.AccountDeletionApi>()));
-    gh.singleton<_i555.AccountDeletionRepository>(() =>
-        _i759.AccountDeletionRepositoryImpl(
-            gh<_i418.AccountDeletionRemoteDataSource>()));
+      () => _i140.DataExportRemoteDataSourceImpl(
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+        gh<_i27.DataExportApi>(),
+      ),
+    );
+    gh.singleton<_i262.ProfileEditorRemoteDataSource>(
+      () =>
+          _i262.ProfileEditorRemoteDataSourceImpl(gh<_i554.ProfileEditorApi>()),
+    );
+    gh.singleton<_i418.AccountDeletionRemoteDataSource>(
+      () => _i418.AccountDeletionRemoteDataSourceImpl(
+        gh<_i477.AccountDeletionApi>(),
+      ),
+    );
+    gh.singleton<_i555.AccountDeletionRepository>(
+      () => _i759.AccountDeletionRepositoryImpl(
+        gh<_i418.AccountDeletionRemoteDataSource>(),
+      ),
+    );
     gh.singleton<_i279.SessionsRemoteDataSource>(
-        () => _i279.SessionsRemoteDataSourceImpl(gh<_i661.SessionsApi>()));
-    gh.singleton<_i363.ProfileEditorRepository>(() =>
-        _i365.ProfileEditorRepositoryImpl(
-            gh<_i262.ProfileEditorRemoteDataSource>()));
-    gh.lazySingleton<_i705.LoadDeletionPreviewUseCase>(() =>
-        _i705.LoadDeletionPreviewUseCase(
-            gh<_i555.AccountDeletionRepository>()));
-    gh.lazySingleton<_i981.SubmitAccountDeletionUseCase>(() =>
-        _i981.SubmitAccountDeletionUseCase(
-            gh<_i555.AccountDeletionRepository>()));
+      () => _i279.SessionsRemoteDataSourceImpl(gh<_i661.SessionsApi>()),
+    );
+    gh.singleton<_i363.ProfileEditorRepository>(
+      () => _i365.ProfileEditorRepositoryImpl(
+        gh<_i262.ProfileEditorRemoteDataSource>(),
+      ),
+    );
+    gh.lazySingleton<_i705.LoadDeletionPreviewUseCase>(
+      () => _i705.LoadDeletionPreviewUseCase(
+        gh<_i555.AccountDeletionRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i981.SubmitAccountDeletionUseCase>(
+      () => _i981.SubmitAccountDeletionUseCase(
+        gh<_i555.AccountDeletionRepository>(),
+      ),
+    );
     gh.singleton<_i569.UserProfileRepository>(
-        () => _i328.UserProfileRepositoryImpl(
-              gh<_i694.UserProfileRemoteDataSource>(),
-              gh<_i494.TokenStorage>(),
-            ));
+      () => _i328.UserProfileRepositoryImpl(
+        gh<_i694.UserProfileRemoteDataSource>(),
+        gh<_i494.TokenStorage>(),
+      ),
+    );
     gh.factory<_i922.UserProfileBloc>(
-        () => _i922.UserProfileBloc(gh<_i494.GetAppInfoUseCase>()));
+      () => _i922.UserProfileBloc(gh<_i494.GetAppInfoUseCase>()),
+    );
     gh.singleton<_i210.DataExportRepository>(
-        () => _i946.DataExportRepositoryImpl(
-              gh<_i140.DataExportRemoteDataSource>(),
-              gh<_i210.DataExportIdStore>(),
-            ));
-    gh.lazySingleton<_i455.SaveProfileUseCase>(() => _i455.SaveProfileUseCase(
-          gh<_i363.ProfileEditorRepository>(),
-          gh<_i122.OwnProfileChanges>(),
-        ));
-    gh.singleton<_i372.ProfilePhotosRemoteDataSource>(() =>
-        _i372.ProfilePhotosRemoteDataSourceImpl(gh<_i321.ProfilePhotosApi>()));
-    gh.lazySingleton<_i336.LoadProfileEditorUseCase>(() =>
-        _i336.LoadProfileEditorUseCase(gh<_i363.ProfileEditorRepository>()));
-    gh.factory<_i47.ProfileEditorBloc>(() => _i47.ProfileEditorBloc(
-          gh<_i336.LoadProfileEditorUseCase>(),
-          gh<_i455.SaveProfileUseCase>(),
-        ));
+      () => _i946.DataExportRepositoryImpl(
+        gh<_i140.DataExportRemoteDataSource>(),
+        gh<_i210.DataExportIdStore>(),
+      ),
+    );
+    gh.lazySingleton<_i455.SaveProfileUseCase>(
+      () => _i455.SaveProfileUseCase(
+        gh<_i363.ProfileEditorRepository>(),
+        gh<_i122.OwnProfileChanges>(),
+      ),
+    );
+    gh.singleton<_i372.ProfilePhotosRemoteDataSource>(
+      () =>
+          _i372.ProfilePhotosRemoteDataSourceImpl(gh<_i321.ProfilePhotosApi>()),
+    );
+    gh.lazySingleton<_i336.LoadProfileEditorUseCase>(
+      () => _i336.LoadProfileEditorUseCase(gh<_i363.ProfileEditorRepository>()),
+    );
+    gh.factory<_i47.ProfileEditorBloc>(
+      () => _i47.ProfileEditorBloc(
+        gh<_i336.LoadProfileEditorUseCase>(),
+        gh<_i455.SaveProfileUseCase>(),
+      ),
+    );
     gh.singleton<_i270.OwnProfileRemoteDataSource>(
-        () => _i270.OwnProfileRemoteDataSourceImpl(gh<_i529.OwnProfileApi>()));
-    gh.singleton<_i632.ProfilePhotosRepository>(() =>
-        _i99.ProfilePhotosRepositoryImpl(
-            gh<_i372.ProfilePhotosRemoteDataSource>()));
-    gh.lazySingleton<_i527.LogOutUseCase>(() => _i527.LogOutUseCase(
-          gh<_i569.UserProfileRepository>(),
-          gh<_i811.AccountRestrictionHolder>(),
-          gh<_i811.SignOutHooks>(),
-        ));
-    gh.singleton<_i481.SessionsRepository>(() =>
-        _i814.SessionsRepositoryImpl(gh<_i279.SessionsRemoteDataSource>()));
+      () => _i270.OwnProfileRemoteDataSourceImpl(gh<_i529.OwnProfileApi>()),
+    );
+    gh.singleton<_i632.ProfilePhotosRepository>(
+      () => _i99.ProfilePhotosRepositoryImpl(
+        gh<_i372.ProfilePhotosRemoteDataSource>(),
+      ),
+    );
+    gh.lazySingleton<_i527.LogOutUseCase>(
+      () => _i527.LogOutUseCase(
+        gh<_i569.UserProfileRepository>(),
+        gh<_i811.AccountRestrictionHolder>(),
+        gh<_i811.SignOutHooks>(),
+      ),
+    );
+    gh.singleton<_i481.SessionsRepository>(
+      () => _i814.SessionsRepositoryImpl(gh<_i279.SessionsRemoteDataSource>()),
+    );
     gh.lazySingleton<_i318.DescribePhotoUseCase>(
-        () => _i318.DescribePhotoUseCase(
-              gh<_i632.ProfilePhotosRepository>(),
-              gh<_i122.OwnProfileChanges>(),
-            ));
-    gh.lazySingleton<_i1013.RemovePhotoUseCase>(() => _i1013.RemovePhotoUseCase(
-          gh<_i632.ProfilePhotosRepository>(),
-          gh<_i122.OwnProfileChanges>(),
-        ));
-    gh.lazySingleton<_i150.RestorePhotoUseCase>(() => _i150.RestorePhotoUseCase(
-          gh<_i632.ProfilePhotosRepository>(),
-          gh<_i122.OwnProfileChanges>(),
-        ));
-    gh.factoryParam<_i690.DeleteAccountBloc, _i450.DeletionReason, dynamic>((
-      reason,
-      _,
-    ) =>
-        _i690.DeleteAccountBloc(
-          reason,
-          gh<_i705.LoadDeletionPreviewUseCase>(),
-          gh<_i981.SubmitAccountDeletionUseCase>(),
-        ));
+      () => _i318.DescribePhotoUseCase(
+        gh<_i632.ProfilePhotosRepository>(),
+        gh<_i122.OwnProfileChanges>(),
+      ),
+    );
+    gh.lazySingleton<_i1013.RemovePhotoUseCase>(
+      () => _i1013.RemovePhotoUseCase(
+        gh<_i632.ProfilePhotosRepository>(),
+        gh<_i122.OwnProfileChanges>(),
+      ),
+    );
+    gh.lazySingleton<_i150.RestorePhotoUseCase>(
+      () => _i150.RestorePhotoUseCase(
+        gh<_i632.ProfilePhotosRepository>(),
+        gh<_i122.OwnProfileChanges>(),
+      ),
+    );
+    gh.factoryParam<_i690.DeleteAccountBloc, _i450.DeletionReason, dynamic>(
+      (
+        reason,
+        _,
+      ) => _i690.DeleteAccountBloc(
+        reason,
+        gh<_i705.LoadDeletionPreviewUseCase>(),
+        gh<_i981.SubmitAccountDeletionUseCase>(),
+      ),
+    );
     gh.lazySingleton<_i225.GetCurrentUserUseCase>(
-        () => _i225.GetCurrentUserUseCase(
-              gh<_i569.UserProfileRepository>(),
-              gh<_i811.AccountRestrictionHolder>(),
-            ));
+      () => _i225.GetCurrentUserUseCase(
+        gh<_i569.UserProfileRepository>(),
+        gh<_i811.AccountRestrictionHolder>(),
+      ),
+    );
     gh.lazySingleton<_i802.OpenDataExportUseCase>(
-        () => _i802.OpenDataExportUseCase(
-              gh<_i210.DataExportRepository>(),
-              gh<_i210.DataExportLauncher>(),
-            ));
+      () => _i802.OpenDataExportUseCase(
+        gh<_i210.DataExportRepository>(),
+        gh<_i210.DataExportLauncher>(),
+      ),
+    );
     gh.lazySingleton<_i263.LoadDataExportUseCase>(
-        () => _i263.LoadDataExportUseCase(gh<_i210.DataExportRepository>()));
+      () => _i263.LoadDataExportUseCase(gh<_i210.DataExportRepository>()),
+    );
     gh.lazySingleton<_i343.RequestDataExportUseCase>(
-        () => _i343.RequestDataExportUseCase(gh<_i210.DataExportRepository>()));
+      () => _i343.RequestDataExportUseCase(gh<_i210.DataExportRepository>()),
+    );
     gh.lazySingleton<_i100.UserBloc>(
       () => _i100.UserBloc(
         gh<_i225.GetCurrentUserUseCase>(),
@@ -293,43 +355,59 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
       ),
       dispose: _i100.disposeUserBloc,
     );
-    gh.lazySingleton<_i691.ChangePhotoUseCase>(() => _i691.ChangePhotoUseCase(
-          gh<_i632.PhotoSelector>(),
-          gh<_i632.ProfilePhotosRepository>(),
-          gh<_i122.OwnProfileChanges>(),
-        ));
-    gh.factory<_i74.DataExportBloc>(() => _i74.DataExportBloc(
-          gh<_i263.LoadDataExportUseCase>(),
-          gh<_i343.RequestDataExportUseCase>(),
-          gh<_i802.OpenDataExportUseCase>(),
-        ));
-    gh.singleton<_i525.OwnProfileRepository>(() =>
-        _i1056.OwnProfileRepositoryImpl(
-            gh<_i270.OwnProfileRemoteDataSource>()));
-    gh.factory<_i29.ProfilePhotosBloc>(() => _i29.ProfilePhotosBloc(
-          gh<_i691.ChangePhotoUseCase>(),
-          gh<_i318.DescribePhotoUseCase>(),
-          gh<_i1013.RemovePhotoUseCase>(),
-          gh<_i150.RestorePhotoUseCase>(),
-          gh<_i116.OpenAppSettingsUseCase>(),
-        ));
+    gh.lazySingleton<_i691.ChangePhotoUseCase>(
+      () => _i691.ChangePhotoUseCase(
+        gh<_i632.PhotoSelector>(),
+        gh<_i632.ProfilePhotosRepository>(),
+        gh<_i122.OwnProfileChanges>(),
+      ),
+    );
+    gh.factory<_i74.DataExportBloc>(
+      () => _i74.DataExportBloc(
+        gh<_i263.LoadDataExportUseCase>(),
+        gh<_i343.RequestDataExportUseCase>(),
+        gh<_i802.OpenDataExportUseCase>(),
+      ),
+    );
+    gh.singleton<_i525.OwnProfileRepository>(
+      () => _i1056.OwnProfileRepositoryImpl(
+        gh<_i270.OwnProfileRemoteDataSource>(),
+      ),
+    );
+    gh.factory<_i29.ProfilePhotosBloc>(
+      () => _i29.ProfilePhotosBloc(
+        gh<_i691.ChangePhotoUseCase>(),
+        gh<_i318.DescribePhotoUseCase>(),
+        gh<_i1013.RemovePhotoUseCase>(),
+        gh<_i150.RestorePhotoUseCase>(),
+        gh<_i116.OpenAppSettingsUseCase>(),
+      ),
+    );
     gh.lazySingleton<_i956.GetSessionsUseCase>(
-        () => _i956.GetSessionsUseCase(gh<_i481.SessionsRepository>()));
+      () => _i956.GetSessionsUseCase(gh<_i481.SessionsRepository>()),
+    );
     gh.lazySingleton<_i764.RevokeSessionUseCase>(
-        () => _i764.RevokeSessionUseCase(gh<_i481.SessionsRepository>()));
-    gh.lazySingleton<_i685.RevokeOtherSessionsUseCase>(() =>
-        _i685.RevokeOtherSessionsUseCase(gh<_i764.RevokeSessionUseCase>()));
-    gh.factory<_i186.SessionsBloc>(() => _i186.SessionsBloc(
-          gh<_i956.GetSessionsUseCase>(),
-          gh<_i764.RevokeSessionUseCase>(),
-          gh<_i685.RevokeOtherSessionsUseCase>(),
-        ));
+      () => _i764.RevokeSessionUseCase(gh<_i481.SessionsRepository>()),
+    );
+    gh.lazySingleton<_i685.RevokeOtherSessionsUseCase>(
+      () => _i685.RevokeOtherSessionsUseCase(gh<_i764.RevokeSessionUseCase>()),
+    );
+    gh.factory<_i186.SessionsBloc>(
+      () => _i186.SessionsBloc(
+        gh<_i956.GetSessionsUseCase>(),
+        gh<_i764.RevokeSessionUseCase>(),
+        gh<_i685.RevokeOtherSessionsUseCase>(),
+      ),
+    );
     gh.lazySingleton<_i897.GetOwnProfileUseCase>(
-        () => _i897.GetOwnProfileUseCase(gh<_i525.OwnProfileRepository>()));
-    gh.factory<_i707.OwnProfileBloc>(() => _i707.OwnProfileBloc(
-          gh<_i897.GetOwnProfileUseCase>(),
-          gh<_i122.OwnProfileChanges>(),
-        ));
+      () => _i897.GetOwnProfileUseCase(gh<_i525.OwnProfileRepository>()),
+    );
+    gh.factory<_i707.OwnProfileBloc>(
+      () => _i707.OwnProfileBloc(
+        gh<_i897.GetOwnProfileUseCase>(),
+        gh<_i122.OwnProfileChanges>(),
+      ),
+    );
   }
 }
 

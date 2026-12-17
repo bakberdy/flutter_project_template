@@ -68,9 +68,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                             builder: (context, notificationsBadge) =>
                                 ClientMainNavigationBar(
                                   notificationsBadgeCount: notificationsBadge,
-                                  selectedTab:
-                                      ClientMainTab.values[tabsRouter
-                                          .activeIndex],
+                                  selectedTab: ClientMainTab
+                                      .values[tabsRouter.activeIndex],
                                   onTabSelected: (tab) {
                                     if (tab.index == tabsRouter.activeIndex) {
                                       _reselection.reselect();

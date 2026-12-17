@@ -75,83 +75,120 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared/shared.dart' as _i811;
 
 class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
-// initializes the registration of main-scope dependencies inside of GetIt
+  // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     final settingsApiModule = _$SettingsApiModule();
-    gh.singleton<_i937.UserPreferencesLocalDataSource>(() =>
-        _i937.UserPreferencesLocalDataSourceImpl(
-            localStorage: gh<_i494.LocalStorage>()));
+    gh.singleton<_i937.UserPreferencesLocalDataSource>(
+      () => _i937.UserPreferencesLocalDataSourceImpl(
+        localStorage: gh<_i494.LocalStorage>(),
+      ),
+    );
     gh.singleton<_i915.SystemAppLanguageDataSource>(
-        () => _i915.SystemAppLanguageDataSourceImpl());
-    gh.lazySingleton<_i850.SettingsApi>(() => settingsApiModule
-        .settingsApi(gh<_i494.ApiClient>(instanceName: 'protectedApiClient')));
-    gh.singleton<_i1065.LegalDocumentsLocalDataSource>(() =>
-        _i1065.LegalDocumentsLocalDataSourceImpl(gh<_i494.LocalStorage>()));
+      () => _i915.SystemAppLanguageDataSourceImpl(),
+    );
+    gh.lazySingleton<_i850.SettingsApi>(
+      () => settingsApiModule.settingsApi(
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+      ),
+    );
+    gh.singleton<_i1065.LegalDocumentsLocalDataSource>(
+      () => _i1065.LegalDocumentsLocalDataSourceImpl(gh<_i494.LocalStorage>()),
+    );
     gh.singleton<_i897.SettingsRemoteDataSource>(
-        () => _i897.SettingsRemoteDataSourceImpl(gh<_i850.SettingsApi>()));
-    gh.singleton<_i762.SettingsRepository>(() =>
-        _i690.SettingsRepositoryImpl(gh<_i897.SettingsRemoteDataSource>()));
-    gh.singleton<_i811.MarketingConsentStore>(() =>
-        _i422.SettingsMarketingConsentStore(gh<_i762.SettingsRepository>()));
-    gh.singleton<_i236.PublishedLegalDocumentsRemoteDataSource>(() =>
-        _i236.PublishedLegalDocumentsRemoteDataSourceImpl(
-            gh<_i494.ApiClient>(instanceName: 'publicApiClient')));
-    gh.singleton<_i883.InterfaceLanguageSync>(() =>
-        _i433.InterfaceLanguageSyncImpl(gh<_i897.SettingsRemoteDataSource>()));
+      () => _i897.SettingsRemoteDataSourceImpl(gh<_i850.SettingsApi>()),
+    );
+    gh.singleton<_i762.SettingsRepository>(
+      () => _i690.SettingsRepositoryImpl(gh<_i897.SettingsRemoteDataSource>()),
+    );
+    gh.singleton<_i811.MarketingConsentStore>(
+      () => _i422.SettingsMarketingConsentStore(gh<_i762.SettingsRepository>()),
+    );
+    gh.singleton<_i236.PublishedLegalDocumentsRemoteDataSource>(
+      () => _i236.PublishedLegalDocumentsRemoteDataSourceImpl(
+        gh<_i494.ApiClient>(instanceName: 'publicApiClient'),
+      ),
+    );
+    gh.singleton<_i883.InterfaceLanguageSync>(
+      () =>
+          _i433.InterfaceLanguageSyncImpl(gh<_i897.SettingsRemoteDataSource>()),
+    );
     gh.lazySingleton<_i948.LoadSettingsUseCase>(
-        () => _i948.LoadSettingsUseCase(gh<_i762.SettingsRepository>()));
+      () => _i948.LoadSettingsUseCase(gh<_i762.SettingsRepository>()),
+    );
     gh.lazySingleton<_i225.SetConsentUseCase>(
-        () => _i225.SetConsentUseCase(gh<_i762.SettingsRepository>()));
+      () => _i225.SetConsentUseCase(gh<_i762.SettingsRepository>()),
+    );
     gh.lazySingleton<_i267.SetFeedPersonalizedUseCase>(
-        () => _i267.SetFeedPersonalizedUseCase(gh<_i762.SettingsRepository>()));
+      () => _i267.SetFeedPersonalizedUseCase(gh<_i762.SettingsRepository>()),
+    );
     gh.lazySingleton<_i176.AcceptLanguageHeadersProvider>(
-        () => _i176.AcceptLanguageHeadersProvider(gh<_i494.LocalStorage>()));
-    gh.factory<_i656.SettingsBloc>(() => _i656.SettingsBloc(
-          gh<_i948.LoadSettingsUseCase>(),
-          gh<_i267.SetFeedPersonalizedUseCase>(),
-          gh<_i225.SetConsentUseCase>(),
-        ));
+      () => _i176.AcceptLanguageHeadersProvider(gh<_i494.LocalStorage>()),
+    );
+    gh.factory<_i656.SettingsBloc>(
+      () => _i656.SettingsBloc(
+        gh<_i948.LoadSettingsUseCase>(),
+        gh<_i267.SetFeedPersonalizedUseCase>(),
+        gh<_i225.SetConsentUseCase>(),
+      ),
+    );
     gh.singleton<_i123.LegalDocumentsRepository>(
-        () => _i959.LegalDocumentsRepositoryImpl(
-              gh<_i236.PublishedLegalDocumentsRemoteDataSource>(),
-              gh<_i1065.LegalDocumentsLocalDataSource>(),
-            ));
+      () => _i959.LegalDocumentsRepositoryImpl(
+        gh<_i236.PublishedLegalDocumentsRemoteDataSource>(),
+        gh<_i1065.LegalDocumentsLocalDataSource>(),
+      ),
+    );
     gh.singleton<_i796.UserPreferencesRepository>(
-        () => _i233.UserPreferencesRepositoryImpl(
-              gh<_i937.UserPreferencesLocalDataSource>(),
-              gh<_i883.InterfaceLanguageSync>(),
-              gh<_i915.SystemAppLanguageDataSource>(),
-            ));
-    gh.lazySingleton<_i973.GetUserLanguageUseCase>(() =>
-        _i973.GetUserLanguageUseCase(gh<_i796.UserPreferencesRepository>()));
+      () => _i233.UserPreferencesRepositoryImpl(
+        gh<_i937.UserPreferencesLocalDataSource>(),
+        gh<_i883.InterfaceLanguageSync>(),
+        gh<_i915.SystemAppLanguageDataSource>(),
+      ),
+    );
+    gh.lazySingleton<_i973.GetUserLanguageUseCase>(
+      () => _i973.GetUserLanguageUseCase(gh<_i796.UserPreferencesRepository>()),
+    );
     gh.lazySingleton<_i434.GetUserThemeUseCase>(
-        () => _i434.GetUserThemeUseCase(gh<_i796.UserPreferencesRepository>()));
-    gh.lazySingleton<_i73.SetUserLanguageUseCase>(() =>
-        _i73.SetUserLanguageUseCase(gh<_i796.UserPreferencesRepository>()));
+      () => _i434.GetUserThemeUseCase(gh<_i796.UserPreferencesRepository>()),
+    );
+    gh.lazySingleton<_i73.SetUserLanguageUseCase>(
+      () => _i73.SetUserLanguageUseCase(gh<_i796.UserPreferencesRepository>()),
+    );
     gh.lazySingleton<_i212.SetUserThemeUseCase>(
-        () => _i212.SetUserThemeUseCase(gh<_i796.UserPreferencesRepository>()));
-    gh.lazySingleton<_i1072.LoadLegalDocumentUseCase>(() =>
-        _i1072.LoadLegalDocumentUseCase(gh<_i123.LegalDocumentsRepository>()));
-    gh.lazySingleton<_i930.LoadLegalDocumentsUseCase>(() =>
-        _i930.LoadLegalDocumentsUseCase(gh<_i123.LegalDocumentsRepository>()));
-    gh.factory<_i1005.LocaleBloc>(() => _i1005.LocaleBloc(
-          gh<_i973.GetUserLanguageUseCase>(),
-          gh<_i73.SetUserLanguageUseCase>(),
-        ));
+      () => _i212.SetUserThemeUseCase(gh<_i796.UserPreferencesRepository>()),
+    );
+    gh.lazySingleton<_i1072.LoadLegalDocumentUseCase>(
+      () =>
+          _i1072.LoadLegalDocumentUseCase(gh<_i123.LegalDocumentsRepository>()),
+    );
+    gh.lazySingleton<_i930.LoadLegalDocumentsUseCase>(
+      () =>
+          _i930.LoadLegalDocumentsUseCase(gh<_i123.LegalDocumentsRepository>()),
+    );
+    gh.factory<_i1005.LocaleBloc>(
+      () => _i1005.LocaleBloc(
+        gh<_i973.GetUserLanguageUseCase>(),
+        gh<_i73.SetUserLanguageUseCase>(),
+      ),
+    );
     gh.factory<_i564.LegalDocumentBloc>(
-        () => _i564.LegalDocumentBloc(gh<_i1072.LoadLegalDocumentUseCase>()));
+      () => _i564.LegalDocumentBloc(gh<_i1072.LoadLegalDocumentUseCase>()),
+    );
     gh.lazySingleton<_i180.LoadUserThemeUseCase>(
-        () => _i180.LoadUserThemeUseCase(
-              gh<_i434.GetUserThemeUseCase>(),
-              gh<_i212.SetUserThemeUseCase>(),
-            ));
+      () => _i180.LoadUserThemeUseCase(
+        gh<_i434.GetUserThemeUseCase>(),
+        gh<_i212.SetUserThemeUseCase>(),
+      ),
+    );
     gh.factory<_i740.LegalDocumentsBloc>(
-        () => _i740.LegalDocumentsBloc(gh<_i930.LoadLegalDocumentsUseCase>()));
-    gh.factory<_i86.ThemeBloc>(() => _i86.ThemeBloc(
-          gh<_i180.LoadUserThemeUseCase>(),
-          gh<_i212.SetUserThemeUseCase>(),
-        ));
+      () => _i740.LegalDocumentsBloc(gh<_i930.LoadLegalDocumentsUseCase>()),
+    );
+    gh.factory<_i86.ThemeBloc>(
+      () => _i86.ThemeBloc(
+        gh<_i180.LoadUserThemeUseCase>(),
+        gh<_i212.SetUserThemeUseCase>(),
+      ),
+    );
   }
 }
 

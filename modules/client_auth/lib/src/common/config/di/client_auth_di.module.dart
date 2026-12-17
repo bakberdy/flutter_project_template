@@ -152,7 +152,7 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared/shared.dart' as _i811;
 
 class ClientAuthPackageModule extends _i526.MicroPackageModule {
-// initializes the registration of main-scope dependencies inside of GetIt
+  // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     final appConfigApiModule = _$AppConfigApiModule();
@@ -161,195 +161,284 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i927.GoogleClientIds>(() => _i927.GoogleClientIds.fromEnv());
     gh.singleton<_i482.StoreOpener>(() => _i387.UrlLauncherStoreOpener());
     gh.singleton<_i811.PendingIntentStore>(
-        () => _i966.LocalPendingIntentStore(gh<_i494.LocalStorage>()));
-    gh.lazySingleton<_i542.AppConfigApi>(() => appConfigApiModule
-        .appConfigApi(gh<_i494.ApiClient>(instanceName: 'publicApiClient')));
-    gh.lazySingleton<_i498.AuthApi>(() => authApiModule
-        .authApi(gh<_i494.ApiClient>(instanceName: 'publicApiClient')));
-    gh.lazySingleton<_i336.RegistrationApi>(() => registrationApiModule
-        .registrationApi(gh<_i494.ApiClient>(instanceName: 'publicApiClient')));
+      () => _i966.LocalPendingIntentStore(gh<_i494.LocalStorage>()),
+    );
+    gh.lazySingleton<_i542.AppConfigApi>(
+      () => appConfigApiModule.appConfigApi(
+        gh<_i494.ApiClient>(instanceName: 'publicApiClient'),
+      ),
+    );
+    gh.lazySingleton<_i498.AuthApi>(
+      () => authApiModule.authApi(
+        gh<_i494.ApiClient>(instanceName: 'publicApiClient'),
+      ),
+    );
+    gh.lazySingleton<_i336.RegistrationApi>(
+      () => registrationApiModule.registrationApi(
+        gh<_i494.ApiClient>(instanceName: 'publicApiClient'),
+      ),
+    );
     gh.singleton<_i585.AppleIdentityProvider>(
-        () => _i123.SignInWithAppleIdentityProvider());
+      () => _i123.SignInWithAppleIdentityProvider(),
+    );
     gh.singleton<_i319.AppUpdateDismissalStore>(
-        () => _i580.LocalAppUpdateDismissalStore(gh<_i494.LocalStorage>()));
+      () => _i580.LocalAppUpdateDismissalStore(gh<_i494.LocalStorage>()),
+    );
     gh.lazySingleton<_i498.AuthApi>(
       () => authApiModule.protectedAuthApiClient(
-          gh<_i494.ApiClient>(instanceName: 'protectedApiClient')),
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+      ),
       instanceName: 'protectedAuthApi',
     );
     gh.singleton<_i392.AppConfigRemoteDataSource>(
-        () => _i392.AppConfigRemoteDataSourceImpl(gh<_i542.AppConfigApi>()));
+      () => _i392.AppConfigRemoteDataSourceImpl(gh<_i542.AppConfigApi>()),
+    );
     gh.singleton<_i811.RegistrationTokenHolder>(
-        () => _i445.InMemoryRegistrationTokenHolder());
+      () => _i445.InMemoryRegistrationTokenHolder(),
+    );
     gh.lazySingleton<_i664.OpenStoreUseCase>(
-        () => _i664.OpenStoreUseCase(gh<_i482.StoreOpener>()));
+      () => _i664.OpenStoreUseCase(gh<_i482.StoreOpener>()),
+    );
     gh.singleton<_i293.MaintenanceDismissalStore>(
-        () => _i601.LocalMaintenanceDismissalStore(gh<_i494.LocalStorage>()));
-    gh.singleton<_i740.RegistrationRemoteDataSource>(() =>
-        _i740.RegistrationRemoteDataSourceImpl(gh<_i336.RegistrationApi>()));
+      () => _i601.LocalMaintenanceDismissalStore(gh<_i494.LocalStorage>()),
+    );
+    gh.singleton<_i740.RegistrationRemoteDataSource>(
+      () => _i740.RegistrationRemoteDataSourceImpl(gh<_i336.RegistrationApi>()),
+    );
     gh.lazySingleton<_i162.ClearPendingIntentUseCase>(
-        () => _i162.ClearPendingIntentUseCase(gh<_i811.PendingIntentStore>()));
-    gh.lazySingleton<_i806.ResolvePendingIntentUseCase>(() =>
-        _i806.ResolvePendingIntentUseCase(gh<_i811.PendingIntentStore>()));
+      () => _i162.ClearPendingIntentUseCase(gh<_i811.PendingIntentStore>()),
+    );
+    gh.lazySingleton<_i806.ResolvePendingIntentUseCase>(
+      () => _i806.ResolvePendingIntentUseCase(gh<_i811.PendingIntentStore>()),
+    );
     gh.lazySingleton<_i517.SavePendingIntentUseCase>(
-        () => _i517.SavePendingIntentUseCase(gh<_i811.PendingIntentStore>()));
+      () => _i517.SavePendingIntentUseCase(gh<_i811.PendingIntentStore>()),
+    );
     gh.singleton<_i279.AuthRemoteDataSource>(
-        () => _i279.AuthRemoteDataSourceImpl(gh<_i498.AuthApi>()));
-    gh.singleton<_i699.LegalDocumentTextRemoteDataSource>(() =>
-        _i699.LegalDocumentTextRemoteDataSourceImpl(
-            gh<_i494.ApiClient>(instanceName: 'publicApiClient')));
-    gh.singleton<_i644.PhoneVerificationRemoteDataSource>(() =>
-        _i644.PhoneVerificationRemoteDataSourceImpl(
-            gh<_i498.AuthApi>(instanceName: 'protectedAuthApi')));
-    gh.singleton<_i124.LegalDocumentsRemoteDataSource>(() =>
-        _i124.LegalDocumentsRemoteDataSourceImpl(gh<_i336.RegistrationApi>()));
-    gh.singleton<_i749.LegalDocumentTextRepository>(() =>
-        _i928.LegalDocumentTextRepositoryImpl(
-            gh<_i699.LegalDocumentTextRemoteDataSource>()));
+      () => _i279.AuthRemoteDataSourceImpl(gh<_i498.AuthApi>()),
+    );
+    gh.singleton<_i699.LegalDocumentTextRemoteDataSource>(
+      () => _i699.LegalDocumentTextRemoteDataSourceImpl(
+        gh<_i494.ApiClient>(instanceName: 'publicApiClient'),
+      ),
+    );
+    gh.singleton<_i644.PhoneVerificationRemoteDataSource>(
+      () => _i644.PhoneVerificationRemoteDataSourceImpl(
+        gh<_i498.AuthApi>(instanceName: 'protectedAuthApi'),
+      ),
+    );
+    gh.singleton<_i124.LegalDocumentsRemoteDataSource>(
+      () =>
+          _i124.LegalDocumentsRemoteDataSourceImpl(gh<_i336.RegistrationApi>()),
+    );
+    gh.singleton<_i749.LegalDocumentTextRepository>(
+      () => _i928.LegalDocumentTextRepositoryImpl(
+        gh<_i699.LegalDocumentTextRemoteDataSource>(),
+      ),
+    );
     gh.lazySingleton<_i811.PendingIntentWriter>(
-        () => _i303.SavePendingIntentWriter(
-              gh<_i517.SavePendingIntentUseCase>(),
-              gh<_i494.Talker>(),
-            ));
+      () => _i303.SavePendingIntentWriter(
+        gh<_i517.SavePendingIntentUseCase>(),
+        gh<_i494.Talker>(),
+      ),
+    );
     gh.singleton<_i509.GoogleIdentityProvider>(
-        () => _i151.GoogleSignInIdentityProvider(gh<_i927.GoogleClientIds>()));
+      () => _i151.GoogleSignInIdentityProvider(gh<_i927.GoogleClientIds>()),
+    );
     gh.singleton<_i961.RegistrationRepository>(
-        () => _i68.RegistrationRepositoryImpl(
-              gh<_i740.RegistrationRemoteDataSource>(),
-              gh<_i494.TokenStorage>(),
-              gh<_i494.DeviceInfoService>(),
-            ));
-    gh.singleton<_i293.MaintenanceRepository>(() =>
-        _i540.MaintenanceRepositoryImpl(gh<_i392.AppConfigRemoteDataSource>()));
-    gh.lazySingleton<_i1057.DismissMaintenanceBannerUseCase>(() =>
-        _i1057.DismissMaintenanceBannerUseCase(
-            gh<_i293.MaintenanceDismissalStore>()));
+      () => _i68.RegistrationRepositoryImpl(
+        gh<_i740.RegistrationRemoteDataSource>(),
+        gh<_i494.TokenStorage>(),
+        gh<_i494.DeviceInfoService>(),
+      ),
+    );
+    gh.singleton<_i293.MaintenanceRepository>(
+      () => _i540.MaintenanceRepositoryImpl(
+        gh<_i392.AppConfigRemoteDataSource>(),
+      ),
+    );
+    gh.lazySingleton<_i1057.DismissMaintenanceBannerUseCase>(
+      () => _i1057.DismissMaintenanceBannerUseCase(
+        gh<_i293.MaintenanceDismissalStore>(),
+      ),
+    );
     gh.singleton<_i903.PhoneVerificationRepository>(
-        () => _i239.PhoneVerificationRepositoryImpl(
-              gh<_i644.PhoneVerificationRemoteDataSource>(),
-              gh<_i494.TokenStorage>(),
-              gh<_i494.DeviceInfoService>(),
-            ));
-    gh.lazySingleton<_i1071.DismissAppUpdateUseCase>(() =>
-        _i1071.DismissAppUpdateUseCase(gh<_i319.AppUpdateDismissalStore>()));
-    gh.singleton<_i75.AppConfigRepository>(() =>
-        _i755.AppConfigRepositoryImpl(gh<_i392.AppConfigRemoteDataSource>()));
-    gh.lazySingleton<_i207.RegisterUserUseCase>(() => _i207.RegisterUserUseCase(
-          gh<_i961.RegistrationRepository>(),
-          gh<_i811.RegistrationTokenHolder>(),
-        ));
-    gh.lazySingleton<_i65.LoadLegalDocumentTextUseCase>(() =>
-        _i65.LoadLegalDocumentTextUseCase(
-            gh<_i749.LegalDocumentTextRepository>()));
-    gh.singleton<_i296.AuthRepository>(() => _i201.AuthRepositoryImpl(
-          gh<_i279.AuthRemoteDataSource>(),
-          gh<_i494.TokenStorage>(),
-          gh<_i494.DeviceInfoService>(),
-        ));
-    gh.singleton<_i413.LegalDocumentsRepository>(() =>
-        _i320.LegalDocumentsRepositoryImpl(
-            gh<_i124.LegalDocumentsRemoteDataSource>()));
+      () => _i239.PhoneVerificationRepositoryImpl(
+        gh<_i644.PhoneVerificationRemoteDataSource>(),
+        gh<_i494.TokenStorage>(),
+        gh<_i494.DeviceInfoService>(),
+      ),
+    );
+    gh.lazySingleton<_i1071.DismissAppUpdateUseCase>(
+      () => _i1071.DismissAppUpdateUseCase(gh<_i319.AppUpdateDismissalStore>()),
+    );
+    gh.singleton<_i75.AppConfigRepository>(
+      () =>
+          _i755.AppConfigRepositoryImpl(gh<_i392.AppConfigRemoteDataSource>()),
+    );
+    gh.lazySingleton<_i207.RegisterUserUseCase>(
+      () => _i207.RegisterUserUseCase(
+        gh<_i961.RegistrationRepository>(),
+        gh<_i811.RegistrationTokenHolder>(),
+      ),
+    );
+    gh.lazySingleton<_i65.LoadLegalDocumentTextUseCase>(
+      () => _i65.LoadLegalDocumentTextUseCase(
+        gh<_i749.LegalDocumentTextRepository>(),
+      ),
+    );
+    gh.singleton<_i296.AuthRepository>(
+      () => _i201.AuthRepositoryImpl(
+        gh<_i279.AuthRemoteDataSource>(),
+        gh<_i494.TokenStorage>(),
+        gh<_i494.DeviceInfoService>(),
+      ),
+    );
+    gh.singleton<_i413.LegalDocumentsRepository>(
+      () => _i320.LegalDocumentsRepositoryImpl(
+        gh<_i124.LegalDocumentsRemoteDataSource>(),
+      ),
+    );
     gh.lazySingleton<_i858.RequestSmsCodeUseCase>(
-        () => _i858.RequestSmsCodeUseCase(gh<_i296.AuthRepository>()));
-    gh.lazySingleton<_i261.ConfirmAccountLinkUseCase>(() =>
-        _i261.ConfirmAccountLinkUseCase(
-            gh<_i903.PhoneVerificationRepository>()));
-    gh.lazySingleton<_i309.RequestPhoneVerificationCodeUseCase>(() =>
-        _i309.RequestPhoneVerificationCodeUseCase(
-            gh<_i903.PhoneVerificationRepository>()));
-    gh.lazySingleton<_i971.VerifyPhoneUseCase>(() =>
-        _i971.VerifyPhoneUseCase(gh<_i903.PhoneVerificationRepository>()));
+      () => _i858.RequestSmsCodeUseCase(gh<_i296.AuthRepository>()),
+    );
+    gh.lazySingleton<_i261.ConfirmAccountLinkUseCase>(
+      () => _i261.ConfirmAccountLinkUseCase(
+        gh<_i903.PhoneVerificationRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i309.RequestPhoneVerificationCodeUseCase>(
+      () => _i309.RequestPhoneVerificationCodeUseCase(
+        gh<_i903.PhoneVerificationRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i971.VerifyPhoneUseCase>(
+      () => _i971.VerifyPhoneUseCase(gh<_i903.PhoneVerificationRepository>()),
+    );
     gh.factory<_i710.AuthPhoneBloc>(
-        () => _i710.AuthPhoneBloc(gh<_i858.RequestSmsCodeUseCase>()));
+      () => _i710.AuthPhoneBloc(gh<_i858.RequestSmsCodeUseCase>()),
+    );
     gh.lazySingleton<_i1044.LoadAppUpdateUseCase>(
-        () => _i1044.LoadAppUpdateUseCase(
-              gh<_i75.AppConfigRepository>(),
-              gh<_i319.AppUpdateDismissalStore>(),
-            ));
-    gh.factory<_i523.LegalDocumentTextCubit>(() =>
-        _i523.LegalDocumentTextCubit(gh<_i65.LoadLegalDocumentTextUseCase>()));
+      () => _i1044.LoadAppUpdateUseCase(
+        gh<_i75.AppConfigRepository>(),
+        gh<_i319.AppUpdateDismissalStore>(),
+      ),
+    );
+    gh.factory<_i523.LegalDocumentTextCubit>(
+      () =>
+          _i523.LegalDocumentTextCubit(gh<_i65.LoadLegalDocumentTextUseCase>()),
+    );
     gh.lazySingleton<_i773.SignInWithGoogleUseCase>(
-        () => _i773.SignInWithGoogleUseCase(
-              gh<_i509.GoogleIdentityProvider>(),
-              gh<_i296.AuthRepository>(),
-              gh<_i811.RegistrationTokenHolder>(),
-              gh<_i811.AccountRestrictionHolder>(),
-            ));
+      () => _i773.SignInWithGoogleUseCase(
+        gh<_i509.GoogleIdentityProvider>(),
+        gh<_i296.AuthRepository>(),
+        gh<_i811.RegistrationTokenHolder>(),
+        gh<_i811.AccountRestrictionHolder>(),
+      ),
+    );
     gh.lazySingleton<_i631.SignInWithAppleUseCase>(
-        () => _i631.SignInWithAppleUseCase(
-              gh<_i585.AppleIdentityProvider>(),
-              gh<_i296.AuthRepository>(),
-              gh<_i811.RegistrationTokenHolder>(),
-              gh<_i811.AccountRestrictionHolder>(),
-            ));
-    gh.factory<_i964.PhoneVerificationPhoneBloc>(() =>
-        _i964.PhoneVerificationPhoneBloc(
-            gh<_i309.RequestPhoneVerificationCodeUseCase>()));
+      () => _i631.SignInWithAppleUseCase(
+        gh<_i585.AppleIdentityProvider>(),
+        gh<_i296.AuthRepository>(),
+        gh<_i811.RegistrationTokenHolder>(),
+        gh<_i811.AccountRestrictionHolder>(),
+      ),
+    );
+    gh.factory<_i964.PhoneVerificationPhoneBloc>(
+      () => _i964.PhoneVerificationPhoneBloc(
+        gh<_i309.RequestPhoneVerificationCodeUseCase>(),
+      ),
+    );
     gh.lazySingleton<_i766.LoadMaintenanceUseCase>(
-        () => _i766.LoadMaintenanceUseCase(
-              gh<_i293.MaintenanceRepository>(),
-              gh<_i293.MaintenanceDismissalStore>(),
-            ));
+      () => _i766.LoadMaintenanceUseCase(
+        gh<_i293.MaintenanceRepository>(),
+        gh<_i293.MaintenanceDismissalStore>(),
+      ),
+    );
     gh.lazySingleton<_i1036.VerifySmsCodeUseCase>(
-        () => _i1036.VerifySmsCodeUseCase(
-              gh<_i296.AuthRepository>(),
-              gh<_i811.RegistrationTokenHolder>(),
-              gh<_i811.AccountRestrictionHolder>(),
-            ));
-    gh.factoryParam<_i474.PhoneVerificationLinkBloc, _i869.PhoneLinkRequired,
-        dynamic>((
-      link,
-      _,
-    ) =>
-        _i474.PhoneVerificationLinkBloc(
-          gh<_i261.ConfirmAccountLinkUseCase>(),
-          link,
-        ));
+      () => _i1036.VerifySmsCodeUseCase(
+        gh<_i296.AuthRepository>(),
+        gh<_i811.RegistrationTokenHolder>(),
+        gh<_i811.AccountRestrictionHolder>(),
+      ),
+    );
+    gh.factoryParam<
+      _i474.PhoneVerificationLinkBloc,
+      _i869.PhoneLinkRequired,
+      dynamic
+    >(
+      (
+        link,
+        _,
+      ) => _i474.PhoneVerificationLinkBloc(
+        gh<_i261.ConfirmAccountLinkUseCase>(),
+        link,
+      ),
+    );
     gh.lazySingleton<_i39.ResolveOutageUseCase>(
-        () => _i39.ResolveOutageUseCase(gh<_i766.LoadMaintenanceUseCase>()));
-    gh.lazySingleton<_i165.LoadRegistrationDataUseCase>(() =>
-        _i165.LoadRegistrationDataUseCase(
-            gh<_i413.LegalDocumentsRepository>()));
-    gh.factory<_i131.MaintenanceBloc>(() => _i131.MaintenanceBloc(
-          gh<_i766.LoadMaintenanceUseCase>(),
-          gh<_i1057.DismissMaintenanceBannerUseCase>(),
-          gh<_i39.ResolveOutageUseCase>(),
-        ));
-    gh.factoryParam<_i412.PhoneVerificationCodeBloc, _i637.PhoneNumber,
-        _i369.SmsCodeRequest>((
-      phone,
-      request,
-    ) =>
-        _i412.PhoneVerificationCodeBloc(
-          gh<_i971.VerifyPhoneUseCase>(),
-          gh<_i309.RequestPhoneVerificationCodeUseCase>(),
-          phone,
-          request,
-        ));
-    gh.factory<_i723.AuthProviderBloc>(() => _i723.AuthProviderBloc(
-          gh<_i631.SignInWithAppleUseCase>(),
-          gh<_i773.SignInWithGoogleUseCase>(),
-        ));
-    gh.factory<_i986.AppUpdateBloc>(() => _i986.AppUpdateBloc(
-          gh<_i1044.LoadAppUpdateUseCase>(),
-          gh<_i1071.DismissAppUpdateUseCase>(),
-          gh<_i664.OpenStoreUseCase>(),
-        ));
-    gh.factoryParam<_i216.AuthCodeBloc, _i637.PhoneNumber,
-        _i369.SmsCodeRequest>((
-      phone,
-      request,
-    ) =>
-        _i216.AuthCodeBloc(
-          gh<_i1036.VerifySmsCodeUseCase>(),
-          gh<_i858.RequestSmsCodeUseCase>(),
-          phone,
-          request,
-        ));
-    gh.factory<_i262.RegistrationBloc>(() => _i262.RegistrationBloc(
-          gh<_i165.LoadRegistrationDataUseCase>(),
-          gh<_i207.RegisterUserUseCase>(),
-        ));
+      () => _i39.ResolveOutageUseCase(gh<_i766.LoadMaintenanceUseCase>()),
+    );
+    gh.lazySingleton<_i165.LoadRegistrationDataUseCase>(
+      () => _i165.LoadRegistrationDataUseCase(
+        gh<_i413.LegalDocumentsRepository>(),
+      ),
+    );
+    gh.factory<_i131.MaintenanceBloc>(
+      () => _i131.MaintenanceBloc(
+        gh<_i766.LoadMaintenanceUseCase>(),
+        gh<_i1057.DismissMaintenanceBannerUseCase>(),
+        gh<_i39.ResolveOutageUseCase>(),
+      ),
+    );
+    gh.factoryParam<
+      _i412.PhoneVerificationCodeBloc,
+      _i637.PhoneNumber,
+      _i369.SmsCodeRequest
+    >(
+      (
+        phone,
+        request,
+      ) => _i412.PhoneVerificationCodeBloc(
+        gh<_i971.VerifyPhoneUseCase>(),
+        gh<_i309.RequestPhoneVerificationCodeUseCase>(),
+        phone,
+        request,
+      ),
+    );
+    gh.factory<_i723.AuthProviderBloc>(
+      () => _i723.AuthProviderBloc(
+        gh<_i631.SignInWithAppleUseCase>(),
+        gh<_i773.SignInWithGoogleUseCase>(),
+      ),
+    );
+    gh.factory<_i986.AppUpdateBloc>(
+      () => _i986.AppUpdateBloc(
+        gh<_i1044.LoadAppUpdateUseCase>(),
+        gh<_i1071.DismissAppUpdateUseCase>(),
+        gh<_i664.OpenStoreUseCase>(),
+      ),
+    );
+    gh.factoryParam<
+      _i216.AuthCodeBloc,
+      _i637.PhoneNumber,
+      _i369.SmsCodeRequest
+    >(
+      (
+        phone,
+        request,
+      ) => _i216.AuthCodeBloc(
+        gh<_i1036.VerifySmsCodeUseCase>(),
+        gh<_i858.RequestSmsCodeUseCase>(),
+        phone,
+        request,
+      ),
+    );
+    gh.factory<_i262.RegistrationBloc>(
+      () => _i262.RegistrationBloc(
+        gh<_i165.LoadRegistrationDataUseCase>(),
+        gh<_i207.RegisterUserUseCase>(),
+      ),
+    );
   }
 }
 

@@ -93,141 +93,183 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared/shared.dart' as _i811;
 
 class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
-// initializes the registration of main-scope dependencies inside of GetIt
+  // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     final notificationUnreadModule = _$NotificationUnreadModule();
     final notificationReadStateModule = _$NotificationReadStateModule();
     gh.lazySingleton<_i811.NotificationUnreadTracker>(
-        () => notificationUnreadModule.notificationUnreadTracker());
+      () => notificationUnreadModule.notificationUnreadTracker(),
+    );
     gh.lazySingleton<_i151.PushReceivedSignal>(
-        () => _i151.PushReceivedSignal());
-    gh.singleton<_i549.NotificationSettingsRemoteDataSource>(() =>
-        _i549.NotificationSettingsRemoteDataSourceImpl(
-            gh<_i494.ApiClient>(instanceName: 'protectedApiClient')));
-    gh.singleton<_i212.NotificationRemoteDataSource>(() =>
-        _i212.NotificationRemoteDataSourceImpl(
-            gh<_i494.ApiClient>(instanceName: 'protectedApiClient')));
+      () => _i151.PushReceivedSignal(),
+    );
+    gh.singleton<_i549.NotificationSettingsRemoteDataSource>(
+      () => _i549.NotificationSettingsRemoteDataSourceImpl(
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+      ),
+    );
+    gh.singleton<_i212.NotificationRemoteDataSource>(
+      () => _i212.NotificationRemoteDataSourceImpl(
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+      ),
+    );
     gh.lazySingleton<_i335.PushGateway>(() => _i74.UnavailablePushGateway());
     gh.lazySingleton<_i211.DeviceLocaleReader>(
-        () => _i583.PlatformDeviceLocaleReader());
+      () => _i583.PlatformDeviceLocaleReader(),
+    );
     gh.singleton<_i682.PushPromptStore>(
-        () => _i53.LocalPushPromptStore(gh<_i494.LocalStorage>()));
+      () => _i53.LocalPushPromptStore(gh<_i494.LocalStorage>()),
+    );
     gh.singleton<_i745.NotificationCache>(
-        () => _i402.LocalNotificationCache(gh<_i494.LocalStorage>()));
+      () => _i402.LocalNotificationCache(gh<_i494.LocalStorage>()),
+    );
     gh.lazySingleton<_i710.OpenPushSettingsUseCase>(
-        () => _i710.OpenPushSettingsUseCase(gh<_i335.PushGateway>()));
+      () => _i710.OpenPushSettingsUseCase(gh<_i335.PushGateway>()),
+    );
     gh.lazySingleton<_i941.WatchPushActionsUseCase>(
-        () => _i941.WatchPushActionsUseCase(gh<_i335.PushGateway>()));
-    gh.singleton<_i688.PushTokenRemoteDataSource>(() =>
-        _i688.PushTokenRemoteDataSourceImpl(
-            gh<_i494.ApiClient>(instanceName: 'protectedApiClient')));
-    gh.lazySingleton<_i236.SetMarketingConsentUseCase>(() =>
-        _i236.SetMarketingConsentUseCase(gh<_i811.MarketingConsentStore>()));
+      () => _i941.WatchPushActionsUseCase(gh<_i335.PushGateway>()),
+    );
+    gh.singleton<_i688.PushTokenRemoteDataSource>(
+      () => _i688.PushTokenRemoteDataSourceImpl(
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+      ),
+    );
+    gh.lazySingleton<_i236.SetMarketingConsentUseCase>(
+      () => _i236.SetMarketingConsentUseCase(gh<_i811.MarketingConsentStore>()),
+    );
     gh.lazySingleton<_i27.DismissPushPromptUseCase>(
-        () => _i27.DismissPushPromptUseCase(gh<_i682.PushPromptStore>()));
-    gh.singleton<_i143.NotificationRepository>(() =>
-        _i1015.NotificationRepositoryImpl(
-            gh<_i212.NotificationRemoteDataSource>()));
-    gh.singleton<_i184.PushTokenRepository>(() => _i25.PushTokenRepositoryImpl(
-          gh<_i688.PushTokenRemoteDataSource>(),
-          gh<_i211.DeviceLocaleReader>(),
-        ));
-    gh.singleton<_i58.NotificationSettingsRepository>(() =>
-        _i490.NotificationSettingsRepositoryImpl(
-            gh<_i549.NotificationSettingsRemoteDataSource>()));
-    gh.lazySingleton<_i643.NotificationReadState>(() =>
-        notificationReadStateModule
-            .notificationReadState(gh<_i143.NotificationRepository>()));
+      () => _i27.DismissPushPromptUseCase(gh<_i682.PushPromptStore>()),
+    );
+    gh.singleton<_i143.NotificationRepository>(
+      () => _i1015.NotificationRepositoryImpl(
+        gh<_i212.NotificationRemoteDataSource>(),
+      ),
+    );
+    gh.singleton<_i184.PushTokenRepository>(
+      () => _i25.PushTokenRepositoryImpl(
+        gh<_i688.PushTokenRemoteDataSource>(),
+        gh<_i211.DeviceLocaleReader>(),
+      ),
+    );
+    gh.singleton<_i58.NotificationSettingsRepository>(
+      () => _i490.NotificationSettingsRepositoryImpl(
+        gh<_i549.NotificationSettingsRemoteDataSource>(),
+      ),
+    );
+    gh.lazySingleton<_i643.NotificationReadState>(
+      () => notificationReadStateModule.notificationReadState(
+        gh<_i143.NotificationRepository>(),
+      ),
+    );
     gh.lazySingleton<_i734.GetPushPromptUseCase>(
-        () => _i734.GetPushPromptUseCase(
-              gh<_i335.PushGateway>(),
-              gh<_i682.PushPromptStore>(),
-            ));
+      () => _i734.GetPushPromptUseCase(
+        gh<_i335.PushGateway>(),
+        gh<_i682.PushPromptStore>(),
+      ),
+    );
     gh.lazySingleton<_i841.LoadNotificationsUseCase>(
-        () => _i841.LoadNotificationsUseCase(
-              gh<_i143.NotificationRepository>(),
-              gh<_i745.NotificationCache>(),
-              gh<_i811.NotificationUnreadTracker>(),
-            ));
+      () => _i841.LoadNotificationsUseCase(
+        gh<_i143.NotificationRepository>(),
+        gh<_i745.NotificationCache>(),
+        gh<_i811.NotificationUnreadTracker>(),
+      ),
+    );
     gh.lazySingleton<_i24.MarkAllNotificationsReadUseCase>(
-        () => _i24.MarkAllNotificationsReadUseCase(
-              gh<_i143.NotificationRepository>(),
-              gh<_i811.NotificationUnreadTracker>(),
-            ));
+      () => _i24.MarkAllNotificationsReadUseCase(
+        gh<_i143.NotificationRepository>(),
+        gh<_i811.NotificationUnreadTracker>(),
+      ),
+    );
     gh.lazySingleton<_i1069.OpenNotificationUseCase>(
-        () => _i1069.OpenNotificationUseCase(
-              gh<_i143.NotificationRepository>(),
-              gh<_i811.NotificationUnreadTracker>(),
-            ));
+      () => _i1069.OpenNotificationUseCase(
+        gh<_i143.NotificationRepository>(),
+        gh<_i811.NotificationUnreadTracker>(),
+      ),
+    );
     gh.lazySingleton<_i845.RefreshNotificationBadgeUseCase>(
-        () => _i845.RefreshNotificationBadgeUseCase(
-              gh<_i143.NotificationRepository>(),
-              gh<_i811.NotificationUnreadTracker>(),
-            ));
-    gh.lazySingleton<_i308.SetNotificationTypeUseCase>(() =>
-        _i308.SetNotificationTypeUseCase(
-            gh<_i58.NotificationSettingsRepository>()));
+      () => _i845.RefreshNotificationBadgeUseCase(
+        gh<_i143.NotificationRepository>(),
+        gh<_i811.NotificationUnreadTracker>(),
+      ),
+    );
+    gh.lazySingleton<_i308.SetNotificationTypeUseCase>(
+      () => _i308.SetNotificationTypeUseCase(
+        gh<_i58.NotificationSettingsRepository>(),
+      ),
+    );
     gh.lazySingleton<_i65.WatchPushOpensUseCase>(
-        () => _i65.WatchPushOpensUseCase(
-              gh<_i335.PushGateway>(),
-              gh<_i643.NotificationReadState>(),
-              gh<_i811.NotificationUnreadTracker>(),
-            ));
+      () => _i65.WatchPushOpensUseCase(
+        gh<_i335.PushGateway>(),
+        gh<_i643.NotificationReadState>(),
+        gh<_i811.NotificationUnreadTracker>(),
+      ),
+    );
     gh.lazySingleton<_i382.SyncPushTokenUseCase>(
-        () => _i382.SyncPushTokenUseCase(
-              gh<_i335.PushGateway>(),
-              gh<_i184.PushTokenRepository>(),
-            ));
+      () => _i382.SyncPushTokenUseCase(
+        gh<_i335.PushGateway>(),
+        gh<_i184.PushTokenRepository>(),
+      ),
+    );
     gh.lazySingleton<_i112.UnregisterPushTokenUseCase>(
-        () => _i112.UnregisterPushTokenUseCase(
-              gh<_i335.PushGateway>(),
-              gh<_i184.PushTokenRepository>(),
-            ));
+      () => _i112.UnregisterPushTokenUseCase(
+        gh<_i335.PushGateway>(),
+        gh<_i184.PushTokenRepository>(),
+      ),
+    );
     gh.lazySingleton<_i882.LoadNotificationSettingsUseCase>(
-        () => _i882.LoadNotificationSettingsUseCase(
-              gh<_i58.NotificationSettingsRepository>(),
-              gh<_i811.MarketingConsentStore>(),
-            ));
+      () => _i882.LoadNotificationSettingsUseCase(
+        gh<_i58.NotificationSettingsRepository>(),
+        gh<_i811.MarketingConsentStore>(),
+      ),
+    );
     gh.factory<_i1014.NotificationSettingsBloc>(
-        () => _i1014.NotificationSettingsBloc(
-              gh<_i882.LoadNotificationSettingsUseCase>(),
-              gh<_i308.SetNotificationTypeUseCase>(),
-              gh<_i236.SetMarketingConsentUseCase>(),
-            ));
+      () => _i1014.NotificationSettingsBloc(
+        gh<_i882.LoadNotificationSettingsUseCase>(),
+        gh<_i308.SetNotificationTypeUseCase>(),
+        gh<_i236.SetMarketingConsentUseCase>(),
+      ),
+    );
     gh.lazySingleton<_i427.WatchForegroundPushUseCase>(
-        () => _i427.WatchForegroundPushUseCase(
-              gh<_i335.PushGateway>(),
-              gh<_i643.NotificationReadState>(),
-              gh<_i811.NotificationUnreadTracker>(),
-              gh<_i151.PushReceivedSignal>(),
-            ));
-    gh.lazySingleton<_i726.EnablePushUseCase>(() => _i726.EnablePushUseCase(
-          gh<_i335.PushGateway>(),
-          gh<_i682.PushPromptStore>(),
-          gh<_i382.SyncPushTokenUseCase>(),
-        ));
-    gh.factoryParam<_i677.NotificationCenterBloc, String, dynamic>((
-      userId,
-      _,
-    ) =>
-        _i677.NotificationCenterBloc(
-          userId,
-          gh<_i841.LoadNotificationsUseCase>(),
-          gh<_i1069.OpenNotificationUseCase>(),
-          gh<_i24.MarkAllNotificationsReadUseCase>(),
-        ));
-    gh.factory<_i241.PushPromptBloc>(() => _i241.PushPromptBloc(
-          gh<_i734.GetPushPromptUseCase>(),
-          gh<_i726.EnablePushUseCase>(),
-          gh<_i27.DismissPushPromptUseCase>(),
-          gh<_i710.OpenPushSettingsUseCase>(),
-        ));
+      () => _i427.WatchForegroundPushUseCase(
+        gh<_i335.PushGateway>(),
+        gh<_i643.NotificationReadState>(),
+        gh<_i811.NotificationUnreadTracker>(),
+        gh<_i151.PushReceivedSignal>(),
+      ),
+    );
+    gh.lazySingleton<_i726.EnablePushUseCase>(
+      () => _i726.EnablePushUseCase(
+        gh<_i335.PushGateway>(),
+        gh<_i682.PushPromptStore>(),
+        gh<_i382.SyncPushTokenUseCase>(),
+      ),
+    );
+    gh.factoryParam<_i677.NotificationCenterBloc, String, dynamic>(
+      (
+        userId,
+        _,
+      ) => _i677.NotificationCenterBloc(
+        userId,
+        gh<_i841.LoadNotificationsUseCase>(),
+        gh<_i1069.OpenNotificationUseCase>(),
+        gh<_i24.MarkAllNotificationsReadUseCase>(),
+      ),
+    );
+    gh.factory<_i241.PushPromptBloc>(
+      () => _i241.PushPromptBloc(
+        gh<_i734.GetPushPromptUseCase>(),
+        gh<_i726.EnablePushUseCase>(),
+        gh<_i27.DismissPushPromptUseCase>(),
+        gh<_i710.OpenPushSettingsUseCase>(),
+      ),
+    );
     gh.lazySingleton<_i97.WatchPushTokenRotationUseCase>(
-        () => _i97.WatchPushTokenRotationUseCase(
-              gh<_i335.PushGateway>(),
-              gh<_i382.SyncPushTokenUseCase>(),
-            ));
+      () => _i97.WatchPushTokenRotationUseCase(
+        gh<_i335.PushGateway>(),
+        gh<_i382.SyncPushTokenUseCase>(),
+      ),
+    );
   }
 }
 
