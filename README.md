@@ -105,9 +105,17 @@ passes format, analysis, the validators and its own tests without a change.
 [`docs/architecture/feature-module-structure.md`](docs/architecture/feature-module-structure.md)
 describes the structure and its rules.
 
-Add the module to the app: list its package under `dependencies` in
-`apps/client_app/pubspec.yaml`, install its dependency-injection module, and add
-its routes to the router.
+Add the module to the app:
+
+1. List the package under `dependencies` in `apps/client_app/pubspec.yaml`.
+2. Add `ExternalModule(<ModuleName>PackageModule)` to `@InjectableInit` in
+   `apps/client_app/lib/di/di.dart`, and run
+   `fvm dart run build_runner build --delete-conflicting-outputs` in
+   `apps/client_app`.
+3. Add the module's localizations delegate to
+   `apps/client_app/lib/app/localization/app_localization_config.dart`.
+4. Add its screens to the router in `apps/client_app/lib/src/router/`, using
+   paths from a const class in `shared` (see `AGENTS.md`, "Navigation paths").
 
 ## Connect your backend
 
