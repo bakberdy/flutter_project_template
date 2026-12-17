@@ -113,8 +113,7 @@ is false.
 3. Every module that has a `swagger_parser.yaml` reads `../../contracts/openapi.yaml` in every input
    (`schema_path`) and gives every input a non-empty `include_tags`; no module keeps its own copy of
    the contract.
-4. Every tag of the contract is listed in the `include_tags` of exactly one input of one module, apart
-   from the tags that the table above says are shared through a second tag on an operation.
+4. Every tag of the contract is listed in the `include_tags` of exactly one input of one module.
 5. Every `include_tags` entry names a tag that exists.
 6. The generated files are current: `dart run swagger_parser --check` in each module that has the file
    reports no change.
