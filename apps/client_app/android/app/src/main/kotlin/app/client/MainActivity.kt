@@ -1,4 +1,4 @@
-package com.acme.app
+package app.client
 
 import android.app.LocaleManager
 import android.os.Build
