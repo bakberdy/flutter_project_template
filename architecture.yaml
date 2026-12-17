@@ -10,16 +10,21 @@ groups:
   shared:
     - shared
 
+  brand:
+    - brand
+
   features:
-    - admin_auth
-    - admin_preferences
-    - admin_profile
-    - admin_users
     - client_auth
+    - client_notifications
     - client_preferences
     - client_profile
 
 modules:
+  brand:
+    path: config/brand
+    allow:
+      groups: []
+
   core:
     path: modules/core
     allow:
@@ -36,38 +41,7 @@ modules:
       groups:
         - core
         - ui
-
-  admin_auth:
-    path: modules/admin_auth
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-
-  admin_preferences:
-    path: modules/admin_preferences
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-
-  admin_profile:
-    path: modules/admin_profile
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-
-  admin_users:
-    path: modules/admin_users
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
+        - brand
 
   client_auth:
     path: modules/client_auth
@@ -76,6 +50,16 @@ modules:
         - core
         - ui
         - shared
+        - brand
+
+  client_notifications:
+    path: modules/client_notifications
+    allow:
+      groups:
+        - core
+        - ui
+        - shared
+        - brand
 
   client_preferences:
     path: modules/client_preferences
@@ -84,6 +68,7 @@ modules:
         - core
         - ui
         - shared
+        - brand
 
   client_profile:
     path: modules/client_profile
@@ -92,6 +77,7 @@ modules:
         - core
         - ui
         - shared
+        - brand
 
 rules:
   dependencies:

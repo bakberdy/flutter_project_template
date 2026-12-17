@@ -1,5 +1,8 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'client_profile_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15,18 +18,6 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   String get dismiss => 'Dismiss';
 
   @override
-  String get profileAvatarActionChange => 'Change avatar';
-
-  @override
-  String get profileAvatarActionRemove => 'Remove avatar';
-
-  @override
-  String get profileAvatarActionView => 'View avatar';
-
-  @override
-  String get profileEditFullNameLabel => 'Full Name';
-
-  @override
   String get profileEditDiscardChanges => 'Discard changes';
 
   @override
@@ -37,82 +28,10 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   String get profileEditDiscardChangesTitle => 'Leave without saving?';
 
   @override
-  String get profileEditInvalidOtpMessage =>
-      'That code is not valid. Check it and try again.';
-
-  @override
   String get profileEditLogout => 'Log out';
 
   @override
-  String get profileEditLogoutDialogMessage =>
-      'You will need to sign in again to access your account.';
-
-  @override
-  String get profileEditLogoutDialogTitle => 'Log out?';
-
-  @override
-  String profileEditOtpBottomSheetDescription(String phoneNumber) {
-    return 'We sent a 6-digit code to $phoneNumber. Enter it to confirm your number.';
-  }
-
-  @override
-  String get profileEditOtpBottomSheetTitle => 'Enter verification code';
-
-  @override
-  String get profileEditPhoneNumberLabel => 'Phone Number';
-
-  @override
-  String get profileEditPhoneNumberInvalidFormatMessage =>
-      'Enter 10 phone number digits.';
-
-  @override
-  String get profileEditPhoneVerificationPrompt => 'Phone number not verified';
-
-  @override
-  String profileEditPhoneVerificationRequestMessage(String phoneNumber) {
-    return 'Send code to $phoneNumber?';
-  }
-
-  @override
-  String get profileEditPhoneVerificationRequestTitle => 'Verify phone number';
-
-  @override
-  String get profileEditPhoneVerificationSendCode => 'Send';
-
-  @override
-  String get profileEditPhoneVerified => 'Verified';
-
-  @override
-  String get profileEditRemoveAccount => 'Remove account';
-
-  @override
-  String get profileEditRemoveAccountDialogMessage =>
-      'This will request account deletion and sign you out.';
-
-  @override
-  String get profileEditRemoveAccountDialogTitle => 'Remove account?';
-
-  @override
-  String get profileEditSaveChanges => 'Save changes';
-
-  @override
   String get profileEditTitle => 'Edit Profile';
-
-  @override
-  String get profileEditVerifyNow => 'Verify';
-
-  @override
-  String get profileSavedSuccessMessage => 'Profile saved successfully';
-
-  @override
-  String get revokeAllSessions => 'Revoke all';
-
-  @override
-  String get revokeAllSessionsDialogMessage =>
-      'You will need to sign in again on every device.';
-
-  @override
-  String get revokeAllSessionsDialogTitle => 'Revoke all sessions?';
 
   @override
   String get revokeSession => 'Revoke';
@@ -125,9 +44,6 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   String get revokeSessionDialogTitle => 'Revoke this session?';
 
   @override
-  String get sessionsListEmptyTitle => 'No sessions yet';
-
-  @override
   String get sessionsRetry => 'Try again';
 
   @override
@@ -136,21 +52,52 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   }
 
   @override
-  String get sessionsTitle => 'Sessions';
+  String get sessionsTitle => 'Devices';
 
   @override
-  String get userBlockedMessage =>
-      'Your account is blocked. Contact support if you think this is a mistake.';
+  String get accountRestrictedSuspendedTitle => 'Your account is suspended';
 
   @override
-  String get userBlockedTitle => 'Account blocked';
+  String get accountRestrictedBannedTitle => 'Your account is banned';
+
+  @override
+  String get accountRestrictedGenericReason =>
+      'A moderator restricted your account.';
+
+  @override
+  String accountRestrictedUntil(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Suspended until $dateString';
+  }
+
+  @override
+  String get accountRestrictedCheckAgain => 'Check again';
+
+  @override
+  String get accountRestrictedSignOut => 'Sign out';
+
+  @override
+  String get userDeletionRequestedTitle => 'Account deletion is pending';
 
   @override
   String get userDeletionRequestedMessage =>
-      'Your account deletion request is being processed. You cannot access the app while deletion is pending.';
+      'This account is scheduled for deletion, so you cannot sign in.';
 
   @override
-  String get userDeletionRequestedTitle => 'Deletion requested';
+  String userDeletionRequestedDueOn(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'It will be deleted on $dateString.';
+  }
+
+  @override
+  String get userDeletionBackToApp => 'Back to the app';
+
+  @override
+  String get userDeletionSignOut => 'Sign out';
 
   @override
   String get userDeletedTitle => 'Your account has been deleted';
@@ -158,4 +105,286 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   @override
   String get userDeletedMessage =>
       'This account has been permanently deleted. Sign in with another account to continue.';
+
+  @override
+  String get ownProfileLoadingTitle => 'Loading your profile';
+
+  @override
+  String get ownProfileLoadingDescription => 'Just a moment.';
+
+  @override
+  String get ownProfileErrorTitle => 'Could not load your profile';
+
+  @override
+  String get ownProfileOfflineTitle => 'No connection';
+
+  @override
+  String get ownProfileOfflineDescription =>
+      'Connect to the internet and try again.';
+
+  @override
+  String get ownProfileRetry => 'Try again';
+
+  @override
+  String get ownProfileEdit => 'Edit';
+
+  @override
+  String get profileEditorSaved => 'Saved';
+
+  @override
+  String get profileEditorNameLabel => 'Name';
+
+  @override
+  String profileEditorNameHelper(int min, int max) {
+    return '$min–$max characters';
+  }
+
+  @override
+  String profileEditorNameTooShort(int min) {
+    return 'The name must be at least $min characters';
+  }
+
+  @override
+  String profileEditorNameTooLong(int max) {
+    return 'The name must be at most $max characters';
+  }
+
+  @override
+  String profileEditorNameInvalid(int min, int max) {
+    return 'The name must be $min–$max characters';
+  }
+
+  @override
+  String get profileEditorNameNotAllowed =>
+      'This name is not allowed by the community rules. Choose another one.';
+
+  @override
+  String get photoSheetAvatarTitle => 'Profile photo';
+
+  @override
+  String get photoChange => 'Change photo';
+
+  @override
+  String get photoDescribe => 'Photo description';
+
+  @override
+  String get photoRemove => 'Remove photo';
+
+  @override
+  String get photoEditorTitle => 'Crop photo';
+
+  @override
+  String get photoUpdated => 'Photo updated';
+
+  @override
+  String get photoRemoved => 'Photo removed';
+
+  @override
+  String get photoUndo => 'Undo';
+
+  @override
+  String get photoDescriptionLabel => 'Description';
+
+  @override
+  String photoDescriptionHelper(int max) {
+    return 'Up to $max characters. Screen readers read it aloud.';
+  }
+
+  @override
+  String get photoDescriptionSave => 'Save';
+
+  @override
+  String get photoDescriptionSaved => 'Description saved';
+
+  @override
+  String get photoErrorTooLarge =>
+      'The photo is larger than 10 MB. Choose a smaller one.';
+
+  @override
+  String get photoErrorFormat => 'Use a JPEG, PNG or HEIC photo.';
+
+  @override
+  String get photoAccessTitle => 'Allow access to your photos';
+
+  @override
+  String get photoAccessDescription =>
+      'The app needs access to your photo library to set a photo. Your profile has not changed.';
+
+  @override
+  String get photoAccessOpenSettings => 'Open settings';
+
+  @override
+  String get sessionsThisDevice => 'This device';
+
+  @override
+  String get sessionsPlatformIos => 'iOS';
+
+  @override
+  String get sessionsPlatformAndroid => 'Android';
+
+  @override
+  String get sessionsPlatformWeb => 'Web';
+
+  @override
+  String get sessionsOthersEmptyTitle => 'No other devices';
+
+  @override
+  String get sessionsOthersEmptyDescription =>
+      'You are signed in only on this device.';
+
+  @override
+  String get revokeOthers => 'Sign out all other devices';
+
+  @override
+  String get revokeOthersDialogTitle => 'Sign out all other devices?';
+
+  @override
+  String get revokeOthersDialogMessage =>
+      'Every other device will need to sign in again. You stay signed in here.';
+
+  @override
+  String get revokeCurrentDialogTitle => 'Sign out of this device?';
+
+  @override
+  String get revokeCurrentDialogMessage =>
+      'You will need to sign in again on this device.';
+
+  @override
+  String get sessionsOfflineTitle => 'No connection';
+
+  @override
+  String get sessionsErrorTitle => 'Could not load your devices';
+
+  @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccountHeadline => 'Delete your account?';
+
+  @override
+  String get deleteAccountIntro =>
+      'Before you continue, here is what will happen:';
+
+  @override
+  String deleteAccountErasure(int days) {
+    return 'Your personal data is erased within $days working days at the latest. You are signed out at once and cannot sign in again.';
+  }
+
+  @override
+  String get deleteAccountDeletedUser =>
+      'Other people will see your profile as \"Deleted user\".';
+
+  @override
+  String get deleteAccountAction => 'Delete account';
+
+  @override
+  String get deleteAccountDialogTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountDialogMessage => 'This cannot be undone.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete account';
+
+  @override
+  String get deleteAccountLoadingTitle => 'Checking your account';
+
+  @override
+  String get deleteAccountErrorTitle => 'Could not load the details';
+
+  @override
+  String get dataExportTitle => 'Download my data';
+
+  @override
+  String get dataExportIntro =>
+      'You can get a copy of your data: your profile and consents. It is prepared as a file, usually within a day and at the latest in 15 working days.';
+
+  @override
+  String dataExportPreparing(String requested, String due) {
+    return 'Preparing. Requested $requested; it will be ready by $due at the latest.';
+  }
+
+  @override
+  String dataExportReady(String expires) {
+    return 'Ready. The link in the app works until $expires.';
+  }
+
+  @override
+  String get dataExportExpired =>
+      'The link has expired. You can request a new copy.';
+
+  @override
+  String dataExportNextRequest(String when) {
+    return 'You can request again after $when.';
+  }
+
+  @override
+  String get dataExportRequest => 'Request a copy';
+
+  @override
+  String get dataExportRequestNew => 'Request a new copy';
+
+  @override
+  String get dataExportRefresh => 'Refresh status';
+
+  @override
+  String get dataExportDownload => 'Download';
+
+  @override
+  String get dataExportLoadingTitle => 'Checking your data copy';
+
+  @override
+  String get dataExportErrorTitle => 'Could not load the status';
+
+  @override
+  String get profileEditorCancel => 'Cancel';
+
+  @override
+  String get profileEditorDone => 'Done';
+
+  @override
+  String get dataExportContentsHeader => 'What will be in the file';
+
+  @override
+  String get dataExportContentProfile => 'Profile and consents';
+
+  @override
+  String get dataExportContentsFooter =>
+      'The file will not contain other people\'s data.';
+
+  @override
+  String get profileWallTitle => 'Create your profile';
+
+  @override
+  String get profileWallDescription =>
+      'With a profile you can personalize the app and manage your data.';
+
+  @override
+  String get profileWallBenefitProfile => 'A profile with your name and photo';
+
+  @override
+  String get profileWallBenefitSettings => 'Settings, consents and data';
+
+  @override
+  String appVersionWithBuild(String version, String buildNumber) {
+    return 'Version $version ($buildNumber)';
+  }
+
+  @override
+  String appNameValue(String appName) {
+    return 'App: $appName';
+  }
+
+  @override
+  String appPackageNameValue(String packageName) {
+    return 'Package: $packageName';
+  }
+
+  @override
+  String appBuildNumberValue(String buildNumber) {
+    return 'Build number: $buildNumber';
+  }
+
+  @override
+  String get profileSettings => 'Settings';
 }

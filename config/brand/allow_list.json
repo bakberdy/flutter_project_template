@@ -1,0 +1,25 @@
+{
+  "strings": [],
+  "paths": [
+    {
+      "path": "apps/client_app/android/app/build.gradle.kts",
+      "reason": "The Kotlin package (`namespace`) of the Android app; Gradle needs it at build time. Rename it with the app id when you adopt the template."
+    },
+    {
+      "path": "apps/client_app/android/app/src/main/kotlin/com/acme/app/MainActivity.kt",
+      "reason": "The Kotlin package of the Android app and the folder it lives in. Rename both with the app id when you adopt the template."
+    },
+    {
+      "path": "apps/widgetbook/android/app/build.gradle.kts",
+      "reason": "The bundle id and Kotlin package of the Widgetbook app, a separate native app. Rename them with the app id when you adopt the template."
+    },
+    {
+      "path": "apps/widgetbook/android/app/src/main/kotlin/com/acme/widgetbook/MainActivity.kt",
+      "reason": "The bundle id and Kotlin package of the Widgetbook app, a separate native app. Rename them with the app id when you adopt the template."
+    },
+    {
+      "path": "apps/widgetbook/ios/Runner.xcodeproj/project.pbxproj",
+      "reason": "The bundle id and Kotlin package of the Widgetbook app, a separate native app. Rename them with the app id when you adopt the template."
+    }
+  ]
+}

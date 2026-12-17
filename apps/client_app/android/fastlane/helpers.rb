@@ -1,28 +1,40 @@
 require "base64"
 require "fileutils"
+require "json"
+
+# App name and bundle id live in config/brand/client/<flavor>/app_identity.xcconfig
+# (plain `KEY = value` lines, shared with the iOS and Android builds).
+def app_identity(flavor)
+  path = File.join(PROJECT_ROOT, "..", "..", "config", "brand", "client", flavor, "app_identity.xcconfig")
+  File.readlines(path, encoding: "UTF-8").each_with_object({}) do |line, values|
+    key, value = line.split("=", 2).map(&:strip)
+    values[key] = value unless key.to_s.empty? || value.nil?
+  end
+end
+
+def app_identity_bundle_id(flavor)
+  app_identity(flavor).fetch("PRODUCT_BUNDLE_IDENTIFIER")
+end
 
 FLAVORS = {
   "development" => {
-    package_name:     "com.bakberdi.template.development",
-    dart_define_file: "config/config.development.json",
+    package_name:     app_identity_bundle_id("development"),
+    dart_define_file: "../../config/env/client/config.development.json",
     env_suffix:       "DEVELOPMENT",
   },
   "production" => {
-    package_name:     "com.bakberdi.template",
-    dart_define_file: "config/config.production.json",
+    package_name:     app_identity_bundle_id("production"),
+    dart_define_file: "../../config/env/client/config.production.json",
     env_suffix:       "PRODUCTION",
   },
 }.freeze
 
 DART_DEFINE_KEYS = %w[
   API_URL
-  ENVIRONMENT
   ENABLE_LOGGING
   ENABLE_ANALYTICS
+  ANALYTICS_API_KEY
   ENABLE_CRASHLYTICS
-  CONNECT_TIMEOUT_SECONDS
-  RECEIVE_TIMEOUT_SECONDS
-  SEND_TIMEOUT_SECONDS
 ].freeze
 
 DEFAULT_PLAY_TRACK = "internal".freeze
@@ -82,26 +94,40 @@ def resolve_local_paths
   end
 end
 
+# Brand values (BrandConfig) are not secrets: they come from the committed
+# config/brand/brand.<flavor>.json and are passed as one --dart-define per key,
+# locally and in CI (the env file or the CI secrets carry the Env values only).
+def brand_values(flavor)
+  path = File.join(PROJECT_ROOT, "..", "..", "config", "brand", "brand.#{flavor}.json")
+  UI.user_error!("Missing #{path}") unless File.file?(path)
+  JSON.parse(File.read(path, encoding: "UTF-8"))
+end
+
+def brand_dart_define_args(flavor)
+  brand_values(flavor).map { |key, value| "--dart-define=#{key}=#{value}" }
+end
+
 def flutter_dart_define_args(flavor)
   cfg = flavor_config(flavor)
   if ci?
     sfx = cfg[:env_suffix]
-    DART_DEFINE_KEYS.map do |key|
+    args = DART_DEFINE_KEYS.map do |key|
       env_name = "#{sfx}_#{key}"
       val = ENV[env_name].to_s
       if val.empty?
         UI.user_error!(
-          "Set repository secret #{env_name} for CI (same value as \"#{key}\" in #{cfg[:dart_define_file]}; see config/config.example.json). " \
+          "Set repository secret #{env_name} for CI (same value as \"#{key}\" in #{cfg[:dart_define_file]}; see config/env/client/config.example.json). " \
           "Locally, unset CI and use --dart-define-from-file instead.",
         )
       end
       "--dart-define=#{key}=#{val}"
     end
+    args + ["--dart-define=FLAVOR=#{flavor}"] + brand_dart_define_args(flavor)
   else
     rel = cfg[:dart_define_file]
     full = File.join(PROJECT_ROOT, rel)
     UI.user_error!("Missing #{rel}") unless File.file?(full)
-    ["--dart-define-from-file=#{rel}"]
+    ["--dart-define-from-file=#{rel}"] + brand_dart_define_args(flavor)
   end
 end
 

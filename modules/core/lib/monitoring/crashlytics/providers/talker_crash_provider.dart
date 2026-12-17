@@ -35,6 +35,7 @@ class TalkerCrashProvider implements CrashlyticsProvider {
     _talker.logCustom(
       TalkerLog(
         message,
+        // Talker log title, developer log metadata. hardcoded-ui-text: allow
         title: 'Crash',
         logLevel: LogLevel.error,
         exception: exception,
@@ -62,6 +63,7 @@ class TalkerCrashProvider implements CrashlyticsProvider {
 
   void _logInfo(String message) {
     _talker.logCustom(
+      // Talker log title, developer log metadata. hardcoded-ui-text: allow
       TalkerLog(message, title: 'Crash', logLevel: LogLevel.info),
     );
   }

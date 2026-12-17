@@ -5,11 +5,209 @@
   "errorNoConnection": "No internet connection",
   "errorTimeout": "The server did not respond. Try again.",
   "errorServiceUnavailable": "The service is temporarily unavailable. Try again later.",
-  "errorSecureConnection": "A secure connection could not be established.",
+  "errorSecureConnection": "A connection to the server could not be established.",
   "errorInvalidResponse": "The server response could not be processed.",
   "errorRequestFailed": "The request could not be completed. Try again.",
   "errorUnauthorized": "Your session has expired. Sign in again.",
   "errorGetAppInfo": "App information could not be loaded.",
   "errorGetDeviceInfo": "Device information could not be loaded.",
-  "errorUnknown": "Something went wrong. Try again."
+  "errorUnknown": "Something went wrong. Try again.",
+  "failureTitle": "Something went wrong",
+  "@failureTitle": {
+    "description": "Title of the failure alert and the full-screen failure page; the failure message is shown under it."
+  },
+  "shellMainNavigation": "Main navigation",
+  "@shellMainNavigation": {
+    "description": "Accessible name of the main navigation (Product/Mobile/BottomNavigation)."
+  },
+  "adminPageBack": "Back",
+  "@adminPageBack": {
+    "description": "Product/Desktop/AdminPageHeader: the back action above the title of a Web Admin page opened from another page."
+  },
+  "shellSidebarCollapse": "Collapse menu",
+  "@shellSidebarCollapse": {
+    "description": "Product/Desktop/Sidebar icon button (Arrow Back) that switches to the compact layout."
+  },
+  "shellSidebarExpand": "Expand menu",
+  "@shellSidebarExpand": {
+    "description": "Product/Desktop/Sidebar icon button (Arrow Forward) that switches to the expanded layout."
+  },
+  "shellCityHint": "Choose city",
+  "@shellCityHint": {
+    "description": "Accessibility hint of the tappable city in Product/Mobile/Header: what activating it does."
+  },
+  "shellLanguage": "Language",
+  "@shellLanguage": {
+    "description": "Accessibility hint of the language button of Product/Desktop/Header (its label is the current language, e.g. RU) and title of the language menu it opens."
+  },
+  "shellLanguageHint": "Choose language",
+  "@shellLanguageHint": {
+    "description": "Accessibility hint of the language button of Product/Desktop/Header: what activating it does."
+  },
+  "attendanceMeterValue": "{value} of {total}",
+  "@attendanceMeterValue": {
+    "description": "Accessible value of the attendance meter (ReliabilityCard, ProfileStats): filled segments of all segments.",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "participantPosition": "Waitlist position {position}",
+  "@participantPosition": {
+    "description": "Accessible name of the waitlist position number at the start of Product/Shared/ParticipantRow.",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "participantMore": "Actions for {name}",
+  "@participantMore": {
+    "description": "Accessible name of the More (⋮) button of Product/Shared/ParticipantRow; name is the participant's display name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "participantAttended": "Mark attendance: {name}",
+  "@participantAttended": {
+    "description": "Accessible name of the attendance checkbox of Product/Shared/ParticipantRow (Role=Attendance); gender-neutral; name is the participant's display name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileRateUnavailable": "—",
+  "@profileRateUnavailable": {
+    "description": "Value of the attendance rate in Product/Shared/ProfileStats before 3 recorded events (BRQ-02 R3): a dash, the same in every language."
+  },
+  "profileChangeAvatar": "Change profile photo",
+  "@profileChangeAvatar": {
+    "description": "Accessibility hint of the avatar in the own Product/Shared/ProfileHeader: it opens the photo actions."
+  },
+  "profileBack": "Back",
+  "@profileBack": {
+    "description": "Accessible name of the Back icon button on the cover of another person's Product/Shared/ProfileHeader."
+  },
+  "profileMore": "More actions",
+  "@profileMore": {
+    "description": "Accessible name of the More icon button on the cover of another person's Product/Shared/ProfileHeader."
+  },
+  "profileSettings": "Settings",
+  "@profileSettings": {
+    "description": "Accessible name of the Settings icon button on the cover of the own Product/Shared/ProfileHeader."
+  },
+  "participantApprove": "Approve request: {name}",
+  "@participantApprove": {
+    "description": "Accessible name of the Approve button of Product/Shared/ParticipantRow (Role=Request); name is the requester's display name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "participantDecline": "Decline request: {name}",
+  "@participantDecline": {
+    "description": "Accessible name of the Decline button of Product/Shared/ParticipantRow (Role=Request); name is the requester's display name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reliabilityRestrictedValue": "{value}, restriction applies",
+  "@reliabilityRestrictedValue": {
+    "description": "Accessible text of the value of Product/Shared/ReliabilityCard in State=Restricted (shown in Error colour): the value and that the reliability restriction applies (BRQ-02 R4).",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "eventSave": "Save event",
+  "@eventSave": {
+    "description": "Accessible name of the Save toggle (bookmark) of Product/Shared/EventCard; the toggled state is announced separately."
+  },
+  "qrCodeLabel": "Event QR code for attendance check-in",
+  "@qrCodeLabel": {
+    "description": "Accessible name of Product/Shared/QRCode in State=Active (BRQ-06 S1)."
+  },
+  "qrCodeInactive": "QR code is not active",
+  "@qrCodeInactive": {
+    "description": "Accessible name of Product/Shared/QRCode in State=Inactive (not yet valid or expired)."
+  },
+  "qrCodeLoading": "Loading QR code",
+  "@qrCodeLoading": {
+    "description": "Accessible name of Product/Shared/QRCode in State=Loading."
+  },
+  "locationSelected": "Selected",
+  "@locationSelected": {
+    "description": "Mark of Product/Shared/LocationCard in Selection=Selected: the place chosen while creating an event (BRQ-04 S7)."
+  },
+  "eventCancelled": "Event cancelled",
+  "@eventCancelled": {
+    "description": "Announced first by Product/Shared/EventCard in Status=Cancelled; the caller's status text may say more."
+  },
+  "mapRouteHint": "Opens the maps app",
+  "@mapRouteHint": {
+    "description": "Accessible hint of the Route button of Product/Shared/PlaceRoute: it opens 2GIS or the device's map app (BRQ-14 S3.2)."
+  },
+  "notificationUnread": "Unread",
+  "@notificationUnread": {
+    "description": "Announced by Product/Shared/NotificationItem while unread, so unread is not shown by colour alone (BRQ-10 S3)."
+  },
+  "messageSending": "Sending",
+  "@messageSending": {
+    "description": "Delivery state of an outgoing Product/Shared/MessageBubble (BRQ-09 S1)."
+  },
+  "messageSent": "Sent",
+  "@messageSent": {
+    "description": "Delivery state of an outgoing Product/Shared/MessageBubble (BRQ-09 S1 step 2)."
+  },
+  "messageFailed": "Not sent",
+  "@messageFailed": {
+    "description": "Delivery state of an outgoing Product/Shared/MessageBubble that failed (BRQ-09 A4)."
+  },
+  "messageSend": "Send message",
+  "@messageSend": {
+    "description": "Accessible name of the send button of Product/Shared/MessageComposer."
+  },
+  "messageActions": "Message actions",
+  "@messageActions": {
+    "description": "Accessible long-press action of Product/Shared/MessageBubble: opens report and block (BRQ-09 S2, S3)."
+  },
+  "adminNotAvailableTitle": "Not available for your role",
+  "adminNotAvailableDescription": "Your role cannot open this screen or this action. Ask a super admin if you need access.",
+  "@adminNotAvailableTitle": {
+    "description": "Title of the state a Web Admin screen shows when the staff role cannot open it or the server answers 403 (BRQ-13 R11)."
+  },
+  "@adminNotAvailableDescription": {
+    "description": "Description under the not-available title of the Web Admin."
+  },
+  "profileViewAvatar": "View profile photo",
+  "@profileViewAvatar": {
+    "description": "Accessibility hint of the avatar in the other-view Product/Shared/ProfileHeader: it opens the photo full screen."
+  },
+  "debugTalkerOpen": "Open Talker",
+  "@debugTalkerOpen": {
+    "description": "Label of the debug-only button that opens the Talker log viewer."
+  },
+  "registrationWallRegister": "Register",
+  "@registrationWallRegister": {
+    "description": "Primary button of the guest wall: opens registration."
+  },
+  "registrationWallSignIn": "Already have an account? Sign in",
+  "@registrationWallSignIn": {
+    "description": "Text button of the guest wall: opens sign-in for an existing account."
+  },
+  "registrationWallDocuments": "Documents and rules",
+  "@registrationWallDocuments": {
+    "description": "Link of the guest wall that opens the legal documents without sign-in (BRQ-14 S2.4, AC5)."
+  }
 }

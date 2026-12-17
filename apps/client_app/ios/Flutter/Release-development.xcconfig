@@ -1,3 +1,2 @@
 #include "Generated.xcconfig"
-PRODUCT_BUNDLE_IDENTIFIER=com.bakberdi.template.development
-APP_DISPLAY_NAME=Client App Dev
+#include "../../../../config/brand/client/development/app_identity.xcconfig"

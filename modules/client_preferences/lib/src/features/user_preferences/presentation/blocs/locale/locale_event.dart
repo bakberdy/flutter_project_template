@@ -6,4 +6,7 @@ sealed class LocaleEvent with _$LocaleEvent {
       LocaleStarted;
 
   const factory LocaleEvent.changed(String languageCode) = LocaleChanged;
+
+  /// "System default": the device language, Russian when unsupported.
+  const factory LocaleEvent.systemSelected() = LocaleSystemSelected;
 }

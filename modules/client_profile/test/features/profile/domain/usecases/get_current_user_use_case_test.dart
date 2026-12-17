@@ -1,3 +1,4 @@
+import 'package:client_profile/src/features/account_status/data/storage/in_memory_account_restriction_holder.dart';
 import 'package:client_profile/src/features/profile/domain/repositories/user_profile_repository.dart';
 import 'package:client_profile/src/features/profile/domain/usecases/get_current_user_use_case.dart';
 import 'package:core/core.dart';
@@ -8,21 +9,23 @@ import 'package:shared/shared.dart';
 
 void main() {
   late _MockUserProfileRepository repository;
+  late AccountRestrictionHolder holder;
   late GetCurrentUserUseCase useCase;
 
   setUp(() {
     repository = _MockUserProfileRepository();
-    when(repository.hasSession).thenAnswer((_) async => true);
+    when(repository.hasSession).thenAnswer((_) async => const Right(true));
     when(
       () => repository.getCurrentUser(cancelToken: any(named: 'cancelToken')),
     ).thenAnswer((_) async => Right<Failure, User>(_user));
-    useCase = GetCurrentUserUseCase(repository);
+    holder = InMemoryAccountRestrictionHolder();
+    useCase = GetCurrentUserUseCase(repository, holder);
   });
 
   test(
     'returns unauthenticated without requesting user when session is absent',
     () async {
-      when(repository.hasSession).thenAnswer((_) async => false);
+      when(repository.hasSession).thenAnswer((_) async => const Right(false));
 
       final result = await useCase(_params);
 
@@ -33,6 +36,16 @@ void main() {
     },
   );
 
+  test('an unreadable session is a failure', () async {
+    const failure = UnknownFailure(source: 'test');
+    when(repository.hasSession).thenAnswer((_) async => const Left(failure));
+
+    expect(await useCase(_params), const Left<Failure, User?>(failure));
+    verifyNever(
+      () => repository.getCurrentUser(cancelToken: any(named: 'cancelToken')),
+    );
+  });
+
   test('loads current user when session exists', () async {
     final result = await useCase(_params);
 
@@ -40,6 +53,94 @@ void main() {
     verify(
       () => repository.getCurrentUser(cancelToken: any(named: 'cancelToken')),
     ).called(1);
+  });
+
+  group('restricted accounts', () {
+    User statusOf(UserStatus status) => User(
+      id: 'user-id',
+      email: '',
+      role: UserRole.user,
+      status: status,
+      isVerified: true,
+      createdAt: DateTime.utc(2026),
+    );
+
+    void answer(UserStatus status) => when(
+      () => repository.getCurrentUser(cancelToken: any(named: 'cancelToken')),
+    ).thenAnswer((_) async => Right<Failure, User>(statusOf(status)));
+
+    test('adds the held details to a suspended account', () async {
+      final restriction = AccountRestriction(
+        status: UserStatus.suspended,
+        reason: 'Spam',
+        blockedUntil: DateTime.utc(2026, 12, 12),
+        appealCaseId: 'case-1',
+      );
+      holder.hold(restriction);
+      answer(UserStatus.suspended);
+
+      final result = await useCase(_params);
+
+      expect(
+        result.fold((_) => null, (user) => user),
+        statusOf(UserStatus.suspended).withRestriction(restriction),
+      );
+    });
+
+    test('a banned account without held details gets its status', () async {
+      answer(UserStatus.banned);
+
+      final result = await useCase(_params);
+
+      expect(
+        result.fold((_) => null, (user) => user)?.restriction,
+        const AccountRestriction(status: UserStatus.banned),
+      );
+    });
+
+    test('details of another status are not used', () async {
+      holder.hold(
+        const AccountRestriction(status: UserStatus.suspended, reason: 'old'),
+      );
+      answer(UserStatus.banned);
+
+      final result = await useCase(_params);
+
+      expect(
+        result.fold((_) => null, (user) => user)?.restriction,
+        const AccountRestriction(status: UserStatus.banned),
+      );
+    });
+
+    test('an active answer does not wipe freshly held details', () async {
+      const held = AccountRestriction(status: UserStatus.suspended);
+      holder.hold(held);
+      answer(UserStatus.active);
+
+      final result = await useCase(_params);
+
+      expect(result.fold((_) => null, (user) => user)?.restriction, isNull);
+      expect(holder.current, held);
+    });
+
+    test('restricted, then deleted: no restriction on the user', () async {
+      holder.hold(const AccountRestriction(status: UserStatus.suspended));
+      answer(UserStatus.deleted);
+
+      final result = await useCase(_params);
+
+      expect(result.fold((_) => null, (user) => user)?.restriction, isNull);
+    });
+
+    test('a guest leaves the holder alone', () async {
+      const held = AccountRestriction(status: UserStatus.suspended);
+      holder.hold(held);
+      when(repository.hasSession).thenAnswer((_) async => const Right(false));
+
+      await useCase(_params);
+
+      expect(holder.current, held);
+    });
   });
 }
 
@@ -52,7 +153,6 @@ final _user = User(
   status: UserStatus.active,
   isVerified: true,
   createdAt: DateTime.utc(2026),
-  isUserDataUploaded: true,
 );
 
 class _MockUserProfileRepository extends Mock

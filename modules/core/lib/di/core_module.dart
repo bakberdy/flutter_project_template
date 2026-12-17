@@ -1,5 +1,5 @@
 import 'package:core/api/api.dart';
-import 'package:core/config/core_app_config.dart';
+import 'package:core/config/env.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,33 +24,17 @@ abstract class CoreModule {
 
   @Named('protectedApiClient')
   @lazySingleton
-  ApiClient protectedApiClient(
-    CoreAppConfig appConfig,
-    ApiClientFactory apiClientFactory,
-  ) {
+  ApiClient protectedApiClient(ApiClientFactory apiClientFactory) {
     return apiClientFactory.createProtected(
-      config: ApiConfig(
-        baseUrl: appConfig.baseUrl,
-        connectTimeout: appConfig.connectTimeout,
-        receiveTimeout: appConfig.receiveTimeout,
-        sendTimeout: appConfig.sendTimeout,
-      ),
+      config: ApiConfig(baseUrl: Env.api.url),
     );
   }
 
   @Named('publicApiClient')
   @lazySingleton
-  ApiClient publicApiClient(
-    CoreAppConfig appConfig,
-    ApiClientFactory apiClientFactory,
-  ) {
+  ApiClient publicApiClient(ApiClientFactory apiClientFactory) {
     return apiClientFactory.createPublic(
-      config: ApiConfig(
-        baseUrl: appConfig.baseUrl,
-        connectTimeout: appConfig.connectTimeout,
-        receiveTimeout: appConfig.receiveTimeout,
-        sendTimeout: appConfig.sendTimeout,
-      ),
+      config: ApiConfig(baseUrl: Env.api.url),
     );
   }
 }

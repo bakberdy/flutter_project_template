@@ -1,0 +1,10 @@
+{
+  "BRAND_APP_NAME": "Acme",
+  "BRAND_ORGANIZATION": "com.acme",
+  "BRAND_BUNDLE_ID": "com.acme.app",
+  "BRAND_IOS_TEAM_ID": "ABCDE12345",
+  "BRAND_LOGO_ICON": "config/brand/client/production/images/icon.png",
+  "BRAND_LOGO_ICON_FOREGROUND": "config/brand/client/production/images/icon_foreground.png",
+  "BRAND_LOGO_ICON_MONOCHROME": "config/brand/client/production/images/icon_monochrome.png",
+  "BRAND_DEEP_LINK_HOSTS": "acme.example,www.acme.example"
+}

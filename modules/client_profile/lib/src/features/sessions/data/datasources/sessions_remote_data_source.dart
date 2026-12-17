@@ -1,66 +1,28 @@
-import 'package:client_profile/src/common/config/constants/client_profile_api_endpoints.dart';
-import 'package:core/core.dart';
+import 'package:client_profile/src/features/sessions/data/api/sessions_api.dart';
 import 'package:injectable/injectable.dart';
-import 'package:shared/shared.dart';
 
-abstract class SessionsRemoteDataSource {
-  Future<PaginatedResponse<UserSession>> getSessions({
-    required int pageNumber,
-    required int limit,
-    bool? isActive,
-    ApiCancelToken? cancelToken,
-  });
+/// The sessions operations of the generated `/v1` client.
+abstract interface class SessionsRemoteDataSource {
+  Future<AuthSessionPageResponse> list();
 
-  Future<void> revokeSession(String sessionId);
-  Future<void> revokeAllSessions();
+  Future<void> revoke(String sessionId);
 }
 
 @Singleton(as: SessionsRemoteDataSource)
 class SessionsRemoteDataSourceImpl implements SessionsRemoteDataSource {
-  SessionsRemoteDataSourceImpl(@Named('protectedApiClient') this._apiClient);
+  SessionsRemoteDataSourceImpl(this._api);
 
-  final ApiClient _apiClient;
+  /// Most people have a handful of devices; one page of this size holds them.
+  static const pageSize = 100;
 
-  @override
-  Future<PaginatedResponse<UserSession>> getSessions({
-    required int pageNumber,
-    required int limit,
-    bool? isActive,
-    ApiCancelToken? cancelToken,
-  }) async {
-    final queryParameters = <String, dynamic>{
-      'page_number': pageNumber,
-      'limit': limit,
-    };
-    if (isActive != null) {
-      queryParameters['is_active'] = isActive;
-    }
-    final response = await _apiClient.get<Map<String, dynamic>>(
-      ClientProfileApiEndpoints.sessions,
-      queryParameters: queryParameters,
-      cancelToken: cancelToken,
-    );
-    return PaginatedResponseModel<UserSession>.fromJson(
-      response.data ??
-          (throw const FormatException('Missing sessions response data')),
-      (Object? json) => UserSessionModel.fromJson(_requireJsonMap(json)),
-    );
-  }
+  final SessionsApi _api;
 
   @override
-  Future<void> revokeSession(String sessionId) async {
-    await _apiClient.delete<void>(ClientProfileApiEndpoints.session(sessionId));
-  }
+  Future<AuthSessionPageResponse> list() =>
+      _api.auth.authListSessions(pageNumber: 1, limit: pageSize);
 
   @override
-  Future<void> revokeAllSessions() async {
-    await _apiClient.delete<void>(ClientProfileApiEndpoints.sessions);
+  Future<void> revoke(String sessionId) async {
+    await _api.auth.authRevokeSession(sessionId: sessionId);
   }
-}
-
-Map<String, dynamic> _requireJsonMap(Object? json) {
-  if (json case final Map<String, dynamic> value) {
-    return value;
-  }
-  throw const FormatException('Invalid session response data');
 }

@@ -4,3 +4,4 @@ output-localization-file: client_auth_localizations.dart
 output-class: ClientAuthLocalizations
 output-dir: lib/gen/l10n
 nullable-getter: false
+header: "// ignore_for_file: deprecated_member_use"

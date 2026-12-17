@@ -30,6 +30,7 @@ class TalkerAnalyticsProvider implements AnalyticsProvider {
 
   void _log(String message) {
     _talker.logCustom(
+      // Talker log title, developer log metadata. hardcoded-ui-text: allow
       TalkerLog(message, title: 'Analytics', logLevel: LogLevel.info),
     );
   }

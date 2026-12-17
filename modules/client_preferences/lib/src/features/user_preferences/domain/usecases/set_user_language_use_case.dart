@@ -8,7 +8,9 @@ import 'package:shared/shared.dart';
 
 class SetUserLanguageUseCaseParams {
   const SetUserLanguageUseCaseParams({required this.language});
-  final UserLanguage language;
+
+  /// Null is "system default".
+  final UserLanguage? language;
 }
 
 @LazySingleton()
@@ -29,7 +31,7 @@ class SetUserLanguageUseCase
                   properties: {
                     AnalyticsPropertyKeys.preferenceName: 'language',
                     AnalyticsPropertyKeys.preferenceValue:
-                        params.language.languageCode,
+                        (params.language?.languageCode ?? 'system'),
                     if (failure case BackendFailure(:final message))
                       AnalyticsPropertyKeys.failureMessage: message,
                     AnalyticsPropertyKeys.failureType:
@@ -48,7 +50,7 @@ class SetUserLanguageUseCase
                   properties: {
                     AnalyticsPropertyKeys.preferenceName: 'language',
                     AnalyticsPropertyKeys.preferenceValue:
-                        params.language.languageCode,
+                        (params.language?.languageCode ?? 'system'),
                   },
                 ),
               ),

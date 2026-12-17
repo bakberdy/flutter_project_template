@@ -1,0 +1,166 @@
+import 'dart:async';
+
+import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
+import 'package:client_profile/src/features/sessions/domain/entities/device_session.dart';
+import 'package:client_profile/src/features/sessions/presentation/blocs/sessions/sessions_bloc.dart';
+import 'package:client_profile/src/features/sessions/presentation/screens/sessions_screen.dart';
+import 'package:core/core.dart';
+import 'package:design_system/design_system.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared/shared.dart';
+
+import '../../../../../design_system/test/support/package_assets.dart';
+import '../support/session_fixtures.dart';
+
+class _MockBloc extends Mock implements SessionsBloc {}
+
+void main() {
+  usePackageAssets();
+
+  late _MockBloc bloc;
+
+  setUpAll(() {
+    registerFallbackValue(const SessionsEvent.started());
+  });
+
+  setUp(() {
+    bloc = _MockBloc();
+    when(() => bloc.stream).thenAnswer((_) => const Stream.empty());
+    when(() => bloc.add(any())).thenReturn(null);
+    when(bloc.close).thenAnswer((_) async {});
+  });
+
+  Future<void> pump(
+    WidgetTester tester,
+    SessionsState state, {
+    String locale = 'en',
+  }) async {
+    when(() => bloc.state).thenReturn(state);
+    tester.view.physicalSize = const Size(600, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: Locale(locale),
+        theme: DsTheme.light(),
+        localizationsDelegates: const [
+          ...GlobalMaterialLocalizations.delegates,
+          ClientProfileLocalizations.delegate,
+          DesignSystemLocalizations.delegate,
+          SharedLocalizations.delegate,
+        ],
+        supportedLocales: ClientProfileLocalizations.supportedLocales,
+        home: BlocProvider<SessionsBloc>.value(
+          value: bloc,
+          child: const SessionsScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  SessionsState loaded(List<DeviceSession> sessions) => SessionsState(
+    listStatus: const StateStatus.success(),
+    sessions: sessions,
+  );
+
+  Finder revokeOthers() =>
+      find.widgetWithText(DsListAction, 'Sign out all other devices');
+
+  testWidgets('lists the devices and marks this one', (tester) async {
+    await pump(tester, loaded([thisDevice, tablet, browser]));
+
+    expect(find.text('Devices'), findsOneWidget);
+    expect(find.text('iPhone 17 · iOS'), findsOneWidget);
+    expect(find.textContaining('This device'), findsOneWidget);
+    expect(find.text('Pixel Tablet · Android'), findsOneWidget);
+    expect(find.text('Web'), findsOneWidget);
+    expect(find.text('No other devices'), findsNothing);
+  });
+
+  testWidgets('with no other device: empty state and the action is off', (
+    tester,
+  ) async {
+    await pump(tester, loaded([thisDevice]));
+
+    expect(find.text('No other devices'), findsOneWidget);
+    expect(tester.widget<DsListAction>(revokeOthers()).onPressed, isNull);
+  });
+
+  testWidgets('Sign out all other devices asks first, then revokes', (
+    tester,
+  ) async {
+    await pump(tester, loaded([thisDevice, tablet]));
+    expect(tester.widget<DsListAction>(revokeOthers()).onPressed, isNotNull);
+
+    await tester.tap(revokeOthers());
+    await tester.pumpAndSettle();
+    expect(find.text('Sign out all other devices?'), findsOneWidget);
+    verifyNever(() => bloc.add(any()));
+    await tester.tap(
+      find.widgetWithText(DsButton, 'Sign out all other devices'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      verify(() => bloc.add(captureAny())).captured.single,
+      const SessionsEvent.revokeOthersRequested(),
+    );
+  });
+
+  testWidgets('the action is inert while a revoke runs', (tester) async {
+    await pump(
+      tester,
+      loaded([thisDevice, tablet]).copyWith(revokingSessionId: 's-2'),
+    );
+
+    expect(tester.widget<DsListAction>(revokeOthers()).onPressed, isNull);
+  });
+
+  testWidgets('offline shows the state with Retry', (tester) async {
+    await pump(
+      tester,
+      const SessionsState(
+        listStatus: StateStatus.error(NoConnectionFailure(source: 't')),
+      ),
+    );
+
+    expect(find.text('No connection'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    await tester.pump();
+
+    expect(
+      verify(() => bloc.add(captureAny())).captured.single,
+      const SessionsEvent.refreshed(),
+    );
+  });
+
+  testWidgets('a retry keeps the error on screen with Retry loading', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const SessionsState(
+        listStatus: StateStatus.loading(),
+        listFailure: NoConnectionFailure(source: 't'),
+      ),
+    );
+
+    expect(find.text('No connection'), findsOneWidget);
+    final page = tester.widget<DsAnswerPage>(find.byType(DsAnswerPage));
+    expect(page.primaryActionLoading, isTrue);
+  });
+
+  testWidgets('ru and kk show the texts', (tester) async {
+    for (final (locale, title) in [
+      ('ru', 'Устройства'),
+      ('kk', 'Құрылғылар'),
+    ]) {
+      await pump(tester, loaded([thisDevice]), locale: locale);
+      expect(find.text(title), findsOneWidget);
+    }
+  });
+}

@@ -1,0 +1,51 @@
+# Generates three slices of the `/v1` client from the architecture
+# contract (`contracts/openapi.yaml`), each with the components its
+# operations reference:
+# - `auth`: `openapi/auth.yaml`, the `auth` tag;
+# - `registration`: `openapi/registration.yaml`, the operations
+#   `users_register_user` and `legal_documents_list_current`;
+# - `app_config`: `openapi/app_config.yaml`, the operation
+#   `app_configs_get_config`, narrowed to the version gate: `map`, `limits`
+#   and `fetched_at` are left out of `AppConfigResponse` and unknown keys
+#   are accepted, so a field added to the response never hides an update.
+#   `update` is a plain string and `platform` is left out: an unknown
+#   `update` value reads as `none`. Keep all of it when the slice is
+#   refreshed.
+# To update, replace the slice file and run, from this package:
+#   dart run swagger_parser
+#   dart run build_runner build --delete-conflicting-outputs
+# The client headers (language, platform, app version, client instance)
+# are sent by the core headers providers, so they are not method arguments.
+swagger_parser:
+  generation:
+    http_client: dio
+    serializer: json_serializable
+    prune_unused_models: true
+    exclude_parameters:
+      - name: Accept-Language
+        in: header
+      - name: X-Client-Platform
+        in: header
+      - name: X-App-Version
+        in: header
+      - name: X-Client-Instance
+        in: header
+  inputs:
+    auth:
+      schema_path: openapi/auth.yaml
+      output_directory: lib/src/features/auth/data/api
+      generation:
+        root_api_class_name: AuthApi
+        operation_filters:
+          include_tags:
+            - auth
+    registration:
+      schema_path: openapi/registration.yaml
+      output_directory: lib/src/features/registration/data/api
+      generation:
+        root_api_class_name: RegistrationApi
+    app_config:
+      schema_path: openapi/app_config.yaml
+      output_directory: lib/src/features/app_update/data/api
+      generation:
+        root_api_class_name: AppConfigApi

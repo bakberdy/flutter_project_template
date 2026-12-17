@@ -1,45 +1,17 @@
 {
   "@@locale": "ru",
-  "home": "Главная",
-  "profile": "Профиль",
-  "homeItem": "Элемент {number}",
-  "@homeItem": {
-    "placeholders": {
-      "number": {"type": "int"}
-    }
-  },
-  "profilePreferencesNotificationsAndSounds": "Уведомления и звуки",
-  "profilePreferencesAppearance": "Внешний вид",
-  "profilePreferencesLanguage": "Язык",
-  "profilePreferencesDevices": "Устройства",
-  "profileSupportFaq": "FAQ",
-  "profileSupportSupport": "Поддержка",
-  "appVersionWithBuild": "Версия {version} ({buildNumber})",
-  "@appVersionWithBuild": {
-    "placeholders": {
-      "version": {"type": "String"},
-      "buildNumber": {"type": "String"}
-    }
-  },
-  "appNameValue": "Приложение: {appName}",
-  "@appNameValue": {
-    "placeholders": {"appName": {"type": "String"}}
-  },
-  "appPackageNameValue": "Пакет: {packageName}",
-  "@appPackageNameValue": {
-    "placeholders": {"packageName": {"type": "String"}}
-  },
-  "appBuildNumberValue": "Номер сборки: {buildNumber}",
-  "@appBuildNumberValue": {
-    "placeholders": {"buildNumber": {"type": "String"}}
-  },
-  "profileAvatarRemoveDialogTitle": "Удалить аватар?",
-  "profileAvatarRemoveDialogMessage": "Текущий аватар будет удалён из вашего профиля.",
-  "profileAvatarActionRemove": "Удалить аватар",
-  "profileAvatarRemovedSuccessMessage": "Аватар успешно удалён",
-  "profileAvatarUpdatedSuccessMessage": "Аватар успешно обновлён",
-  "dismiss": "Закрыть",
+  "mainNavigationHome": "Главная",
+  "homeTitle": "Здесь пока пусто",
+  "homeDescription": "Отсюда начинается ваше приложение.",
+  "mainNavigationNotifications": "Уведомления",
+  "mainNavigationProfile": "Профиль",
   "sessionLoadFailureTitle": "Не удалось загрузить сессию",
-  "sessionLoadFailureMessage": "Проверьте подключение и повторите попытку.",
-  "retry": "Повторить"
+  "retry": "Повторить",
+  "sessionExpiredTitle": "Сессия истекла",
+  "sessionExpiredDescription": "Войдите снова, чтобы продолжить с того же места.",
+  "sessionExpiredSignIn": "Войти",
+  "sessionExpiredNotNow": "Не сейчас",
+  "sessionRevokedTitle": "Вы вышли из аккаунта",
+  "sessionRevokedDescription": "Войдите снова, чтобы продолжить.",
+  "sessionRevokedOk": "Понятно"
 }

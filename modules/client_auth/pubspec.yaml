@@ -5,14 +5,16 @@ version: 0.1.0
 resolution: workspace
 
 environment:
-  sdk: ^3.12.0
-  flutter: ">=3.44.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
 
   auto_route: ^11.1.0
+  brand:
+    path: ../../config/brand
   core:
     path: ../core
   design_system:
@@ -20,26 +22,50 @@ dependencies:
   shared:
     path: ../shared
   dartz: ^0.10.1
+  bloc_concurrency: ^0.3.0
   flutter_bloc: ^9.1.1
   freezed_annotation: ^3.1.0
   get_it: ^9.2.0
   injectable: ^3.0.0
 
+  intl: ^0.20.2
+  lottie: ^3.3.3
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.11.1
+  dio: ^5.9.0
+  retrofit: ^4.10.0
+  json_annotation: ^4.12.0
+  clock: ^1.1.2
+  equatable: ^3.0.0
+  characters: ^1.4.0
+  google_sign_in: ^7.2.0
+  crypto: ^3.0.8
+  sign_in_with_apple: ^8.2.0
+  url_launcher: ^6.3.2
+
 dev_dependencies:
+  client_test_support:
+    path: ../../packages/client_test_support
   auto_route_generator: ^10.5.0
   build_runner: ^2.13.0
   flutter_gen_runner: ^5.13.0+1
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  freezed: ^3.2.5
+  freezed: ^4.0.1
   injectable_generator: ^3.0.2
   mocktail: ^1.0.5
+  swagger_parser: ^2.4.0
+  retrofit_generator: ^10.3.3
+  json_serializable: ^6.13.0
 
 flutter:
   generate: true
   assets:
     - assets/client_auth/
+    - assets/client_auth/animations/
+    - assets/client_auth/illustrations/
 
 flutter_gen:
   assets:

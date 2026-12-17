@@ -20,9 +20,7 @@ class $AssetsClientPreferencesGen {
   List<String> get values => [aGitkeep];
 }
 
-class Assets {
-  const Assets._();
-
+abstract final class Assets {
   static const String package = 'client_preferences';
 
   static const $AssetsClientPreferencesGen clientPreferences =

@@ -1,0 +1,13 @@
+name: brand
+description: Brand identity of the apps. BrandConfig reads the brand values passed as compile-time defines.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

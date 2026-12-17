@@ -3,8 +3,9 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:project_lints/src/architecture/architecture_config.dart';
 
-typedef ArchitecturePolicyResolver =
-    ArchitecturePolicy? Function(String filePath);
+typedef ArchitecturePolicyResolver = ArchitecturePolicy? Function(
+  String filePath,
+);
 
 class ArchitecturePolicy {
   ArchitecturePolicy({

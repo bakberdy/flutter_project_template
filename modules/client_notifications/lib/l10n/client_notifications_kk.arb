@@ -1,0 +1,69 @@
+{
+  "@@locale": "kk",
+  "notificationsTitle": "Хабарландырулар",
+  "notificationsMarkAllRead": "Барлығын оқу",
+  "notificationsToday": "Бүгін",
+  "notificationsEarlier": "Бұрын",
+  "notificationsEmptyTitle": "Әзірге жаңалық жоқ",
+  "notificationsEmptyDescription": "Кездесулеріңіз бен сұрауларыңыздағы өзгерістер осында көрсетіледі.",
+  "notificationsOfflineBanner": "Байланыс жоқ. Соңғы сақталған тізім көрсетілді.",
+  "notificationsLoadFailedTitle": "Хабарландыруларды жүктеу мүмкін болмады",
+  "notificationsLoadFailedDescription": "Байланысты тексеріп, қайталап көріңіз.",
+  "notificationsRetry": "Қайталау",
+  "notificationsMarkAllFailed": "Хабарландыруларды оқылды деп белгілеу мүмкін болмады. Қайталап көріңіз.",
+  "pushExplainTitle": "Хабарландыруларды қосыңыз",
+  "pushExplainMessage": "Өтінімдеріңіз бен кездесулердегі өзгерістер туралы хабарлаймыз және басталар алдында еске саламыз.",
+  "pushExplainEnable": "Қосу",
+  "pushExplainLater": "Қазір емес",
+  "pushDeniedTitle": "Хабарландырулар өшірулі",
+  "pushDeniedMessage": "Барлығы бұрынғыша осында болады. Телефонға хабарландыру алу үшін оларды жүйе параметрлерінен қосыңыз.",
+  "pushDeniedOpenSettings": "Параметрлерді ашу",
+  "notificationSettingsTitle": "Хабарландыру параметрлері",
+  "notificationSettingsOpen": "Хабарландыру параметрлері",
+  "notificationSettingsSaveFailed": "Сақтау мүмкін болмады. Қайталап көріңіз.",
+  "notificationSettingsOptionalHeader": "Өзіңіз таңдайсыз",
+  "notificationSettingsOptionalFooter": "Өшірілген түр бойынша пуш келмейді және «Хабарландыруларда» жазба болмайды.",
+  "notificationSettingsLockedHeader": "Әрқашан қосулы",
+  "notificationSettingsLockedFooter": "Олар аккаунтыңызға, өтінімдеріңізге және кездесулердегі өзгерістерге қатысты, сондықтан өшірілмейді.",
+  "notificationSettingsAlwaysOn": "Қосулы",
+  "notificationSettingsMarketingLabel": "Ұсыныстар мен жаңалықтар",
+  "notificationSettingsMarketingDescription": "Кездесулер іріктемесі мен қолданба жаңалықтары, 7 күнде {count} реттен артық емес.",
+  "notificationSettingsMarketingResetTitle": "Бұл келісімді жаңарттық",
+  "notificationSettingsMarketingResetMessage": "Мәтіні өзгергендіктен, ол өшірілді. Ұсыныстар мен жаңалықтарды алғыңыз келсе, қайта белгілеңіз.",
+  "notificationTypeJoinRequests": "Менің кездесулеріме өтінімдер",
+  "notificationTypeRequestAnswers": "Өтінімдеріме жауаптар",
+  "notificationTypeWaitlist": "Күту тізімінен орын",
+  "notificationTypeEventChanged": "Кездесулердегі өзгерістер",
+  "notificationTypeEventCancelled": "Кездесулердің тоқтатылуы",
+  "notificationTypeReminder24h": "Бір күн бұрын еске салу",
+  "notificationTypeReminder2h": "2 сағат бұрын еске салу",
+  "notificationTypeEventReview": "Менің кездесулерімнің жариялануы",
+  "notificationTypeChat": "Чаттағы хабарлар",
+  "notificationTypeCases": "Менің шағымдарым",
+  "notificationTypeDecisions": "Модерация шешімдері",
+  "notificationTypeInvitations": "Кездесулерге шақырулар",
+  "notificationTypeAccount": "Кірулер және аккаунт",
+  "notificationTypeDataExport": "Деректерімді жүктеу",
+  "notificationTypeCheckOff": "Кім келгенін белгілеу туралы еске салу",
+  "notificationTypeOther": "Басқа",
+  "notificationsWallTitle": "Мұнда хабарландырулар болады",
+  "@notificationsWallTitle": {
+    "description": "Title of the guest wall of the notifications tab."
+  },
+  "notificationsWallDescription": "Тіркелгеннен кейін мұнда кездесулеріңіздегі өзгерістер, өтінімдер мен өтініштерге жауаптар келеді.",
+  "@notificationsWallDescription": {
+    "description": "Description under the title of the guest wall of the notifications tab."
+  },
+  "notificationsWallBenefitChanges": "Кездесулеріңізді ауыстыру және болдырмау",
+  "@notificationsWallBenefitChanges": {
+    "description": "What an account unlocks: a benefit row of the guest wall of the notifications tab."
+  },
+  "notificationsWallBenefitReplies": "Өтінімдер мен өтініштерге жауаптар",
+  "@notificationsWallBenefitReplies": {
+    "description": "What an account unlocks: a benefit row of the guest wall of the notifications tab."
+  },
+  "notificationsWallBenefitInvitations": "Кездесуге шақырулар",
+  "@notificationsWallBenefitInvitations": {
+    "description": "What an account unlocks: a benefit row of the guest wall of the notifications tab."
+  }
+}

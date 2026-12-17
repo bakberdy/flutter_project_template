@@ -1,0 +1,10 @@
+{
+  "BRAND_APP_NAME": "Example App",
+  "BRAND_ORGANIZATION": "example.dummy",
+  "BRAND_BUNDLE_ID": "example.dummy.app",
+  "BRAND_IOS_TEAM_ID": "ZZZZZ99999",
+  "BRAND_LOGO_ICON": "config/brand/client/production/images/icon.png",
+  "BRAND_LOGO_ICON_FOREGROUND": "config/brand/client/production/images/icon_foreground.png",
+  "BRAND_LOGO_ICON_MONOCHROME": "config/brand/client/production/images/icon_monochrome.png",
+  "BRAND_DEEP_LINK_HOSTS": "example.invalid,www.example.invalid"
+}

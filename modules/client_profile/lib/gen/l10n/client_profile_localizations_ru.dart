@@ -1,5 +1,8 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'client_profile_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15,18 +18,6 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
   String get dismiss => 'Закрыть';
 
   @override
-  String get profileAvatarActionChange => 'Изменить аватар';
-
-  @override
-  String get profileAvatarActionRemove => 'Удалить аватар';
-
-  @override
-  String get profileAvatarActionView => 'Посмотреть аватар';
-
-  @override
-  String get profileEditFullNameLabel => 'Полное имя';
-
-  @override
   String get profileEditDiscardChanges => 'Выйти без сохранения';
 
   @override
@@ -37,84 +28,10 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
   String get profileEditDiscardChangesTitle => 'Выйти без сохранения?';
 
   @override
-  String get profileEditInvalidOtpMessage =>
-      'Код не подошёл. Проверьте его и попробуйте ещё раз.';
-
-  @override
   String get profileEditLogout => 'Выйти';
 
   @override
-  String get profileEditLogoutDialogMessage =>
-      'Чтобы снова получить доступ к аккаунту, потребуется войти.';
-
-  @override
-  String get profileEditLogoutDialogTitle => 'Выйти?';
-
-  @override
-  String profileEditOtpBottomSheetDescription(String phoneNumber) {
-    return 'Мы отправили 6-значный код на номер $phoneNumber. Введите его, чтобы подтвердить номер.';
-  }
-
-  @override
-  String get profileEditOtpBottomSheetTitle => 'Введите код подтверждения';
-
-  @override
-  String get profileEditPhoneNumberLabel => 'Номер телефона';
-
-  @override
-  String get profileEditPhoneNumberInvalidFormatMessage =>
-      'Введите 10 цифр номера телефона.';
-
-  @override
-  String get profileEditPhoneVerificationPrompt =>
-      'Номер телефона не подтверждён';
-
-  @override
-  String profileEditPhoneVerificationRequestMessage(String phoneNumber) {
-    return 'Отправить код на $phoneNumber?';
-  }
-
-  @override
-  String get profileEditPhoneVerificationRequestTitle =>
-      'Подтвердить номер телефона';
-
-  @override
-  String get profileEditPhoneVerificationSendCode => 'Отправить';
-
-  @override
-  String get profileEditPhoneVerified => 'Подтверждён';
-
-  @override
-  String get profileEditRemoveAccount => 'Удалить аккаунт';
-
-  @override
-  String get profileEditRemoveAccountDialogMessage =>
-      'Будет отправлен запрос на удаление аккаунта, после чего вы выйдете.';
-
-  @override
-  String get profileEditRemoveAccountDialogTitle => 'Удалить аккаунт?';
-
-  @override
-  String get profileEditSaveChanges => 'Сохранить изменения';
-
-  @override
   String get profileEditTitle => 'Редактировать профиль';
-
-  @override
-  String get profileEditVerifyNow => 'Подтвердить';
-
-  @override
-  String get profileSavedSuccessMessage => 'Профиль успешно сохранён';
-
-  @override
-  String get revokeAllSessions => 'Отозвать всё';
-
-  @override
-  String get revokeAllSessionsDialogMessage =>
-      'Потребуется повторный вход на всех устройствах.';
-
-  @override
-  String get revokeAllSessionsDialogTitle => 'Отозвать все сеансы?';
 
   @override
   String get revokeSession => 'Отозвать';
@@ -127,9 +44,6 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
   String get revokeSessionDialogTitle => 'Отозвать этот сеанс?';
 
   @override
-  String get sessionsListEmptyTitle => 'Сеансов пока нет';
-
-  @override
   String get sessionsRetry => 'Повторить';
 
   @override
@@ -138,21 +52,52 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
   }
 
   @override
-  String get sessionsTitle => 'Сеансы';
+  String get sessionsTitle => 'Устройства';
 
   @override
-  String get userBlockedMessage =>
-      'Ваш аккаунт заблокирован. Обратитесь в поддержку, если считаете, что это ошибка.';
+  String get accountRestrictedSuspendedTitle => 'Ваш аккаунт приостановлен';
 
   @override
-  String get userBlockedTitle => 'Аккаунт заблокирован';
+  String get accountRestrictedBannedTitle => 'Ваш аккаунт заблокирован';
+
+  @override
+  String get accountRestrictedGenericReason =>
+      'Модератор ограничил ваш аккаунт.';
+
+  @override
+  String accountRestrictedUntil(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Приостановлен до $dateString';
+  }
+
+  @override
+  String get accountRestrictedCheckAgain => 'Проверить снова';
+
+  @override
+  String get accountRestrictedSignOut => 'Выйти';
+
+  @override
+  String get userDeletionRequestedTitle => 'Аккаунт ожидает удаления';
 
   @override
   String get userDeletionRequestedMessage =>
-      'Запрос на удаление аккаунта обрабатывается. Пока удаление не завершено, доступ к приложению закрыт.';
+      'Этот аккаунт поставлен на удаление, поэтому войти в него нельзя.';
 
   @override
-  String get userDeletionRequestedTitle => 'Запрошено удаление';
+  String userDeletionRequestedDueOn(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Он будет удалён $dateString.';
+  }
+
+  @override
+  String get userDeletionBackToApp => 'Вернуться в приложение';
+
+  @override
+  String get userDeletionSignOut => 'Выйти';
 
   @override
   String get userDeletedTitle => 'Ваш аккаунт удалён';
@@ -160,4 +105,286 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
   @override
   String get userDeletedMessage =>
       'Этот аккаунт был окончательно удалён. Чтобы продолжить, войдите в другой аккаунт.';
+
+  @override
+  String get ownProfileLoadingTitle => 'Загружаем ваш профиль';
+
+  @override
+  String get ownProfileLoadingDescription => 'Это займёт немного времени.';
+
+  @override
+  String get ownProfileErrorTitle => 'Не удалось загрузить профиль';
+
+  @override
+  String get ownProfileOfflineTitle => 'Нет подключения';
+
+  @override
+  String get ownProfileOfflineDescription =>
+      'Подключитесь к интернету и повторите попытку.';
+
+  @override
+  String get ownProfileRetry => 'Повторить';
+
+  @override
+  String get ownProfileEdit => 'Изменить';
+
+  @override
+  String get profileEditorSaved => 'Сохранено';
+
+  @override
+  String get profileEditorNameLabel => 'Имя';
+
+  @override
+  String profileEditorNameHelper(int min, int max) {
+    return '$min–$max символов';
+  }
+
+  @override
+  String profileEditorNameTooShort(int min) {
+    return 'Имя должно содержать не менее $min символов';
+  }
+
+  @override
+  String profileEditorNameTooLong(int max) {
+    return 'Имя должно содержать не более $max символов';
+  }
+
+  @override
+  String profileEditorNameInvalid(int min, int max) {
+    return 'Имя должно содержать $min–$max символов';
+  }
+
+  @override
+  String get profileEditorNameNotAllowed =>
+      'Это имя не разрешено правилами сообщества. Выберите другое.';
+
+  @override
+  String get photoSheetAvatarTitle => 'Фото профиля';
+
+  @override
+  String get photoChange => 'Изменить фото';
+
+  @override
+  String get photoDescribe => 'Описание фото';
+
+  @override
+  String get photoRemove => 'Удалить фото';
+
+  @override
+  String get photoEditorTitle => 'Обрезка фото';
+
+  @override
+  String get photoUpdated => 'Фото обновлено';
+
+  @override
+  String get photoRemoved => 'Фото удалено';
+
+  @override
+  String get photoUndo => 'Отменить';
+
+  @override
+  String get photoDescriptionLabel => 'Описание';
+
+  @override
+  String photoDescriptionHelper(int max) {
+    return 'До $max символов. Его зачитывают программы чтения с экрана.';
+  }
+
+  @override
+  String get photoDescriptionSave => 'Сохранить';
+
+  @override
+  String get photoDescriptionSaved => 'Описание сохранено';
+
+  @override
+  String get photoErrorTooLarge =>
+      'Фото больше 10 МБ. Выберите файл меньшего размера.';
+
+  @override
+  String get photoErrorFormat =>
+      'Используйте фото в формате JPEG, PNG или HEIC.';
+
+  @override
+  String get photoAccessTitle => 'Разрешите доступ к фото';
+
+  @override
+  String get photoAccessDescription =>
+      'Приложению нужен доступ к фотографиям на устройстве, чтобы поставить фото. Профиль не изменился.';
+
+  @override
+  String get photoAccessOpenSettings => 'Открыть настройки';
+
+  @override
+  String get sessionsThisDevice => 'Это устройство';
+
+  @override
+  String get sessionsPlatformIos => 'iOS';
+
+  @override
+  String get sessionsPlatformAndroid => 'Android';
+
+  @override
+  String get sessionsPlatformWeb => 'Веб';
+
+  @override
+  String get sessionsOthersEmptyTitle => 'Других устройств нет';
+
+  @override
+  String get sessionsOthersEmptyDescription =>
+      'Вы вошли только на этом устройстве.';
+
+  @override
+  String get revokeOthers => 'Выйти на всех остальных устройствах';
+
+  @override
+  String get revokeOthersDialogTitle => 'Выйти на всех остальных устройствах?';
+
+  @override
+  String get revokeOthersDialogMessage =>
+      'На остальных устройствах нужно будет войти снова. Здесь вы останетесь в аккаунте.';
+
+  @override
+  String get revokeCurrentDialogTitle => 'Выйти на этом устройстве?';
+
+  @override
+  String get revokeCurrentDialogMessage =>
+      'На этом устройстве нужно будет войти снова.';
+
+  @override
+  String get sessionsOfflineTitle => 'Нет подключения';
+
+  @override
+  String get sessionsErrorTitle => 'Не удалось загрузить устройства';
+
+  @override
+  String get deleteAccountTitle => 'Удаление аккаунта';
+
+  @override
+  String get deleteAccountHeadline => 'Удалить аккаунт?';
+
+  @override
+  String get deleteAccountIntro => 'Прежде чем продолжить, вот что произойдёт:';
+
+  @override
+  String deleteAccountErasure(int days) {
+    return 'Ваши персональные данные будут удалены не позднее чем через $days рабочих дней. Вы выйдете сразу и больше не сможете войти.';
+  }
+
+  @override
+  String get deleteAccountDeletedUser =>
+      'Другие люди увидят ваш профиль как «Удалённый пользователь».';
+
+  @override
+  String get deleteAccountAction => 'Удалить аккаунт';
+
+  @override
+  String get deleteAccountDialogTitle => 'Удалить аккаунт?';
+
+  @override
+  String get deleteAccountDialogMessage => 'Это нельзя отменить.';
+
+  @override
+  String get deleteAccountConfirm => 'Удалить аккаунт';
+
+  @override
+  String get deleteAccountLoadingTitle => 'Проверяем аккаунт';
+
+  @override
+  String get deleteAccountErrorTitle => 'Не удалось загрузить сведения';
+
+  @override
+  String get dataExportTitle => 'Скачать мои данные';
+
+  @override
+  String get dataExportIntro =>
+      'Вы можете получить копию своих данных: профиль и согласия. Копия готовится файлом, обычно в течение суток и не позднее чем через 15 рабочих дней.';
+
+  @override
+  String dataExportPreparing(String requested, String due) {
+    return 'Готовится. Запрошено $requested; будет готово не позднее $due.';
+  }
+
+  @override
+  String dataExportReady(String expires) {
+    return 'Готово. Ссылка в приложении действует до $expires.';
+  }
+
+  @override
+  String get dataExportExpired =>
+      'Срок ссылки истёк. Можно запросить новую копию.';
+
+  @override
+  String dataExportNextRequest(String when) {
+    return 'Запросить снова можно после $when.';
+  }
+
+  @override
+  String get dataExportRequest => 'Запросить копию';
+
+  @override
+  String get dataExportRequestNew => 'Запросить новую копию';
+
+  @override
+  String get dataExportRefresh => 'Обновить статус';
+
+  @override
+  String get dataExportDownload => 'Скачать';
+
+  @override
+  String get dataExportLoadingTitle => 'Проверяем копию данных';
+
+  @override
+  String get dataExportErrorTitle => 'Не удалось загрузить статус';
+
+  @override
+  String get profileEditorCancel => 'Отмена';
+
+  @override
+  String get profileEditorDone => 'Готово';
+
+  @override
+  String get dataExportContentsHeader => 'Что будет в файле';
+
+  @override
+  String get dataExportContentProfile => 'Профиль и согласия';
+
+  @override
+  String get dataExportContentsFooter =>
+      'Данных других людей в файле не будет.';
+
+  @override
+  String get profileWallTitle => 'Создайте свой профиль';
+
+  @override
+  String get profileWallDescription =>
+      'С профилем можно настроить приложение под себя и управлять своими данными.';
+
+  @override
+  String get profileWallBenefitProfile => 'Профиль с именем и фото';
+
+  @override
+  String get profileWallBenefitSettings => 'Настройки, согласия и данные';
+
+  @override
+  String appVersionWithBuild(String version, String buildNumber) {
+    return 'Версия $version ($buildNumber)';
+  }
+
+  @override
+  String appNameValue(String appName) {
+    return 'Приложение: $appName';
+  }
+
+  @override
+  String appPackageNameValue(String packageName) {
+    return 'Пакет: $packageName';
+  }
+
+  @override
+  String appBuildNumberValue(String buildNumber) {
+    return 'Номер сборки: $buildNumber';
+  }
+
+  @override
+  String get profileSettings => 'Настройки';
 }

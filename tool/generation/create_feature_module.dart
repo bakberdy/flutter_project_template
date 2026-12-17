@@ -15,7 +15,7 @@ Options:
 
 Examples:
   dart run tool/generation/create_feature_module.dart client_orders
-  dart run tool/generation/create_feature_module.dart admin_reports --feature reports
+  dart run tool/generation/create_feature_module.dart example_reports --feature reports
 ''';
 
 Future<void> main(List<String> arguments) async {
@@ -134,8 +134,8 @@ version: 0.1.0
 resolution: workspace
 
 environment:
-  sdk: ^3.12.0
-  flutter: ">=3.44.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
@@ -150,7 +150,7 @@ dependencies:
   shared:
     path: ../shared
   dartz: ^0.10.1
-  equatable: ^2.0.8
+  equatable: ^3.0.0
   flutter_bloc: ^9.1.1
   freezed_annotation: ^3.1.0
   get_it: ^9.2.0
@@ -164,7 +164,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  freezed: ^3.2.5
+  freezed: ^4.0.1
   injectable_generator: ^3.0.2
   json_serializable: ^6.13.0
   mocktail: ^1.0.5
@@ -228,6 +228,7 @@ output-dir: lib/gen/l10n
 output-localization-file: ${moduleName}_localizations.dart
 output-class: ${moduleClass}Localizations
 nullable-getter: false
+header: "// ignore_for_file: deprecated_member_use"
 ''',
   );
   _write(

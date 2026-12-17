@@ -5,13 +5,14 @@ version: 0.1.0
 resolution: workspace
 
 environment:
-  sdk: ^3.12.0
-  flutter: ">=3.44.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
 
+  app_settings: ^9.0.1
   auto_route: ^11.1.0
   bloc_concurrency: ^0.3.0
   core:
@@ -20,32 +21,46 @@ dependencies:
     path: ../design_system
   shared:
     path: ../shared
+  clock: ^1.1.2
   dartz: ^0.10.1
-  equatable: ^2.0.8
+  equatable: ^3.0.0
   flutter_bloc: ^9.1.1
-  flutter_slidable: ^4.0.3
+  flutter_slidable: ^5.2.0
+  image_cropper: ^14.0.0
+  image_picker: ^1.2.1
+  url_launcher: ^6.3.2
   freezed_annotation: ^3.1.0
   get_it: ^9.2.0
   injectable: ^3.0.0
   intl: ^0.20.2
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.11.1
+  dio: ^5.9.0
+  retrofit: ^4.10.0
+  json_annotation: ^4.12.0
 
 dev_dependencies:
+  client_test_support:
+    path: ../../packages/client_test_support
   auto_route_generator: ^10.5.0
   build_runner: ^2.13.0
   flutter_gen_runner: ^5.13.0+1
   flutter_test:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
   flutter_lints: ^6.0.0
-  freezed: ^3.2.5
+  freezed: ^4.0.1
   injectable_generator: ^3.0.2
   mocktail: ^1.0.5
+  swagger_parser: ^2.4.0
+  retrofit_generator: ^10.3.3
+  json_serializable: ^6.13.0
 
 flutter:
   generate: true
   assets:
     - assets/client_profile/
+    - assets/client_profile/illustrations/
 
 flutter_gen:
   assets:

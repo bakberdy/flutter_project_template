@@ -1,0 +1,10 @@
+# Gitleaks configuration: the default rules, with test code excluded.
+# Test files hold made-up fixtures (sample tokens, fake ids) that match the
+# generic secret rules. Production code, config and docs are still scanned.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Test code and fixtures"
+paths = ['''(^|/)test/''']

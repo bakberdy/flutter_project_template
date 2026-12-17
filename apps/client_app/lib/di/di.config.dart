@@ -9,7 +9,9 @@
 // coverage:ignore-file
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'package:client_auth/client_auth.dart' as _i798;
+import 'package:client_notifications/client_notifications.dart' as _i692;
 import 'package:client_preferences/client_preferences.dart' as _i344;
 import 'package:client_profile/client_profile.dart' as _i559;
 import 'package:core/core.dart' as _i494;
@@ -27,6 +29,7 @@ extension GetItInjectableX on _i174.GetIt {
     await _i798.ClientAuthPackageModule().init(gh);
     await _i559.ClientProfilePackageModule().init(gh);
     await _i344.ClientPreferencesPackageModule().init(gh);
+    await _i692.ClientNotificationsPackageModule().init(gh);
     return this;
   }
 }

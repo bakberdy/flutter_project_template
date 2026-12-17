@@ -1,38 +1,59 @@
+import 'package:core/api/internal/extensions.dart';
 import 'package:core/api/models/api_exception.dart';
 import 'package:core/domain/failures/failure.dart';
 import 'package:core/shared/mappers/http_error_mapper.dart';
 import 'package:core/shared/models/http_error_model.dart';
 import 'package:core/utils/typedef.dart';
+import 'package:dio/dio.dart';
 
 extension ExceptionX on Exception {
   Future<Failure> toFailure({required String source}) async {
-    final e = this;
+    // Generated `/v1` clients call Dio directly.
+    final e = switch (this) {
+      final DioException dio => dio.toApiException(),
+      final other => other,
+    };
     if (e is ApiException) {
       final clientFailure = _clientApiFailure(e, source);
       if (clientFailure != null) {
         return clientFailure;
       }
 
-      final responseData = e.response?.data;
-      final data = responseData is DataMap ? responseData : null;
-      HttpErrorModel? error;
-      if (data != null) {
-        try {
-          error = HttpErrorModel.fromJson(data);
-        } on Object catch (_) {
-          error = null;
-        }
+      // The body goes first: a 503 with a domain error code (for example
+      // OTP_DELIVERY_FAILED) keeps it; any other 503 is unavailability.
+      final error = _errorModel(e);
+      final statusCode = e.response?.statusCode ?? 0;
+      if (error != null &&
+          (statusCode != 503 || error.details?.errorCode != null)) {
+        return error.toFailure(source);
       }
-      return error?.toFailure(source) ??
-          RequestFailedFailure(
-            source: source,
-            details: FailureDetails(statusCode: e.response?.statusCode ?? 0),
-          );
+      if (statusCode == 503) {
+        return ServiceUnavailableFailure(
+          source: source,
+          details: const FailureDetails(statusCode: 503),
+        );
+      }
+      return RequestFailedFailure(
+        source: source,
+        details: FailureDetails(statusCode: statusCode),
+      );
     }
     if (e is FormatException || e is TypeError) {
       return InvalidResponseFailure(source: source);
     }
     return UnknownFailure(source: source);
+  }
+
+  HttpErrorModel? _errorModel(ApiException e) {
+    final responseData = e.response?.data;
+    if (responseData is! DataMap) {
+      return null;
+    }
+    try {
+      return HttpErrorModel.fromJson(responseData);
+    } on Object catch (_) {
+      return null;
+    }
   }
 
   Failure? _clientApiFailure(ApiException e, String source) {
@@ -63,11 +84,6 @@ extension ExceptionX on Exception {
         source: source,
       ),
       ApiExceptionType.unknown => UnknownFailure(source: source),
-      ApiExceptionType.badResponse when e.response?.statusCode == 503 =>
-        ServiceUnavailableFailure(
-          source: source,
-          details: const FailureDetails(statusCode: 503),
-        ),
       ApiExceptionType.cancel || ApiExceptionType.badResponse => null,
     };
   }

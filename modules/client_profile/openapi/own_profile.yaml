@@ -1,0 +1,65 @@
+openapi: 3.1.0
+info:
+  title: Client API
+  version: 0.1.0
+  description: Slice of the client contract (contracts/openapi.yaml) with the operation
+    users_get_own_profile, narrowed to the name and the avatar.
+servers:
+- url: https://api.example.com
+tags:
+- name: users
+  description: Operations of the users module.
+paths:
+  /v1/users/me/profile:
+    get:
+      operationId: users_get_own_profile
+      tags:
+      - users
+      summary: The user's own profile.
+      description: 'Errors: DEPENDENCY_UNAVAILABLE (503).'
+      security:
+      - UserBearer: []
+      responses:
+        '200':
+          description: Own profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOwnProfileResponse'
+components:
+  schemas:
+    MediaImage:
+      type: object
+      additionalProperties: true
+      required:
+      - url
+      - alt_text
+      properties:
+        media_id:
+          type: string
+          description: Needed to describe, remove and restore the photo.
+        url:
+          type: string
+        alt_text:
+          type:
+          - string
+          - 'null'
+        width:
+          type: integer
+        height:
+          type: integer
+    UserOwnProfileResponse:
+      type: object
+      additionalProperties: true
+      description: Slice of the contract response. Unknown keys are accepted, so a field added
+        later never blocks the profile.
+      required:
+      - display_name
+      - avatar
+      properties:
+        display_name:
+          type: string
+        avatar:
+          oneOf:
+          - $ref: '#/components/schemas/MediaImage'
+          - type: 'null'

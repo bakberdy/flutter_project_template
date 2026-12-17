@@ -1,0 +1,329 @@
+openapi: 3.1.0
+info:
+  title: Client API
+  version: 0.1.0
+  description: 'Slice of the client contract (contracts/openapi.yaml): the avatar operations and the media
+    upload flow, with the components they reference. Unknown keys are accepted.'
+servers:
+- url: https://api.example.com
+tags:
+- name: users
+  description: Operations of the users module.
+- name: media
+  description: Operations of the media module.
+paths:
+  /v1/media/uploads:
+    post:
+      operationId: media_create_upload
+      tags:
+      - media
+      summary: Reserve a media object and get a presigned upload URL.
+      description: 'Checks purpose, format and declared size before any byte is sent: JPEG / PNG / HEIC
+        up to 10 MB. The presigned PUT is valid 15 minutes and bound to the declared content type and
+        length. The crop (circle) happens on the device; there is no upload form.
+
+        Errors: MEDIA_PURPOSE_NOT_ALLOWED (403), MEDIA_TOO_LARGE (422),
+        MEDIA_UNSUPPORTED_FORMAT (422), DEPENDENCY_UNAVAILABLE (503).'
+      security:
+      - UserBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaUploadRequest'
+      responses:
+        '201':
+          description: Upload reserved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaUploadResponse'
+  /v1/media/{media_id}:
+    patch:
+      operationId: media_update_alt_text
+      tags:
+      - media
+      summary: Set or clear the alt text ("Photo description").
+      description: 'Up to 120 characters; optional for the avatar.
+
+        Errors: MEDIA_NOT_FOUND (404).'
+      security:
+      - UserBearer: []
+      parameters:
+      - name: media_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaAltTextRequest'
+      responses:
+        '200':
+          description: Updated media object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaObjectResponse'
+  /v1/media/{media_id}/complete:
+    post:
+      operationId: media_complete_upload
+      tags:
+      - media
+      summary: Finish an upload; the server checks and processes the file.
+      description: 'Called after the PUT succeeds. The server checks the stored object (real size, magic
+        bytes, decodable image), strips metadata, converts HEIC to JPEG, records width / height and
+        marks the object `ready`. A file that fails the checks is `rejected` and deleted; nothing is
+        attached, so the previous photo stays. Idempotent for an already ready object.
+
+        Errors: MEDIA_NOT_FOUND (404), MEDIA_UPLOAD_MISSING (409), MEDIA_TOO_LARGE (422),
+        MEDIA_UNSUPPORTED_FORMAT (422), MEDIA_UNREADABLE (422), DEPENDENCY_UNAVAILABLE (503).'
+      security:
+      - UserBearer: []
+      parameters:
+      - name: media_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Processed media object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaObjectResponse'
+  /v1/users/me/avatar:
+    put:
+      operationId: users_set_avatar
+      tags:
+      - users
+      summary: Set the avatar from an uploaded image.
+      description: 'Attaches a ready media object of purpose `avatar` owned by the user (upload through
+        `/v1/media/uploads`; the circle crop is done on the device). Also used by "Undo" after a
+        removal, with the previous media id, while that media still exists. The previous avatar is
+        detached and purged later. Alt text is edited on the media object
+        (`PATCH /v1/media/{media_id}`).
+
+        Errors: MEDIA_NOT_FOUND (404), MEDIA_NOT_READY (409), MEDIA_PURPOSE_MISMATCH (422).'
+      security:
+      - UserBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPhotoRequest'
+      responses:
+        '200':
+          description: Updated own profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOwnProfileResponse'
+    delete:
+      operationId: users_remove_avatar
+      tags:
+      - users
+      summary: Remove the avatar.
+      description: 'Removes without confirmation; the avatar shows initials. The media object stays
+        restorable for "Undo" until the orphan purge.
+
+        Errors: none beyond 401.'
+      security:
+      - UserBearer: []
+      responses:
+        '200':
+          description: Updated own profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOwnProfileResponse'
+components:
+  schemas:
+    MediaAltTextRequest:
+      type: object
+      additionalProperties: true
+      required:
+      - alt_text
+      properties:
+        alt_text:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+          description: Trimmed; empty or null clears it.
+    MediaContentType:
+      type: string
+      enum:
+      - image/jpeg
+      - image/png
+      - image/heic
+    MediaImage:
+      type: object
+      additionalProperties: true
+      required:
+      - media_id
+      - url
+      - alt_text
+      - width
+      - height
+      description: An uploaded image ready to display.
+      properties:
+        media_id:
+          type: string
+          format: uuid
+        url:
+          type: string
+          format: uri
+        alt_text:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        width:
+          type: integer
+        height:
+          type: integer
+    MediaObjectResponse:
+      type: object
+      additionalProperties: true
+      required:
+      - media_id
+      - purpose
+      - status
+      - rejection_reason
+      - visibility
+      - image
+      - created_at
+      properties:
+        media_id:
+          type: string
+          format: uuid
+        purpose:
+          $ref: '#/components/schemas/MediaPurpose'
+        status:
+          $ref: '#/components/schemas/MediaStatus'
+        rejection_reason:
+          type:
+          - string
+          - 'null'
+          enum:
+          - too_large
+          - unsupported_format
+          - unreadable
+          - null
+          description: Shown as the reason in the snackbar.
+        visibility:
+          $ref: '#/components/schemas/MediaVisibility'
+        image:
+          description: Display values once ready; null while uploading or when rejected.
+          oneOf:
+          - $ref: '#/components/schemas/MediaImage'
+          - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+    MediaPurpose:
+      type: string
+      enum:
+      - avatar
+    MediaStatus:
+      type: string
+      enum:
+      - uploading
+      - ready
+      - rejected
+      description: Content-check state of the file (size, format, decodability).
+    MediaUploadRequest:
+      type: object
+      additionalProperties: true
+      required:
+      - purpose
+      - content_type
+      - size_bytes
+      properties:
+        purpose:
+          $ref: '#/components/schemas/MediaPurpose'
+        content_type:
+          $ref: '#/components/schemas/MediaContentType'
+        size_bytes:
+          type: integer
+          minimum: 1
+          maximum: 10485760
+          description: At most 10 MB.
+    MediaUploadResponse:
+      type: object
+      additionalProperties: true
+      required:
+      - media_id
+      - upload_url
+      - upload_method
+      - upload_headers
+      - upload_expires_at
+      properties:
+        media_id:
+          type: string
+          format: uuid
+        upload_url:
+          type: string
+          format: uri
+        upload_method:
+          type: string
+          const: PUT
+        upload_headers:
+          type: object
+          additionalProperties:
+            type: string
+          description: Headers the client must send with the PUT (Content-Type, Content-Length).
+        upload_expires_at:
+          type: string
+          format: date-time
+    MediaVisibility:
+      type: string
+      enum:
+      - visible
+      - hidden
+      - removed
+      description: Moderator hide / remove. The media module is the single owner of this state.
+    UserOwnProfileResponse:
+      type: object
+      additionalProperties: true
+      required:
+      - user_id
+      - display_name
+      - avatar
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+          minLength: 2
+          maxLength: 40
+        avatar:
+          oneOf:
+          - $ref: '#/components/schemas/MediaImage'
+          - type: 'null'
+    UserPhotoRequest:
+      type: object
+      additionalProperties: true
+      required:
+      - media_id
+      properties:
+        media_id:
+          type: string
+          format: uuid
+          description: A ready media object owned by the user, purpose avatar.
+  securitySchemes:
+    UserBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token of an app user (role user).

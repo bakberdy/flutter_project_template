@@ -26,10 +26,15 @@
 .env
 .env.*
 !**/keys/.env.example
-**/config/config.*.json
-!**/config/config.example.json
+config/env/**/config.*.json
+!config/env/**/config.example.json
+# Old per-app location (apps/<app>/config/): keep ignored so a local copy that
+# was not moved yet cannot be committed by accident.
+apps/*/config/config.*.json
 
-# Firebase
+# Firebase and Google files hold keys, so they stay ignored everywhere, also under
+# config/brand/<app>/<flavor>/ (D17). A file there may be committed only if it
+# holds no keys; none of these names qualifies, so there is no negation.
 **/google-services.json
 **/GoogleService-Info.plist
 **/firebase_options.dart

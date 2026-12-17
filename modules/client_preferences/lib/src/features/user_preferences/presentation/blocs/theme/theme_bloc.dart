@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:client_preferences/src/features/user_preferences/domain/usecases/get_user_theme_use_case.dart';
+import 'package:client_preferences/src/features/user_preferences/domain/usecases/load_user_theme_use_case.dart';
 import 'package:client_preferences/src/features/user_preferences/domain/usecases/set_user_theme_use_case.dart';
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -28,13 +28,13 @@ UserTheme _resolveAppliedThemeMode(
 
 @Injectable()
 class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
-  ThemeBloc(this._getUserThemeUseCase, this._setUserThemeUseCase)
+  ThemeBloc(this._loadUserThemeUseCase, this._setUserThemeUseCase)
     : super(const ThemeState()) {
     on<ThemeStarted>(_onStarted);
     on<ThemeModeChanged>(_onModeChanged);
     on<ThemeSystemRefreshed>(_onSystemRefreshed);
   }
-  final GetUserThemeUseCase _getUserThemeUseCase;
+  final LoadUserThemeUseCase _loadUserThemeUseCase;
   final SetUserThemeUseCase _setUserThemeUseCase;
 
   void setThemeMode(UserTheme mode) {
@@ -52,44 +52,25 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
   Future<void> _onStarted(ThemeStarted event, Emitter<ThemeState> emit) async {
     emit(state.copyWith(status: const StateStatus.loading()));
 
-    final result = await _getUserThemeUseCase(const NoParams());
+    final result = await _loadUserThemeUseCase(const NoParams());
+    if (emit.isDone) return;
 
-    await result.fold<Future<void>>(
-      (Failure failure) async {
+    result.fold(
+      (Failure failure) {
         emit(state.copyWith(status: StateStatus.error(failure)));
       },
-      (UserTheme? userTheme) async {
-        if (userTheme != null) {
-          emit(
-            state.copyWith(
-              themeMode: userTheme,
-              systemThemeMode: event.systemThemeMode,
-              appliedThemeMode: _resolveAppliedThemeMode(
-                userTheme,
-                event.systemThemeMode,
-              ),
-              status: const StateStatus.success(),
+      (UserTheme userTheme) {
+        emit(
+          state.copyWith(
+            themeMode: userTheme,
+            systemThemeMode: event.systemThemeMode,
+            appliedThemeMode: _resolveAppliedThemeMode(
+              userTheme,
+              event.systemThemeMode,
             ),
-          );
-        } else {
-          await _setUserThemeUseCase(
-            const SetUserThemeUseCaseParams(theme: UserTheme.system),
-          );
-          if (emit.isDone) {
-            return;
-          }
-          emit(
-            state.copyWith(
-              themeMode: UserTheme.system,
-              systemThemeMode: event.systemThemeMode,
-              appliedThemeMode: _resolveAppliedThemeMode(
-                UserTheme.system,
-                event.systemThemeMode,
-              ),
-              status: const StateStatus.success(),
-            ),
-          );
-        }
+            status: const StateStatus.success(),
+          ),
+        );
       },
     );
   }

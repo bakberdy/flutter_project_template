@@ -1,0 +1,70 @@
+import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
+import 'package:client_profile/src/features/profile_editor/domain/entities/editable_profile.dart';
+import 'package:client_profile/src/features/profile_editor/domain/rules/display_name_rule.dart';
+import 'package:client_profile/src/features/profile_editor/presentation/blocs/profile_editor/profile_editor_bloc.dart';
+import 'package:design_system/design_system.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The field of the profile editor; Save is in the app bar.
+class ProfileEditorForm extends StatefulWidget {
+  const ProfileEditorForm({
+    required this.draft,
+    required this.saving,
+    this.nameError,
+    super.key,
+  });
+
+  final EditableProfile draft;
+  final bool saving;
+  final String? nameError;
+
+  @override
+  State<ProfileEditorForm> createState() => _ProfileEditorFormState();
+}
+
+class _ProfileEditorFormState extends State<ProfileEditorForm> {
+  late final TextEditingController _name = TextEditingController(
+    text: widget.draft.displayName,
+  );
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final bloc = context.read<ProfileEditorBloc>();
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      // Tapping outside a field hides the keyboard; not an action to
+      // announce.
+      excludeFromSemantics: true,
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: ListView(
+        padding: const EdgeInsets.all(DsSpacing.spacing16),
+        children: [
+          DsTextField(
+            label: l10n.profileEditorNameLabel,
+            controller: _name,
+            required: true,
+            helperText: l10n.profileEditorNameHelper(
+              DisplayNameRule.minLength,
+              DisplayNameRule.maxLength,
+            ),
+            errorText: widget.nameError,
+            maxLength: DisplayNameRule.maxLength,
+            showCounter: true,
+            textCapitalization: TextCapitalization.words,
+            autocorrect: false,
+            textInputAction: TextInputAction.done,
+            onChanged: (name) => bloc.add(ProfileEditorEvent.nameChanged(name)),
+          ),
+        ],
+      ),
+    );
+  }
+}

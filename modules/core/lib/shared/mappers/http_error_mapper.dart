@@ -15,8 +15,16 @@ extension HttpErrorMapper on HttpErrorModel {
         .toList();
     final failureDetails = FailureDetails(
       statusCode: parsedDetails?.statusCode ?? code,
-      type: FailureType.values.byName(parsedDetails?.type.name ?? 'snackbar'),
+      type: parsedDetails?.type ?? FailureType.snackbar,
       fieldErrors: fieldErrors,
+      errorCode: parsedDetails?.errorCode,
+      retryAt: parsedDetails?.retryAt,
+      blockedUntil: parsedDetails?.blockedUntil,
+      attemptsLeft: parsedDetails?.attemptsLeft,
+      offer: parsedDetails?.offer,
+      deletionDueOn: parsedDetails?.deletionDueOn,
+      statusReason: parsedDetails?.statusReason,
+      appealCaseId: parsedDetails?.appealCaseId,
     );
 
     return BackendFailure(

@@ -1,0 +1,129 @@
+openapi: 3.1.0
+info:
+  title: Client API
+  version: 0.1.0
+  description: 'Slice of the client contract (contracts/openapi.yaml): the account deletion
+    preview and request.'
+servers:
+- url: https://api.example.com
+tags:
+- name: users
+  description: Operations of the users module.
+paths:
+  /v1/users/me/deletion:
+    post:
+      operationId: users_request_account_deletion
+      x-allow-restricted-session: true
+      tags:
+      - users
+      summary: Confirm account deletion (also consent withdrawal).
+      description: 'Adds a deletion hold, so the derived status becomes `deletion_requested` even for
+        a suspended or banned account (the hold outranks suspension and ban and is never undone when
+        they end), revokes every session at once in the same transaction (sign-in blocked
+        immediately) and shows the profile as "Deleted user" to others. Personal data is erased or
+        anonymized within 15 working days (Kazakhstan calendar) by the deletion job; data tied to an
+        open complaint or legal hold is kept access-restricted until closure.
+        `reason = consent_withdrawn` records the withdrawal of consent.
+
+        Errors: DELETION_ALREADY_REQUESTED (409), DEPENDENCY_UNAVAILABLE (503; the working-day
+        calendar is read to compute `deletion_due_on`).
+
+        Allowed in a restricted session (scope account_restricted).'
+      security:
+      - UserBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDeletionRequest'
+      responses:
+        '202':
+          description: Deletion requested.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDeletionResponse'
+  /v1/users/me/deletion-preview:
+    get:
+      operationId: users_preview_account_deletion
+      x-allow-restricted-session: true
+      tags:
+      - users
+      summary: Consequences shown before "Delete account" is confirmed.
+      description: 'The working days until the personal data is erased.
+
+        Errors: DEPENDENCY_UNAVAILABLE (503).
+
+        Allowed in a restricted session (scope account_restricted).'
+      security:
+      - UserBearer: []
+      responses:
+        '200':
+          description: Deletion consequences.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDeletionPreviewResponse'
+components:
+  schemas:
+    AccountStatus:
+      type: string
+      enum:
+      - active
+      - suspended
+      - banned
+      - deletion_requested
+      - deleted
+      description: 'Derived from the account''s active holds, highest precedence wins: deleted >
+        deletion_requested > banned > suspended > active.'
+    UserDeletionPreviewResponse:
+      type: object
+      additionalProperties: true
+      required:
+      - erasure_working_days
+      properties:
+        erasure_working_days:
+          type: integer
+          const: 15
+    UserDeletionRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - confirmed
+      - reason
+      properties:
+        confirmed:
+          type: boolean
+          const: true
+        reason:
+          type: string
+          enum:
+          - user_request
+          - consent_withdrawn
+          description: consent_withdrawn records the withdrawal of consent.
+    UserDeletionResponse:
+      type: object
+      additionalProperties: true
+      required:
+      - status
+      - requested_at
+      - deletion_due_on
+      properties:
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+        requested_at:
+          type: string
+          format: date-time
+        deletion_due_on:
+          type: string
+          format: date
+          description: Requested + 15 working days (Kazakhstan calendar), the latest date of erasure;
+            the job erases on its first 15-minute tick after the request, usually earlier. User-facing
+            copy says "at the latest".
+  securitySchemes:
+    UserBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token of an app user (role user).

@@ -22,7 +22,7 @@ jobs:
   workspace:
     name: Workspace Quality & Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - name: Check out approved repository source
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -56,6 +56,12 @@ jobs:
       - name: Set up Flutter workspace once
         uses: ./.github/actions/setup-flutter
 
+      - name: Check generated config is current
+        run: dart run tool/generation/apply_config.dart --check
+
+      - name: Check brand words are only in config/
+        run: dart run tool/validation/check_brand.dart
+
       - name: Check workspace formatting
         run: dart format --output=none --set-exit-if-changed .
 
@@ -64,6 +70,23 @@ jobs:
 
       - name: Validate hardcoded UI text
         run: dart run tool/validation/check_hardcoded_ui_strings.dart
+
+      - name: Check design tokens
+        run: dart run tool/validation/check_design_tokens.dart
+
+      - name: Check design_system barrels are current
+        working-directory: modules/design_system
+        run: |
+          dart run index_generator
+          git diff --exit-code -- lib/design_system.dart lib/ui_mobile.dart
+
+      - name: Run root tool tests
+        run: dart test test/tool
+
+      - name: Check Widgetbook catalogue coverage
+        run: |
+          flutter test apps/widgetbook/test/catalogue_coverage_test.dart \
+            --dart-define-from-file=config/brand/brand.production.json
 
       - name: Run tests for changed packages
         env:

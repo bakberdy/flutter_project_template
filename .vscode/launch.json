@@ -5,34 +5,14 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "admin_app (development)",
-            "cwd": "apps/admin_app",
-            "request": "launch",
-            "type": "dart",
-            "toolArgs": [
-                "--web-browser-flag",
-                "--disable-web-security",
-                "--dart-define-from-file=config/config.development.json"
-            ]
-        },
-        {
-            "name": "admin_app (production)",
-            "cwd": "apps/admin_app",
-            "request": "launch",
-            "type": "dart",
-            "toolArgs": [
-                "--web-browser-flag",
-                "--disable-web-security",
-                "--dart-define-from-file=config/config.production.json"
-            ]
-        },
-        {
             "name": "client_app (development)",
             "cwd": "apps/client_app",
             "request": "launch",
             "type": "dart",
             "toolArgs": [
-                "--dart-define-from-file=config/config.development.json"
+                "--dart-define-from-file=../../config/env/client/config.development.json",
+                "--dart-define-from-file=../../config/brand/brand.development.json",
+                "--flavor", "development"
             ]
         },
         {
@@ -41,7 +21,17 @@
             "request": "launch",
             "type": "dart",
             "toolArgs": [
-                "--dart-define-from-file=config/config.production.json"
+                "--dart-define-from-file=../../config/env/client/config.production.json",
+                "--dart-define-from-file=../../config/brand/brand.production.json"
+            ]
+        },
+        {
+            "name": "widgetbook",
+            "cwd": "apps/widgetbook",
+            "request": "launch",
+            "type": "dart",
+            "toolArgs": [
+                "--dart-define-from-file=../../config/brand/brand.development.json"
             ]
         },
     ]

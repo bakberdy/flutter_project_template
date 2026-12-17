@@ -58,12 +58,31 @@ fun resolveKeyStoreFile(propsFile: String, raw: String): File {
     )
 }
 
+// App name and application id come from config/brand/client/<flavor>/app_identity.xcconfig,
+// the same plain `KEY = value` file the iOS build includes. Read as UTF-8.
+fun appIdentity(flavor: String): Properties {
+    val f = rootProject.file("../../../config/brand/client/$flavor/app_identity.xcconfig")
+    if (!f.isFile) throw GradleException("Missing ${f.absolutePath}")
+    return Properties().apply { f.reader(Charsets.UTF_8).use { load(it) } }
+}
+
+fun Properties.requireValue(key: String, flavor: String): String =
+    getProperty(key)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: throw GradleException("config/brand/client/$flavor/app_identity.xcconfig: $key is missing")
+
+// The app name goes into android:label through a manifest placeholder.
+fun xmlAttribute(value: String): String =
+    value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+
+val developmentIdentity = appIdentity("development")
+val productionIdentity = appIdentity("production")
+
 val productionKeyProps = loadKeyProps("key.production.properties")
 val developmentKeyProps = loadKeyProps("key.development.properties")
 val sharedKeyProps = loadKeyProps("key.properties")
 
 android {
-    namespace = "com.bakberdi.template"
+    namespace = "com.acme.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -73,7 +92,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.bakberdi.template"
+        applicationId = productionIdentity.requireValue("PRODUCT_BUNDLE_IDENTIFIER", "production")
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -111,7 +130,9 @@ android {
     productFlavors {
         create("development") {
             dimension = "ENVIRONMENT"
-            applicationIdSuffix = ".development"
+            applicationId = developmentIdentity.requireValue("PRODUCT_BUNDLE_IDENTIFIER", "development")
+            manifestPlaceholders["appName"] =
+                xmlAttribute(developmentIdentity.requireValue("APP_DISPLAY_NAME", "development"))
             versionNameSuffix = "-development"
             signingConfig = signingConfigs.findByName("development")
                 ?: signingConfigs.findByName("release")
@@ -119,6 +140,9 @@ android {
         }
         create("production") {
             dimension = "ENVIRONMENT"
+            applicationId = productionIdentity.requireValue("PRODUCT_BUNDLE_IDENTIFIER", "production")
+            manifestPlaceholders["appName"] =
+                xmlAttribute(productionIdentity.requireValue("APP_DISPLAY_NAME", "production"))
             signingConfig = signingConfigs.findByName("production")
                 ?: signingConfigs.findByName("release")
                 ?: signingConfigs.getByName("debug")

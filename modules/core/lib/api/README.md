@@ -1,7 +1,7 @@
 # core/api
 
 Self-contained HTTP module. External dependencies: **Dio** and **flutter\_secure\_storage** only.  
-No knowledge of `AppConfig`, `injectable`, or any feature layer.
+No knowledge of `Env`, `injectable`, or any feature layer.
 
 ---
 
@@ -298,9 +298,7 @@ abstract class AppModule {
   // TokenStorageImpl is registered automatically via @LazySingleton(as: TokenStorage)
 
   @lazySingleton
-  ApiConfig get apiConfig => ApiConfig(
-        baseUrl: AppConfig.instance.baseUrl,
-      );
+  ApiConfig get apiConfig => ApiConfig(baseUrl: Env.api.url);
 
   @lazySingleton
   ApiClientFactory apiClientFactory(TokenStorage storage) =>

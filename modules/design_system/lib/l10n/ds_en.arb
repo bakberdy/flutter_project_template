@@ -3,8 +3,483 @@
   "countryDialCodeOption": "{dialCode} ({countryCode})",
   "@countryDialCodeOption": {
     "placeholders": {
-      "dialCode": { "type": "String" },
-      "countryCode": { "type": "String" }
+      "dialCode": {
+        "type": "String"
+      },
+      "countryCode": {
+        "type": "String"
+      }
     }
+  },
+  "appleButtonSignIn": "Sign in with Apple",
+  "@appleButtonSignIn": {
+    "description": "Title of Shared/Button/Apple, purpose sign in. Wording fixed by Apple HIG."
+  },
+  "appleButtonSignUp": "Sign up with Apple",
+  "@appleButtonSignUp": {
+    "description": "Title of Shared/Button/Apple, purpose sign up. Wording fixed by Apple HIG."
+  },
+  "appleButtonContinue": "Continue with Apple",
+  "@appleButtonContinue": {
+    "description": "Title of Shared/Button/Apple, purpose continue. Wording fixed by Apple HIG."
+  },
+  "googleButtonSignIn": "Sign in with Google",
+  "@googleButtonSignIn": {
+    "description": "Title of Shared/Button/Google, purpose sign in. Wording fixed by Google branding guidelines."
+  },
+  "googleButtonSignUp": "Sign up with Google",
+  "@googleButtonSignUp": {
+    "description": "Title of Shared/Button/Google, purpose sign up. Wording fixed by Google branding guidelines."
+  },
+  "googleButtonContinue": "Continue with Google",
+  "@googleButtonContinue": {
+    "description": "Title of Shared/Button/Google, purpose continue. Wording fixed by Google branding guidelines."
+  },
+  "actionLoading": "Loading",
+  "@actionLoading": {
+    "description": "Accessibility value of an action while its operation is running."
+  },
+  "fieldClear": "Clear",
+  "@fieldClear": {
+    "description": "Accessible name of the Clear button of a text field."
+  },
+  "passwordShow": "Show password",
+  "@passwordShow": {
+    "description": "Accessible name of the PasswordField visibility toggle while the password is hidden."
+  },
+  "passwordHide": "Hide password",
+  "@passwordHide": {
+    "description": "Accessible name of the PasswordField visibility toggle while the password is shown."
+  },
+  "numberIncrease": "Increase",
+  "@numberIncrease": {
+    "description": "Accessible name of the NumberField increment button."
+  },
+  "numberDecrease": "Decrease",
+  "@numberDecrease": {
+    "description": "Accessible name of the NumberField decrement button."
+  },
+  "phoneCountryCode": "Country code",
+  "@phoneCountryCode": {
+    "description": "Accessible name of the PhoneField country button."
+  },
+  "countryKazakhstan": "Kazakhstan",
+  "@countryKazakhstan": {
+    "description": "Country name in the country list."
+  },
+  "countryRussia": "Russia",
+  "@countryRussia": {
+    "description": "Country name in the country list."
+  },
+  "countryUnitedStates": "United States",
+  "@countryUnitedStates": {
+    "description": "Country name in the country list."
+  },
+  "countryUnitedKingdom": "United Kingdom",
+  "@countryUnitedKingdom": {
+    "description": "Country name in the country list."
+  },
+  "fieldCounter": "{count} / {max}",
+  "@fieldCounter": {
+    "description": "Character counter of a text field: characters typed / limit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "searchClear": "Clear search",
+  "@searchClear": {
+    "description": "Accessible name of the Clear button of Shared/SearchBar."
+  },
+  "searchRemoveRecent": "Remove from history",
+  "@searchRemoveRecent": {
+    "description": "Accessible name of the remove button of a recent row in Shared/SearchQuickResults."
+  },
+  "chipRemove": "Remove {label}",
+  "@chipRemove": {
+    "description": "Accessible name of the remove target of Shared/Chip/Input; label is the chip label.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryCounter": "{current} of {total}",
+  "@galleryCounter": {
+    "description": "Position counter of Shared/Gallery in the Carousel layout: current image / number of images.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryPrevious": "Previous image",
+  "@galleryPrevious": {
+    "description": "Accessible name of the back arrow of the Shared/Gallery carousel."
+  },
+  "galleryNext": "Next image",
+  "@galleryNext": {
+    "description": "Accessible name of the forward arrow of the Shared/Gallery carousel."
+  },
+  "imageEmpty": "No image",
+  "@imageEmpty": {
+    "description": "Accessibility value of Shared/Image when there is no image (Status=Empty)."
+  },
+  "imageError": "Couldn't load image",
+  "@imageError": {
+    "description": "Error message of Shared/Image (Status=Error) when the caller gives none."
+  },
+  "feedbackClose": "Close",
+  "@feedbackClose": {
+    "description": "Accessible name of the Close button of Shared/Banner, Desktop/Snackbar, Shared/Popover, Mobile/BottomSheet, Desktop/Dialog and Desktop/Drawer."
+  },
+  "pickerPreviousMonth": "Previous month",
+  "@pickerPreviousMonth": {
+    "description": "Accessible name of the back arrow of the month navigation in Shared/DatePicker and Shared/DateRangePicker."
+  },
+  "pickerNextMonth": "Next month",
+  "@pickerNextMonth": {
+    "description": "Accessible name of the forward arrow of the month navigation in Shared/DatePicker and Shared/DateRangePicker."
+  },
+  "pickerChooseYear": "Choose year",
+  "@pickerChooseYear": {
+    "description": "Accessible name of the month label of Shared/DatePicker, which opens the list of years."
+  },
+  "pickerToday": "Today",
+  "@pickerToday": {
+    "description": "Accessibility hint added to the current date in a calendar grid."
+  },
+  "pickerRangeStart": "Start of period",
+  "@pickerRangeStart": {
+    "description": "Accessibility hint added to the first day of the period in Shared/DateRangePicker."
+  },
+  "pickerRangeEnd": "End of period",
+  "@pickerRangeEnd": {
+    "description": "Accessibility hint added to the last day of the period in Shared/DateRangePicker."
+  },
+  "pickerInRange": "In period",
+  "@pickerInRange": {
+    "description": "Accessibility hint added to the days between the first and the last day in Shared/DateRangePicker."
+  },
+  "timePickerHours": "Hours",
+  "@timePickerHours": {
+    "description": "Accessible name of the hours wheel of Shared/TimePicker."
+  },
+  "timePickerMinutes": "Minutes",
+  "@timePickerMinutes": {
+    "description": "Accessible name of the minutes wheel of Shared/TimePicker."
+  },
+  "imageViewerLoading": "Loading photo…",
+  "@imageViewerLoading": {
+    "description": "Label of the image viewer while a photo loads (Status=Loading)."
+  },
+  "imageViewerErrorDescription": "Check your internet connection and open the photo again.",
+  "@imageViewerErrorDescription": {
+    "description": "Description of the image viewer when a photo cannot be loaded (Status=Error)."
+  },
+  "fieldDateInvalid": "Enter the date as {example}",
+  "@fieldDateInvalid": {
+    "description": "Error under Shared/DateField when the text is not a date; example is a sample date in the format of the mask.",
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldDateOutOfRange": "Choose a date from {first} to {last}",
+  "@fieldDateOutOfRange": {
+    "description": "Error under Shared/DateField or Shared/DateRangeField when a typed date is outside the allowed dates.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldDateRangeInvalid": "Enter the period as {example}",
+  "@fieldDateRangeInvalid": {
+    "description": "Error under Shared/DateRangeField when the text is not a period; example is a sample period in the format of the mask.",
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldDateRangeOrder": "The end of the period is before its start",
+  "@fieldDateRangeOrder": {
+    "description": "Error under Shared/DateRangeField when the typed end date is before the start date."
+  },
+  "fieldTimeInvalid": "Enter the time as {example}",
+  "@fieldTimeInvalid": {
+    "description": "Error under Shared/TimeField when the text is not a time; example is a sample time.",
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldShowOptions": "Show options",
+  "@fieldShowOptions": {
+    "description": "Accessible name of the chevron button of an editable Shared/SelectField or Shared/Combobox."
+  },
+  "fieldOpenCalendar": "Open calendar",
+  "@fieldOpenCalendar": {
+    "description": "Accessible name of the calendar button of Shared/DateField or Shared/DateRangeField."
+  },
+  "fieldOpenTimePicker": "Choose time",
+  "@fieldOpenTimePicker": {
+    "description": "Accessible name of the clock button of Shared/TimeField."
+  },
+  "comboboxResults": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@comboboxResults": {
+    "description": "Announced to screen readers when the list of an editable Shared/Combobox or Shared/SelectField opens or changes; count is the number of rows the list shows.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldDateUnavailable": "This day is not available",
+  "@fieldDateUnavailable": {
+    "description": "Error under Shared/DateField or Shared/DateRangeField when a typed day is within the allowed dates but not selectable."
+  },
+  "fieldTimeStep": "Choose minutes in steps of {step}",
+  "@fieldTimeStep": {
+    "description": "Error under Shared/TimeField when the typed minutes are not a multiple of the minute step.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "rangeValue": "{start}–{end}",
+  "@rangeValue": {
+    "description": "Visible value of a Shared/RangeSlider and its semantics value: the two formatted values, lowest first.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "rangeSliderStart": "{label}, minimum",
+  "@rangeSliderStart": {
+    "description": "Accessible name of the lower thumb of a Shared/RangeSlider; label is the slider label.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rangeSliderEnd": "{label}, maximum",
+  "@rangeSliderEnd": {
+    "description": "Accessible name of the upper thumb of a Shared/RangeSlider; label is the slider label.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rangeFieldInput": "{label}, {limit}",
+  "@rangeFieldInput": {
+    "description": "Accessible name of one input of a Shared/RangeField: the field label and the input label (for example 'From').",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "rangeFieldOrder": "The minimum must not be greater than the maximum",
+  "@rangeFieldOrder": {
+    "description": "Error under a Shared/RangeField when the lower limit is greater than the upper limit."
+  },
+  "rangeFieldBounds": "Enter a value from {min} to {max}",
+  "@rangeFieldBounds": {
+    "description": "Error under a Shared/RangeField when a limit is outside the allowed values.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "rangeFieldInvalid": "Enter a whole number",
+  "@rangeFieldInvalid": {
+    "description": "Error under a Shared/RangeField when a limit text is not a whole number, for example a lone minus sign."
+  },
+  "breadcrumbsLabel": "Breadcrumbs",
+  "@breadcrumbsLabel": {
+    "description": "Accessible name of a Shared/Breadcrumbs path."
+  },
+  "stepPosition": "Step {index} of {count}",
+  "@stepPosition": {
+    "description": "Accessible position of one step of a Shared/Stepper.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stepCompleted": "Completed",
+  "@stepCompleted": {
+    "description": "Status line under a done step of a Shared/Stepper."
+  },
+  "stepCurrent": "Current step",
+  "@stepCurrent": {
+    "description": "Status line under the current step of a Shared/Stepper."
+  },
+  "stepUpcoming": "Next step",
+  "@stepUpcoming": {
+    "description": "Status line under the step right after the current step of a Shared/Stepper."
+  },
+  "stepError": "Needs fixing",
+  "@stepError": {
+    "description": "Status line under the current step of a Shared/Stepper when it has an error."
+  },
+  "stepIndicatorText": "Step {current} of {count}",
+  "@stepIndicatorText": {
+    "description": "Text of a Shared/StepIndicator.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stepLater": "Upcoming",
+  "@stepLater": {
+    "description": "Status line under a step of a Shared/Stepper that comes after the next step."
+  },
+  "breadcrumbsCollapsed": "{count} more",
+  "@breadcrumbsCollapsed": {
+    "description": "Accessible name of the '…' in collapsed Shared/Breadcrumbs: how many earlier pages are hidden.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appBarBack": "Back",
+  "@appBarBack": {
+    "description": "Accessible name of the back button of Mobile/AppBar/Compact."
+  },
+  "paginationPrevious": "Previous page",
+  "@paginationPrevious": {
+    "description": "Accessible name of the previous-page button of Mobile/Pagination."
+  },
+  "paginationNext": "Next page",
+  "@paginationNext": {
+    "description": "Accessible name of the next-page button of Mobile/Pagination."
+  },
+  "paginationLabel": "Page {current} of {count}",
+  "@paginationLabel": {
+    "description": "Page label of Mobile/Pagination.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appBarClose": "Close",
+  "@appBarClose": {
+    "description": "Accessible name of the close button of Mobile/AppBar/Compact on a full-screen dialog route."
+  },
+  "appBarMenu": "Open menu",
+  "@appBarMenu": {
+    "description": "Accessible name of the menu button of Mobile/AppBar/Compact that opens the drawer."
+  },
+  "tableSelectAll": "Select all rows",
+  "@tableSelectAll": {
+    "description": "Accessible name of the select-all checkbox in the Desktop/Table header row."
+  },
+  "tableSelectRow": "Select row",
+  "@tableSelectRow": {
+    "description": "Accessible name of the row checkbox of Desktop/Table."
+  },
+  "tableSortedAscending": "Sorted ascending",
+  "@tableSortedAscending": {
+    "description": "Announced state of the sorted Desktop/Table column header (ascending)."
+  },
+  "tableSortedDescending": "Sorted descending",
+  "@tableSortedDescending": {
+    "description": "Announced state of the sorted Desktop/Table column header (descending)."
+  },
+  "tableClearSelection": "Clear selection",
+  "@tableClearSelection": {
+    "description": "Accessible name of the close button of the Desktop/Table bulk bar that clears the selected rows."
+  },
+  "tableLoading": "Loading table",
+  "@tableLoading": {
+    "description": "Announcement while Desktop/Table shows its skeleton rows."
+  },
+  "paginationPage": "Page {page}",
+  "@paginationPage": {
+    "description": "Accessible name of a page-number button of Desktop/Pagination.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "pageLayoutSkipToContent": "Skip to main content",
+  "@pageLayoutSkipToContent": {
+    "description": "Desktop/PageLayout skip link, shown while focused; moves keyboard focus to the main content."
+  },
+  "splitPaneResize": "Resize panes",
+  "@splitPaneResize": {
+    "description": "Accessible name of the Desktop/SplitPane resize handle between the two panes."
+  },
+  "resizablePanelResize": "Resize {title}",
+  "@resizablePanelResize": {
+    "description": "Accessible name of the resize handle of a Desktop/ResizablePanel.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "navigationRailMenu": "Open menu",
+  "@navigationRailMenu": {
+    "description": "Desktop/NavigationRail menu button (icon only): opens a drawer with the full section labels."
+  },
+  "navigationLabel": "Navigation",
+  "@navigationLabel": {
+    "description": "Default accessible name of a navigation group (Desktop/NavigationRail) when the caller gives none."
+  },
+  "fieldDatePlaceholder": "DD.MM.YYYY",
+  "@fieldDatePlaceholder": {
+    "description": "Placeholder of Shared/DateField: the mask of a typed date with a year; Shared/DateRangeField shows it twice."
+  },
+  "fieldDayMonthPlaceholder": "DD.MM",
+  "@fieldDayMonthPlaceholder": {
+    "description": "Placeholder of a Shared/DateField typed without a year: day and month."
+  },
+  "fieldTimePlaceholder": "HH:MM",
+  "@fieldTimePlaceholder": {
+    "description": "Placeholder of Shared/TimeField: the mask of a typed 24-hour time."
   }
 }
