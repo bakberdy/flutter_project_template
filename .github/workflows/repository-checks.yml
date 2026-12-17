@@ -62,9 +62,6 @@ jobs:
       - name: Check brand words are only in config/
         run: dart run tool/validation/check_brand.dart
 
-      - name: Check no API description or generated API client remains
-        run: dart run tool/validation/check_leftovers.dart
-
       - name: Check workspace formatting
         run: dart format --output=none --set-exit-if-changed .
 
@@ -94,3 +91,6 @@ jobs:
         run: |
           dart run tool/validation/run_changed_tests.dart \
             --base "${BASE_SHA}"
+
+      - name: Check no API description or generated API client remains
+        run: dart run tool/validation/check_leftovers.dart
