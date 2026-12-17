@@ -13,9 +13,6 @@ abstract final class BrandConfig {
   /// The name under the app icon of the client app.
   static const appName = String.fromEnvironment('BRAND_APP_NAME');
 
-  /// The name of the staff web admin.
-  static const adminAppName = String.fromEnvironment('BRAND_ADMIN_APP_NAME');
-
   /// The reverse-domain prefix of the app's identifiers, for example
   /// `com.example`.
   static const organization = String.fromEnvironment('BRAND_ORGANIZATION');
@@ -37,25 +34,6 @@ abstract final class BrandConfig {
   /// Repository-relative path of the single-color icon.
   static const logoIconMonochrome = String.fromEnvironment(
     'BRAND_LOGO_ICON_MONOCHROME',
-  );
-
-  /// Repository-relative path of the 192 px maskable web icon of the admin.
-  static const adminIconMaskable192 = String.fromEnvironment(
-    'BRAND_ADMIN_ICON_MASKABLE_192',
-  );
-
-  /// Repository-relative path of the 512 px maskable web icon of the admin.
-  static const adminIconMaskable512 = String.fromEnvironment(
-    'BRAND_ADMIN_ICON_MASKABLE_512',
-  );
-
-  /// The public web address of the product, without a trailing slash.
-  static const webUrl = String.fromEnvironment('BRAND_WEB_URL');
-
-  /// The address guests write to with a complaint about the app (BRQ-11 A1),
-  /// shown in the complaint form.
-  static const complaintEmail = String.fromEnvironment(
-    'BRAND_COMPLAINT_EMAIL',
   );
 
   static const _deepLinkHosts = String.fromEnvironment(

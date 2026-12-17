@@ -148,7 +148,7 @@ final class AllowList {
 }
 
 /// Parts of the brand values that are not distinctive: a word like `app` in
-/// `app.acme` or `kz` in `acme.kz` must never become a brand word.
+/// `app.zeta` or `kz` in `zeta.kz` must never become a brand word.
 const _genericParts = {
   'admin',
   'api',
@@ -159,6 +159,7 @@ const _genericParts = {
   'com',
   'config',
   'dev',
+  'example',
   'development',
   'html',
   'http',
@@ -178,11 +179,10 @@ const _genericParts = {
 };
 
 /// The brand keys the words are taken from.
-const _nameKeys = ['BRAND_APP_NAME', 'BRAND_ADMIN_APP_NAME'];
+const _nameKeys = ['BRAND_APP_NAME'];
 const _dottedKeys = [
   'BRAND_ORGANIZATION',
   'BRAND_BUNDLE_ID',
-  'BRAND_WEB_URL',
   'BRAND_DEEP_LINK_HOSTS',
 ];
 
@@ -462,7 +462,7 @@ How to fix a brand word outside config/:
      config/brand/brand.<flavor>.json and BrandConfig if it is missing.
   2. A localized message: write the placeholder from BrandConfig, not the
      name (decision D35); the brand-free strings are in the ARB files.
-  3. A native file, an icon or an admin web file: it is written by
+  3. A native file or an icon: it is written by
      `make config` from the brand files; fix the source in config/.
   4. A class, file or folder name: rename it without the brand word.
   5. Only a name that exists outside this repository (the backend contract and
@@ -1335,7 +1335,7 @@ void _printSummary(
   }
 }
 
-/// An asset path is grouped with its folder (`assets/icons/acme/*`), so one
+/// An asset path is grouped with its folder (`assets/icons/zeta/*`), so one
 /// folder is one value.
 String _groupToken(String token) {
   if (token.contains('://') || !token.contains('/')) return token;

@@ -12,7 +12,6 @@ import '../support/workspace_fixture.dart';
 const _inputs = [
   'config/brand',
   'config/env/client/config.example.json',
-  'config/env/admin/config.example.json',
   'modules/core/lib/config/env.dart',
   'apps/client_app/ios/Runner/Info.plist',
   'apps/client_app/ios/Runner/Runner.entitlements',
@@ -20,7 +19,6 @@ const _inputs = [
   'apps/client_app/ios/Runner/kk.lproj/InfoPlist.strings',
   'apps/client_app/ios/Runner/ru.lproj/InfoPlist.strings',
   'apps/client_app/android/app/src/main/AndroidManifest.xml',
-  'apps/admin_app/web',
   'config/design',
   'modules/design_system/pubspec.yaml',
   'modules/design_system/assets/fonts',
@@ -92,12 +90,6 @@ void main() {
       'apps/client_app/ios/Runner/kk.lproj/InfoPlist.strings',
       'apps/client_app/ios/Runner/ru.lproj/InfoPlist.strings',
       'apps/client_app/android/app/src/main/AndroidManifest.xml',
-      'apps/admin_app/web/index.html',
-      'apps/admin_app/web/manifest.json',
-      'apps/admin_app/web/firebase-messaging-sw.js',
-      'apps/admin_app/web/favicon.png',
-      'apps/admin_app/web/icons/Icon-192.png',
-      'apps/admin_app/web/icons/Icon-512.png',
     ])
       path: File('${root.path}/$path').readAsBytesSync(),
   };
@@ -132,11 +124,10 @@ void main() {
 
   test('a brand edit reaches every native file', () async {
     editBrand('production', {
-      'BRAND_APP_NAME': 'Acme & Co',
-      'BRAND_ADMIN_APP_NAME': 'Acme Admin',
-      'BRAND_BUNDLE_ID': 'com.acme.app',
-      'BRAND_ORGANIZATION': 'com.acme',
-      'BRAND_DEEP_LINK_HOSTS': 'acme.example, www.acme.example',
+      'BRAND_APP_NAME': 'Zeta & Co',
+      'BRAND_BUNDLE_ID': 'com.zeta.app',
+      'BRAND_ORGANIZATION': 'com.zeta',
+      'BRAND_DEEP_LINK_HOSTS': 'zeta.example, www.zeta.example',
     });
 
     final result = await run();
@@ -144,12 +135,12 @@ void main() {
 
     expect(
       read('config/brand/client/production/app_identity.xcconfig'),
-      'APP_DISPLAY_NAME = Acme & Co\n'
-      'PRODUCT_BUNDLE_IDENTIFIER = com.acme.app\n'
+      'APP_DISPLAY_NAME = Zeta & Co\n'
+      'PRODUCT_BUNDLE_IDENTIFIER = com.zeta.app\n'
       'ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-production\n'
       'LAUNCH_SCREEN_STORYBOARD = LaunchScreenProduction\n'
       'CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements\n'
-      'GOOGLE_REVERSED_CLIENT_ID = com.acme.google.unconfigured\n',
+      'GOOGLE_REVERSED_CLIENT_ID = com.zeta.google.unconfigured\n',
     );
     // The development file keeps its own name.
     expect(
@@ -163,7 +154,7 @@ void main() {
       allOf(
         contains('The app adds an event you join'),
         isNot(contains(brand('production', 'BRAND_APP_NAME'))),
-        isNot(contains('Acme')),
+        isNot(contains('Zeta')),
       ),
     );
     expect(
@@ -177,27 +168,14 @@ void main() {
     final manifest = read(
       'apps/client_app/android/app/src/main/AndroidManifest.xml',
     );
-    expect(manifest, contains('<data android:host="acme.example"/>'));
-    expect(manifest, contains('<data android:host="www.acme.example"/>'));
+    expect(manifest, contains('<data android:host="zeta.example"/>'));
+    expect(manifest, contains('<data android:host="www.zeta.example"/>'));
     expect(manifest, isNot(contains(productionHosts().first)));
     final entitlements = read('apps/client_app/ios/Runner/Runner.entitlements');
-    expect(entitlements, contains('<string>applinks:acme.example</string>'));
+    expect(entitlements, contains('<string>applinks:zeta.example</string>'));
     expect(
       entitlements,
-      contains('<string>applinks:www.acme.example</string>'),
-    );
-    final index = read('apps/admin_app/web/index.html');
-    expect(index, contains('<title>Acme Admin</title>'));
-    expect(index, contains('content="Acme &amp; Co staff administration."'));
-    final webManifest = jsonDecode(
-      read('apps/admin_app/web/manifest.json'),
-    ) as Map<String, Object?>;
-    expect(webManifest['name'], 'Acme Admin');
-    expect(webManifest['short_name'], 'Acme Admin');
-    expect(webManifest['description'], 'Acme & Co staff administration.');
-    expect(
-      read('apps/admin_app/web/firebase-messaging-sw.js'),
-      contains('var DEFAULT_TITLE = "Acme & Co";'),
+      contains('<string>applinks:www.zeta.example</string>'),
     );
   });
 
@@ -263,12 +241,12 @@ void main() {
   test('fails when a brand key is also a key of an env file', () async {
     const path = 'config/env/client/config.example.json';
     final env = jsonDecode(read(path)) as Map<String, Object?>;
-    write(path, jsonEncode({...env, 'BRAND_WEB_URL': 'x'}));
+    write(path, jsonEncode({...env, 'BRAND_DEEP_LINK_HOSTS': 'x'}));
 
     final result = await run();
 
     expect(result.exitCode, 1);
-    expect(result.stderr, contains('BRAND_WEB_URL'));
+    expect(result.stderr, contains('BRAND_DEEP_LINK_HOSTS'));
   });
 
   test('fails on a brand key without the prefix, a non-string value and '
@@ -293,13 +271,13 @@ void main() {
     write(
       'config/brand/brand.development.json',
       read('config/brand/brand.production.json').replaceFirst(
-        '"BRAND_WEB_URL": "${brand('production', 'BRAND_WEB_URL')}",',
+        '"BRAND_ORGANIZATION": "${brand('production', 'BRAND_ORGANIZATION')}",',
         '',
       ),
     );
     result = await run();
     expect(result.exitCode, 1);
-    expect(result.stderr, contains('BRAND_WEB_URL'));
+    expect(result.stderr, contains('BRAND_ORGANIZATION'));
   });
 
   test('fails when a logo path does not exist', () async {
@@ -398,68 +376,6 @@ void main() {
     },
   );
 
-  test('rebuilds the rounded admin icons from the maskable ones', () async {
-    const icons = [
-      'apps/admin_app/web/favicon.png',
-      'apps/admin_app/web/icons/Icon-192.png',
-      'apps/admin_app/web/icons/Icon-512.png',
-    ];
-    final expected = {
-      for (final icon in icons) icon: _png('${root.path}/$icon'),
-    };
-    for (final icon in icons) {
-      File('${root.path}/$icon').deleteSync();
-    }
-
-    final check = await run(['--check']);
-    expect(check.exitCode, 1);
-    final result = await run();
-    expect(result.exitCode, 0, reason: result.stderr);
-
-    for (final icon in icons) {
-      final written = _png('${root.path}/$icon');
-      expect(
-        written.samePixelsAs(expected[icon] ?? written),
-        isTrue,
-        reason: icon,
-      );
-      expect(expected, contains(icon));
-    }
-    expect((await run(['--check'])).exitCode, 0);
-  });
-
-  test(
-    'copies the maskable admin icons byte for byte from config/brand/admin',
-    () async {
-      const copies = {
-        'config/brand/admin/Icon-maskable-192.png':
-            'apps/admin_app/web/icons/Icon-maskable-192.png',
-        'config/brand/admin/Icon-maskable-512.png':
-            'apps/admin_app/web/icons/Icon-maskable-512.png',
-      };
-      for (final entry in copies.entries) {
-        expect(
-          File('${root.path}/${entry.value}').readAsBytesSync(),
-          File('${root.path}/${entry.key}').readAsBytesSync(),
-          reason: '${entry.value} is not the copy of ${entry.key}',
-        );
-        File('${root.path}/${entry.value}').deleteSync();
-      }
-
-      expect((await run(['--check'])).exitCode, 1);
-      final result = await run();
-      expect(result.exitCode, 0, reason: result.stderr);
-
-      for (final entry in copies.entries) {
-        expect(
-          File('${root.path}/${entry.value}').readAsBytesSync(),
-          File('${root.path}/${entry.key}').readAsBytesSync(),
-        );
-      }
-      expect((await run(['--check'])).exitCode, 0);
-    },
-  );
-
   test('an unknown argument is a usage error', () async {
     final result = await run(['--nope']);
     expect(result.exitCode, 64);
@@ -498,10 +414,4 @@ final class _Run {
   final int exitCode;
   final String stdout;
   final String stderr;
-}
-
-RgbaImage _png(String path) {
-  final image = readPng(path);
-  if (image == null) throw StateError('Not an RGBA PNG: $path');
-  return image;
 }

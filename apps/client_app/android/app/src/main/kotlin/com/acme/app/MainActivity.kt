@@ -1,4 +1,4 @@
-package com.bakberdi.template
+package com.acme.app
 
 import android.app.LocaleManager
 import android.os.Build

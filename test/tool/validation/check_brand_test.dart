@@ -17,7 +17,6 @@ const _momentBrand =
 const _generatorInputs = [
   'config/brand',
   'config/env/client/config.example.json',
-  'config/env/admin/config.example.json',
   'modules/core/lib/config/env.dart',
   'apps/client_app/ios/Runner/Info.plist',
   'apps/client_app/ios/Runner/Runner.entitlements',
@@ -25,20 +24,17 @@ const _generatorInputs = [
   'apps/client_app/ios/Runner/kk.lproj/InfoPlist.strings',
   'apps/client_app/ios/Runner/ru.lproj/InfoPlist.strings',
   'apps/client_app/android/app/src/main/AndroidManifest.xml',
-  'apps/admin_app/web',
   'config/design',
   'modules/design_system/pubspec.yaml',
   'modules/design_system/assets/fonts',
   'modules/design_system/lib/src/foundation/tokens/ds_palette.g.dart',
 ];
 
-const _acmeBrand = {
-  'BRAND_APP_NAME': 'Acme',
-  'BRAND_ADMIN_APP_NAME': 'Acme Admin',
-  'BRAND_ORGANIZATION': 'app.acme',
-  'BRAND_BUNDLE_ID': 'app.acme.mobile',
-  'BRAND_WEB_URL': 'https://acme.kz',
-  'BRAND_DEEP_LINK_HOSTS': 'acme.kz,www.acme.kz',
+const _zetaBrand = {
+  'BRAND_APP_NAME': 'Zeta',
+  'BRAND_ORGANIZATION': 'app.zeta',
+  'BRAND_BUNDLE_ID': 'app.zeta.mobile',
+  'BRAND_DEEP_LINK_HOSTS': 'zeta.kz,www.zeta.kz',
 };
 
 final class _Run {
@@ -107,23 +103,23 @@ void main() {
 
   setUp(() {
     root = Directory.systemTemp.createTempSync('check_brand_');
-    writeJson('config/brand/brand.production.json', _acmeBrand);
+    writeJson('config/brand/brand.production.json', _zetaBrand);
   });
 
   tearDown(() => root.deleteSync(recursive: true));
 
   group('brand words', () {
     test('are the distinctive parts of the names, organization and hosts', () {
-      expect(deriveBrandWords(_acmeBrand), {'acme'});
+      expect(deriveBrandWords(_zetaBrand), {'zeta'});
     });
 
     test('generic parts never become words', () {
       final words = deriveBrandWords({
-        ..._acmeBrand,
-        'BRAND_WEB_URL': 'https://www.acme.kz',
+        ..._zetaBrand,
+        'BRAND_DEEP_LINK_HOSTS': 'www.zeta.kz',
       });
 
-      expect(words, {'acme'});
+      expect(words, {'zeta'});
       for (final generic in ['app', 'kz', 'www', 'mobile', 'admin', 'https']) {
         expect(words, isNot(contains(generic)));
       }
@@ -136,7 +132,7 @@ void main() {
       final values = (jsonDecode(fixture.readAsStringSync()) as Map)
           .cast<String, String>();
 
-      expect(deriveBrandWords(values), {'example', 'dummy'});
+      expect(deriveBrandWords(values), {'dummy'});
     });
 
     test('are not hardcoded: the production brand file of the repository '
@@ -156,10 +152,10 @@ void main() {
     test('finds the word in any case and inside identifiers', () {
       write(
         'modules/demo/lib/widgets.dart',
-        'class AcmeButton {}\n'
-            'const acme_colors = 1;\n'
-            'final acmeTheme = 2;\n'
-            'final ACMEBadge = 3;\n',
+        'class ZetaButton {}\n'
+            'const zeta_colors = 1;\n'
+            'final zetaTheme = 2;\n'
+            'final ZETABadge = 3;\n',
       );
 
       final lines = details();
@@ -182,7 +178,7 @@ void main() {
 
     test('never matches the Kazakh word «кезін»', () {
       writeJson('config/brand/brand.production.json', {
-        ..._acmeBrand,
+        ..._zetaBrand,
         'BRAND_APP_NAME': _momentBrand,
       });
       write(
@@ -205,15 +201,15 @@ void main() {
     test('Dart code is split into identifiers, strings and comments', () {
       write(
         'modules/demo/lib/code.dart',
-        "import 'package:acme_core/acme_core.dart';\n"
-            'class AcmeButton {}\n'
-            "const url = 'https://acme.kz/e/1';\n"
-            '// Acme explains this.\n'
-            '/// The Acme widget.\n'
-            '/* Acme block\n'
-            '   Acme again */\n'
+        "import 'package:zeta_core/zeta_core.dart';\n"
+            'class ZetaButton {}\n'
+            "const url = 'https://zeta.kz/e/1';\n"
+            '// Zeta explains this.\n'
+            '/// The Zeta widget.\n'
+            '/* Zeta block\n'
+            '   Zeta again */\n'
             "final text = '''\n"
-            'Acme in a long string\n'
+            'Zeta in a long string\n'
             "''';\n",
       );
 
@@ -255,8 +251,8 @@ void main() {
     });
 
     test('file and folder names are reported on their own', () {
-      write('modules/demo/lib/acme_button.dart', 'class Button {}\n');
-      write('modules/demo/assets/Acme/logo.svg', '<svg/>\n');
+      write('modules/demo/lib/zeta_button.dart', 'class Button {}\n');
+      write('modules/demo/assets/Zeta/logo.svg', '<svg/>\n');
 
       final lines = details();
 
@@ -269,8 +265,8 @@ void main() {
       write(
         'modules/demo/lib/l10n/demo_en.arb',
         '{\n'
-            '  "welcome": "Welcome to Acme",\n'
-            '  "@welcome": {"description": "Greets in Acme"}\n'
+            '  "welcome": "Welcome to Zeta",\n'
+            '  "@welcome": {"description": "Greets in Zeta"}\n'
             '}\n',
       );
 
@@ -281,15 +277,15 @@ void main() {
     });
 
     test('native files, workflows, docs and tests', () {
-      write('apps/demo_app/ios/Runner/Notes.plist', '<!-- Acme -->\n');
-      write('apps/demo_app/android/app/build.gradle', '// Acme\n');
-      write('.github/workflows/ci.yml', '# Acme CI\nname: Acme\n');
-      write('apps/demo_app/ios/fastlane/Fastfile', 'app_name "Acme"\n');
-      write('tool/scripts/run.sh', 'echo Acme\n');
-      write('README.md', 'Acme is an app.\n');
-      write('.github/docs/android.md', 'Acme package.\n');
-      write('apps/demo_app/test/a_test.dart', "const name = 'Acme';\n");
-      write('modules/demo/test/helpers/data.dart', 'class AcmeData {}\n');
+      write('apps/demo_app/ios/Runner/Notes.plist', '<!-- Zeta -->\n');
+      write('apps/demo_app/android/app/build.gradle', '// Zeta\n');
+      write('.github/workflows/ci.yml', '# Zeta CI\nname: Zeta\n');
+      write('apps/demo_app/ios/fastlane/Fastfile', 'app_name "Zeta"\n');
+      write('tool/scripts/run.sh', 'echo Zeta\n');
+      write('README.md', 'Zeta is an app.\n');
+      write('.github/docs/android.md', 'Zeta package.\n');
+      write('apps/demo_app/test/a_test.dart', "const name = 'Zeta';\n");
+      write('modules/demo/test/helpers/data.dart', 'class ZetaData {}\n');
 
       final byFile = {
         for (final line in details()) line.split(':').first: line,
@@ -317,17 +313,17 @@ void main() {
         'modules/demo/lib/gen/api/demo_client.dart',
         '// Generated by swagger_parser. Do not edit.\n'
             'class DemoClient {\n'
-            '  static const o = {"url": "https://api.acme.kz"};\n'
-            '  final AcmeApi api;\n'
+            '  static const o = {"url": "https://api.zeta.kz"};\n'
+            '  final ZetaApi api;\n'
             '}\n',
       );
       write(
         'modules/demo/openapi/demo.yaml',
-        'openapi: 3.1.0\nservers:\n- url: https://api.acme.kz\n',
+        'openapi: 3.1.0\nservers:\n- url: https://api.zeta.kz\n',
       );
       write(
         'modules/demo/lib/user.g.dart',
-        '// GENERATED CODE - DO NOT MODIFY\nclass AcmeUser {}\n',
+        '// GENERATED CODE - DO NOT MODIFY\nclass ZetaUser {}\n',
       );
 
       final result = run(['--details']);
@@ -340,14 +336,14 @@ void main() {
       expect(result.out, contains('1 value(s) are copied from a source'));
       expect(
         result.out,
-        contains('modules/demo: https://api.acme.kz'),
+        contains('modules/demo: https://api.zeta.kz'),
       );
       expect(result.out, contains('modules/demo/openapi/demo.yaml:3'));
     });
 
     test('the summary counts by category and by package', () {
-      write('modules/one/lib/a.dart', 'class AcmeA {}\nclass AcmeB {}\n');
-      write('modules/two/lib/b.dart', '// Acme\n');
+      write('modules/one/lib/a.dart', 'class ZetaA {}\nclass ZetaB {}\n');
+      write('modules/two/lib/b.dart', '// Zeta\n');
 
       final out = run().out;
 
@@ -359,9 +355,9 @@ void main() {
 
   group('scope', () {
     test('config/ and test/fixtures/brand/ are not scanned', () {
-      write('config/brand/client/production/notes.md', 'Acme\n');
-      write('test/fixtures/brand/brand.ci.json', '{"name": "Acme"}\n');
-      write('config/acme_file.txt', 'Acme\n');
+      write('config/brand/client/production/notes.md', 'Zeta\n');
+      write('test/fixtures/brand/brand.ci.json', '{"name": "Zeta"}\n');
+      write('config/zeta_file.txt', 'Zeta\n');
 
       final result = run();
 
@@ -371,8 +367,8 @@ void main() {
 
     test('binary files and lock files are skipped', () {
       writeBytes('modules/demo/assets/logo.png', [0, 1, 2, 65, 99, 109, 101]);
-      write('modules/demo/pubspec.lock', 'acme: 1\n');
-      write('modules/demo/other.lock', 'Acme\n');
+      write('modules/demo/pubspec.lock', 'zeta: 1\n');
+      write('modules/demo/other.lock', 'Zeta\n');
 
       expect(run().out, contains('No brand word found'));
     });
@@ -380,7 +376,7 @@ void main() {
     test('only tracked files are scanned', () {
       write('modules/demo/lib/tracked.dart', 'class Other {}\n');
       track();
-      write('modules/demo/lib/untracked.dart', 'class AcmeUntracked {}\n');
+      write('modules/demo/lib/untracked.dart', 'class ZetaUntracked {}\n');
       final out = StringBuffer();
 
       final code = checkBrand(
@@ -401,7 +397,7 @@ void main() {
             .readAsStringSync(),
       ) as Map).cast<String, String>();
       final name = brand['BRAND_APP_NAME'] ?? '';
-      // Make the copied native files and admin web files current.
+      // Make the copied native files current.
       expect(
         applyConfig(
           ['--root', root.path],
@@ -415,26 +411,12 @@ void main() {
         'apps/client_app/ios/Runner/Runner.entitlements',
         'apps/client_app/ios/Runner/en.lproj/InfoPlist.strings',
         'apps/client_app/android/app/src/main/AndroidManifest.xml',
-        'apps/admin_app/web/index.html',
-        'apps/admin_app/web/manifest.json',
       ];
 
       final before = details();
       // The host lines and the entitlements are values of the generator.
       expect(before.where((line) => line.contains('android:host')), isEmpty);
       expect(before.where((line) => line.contains('applinks:')), isEmpty);
-      expect(
-        before.where(
-          (line) => line.startsWith('apps/admin_app/web/index.html'),
-        ),
-        isEmpty,
-      );
-      expect(
-        before.where(
-          (line) => line.startsWith('apps/admin_app/web/manifest.json'),
-        ),
-        isEmpty,
-      );
       final manifestBefore = before.where((line) => line.startsWith(owned[3]));
 
       final manifest = File('${root.path}/${owned[3]}');
@@ -452,7 +434,7 @@ void main() {
   });
 
   group('modes', () {
-    setUp(() => write('modules/demo/lib/a.dart', 'class AcmeA {}\n'));
+    setUp(() => write('modules/demo/lib/a.dart', 'class ZetaA {}\n'));
 
     test('a brand word fails the check: summary, findings and how to fix', () {
       final result = run();
@@ -460,14 +442,14 @@ void main() {
       expect(result.code, 1);
       expect(
         result.out,
-        contains('Brand words (from config/brand/brand.production.json): acme'),
+        contains('Brand words (from config/brand/brand.production.json): zeta'),
       );
       expect(result.out, contains('By category'));
       expect(result.out, contains('By package'));
       // A failing run lists the findings without --details.
       expect(
         result.out,
-        contains('modules/demo/lib/a.dart:1:7 [ident] class AcmeA {}'),
+        contains('modules/demo/lib/a.dart:1:7 [ident] class ZetaA {}'),
       );
       expect(result.err, contains('1 brand word(s) found outside config/'));
       expect(result.err, contains('BrandConfig'));
@@ -480,12 +462,12 @@ void main() {
         'fail with a hint', () {
       File('${root.path}/modules/demo/lib/a.dart').deleteSync();
       for (final (path, content) in [
-        ('modules/demo/lib/s.dart', "const t = 'Welcome to Acme';\n"),
+        ('modules/demo/lib/s.dart', "const t = 'Welcome to Zeta';\n"),
         (
           'modules/demo/lib/l10n/app_en.arb',
-          '{"hello": "Hello from Acme"}\n',
+          '{"hello": "Hello from Zeta"}\n',
         ),
-        ('modules/demo/lib/acme_card.dart', 'class Card {}\n'),
+        ('modules/demo/lib/zeta_card.dart', 'class Card {}\n'),
       ]) {
         write(path, content);
         final result = run();
@@ -511,7 +493,7 @@ void main() {
     test('a failing run lists 25 findings, --details lists all', () {
       write(
         'modules/demo/lib/many.dart',
-        '${List.generate(30, (i) => 'class Acme$i {}').join('\n')}\n',
+        '${List.generate(30, (i) => 'class Zeta$i {}').join('\n')}\n',
       );
 
       final short = run();
@@ -527,7 +509,7 @@ void main() {
 
       expect(
         result.out,
-        contains('modules/demo/lib/a.dart:1:7 [ident] class AcmeA {}'),
+        contains('modules/demo/lib/a.dart:1:7 [ident] class ZetaA {}'),
       );
     });
 
@@ -545,7 +527,7 @@ void main() {
           '${workspace.path}/test/fixtures/brand/brand.ci.json',
         );
         write('config/brand/other.json', fixture.readAsStringSync());
-        write('modules/demo/lib/b.dart', 'class ExampleB {}\n// dummy\n');
+        write('modules/demo/lib/b.dart', 'class DummyB {}\n// dummy\n');
 
         final lines = details([
           '--brand-file',
@@ -591,10 +573,10 @@ void main() {
     test('an allowed exact string is counted as allowed, not reported', () {
       write(
         'modules/demo/lib/api.dart',
-        "const host = 'https://api.acme.kz';\n",
+        "const host = 'https://api.zeta.kz';\n",
       );
       writeList({
-        'strings': [string('https://api.acme.kz')],
+        'strings': [string('https://api.zeta.kz')],
       });
 
       final result = run();
@@ -607,11 +589,11 @@ void main() {
     test('a brand word next to an allowed string is still reported', () {
       write(
         'modules/demo/lib/api.dart',
-        "const host = 'https://api.acme.kz'; // acme only\n"
-            "const other = 'https://api.acme.kz/acmeThing';\n",
+        "const host = 'https://api.zeta.kz'; // zeta only\n"
+            "const other = 'https://api.zeta.kz/zetaThing';\n",
       );
       writeList({
-        'strings': [string('https://api.acme.kz')],
+        'strings': [string('https://api.zeta.kz')],
       });
 
       final lines = details();
@@ -626,10 +608,10 @@ void main() {
       () {
         write(
           'modules/demo/lib/api.dart',
-          "const a = 'https://api.acme.kz.x';\n",
+          "const a = 'https://api.zeta.kz.x';\n",
         );
         writeList({
-          'strings': [string('https://api.acme.kz/')],
+          'strings': [string('https://api.zeta.kz/')],
         });
 
         expect(details(), hasLength(1));
@@ -637,10 +619,10 @@ void main() {
     );
 
     test('a string entry with a path applies to that file only', () {
-      write('modules/demo/lib/a.dart', "const a = 'api.acme.kz';\n");
-      write('modules/demo/lib/b.dart', "const b = 'api.acme.kz';\n");
+      write('modules/demo/lib/a.dart', "const a = 'api.zeta.kz';\n");
+      write('modules/demo/lib/b.dart', "const b = 'api.zeta.kz';\n");
       writeList({
-        'strings': [string('api.acme.kz', path: 'modules/demo/lib/a.dart')],
+        'strings': [string('api.zeta.kz', path: 'modules/demo/lib/a.dart')],
       });
 
       final lines = details();
@@ -650,9 +632,9 @@ void main() {
     });
 
     test('a path entry allows that exact file and nothing next to it', () {
-      write('modules/demo/openapi/a.yaml', 'title: Acme API\nurl: acme.kz\n');
-      write('modules/demo/openapi/a.yaml.bak', 'title: Acme API\n');
-      write('modules/demo/openapi/b.yaml', 'title: Acme API\n');
+      write('modules/demo/openapi/a.yaml', 'title: Zeta API\nurl: zeta.kz\n');
+      write('modules/demo/openapi/a.yaml.bak', 'title: Zeta API\n');
+      write('modules/demo/openapi/b.yaml', 'title: Zeta API\n');
       writeList({
         'paths': [
           {
@@ -676,7 +658,7 @@ void main() {
     test('an entry without a reason is refused', () {
       writeList({
         'strings': [
-          {'value': 'api.acme.kz'},
+          {'value': 'api.zeta.kz'},
         ],
       });
 
@@ -704,7 +686,7 @@ void main() {
     test('entries that matched nothing are listed', () {
       write('modules/demo/lib/a.dart', 'const a = 1;\n');
       writeList({
-        'strings': [string('gone.acme.kz')],
+        'strings': [string('gone.zeta.kz')],
         'paths': [
           {'path': 'modules/demo/lib/gone.dart', 'reason': 'x'},
         ],
@@ -715,7 +697,7 @@ void main() {
       expect(result.code, 1);
       expect(result.err, contains('2 allow-list entries'));
       expect(result.err, contains('match nothing'));
-      expect(result.err, contains('gone.acme.kz'));
+      expect(result.err, contains('gone.zeta.kz'));
       expect(result.err, contains('modules/demo/lib/gone.dart'));
     });
 
@@ -789,18 +771,18 @@ void main() {
     });
 
     test('finds a word in text, in a binary file and in UTF-16', () {
-      File('${built.path}/a.js').writeAsStringSync("x='Acme';");
+      File('${built.path}/a.js').writeAsStringSync("x='Zeta';");
       File('${built.path}/b.so').writeAsBytesSync([
         0,
         1,
         2,
-        ...'libacme.so'.codeUnits,
+        ...'libzeta.so'.codeUnits,
         0,
         3,
       ]);
       File('${built.path}/AndroidManifest.xml').writeAsBytesSync([
         0,
-        ...utf16('Acme Admin'),
+        ...utf16('Zeta Admin'),
         0,
         0,
       ]);
@@ -815,7 +797,7 @@ void main() {
     });
 
     test('a file name with the word is a finding', () {
-      File('${built.path}/acme_logo.png').writeAsBytesSync([1, 2, 3]);
+      File('${built.path}/zeta_logo.png').writeAsBytesSync([1, 2, 3]);
 
       final result = runBuilt([]);
 
@@ -830,16 +812,16 @@ void main() {
           'config/brand/allow_list.json',
           jsonEncode({
             'strings': [
-              {'value': 'https://api.acme.kz', 'reason': 'backend'},
+              {'value': 'https://api.zeta.kz', 'reason': 'backend'},
             ],
           }),
         );
         File('${built.path}/a.js')
-            .writeAsStringSync("u='https://api.acme.kz';");
+            .writeAsStringSync("u='https://api.zeta.kz';");
         expect(runBuilt([]).code, 0);
 
         File('${built.path}/b.js').writeAsStringSync(
-          "u='https://api.acme.kz'; n='Acme';",
+          "u='https://api.zeta.kz'; n='Zeta';",
         );
         expect(runBuilt([]).code, 1);
       },
@@ -861,7 +843,7 @@ void main() {
     );
 
     test('--ignore skips a file and its text does not count as expected', () {
-      File('${built.path}/kernel_blob.bin').writeAsStringSync("// Acme 'Seen'");
+      File('${built.path}/kernel_blob.bin').writeAsStringSync("// Zeta 'Seen'");
 
       expect(runBuilt([]).code, 1);
       expect(runBuilt(['--ignore', '/kernel_blob.bin']).code, 0);
@@ -874,15 +856,15 @@ void main() {
     test('--build-root blanks the checkout path out of compiled text', () {
       File('${built.path}/libapp.so').writeAsBytesSync([
         0,
-        ...'file:///work/acme/acme/lib/main.dart'.codeUnits,
+        ...'file:///work/zeta/zeta/lib/main.dart'.codeUnits,
         0,
       ]);
 
       expect(runBuilt([]).code, 1);
-      expect(runBuilt(['--build-root', '/work/acme/acme']).code, 0);
+      expect(runBuilt(['--build-root', '/work/zeta/zeta']).code, 0);
 
-      File('${built.path}/b.js').writeAsStringSync("n='Acme';");
-      expect(runBuilt(['--build-root', '/work/acme/acme']).code, 1);
+      File('${built.path}/b.js').writeAsStringSync("n='Zeta';");
+      expect(runBuilt(['--build-root', '/work/zeta/zeta']).code, 1);
     });
 
     test('--forbid-images finds an image copied from the real brand', () {

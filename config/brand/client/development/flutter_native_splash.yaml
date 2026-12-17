@@ -1,8 +1,8 @@
 flutter_native_splash:
-  color: "#FFFFFF"
+  color: "#D9480F"
   image: ../../config/brand/client/development/images/icon_foreground.png
   android_12:
-    color: "#FFFFFF"
+    color: "#D9480F"
     image: ../../config/brand/client/development/images/icon_foreground.png
   android: true
   ios: true

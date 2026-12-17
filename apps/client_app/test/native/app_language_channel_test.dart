@@ -10,9 +10,7 @@ void main() {
   const dartFile =
       'modules/client_preferences/lib/src/features/user_preferences/'
       'data/datasources/system_app_language_data_source.dart';
-  const kotlinFile =
-      'apps/client_app/android/app/src/main/kotlin/com/bakberdi/template/'
-      'MainActivity.kt';
+  final kotlinFile = _mainActivity();
   const swiftFile = 'apps/client_app/ios/Runner/AppDelegate.swift';
 
   String channelIn(String path, RegExp pattern) {
@@ -34,6 +32,17 @@ void main() {
     expect(kotlin, dart);
     expect(swift, dart);
   });
+}
+
+/// `MainActivity.kt`, wherever the Kotlin package of the app puts it.
+String _mainActivity() {
+  const kotlinRoot = 'apps/client_app/android/app/src/main/kotlin';
+  final root = _repositoryRoot().path;
+  final file = Directory('$root/$kotlinRoot')
+      .listSync(recursive: true)
+      .whereType<File>()
+      .singleWhere((file) => file.path.endsWith('/MainActivity.kt'));
+  return file.path.substring(root.length + 1);
 }
 
 /// The repository root, found from the working directory upwards.

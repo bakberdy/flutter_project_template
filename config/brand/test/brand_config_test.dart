@@ -12,17 +12,12 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final values = <String, String>{
     'BRAND_APP_NAME': BrandConfig.appName,
-    'BRAND_ADMIN_APP_NAME': BrandConfig.adminAppName,
     'BRAND_ORGANIZATION': BrandConfig.organization,
     'BRAND_BUNDLE_ID': BrandConfig.bundleId,
     'BRAND_IOS_TEAM_ID': BrandConfig.iosTeamId,
     'BRAND_LOGO_ICON': BrandConfig.logoIcon,
     'BRAND_LOGO_ICON_FOREGROUND': BrandConfig.logoIconForeground,
     'BRAND_LOGO_ICON_MONOCHROME': BrandConfig.logoIconMonochrome,
-    'BRAND_ADMIN_ICON_MASKABLE_192': BrandConfig.adminIconMaskable192,
-    'BRAND_ADMIN_ICON_MASKABLE_512': BrandConfig.adminIconMaskable512,
-    'BRAND_WEB_URL': BrandConfig.webUrl,
-    'BRAND_COMPLAINT_EMAIL': BrandConfig.complaintEmail,
   };
 
   final repository = _repositoryRoot();

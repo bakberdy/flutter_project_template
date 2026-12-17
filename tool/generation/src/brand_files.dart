@@ -5,7 +5,7 @@ import 'outputs.dart';
 
 /// The flavor whose brand file feeds the native files that exist once for
 /// all flavors: `Info.plist`, `InfoPlist.strings`, the Android manifest, the
-/// entitlements and the admin web files.
+/// entitlements.
 const sharedFlavor = 'production';
 
 /// Every brand key starts with this prefix, so it cannot collide with an
@@ -15,17 +15,12 @@ const brandKeyPrefix = 'BRAND_';
 /// The keys every brand file must hold; `BrandConfig` has one constant each.
 const requiredBrandKeys = [
   'BRAND_APP_NAME',
-  'BRAND_ADMIN_APP_NAME',
   'BRAND_ORGANIZATION',
   'BRAND_BUNDLE_ID',
   'BRAND_IOS_TEAM_ID',
   'BRAND_LOGO_ICON',
   'BRAND_LOGO_ICON_FOREGROUND',
   'BRAND_LOGO_ICON_MONOCHROME',
-  'BRAND_ADMIN_ICON_MASKABLE_192',
-  'BRAND_ADMIN_ICON_MASKABLE_512',
-  'BRAND_WEB_URL',
-  'BRAND_COMPLAINT_EMAIL',
   'BRAND_DEEP_LINK_HOSTS',
 ];
 
@@ -34,8 +29,6 @@ const brandPathKeys = [
   'BRAND_LOGO_ICON',
   'BRAND_LOGO_ICON_FOREGROUND',
   'BRAND_LOGO_ICON_MONOCHROME',
-  'BRAND_ADMIN_ICON_MASKABLE_192',
-  'BRAND_ADMIN_ICON_MASKABLE_512',
 ];
 
 /// The brand values of one flavor.

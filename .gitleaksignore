@@ -1,6 +1,4 @@
 # Reviewed false positives (generic-api-key). Each entry is one finding fingerprint.
 # Test code is excluded in .gitleaks.toml; these two are outside test folders.
-# A made-up sample QR check-in token in the Widgetbook catalogue.
-3fd8b61e6979bbf21b44ada96a6e0e7907418cc5:apps/widgetbook/lib/src/components/product/product_events_places.dart:generic-api-key:81
 # AGENTS.md quoting the name of a design token.
 756ba0c117eca852c3520b7b32a68bcd1d93ee96:AGENTS.md:generic-api-key:87

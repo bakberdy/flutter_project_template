@@ -5,8 +5,8 @@
 	<!-- Universal links of the event and profile links (Story 103.8). -->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:kezin.kz</string>
-		<string>applinks:www.kezin.kz</string>
+		<string>applinks:acme.example</string>
+		<string>applinks:www.acme.example</string>
 	</array>
 	<key>com.apple.developer.applesignin</key>
 	<array>
