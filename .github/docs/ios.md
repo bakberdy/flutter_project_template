@@ -4,7 +4,7 @@
 
 Copy `apps/client_app/ios/keys/.env.example` → `apps/client_app/ios/keys/.env`. Paths are relative to `apps/client_app/ios/` unless absolute.
 
-**Same names as GitHub for shared values** (see Step 6 for Actions-specific columns):
+**Same names as GitHub for shared values** (the GitHub secret names are in [`secrets.md`](secrets.md)):
 
 
 | Key                                            | Meaning                                 |
@@ -51,26 +51,14 @@ make client-ios-deploy-prod
 # or: client-ios-deploy-dev
 ```
 
-Runs `beta_production` / `beta_development` (IPA + TestFlight). Requires Step 1 `.env` and `CI` **unset** so Fastlane uses JSON for dart-defines (see table below).
+Runs `beta_production` / `beta_development` (IPA + TestFlight). Requires Step 1 `.env` and `CI` **unset** so Fastlane uses JSON for dart-defines .
 
 ## Step 6 — GitHub Actions secrets
 
 **Repo → Settings → Secrets and variables → Actions → New repository secret.**
 
 
-| Secret                                           | Value                                                                |
-| ------------------------------------------------ | -------------------------------------------------------------------- |
-| `APP_STORE_CONNECT_KEY_ID`                       | API key id                                                           |
-| `APP_STORE_CONNECT_ISSUER_ID`                    | Issuer id                                                            |
-| `APP_STORE_CONNECT_API_KEY`                      | Full `.p8` PEM, or base64 of that file (workflow writes a temp path) |
-| `IOS_TEAM_ID`                                     | Apple Developer Team ID used for manual signing                       |
-| `IOS_BUILD_CERTIFICATE_BASE64`                   | Base64 of `apps/client_app/ios/keys/cert.p12` (see commands below)                   |
-| `IOS_BUILD_CERTIFICATE_PASSWORD`                 | `.p12` password                                                      |
-| `IOS_BUILD_PROVISION_PROFILE_BASE64_DEVELOPMENT` | Base64 of dev `.mobileprovision` (see commands below)                |
-| `IOS_PROVISIONING_PROFILE_NAME_DEVELOPMENT`      | Exact profile name (must match file)                                 |
-| `IOS_BUILD_PROVISION_PROFILE_BASE64_PRODUCTION`  | Base64 of production `.mobileprovision` (see commands below)         |
-| `IOS_PROVISIONING_PROFILE_NAME_PRODUCTION`       | Exact production profile name                                        |
-
+The secrets are listed, with their values, in the table of [`secrets.md`](secrets.md).
 
 **Base64 for GitHub (macOS, run from repository root):** use the same paths as in `apps/client_app/ios/keys/.env` (`IOS_BUILD_PROVISION_PROFILE_PATH_`*, `IOS_BUILD_CERTIFICATE_PATH`), or the paths below if they match your files. Paste the clipboard output into the secret value (no quotes).
 
@@ -87,31 +75,14 @@ base64 -i apps/client_app/ios/keys/profiles/clientappproductionprofile.mobilepro
 
 If your filenames differ, only change the path after `-i` (match `IOS_BUILD_PROVISION_PROFILE_PATH_DEVELOPMENT` etc.). On Linux, use `base64 -w0 file | xclip -selection clipboard` (or `wl-copy`) instead of `tr … | pbcopy`.
 
-**Build config (flavor-scoped, not iOS-only):** same JSON keys as `config/env/client/config.example.json` (`API_URL`, `FLAVOR`, …). `FLAVOR` has no secret: Fastlane passes the lane's flavor (`development` | `production`). **Secret name = `<FLAVOR>_<KEY>`** with **FLAVOR** uppercase: `DEVELOPMENT` | `PRODUCTION` (matches Fastlane `env_suffix`). The secret **value** is the same string as in the matching `config/config.<flavor>.json` for that key. Local builds still use those files; CI passes `--dart-define` from these secrets.
-
-
-| Secret                                  | JSON field in that flavor’s `config.*.json` |
-| --------------------------------------- | ------------------------------------------- |
-| `DEVELOPMENT_API_URL`                   | `API_URL`                                   |
-| `DEVELOPMENT_ENABLE_LOGGING`            | `ENABLE_LOGGING`                            |
-| `DEVELOPMENT_ENABLE_ANALYTICS`          | `ENABLE_ANALYTICS`                          |
-| `DEVELOPMENT_ANALYTICS_API_KEY`         | `ANALYTICS_API_KEY`                         |
-| `DEVELOPMENT_ENABLE_CRASHLYTICS`        | `ENABLE_CRASHLYTICS`                        |
-| `PRODUCTION_API_URL`                    | `API_URL`                                   |
-| `PRODUCTION_ENABLE_LOGGING`             | `ENABLE_LOGGING`                            |
-| `PRODUCTION_ENABLE_ANALYTICS`           | `ENABLE_ANALYTICS`                          |
-| `PRODUCTION_ANALYTICS_API_KEY`          | `ANALYTICS_API_KEY`                         |
-| `PRODUCTION_ENABLE_CRASHLYTICS`         | `ENABLE_CRASHLYTICS`                        |
-
-
-For a given workflow run, the workflow `inputs.flavor` must have its profile pair, the build-config pair for that flavor, and all shared rows above.
+**Build config:** the `<FLAVOR>_<KEY>` secrets (the same JSON keys as `config/env/client/config.example.json`) are described in [`secrets.md`](secrets.md). A workflow run for a flavor needs that flavor's profile pair and build-config secrets, and every shared secret.
 
 ## Step 7 — CI: what runs and how
 
 - **Workflow:** `.github/workflows/client-ios-deploy.yml` is reusable only from the Client release pipeline. It validates signing material, enforces the Swift Package Manager-only setup, builds the IPA, and uploads it to TestFlight.
 - **Tag releases:** `.github/workflows/client-release.yml` triggers directly from `client-development-v<MAJOR.MINOR.PATCH>` or `client-production-v<MAJOR.MINOR.PATCH>`. The tag version must already match `apps/client_app/pubspec.yaml`.
 - **Artifact:** on success, the job uploads `apps/client_app/build/ios/ipa/*.ipa` as `ios-<flavor>-ipa`.
-- **Deployment environments:** Terraform creates `client-development` and `client-production`. Put the flavor-specific secrets in the matching environment. Deployments cannot be started manually.
+- **Deployment environments:** Create the GitHub environments `client-development` and `client-production`. Put the flavor-specific secrets in the matching environment. Deployments cannot be started manually.
 
 ## Reference (quick)
 
@@ -129,6 +100,6 @@ For a given workflow run, the workflow `inputs.flavor` must have its profile pai
 | `beta_production`  | production  |
 
 
-**Dart / compile-time defines:** `Env` in `modules/core/lib/config/env.dart` reads values with `String/bool/int.fromEnvironment(...)`; code uses `Env.*` directly. **Local:** `config/*.json`. **CI:** secrets `<FLAVOR>_<KEY>` (see Step 6). New key: add to `config.example.json`, `DART_DEFINE_KEYS` in `ios/fastlane/helpers.rb`, a field in `Env`, and the workflow `env` for the iOS job. **Brand:** `BrandConfig` reads `config/brand/brand.<flavor>.json` the same way; Fastlane and the workflow pass each of its keys as its own `--dart-define` (they are not secrets, so there are no secrets for them). Native values (app name, bundle id, deep-link hosts) are generated by `make config` and checked by `apply_config.dart --check`.
+**Dart / compile-time defines:** `Env` in `modules/core/lib/config/env.dart` reads values with `String/bool/int.fromEnvironment(...)`; code uses `Env.*` directly. **Local:** `config/*.json`. **CI:** secrets `<FLAVOR>_<KEY>` (see [`secrets.md`](secrets.md)). New key: add to `config.example.json`, `DART_DEFINE_KEYS` in `ios/fastlane/helpers.rb`, a field in `Env`, and the workflow `env` for the iOS job. **Brand:** `BrandConfig` reads `config/brand/brand.<flavor>.json` the same way; Fastlane and the workflow pass each of its keys as its own `--dart-define` (they are not secrets, so there are no secrets for them). Native values (app name, bundle id, deep-link hosts) are generated by `make config` and checked by `apply_config.dart --check`.
 
 **Android CI:** [.github/docs/android.md](android.md)

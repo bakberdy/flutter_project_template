@@ -22,7 +22,7 @@ jobs:
   workspace:
     name: Workspace Quality & Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - name: Check out approved repository source
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -80,14 +80,11 @@ jobs:
           dart run index_generator
           git diff --exit-code -- lib/design_system.dart lib/ui_mobile.dart
 
-      - name: Run root tool tests
-        run: dart test test/tool
-
-      - name: Check Widgetbook catalogue coverage
-        run: |
-          flutter test apps/widgetbook/test/catalogue_coverage_test.dart \
-            --dart-define-from-file=config/brand/brand.production.json
-
+      # Tests run for the packages a change can affect (see
+      # tool/validation/run_changed_tests.dart): the changed packages, the
+      # packages with golden images that depend on them, the catalogue when
+      # the design system or `shared` changed, and the root tests when tools,
+      # configuration or the packages the module generator builds on changed.
       - name: Run tests for changed packages
         env:
           BASE_SHA: ${{ inputs.base_sha }}
