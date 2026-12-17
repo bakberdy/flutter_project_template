@@ -1,4 +1,5 @@
 import 'package:design_system/design_system.dart';
+import 'package:design_system/ui_mobile.dart';
 import 'package:design_system_widgetbook/src/base/common/actions/action_stage.dart';
 import 'package:design_system_widgetbook/src/base/common/inputs/inputs_folder.dart';
 import 'package:design_system_widgetbook/src/base/common/inputs/selection_field_use_cases.dart';
@@ -188,10 +189,16 @@ void main() {
     );
     await tester.tap(find.text('Походы'));
     await tester.pumpAndSettle();
-    expect(find.byType(DsPopover), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((widget) => widget is DsBottomSheet),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Бег'));
     await tester.pumpAndSettle();
-    expect(find.byType(DsPopover), findsNothing);
+    expect(
+      find.byWidgetPredicate((widget) => widget is DsBottomSheet),
+      findsNothing,
+    );
     expect(find.text('Бег'), findsOneWidget);
   });
 

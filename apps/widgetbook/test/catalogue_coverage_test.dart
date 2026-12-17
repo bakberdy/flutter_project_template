@@ -6,6 +6,20 @@ import 'package:flutter_test/flutter_test.dart';
 /// with the reason. Every other public widget (see [_unprefixedWidgets]) must
 /// be named in a `.dart` file under `apps/widgetbook/lib` (CAP-14).
 const _notInCatalogue = <String, String>{
+  'AccountMenu':
+      'Product page removed with the cut; add one back with the shared story.',
+  'AuthHero':
+      'Product page removed with the cut; add one back with the shared story.',
+  'LogoutOptions':
+      'Product page removed with the cut; add one back with the shared story.',
+  'NotificationItem':
+      'Product page removed with the cut; add one back with the shared story.',
+  'OtpLimitDialog':
+      'Product page removed with the cut; add one back with the shared story.',
+  'ProfileHeader':
+      'Product page removed with the cut; add one back with the shared story.',
+  'RegistrationWall':
+      'Product page removed with the cut; add one back with the shared story.',
   'DsArrowFocusGroup':
       'Keyboard-focus helper without a look of its own; shown through the '
       'shell use cases.',
@@ -36,16 +50,12 @@ const _notInCatalogue = <String, String>{
 
 /// Public widgets of the six barrels that were never part of the catalogue
 /// check: the infrastructure widgets (listeners, scopes, guards, route
-/// blockers) and the admin page helpers. They never carried the design-system
+/// blockers). They never carried the design-system
 /// or product prefix, so the former prefix filter skipped them. The check
 /// selects widgets by the package that declares them, so they are excluded
 /// here by name, with no catalogue page. A name that is no longer a public
 /// widget of the barrels fails the test.
 const _unprefixedWidgets = <String, String>{
-  'AdminAnswerPageFrame': 'Admin page helper; not a catalogue component.',
-  'AdminNotAvailableState': 'Admin page helper; not a catalogue component.',
-  'AdminPageTitle': 'Admin page helper; not a catalogue component.',
-  'AdminUnsavedGuard': 'Navigation guard without a look of its own.',
   'CoreNavigationListener': 'Listener without a look of its own.',
   'CurrentViewerScope': 'Inherited scope without a look of its own.',
   'DebugOverlay': 'Debug tooling; not a catalogue component.',

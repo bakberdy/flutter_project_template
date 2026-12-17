@@ -174,6 +174,8 @@ abstract final class OverlaysFolder {
             title: alertTitle,
             description: alertText,
             tone: DsOverlayTone.error,
+            // The catalogue's localizations sit below the root navigator.
+            useRootNavigator: false,
             primaryAction: const DsOverlayAction(
               label: destructive,
               value: true,

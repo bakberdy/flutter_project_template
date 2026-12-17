@@ -1,4 +1,5 @@
 import 'package:design_system/design_system.dart';
+import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -65,7 +66,7 @@ void main() {
           onPressed: noop,
           menuItems: items((label) => chosen = label),
         ),
-        width: 1280,
+        width: 390,
         layout: (child) => Center(child: SizedBox(width: 358, child: child)),
       );
       expect(
@@ -79,9 +80,9 @@ void main() {
       await tester.tap(find.byType(DsIconButton));
       await tester.pumpAndSettle();
       expect(find.byType(DsMenu), findsOneWidget);
-      expect(find.byType(DsPopover), findsOneWidget);
+      expect(find.byType(DsBottomSheet<void>), findsOneWidget);
       expect(
-        tester.getSemantics(find.byType(DsIconButton)),
+        tester.getSemantics(find.byType(DsIconButton).first),
         isSemantics(
           label: 'Ещё действия',
           hasExpandedState: true,

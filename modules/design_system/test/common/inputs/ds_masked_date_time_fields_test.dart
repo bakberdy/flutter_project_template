@@ -271,7 +271,7 @@ void main() {
       expect(changes, isEmpty);
     });
 
-    for (final width in [390.0, 1280.0]) {
+    for (final width in [390.0]) {
       testWidgets('the icon opens the picker at $width; a day replaces the '
           'text', (tester) async {
         final changes = <DateTime?>[];
@@ -282,10 +282,7 @@ void main() {
         );
         await tester.tap(find.byType(DsIconButton));
         await tester.pumpAndSettle();
-        expect(
-          find.byType(DsPopover),
-          width > 840 ? findsOneWidget : findsNothing,
-        );
+        expect(find.byType(DsPopover), findsNothing);
         // The same day again is no change.
         await tester.tap(find.text('Done'));
         await tester.pumpAndSettle();

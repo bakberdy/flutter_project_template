@@ -258,40 +258,6 @@ void main() {
       expect(find.text('Running'), findsOneWidget);
     });
 
-    testWidgets('from 840: popover lists options; choose closes it', (
-      tester,
-    ) async {
-      final changes = <String?>[];
-      await _pump(tester, _select(changes: changes), width: 1280);
-      final pill = tester.getRect(find.text('Not selected'));
-      final pillRight = tester
-          .getRect(
-            find
-                .descendant(
-                  of: find.byType(DsPickerRow),
-                  matching: find.byWidgetPredicate(
-                    (widget) =>
-                        widget is DecoratedBox &&
-                        widget.decoration is ShapeDecoration,
-                  ),
-                )
-                .first,
-          )
-          .right;
-      await tester.tap(find.text('Not selected'));
-      await tester.pumpAndSettle();
-      expect(find.byType(DsPopover), findsOneWidget);
-      final popover = tester.getRect(find.byType(DsPopover));
-      expect(popover.width, DsSize.pickerListWidth);
-      expect(popover.top, greaterThan(pill.bottom));
-      // The list's end edge is the pill's end edge.
-      expect(popover.right, moreOrLessEquals(pillRight, epsilon: 0.5));
-      await tester.tap(find.text('Board games'));
-      await tester.pumpAndSettle();
-      expect(changes, ['board']);
-      expect(find.byType(DsPopover), findsNothing);
-    });
-
     testWidgets('disabled option cannot be chosen; Escape keeps the value', (
       tester,
     ) async {
@@ -324,18 +290,17 @@ void main() {
           options: _options,
           focusNode: focus,
         ),
-        width: 1280,
       );
       focus.requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
-      expect(find.byType(DsPopover), findsOneWidget);
+      expect(find.byType(DsBottomSheet<String>), findsOneWidget);
       final row = tester.widget<DsPickerRow>(find.byType(DsPickerRow));
       expect(row.open, isTrue);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
-      expect(find.byType(DsPopover), findsNothing);
+      expect(find.byType(DsBottomSheet<String>), findsNothing);
       expect(focus.hasPrimaryFocus, isTrue);
     });
   });
@@ -649,17 +614,13 @@ void main() {
       expect(changes.last, ['run']);
     });
 
-    testWidgets('from 840: popover; Editable filters with a search bar', (
+    testWidgets('Editable filters with a search bar in the sheet', (
       tester,
     ) async {
-      await _pump(
-        tester,
-        multi(changes: [], mode: DsFieldInputMode.editable),
-        width: 1280,
-      );
+      await _pump(tester, multi(changes: [], mode: DsFieldInputMode.editable));
       await tester.tap(find.text('Add'));
       await tester.pumpAndSettle();
-      expect(find.byType(DsPopover), findsOneWidget);
+      expect(find.byType(DsSearchBar), findsOneWidget);
       await tester.enterText(
         find.descendant(
           of: find.byType(DsSearchBar),

@@ -329,12 +329,12 @@ void main() {
             ],
           ),
         ),
-        width: 1280,
+        width: 390,
       );
       await tester.tap(find.byType(DsIconButton));
       await tester.pump();
       expect(
-        tester.widget<DsIconButton>(find.byType(DsIconButton)).onPressed,
+        tester.widget<DsIconButton>(find.byType(DsIconButton).first).onPressed,
         isNotNull,
       );
       await tester.pumpAndSettle();
@@ -381,6 +381,5 @@ void main() {
       );
       expect(find.bySemanticsLabel('Close'), findsOneWidget);
     });
-
   });
 }

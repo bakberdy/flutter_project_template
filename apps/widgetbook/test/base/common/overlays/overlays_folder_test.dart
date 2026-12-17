@@ -195,7 +195,7 @@ void main() {
       await tester.pumpAndSettle();
       final text = find.text(OverlaysFolder.text).evaluate().isNotEmpty
           ? find.text(OverlaysFolder.text)
-          : find.text(OverlaysFolder.title);
+          : find.text(OverlaysFolder.title).first;
       expect(
         Theme.of(tester.element(text)).colorScheme.surface,
         dark.colorScheme.surface,

@@ -382,7 +382,6 @@ void main() {
 
     for (final (width, overlay) in [
       (390.0, DsBottomSheet<DateTime>),
-      (1280.0, DsPopover),
     ]) {
       testWidgets('DatePicker at $width: $overlay, returns the day', (
         tester,
@@ -410,7 +409,6 @@ void main() {
 
     for (final (width, overlay, months) in [
       (390.0, DsBottomSheet<DateTimeRange>, 1),
-      (1280.0, Dialog, 2),
     ]) {
       testWidgets('DateRangePicker at $width: $months month(s); Cancel null', (
         tester,
@@ -468,7 +466,6 @@ void main() {
 
     for (final (width, overlay) in [
       (390.0, DsBottomSheet<TimeOfDay>),
-      (1280.0, DsPopover),
     ]) {
       testWidgets('TimePicker at $width: $overlay; dismiss returns null', (
         tester,

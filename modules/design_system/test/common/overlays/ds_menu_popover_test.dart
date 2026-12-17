@@ -148,40 +148,28 @@ void main() {
       expect(focusedIn('Один'), isTrue);
     });
 
-    for (final (width, popover) in [(390.0, false), (1280.0, true)]) {
-      testWidgets('show at $width opens a '
-          '${popover ? 'popover' : 'bottom sheet'}; a row closes, then runs', (
+    testWidgets('show opens a bottom sheet; a row closes, then runs', (
+      tester,
+    ) async {
+      final log = <String>[];
+      await pumpOverlayHost(
         tester,
-      ) async {
-        final log = <String>[];
-        await pumpOverlayHost(
-          tester,
-          (context) => DsMenu.show(
-            context,
-            title: 'Действия',
-            items: items(log),
-          ),
-          width: width,
-        );
-        await openOverlay(tester);
-        expect(
-          find.byType(DsPopover),
-          popover ? findsOneWidget : findsNothing,
-        );
-        expect(
-          find.byType(DsBottomSheet<void>),
-          popover ? findsNothing : findsOneWidget,
-        );
-        expect(
-          find.byType(DsSettingsRow),
-          popover ? findsNothing : findsNWidgets(3),
-        );
-        await tester.tap(find.text('Удалить'));
-        await tester.pumpAndSettle();
-        expect(log, ['Удалить']);
-        expect(find.byType(DsMenu), findsNothing);
-      });
-    }
+        (context) => DsMenu.show(
+          context,
+          title: 'Действия',
+          items: items(log),
+        ),
+        width: 390,
+      );
+      await openOverlay(tester);
+      expect(find.byType(DsPopover), findsNothing);
+      expect(find.byType(DsBottomSheet<void>), findsOneWidget);
+      expect(find.byType(DsSettingsRow), findsNWidgets(3));
+      await tester.tap(find.text('Удалить'));
+      await tester.pumpAndSettle();
+      expect(log, ['Удалить']);
+      expect(find.byType(DsMenu), findsNothing);
+    });
   });
 
   group('DsPopover', () {
