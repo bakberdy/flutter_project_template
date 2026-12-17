@@ -98,7 +98,7 @@ brand file and run `make config`, then commit the result.
 The files that exist once for all flavors (`Info.plist`, the manifest, the
 entitlements) come from the production file. A file that holds more than the
 brand value (the manifest, `Info.plist`) is patched in place: the generator
-replaces only its own lines and fails with the file name when it no longer finds
+replaces only its own lines and fails with the file name when it cannot find
 them.
 
 `make config` twice changes nothing. `dart run tool/generation/apply_config.dart
@@ -179,7 +179,7 @@ Three images per flavor, all 1024 x 1024 PNG, in
 
 | File | Used for | Format |
 | --- | --- | --- |
-| `icon.png` | the iOS icons and the legacy Android icons | opaque, no alpha channel |
+| `icon.png` | the iOS icons and the older Android icons | opaque, no alpha channel |
 | `icon_foreground.png` | the foreground layer of the Android adaptive icon, and the dark iOS icon | transparent |
 | `icon_monochrome.png` | the monochrome layer of the Android adaptive icon (Android 13 and later tint it; only its alpha is used) and the tinted iOS icon | transparent |
 
