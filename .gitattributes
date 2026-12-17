@@ -8,3 +8,5 @@
 # Font files and licenses are the upstream's; make config copies them.
 config/design/fonts/** -whitespace
 modules/design_system/assets/fonts/** -whitespace
+# The splash generator (make client-identity) writes this whitespace.
+apps/client_app/android/app/src/*/res/values*-v31/styles.xml -whitespace
