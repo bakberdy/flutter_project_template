@@ -1,0 +1,300 @@
+name: Client Android Deploy
+
+on:
+  workflow_call:
+    inputs:
+      flavor:
+        description: "Flutter Android flavor to build and upload (development or production)"
+        type: string
+        default: production
+      track:
+        description: "Google Play track to upload to (internal, alpha, beta, production)"
+        type: string
+        default: internal
+      ref:
+        description: "Git ref or SHA to checkout (defaults to the event ref)"
+        type: string
+        required: false
+        default: ""
+      release_status:
+        description: "Play release status. Use draft until the app is published; completed fails on draft app listings (Google API)."
+        type: string
+        default: draft
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+permissions:
+  contents: read
+
+jobs:
+  upload-to-play:
+    name: Google Play
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: client-${{ inputs.flavor }}
+    permissions:
+      contents: read
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Check required secrets
+        env:
+          FLAVOR: ${{ inputs.flavor }}
+          TRACK: ${{ inputs.track }}
+          PLAY_STORE_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          ANDROID_KEYSTORE_BASE64_DEVELOPMENT: ${{ secrets.ANDROID_KEYSTORE_BASE64_DEVELOPMENT }}
+          ANDROID_KEYSTORE_PASSWORD_DEVELOPMENT: ${{ secrets.ANDROID_KEYSTORE_PASSWORD_DEVELOPMENT }}
+          ANDROID_KEY_ALIAS_DEVELOPMENT: ${{ secrets.ANDROID_KEY_ALIAS_DEVELOPMENT }}
+          ANDROID_KEY_PASSWORD_DEVELOPMENT: ${{ secrets.ANDROID_KEY_PASSWORD_DEVELOPMENT }}
+          ANDROID_KEYSTORE_BASE64_PRODUCTION: ${{ secrets.ANDROID_KEYSTORE_BASE64_PRODUCTION }}
+          ANDROID_KEYSTORE_PASSWORD_PRODUCTION: ${{ secrets.ANDROID_KEYSTORE_PASSWORD_PRODUCTION }}
+          ANDROID_KEY_ALIAS_PRODUCTION: ${{ secrets.ANDROID_KEY_ALIAS_PRODUCTION }}
+          ANDROID_KEY_PASSWORD_PRODUCTION: ${{ secrets.ANDROID_KEY_PASSWORD_PRODUCTION }}
+          DEVELOPMENT_API_URL: ${{ secrets.DEVELOPMENT_API_URL }}
+          DEVELOPMENT_ENABLE_LOGGING: ${{ secrets.DEVELOPMENT_ENABLE_LOGGING }}
+          DEVELOPMENT_ENABLE_ANALYTICS: ${{ secrets.DEVELOPMENT_ENABLE_ANALYTICS }}
+          DEVELOPMENT_ANALYTICS_API_KEY: ${{ secrets.DEVELOPMENT_ANALYTICS_API_KEY }}
+          DEVELOPMENT_ENABLE_CRASHLYTICS: ${{ secrets.DEVELOPMENT_ENABLE_CRASHLYTICS }}
+          PRODUCTION_API_URL: ${{ secrets.PRODUCTION_API_URL }}
+          PRODUCTION_ENABLE_LOGGING: ${{ secrets.PRODUCTION_ENABLE_LOGGING }}
+          PRODUCTION_ENABLE_ANALYTICS: ${{ secrets.PRODUCTION_ENABLE_ANALYTICS }}
+          PRODUCTION_ANALYTICS_API_KEY: ${{ secrets.PRODUCTION_ANALYTICS_API_KEY }}
+          PRODUCTION_ENABLE_CRASHLYTICS: ${{ secrets.PRODUCTION_ENABLE_CRASHLYTICS }}
+        run: |
+          set -euo pipefail
+          rc=0
+          config_keys=(
+            API_URL
+            ENABLE_LOGGING
+            ENABLE_ANALYTICS
+            ANALYTICS_API_KEY
+            ENABLE_CRASHLYTICS
+          )
+
+          check_build_config() {
+            local prefix="$1"
+            local flavor="$2"
+            for key in "${config_keys[@]}"; do
+              local name="${prefix}_${key}"
+              if [ -z "${!name}" ]; then
+                echo "::error::For flavor ${flavor}, secret ${name} is required (build config; see config/env/client/config.example.json)."
+                rc=1
+              fi
+            done
+          }
+
+          case "${TRACK}" in
+            internal|alpha|beta|production) ;;
+            *)
+              echo "::error::Invalid track '${TRACK}'. Use internal, alpha, beta, or production."
+              exit 1
+              ;;
+          esac
+
+          if [ -z "${PLAY_STORE_SERVICE_ACCOUNT_JSON}" ]; then echo "::error::Secret PLAY_STORE_SERVICE_ACCOUNT_JSON is missing or empty (Google Play API service account JSON)."; rc=1; fi
+
+          case "${FLAVOR}" in
+            production)
+              if [ -z "${ANDROID_KEYSTORE_BASE64_PRODUCTION}" ]; then echo "::error::For flavor production, secret ANDROID_KEYSTORE_BASE64_PRODUCTION is required (Base64 of upload keystore .jks)."; rc=1; fi
+              if [ -z "${ANDROID_KEYSTORE_PASSWORD_PRODUCTION}" ]; then echo "::error::For flavor production, secret ANDROID_KEYSTORE_PASSWORD_PRODUCTION is required."; rc=1; fi
+              if [ -z "${ANDROID_KEY_ALIAS_PRODUCTION}" ]; then echo "::error::For flavor production, secret ANDROID_KEY_ALIAS_PRODUCTION is required."; rc=1; fi
+              if [ -z "${ANDROID_KEY_PASSWORD_PRODUCTION}" ]; then echo "::error::For flavor production, secret ANDROID_KEY_PASSWORD_PRODUCTION is required."; rc=1; fi
+              check_build_config PRODUCTION production
+              ;;
+            development)
+              if [ -z "${ANDROID_KEYSTORE_BASE64_DEVELOPMENT}" ]; then echo "::error::For flavor development, secret ANDROID_KEYSTORE_BASE64_DEVELOPMENT is required (Base64 of upload keystore .jks)."; rc=1; fi
+              if [ -z "${ANDROID_KEYSTORE_PASSWORD_DEVELOPMENT}" ]; then echo "::error::For flavor development, secret ANDROID_KEYSTORE_PASSWORD_DEVELOPMENT is required."; rc=1; fi
+              if [ -z "${ANDROID_KEY_ALIAS_DEVELOPMENT}" ]; then echo "::error::For flavor development, secret ANDROID_KEY_ALIAS_DEVELOPMENT is required."; rc=1; fi
+              if [ -z "${ANDROID_KEY_PASSWORD_DEVELOPMENT}" ]; then echo "::error::For flavor development, secret ANDROID_KEY_PASSWORD_DEVELOPMENT is required."; rc=1; fi
+              check_build_config DEVELOPMENT development
+              ;;
+            *)
+              echo "::error::Invalid flavor '${FLAVOR}'. Use development or production."
+              exit 1
+              ;;
+          esac
+
+          if [ "${rc}" -ne 0 ]; then
+            echo "::error::Add the listed secrets under Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          cache: true
+
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.0.3
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('apps/client_app/android/**/*.gradle*', 'apps/client_app/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Flutter clean, pub get
+        run: |
+          set -euo pipefail
+          cd apps/client_app
+          flutter clean
+          cd ../..
+          flutter pub get
+
+      - name: Resolve packageName from flavor
+        id: pkg
+        env:
+          FLAVOR: ${{ inputs.flavor }}
+        run: |
+          set -euo pipefail
+          case "${FLAVOR}" in
+            production|development) ;;
+            *) echo "::error::Invalid flavor '${FLAVOR}'."; exit 1 ;;
+          esac
+          IDENTITY="config/brand/client/${FLAVOR}/app_identity.xcconfig"
+          PKG=$(sed -nE 's/^PRODUCT_BUNDLE_IDENTIFIER[[:space:]]*=[[:space:]]*(.*[^[:space:]])[[:space:]]*$/\1/p' "${IDENTITY}")
+          if [ -z "${PKG}" ]; then echo "::error::PRODUCT_BUNDLE_IDENTIFIER is missing in ${IDENTITY}."; exit 1; fi
+          echo "package_name=${PKG}" >> "${GITHUB_OUTPUT}"
+
+      - name: Parse version from pubspec.yaml
+        id: pubspec-version
+        run: |
+          set -euo pipefail
+          LINE=$(grep -E '^version:' apps/client_app/pubspec.yaml | head -1)
+          RAW=$(printf '%s' "$LINE" | sed -E 's/^version:[[:space:]]*//' | tr -d "'\"")
+          if [[ "$RAW" == *+* ]]; then
+            echo "version_name=${RAW%+*}" >> "$GITHUB_OUTPUT"
+            echo "version_code=${RAW#*+}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version_name=${RAW}" >> "$GITHUB_OUTPUT"
+            echo "version_code=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Write keystore and key.properties
+        env:
+          FLAVOR: ${{ inputs.flavor }}
+          ANDROID_KEYSTORE_BASE64_DEVELOPMENT: ${{ secrets.ANDROID_KEYSTORE_BASE64_DEVELOPMENT }}
+          ANDROID_KEYSTORE_PASSWORD_DEVELOPMENT: ${{ secrets.ANDROID_KEYSTORE_PASSWORD_DEVELOPMENT }}
+          ANDROID_KEY_ALIAS_DEVELOPMENT: ${{ secrets.ANDROID_KEY_ALIAS_DEVELOPMENT }}
+          ANDROID_KEY_PASSWORD_DEVELOPMENT: ${{ secrets.ANDROID_KEY_PASSWORD_DEVELOPMENT }}
+          ANDROID_KEYSTORE_BASE64_PRODUCTION: ${{ secrets.ANDROID_KEYSTORE_BASE64_PRODUCTION }}
+          ANDROID_KEYSTORE_PASSWORD_PRODUCTION: ${{ secrets.ANDROID_KEYSTORE_PASSWORD_PRODUCTION }}
+          ANDROID_KEY_ALIAS_PRODUCTION: ${{ secrets.ANDROID_KEY_ALIAS_PRODUCTION }}
+          ANDROID_KEY_PASSWORD_PRODUCTION: ${{ secrets.ANDROID_KEY_PASSWORD_PRODUCTION }}
+        run: |
+          set -euo pipefail
+          KEYSTORE_PATH="${RUNNER_TEMP}/upload.jks"
+
+          case "${FLAVOR}" in
+            production)
+              KEYSTORE_B64="${ANDROID_KEYSTORE_BASE64_PRODUCTION}"
+              STORE_PASSWORD="${ANDROID_KEYSTORE_PASSWORD_PRODUCTION}"
+              KEY_ALIAS="${ANDROID_KEY_ALIAS_PRODUCTION}"
+              KEY_PASSWORD="${ANDROID_KEY_PASSWORD_PRODUCTION}"
+              ;;
+            development)
+              KEYSTORE_B64="${ANDROID_KEYSTORE_BASE64_DEVELOPMENT}"
+              STORE_PASSWORD="${ANDROID_KEYSTORE_PASSWORD_DEVELOPMENT}"
+              KEY_ALIAS="${ANDROID_KEY_ALIAS_DEVELOPMENT}"
+              KEY_PASSWORD="${ANDROID_KEY_PASSWORD_DEVELOPMENT}"
+              ;;
+          esac
+
+          printf '%s' "${KEYSTORE_B64}" | tr -d '\r\n ' | base64 -d > "${KEYSTORE_PATH}"
+          if [ ! -s "${KEYSTORE_PATH}" ]; then
+            echo "::error::Decoded keystore is empty. Verify ANDROID_KEYSTORE_BASE64_${FLAVOR^^} contains the Base64 of the .jks file (\`base64 -i upload.jks\`)."
+            exit 1
+          fi
+
+          KEY_PROPS="${GITHUB_WORKSPACE}/apps/client_app/android/key.${FLAVOR}.properties"
+          {
+            echo "storeFile=${KEYSTORE_PATH}"
+            echo "storePassword=${STORE_PASSWORD}"
+            echo "keyAlias=${KEY_ALIAS}"
+            echo "keyPassword=${KEY_PASSWORD}"
+          } > "${KEY_PROPS}"
+
+      - name: Build AAB
+        env:
+          FLAVOR: ${{ inputs.flavor }}
+          DEVELOPMENT_API_URL: ${{ secrets.DEVELOPMENT_API_URL }}
+          DEVELOPMENT_ENABLE_LOGGING: ${{ secrets.DEVELOPMENT_ENABLE_LOGGING }}
+          DEVELOPMENT_ENABLE_ANALYTICS: ${{ secrets.DEVELOPMENT_ENABLE_ANALYTICS }}
+          DEVELOPMENT_ANALYTICS_API_KEY: ${{ secrets.DEVELOPMENT_ANALYTICS_API_KEY }}
+          DEVELOPMENT_ENABLE_CRASHLYTICS: ${{ secrets.DEVELOPMENT_ENABLE_CRASHLYTICS }}
+          PRODUCTION_API_URL: ${{ secrets.PRODUCTION_API_URL }}
+          PRODUCTION_ENABLE_LOGGING: ${{ secrets.PRODUCTION_ENABLE_LOGGING }}
+          PRODUCTION_ENABLE_ANALYTICS: ${{ secrets.PRODUCTION_ENABLE_ANALYTICS }}
+          PRODUCTION_ANALYTICS_API_KEY: ${{ secrets.PRODUCTION_ANALYTICS_API_KEY }}
+          PRODUCTION_ENABLE_CRASHLYTICS: ${{ secrets.PRODUCTION_ENABLE_CRASHLYTICS }}
+        run: |
+          set -euo pipefail
+          config_keys=(
+            API_URL
+            ENABLE_LOGGING
+            ENABLE_ANALYTICS
+            ANALYTICS_API_KEY
+            ENABLE_CRASHLYTICS
+          )
+          case "${FLAVOR}" in
+            production)
+              CFG_PREFIX="PRODUCTION"
+              ;;
+            development)
+              CFG_PREFIX="DEVELOPMENT"
+              ;;
+          esac
+          dart_defines=()
+          for key in "${config_keys[@]}"; do
+            env_name="${CFG_PREFIX}_${key}"
+            dart_defines+=(--dart-define="${key}=${!env_name}")
+          done
+          # Brand values are not secrets: one --dart-define per key from the committed brand file.
+          while IFS= read -r define; do
+            dart_defines+=(--dart-define="${define}")
+          done < <(jq -r 'to_entries[] | "\(.key)=\(.value)"' "config/brand/brand.${FLAVOR}.json")
+          # Android versionCode must be <= 2100000000; GITHUB_RUN_ID can be larger. Last 5 decimal digits.
+          RID="${GITHUB_RUN_ID:-0}"
+          BN=$(( RID % 100000 ))
+          [ "${BN}" -eq 0 ] && BN=1
+          cd apps/client_app
+          flutter build appbundle --release --flavor "${FLAVOR}" \
+            --build-number "${BN}" \
+            "${dart_defines[@]}"
+
+      - name: Locate AAB
+        id: aab
+        env:
+          FLAVOR: ${{ inputs.flavor }}
+        run: |
+          set -euo pipefail
+          AAB_PATH="apps/client_app/build/app/outputs/bundle/${FLAVOR}Release/app-${FLAVOR}-release.aab"
+          if [ ! -f "${AAB_PATH}" ]; then
+            echo "::error::AAB not found at ${AAB_PATH}. Listing apps/client_app/build/app/outputs/bundle:"
+            find apps/client_app/build/app/outputs/bundle -type f -name '*.aab' || true
+            exit 1
+          fi
+          echo "path=${AAB_PATH}" >> "${GITHUB_OUTPUT}"
+
+      - name: Upload AAB to Google Play
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ steps.pkg.outputs.package_name }}
+          releaseFiles: ${{ steps.aab.outputs.path }}
+          track: ${{ inputs.track }}
+          status: ${{ inputs.release_status }}
+
+      - name: Upload AAB artifact
+        if: success()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.0
+        with:
+          name: android-${{ inputs.flavor }}-aab-${{ steps.pubspec-version.outputs.version_name }}-${{ steps.pubspec-version.outputs.version_code }}
+          path: ${{ steps.aab.outputs.path }}
+          if-no-files-found: error

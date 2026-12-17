@@ -1,0 +1,154 @@
+openapi: 3.1.0
+info:
+  title: Kezin API
+  version: 0.1.0
+  description: Slice of the Kezin contract (contracts/openapi.yaml) for Story 102.2, the operation
+    users_get_public_profile with the components it references.
+servers:
+- url: https://api.kezin.kz
+tags:
+- name: users
+  description: Operations of the users module.
+paths:
+  /v1/users/{user_id}:
+    get:
+      operationId: users_get_public_profile
+      tags:
+      - users
+      summary: Another person's public profile (signed-in users only).
+      description: 'Never phone, date of birth, age, e-mail, location, gender or reliability.
+
+        Errors: PROFILE_NOT_AVAILABLE (404), USER_DELETED (410), DEPENDENCY_UNAVAILABLE (503).
+
+        Trace: BRQ-02 S1.1-S1.3, S2.2, A1, A2, A13, R1, R3, R15, AC1, AC2, AC13, AC20.'
+      security:
+      - UserBearer: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Public profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPublicProfileResponse'
+components:
+  schemas:
+    CatalogItem:
+      type: object
+      additionalProperties: true
+      required:
+      - id
+      - name
+      description: Localized reference-data item (interest, city).
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          description: Localized for Accept-Language.
+    MediaImage:
+      type: object
+      additionalProperties: true
+      required:
+      - url
+      - alt_text
+      properties:
+        url:
+          type: string
+        alt_text:
+          type:
+          - string
+          - 'null'
+        width:
+          type: integer
+        height:
+          type: integer
+    UserReputation:
+      type: object
+      additionalProperties: true
+      required:
+      - events_held
+      - attendance_rate_percent
+      - cancellations_90d
+      - force_majeure_cancellations_90d
+      properties:
+        events_held:
+          type: integer
+        attendance_rate_percent:
+          type:
+          - integer
+          - 'null'
+          description: Null (shown as a dash with the note) below 3 recorded events.
+        cancellations_90d:
+          type: integer
+        force_majeure_cancellations_90d:
+          type: integer
+    UserProfileStats:
+      type: object
+      additionalProperties: true
+      required:
+      - events_created
+      - events_attended
+      - reputation
+      properties:
+        events_created:
+          type: integer
+        events_attended:
+          type: integer
+        reputation:
+          description: Null when the person holds no recorded event (row hidden).
+          oneOf:
+          - $ref: '#/components/schemas/UserReputation'
+          - type: 'null'
+    UserPublicProfileResponse:
+      type: object
+      additionalProperties: true
+      description: 'Slice of the contract response. Unknown keys are accepted, so a field added later
+        never blocks the profile; `spoken_languages` stay plain strings. The contract never carries
+        phone, date of birth, age, e-mail, location, gender or reliability (BRQ-02 R1, AC1).'
+      required:
+      - user_id
+      - display_name
+      - avatar
+      - cover
+      - interests
+      - spoken_languages
+      - city
+      - months_on_platform
+      - is_commercial
+      - stats
+      properties:
+        user_id:
+          type: string
+        display_name:
+          type: string
+        avatar:
+          oneOf:
+          - $ref: '#/components/schemas/MediaImage'
+          - type: 'null'
+        cover:
+          description: Null gives the default mountain cover.
+          oneOf:
+          - $ref: '#/components/schemas/MediaImage'
+          - type: 'null'
+        interests:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogItem'
+        spoken_languages:
+          type: array
+          items:
+            type: string
+        city:
+          $ref: '#/components/schemas/CatalogItem'
+        months_on_platform:
+          type: integer
+        is_commercial:
+          type: boolean
+        stats:
+          $ref: '#/components/schemas/UserProfileStats'

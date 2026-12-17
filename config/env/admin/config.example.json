@@ -1,0 +1,8 @@
+{
+  "API_URL": "YOUR_API_URL",
+  "FLAVOR": "development",
+  "ENABLE_LOGGING": true,
+  "ENABLE_ANALYTICS": false,
+  "ANALYTICS_API_KEY": "YOUR_ANALYTICS_API_KEY",
+  "ENABLE_CRASHLYTICS": false
+}

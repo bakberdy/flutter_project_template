@@ -1,0 +1,170 @@
+openapi: 3.1.0
+info:
+  title: Kezin API
+  version: 0.1.0
+  description: 'Slice of the Kezin contract (contracts/openapi.yaml) for Story 102.7: the account deletion
+    preview and request.'
+servers:
+- url: https://api.kezin.kz
+tags:
+- name: users
+  description: Operations of the users module.
+paths:
+  /v1/users/me/deletion:
+    post:
+      operationId: users_request_account_deletion
+      x-allow-restricted-session: true
+      tags:
+      - users
+      summary: Confirm account deletion (also C1 withdrawal).
+      description: 'Adds a deletion hold, so the derived status becomes `deletion_requested` even for
+        a
+
+        suspended or banned account (AD-10; the hold outranks suspension and ban and is never
+
+        undone when they end), revokes every session at once in the same transaction (sign-in
+
+        blocked immediately, AC8; the single revocation path) and shows the profile as "Deleted user"
+        to others (S5.2). Emits
+
+        `users.user.deletion_requested`: events cancels the user''s future events and notifies
+
+        participants, participations removes joins and waitlist entries, notifications sends N13.
+
+        Personal data is erased or anonymized within 15 working days (Kazakhstan calendar) by
+
+        the deletion job; data tied to an open complaint or legal hold is kept access-restricted
+
+        until closure (A8). `reason = consent_withdrawn` records the C1 withdrawal (A7).
+
+        Errors: DELETION_ALREADY_REQUESTED (409), DEPENDENCY_UNAVAILABLE (503; the working-day calendar
+
+        is read to compute `deletion_due_on`).
+
+        Allowed in a restricted session (scope account_restricted).
+
+        Trace: BRQ-02 S5.1–S5.3, A2, A7, A8, A9, R7, AC8, AC9; BRQ-01 4.6, A19.'
+      security:
+      - UserBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDeletionRequest'
+      responses:
+        '202':
+          description: Deletion requested.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDeletionResponse'
+  /v1/users/me/deletion-preview:
+    get:
+      operationId: users_preview_account_deletion
+      x-allow-restricted-session: true
+      tags:
+      - users
+      summary: Consequences shown before "Delete account" is confirmed.
+      description: 'Counts of future organized events that will be cancelled (participants notified),
+        joins
+
+        and waitlist entries that will be removed (S5.1), from the events and participations
+
+        read ports.
+
+        Errors: DEPENDENCY_UNAVAILABLE (503).
+
+        Allowed in a restricted session (scope account_restricted).
+
+        Trace: BRQ-02 S5.1, AC8.'
+      security:
+      - UserBearer: []
+      responses:
+        '200':
+          description: Deletion consequences.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDeletionPreviewResponse'
+components:
+  schemas:
+    AccountStatus:
+      type: string
+      enum:
+      - active
+      - suspended
+      - banned
+      - deletion_requested
+      - deleted
+      description: 'Derived from the account''s active holds, highest precedence wins: deleted > deletion_requested
+        > banned > suspended > active (AD-10). Trace BRQ-01 §4.6, BRQ-02 §4.7.'
+    UserDeletionPreviewResponse:
+      type: object
+      additionalProperties: true
+      required:
+      - future_organized_events
+      - notified_participants
+      - active_joins
+      - waitlist_entries
+      - erasure_working_days
+      properties:
+        future_organized_events:
+          type: integer
+          minimum: 0
+          description: Future events that will be cancelled. Trace BRQ-02 S5.1.
+        notified_participants:
+          type: integer
+          minimum: 0
+          description: Participants of those events who will be notified.
+        active_joins:
+          type: integer
+          minimum: 0
+        waitlist_entries:
+          type: integer
+          minimum: 0
+        erasure_working_days:
+          type: integer
+          const: 15
+          description: Trace BRQ-02 R7.
+    UserDeletionRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - confirmed
+      - reason
+      properties:
+        confirmed:
+          type: boolean
+          const: true
+        reason:
+          type: string
+          enum:
+          - user_request
+          - consent_withdrawn
+          description: consent_withdrawn records the C1 withdrawal. Trace BRQ-02 A7.
+    UserDeletionResponse:
+      type: object
+      additionalProperties: true
+      required:
+      - status
+      - requested_at
+      - deletion_due_on
+      properties:
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+        requested_at:
+          type: string
+          format: date-time
+        deletion_due_on:
+          type: string
+          format: date
+          description: Requested + 15 working days (Kazakhstan calendar), the latest date of erasure;
+            the job erases on its first 15-minute tick after the request, usually earlier. User-facing
+            copy says "at the latest". Trace BRQ-02 R7.
+  securitySchemes:
+    UserBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.

@@ -1,0 +1,136 @@
+openapi: 3.1.0
+info:
+  title: Kezin API
+  version: 0.1.0
+  description: 'Slice of the Kezin contract (backend docs/api/openapi.yaml) for Story 104.1: users_get_current_user
+    (flattened to the risk_acknowledgments field, the only one this feature reads; unknown keys are accepted) and
+    users_accept_risk_acknowledgment. Document types are plain strings so an unknown type never fails the decoding.
+    To update, replace the slice and run `dart run swagger_parser`.'
+servers:
+- url: https://api.kezin.kz
+tags:
+- name: users
+  description: Operations of the users module.
+paths:
+  /v1/users/me:
+    get:
+      operationId: users_get_current_user
+      tags:
+      - users
+      summary: The signed-in user's account state.
+      description: 'Risk-acknowledgment state per type (BRQ-01 S6, A22, AC15). Errors: none beyond 401.'
+      security:
+      - UserBearer: []
+      responses:
+        '200':
+          description: Current account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAccountResponse'
+  /v1/users/me/acknowledgments:
+    post:
+      operationId: users_accept_risk_acknowledgment
+      tags:
+      - users
+      summary: Accept the risk acknowledgment before the first join or first publication.
+      description: 'Errors: DOCUMENT_VERSION_NOT_CURRENT (409), ACKNOWLEDGMENT_DOCUMENTS_INCOMPLETE (422),
+        VALIDATION_FAILED (422). Trace: BRQ-01 S2.4, S6.1-S6.3, A21, A22, R14, AC15.'
+      security:
+      - UserBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserAcknowledgmentRequest'
+      responses:
+        '201':
+          description: Acknowledgment stored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAcknowledgmentResponse'
+components:
+  schemas:
+    UserAccountResponse:
+      type: object
+      additionalProperties: true
+      required:
+      - risk_acknowledgments
+      properties:
+        risk_acknowledgments:
+          $ref: '#/components/schemas/UserRiskAcknowledgments'
+    UserRiskAcknowledgments:
+      type: object
+      additionalProperties: true
+      required:
+      - participant
+      - organizer
+      properties:
+        participant:
+          $ref: '#/components/schemas/UserAcknowledgmentState'
+        organizer:
+          $ref: '#/components/schemas/UserAcknowledgmentState'
+    UserAcknowledgmentState:
+      type: object
+      additionalProperties: true
+      required:
+      - is_current
+      - required_documents
+      properties:
+        is_current:
+          type: boolean
+        required_documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserDocumentVersion'
+    UserDocumentVersion:
+      type: object
+      additionalProperties: true
+      required:
+      - document_type
+      - version
+      properties:
+        document_type:
+          type: string
+        version:
+          type: string
+    UserAcknowledgmentType:
+      type: string
+      enum:
+      - participant
+      - organizer
+    UserAcknowledgmentRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - accepted
+      - documents
+      properties:
+        type:
+          $ref: '#/components/schemas/UserAcknowledgmentType'
+        accepted:
+          type: boolean
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserDocumentVersion'
+    UserAcknowledgmentResponse:
+      type: object
+      additionalProperties: true
+      required:
+      - type
+      - accepted_at
+      - documents
+      properties:
+        type:
+          $ref: '#/components/schemas/UserAcknowledgmentType'
+        accepted_at:
+          type: string
+          format: date-time
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserDocumentVersion'

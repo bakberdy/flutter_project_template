@@ -1,0 +1,24 @@
+library;
+
+export 'gen/l10n/client_auth_localizations.dart';
+export 'src/common/config/di/client_auth_di.dart';
+export 'src/common/config/di/client_auth_di.module.dart';
+export 'src/common/config/router/client_auth_router.dart';
+export 'src/features/app_update/domain/entities/app_update.dart';
+export 'src/features/app_update/domain/entities/maintenance_notice.dart';
+export 'src/features/app_update/domain/entities/maintenance_window.dart';
+export 'src/features/app_update/presentation/blocs/app_update/app_update_bloc.dart';
+export 'src/features/app_update/presentation/blocs/maintenance/maintenance_bloc.dart';
+export 'src/features/app_update/presentation/illustrations/app_update_illustration.dart';
+export 'src/features/app_update/presentation/widgets/app_update_banner_host.dart';
+export 'src/features/app_update/presentation/widgets/app_update_scope.dart';
+export 'src/features/app_update/presentation/widgets/maintenance_banner_host.dart';
+export 'src/features/app_update/presentation/widgets/maintenance_overlay.dart';
+export 'src/features/app_update/presentation/widgets/maintenance_scope.dart';
+export 'src/features/app_update/presentation/widgets/mandatory_update_overlay.dart';
+export 'src/features/auth/presentation/navigation/client_phone_verification_gate.dart';
+export 'src/features/pending_intent/presentation/navigation/pending_intent_coordinator.dart';
+export 'src/features/risk_acknowledgment/domain/usecases/ensure_before_first_join_use_case.dart';
+export 'src/features/risk_acknowledgment/domain/usecases/get_risk_acknowledgment_use_case.dart';
+export 'src/features/risk_acknowledgment/presentation/navigation/client_before_first_join_gate.dart';
+export 'src/features/risk_acknowledgment/presentation/navigation/client_risk_acknowledgment_prompt.dart';

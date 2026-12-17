@@ -1,0 +1,10 @@
+targets:
+  $default:
+    builders:
+      auto_route_generator:auto_router_generator:
+        generate_for:
+          - lib/src/router/client_app_router.dart
+      auto_route_generator:auto_route_generator:
+        generate_for:
+          - lib/src/session/*_screen.dart
+          - lib/src/shell/*_screen.dart

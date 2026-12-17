@@ -1,0 +1,265 @@
+{
+  "strings": [
+    {
+      "value": "https://api.kezin.kz",
+      "reason": "The backend server URL written into the OpenAPI contracts and copied into the Dart clients generated from them (D1)."
+    },
+    {
+      "value": "Kezin API",
+      "reason": "The title of the backend OpenAPI contract, copied into the generated clients (D1)."
+    },
+    {
+      "value": "kezin_staff_refresh",
+      "reason": "The name of the staff refresh cookie set by the backend; the web admin cannot rename it (D1)."
+    },
+    {
+      "value": "kezinStaffRefresh",
+      "reason": "The generated client parameter that carries the cookie kezin_staff_refresh (D1)."
+    },
+    {
+      "value": "kezin-back",
+      "reason": "The real name of the backend repository, in a comment the generator copies from the backend contract (D1).",
+      "path": "modules/admin_api/lib/gen/api/admin_users/models/error_response.dart"
+    },
+    {
+      "value": "Computed on Kezin's backend",
+      "path": "modules/admin_api/lib/gen/api/admin_analytics/admin_analytics_client.dart",
+      "reason": "A comment copied by the generator from the backend contract of the same name (D1); the generated file is never edited by hand."
+    },
+    {
+      "value": "outside Kezin and record",
+      "path": "modules/admin_api/lib/gen/api/admin_incidents/admin_incidents_client.dart",
+      "reason": "A comment copied by the generator from the backend contract of the same name (D1); the generated file is never edited by hand."
+    },
+    {
+      "value": "outside Kezin and recorded",
+      "path": "modules/admin_api/lib/gen/api/admin_reports/admin_reports_client.dart",
+      "reason": "A comment copied by the generator from the backend contract of the same name (D1); the generated file is never edited by hand."
+    },
+    {
+      "value": "Invite Kezin users to an event",
+      "path": "modules/client_events/lib/src/common/invitations/data/api/invitations/invitations_client.dart",
+      "reason": "A comment copied by the generator from the backend contract of the same name (D1); the generated file is never edited by hand."
+    },
+    {
+      "value": "Search Kezin users to invite",
+      "path": "modules/client_events/lib/src/common/invitations/data/api/invitations/invitations_client.dart",
+      "reason": "A comment copied by the generator from the backend contract of the same name (D1); the generated file is never edited by hand."
+    },
+    {
+      "value": "Kezin sends nothing itself",
+      "path": "modules/client_events/lib/src/common/invitations/data/api/invitations/invitations_client.dart",
+      "reason": "A comment copied by the generator from the backend contract of the same name (D1); the generated file is never edited by hand."
+    },
+    {
+      "value": "Cost outside Kezin (BRQ-04 A4); Kezin handles no payments.",
+      "path": "modules/client_events/lib/src/features/event_editor/data/api/event_edit/events/models/cost_outside.dart",
+      "reason": "A comment copied by the generator from the backend contract of the same name (D1); the generated file is never edited by hand."
+    },
+    {
+      "value": "Cost outside Kezin (BRQ-04 A4); Kezin handles no payments.",
+      "path": "modules/client_events/lib/src/features/event_editor/data/api/event_publish/events/models/event_cost_outside_input.dart",
+      "reason": "A comment copied by the generator from the backend contract of the same name (D1); the generated file is never edited by hand."
+    },
+    {
+      "value": "«Kezin может связаться со мной»",
+      "path": "modules/client_safety/lib/src/features/reports/data/api/reports/models/report_create_request.dart",
+      "reason": "A comment copied by the generator from the backend contract of the same name (D1); the generated file is never edited by hand."
+    },
+    {
+      "value": "or Kezin itself",
+      "path": "modules/client_safety/lib/src/features/reports/data/api/reports/reports_client.dart",
+      "reason": "A comment copied by the generator from the backend contract of the same name (D1); the generated file is never edited by hand."
+    },
+    {
+      "value": "about Kezin itself",
+      "path": "modules/client_safety/lib/src/features/reports/data/api/reports/reports_client.dart",
+      "reason": "A comment copied by the generator from the backend contract of the same name (D1); the generated file is never edited by hand."
+    },
+    {
+      "value": "the localized \"Kezin\" for platform",
+      "path": "modules/client_safety/lib/src/features/reports/data/api/reports/models/report_target_summary.dart",
+      "reason": "A comment copied by the generator from the backend contract of the same name (D1); the generated file is never edited by hand."
+    },
+    {
+      "value": "https://kezin-app.github.io/kezin-widgetbook/",
+      "path": ".github/workflows/widgetbook-release.yml",
+      "reason": "The real public URL of the published Widgetbook (GitHub Pages of an existing repository); it exists outside this repository."
+    },
+    {
+      "value": "kezin-app/kezin-widgetbook",
+      "path": ".github/workflows/widgetbook-release.yml",
+      "reason": "The real GitHub repository the Widgetbook is published to; it exists outside this repository."
+    },
+    {
+      "value": "/kezin-widgetbook/",
+      "path": ".github/workflows/widgetbook-release.yml",
+      "reason": "The base path GitHub Pages serves that repository under."
+    },
+    {
+      "value": "kezin-front",
+      "path": ".github/workflows/widgetbook-release.yml",
+      "reason": "The real name of this repository in the commit message published to the Widgetbook repository."
+    },
+    {
+      "value": "/opt/kezin-back-development/admin",
+      "path": ".github/workflows/admin-deploy-vm.yml",
+      "reason": "The real server path of the deployment, set up by the backend repository."
+    },
+    {
+      "value": "kezin_admin_push_prompted",
+      "path": "apps/admin_app/web/staff_push.js",
+      "reason": "The localStorage key that browsers of existing staff already hold; it is read once so nobody is asked about notifications again after the key was renamed."
+    }
+  ],
+  "paths": [
+    {
+      "path": "modules/admin_api/openapi/README.md",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/admin_api/openapi/openapi.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_attendance/openapi/attendance.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_auth/openapi/app_config.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_auth/openapi/auth.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_auth/openapi/registration.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_auth/openapi/risk_acknowledgment.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_events/openapi/event_author.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_events/openapi/event_cancel.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_events/openapi/event_edit.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_events/openapi/event_media.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_events/openapi/event_page.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_events/openapi/event_places.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_events/openapi/event_publish.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_events/openapi/event_requests.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_events/openapi/invitation_spam_report.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_events/openapi/invitations.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_events/openapi/participation.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_feed/openapi/catalog_districts.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_feed/openapi/feed.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_feed/openapi/feed_count.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_feed/openapi/feed_mode.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_feed/openapi/places.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_plans/openapi/plans.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_preferences/openapi/settings.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_profile/openapi/account_deletion.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_profile/openapi/commercial.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_profile/openapi/data_export.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_profile/openapi/own_profile.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_profile/openapi/profile_editor.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_profile/openapi/profile_photos.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_profile/openapi/public_profile.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_profile/openapi/requests.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_profile/openapi/sessions.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_safety/openapi/blocks.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_safety/openapi/evidence_media.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    },
+    {
+      "path": "modules/client_safety/openapi/reports.yaml",
+      "reason": "Backend contract of the client or admin module: the OpenAPI file is exported by the backend repository and cannot be edited here (D1); it names the backend and its server."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "@@locale": "ru",
+  "notificationsTitle": "Уведомления",
+  "notificationsMarkAllRead": "Прочитать все",
+  "notificationsToday": "Сегодня",
+  "notificationsEarlier": "Ранее",
+  "notificationsEmptyTitle": "Пока ничего нового",
+  "notificationsEmptyDescription": "Здесь появятся изменения по вашим встречам и запросам.",
+  "notificationsOfflineBanner": "Нет соединения. Показан последний сохранённый список.",
+  "notificationsLoadFailedTitle": "Не удалось загрузить уведомления",
+  "notificationsLoadFailedDescription": "Проверьте соединение и повторите попытку.",
+  "notificationsRetry": "Повторить",
+  "notificationsMarkAllFailed": "Не удалось отметить уведомления прочитанными. Повторите попытку.",
+  "pushExplainTitle": "Включите уведомления",
+  "pushExplainMessage": "Сообщим о ваших заявках, изменениях во встречах и напомним перед началом.",
+  "pushExplainEnable": "Включить",
+  "pushExplainLater": "Не сейчас",
+  "pushDeniedTitle": "Уведомления выключены",
+  "pushDeniedMessage": "Всё по-прежнему будет здесь. Чтобы получать уведомления на телефон, включите их в настройках системы.",
+  "pushDeniedOpenSettings": "Открыть настройки",
+  "notificationSettingsTitle": "Настройки уведомлений",
+  "notificationSettingsOpen": "Настройки уведомлений",
+  "notificationSettingsSaveFailed": "Не удалось сохранить. Повторите попытку.",
+  "notificationSettingsOptionalHeader": "На ваш выбор",
+  "notificationSettingsOptionalFooter": "По выключенному типу не будет пуша и записи в «Уведомлениях».",
+  "notificationSettingsLockedHeader": "Всегда включены",
+  "notificationSettingsLockedFooter": "Они касаются вашего аккаунта, заявок и изменений встреч, поэтому не выключаются.",
+  "notificationSettingsAlwaysOn": "Вкл.",
+  "notificationSettingsMarketingLabel": "Рекомендации и новости",
+  "notificationSettingsMarketingDescription": "Подборки встреч и новости приложения, не чаще {count} раз за 7 дней.",
+  "notificationSettingsMarketingResetTitle": "Мы обновили это согласие",
+  "notificationSettingsMarketingResetMessage": "Его текст изменился, поэтому оно выключено. Отметьте снова, если хотите получать рекомендации и новости.",
+  "notificationTypeJoinRequests": "Заявки на мои встречи",
+  "notificationTypeRequestAnswers": "Ответы на мои заявки",
+  "notificationTypeWaitlist": "Место из листа ожидания",
+  "notificationTypeEventChanged": "Изменения встреч",
+  "notificationTypeEventCancelled": "Отмена встреч",
+  "notificationTypeReminder24h": "Напоминание за сутки",
+  "notificationTypeReminder2h": "Напоминание за 2 часа",
+  "notificationTypeEventReview": "Публикация моих встреч",
+  "notificationTypeChat": "Сообщения в чатах",
+  "notificationTypeCases": "Мои жалобы",
+  "notificationTypeDecisions": "Решения модерации",
+  "notificationTypeInvitations": "Приглашения на встречи",
+  "notificationTypeAccount": "Входы и аккаунт",
+  "notificationTypeDataExport": "Выгрузка моих данных",
+  "notificationTypeCheckOff": "Напоминание отметить, кто был",
+  "notificationTypeOther": "Другое",
+  "notificationsWallTitle": "Здесь будут уведомления",
+  "@notificationsWallTitle": {
+    "description": "Title of the guest wall of the notifications tab."
+  },
+  "notificationsWallDescription": "После регистрации сюда придут изменения ваших встреч, ответы на заявки и обращения.",
+  "@notificationsWallDescription": {
+    "description": "Description under the title of the guest wall of the notifications tab."
+  },
+  "notificationsWallBenefitChanges": "Перенос и отмена ваших встреч",
+  "@notificationsWallBenefitChanges": {
+    "description": "What an account unlocks: a benefit row of the guest wall of the notifications tab."
+  },
+  "notificationsWallBenefitReplies": "Ответы на заявки и обращения",
+  "@notificationsWallBenefitReplies": {
+    "description": "What an account unlocks: a benefit row of the guest wall of the notifications tab."
+  },
+  "notificationsWallBenefitInvitations": "Приглашения на встречи",
+  "@notificationsWallBenefitInvitations": {
+    "description": "What an account unlocks: a benefit row of the guest wall of the notifications tab."
+  }
+}

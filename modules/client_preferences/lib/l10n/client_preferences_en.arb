@@ -1,0 +1,239 @@
+{
+  "@@locale": "en",
+  "notificationsTitle": "Notifications and sounds",
+  "appearanceTitle": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageTitle": "Language",
+  "languageKazakh": "Kazakh",
+  "languageRussian": "Russian",
+  "languageEnglish": "English",
+  "languageEnglishNative": "English",
+  "languageRussianNative": "Русский",
+  "languageKazakhNative": "Қазақша",
+  "languageSystemDefault": "System default",
+  "@languageSystemDefault": {
+    "description": "Interface language option that follows the device language; Russian when it is not supported (BRQ-02 R11)."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the Settings screen."
+  },
+  "settingsFeedTitle": "Non-personalized feed",
+  "@settingsFeedTitle": {
+    "description": "Switch that turns feed personalization off (BRQ-02 S4 step 2)."
+  },
+  "settingsFeedDescription": "Show events without using your interests to order them.",
+  "@settingsFeedDescription": {
+    "description": "Description of the non-personalized feed switch."
+  },
+  "settingsConsentsTitle": "Your consents",
+  "@settingsConsentsTitle": {
+    "description": "Title of the consents section."
+  },
+  "settingsConsentLocationLabel": "Precise location",
+  "@settingsConsentLocationLabel": {
+    "description": "Consent C2 checkbox label."
+  },
+  "settingsConsentLocationDescription": "Use my precise location to show events near me.",
+  "@settingsConsentLocationDescription": {
+    "description": "Consent C2 checkbox description."
+  },
+  "settingsConsentMarketingLabel": "Marketing messages",
+  "@settingsConsentMarketingLabel": {
+    "description": "Consent C5 checkbox label."
+  },
+  "settingsConsentMarketingDescription": "Offers and news from the app, at most {count} a week.",
+  "@settingsConsentMarketingDescription": {
+    "description": "Consent C5 checkbox description; {count} is the weekly limit (BRQ-10 R3).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "settingsLoadingTitle": "Loading settings",
+  "@settingsLoadingTitle": {
+    "description": "Title while the settings load."
+  },
+  "settingsOfflineTitle": "No connection",
+  "@settingsOfflineTitle": {
+    "description": "Title of the offline state of Settings."
+  },
+  "settingsErrorTitle": "Could not load settings",
+  "@settingsErrorTitle": {
+    "description": "Title of the error state of Settings."
+  },
+  "settingsRetry": "Try again",
+  "@settingsRetry": {
+    "description": "Retry action of the Settings load state."
+  },
+  "settingsLoadingDescription": "Just a moment.",
+  "@settingsLoadingDescription": {
+    "description": "Description while the settings load."
+  },
+  "settingsConsentPersonalDataLabel": "Personal data processing",
+  "@settingsConsentPersonalDataLabel": {
+    "description": "Consent C1 checkbox label (given at registration)."
+  },
+  "settingsConsentPersonalDataDescription": "Needed to have an account. Withdrawing it deletes your account.",
+  "@settingsConsentPersonalDataDescription": {
+    "description": "Consent C1 checkbox description (BRQ-02 A7)."
+  },
+  "settingsWithdrawTitle": "Withdraw this consent?",
+  "@settingsWithdrawTitle": {
+    "description": "Title of the Dialog shown when C1 is unticked."
+  },
+  "settingsWithdrawMessage": "Without it the app cannot keep your account. Continuing starts the deletion of your account; you will see what happens and confirm before anything is deleted.",
+  "@settingsWithdrawMessage": {
+    "description": "Message of the Dialog shown when C1 is unticked."
+  },
+  "settingsWithdrawContinue": "Continue",
+  "@settingsWithdrawContinue": {
+    "description": "Continues into the account deletion flow."
+  },
+  "settingsDeleteAccount": "Delete account",
+  "@settingsDeleteAccount": {
+    "description": "Destructive row that opens the account deletion flow."
+  },
+  "dismiss": "Cancel",
+  "@dismiss": {
+    "description": "Closes a Dialog without doing anything."
+  },
+  "settingsDownloadData": "Download my data",
+  "@settingsDownloadData": {
+    "description": "Row that opens the data export (BRQ-02 S6)."
+  },
+  "settingsReportProblem": "Report a problem",
+  "settingsBlockedUsers": "Blocked users",
+  "settingsGuestTitle": "Sign in to open settings",
+  "@settingsGuestTitle": {
+    "description": "Title of Settings for a guest (BRQ-14: a guest does not open settings)."
+  },
+  "settingsGuestDescription": "Settings belong to your account.",
+  "@settingsGuestDescription": {
+    "description": "Description of Settings for a guest."
+  },
+  "settingsGuestAction": "Sign in",
+  "@settingsGuestAction": {
+    "description": "Action of Settings for a guest: opens sign-in."
+  },
+  "settingsConsentMarketingReset": "The text of this consent changed, so it was switched off. Tick it again if you agree with the new text.",
+  "@settingsConsentMarketingReset": {
+    "description": "Explanation under the marketing checkbox when the consent was reset because its text changed (BRQ-10 A8)."
+  },
+  "settingsSignOut": "Log out",
+  "settingsSignOutDialogTitle": "Log out?",
+  "settingsSignOutDialogMessage": "You will need to sign in again to access your account.",
+  "settingsCommercial": "Commercial activity",
+  "settingsCommercialDescription": "If you charge for your events",
+  "settingsDevices": "Devices",
+  "legalDocumentsTitle": "Documents",
+  "@legalDocumentsTitle": {
+    "description": "App bar title of the list of legal documents (BRQ-14 S2)."
+  },
+  "legalDocumentTitle": "Document",
+  "@legalDocumentTitle": {
+    "description": "App bar title of one legal document."
+  },
+  "settingsDocuments": "Documents and rules",
+  "@settingsDocuments": {
+    "description": "Settings row that opens the legal documents (BRQ-14 S2.4)."
+  },
+  "legalRowVersion": "Version {version} · from {date}",
+  "@legalRowVersion": {
+    "description": "Version and effective date under the title of a document in the list.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "legalDocumentVersion": "Version {version} · effective from {date}",
+  "@legalDocumentVersion": {
+    "description": "Version and effective date on the document page.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "legalSummaryOverline": "In short",
+  "@legalSummaryOverline": {
+    "description": "Overline of the short summary of a document (BRQ-14 S2.2)."
+  },
+  "legalSummaryTitle": "What you need to know",
+  "@legalSummaryTitle": {
+    "description": "Title of the short summary of a document."
+  },
+  "legalKazakhPrevails": "If the texts in different languages differ, the Kazakh text prevails.",
+  "@legalKazakhPrevails": {
+    "description": "Note under the full text (BRQ-14 R4)."
+  },
+  "legalOfflineTitle": "No network",
+  "@legalOfflineTitle": {
+    "description": "Banner title when saved documents are shown (BRQ-14 A4)."
+  },
+  "legalListSaved": "The saved list is shown.",
+  "@legalListSaved": {
+    "description": "Banner message on the saved list of documents."
+  },
+  "legalDocumentSaved": "Saved version {version} is shown.",
+  "@legalDocumentSaved": {
+    "description": "Banner message on a saved document (BRQ-14 A4).",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "legalUpcomingTitle": "New version: {title}",
+  "@legalUpcomingTitle": {
+    "description": "Title of the notice of an announced version (BRQ-14 A3).",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "legalUpcomingMessage": "{days, plural, =0{Effective from {date}, today.} =1{Effective from {date}, in 1 day.} other{Effective from {date}, in {days} days.}} See what changes.",
+  "@legalUpcomingMessage": {
+    "description": "When the announced version takes effect (BRQ-14 A3).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "legalUpcomingOpen": "View",
+  "@legalUpcomingOpen": {
+    "description": "Opens the announced version."
+  },
+  "legalLoadingTitle": "Loading documents",
+  "@legalLoadingTitle": {
+    "description": "Title while legal documents load."
+  },
+  "legalErrorTitle": "Could not load the documents",
+  "@legalErrorTitle": {
+    "description": "Title when legal documents cannot be loaded."
+  },
+  "legalEmptyTitle": "No documents yet",
+  "@legalEmptyTitle": {
+    "description": "Title when the server has no published documents."
+  },
+  "legalEmptyDescription": "Check back later.",
+  "@legalEmptyDescription": {
+    "description": "Description when the server has no published documents."
+  }
+}

@@ -1,0 +1,6 @@
+"NSCalendarsUsageDescription" = "The app adds an event you join to your calendar only when you tap \"Add to calendar\". It does not read your calendar.";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "The app adds an event you join to your calendar only when you tap \"Add to calendar\". It does not read your calendar.";
+"NSCameraUsageDescription" = "The app uses the camera only to scan the QR code of an event you came to. Nothing is recorded or stored.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "The app uses your approximate location only while it is open, to put the events closest to you first. Your location stays on your phone and is not stored.";
+"NSLocationWhenInUseUsageDescription" = "The app uses your approximate location only to put the events closest to you first. Your location stays on your phone and is not stored.";
+"NSPhotoLibraryUsageDescription" = "The app lets you choose photos from your library for your profile, for events and for reports. Only the photos you choose are uploaded.";

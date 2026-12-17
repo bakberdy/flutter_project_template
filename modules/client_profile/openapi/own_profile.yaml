@@ -1,0 +1,207 @@
+openapi: 3.1.0
+info:
+  title: Kezin API
+  version: 0.1.0
+  description: Slice of the Kezin contract (contracts/openapi.yaml) for Story 102.1, the operation
+    users_get_own_profile with the components it references.
+servers:
+- url: https://api.kezin.kz
+tags:
+- name: users
+  description: Operations of the users module.
+paths:
+  /v1/users/me/profile:
+    get:
+      operationId: users_get_own_profile
+      tags:
+      - users
+      summary: The user's own profile with stats and own reliability.
+      description: 'Everything of the public profile plus the private parts only the owner sees.
+
+        Errors: DEPENDENCY_UNAVAILABLE (503).
+
+        Trace: BRQ-02 S1.1-S1.2, S2, S3.1-S3.4, S7, S9, R1, R3, R4, R5, R15, AC3, AC4, AC5, AC12, AC20.'
+      security:
+      - UserBearer: []
+      responses:
+        '200':
+          description: Own profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOwnProfileResponse'
+components:
+  schemas:
+    CatalogItem:
+      type: object
+      additionalProperties: true
+      required:
+      - id
+      - name
+      description: Localized reference-data item (interest, city).
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          description: Localized for Accept-Language.
+    MediaImage:
+      type: object
+      additionalProperties: true
+      required:
+      - url
+      - alt_text
+      properties:
+        media_id:
+          type: string
+          description: Needed to describe, remove and restore the photo (Story 102.4).
+        url:
+          type: string
+        alt_text:
+          type:
+          - string
+          - 'null'
+        width:
+          type: integer
+        height:
+          type: integer
+    UserCommercialState:
+      type: object
+      additionalProperties: true
+      description: Slice of the contract schema; `set_by` tells whether a moderator set the badge,
+        which the owner cannot turn off (Story 102.9).
+      required:
+      - is_commercial
+      properties:
+        is_commercial:
+          type: boolean
+        set_by:
+          type:
+          - string
+          - 'null'
+    UserReputation:
+      type: object
+      additionalProperties: true
+      required:
+      - events_held
+      - attendance_rate_percent
+      - cancellations_90d
+      - force_majeure_cancellations_90d
+      properties:
+        events_held:
+          type: integer
+        attendance_rate_percent:
+          type:
+          - integer
+          - 'null'
+          description: Null (shown as a dash with the note) below 3 recorded events.
+        cancellations_90d:
+          type: integer
+        force_majeure_cancellations_90d:
+          type: integer
+    UserProfileStats:
+      type: object
+      additionalProperties: true
+      required:
+      - events_created
+      - events_attended
+      - reputation
+      properties:
+        events_created:
+          type: integer
+        events_attended:
+          type: integer
+        reputation:
+          description: Null when the person holds no recorded event (row hidden).
+          oneOf:
+          - $ref: '#/components/schemas/UserReputation'
+          - type: 'null'
+    UserReliabilityRestriction:
+      type: object
+      additionalProperties: true
+      required:
+      - since
+      - reason
+      - decision_id
+      - appeal_status
+      properties:
+        since:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          description: Localized reason with metric and threshold.
+        decision_id:
+          type: string
+        appeal_status:
+          type:
+          - string
+          - 'null'
+          description: '`under_review`, `upheld`, `rejected` or null. Kept a plain string so a
+            value this client does not know never fails the decode.'
+    UserReliability:
+      type: object
+      additionalProperties: true
+      required:
+      - percent
+      - confirmations_counted
+      - restriction
+      description: Owner only; never shown to anyone else.
+      properties:
+        percent:
+          type:
+          - integer
+          - 'null'
+        confirmations_counted:
+          type: integer
+        restriction:
+          oneOf:
+          - $ref: '#/components/schemas/UserReliabilityRestriction'
+          - type: 'null'
+    UserOwnProfileResponse:
+      type: object
+      additionalProperties: true
+      description: 'Slice of the contract response. `user_id`, `gender` and the `set_by` of
+        `commercial` are owner-only and not read by this screen; unknown keys are accepted, so a
+        field added later never blocks the profile. `spoken_languages` stay plain strings.'
+      required:
+      - display_name
+      - avatar
+      - cover
+      - interests
+      - spoken_languages
+      - city
+      - months_on_platform
+      - commercial
+      - stats
+      - reliability
+      properties:
+        display_name:
+          type: string
+        avatar:
+          oneOf:
+          - $ref: '#/components/schemas/MediaImage'
+          - type: 'null'
+        cover:
+          description: Null gives the default mountain cover.
+          oneOf:
+          - $ref: '#/components/schemas/MediaImage'
+          - type: 'null'
+        interests:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogItem'
+        spoken_languages:
+          type: array
+          items:
+            type: string
+        city:
+          $ref: '#/components/schemas/CatalogItem'
+        months_on_platform:
+          type: integer
+        commercial:
+          $ref: '#/components/schemas/UserCommercialState'
+        stats:
+          $ref: '#/components/schemas/UserProfileStats'
+        reliability:
+          $ref: '#/components/schemas/UserReliability'

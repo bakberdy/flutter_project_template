@@ -1,0 +1,616 @@
+openapi: 3.1.0
+info:
+  title: Kezin API
+  version: 0.1.0
+  description: 'Slice of the Kezin contract (contracts/openapi.yaml) for Story 102.4: the avatar and cover
+    operations and the media upload flow, with the components they reference. Unknown keys are accepted.'
+servers:
+- url: https://api.kezin.kz
+tags:
+- name: users
+  description: Operations of the users module.
+- name: media
+  description: Operations of the media module.
+paths:
+  /v1/media/uploads:
+    post:
+      operationId: media_create_upload
+      tags:
+      - media
+      summary: Reserve a media object and get a presigned upload URL.
+      description: 'Checks purpose, format and declared size before any byte is sent: JPEG / PNG / HEIC
+        up
+
+        to 10 MB for avatar, cover and event photos (BRQ-02 R12, BRQ-04 R7); report screenshots
+
+        up to 5 MB (BRQ-11 4.7). The presigned PUT is valid 15 minutes (Decision D-24, DECISIONS.md) and
+        bound to
+
+        the declared content type and length. Purpose `place_photo` is staff-only and refused
+
+        here. Crop (circle / 3:1) happens on the device; there is no upload form (R14).
+
+        Errors: MEDIA_PURPOSE_NOT_ALLOWED (403), MEDIA_TOO_LARGE (422),
+
+        MEDIA_UNSUPPORTED_FORMAT (422), DEPENDENCY_UNAVAILABLE (503).
+
+        Trace: BRQ-02 S9.2–S9.3, R12, R14, A14, A19, AC16; BRQ-04 R7; BRQ-11 S1.2, 4.7.'
+      security:
+      - UserBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaUploadRequest'
+      responses:
+        '201':
+          description: Upload reserved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaUploadResponse'
+  /v1/media/{media_id}:
+    patch:
+      operationId: media_update_alt_text
+      tags:
+      - media
+      summary: Set or clear the alt text ("Photo description").
+      description: 'Up to 120 characters (BRQ-02 S9.4, R12). Optional for avatar and cover; event photos
+
+        need it before publishing, which the events module checks (BRQ-04 R7, AC15). Alt text of
+
+        event photos is part of the stop-word check done by events at save / publish.
+
+        Errors: MEDIA_NOT_FOUND (404).
+
+        Trace: BRQ-02 S9.4, R12, AC12; BRQ-04 R7.'
+      security:
+      - UserBearer: []
+      parameters:
+      - name: media_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaAltTextRequest'
+      responses:
+        '200':
+          description: Updated media object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaObjectResponse'
+  /v1/media/{media_id}/complete:
+    post:
+      operationId: media_complete_upload
+      tags:
+      - media
+      summary: Finish an upload; the server checks and processes the file.
+      description: 'Called after the PUT succeeds. The server checks the stored object (real size, magic
+
+        bytes, decodable image), strips metadata (including GPS, BRQ-14 R8), converts HEIC to
+
+        JPEG (Decision D-24, DECISIONS.md), records width / height and marks the object `ready`. A file
+        that fails
+
+        the checks is `rejected` and deleted; nothing is attached, so the previous photo stays
+
+        (BRQ-02 A14, A19). Idempotent for an already ready object.
+
+        Errors: MEDIA_NOT_FOUND (404), MEDIA_UPLOAD_MISSING (409), MEDIA_TOO_LARGE (422),
+
+        MEDIA_UNSUPPORTED_FORMAT (422), MEDIA_UNREADABLE (422), DEPENDENCY_UNAVAILABLE (503).
+
+        Trace: BRQ-02 S9.3, A14, A19, R12, AC16; BRQ-04 R7; BRQ-11 4.7.'
+      security:
+      - UserBearer: []
+      parameters:
+      - name: media_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Processed media object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaObjectResponse'
+  /v1/users/me/avatar:
+    put:
+      operationId: users_set_avatar
+      tags:
+      - users
+      summary: Set the avatar from an uploaded image.
+      description: 'Attaches a ready media object of purpose `avatar` owned by the user (upload through
+
+        `/v1/media/uploads`; the circle crop is done on the device, S9.2). Also used by "Undo"
+
+        after a removal, with the previous media id, while that media still exists (A21). The
+
+        previous avatar is detached and purged later. Alt text is edited on the media object
+
+        (`PATCH /v1/media/{media_id}`, S9.4).
+
+        Errors: MEDIA_NOT_FOUND (404), MEDIA_NOT_READY (409), MEDIA_PURPOSE_MISMATCH (422).
+
+        Trace: BRQ-02 S9.1–S9.3, S9.5, A19, A21, R14, AC17.'
+      security:
+      - UserBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPhotoRequest'
+      responses:
+        '200':
+          description: Updated own profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOwnProfileResponse'
+    delete:
+      operationId: users_remove_avatar
+      tags:
+      - users
+      summary: Remove the avatar.
+      description: 'Removes without confirmation; the avatar shows initials (S9.5). The media object stays
+
+        restorable for "Undo" until the orphan purge (media module) (Decision D-11, DECISIONS.md).
+
+        Errors: none beyond 401.
+
+        Trace: BRQ-02 S9.5, A21.'
+      security:
+      - UserBearer: []
+      responses:
+        '200':
+          description: Updated own profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOwnProfileResponse'
+  /v1/users/me/cover:
+    put:
+      operationId: users_set_cover
+      tags:
+      - users
+      summary: Set the cover photo from an uploaded image.
+      description: 'Attaches a ready media object of purpose `cover` (3:1 crop on the device, JPEG / PNG
+        /
+
+        HEIC ≤ 10 MB enforced by the media module, R12). On failure the previous cover stays;
+
+        nothing is half-saved (A14). Also used by "Undo" (A21, AC18).
+
+        Errors: MEDIA_NOT_FOUND (404), MEDIA_NOT_READY (409), MEDIA_PURPOSE_MISMATCH (422).
+
+        Trace: BRQ-02 S9.1–S9.3, S9.5, A14, A19, A21, R12, R14, AC12, AC16, AC18.'
+      security:
+      - UserBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPhotoRequest'
+      responses:
+        '200':
+          description: Updated own profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOwnProfileResponse'
+    delete:
+      operationId: users_remove_cover
+      tags:
+      - users
+      summary: Remove the cover photo.
+      description: 'The default mountain cover is shown at once (A15, AC18); "Undo" re-attaches the previous
+
+        media with PUT while it still exists.
+
+        Errors: none beyond 401.
+
+        Trace: BRQ-02 S9.5, A15, A21, AC18.'
+      security:
+      - UserBearer: []
+      responses:
+        '200':
+          description: Updated own profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOwnProfileResponse'
+components:
+  schemas:
+    CatalogItem:
+      type: object
+      additionalProperties: true
+      required:
+      - id
+      - name
+      description: Localized reference-data item (category, interest, city, district).
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          description: Localized for Accept-Language.
+    MediaAltTextRequest:
+      type: object
+      additionalProperties: true
+      required:
+      - alt_text
+      properties:
+        alt_text:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+          description: Trimmed; empty or null clears it. Trace BRQ-02 R12.
+    MediaContentType:
+      type: string
+      enum:
+      - image/jpeg
+      - image/png
+      - image/heic
+      description: Trace BRQ-02 R12, BRQ-04 R7.
+    MediaImage:
+      type: object
+      additionalProperties: true
+      required:
+      - media_id
+      - url
+      - alt_text
+      - width
+      - height
+      description: An uploaded image ready to display. Trace BRQ-02 R12, BRQ-04 R7.
+      properties:
+        media_id:
+          type: string
+          format: uuid
+        url:
+          type: string
+          format: uri
+        alt_text:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        width:
+          type: integer
+        height:
+          type: integer
+    MediaObjectResponse:
+      type: object
+      additionalProperties: true
+      required:
+      - media_id
+      - purpose
+      - status
+      - rejection_reason
+      - visibility
+      - image
+      - created_at
+      properties:
+        media_id:
+          type: string
+          format: uuid
+        purpose:
+          $ref: '#/components/schemas/MediaPurpose'
+        status:
+          $ref: '#/components/schemas/MediaStatus'
+        rejection_reason:
+          type:
+          - string
+          - 'null'
+          enum:
+          - too_large
+          - unsupported_format
+          - unreadable
+          - null
+          description: Shown as the reason in the snackbar. Trace BRQ-02 A14, A19.
+        visibility:
+          $ref: '#/components/schemas/MediaVisibility'
+        image:
+          description: Display values once ready; null while uploading or when rejected.
+          oneOf:
+          - $ref: '#/components/schemas/MediaImage'
+          - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+    MediaPurpose:
+      type: string
+      enum:
+      - avatar
+      - cover
+      - event_photo
+      - report_evidence
+      - place_photo
+      description: place_photo is uploaded by staff only (BRQ-13 S6). Trace BRQ-02 R12, BRQ-04 R7, BRQ-11
+        4.7.
+    MediaStatus:
+      type: string
+      enum:
+      - uploading
+      - ready
+      - rejected
+      description: Content-check state of the file (size, format, decodability); no automated image moderation
+        in MVP (Decision D-24, DECISIONS.md).
+    MediaUploadRequest:
+      type: object
+      additionalProperties: true
+      required:
+      - purpose
+      - content_type
+      - size_bytes
+      properties:
+        purpose:
+          $ref: '#/components/schemas/MediaPurpose'
+        content_type:
+          $ref: '#/components/schemas/MediaContentType'
+        size_bytes:
+          type: integer
+          minimum: 1
+          maximum: 10485760
+          description: ≤ 10 MB; ≤ 5 MB (5242880) for report_evidence. Trace BRQ-02 R12, BRQ-11 4.7.
+    MediaUploadResponse:
+      type: object
+      additionalProperties: true
+      required:
+      - media_id
+      - upload_url
+      - upload_method
+      - upload_headers
+      - upload_expires_at
+      properties:
+        media_id:
+          type: string
+          format: uuid
+        upload_url:
+          type: string
+          format: uri
+        upload_method:
+          type: string
+          const: PUT
+        upload_headers:
+          type: object
+          additionalProperties:
+            type: string
+          description: Headers the client must send with the PUT (Content-Type, Content-Length).
+        upload_expires_at:
+          type: string
+          format: date-time
+    MediaVisibility:
+      type: string
+      enum:
+      - visible
+      - hidden
+      - removed
+      description: Moderator hide / remove. media is the single owner of this state; owner modules never
+        delete their reference on moderation (adversary F11). Trace BRQ-11 4.6, BRQ-13 4.6 Profile photo,
+        A18.
+    SpokenLanguage:
+      type: string
+      enum:
+      - ru
+      - kk
+      - en
+      - other
+      description: Languages a person speaks / an event is held in. Trace BRQ-02 §4.7.
+    UserCommercialState:
+      type: object
+      additionalProperties: true
+      required:
+      - is_commercial
+      - set_by
+      properties:
+        is_commercial:
+          type: boolean
+        set_by:
+          type:
+          - string
+          - 'null'
+          enum:
+          - user
+          - moderator
+          - null
+          description: Trace BRQ-02 4.7.
+    UserGender:
+      type: string
+      enum:
+      - female
+      - male
+      description: Private, self-declared; used only for gender-restricted events. Decision Q-GENDER (DECISIONS.md).
+    UserOwnProfileResponse:
+      type: object
+      additionalProperties: true
+      required:
+      - user_id
+      - display_name
+      - avatar
+      - cover
+      - interests
+      - spoken_languages
+      - city
+      - months_on_platform
+      - commercial
+      - gender
+      - stats
+      - reliability
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+          minLength: 2
+          maxLength: 40
+        avatar:
+          oneOf:
+          - $ref: '#/components/schemas/MediaImage'
+          - type: 'null'
+        cover:
+          description: Null → default mountain cover (also when hidden by a moderator). Trace BRQ-02 A15,
+            A16, AC12.
+          oneOf:
+          - $ref: '#/components/schemas/MediaImage'
+          - type: 'null'
+        interests:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogItem'
+        spoken_languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpokenLanguage'
+        city:
+          $ref: '#/components/schemas/CatalogItem'
+        months_on_platform:
+          type: integer
+          minimum: 0
+        commercial:
+          $ref: '#/components/schemas/UserCommercialState'
+        gender:
+          oneOf:
+          - $ref: '#/components/schemas/UserGender'
+          - type: 'null'
+        stats:
+          $ref: '#/components/schemas/UserProfileStats'
+        reliability:
+          $ref: '#/components/schemas/UserReliability'
+    UserPhotoRequest:
+      type: object
+      additionalProperties: true
+      required:
+      - media_id
+      properties:
+        media_id:
+          type: string
+          format: uuid
+          description: A ready media object owned by the user, purpose avatar or cover.
+    UserProfileStats:
+      type: object
+      additionalProperties: true
+      required:
+      - events_created
+      - events_attended
+      - reputation
+      properties:
+        events_created:
+          type: integer
+          minimum: 0
+          description: Trace BRQ-02 S1.1 («Встреч создано»).
+        events_attended:
+          type: integer
+          minimum: 0
+          description: Recorded events with the person's Attendance Record, own recorded events included
+            through the author's automatic record; joins never count. Trace BRQ-02 R15, AC20.
+        reputation:
+          description: Null when the person holds no recorded event (row hidden). Trace BRQ-02 S1.2.
+          oneOf:
+          - $ref: '#/components/schemas/UserReputation'
+          - type: 'null'
+    UserReliability:
+      type: object
+      additionalProperties: true
+      required:
+      - percent
+      - confirmations_counted
+      - restriction
+      description: Owner only; never shown to anyone else. Trace BRQ-02 S3, R1, R4.
+      properties:
+        percent:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 100
+          description: Attended ÷ confirmed over the last 10 confirmed events; null with no confirmations.
+        confirmations_counted:
+          type: integer
+          minimum: 0
+          maximum: 10
+          description: The restriction applies only from 5 confirmations. Trace BRQ-02 R4.
+        restriction:
+          oneOf:
+          - $ref: '#/components/schemas/UserReliabilityRestriction'
+          - type: 'null'
+    UserReliabilityRestriction:
+      type: object
+      additionalProperties: true
+      required:
+      - since
+      - reason
+      - decision_id
+      - appeal_status
+      properties:
+        since:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          description: Localized reason with metric and threshold. Trace BRQ-02 S3.3, R5.
+        decision_id:
+          type: string
+          format: uuid
+          description: The automated decision (reports module) the Appeal action targets.
+        appeal_status:
+          type:
+          - string
+          - 'null'
+          enum:
+          - under_review
+          - upheld
+          - rejected
+          - null
+          description: Trace BRQ-02 S3.4, R5, 4.6.
+    UserReputation:
+      type: object
+      additionalProperties: true
+      required:
+      - events_held
+      - attendance_rate_percent
+      - cancellations_90d
+      - force_majeure_cancellations_90d
+      properties:
+        events_held:
+          type: integer
+          minimum: 1
+          description: Recorded events held, lifetime. Trace BRQ-02 S2.1.
+        attendance_rate_percent:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 100
+          description: Participant records ÷ confirmations over the last 10 recorded events, whole percent;
+            the organizer's automatic record excluded; null (shown as «—» with the note) below 3 recorded
+            events. Trace BRQ-02 S2.1–S2.2, R3, AC3, AC4.
+        cancellations_90d:
+          type: integer
+          minimum: 0
+          description: Excludes cancellations with zero joined participants. Trace BRQ-02 S2.1, A4.
+        force_majeure_cancellations_90d:
+          type: integer
+          minimum: 0
+          description: Shown separately. Trace BRQ-02 S2.1.
+  securitySchemes:
+    UserBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.

@@ -1,0 +1,10 @@
+# Generated Dart code is never edited by hand (AGENTS.md); its whitespace is the
+# generator's (freezed writes `// dart format off`), so whitespace checks skip it.
+*.freezed.dart -whitespace
+*.g.dart -whitespace
+*.gr.dart -whitespace
+*.config.dart -whitespace
+*.module.dart -whitespace
+# Font files and licenses are the upstream's; make config copies them.
+config/design/fonts/** -whitespace
+modules/design_system/assets/fonts/** -whitespace

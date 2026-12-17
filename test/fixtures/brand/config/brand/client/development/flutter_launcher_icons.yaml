@@ -1,0 +1,10 @@
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: ../../config/brand/client/development/images/icon.png
+  adaptive_icon_background: "#3C4650"
+  adaptive_icon_foreground: ../../config/brand/client/development/images/icon_foreground.png
+  remove_alpha_ios: true
+  adaptive_icon_monochrome: ../../config/brand/client/development/images/icon_monochrome.png
+  image_path_ios_dark_transparent: ../../config/brand/client/development/images/icon_foreground.png
+  image_path_ios_tinted_grayscale: ../../config/brand/client/development/images/icon_monochrome.png

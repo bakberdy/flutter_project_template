@@ -1,0 +1,15 @@
+{
+  "BRAND_APP_NAME": "Kezin Dev",
+  "BRAND_ADMIN_APP_NAME": "Kezin Admin",
+  "BRAND_ORGANIZATION": "app.kezin",
+  "BRAND_BUNDLE_ID": "app.kezin.mobile.development",
+  "BRAND_IOS_TEAM_ID": "ABCDE12345",
+  "BRAND_LOGO_ICON": "config/brand/client/development/images/icon.png",
+  "BRAND_LOGO_ICON_FOREGROUND": "config/brand/client/development/images/icon_foreground.png",
+  "BRAND_LOGO_ICON_MONOCHROME": "config/brand/client/development/images/icon_monochrome.png",
+  "BRAND_ADMIN_ICON_MASKABLE_192": "config/brand/admin/Icon-maskable-192.png",
+  "BRAND_ADMIN_ICON_MASKABLE_512": "config/brand/admin/Icon-maskable-512.png",
+  "BRAND_COMPLAINT_EMAIL": "complaints@kezin.example",
+  "BRAND_WEB_URL": "https://kezin.kz",
+  "BRAND_DEEP_LINK_HOSTS": "kezin.kz,www.kezin.kz"
+}

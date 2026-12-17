@@ -1,0 +1,80 @@
+name: Update Goldens
+
+# Golden images are compared on Linux only (the CI platform), so they must
+# also be generated on Linux. Start it by adding the `update-goldens` label to
+# a pull request (or, once this file is on main, run it manually), then
+# download the `goldens` artifact and commit it:
+#   gh pr edit <pr> --add-label update-goldens
+#   gh workflow run update-goldens.yml --ref <branch>
+#   gh run download <run-id> --name goldens --dir .
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-goldens-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  goldens:
+    name: Generate goldens on Linux
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.label.name == 'update-goldens'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the branch head
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Flutter workspace once
+        uses: ./.github/actions/setup-flutter
+
+      - name: Regenerate goldens in every package that has them
+        run: |
+          set -euo pipefail
+          packages=()
+          for package in apps/* modules/*; do
+            if [ -d "${package}/test" ] &&
+              find "${package}/test" -type d -name goldens | grep -q .; then
+              packages+=("${package}")
+            fi
+          done
+          if [ "${#packages[@]}" -eq 0 ]; then
+            echo "::error::No package has a goldens folder."
+            exit 1
+          fi
+          for package in "${packages[@]}"; do
+            echo "==> ${package}"
+            (cd "${package}" && flutter test --update-goldens \
+              --dart-define-from-file="${GITHUB_WORKSPACE}/config/brand/brand.production.json")
+          done
+
+      - name: List changed goldens
+        run: |
+          set -euo pipefail
+          git status --short -- '*.png'
+          git ls-files --modified --others --exclude-standard -- '*.png' \
+            > "${RUNNER_TEMP}/goldens.txt"
+          echo "$(wc -l < "${RUNNER_TEMP}/goldens.txt") golden files changed."
+
+      - name: Upload goldens
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.0
+        with:
+          name: goldens
+          path: |
+            apps/*/test/**/goldens/*.png
+            modules/*/test/**/goldens/*.png
+          if-no-files-found: error
+          retention-days: 7
