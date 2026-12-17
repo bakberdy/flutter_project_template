@@ -1,23 +1,13 @@
-// The words of the profile screens (BRQ-02 R10, R1): reputation and badge
-// wording never uses "verified", "safe" or "checked", and no text of the
-// public screens speaks of private fields. Read from the ARB sources of the
-// screens in this area (own profile, public profile, editor, photos,
-// Commercial) in ru, kk and en, so a new text cannot slip in.
+// The words of the profile screens: no text uses "verified", "safe" or
+// "checked". Read from the ARB sources of the screens in this area (own
+// profile, editor, photos) in ru, kk and en, so a new text cannot slip in.
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/package_file.dart';
 
-const _prefixes = [
-  'own',
-  'public',
-  'profileEditor',
-  'profileEdit',
-  'photo',
-  'cover',
-  'commercial',
-];
+const _prefixes = ['own', 'profileEditor', 'profileEdit', 'photo'];
 
 final _forbidden = {
   'en': RegExp('verif|safe|checked', caseSensitive: false),
@@ -41,7 +31,7 @@ Map<String, String> _texts(String language) {
 
 void main() {
   for (final language in const ['en', 'ru', 'kk']) {
-    test('no forbidden word in the profile texts in $language (R10)', () {
+    test('no forbidden word in the profile texts in $language', () {
       final texts = _texts(language);
       final forbidden = _forbidden[language];
       expect(texts, isNotEmpty);

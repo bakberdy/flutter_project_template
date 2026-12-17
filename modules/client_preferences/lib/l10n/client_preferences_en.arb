@@ -106,8 +106,6 @@
   "@settingsDownloadData": {
     "description": "Row that opens the data export (BRQ-02 S6)."
   },
-  "settingsReportProblem": "Report a problem",
-  "settingsBlockedUsers": "Blocked users",
   "settingsGuestTitle": "Sign in to open settings",
   "@settingsGuestTitle": {
     "description": "Title of Settings for a guest (BRQ-14: a guest does not open settings)."
@@ -127,8 +125,6 @@
   "settingsSignOut": "Log out",
   "settingsSignOutDialogTitle": "Log out?",
   "settingsSignOutDialogMessage": "You will need to sign in again to access your account.",
-  "settingsCommercial": "Commercial activity",
-  "settingsCommercialDescription": "If you charge for your events",
   "settingsDevices": "Devices",
   "legalDocumentsTitle": "Documents",
   "@legalDocumentsTitle": {

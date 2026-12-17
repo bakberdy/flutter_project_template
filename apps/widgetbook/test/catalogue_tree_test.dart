@@ -39,9 +39,9 @@ void main() {
       () => CatalogueTree.indexComponents(
         (
           CatalogueTree.base,
-          CatalogueTree.desktop,
+          CatalogueTree.mobile,
         ),
-        [component('Table'), component('Table')],
+        [component('Pagination'), component('Pagination')],
       ),
       throwsStateError,
     );
@@ -52,7 +52,7 @@ void main() {
       () => CatalogueTree.indexComponents(
         (
           CatalogueTree.base,
-          CatalogueTree.desktop,
+          CatalogueTree.mobile,
         ),
         [component('Unplaced')],
       ),
@@ -60,8 +60,7 @@ void main() {
     );
   });
 
-  test('an ambiguous route must be narrowed to a platform', () {
-    expect(() => CatalogueTree.route('Pagination', 'First'), throwsStateError);
+  test('a route resolves to its platform', () {
     expect(
       CatalogueTree.route(
         'Pagination',
@@ -69,10 +68,6 @@ void main() {
         platforms: const [CatalogueTree.mobile],
       ),
       'base/mobile/navigation/pagination/first',
-    );
-    expect(
-      CatalogueTree.route('EventCard', 'Joined', root: CatalogueTree.product),
-      'product/common/events/eventcard/joined',
     );
     expect(
       CatalogueTree.pageRoute('Type scale'),

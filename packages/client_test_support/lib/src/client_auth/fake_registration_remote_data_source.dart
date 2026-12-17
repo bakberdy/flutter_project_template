@@ -8,14 +8,10 @@ import 'package:client_test_support/src/testing/client_api_error.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_call_control.dart';
 
-/// `POST /v1/users` (register): the rules of the server (BRQ-01 S5, R9-R11,
-/// A13, A14, A16, AC9, AC10):
+/// `POST /v1/users` (register): the rules of the server:
 ///
 /// - the consent documents must be the current versions
 ///   (`DOCUMENT_VERSION_NOT_CURRENT`);
-/// - under 18 on the registration date in Asia/Almaty is refused
-///   (`UNDER_MINIMUM_AGE`) and flags the token's number for 30 days: a retry
-///   in that time answers `REGISTRATION_BLOCKED` with the flag's end;
 /// - a display name of 2-40 characters after trimming (`INVALID_DISPLAY_NAME`)
 ///   that is not in [refusedNames] (`DISPLAY_NAME_NOT_ALLOWED`);
 /// - a token that is not one the sign-in handed out, or was used
@@ -32,7 +28,7 @@ class FakeRegistrationRemoteDataSource implements RegistrationRemoteDataSource {
   /// The operation a test holds, counts or fails with `FakeCallControl`.
   static const registerOp = 'registration.register';
 
-  /// Names the server refuses (the Community Rules apply to names, R11).
+  /// Names the server refuses.
   final Set<String> refusedNames = {'admin'};
 
   /// When set, only these tokens are accepted; null accepts any token that
@@ -40,7 +36,6 @@ class FakeRegistrationRemoteDataSource implements RegistrationRemoteDataSource {
   Set<String>? knownTokens;
 
   final Set<String> _usedTokens = {};
-  final Map<String, DateTime> _flaggedUntil = {};
 
   /// The requests that created an account, oldest first.
   final List<UserRegistrationRequest> registrations = [];
@@ -55,17 +50,13 @@ class FakeRegistrationRemoteDataSource implements RegistrationRemoteDataSource {
     await FakeCallControl.instance.enter(registerOp);
     attempts.add(body);
     const path = '/v1/users';
-    Never refuse(
-      String errorCode, {
-      int statusCode = 422,
-      DateTime? retryAt,
-    }) => throw fakeClientApiError(
-      path: path,
-      method: 'POST',
-      statusCode: statusCode,
-      errorCode: errorCode,
-      retryAt: retryAt,
-    );
+    Never refuse(String errorCode, {int statusCode = 422}) =>
+        throw fakeClientApiError(
+          path: path,
+          method: 'POST',
+          statusCode: statusCode,
+          errorCode: errorCode,
+        );
 
     final token = body.registrationToken;
     final known = knownTokens;
@@ -74,25 +65,10 @@ class FakeRegistrationRemoteDataSource implements RegistrationRemoteDataSource {
       refuse('REGISTRATION_TOKEN_INVALID', statusCode: 401);
     }
     final now = _session.now();
-    final flagged = _flaggedUntil[token];
-    if (flagged != null && now.isBefore(flagged)) {
-      refuse('REGISTRATION_BLOCKED', statusCode: 403, retryAt: flagged);
-    }
     if (body.consents.documents.any(
       (document) => document.version != _documents.currentVersion,
     )) {
       refuse('DOCUMENT_VERSION_NOT_CURRENT', statusCode: 409);
-    }
-    final birth = DateTime.parse(body.dateOfBirth);
-    final almaty = now.toUtc().add(const Duration(hours: 5));
-    var years = almaty.year - birth.year;
-    if (almaty.month < birth.month ||
-        (almaty.month == birth.month && almaty.day < birth.day)) {
-      years -= 1;
-    }
-    if (years < 18) {
-      _flaggedUntil[token] = now.add(const Duration(days: 30));
-      refuse('UNDER_MINIMUM_AGE', statusCode: 403);
     }
     final name = body.displayName.trim();
     if (name.runes.length < 2 || name.runes.length > 40) {
@@ -103,10 +79,7 @@ class FakeRegistrationRemoteDataSource implements RegistrationRemoteDataSource {
     }
     _usedTokens.add(token);
     registrations.add(body);
-    _session.viewer = const ClientViewer.signedIn(
-      participantRiskAcknowledged: false,
-      organizerRiskAcknowledged: false,
-    );
+    _session.viewer = const ClientViewer.signedIn();
     return UserRegistrationResponse(
       userId: 'user-1',
       tokens: UserSessionTokens(

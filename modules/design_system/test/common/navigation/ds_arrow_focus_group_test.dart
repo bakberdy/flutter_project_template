@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../support/desktop_harness.dart';
+import '../../support/app_harness.dart';
 
 /// A focusable 48 box named [label].
 class _Item extends StatelessWidget {
@@ -26,7 +26,7 @@ void main() {
     tester,
   ) async {
     for (final direction in TextDirection.values) {
-      await pumpDesktop(
+      await pumpApp(
         tester,
         const DsArrowFocusGroup(
           axis: Axis.horizontal,
@@ -53,7 +53,7 @@ void main() {
     tester,
   ) async {
     var parentKeys = 0;
-    await pumpDesktop(
+    await pumpApp(
       tester,
       Focus(
         onKeyEvent: (node, event) {
@@ -85,7 +85,7 @@ void main() {
   testWidgets('ties on the axis are ordered by the other axis', (
     tester,
   ) async {
-    await pumpDesktop(
+    await pumpApp(
       tester,
       const DsArrowFocusGroup(
         axis: Axis.horizontal,
@@ -112,7 +112,7 @@ void main() {
   testWidgets('a node outside the group between its items is skipped', (
     tester,
   ) async {
-    await pumpDesktop(
+    await pumpApp(
       tester,
       const SizedBox(
         width: 300,
@@ -141,7 +141,7 @@ void main() {
   testWidgets('the newly focused item is scrolled into view', (tester) async {
     final controller = ScrollController();
     addTearDown(controller.dispose);
-    await pumpDesktop(
+    await pumpApp(
       tester,
       SizedBox(
         height: 100,

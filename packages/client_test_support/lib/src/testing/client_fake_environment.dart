@@ -1,26 +1,12 @@
-import 'package:client_attendance/client_attendance.dart';
 import 'package:client_auth/client_auth.dart';
-import 'package:client_chats/client_chats.dart';
-import 'package:client_events/client_events.dart';
-import 'package:client_feed/client_feed.dart';
 import 'package:client_notifications/client_notifications.dart';
-import 'package:client_plans/client_plans.dart';
 import 'package:client_preferences/client_preferences.dart';
 import 'package:client_profile/client_profile.dart';
-import 'package:client_safety/client_safety.dart';
-import 'package:client_test_support/src/client_attendance/client_attendance_fakes.dart';
 import 'package:client_test_support/src/client_auth/client_auth_fakes.dart';
-import 'package:client_test_support/src/client_chats/client_chats_fakes.dart';
-import 'package:client_test_support/src/client_events/event_organizer_fakes.dart';
-import 'package:client_test_support/src/client_events/event_page_fakes.dart';
-import 'package:client_test_support/src/client_feed/client_feed_fakes.dart';
 import 'package:client_test_support/src/client_notifications/client_notifications_fakes.dart';
-import 'package:client_test_support/src/client_plans/client_plans_fakes.dart';
 import 'package:client_test_support/src/client_preferences/client_preferences_fakes.dart';
 import 'package:client_test_support/src/client_profile/account_fakes.dart';
 import 'package:client_test_support/src/client_profile/profile_fakes.dart';
-import 'package:client_test_support/src/client_safety/client_safety_fakes.dart';
-import 'package:client_test_support/src/shared/shared_fakes.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_aware_get_it_helper.dart';
 import 'package:client_test_support/src/testing/fake_call_control.dart';
@@ -49,7 +35,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The viewer is set through the same paths the app learns it from: the
 /// token storage (a signed-in viewer has a refresh token, a guest none), the
 /// fake `/v1/users/me` (`UserProfileRemoteDataSource`, read by the real
-/// `UserBloc`), the fake risk-acknowledgment state and the real
+/// `UserBloc`), and the real
 /// `AccountRestrictionHolder`. Nothing is mocked.
 class ClientFakeEnvironment {
   ClientFakeEnvironment._(this.session, this._offline);
@@ -101,32 +87,16 @@ class ClientFakeEnvironment {
     sl.registerSingleton<ClientViewerSession>(session);
 
     await registerClientAuthFakes(sl);
-    await registerClientChatsFakes(sl);
-    await registerClientAttendanceFakes(sl);
-    await registerEventPageFakes(sl);
-    await registerEventOrganizerFakes(sl);
     await registerProfileFakes(sl);
     await registerAccountFakes(sl);
     await registerClientPreferencesFakes(sl);
-    await registerClientFeedFakes(sl);
     await registerClientNotificationsFakes(sl);
-    await registerClientPlansFakes(sl);
-    await registerClientSafetyFakes(sl);
-    await registerSharedFakes(sl);
 
     // The order of `apps/client_app/lib/di/di.config.dart`.
     await ClientAuthPackageModule().init(gh);
-    await ClientChatsPackageModule().init(gh);
-    await ClientAttendancePackageModule().init(gh);
-    await ClientEventsPackageModule().init(gh);
     await ClientProfilePackageModule().init(gh);
     await ClientPreferencesPackageModule().init(gh);
-    await ClientFeedPackageModule().init(gh);
     await ClientNotificationsPackageModule().init(gh);
-    await ClientPlansPackageModule().init(gh);
-    await ClientSafetyPackageModule().init(gh);
-    // What the app adds in `apps/client_app/lib/di`.
-    registerGuestChoicesStore(sl);
 
     final environment = ClientFakeEnvironment._(session, offline);
     await environment.setViewer(viewer);
@@ -134,7 +104,7 @@ class ClientFakeEnvironment {
   }
 
   /// Makes [viewer] the viewer: writes or clears the session tokens, sets
-  /// what the fake `/v1/users/me` and the fake risk-acknowledgment state
+  /// what the fake `/v1/users/me`
   /// answer, and the restriction details the app holds for a restricted
   /// account.
   ///

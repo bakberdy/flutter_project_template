@@ -12,7 +12,7 @@ import 'package:shared/shared.dart';
 
 /// The session objects live in the container (`registerSessionObjects`) over
 /// the one `UserBloc`: the gate of the container, the gate of the widget tree
-/// and the screens read the same user (BRQ-01 R6, S6; story 3-1).
+/// and the screens read the same user.
 void main() {
   Future<ClientAppHandle> pump(WidgetTester tester, ClientViewer viewer) =>
       pumpClientApp(
@@ -31,10 +31,6 @@ void main() {
 
     expect(context.read<UserBloc>(), same(sl<UserBloc>()));
     expect(
-      context.read<BeforeFirstJoinGate>(),
-      same(sl<BeforeFirstJoinGate>()),
-    );
-    expect(
       context.read<PhoneVerificationGate>(),
       same(sl<PhoneVerificationGate>()),
     );
@@ -42,7 +38,7 @@ void main() {
     expect(sl<UserBloc>().isClosed, isFalse);
   });
 
-  testWidgets('the join check asks an unverified phone for its code', (
+  testWidgets('the phone gate asks an unverified phone for its code', (
     tester,
   ) async {
     final app = await pump(
@@ -50,33 +46,12 @@ void main() {
       const ClientViewer.signedIn(phoneVerified: false),
     );
 
-    final answer = sl<BeforeFirstJoinGate>().ensure(
-      AcknowledgmentKind.participant,
-    );
+    final answer = sl<PhoneVerificationGate>().ensureVerified();
     await app.settle();
 
     expect(app.rootStack, contains(PhoneVerificationWrapperRoute.name));
     app.router.back();
     await app.settle();
-    expect((await answer).getOrElse(() => true), isFalse);
-  });
-
-  testWidgets('the publish check asks for the risk acknowledgment', (
-    tester,
-  ) async {
-    final app = await pump(
-      tester,
-      const ClientViewer.signedIn(organizerRiskAcknowledged: false),
-    );
-
-    final answer = sl<BeforeFirstJoinGate>().ensure(
-      AcknowledgmentKind.organizer,
-    );
-    await app.settle();
-
-    expect(app.rootStack, contains(RiskAcknowledgmentRoute.name));
-    app.router.back();
-    await app.settle();
-    expect((await answer).getOrElse(() => true), isFalse);
+    expect(await answer, isFalse);
   });
 }

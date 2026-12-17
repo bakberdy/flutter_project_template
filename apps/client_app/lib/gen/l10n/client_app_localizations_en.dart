@@ -12,13 +12,13 @@ class ClientAppLocalizationsEn extends ClientAppLocalizations {
   ClientAppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get mainNavigationFeed => 'Feed';
+  String get mainNavigationHome => 'Home';
 
   @override
-  String get mainNavigationMyEvents => 'My events';
+  String get homeTitle => 'Nothing here yet';
 
   @override
-  String get mainNavigationCreate => 'Create';
+  String get homeDescription => 'This is where your app starts.';
 
   @override
   String get mainNavigationNotifications => 'Notifications';

@@ -87,9 +87,6 @@ class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
             onNotificationsTap: () => unawaited(
               context.router.pushPath(ClientNotificationsPaths.settings),
             ),
-            onCommercial: () => unawaited(
-              context.router.pushPath(ClientProfilePaths.commercial),
-            ),
             onDevices: () => unawaited(
               context.router.pushPath(ClientProfilePaths.devices),
             ),
@@ -105,16 +102,6 @@ class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
             ),
             onWithdrawPersonalData: () =>
                 unawaited(_confirmWithdrawal(context)),
-            onBlockedUsers: () => unawaited(
-              context.router.pushPath(ClientSafetyPaths.blockedUsers),
-            ),
-            onReportProblem: () => unawaited(
-              context.router.pushPath(
-                ClientSafetyPaths.reportOf(
-                  kind: ReportTargetKind.platform.name,
-                ),
-              ),
-            ),
           ),
         ),
       ),

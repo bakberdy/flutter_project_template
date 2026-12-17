@@ -10,31 +10,13 @@ part 'user_profile_update_request.g.dart';
   disallowUnrecognizedKeys: true,
 )
 class UserProfileUpdateRequest {
-  const UserProfileUpdateRequest({
-    this.displayName,
-    this.interestIds,
-    this.spokenLanguages,
-    this.cityId,
-  });
+  const UserProfileUpdateRequest({this.displayName});
 
   factory UserProfileUpdateRequest.fromJson(Map<String, Object?> json) =>
       _$UserProfileUpdateRequestFromJson(json);
 
   @JsonKey(name: "display_name", disallowNullValue: true, includeIfNull: false)
   final String? displayName;
-
-  @JsonKey(name: "interest_ids", disallowNullValue: true, includeIfNull: false)
-  final List<String>? interestIds;
-
-  @JsonKey(
-    name: "spoken_languages",
-    disallowNullValue: true,
-    includeIfNull: false,
-  )
-  final List<String>? spokenLanguages;
-
-  @JsonKey(name: "city_id", disallowNullValue: true, includeIfNull: false)
-  final String? cityId;
 
   Map<String, Object?> toJson() => _$UserProfileUpdateRequestToJson(this);
 }

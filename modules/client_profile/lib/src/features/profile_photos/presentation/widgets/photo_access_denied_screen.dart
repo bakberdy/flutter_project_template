@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
 /// The full-screen state shown when access to the photo library is denied
-/// (BRQ-02 A20): why access is needed, "Open settings", and a way back. The
+/// why access is needed, "Open settings", and a way back. The
 /// profile is unchanged.
 class PhotoAccessDeniedScreen extends StatelessWidget {
   const PhotoAccessDeniedScreen({required this.onOpenSettings, super.key});

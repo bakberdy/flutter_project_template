@@ -1,7 +1,6 @@
-// The profile editor (BRQ-02 S4.1, R14, BRQ-01 R11): fields, validation,
-// save, leaving with unsaved changes and the loading state of Done, on the
-// real route, bloc, use cases and repositories with the profile server and
-// the catalogs faked.
+// The profile editor: the field, validation, save, leaving with unsaved
+// changes and the loading state of Done, on the real route, bloc, use cases
+// and repositories with the profile server faked.
 import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart' show sl;
@@ -31,9 +30,7 @@ Future<ClientTestRouter> _pump(
   final env = await ClientFakeEnvironment.create(viewer: viewer);
   addTearDown(env.dispose);
   _l10n = await ClientProfileLocalizations.delegate.load(locale);
-  sl<FakeProfileServer>()
-    ..languageCode = locale.languageCode
-    ..seedOwn();
+  sl<FakeProfileServer>().seedOwn();
   before?.call(FakeCallControl.instance);
   return pumpClientRoutes(
     tester,
@@ -69,19 +66,17 @@ Future<void> _enterName(WidgetTester tester, String name) async {
 
 void main() {
   group('the fields', () {
-    testWidgets('show the saved values; Done waits for a change', (
+    testWidgets('show the saved name; Done waits for a change', (
       tester,
     ) async {
       await _pump(tester);
       expect(find.text(_l10n.profileEditTitle), findsOneWidget);
       expect(find.byType(DsTextField), findsOneWidget);
-      expect(find.byType(DsMultiSelect<String>), findsNWidgets(2));
-      expect(find.byType(DsSelectField<String>), findsOneWidget);
       expect(
         tester.widget<EditableText>(_nameInput()).controller.text,
         'Aigerim',
       );
-      // Avatar and cover are changed from the own profile only (R14).
+      // The avatar is changed from the own profile only.
       expect(find.byType(DsAvatar), findsNothing);
       expect(_doneEnabled(tester), isFalse);
       await _enterName(tester, 'Aigerim K');
@@ -93,46 +88,6 @@ void main() {
     testWidgets('show the name rule as the helper text', (tester) async {
       await _pump(tester);
       expect(find.text(_l10n.profileEditorNameHelper(2, 40)), findsOneWidget);
-    });
-
-    testWidgets('the city opens as an overlay above the content', (
-      tester,
-    ) async {
-      await _pump(tester);
-      await tester.tap(find.byType(DsSelectField<String>));
-      await settleClient(tester);
-      expect(find.text('Astana'), findsOneWidget);
-      // The editor stays under the overlay: no new page was pushed.
-      expect(find.byType(DsModalAppBar), findsOneWidget);
-      expect(find.byType(ModalBarrier), findsWidgets);
-    });
-
-    testWidgets('a chosen city is saved', (tester) async {
-      await _pump(tester);
-      await tester.tap(find.byType(DsSelectField<String>));
-      await settleClient(tester);
-      await tester.tap(find.text('Astana'));
-      await settleClient(tester);
-      expect(_doneEnabled(tester), isTrue);
-      await tester.tap(_done());
-      await settleClient(tester);
-      expect(sl<FakeProfileServer>().own.cityId, 'city-astana');
-    });
-
-    testWidgets('chosen languages are saved', (tester) async {
-      await _pump(tester);
-      await tester.tap(find.text(_l10n.profileEditorAdd).last);
-      await settleClient(tester);
-      await tester.tap(find.text(_l10n.ownProfileLanguageKk));
-      await settleClient(tester);
-      await tester.tap(
-        find.widgetWithText(DsButton, _l10n.profileEditorDone).last,
-      );
-      await settleClient(tester);
-      expect(_doneEnabled(tester), isTrue);
-      await tester.tap(_done());
-      await settleClient(tester);
-      expect(sl<FakeProfileServer>().own.languages, contains('kk'));
     });
   });
 
@@ -148,8 +103,6 @@ void main() {
         await tester.tap(_done());
         await settleClient(tester);
         expect(find.text(_l10n.profileEditorNameTooShort(2)), findsOneWidget);
-        // The catalogs come in the interface language.
-        expect(find.text('Алматы'), findsOneWidget);
       });
     }
   });
@@ -208,7 +161,7 @@ void main() {
       );
     });
 
-    testWidgets('a name the server refuses by the Community Rules shows under '
+    testWidgets('a name the server refuses by the community rules shows under '
         'the field', (tester) async {
       await _pump(tester);
       await _enterName(tester, 'Admin');
@@ -251,7 +204,7 @@ void main() {
         reason: 'the name is saved trimmed',
       );
       expect(findSnackbarText(_l10n.profileEditorSaved), findsOneWidget);
-      // Back on the own profile, reloaded (S4.1 -> S1).
+      // Back on the own profile, reloaded.
       expect(find.byType(DsModalAppBar), findsNothing);
       expect(find.text('Aigerim Nurlankyzy'), findsOneWidget);
       expect(
@@ -278,27 +231,6 @@ void main() {
         'Aigerim K',
       );
       expect(_doneEnabled(tester), isTrue);
-    });
-
-    testWidgets('a catalog item the server no longer knows: a message and '
-        'the catalogs load again', (tester) async {
-      await _pump(tester);
-      await _enterName(tester, 'Aigerim K');
-      FakeCallControl.instance.failNext(
-        FakeProfileEditorRemoteDataSource.updateOp,
-        statusCode: 422,
-        errorCode: 'CATALOG_ITEM_INVALID',
-      );
-      await tester.tap(_done());
-      await settleClient(tester);
-      expect(
-        findSnackbarText(_l10n.profileEditorCatalogInvalid),
-        findsOneWidget,
-      );
-      expect(
-        FakeCallControl.instance.calls(FakeCatalogRemoteDataSource.citiesOp),
-        2,
-      );
     });
   });
 
@@ -377,24 +309,6 @@ void main() {
       await settleClient(tester);
       expect(find.byType(DsTextField), findsOneWidget);
     });
-
-    testWidgets('an empty city catalog is an error, not a form', (
-      tester,
-    ) async {
-      final env = await ClientFakeEnvironment.create(viewer: _member);
-      addTearDown(env.dispose);
-      _l10n = await ClientProfileLocalizations.delegate.load(
-        const Locale('en'),
-      );
-      sl<FakeCatalogRemoteDataSource>().seededCities.clear();
-      await pumpClientRoutes(
-        tester,
-        routes: _routes,
-        path: OwnProfileTestPaths.editor,
-      );
-      expect(find.byType(DsTextField), findsNothing);
-      expect(find.byType(DsAnswerPage), findsOneWidget);
-    });
   });
 
   group('loading shows on the button that started the action', () {
@@ -458,12 +372,6 @@ void main() {
       addTearDown(env.dispose);
       sl<FakeProfileServer>().seedOwn(
         displayName: 'Aliya-Gulnara Zhaksylykova-Bekmuratkyz',
-        interestIds: [
-          for (final category
-              in sl<FakeCatalogRemoteDataSource>().seededCategories)
-            category.id,
-        ],
-        languages: const ['ru', 'kk', 'en', 'other'],
       );
       await layout.pump(
         tester,

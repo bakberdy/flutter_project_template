@@ -1,7 +1,6 @@
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/icons/ds_icon.dart';
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
-import 'package:design_system/src/foundation/theme/ds_desktop_theme.dart';
 import 'package:design_system/src/foundation/tokens/ds_shape.dart';
 import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
@@ -33,9 +32,7 @@ enum DsStatusTone {
 /// Hugs its content (at least 32 high, padding 8, gap 8, Corner/Small);
 /// in a bounded width the label ellipsizes on one line. Screen readers
 /// read the label as text. [icon] null is `Show Icon=false`; the colour
-/// of the tone never carries the meaning alone, the label does. Under
-/// [DsDesktopTheme] (the Web Admin, Figma `Emphasis=Quiet`) no tone has
-/// a stroke.
+/// of the tone never carries the meaning alone, the label does.
 class DsStatusLabel extends StatelessWidget {
   const DsStatusLabel({
     required this.label,
@@ -99,7 +96,7 @@ class DsStatusLabel extends StatelessWidget {
       ),
     };
     final icon = this.icon;
-    final outlined = stroke != null && !DsDesktopTheme.of(context);
+    final outlined = stroke != null;
 
     return ConstrainedBox(
       constraints: const BoxConstraints(

@@ -74,10 +74,6 @@ class LocalNotificationCache implements NotificationCache {
     'created_at': n.createdAt.toIso8601String(),
     'is_read': n.isRead,
     'target_type': n.target.type.name,
-    'event_id': n.target.eventId,
-    'chat_id': n.target.chatId,
-    'request_id': n.target.requestId,
-    'decision_id': n.target.decisionId,
   };
 
   AppNotification _decode(Map<String, Object?> json) => AppNotification(
@@ -94,10 +90,6 @@ class LocalNotificationCache implements NotificationCache {
       type:
           NotificationTargetType.values.asNameMap()[json['target_type']] ??
           NotificationTargetType.none,
-      eventId: json['event_id'] as String?,
-      chatId: json['chat_id'] as String?,
-      requestId: json['request_id'] as String?,
-      decisionId: json['decision_id'] as String?,
     ),
   );
 }

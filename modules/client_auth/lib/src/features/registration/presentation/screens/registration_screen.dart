@@ -4,11 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The root of the registration (BRQ-01 S5), stacked over the guest shell
-/// by `ClientAuthPaths.signUp`: consents, date of birth, then name,
-/// interests and city, sharing one [RegistrationBloc]. The documents and
-/// catalogs load in the interface language, and load again when it
-/// changes during the flow.
+/// The root of the registration, stacked over the app by
+/// `ClientAuthPaths.signUp`: consents, then the display name, sharing one
+/// [RegistrationBloc]. The documents load in the interface language, and
+/// load again when it changes during the flow.
 @RoutePage()
 class RegistrationScreen extends StatelessWidget implements AutoRouteWrapper {
   const RegistrationScreen({super.key});

@@ -7,7 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The full-screen state of an account that is pending deletion or already
-/// deleted (BRQ-01 A19, FR-010, Story 101.6).
+/// deleted.
 ///
 /// With [signedIn] the account has a session: the only action is "Sign
 /// out". Without it (a sign-in refused with `ACCOUNT_DELETION_PENDING`)

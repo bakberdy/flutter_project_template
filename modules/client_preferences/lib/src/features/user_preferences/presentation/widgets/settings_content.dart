@@ -20,9 +20,6 @@ class SettingsContent extends StatelessWidget {
     required this.onDownloadData,
     required this.onDeleteAccount,
     required this.onWithdrawPersonalData,
-    this.onReportProblem,
-    this.onBlockedUsers,
-    this.onCommercial,
     this.onDevices,
     this.onDocuments,
     this.onSignOut,
@@ -43,16 +40,6 @@ class SettingsContent extends StatelessWidget {
   /// The C1 checkbox was unticked: withdrawing it means deleting the
   /// account, which the screen confirms first (BRQ-02 A7).
   final VoidCallback onWithdrawPersonalData;
-
-  /// "Report a problem" (BRQ-11 S1, a report about the app itself); the row
-  /// shows only when the app can open the report.
-  final VoidCallback? onReportProblem;
-
-  /// "Blocked users" (BRQ-11 S3 step 2); shown when the app can open it.
-  final VoidCallback? onBlockedUsers;
-
-  /// "Commercial activity" (BRQ-02 S7); shown when the app can open it.
-  final VoidCallback? onCommercial;
 
   /// "Devices" (BRQ-01 A19); shown when the app can open it.
   final VoidCallback? onDevices;
@@ -76,12 +63,9 @@ class SettingsContent extends StatelessWidget {
         );
         final account = [
           _AccountGroup(
-            onCommercial: onCommercial,
             onDevices: onDevices,
-            onBlockedUsers: onBlockedUsers,
             onDownloadData: onDownloadData,
             onDocuments: onDocuments,
-            onReportProblem: onReportProblem,
           ),
           _LeaveGroup(onSignOut: onSignOut, onDeleteAccount: onDeleteAccount),
         ];
@@ -287,19 +271,13 @@ class _ConsentsSection extends StatelessWidget {
 class _AccountGroup extends StatelessWidget {
   const _AccountGroup({
     required this.onDownloadData,
-    this.onCommercial,
     this.onDevices,
-    this.onBlockedUsers,
     this.onDocuments,
-    this.onReportProblem,
   });
 
   final VoidCallback onDownloadData;
-  final VoidCallback? onCommercial;
   final VoidCallback? onDevices;
-  final VoidCallback? onBlockedUsers;
   final VoidCallback? onDocuments;
-  final VoidCallback? onReportProblem;
 
   @override
   Widget build(BuildContext context) {
@@ -307,24 +285,14 @@ class _AccountGroup extends StatelessWidget {
     return DsListGroup(
       rounded: true,
       children: [
-        if (onCommercial case final onCommercial?)
-          DsSettingsRow(
-            title: l10n.settingsCommercial,
-            description: l10n.settingsCommercialDescription,
-            onTap: onCommercial,
-          ),
         if (onDevices case final onDevices?)
           DsSettingsRow(title: l10n.settingsDevices, onTap: onDevices),
-        if (onBlockedUsers case final onBlocked?)
-          DsSettingsRow(title: l10n.settingsBlockedUsers, onTap: onBlocked),
         DsSettingsRow(
           title: l10n.settingsDownloadData,
           onTap: onDownloadData,
         ),
         if (onDocuments case final onDocuments?)
           DsSettingsRow(title: l10n.settingsDocuments, onTap: onDocuments),
-        if (onReportProblem case final onReport?)
-          DsSettingsRow(title: l10n.settingsReportProblem, onTap: onReport),
       ],
     );
   }

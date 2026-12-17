@@ -1,9 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:client_profile/src/common/domain/own_profile_changes.dart';
-import 'package:client_profile/src/features/my_requests/presentation/blocs/requests_summary/requests_summary_bloc.dart';
 import 'package:client_profile/src/features/own_profile/domain/entities/own_profile.dart';
-import 'package:client_profile/src/features/own_profile/domain/entities/own_reliability.dart';
 import 'package:client_profile/src/features/own_profile/domain/usecases/get_own_profile_use_case.dart';
 import 'package:client_profile/src/features/own_profile/presentation/blocs/own_profile/own_profile_bloc.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
@@ -26,16 +24,6 @@ class _MockOwnProfileBloc extends Mock implements OwnProfileBloc {}
 
 class _MockProfilePhotosBloc extends Mock implements ProfilePhotosBloc {}
 
-class _MockSummaryBloc extends Mock implements RequestsSummaryBloc {}
-
-_MockSummaryBloc _summaryBloc() {
-  final bloc = _MockSummaryBloc();
-  when(() => bloc.state).thenReturn(const RequestsSummaryState());
-  when(() => bloc.stream).thenAnswer((_) => const Stream.empty());
-  when(bloc.close).thenAnswer((_) async {});
-  return bloc;
-}
-
 _MockProfilePhotosBloc _photosBloc() {
   final bloc = _MockProfilePhotosBloc();
   when(() => bloc.state).thenReturn(const ProfilePhotosState());
@@ -46,17 +34,7 @@ _MockProfilePhotosBloc _photosBloc() {
 
 class _MockGetOwnProfileUseCase extends Mock implements GetOwnProfileUseCase {}
 
-const _loaded = OwnProfile(
-  displayName: 'Aida Nur',
-  interests: ['Hiking'],
-  languages: ['ru'],
-  city: 'Almaty',
-  monthsOnPlatform: 3,
-  isCommercial: false,
-  eventsCreated: 0,
-  eventsAttended: 0,
-  reliability: OwnReliability(confirmationsCounted: 0),
-);
+const _loaded = OwnProfile(displayName: 'Aida Nur');
 
 _MockUserProfileBloc _userProfileBloc() {
   final bloc = _MockUserProfileBloc();
@@ -121,9 +99,6 @@ Future<ClientTestRouter> _pumpTab(
                   BlocProvider<ProfilePhotosBloc>.value(
                     value: _photosBloc(),
                   ),
-                  BlocProvider<RequestsSummaryBloc>.value(
-                    value: _summaryBloc(),
-                  ),
                 ],
                 child: const UserProfileScreen(),
               ),
@@ -133,7 +108,6 @@ Future<ClientTestRouter> _pumpTab(
       page('AppearanceRoute', '/appearance'),
       page('LocaleRoute', '/locale'),
       page('SessionsRoute', '/devices'),
-      page('MyRequestsRoute', ClientProfilePaths.myRequests),
       page('NotificationSettingsRoute', ClientNotificationsPaths.settings),
     ],
   );
@@ -194,17 +168,7 @@ void main() {
       expect(shell.pushedPaths, ['/editor', '/settings']);
     });
 
-    testWidgets('My requests opens its page', (tester) async {
-      final shell = await _pumpTab(tester);
-
-      await tester.ensureVisible(find.text('My requests'));
-      await tester.tap(find.text('My requests'));
-      await tester.pump();
-
-      expect(shell.pushedPaths, [ClientProfilePaths.myRequests]);
-    });
-
-    testWidgets('shows the person only: settings are behind the cover action', (
+    testWidgets('shows the person only: settings are elsewhere', (
       tester,
     ) async {
       await _pumpTab(tester);
@@ -215,7 +179,6 @@ void main() {
         'Language',
         'Devices',
         'Log out',
-        'I organize commercially',
       ]) {
         expect(find.text(row), findsNothing, reason: row);
       }
@@ -232,12 +195,10 @@ void main() {
         // The fake environment registered the real blocs; the test swaps them.
         await GetIt.instance.unregister<OwnProfileBloc>();
         await GetIt.instance.unregister<ProfilePhotosBloc>();
-        await GetIt.instance.unregister<RequestsSummaryBloc>();
         GetIt.instance.registerFactory<OwnProfileBloc>(
           () => OwnProfileBloc(useCase, OwnProfileChanges()),
         );
         GetIt.instance.registerFactory<ProfilePhotosBloc>(_photosBloc);
-        GetIt.instance.registerFactory<RequestsSummaryBloc>(_summaryBloc);
       }
 
       await _pumpTab(tester, registerDi: registerDi);

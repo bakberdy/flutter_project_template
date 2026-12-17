@@ -8,6 +8,6 @@ abstract interface class SessionsRepository {
   /// The active sessions, the current one marked.
   FutureEither<List<DeviceSession>> list();
 
-  /// Revokes one session; that device is signed out (BRQ-01 A19).
+  /// Revokes one session; that device is signed out.
   FutureEither<Unit> revoke(String sessionId);
 }

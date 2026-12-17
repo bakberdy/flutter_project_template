@@ -15,25 +15,15 @@ class UsersClient {
 
   final Dio _transport;
 
-  /// Confirm account deletion (also C1 withdrawal).
+  /// Confirm account deletion (also consent withdrawal).
   ///
-  /// Adds a deletion hold, so the derived status becomes `deletion_requested` even for a
-  /// suspended or banned account (AD-10; the hold outranks suspension and ban and is never
-  /// undone when they end), revokes every session at once in the same transaction (sign-in
-  /// blocked immediately, AC8; the single revocation path) and shows the profile as "Deleted user" to others (S5.2). Emits
-  /// `users.user.deletion_requested`: events cancels the user's future events and notifies
-  /// participants, participations removes joins and waitlist entries, notifications sends N13.
-  /// Personal data is erased or anonymized within 15 working days (Kazakhstan calendar) by
-  /// the deletion job; data tied to an open complaint or legal hold is kept access-restricted
-  /// until closure (A8). `reason = consent_withdrawn` records the C1 withdrawal (A7).
-  /// Errors: DELETION_ALREADY_REQUESTED (409), DEPENDENCY_UNAVAILABLE (503; the working-day calendar
-  /// is read to compute `deletion_due_on`).
+  /// Adds a deletion hold, so the derived status becomes `deletion_requested` even for a suspended or banned account (the hold outranks suspension and ban and is never undone when they end), revokes every session at once in the same transaction (sign-in blocked immediately) and shows the profile as "Deleted user" to others. Personal data is erased or anonymized within 15 working days (Kazakhstan calendar) by the deletion job; data tied to an open complaint or legal hold is kept access-restricted until closure. `reason = consent_withdrawn` records the withdrawal of consent.
+  /// Errors: DELETION_ALREADY_REQUESTED (409), DEPENDENCY_UNAVAILABLE (503; the working-day calendar is read to compute `deletion_due_on`).
   /// Allowed in a restricted session (scope account_restricted).
-  /// Trace: BRQ-02 S5.1–S5.3, A2, A7, A8, A9, R7, AC8, AC9; BRQ-01 4.6, A19.
   Future<models.UserDeletionResponse> usersRequestAccountDeletion({
     Map<String, Object?> extra = const {
       "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
+        {"url": "https://api.example.com"},
       ],
       "openapi.security": [
         {"UserBearer": []},
@@ -43,7 +33,7 @@ class UsersClient {
           "type": "http",
           "scheme": "bearer",
           "bearerFormat": "JWT",
-          "description": "Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.",
+          "description": "Access token of an app user (role user).",
         },
       },
     },
@@ -77,16 +67,13 @@ class UsersClient {
 
   /// Consequences shown before "Delete account" is confirmed.
   ///
-  /// Counts of future organized events that will be cancelled (participants notified), joins
-  /// and waitlist entries that will be removed (S5.1), from the events and participations
-  /// read ports.
+  /// The working days until the personal data is erased.
   /// Errors: DEPENDENCY_UNAVAILABLE (503).
   /// Allowed in a restricted session (scope account_restricted).
-  /// Trace: BRQ-02 S5.1, AC8.
   Future<models.UserDeletionPreviewResponse> usersPreviewAccountDeletion({
     Map<String, Object?> extra = const {
       "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
+        {"url": "https://api.example.com"},
       ],
       "openapi.security": [
         {"UserBearer": []},
@@ -96,7 +83,7 @@ class UsersClient {
           "type": "http",
           "scheme": "bearer",
           "bearerFormat": "JWT",
-          "description": "Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.",
+          "description": "Access token of an app user (role user).",
         },
       },
     },

@@ -1,7 +1,6 @@
 import 'package:core/core.dart';
 
-/// The display name cannot be used (BRQ-01 R11, A16); shown under the
-/// name field.
+/// The display name cannot be used; shown under the name field.
 sealed class DisplayNameFailure extends Failure {
   const DisplayNameFailure({required super.source, super.details});
 }
@@ -39,7 +38,7 @@ final class DisplayNameInvalidFailure extends DisplayNameFailure {
   const DisplayNameInvalidFailure({required super.source, super.details});
 }
 
-/// `DISPLAY_NAME_NOT_ALLOWED`: the name breaks the Community Rules.
+/// `DISPLAY_NAME_NOT_ALLOWED`: the name breaks the community rules.
 final class DisplayNameNotAllowedFailure extends DisplayNameFailure {
   const DisplayNameNotAllowedFailure({required super.source, super.details});
 }

@@ -1,12 +1,10 @@
 import 'package:brand/brand.dart';
-import 'package:shared/shared.dart';
 
 /// Turns the path of a link of the app into the route it opens, or null when
 /// the pattern does not match. [segments] come without the language prefix.
 typedef LinkResolver = String? Function(List<String> segments);
 
-/// One pattern of the link router (Story 103.8), for example the private
-/// link `/i/{token}` of Story 106.3.
+/// One pattern of the link router.
 class LinkPattern {
   const LinkPattern({required this.name, required this.resolve});
 
@@ -29,7 +27,7 @@ class LinkPattern {
   final LinkResolver resolve;
 }
 
-/// Resolves the links of the app to routes (BRQ-01 S8 step 2, FR-009).
+/// Resolves the links of the app to routes.
 ///
 /// Only `https` links of [hosts] match; an optional language prefix is
 /// ignored; the first matching pattern wins. Anything else resolves to null.
@@ -38,32 +36,14 @@ class LinkRouter {
     : hosts = Set.unmodifiable(hosts.map((host) => host.toLowerCase())),
       _patterns = List.of(patterns);
 
-  /// The links the client app opens (Story 103.8): `/e/{event_id}` and
+  /// The links the client app opens: `/e/{event_id}` and
   /// `/u/{user_id}` (Q-INVITATIONS-2; the profile path is Story 103.8 D1),
   /// and `/i/{token}`, the private link of Story 106.3. The hosts are the
   /// brand's deep-link hosts.
-  factory LinkRouter.brand() => LinkRouter(
-    hosts: BrandConfig.deepLinkHosts,
-    patterns: [
-      // The event page (Story 103.2): guests and users alike, no sign-in.
-      LinkPattern.withId(
-        name: 'event',
-        prefix: 'e',
-        path: ClientEventsPaths.eventPageOf,
-      ),
-      // A private link (Story 106.3): guests and users alike.
-      LinkPattern.withId(
-        name: 'private_invite',
-        prefix: 'i',
-        path: ClientEventsPaths.privateInviteOf,
-      ),
-      LinkPattern.withId(
-        name: 'profile',
-        prefix: 'u',
-        path: ClientProfilePaths.publicProfileOf,
-      ),
-    ],
-  );
+  /// The links the app opens: the brand's deep-link hosts and no patterns
+  /// yet. A feature adds its patterns here.
+  factory LinkRouter.brand() =>
+      LinkRouter(hosts: BrandConfig.deepLinkHosts, patterns: const []);
 
   /// The hosts the router accepts, lower-case: the ones the app is verified
   /// for (iOS associated domains, Android app links).

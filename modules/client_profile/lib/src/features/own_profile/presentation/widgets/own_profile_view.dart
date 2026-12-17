@@ -9,9 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The signed-in user's own profile (BRQ-02 S1, S2, S3, S7, AC1, AC3):
-/// cover, avatar,
-/// name, stats, reputation and the private reliability, with loading,
+/// The signed-in user's own profile: avatar and name, with loading,
 /// offline and error states and Retry. Needs an [OwnProfileBloc] above it.
 ///
 /// It is a plain column, so a screen can place it in any scroll view; pull
@@ -21,21 +19,17 @@ class OwnProfileView extends StatelessWidget with UiFailureHandlerMixin {
   const OwnProfileView({
     this.onSettings,
     this.onEdit,
-    this.requestsRow,
     this.photos,
     super.key,
   });
 
-  /// The Settings action on the cover.
+  /// The Settings action in the header.
   final VoidCallback? onSettings;
 
   /// The Edit action next to the avatar.
   final VoidCallback? onEdit;
 
-  /// The "My requests" row under the reliability.
-  final Widget? requestsRow;
-
-  /// The photo actions (Story 102.4); see [OwnProfilePhotos].
+  /// The photo actions; see [OwnProfilePhotos].
   final OwnProfilePhotos? photos;
 
   /// Loads the profile again; completes when the request ends.
@@ -69,7 +63,6 @@ class OwnProfileView extends StatelessWidget with UiFailureHandlerMixin {
             profile: profile,
             onSettings: onSettings,
             onEdit: onEdit,
-            requestsRow: requestsRow,
             photos: photos,
             refreshing: state.status.isLoading,
           );

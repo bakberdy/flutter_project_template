@@ -16,24 +16,16 @@ class UsersClient {
 
   final Dio _transport;
 
-  /// Create the account after sign-in found no account (registration, S5).
+  /// Create the account after sign-in found no account (registration).
   ///
   /// Guest-callable; authenticated by the registration token from `auth_verify_sms_code`,
   /// `auth_sign_in_with_apple` or `auth_sign_in_with_google`. Requires consent C1 (checkbox,
-  /// never pre-ticked) with the exact document versions shown; C5 is optional and never blocks
-  /// (R9). Age is computed on the registration date in Asia/Almaty and must be ≥ 18 (R10).
-  /// Under 18 → refused, no account, the identity (phone hash, or provider-subject hash for
-  /// Apple / Google, Decision Q-USERS-4, DECISIONS.md) is flagged for 30 days (A14). While flagged, any retry is
-  /// refused; a retry with a different date of birth also queues a moderator review (AC10).
-  /// Display name 2–40 characters (R11); interests optional (A16); the city is required.
-  /// The interface language is not asked: it is taken from Accept-Language (S5.4, BRQ-14 S1.1)
-  /// with mode `system`. Creates the account in state active and signs in on this device.
-  /// Emits `users.user.registered`, `users.consent.changed`.
+  /// never pre-ticked) with the exact document versions shown; C5 is optional and never blocks.
+  /// Display name 2–40 characters. The interface language is not asked: it is taken from
+  /// Accept-Language. Creates the account in state active and signs in on this device.
   /// Errors: REGISTRATION_TOKEN_INVALID (410), CONSENT_REQUIRED (422),
-  /// IDENTITY_ALREADY_REGISTERED (409), DOCUMENT_VERSION_NOT_CURRENT (409), UNDER_MINIMUM_AGE (403),
-  /// REGISTRATION_BLOCKED (403, details.retry_at = flag end), INVALID_DISPLAY_NAME (422),
-  /// DISPLAY_NAME_NOT_ALLOWED (422), CATALOG_ITEM_INVALID (422), RATE_LIMITED (429).
-  /// Trace: BRQ-01 S5.1–S5.5, S10.2, A13, A14, A16, A25, R2, R9, R10, R11, R16, AC9, AC10, AC11, AC19; BRQ-14 S2.3, AC6.
+  /// IDENTITY_ALREADY_REGISTERED (409), DOCUMENT_VERSION_NOT_CURRENT (409),
+  /// INVALID_DISPLAY_NAME (422), DISPLAY_NAME_NOT_ALLOWED (422), RATE_LIMITED (429).
   Future<models.UserRegistrationResponse> usersRegisterUser({
     Map<String, Object?> extra = const {
       "openapi.servers": [

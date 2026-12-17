@@ -12,8 +12,6 @@ import 'package:client_app/src/shell/pending_tab_selection.dart';
 // gives the test their types to mock, the way the app's DI provides them.
 import 'package:client_auth/client_auth.dart';
 import 'package:client_auth/testing.dart';
-import 'package:client_feed/client_feed.dart';
-import 'package:client_feed/src/features/feed/presentation/blocs/feed_save/feed_save_bloc.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
@@ -40,20 +38,6 @@ class _MockTokenStorage extends Mock implements TokenStorage {}
 
 class _MockRestrictionHolder extends Mock implements AccountRestrictionHolder {}
 
-class _MockFeedBloc extends Mock implements FeedBloc {}
-
-class _MockFeedModeBloc extends Mock implements FeedModeBloc {}
-
-class _MockPopularPlacesBloc extends Mock implements PopularPlacesBloc {}
-
-class _MockNearYouBloc extends Mock implements NearYouBloc {}
-
-class _MockFeedFiltersBloc extends Mock implements FeedFiltersBloc {}
-
-class _MockFeedSaveBloc extends Mock implements FeedSaveBloc {}
-
-class _MockFilterOptionsBloc extends Mock implements FilterOptionsBloc {}
-
 class _MockAuthPhoneBloc extends Mock implements AuthPhoneBloc {}
 
 class _MockAuthProviderBloc extends Mock implements AuthProviderBloc {}
@@ -76,16 +60,6 @@ final _signedIn = _signedInAs('user-1');
 final _otherUser = _signedInAs('user-2');
 
 void main() {
-  setUpAll(() {
-    registerFallbackValue(const FeedEvent.started());
-    registerFallbackValue(const PopularPlacesEvent.started());
-    registerFallbackValue(const NearYouEvent.started());
-    registerFallbackValue(const FeedSaveEvent.toggled('e', saved: true));
-    registerFallbackValue(const FeedModeEvent.started());
-    registerFallbackValue(const FeedFiltersEvent.started());
-    registerFallbackValue(const FilterOptionsEvent.started(languageCode: 'en'));
-  });
-
   usePackageAssets();
 
   late _MockUserBloc userBloc;
@@ -129,52 +103,6 @@ void main() {
     when(() => userBloc.state).thenAnswer((_) => userState);
     when(() => userBloc.stream).thenAnswer((_) => userStates.stream);
     when(() => userBloc.close()).thenAnswer((_) async {});
-    // The Feed tab (Story 103.3) owns a bloc from DI; here it stays loading.
-    final feedBloc = _MockFeedBloc();
-    when(() => feedBloc.state).thenReturn(const FeedState());
-    when(() => feedBloc.stream).thenAnswer((_) => const Stream.empty());
-    when(feedBloc.close).thenAnswer((_) async {});
-    when(() => feedBloc.add(any())).thenReturn(null);
-    GetIt.instance.registerSingleton<FeedBloc>(feedBloc);
-    final feedModeBloc = _MockFeedModeBloc();
-    when(() => feedModeBloc.state).thenReturn(const FeedModeState());
-    when(() => feedModeBloc.stream).thenAnswer((_) => const Stream.empty());
-    when(feedModeBloc.close).thenAnswer((_) async {});
-    when(() => feedModeBloc.add(any())).thenReturn(null);
-    GetIt.instance.registerSingleton<FeedModeBloc>(feedModeBloc);
-    final popularPlacesBloc = _MockPopularPlacesBloc();
-    when(() => popularPlacesBloc.state).thenReturn(const PopularPlacesState());
-    when(() => popularPlacesBloc.stream)
-        .thenAnswer((_) => const Stream.empty());
-    when(popularPlacesBloc.close).thenAnswer((_) async {});
-    when(() => popularPlacesBloc.add(any())).thenReturn(null);
-    GetIt.instance.registerSingleton<PopularPlacesBloc>(popularPlacesBloc);
-    final nearYouBloc = _MockNearYouBloc();
-    when(() => nearYouBloc.state).thenReturn(const NearYouState());
-    when(() => nearYouBloc.stream).thenAnswer((_) => const Stream.empty());
-    when(nearYouBloc.close).thenAnswer((_) async {});
-    when(() => nearYouBloc.add(any())).thenReturn(null);
-    GetIt.instance.registerSingleton<NearYouBloc>(nearYouBloc);
-    final feedFiltersBloc = _MockFeedFiltersBloc();
-    when(() => feedFiltersBloc.state).thenReturn(const FeedFiltersState());
-    when(() => feedFiltersBloc.stream).thenAnswer((_) => const Stream.empty());
-    when(feedFiltersBloc.close).thenAnswer((_) async {});
-    when(() => feedFiltersBloc.add(any())).thenReturn(null);
-    GetIt.instance.registerSingleton<FeedFiltersBloc>(feedFiltersBloc);
-    // The feed cards' Save toggle (M-08) owns a bloc from DI; it stays idle.
-    final feedSaveBloc = _MockFeedSaveBloc();
-    when(() => feedSaveBloc.state).thenReturn(const FeedSaveState());
-    when(() => feedSaveBloc.stream).thenAnswer((_) => const Stream.empty());
-    when(feedSaveBloc.close).thenAnswer((_) async {});
-    when(() => feedSaveBloc.add(any())).thenReturn(null);
-    GetIt.instance.registerSingleton<FeedSaveBloc>(feedSaveBloc);
-    final filterOptionsBloc = _MockFilterOptionsBloc();
-    when(() => filterOptionsBloc.state).thenReturn(const FilterOptionsState());
-    when(() => filterOptionsBloc.stream)
-        .thenAnswer((_) => const Stream.empty());
-    when(filterOptionsBloc.close).thenAnswer((_) async {});
-    when(() => filterOptionsBloc.add(any())).thenReturn(null);
-    GetIt.instance.registerSingleton<FilterOptionsBloc>(filterOptionsBloc);
     final authPhoneBloc = _MockAuthPhoneBloc();
     when(() => authPhoneBloc.state).thenReturn(const AuthPhoneState());
     when(() => authPhoneBloc.stream).thenAnswer((_) => const Stream.empty());
@@ -198,16 +126,6 @@ void main() {
             for (final type in LegalDocumentType.values)
               LegalDocument(type: type, version: '1.0', title: type.name),
           ],
-          cities: const [
-            CatalogCity(
-              id: '2a28dc09-fb56-53ec-ad97-5bca5d84256a',
-              slug: 'almaty',
-              name: 'Almaty',
-              isDefault: true,
-            ),
-          ],
-          categories: const [],
-          defaultCityId: '2a28dc09-fb56-53ec-ad97-5bca5d84256a',
         ),
       ),
     );
@@ -282,9 +200,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// A form pushed over the Feed tab, the way a feature screen is.
+  /// A form pushed over the Home tab, the way a feature screen is.
   Future<void> openForm(WidgetTester tester) async {
-    Navigator.of(tester.element(find.text('Loading events'))).push(
+    Navigator.of(tester.element(find.text('Nothing here yet'))).push(
       MaterialPageRoute<void>(
         builder: (_) => const Scaffold(body: TextField(key: Key('form'))),
       ),
@@ -303,7 +221,7 @@ void main() {
   });
 
   testWidgets('an expired session asks to sign in over the same screen and '
-      'keeps the form values (AC13)', (tester) async {
+      'keeps the form values', (tester) async {
     await pumpApp(tester);
     await openForm(tester);
     final shell = tester.state(
@@ -427,7 +345,7 @@ void main() {
     expect(find.text('Your session has expired'), findsOneWidget);
   });
 
-  testWidgets('another account signing in lands on the Feed, not on the '
+  testWidgets('another account signing in lands on Home, not on the '
       'previous form', (tester) async {
     await pumpApp(tester);
     await openForm(tester);
@@ -443,9 +361,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('My meetup'), findsNothing);
-    expect(find.text('Loading events'), findsOneWidget);
-    // The pending intent of the previous account is forgotten (D6), and the
-    // pages above the shell close (D4).
+    expect(find.text('Nothing here yet'), findsOneWidget);
+    // The pending intent of the previous account is forgotten and the pages
+    // above the shell close.
     expect(otherAccountSignIns, 1);
     expect(pagesClosed, 1);
   });
@@ -494,7 +412,7 @@ void main() {
 
   testWidgets(
     'a number with no account swaps the sign-in for the registration: '
-    'the flow stays open and the stale user stays until it closes (D7)',
+    'the flow stays open and the stale user stays until it closes',
     (tester) async {
       await pumpApp(tester);
       unawaited(coordinator.handle(SessionEndReason.expired));
@@ -524,7 +442,7 @@ void main() {
   );
 
   testWidgets('the registration that follows the swap ends the re-sign-in: '
-      'another account closes the pages (D4, D7)', (tester) async {
+      'another account closes the pages', (tester) async {
     await pumpApp(tester);
     unawaited(coordinator.handle(SessionEndReason.expired));
     await tester.pumpAndSettle();

@@ -13,27 +13,11 @@ groups:
   brand:
     - brand
 
-  admin_api:
-    - admin_api
-
   features:
-    - admin_analytics
-    - admin_auth
-    - admin_events
-    - admin_moderation
-    - admin_compliance
-    - admin_places
-    - admin_users
-    - client_attendance
     - client_auth
-    - client_chats
-    - client_events
-    - client_feed
     - client_notifications
-    - client_plans
     - client_preferences
     - client_profile
-    - client_safety
 
 modules:
   brand:
@@ -59,82 +43,6 @@ modules:
         - ui
         - brand
 
-  admin_api:
-    path: modules/admin_api
-    allow:
-      groups:
-        - core
-
-  admin_auth:
-    path: modules/admin_auth
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-        - admin_api
-        - brand
-
-  admin_users:
-    path: modules/admin_users
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-        - admin_api
-        - brand
-
-  admin_analytics:
-    path: modules/admin_analytics
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-        - admin_api
-        - brand
-
-  admin_events:
-    path: modules/admin_events
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-        - admin_api
-        - brand
-
-  admin_moderation:
-    path: modules/admin_moderation
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-        - admin_api
-        - brand
-
-  admin_compliance:
-    path: modules/admin_compliance
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-        - admin_api
-        - brand
-
-  admin_places:
-    path: modules/admin_places
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-        - admin_api
-        - brand
-
   client_auth:
     path: modules/client_auth
     allow:
@@ -144,62 +52,8 @@ modules:
         - shared
         - brand
 
-  client_chats:
-    path: modules/client_chats
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-        - brand
-
-  client_attendance:
-    path: modules/client_attendance
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-        - brand
-
-  client_events:
-    path: modules/client_events
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-        - brand
-
-  client_safety:
-    path: modules/client_safety
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-        - brand
-
-  client_feed:
-    path: modules/client_feed
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-        - brand
-
   client_notifications:
     path: modules/client_notifications
-    allow:
-      groups:
-        - core
-        - ui
-        - shared
-        - brand
-
-  client_plans:
-    path: modules/client_plans
     allow:
       groups:
         - core

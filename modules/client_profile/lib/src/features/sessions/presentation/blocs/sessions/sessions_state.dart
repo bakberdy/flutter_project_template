@@ -16,7 +16,7 @@ sealed class SessionsState with _$SessionsState {
     @Default(false) bool revokingOthers,
 
     /// This device's own session was revoked: the user is signed out
-    /// (Story 101.5).
+    ///.
     @Default(false) bool signedOutThisDevice,
   }) = _SessionsState;
 

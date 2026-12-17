@@ -1,4 +1,4 @@
-// UI matrix of the devices and sessions screen (BRQ-01 A19, Story 102.6),
+// UI matrix of the devices and sessions screen,
 // on the real screen, bloc, use cases and repository; only the remote data
 // source is a fake.
 import 'package:auto_route/auto_route.dart';
@@ -40,21 +40,19 @@ final _routes = <AutoRoute>[
 final _matrix = <ShownWhen<ClientViewer>>[
   ShownWhen(
     'the list of devices',
-    brq: 'BRQ-01 A19, spec-102-6 (a live session lists its devices)',
+    brq: 'Devices and sessions',
     when: _withSession,
     finder: () => find.byType(SessionListItem),
   ),
   ShownWhen(
     'the sign out of all other devices action',
-    brq: 'spec-102-6 "Sign out all other devices"',
+    brq: 'Devices and sessions',
     when: _withSession,
     finder: () => find.byType(DsListAction),
   ),
   ShownWhen(
     'the load-failed state with Retry',
-    brq:
-        'spec-102-6 (offline / error: answer state with Retry; no session: '
-        'nothing to show)',
+    brq: 'Devices and sessions',
     when: {_guest, _deletionPending, _deleted},
     finder: () => find.byType(DsAnswerPage),
   ),

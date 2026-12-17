@@ -9,8 +9,6 @@ import 'package:shared/shared.dart';
     ApiClient,
     TokenStorage,
     DeviceInfoService,
-    CatalogRepository,
-    GuestChoicesStore,
     AccountRestrictionHolder,
     LocalStorage,
   ],

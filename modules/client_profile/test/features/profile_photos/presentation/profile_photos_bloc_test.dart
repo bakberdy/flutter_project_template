@@ -1,4 +1,3 @@
-import 'package:client_profile/src/features/profile_photos/domain/entities/photo_kind.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/change_photo_use_case.dart';
@@ -32,15 +31,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(
-      ChangePhotoParams(
-        kind: PhotoKind.avatar,
-        editorTitle: 'x',
-        onProgress: (_) {},
-      ),
-    );
-    registerFallbackValue(PhotoKind.avatar);
-    registerFallbackValue(
-      const RestorePhotoParams(kind: PhotoKind.avatar, mediaId: 'x'),
+      ChangePhotoParams(editorTitle: 'x', onProgress: (_) {}),
     );
     registerFallbackValue(const DescribePhotoParams(mediaId: 'x', text: 'x'));
     registerFallbackValue(const NoParams());
@@ -59,12 +50,11 @@ void main() {
 
   Future<void> settle() => Future<void>.delayed(Duration.zero);
 
-  void changeRequested(PhotoKind kind) => bloc.add(
-    ProfilePhotosEvent.changeRequested(kind: kind, editorTitle: 'Crop'),
-  );
+  void changeRequested() =>
+      bloc.add(const ProfilePhotosEvent.changeRequested(editorTitle: 'Crop'));
 
   test(
-    'a change shows progress over its photo, then "Photo updated"',
+    'a change shows progress over the avatar, then "Photo updated"',
     () async {
       when(() => change(any())).thenAnswer((invocation) async {
         final params =
@@ -76,14 +66,14 @@ void main() {
       final states = <ProfilePhotosState>[];
       bloc.stream.listen(states.add);
 
-      changeRequested(PhotoKind.cover);
+      changeRequested();
       await Future<void>.delayed(const Duration(milliseconds: 40));
 
-      expect(states.first.uploading, PhotoKind.cover);
+      expect(states.first.uploading, isTrue);
       expect(states.any((s) => s.progress == 0.5), isTrue);
-      expect(bloc.state.uploading, isNull);
+      expect(bloc.state.uploading, isFalse);
       expect(bloc.state.progress, isNull);
-      expect(bloc.state.outcome, const PhotoOutcome.updated(PhotoKind.cover));
+      expect(bloc.state.outcome, const PhotoOutcome.updated());
     },
   );
 
@@ -92,10 +82,10 @@ void main() {
       (_) async => const Right(PhotoChangeOutcome.cancelled),
     );
 
-    changeRequested(PhotoKind.avatar);
+    changeRequested();
     await settle();
 
-    expect(bloc.state.uploading, isNull);
+    expect(bloc.state.uploading, isFalse);
     expect(bloc.state.outcome, isNull);
   });
 
@@ -103,7 +93,7 @@ void main() {
     when(() => change(any())).thenAnswer(
       (_) async => const Left(PhotoTooLargeFailure(source: 't')),
     );
-    changeRequested(PhotoKind.avatar);
+    changeRequested();
     await settle();
     expect(bloc.state.outcome, isA<PhotoFailed>());
     final first = bloc.state.outcomeSerial;
@@ -111,7 +101,7 @@ void main() {
     when(() => change(any())).thenAnswer(
       (_) async => const Left(PhotoAccessDeniedFailure(source: 't')),
     );
-    changeRequested(PhotoKind.avatar);
+    changeRequested();
     await settle();
     expect(bloc.state.outcome, isA<PhotoAccessDenied>());
     expect(bloc.state.outcomeSerial, greaterThan(first));
@@ -123,8 +113,8 @@ void main() {
       return const Right(PhotoChangeOutcome.changed);
     });
 
-    changeRequested(PhotoKind.avatar);
-    changeRequested(PhotoKind.avatar);
+    changeRequested();
+    changeRequested();
     await Future<void>.delayed(const Duration(milliseconds: 60));
 
     verify(() => change(any())).called(1);
@@ -135,16 +125,15 @@ void main() {
 
     bloc.add(
       const ProfilePhotosEvent.removeRequested(
-        kind: PhotoKind.avatar,
         mediaId: 'm-1',
       ),
     );
     await settle();
 
-    expect(bloc.state.hidden, {PhotoKind.avatar});
+    expect(bloc.state.hidden, isTrue);
     expect(
       bloc.state.outcome,
-      const PhotoOutcome.removed(PhotoKind.avatar, 'm-1'),
+      const PhotoOutcome.removed('m-1'),
     );
   });
 
@@ -155,22 +144,20 @@ void main() {
 
     bloc.add(
       const ProfilePhotosEvent.removeRequested(
-        kind: PhotoKind.cover,
         mediaId: 'm-2',
       ),
     );
     await settle();
 
-    expect(bloc.state.hidden, isEmpty);
+    expect(bloc.state.hidden, isFalse);
     expect(bloc.state.outcome, isA<PhotoFailed>());
   });
 
-  test('Undo restores the photo and shows it again (A21)', () async {
+  test('Undo restores the photo and shows it again', () async {
     when(() => remove(any())).thenAnswer((_) async => const Right(unit));
     when(() => restore(any())).thenAnswer((_) async => const Right(unit));
     bloc.add(
       const ProfilePhotosEvent.removeRequested(
-        kind: PhotoKind.avatar,
         mediaId: 'm-1',
       ),
     );
@@ -178,18 +165,13 @@ void main() {
 
     bloc.add(
       const ProfilePhotosEvent.undoRequested(
-        kind: PhotoKind.avatar,
         mediaId: 'm-1',
       ),
     );
     await settle();
 
-    expect(bloc.state.hidden, isEmpty);
-    verify(
-      () => restore(
-        const RestorePhotoParams(kind: PhotoKind.avatar, mediaId: 'm-1'),
-      ),
-    ).called(1);
+    expect(bloc.state.hidden, isFalse);
+    verify(() => restore('m-1')).called(1);
   });
 
   test('describing saves the text and says so', () async {

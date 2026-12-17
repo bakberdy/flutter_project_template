@@ -43,10 +43,7 @@ class RegistrationRepositoryImpl implements RegistrationRepository {
                 ),
             ],
           ),
-          dateOfBirth: _date(submission.dateOfBirth),
           displayName: submission.displayName,
-          interestIds: submission.interestIds,
-          cityId: submission.cityId,
           device: await _device(),
         ),
       );
@@ -62,7 +59,7 @@ class RegistrationRepositoryImpl implements RegistrationRepository {
   }
 
   /// Stores the pair, refresh token first; on any write failure clears
-  /// both, so no half-written session is left behind (D6).
+  /// both, so no half-written session is left behind.
   Future<bool> _saveTokens(api.UserSessionTokens tokens) async {
     try {
       await _tokenStorage.saveRefreshToken(tokens.refreshToken);
@@ -112,14 +109,6 @@ class RegistrationRepositoryImpl implements RegistrationRepository {
         LegalDocumentType.consentC5Marketing =>
           api.LegalDocumentType.consentC5Marketing,
       };
-
-  /// The contract `date` format, `YYYY-MM-DD`, of the calendar date.
-  static String _date(DateTime date) {
-    final year = date.year.toString().padLeft(4, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final day = date.day.toString().padLeft(2, '0');
-    return '$year-$month-$day';
-  }
 
   Future<Failure> _failure(Object error, String source) async {
     if (error is Exception) {

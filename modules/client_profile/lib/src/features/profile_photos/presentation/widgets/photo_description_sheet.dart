@@ -6,7 +6,7 @@ import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The description sheet of a photo (BRQ-02 S9 step 4, R12): one field of up
+/// The description sheet of a photo: one field of up
 /// to 120 characters and "Save". Save shows its loading state while the
 /// description is saved, then the sheet closes; a failure keeps the sheet
 /// and the text. `bloc` is the photos bloc of the profile: the sheet lives

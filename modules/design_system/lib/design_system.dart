@@ -126,7 +126,6 @@ export 'src/foundation/icons/ds_icons.dart';
 export 'src/foundation/illustrations/ds_illustration.dart';
 export 'src/foundation/illustrations/ds_illustration_art.dart';
 export 'src/foundation/illustrations/ds_recolored_svg.dart';
-export 'src/foundation/theme/ds_desktop_theme.dart';
 export 'src/foundation/theme/ds_page_transitions_builder.dart';
 export 'src/foundation/theme/ds_theme.dart';
 export 'src/foundation/theme/extensions/ds_brand_colors.dart';

@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 /// The localized text of a failure of the profile editor.
 extension ProfileEditorFailureTextX on Failure {
   /// The inline error under the name field, or null when the failure is
-  /// shown elsewhere (BRQ-01 A16).
+  /// shown elsewhere.
   String? displayNameMessage(BuildContext context) {
     final l10n = context.l10n;
     return switch (this) {

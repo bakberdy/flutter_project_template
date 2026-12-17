@@ -6,7 +6,7 @@ import 'package:client_profile/src/features/data_export/domain/repositories/data
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
-/// Loads the last data export of this device (BRQ-02 S6 step 2); null when
+/// Loads the last data export of this device; null when
 /// none was requested. A failure is tracked once.
 @lazySingleton
 class LoadDataExportUseCase extends UseCase<DataExport?, NoParams> {

@@ -11,7 +11,7 @@ void main() {
 
   setUp(() => harness = PathNavigationHarness());
 
-  group('sign-in path (BRQ-01 R18, AC22)', () {
+  group('sign-in path', () {
     test('is the sign-in flow, a real route', () {
       expect(
         harness.match(ClientAuthPaths.signInWith()).name,
@@ -39,14 +39,14 @@ void main() {
       expect(match.queryParams.optString('mode'), SignInMode.register.name);
     });
 
-    test('replaces a registration in progress (D6)', () async {
+    test('replaces a registration in progress', () async {
       harness.openRoutes.add(RegistrationRoute.name);
       await harness.navigate(ClientAuthPaths.signInWith());
 
       expect(harness.openRoutes, [AuthWrapperRoute.name]);
     });
 
-    test('is refused for a signed-in user (D6)', () async {
+    test('is refused for a signed-in user', () async {
       harness.signedIn = true;
 
       final opened = await harness.navigate(ClientAuthPaths.signInWith());
@@ -69,13 +69,13 @@ void main() {
       verifyNever(() => harness.stack.pushPath<Object?>(any()));
     });
 
-    test('a later step is not a path of its own (R5)', () async {
+    test('a later step is not a path of its own', () async {
       expect(await harness.navigate('${ClientAuthPaths.signIn}/code'), isFalse);
       expect(harness.openRoutes, isEmpty);
     });
   });
 
-  group('sign-up path (BRQ-01 S2)', () {
+  group('sign-up path', () {
     test('is the registration, a real route', () async {
       expect(
         harness.match(ClientAuthPaths.signUp).name,
@@ -93,8 +93,8 @@ void main() {
       expect(harness.openRoutes, [RegistrationRoute.name]);
     });
 
-    test('a later step is not a path of its own (R5)', () async {
-      for (final step in ['birth-date', 'stop', 'profile']) {
+    test('a later step is not a path of its own', () async {
+      for (final step in ['profile']) {
         expect(
           await harness.navigate('${ClientAuthPaths.signUp}/$step'),
           isFalse,
@@ -105,7 +105,7 @@ void main() {
     });
   });
 
-  group('deletion notice path (BRQ-01 A19)', () {
+  group('deletion notice path', () {
     test('opens for a guest and closes sign-in and registration', () async {
       harness.openRoutes.addAll([
         AuthWrapperRoute.name,
@@ -160,19 +160,4 @@ void main() {
       expect(harness.openRoutes, [RegistrationRoute.name]);
     },
   );
-
-  group('the risk acknowledgment path', () {
-    final path = ClientAuthPaths.riskAcknowledgmentFor('participant');
-
-    test('passes for a signed-in user', () async {
-      harness.signedIn = true;
-      expect(await harness.navigate(path), isTrue, reason: path);
-    });
-
-    test('is refused for a guest, with no sign-in (BRQ-01 R1)', () async {
-      expect(await harness.navigate(path), isFalse, reason: path);
-      expect(harness.signInPushed, isFalse);
-      expect(harness.written, isEmpty);
-    });
-  });
 }

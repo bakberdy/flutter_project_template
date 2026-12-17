@@ -4,15 +4,11 @@ import 'package:auto_route/auto_route.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
 import 'package:client_auth/client_auth.dart'
     show AuthPhoneRoute, RegistrationConsentsRoute;
-import 'package:client_events/client_events.dart';
-import 'package:client_feed/client_feed.dart';
-import 'package:client_profile/client_profile.dart'
-    show ProfileWallRoute, RequestWallRoute;
 import 'package:flutter/widgets.dart';
 import 'package:shared/shared.dart';
 
 /// The one place that decides what a path does for a guest and for the
-/// states that are not routes (BRQ-01 R18, S11, AC20, AC22).
+/// states that are not routes.
 ///
 /// - The sign-in flow and the registration (`ClientAuthPaths.signIn`,
 ///   `signUp`) are real routes of the root stack. They open for a guest, or
@@ -25,28 +21,16 @@ import 'package:shared/shared.dart';
 /// - The deletion notice (`ClientProfilePaths.deletionNotice`) is a real
 ///   route for a guest only: it closes the sign-in and the registration and
 ///   opens above whatever the guest sees. A signed-in user never meets it.
-/// - A guest who opens a profile or a request meets the registration wall; a
-///   signed-in user drops that wall first, so Back leaves the page for the
-///   screen the guest came from.
-/// - A guest who reports meets the complaint channel.
-/// - A guest who opens the chat or the event form is signed in first, with a
-///   pending action that resumes after sign-in: the intent is written, then
-///   `/sign-in` is pushed.
-/// - A guest who blocks someone is signed in first; the in-app scanner needs
-///   a signed-in user.
-/// - Any other path is closed to a guest: it never builds its screen and
+/// - Any other root path is closed to a guest: it never builds its screen and
 ///   sends no request. The guest meets the sign-in flow instead, with the
-///   Profile tab as the pending destination for the account pages (BRQ-01 R1,
-///   S2, S11). Only the paths in [_guestPaths] stay open: the event page, the
-///   private invitation, the complaint channel, the legal documents, the
-///   onboarding and the walls.
+///   Profile tab as the pending destination for the account pages. Only the
+///   paths in [_guestPaths] stay open: the legal documents.
 /// - A suspended, banned, deletion-pending or deleted account has the
-///   full-screen state instead of the app (BRQ-01 A19): every path is
-///   refused, except the appeal chain and the legal documents of a suspended
-///   or banned account (`x-allow-restricted-session`).
+///   full-screen state instead of the app: every path is refused, except the
+///   legal documents of a suspended or banned account.
 /// - The phone verification (`ClientAuthPaths.phoneVerification`) opens only
-///   for a signed-in user whose phone is not verified yet (BRQ-01 R6, A12): a
-///   guest and a verified user are refused.
+///   for a signed-in user whose phone is not verified yet: a guest and a
+///   verified user are refused.
 /// - A page is never stacked on itself: a navigation to the route already on
 ///   top of its stack (same name, path, query and arguments), or to one whose
 ///   push the guard approved in the same frame, is refused. A double tap on a
@@ -108,8 +92,6 @@ class ClientAppRouteGuard extends AutoRouteGuard {
       return;
     }
     _approve(route);
-    final query = route.queryParams;
-    final params = route.params;
     switch (route.path) {
       case ClientProfilePaths.deletionNotice:
         if (isSignedIn()) {
@@ -118,86 +100,6 @@ class ClientAppRouteGuard extends AutoRouteGuard {
         }
         AuthFlowRoutes.close(router);
         resolver.next();
-      case ClientProfilePaths.profileWall || ClientProfilePaths.requestWall:
-        // The walls are for a guest; a signed-in user never sees one.
-        resolver.next(!isSignedIn());
-      case ClientProfilePaths.publicProfile:
-        if (isSignedIn()) {
-          router.removeWhere((r) => r.name == ProfileWallRoute.name);
-          resolver.next();
-          return;
-        }
-        resolver.next(false);
-        unawaited(
-          router.pushPath(
-            ClientProfilePaths.profileWallOf(params.getString('userId')),
-          ),
-        );
-      case ClientProfilePaths.requestDetail:
-        if (isSignedIn()) {
-          router.removeWhere((r) => r.name == RequestWallRoute.name);
-          resolver.next();
-          return;
-        }
-        resolver.next(false);
-        unawaited(
-          router.pushPath(
-            ClientProfilePaths.requestWallOf(params.getString('requestId')),
-          ),
-        );
-      case ClientSafetyPaths.reportForm:
-        if (isSignedIn()) {
-          resolver.next();
-          return;
-        }
-        resolver.next(false);
-        unawaited(
-          router.pushPath(
-            ClientSafetyPaths.guestComplaintOf(
-              kind: query.optString('kind') ?? ReportTargetKind.platform.name,
-              targetId: query.optString('targetId'),
-              subject: query.optString('subject'),
-              authorId: query.optString('authorId'),
-              authorName: query.optString('authorName'),
-            ),
-          ),
-        );
-      case ClientChatsPaths.chat:
-        if (isSignedIn()) {
-          resolver.next();
-          return;
-        }
-        resolver.next(false);
-        unawaited(
-          _signIn(
-            router,
-            PendingAction(
-              type: PendingAction.openChatType,
-              eventId: params.getString('eventId'),
-            ),
-          ),
-        );
-      case ClientEventsPaths.eventEditor:
-        if (isSignedIn()) {
-          resolver.next();
-          return;
-        }
-        resolver.next(false);
-        unawaited(
-          _signIn(
-            router,
-            const PendingAction(type: PendingAction.createEventType),
-          ),
-        );
-      case ClientSafetyPaths.block:
-        if (isSignedIn()) {
-          resolver.next();
-          return;
-        }
-        resolver.next(false);
-        unawaited(_signIn(router));
-      case ClientAttendancePaths.scanner:
-        resolver.next(isSignedIn());
       case ClientAuthPaths.phoneVerification:
         resolver.next(isSignedIn() && !isPhoneVerified());
       default:
@@ -265,14 +167,8 @@ class ClientAppRouteGuard extends AutoRouteGuard {
       route.queryParams == queryParams &&
       route.args == args;
 
-  /// What a guest may open without signing in (BRQ-01 R1): the event page, a
-  /// private invitation (restricted view, BRQ-07), the guest complaint
-  /// channel, the legal documents (BRQ-14 AC5), the onboarding and the walls
-  /// (handled in [onNavigation]).
+  /// What a guest may open without signing in: the legal documents.
   static final Set<String> _guestPaths = {
-    ClientEventsPaths.eventPage,
-    ClientEventsPaths.privateInvite,
-    ClientSafetyPaths.guestComplaint,
     ClientPreferencesPaths.legalDocuments,
     ClientPreferencesPaths.legalDocument,
   };
@@ -280,29 +176,14 @@ class ClientAppRouteGuard extends AutoRouteGuard {
   /// The account pages a guest reaches by a link: after sign-in the user
   /// lands on the Profile tab, where they open from.
   static final Set<String> _accountPaths = {
-    ClientProfilePaths.myRequests,
     ClientProfilePaths.dataExport,
     ClientProfilePaths.deleteAccount,
     ClientProfilePaths.devices,
-    ClientProfilePaths.commercial,
-    ClientSafetyPaths.blockedUsers,
     ClientNotificationsPaths.settings,
   };
 
-  /// The steps of the event form that follow `ClientEventsPaths.eventEditor`.
-  static const Set<String> _createEventSteps = {
-    EventPlacePickerRoute.name,
-    EventPlaceDetailRoute.name,
-    EventAddressSearchRoute.name,
-  };
-
-  /// Decisions, appeals and the legal documents stay open for a suspended or
-  /// banned account.
+  /// The legal documents stay open for a suspended or banned account.
   static final Set<String> _restrictedAllowed = {
-    ClientSafetyPaths.appeal,
-    ClientSafetyPaths.decision,
-    ClientSafetyPaths.automatedDecision,
-    ClientSafetyPaths.reportCase,
     ClientPreferencesPaths.legalDocuments,
     ClientPreferencesPaths.legalDocument,
   };
@@ -314,12 +195,10 @@ class ClientAppRouteGuard extends AutoRouteGuard {
       route.path.startsWith('/') && route.path != '/';
 
   bool _guestMayOpen(RouteMatch<dynamic> route) =>
-      !_isRootPage(route) ||
-      _guestPaths.contains(route.path) ||
-      route.name == OnboardingRoute.name;
+      !_isRootPage(route) || _guestPaths.contains(route.path);
 
   /// A signed-in account that is not active shows its full-screen state in
-  /// place of the app (BRQ-01 A19).
+  /// place of the app.
   bool _stateReplacesApp(RouteMatch<dynamic> route) {
     if (!isSignedIn() || !_isRootPage(route)) return false;
     final status = accountStatus?.call() ?? UserStatus.active;
@@ -333,23 +212,15 @@ class ClientAppRouteGuard extends AutoRouteGuard {
   }
 
   /// A guest opened a path that needs an account: the sign-in flow opens
-  /// and the screen is never built. The gates of the sign-in itself (phone
-  /// verification, risk acknowledgment) have no guest meaning and just
-  /// refuse.
+  /// and the screen is never built.
   Future<void> _guestWall(
     StackRouter router,
     RouteMatch<dynamic> route,
   ) async {
-    if (route.path == ClientAuthPaths.riskAcknowledgment) return;
     if (_accountPaths.contains(route.path)) {
       await _signIn(
         router,
         const PendingDestination.tab(ClientMainTab.profile),
-      );
-    } else if (_createEventSteps.contains(route.name)) {
-      await _signIn(
-        router,
-        const PendingAction(type: PendingAction.createEventType),
       );
     } else {
       await _signIn(router);

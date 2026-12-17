@@ -12,7 +12,6 @@ import 'package:design_system/src/common/search/internal/ds_search_root.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/icons/ds_icon.dart';
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
-import 'package:design_system/src/foundation/theme/ds_desktop_theme.dart';
 import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:design_system/src/foundation/tokens/ds_state.dart';
@@ -105,8 +104,7 @@ class _DsSearchBarState extends State<DsSearchBar>
 
     // Around the text only: the 48 clear button must not make the bar higher
     // when it appears.
-    final verticalPadding =
-        DsDesktopTheme.of(context) || DsFilterScope.of(context)
+    final verticalPadding = DsFilterScope.of(context)
         ? DsSpacing.spacing0
         : DsSpacing.spacing4;
     final bar = DsSearchRoot(

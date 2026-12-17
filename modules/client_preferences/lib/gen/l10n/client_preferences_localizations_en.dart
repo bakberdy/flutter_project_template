@@ -120,12 +120,6 @@ class ClientPreferencesLocalizationsEn extends ClientPreferencesLocalizations {
   String get settingsDownloadData => 'Download my data';
 
   @override
-  String get settingsReportProblem => 'Report a problem';
-
-  @override
-  String get settingsBlockedUsers => 'Blocked users';
-
-  @override
   String get settingsGuestTitle => 'Sign in to open settings';
 
   @override
@@ -147,12 +141,6 @@ class ClientPreferencesLocalizationsEn extends ClientPreferencesLocalizations {
   @override
   String get settingsSignOutDialogMessage =>
       'You will need to sign in again to access your account.';
-
-  @override
-  String get settingsCommercial => 'Commercial activity';
-
-  @override
-  String get settingsCommercialDescription => 'If you charge for your events';
 
   @override
   String get settingsDevices => 'Devices';

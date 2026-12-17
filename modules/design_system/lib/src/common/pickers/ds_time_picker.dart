@@ -1,5 +1,4 @@
 import 'package:design_system/src/common/actions/ds_button.dart';
-import 'package:design_system/src/common/overlays/ds_popover_placement.dart';
 import 'package:design_system/src/common/overlays/internal/ds_overlay_route.dart';
 import 'package:design_system/src/common/pickers/internal/ds_picker_overlay.dart';
 import 'package:design_system/src/common/pickers/internal/ds_picker_surface.dart';
@@ -8,7 +7,6 @@ import 'package:design_system/src/common/selection/ds_filter_chip.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/extensions/design_system_localization_x.dart';
 import 'package:design_system/src/foundation/tokens/ds_shape.dart';
-import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +25,7 @@ import 'package:material_ui/material_ui.dart';
 /// Selected. Done reports the time to [onConfirm].
 ///
 /// [framed] draws the Figma surface; [DsTimePicker.show] puts the
-/// panel unframed in a bottom sheet or a popover.
+/// panel unframed in a bottom sheet.
 class DsTimePicker extends StatefulWidget {
   DsTimePicker({
     required this.confirmLabel,
@@ -82,12 +80,10 @@ class DsTimePicker extends StatefulWidget {
   /// `show` passes true, inline pickers leave it to the user.
   final bool autofocus;
 
-  /// Opens the picker adaptively and completes with the confirmed time, or
-  /// null when dismissed: below 840 dp window width in a bottom sheet, from
-  /// 840 in a popover beside the widget of [context], 320 wide. Focus
-  /// returns to the opener when it closes. The sheet opens on the nearest
-  /// navigator unless [useRootNavigator] (as `DsBottomSheet.show`); the
-  /// popover always opens on the root navigator (as `DsPopover.show`).
+  /// Opens the picker in a bottom sheet and completes with the confirmed time,
+  /// or null when dismissed. Focus returns to the opener when it closes. The
+  /// sheet opens on the nearest navigator unless [useRootNavigator] (as
+  /// `DsBottomSheet.show`).
   static Future<TimeOfDay?> show(
     BuildContext context, {
     required String confirmLabel,
@@ -96,13 +92,10 @@ class DsTimePicker extends StatefulWidget {
     int minuteStep = 1,
     List<TimeOfDay> quickTimes = const [],
     String? timezoneLabel,
-    DsPopoverPlacement placement = DsPopoverPlacement.bottom,
     bool useRootNavigator = false,
   }) => DsPickerOverlay.open<TimeOfDay>(
     context,
     useRootNavigator: useRootNavigator,
-    popoverWidth: DsSize.timePickerWidth,
-    placement: placement,
     builder: (overlay) => DsTimePicker(
       title: title,
       confirmLabel: confirmLabel,

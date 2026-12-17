@@ -141,7 +141,7 @@ class SessionEndCoordinator {
 
   /// Called once the user signed in again. Returns whether it ended a
   /// re-sign-in: then the flow closes after the user is refreshed, onto the
-  /// same screen (or the Feed for another account). Otherwise the caller
+  /// same screen (or Home for another account). Otherwise the caller
   /// refreshes the user itself. A second call while closing does nothing.
   bool completeReSignIn() {
     if (!_reSigningIn) return false;

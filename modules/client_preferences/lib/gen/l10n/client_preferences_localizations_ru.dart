@@ -121,12 +121,6 @@ class ClientPreferencesLocalizationsRu extends ClientPreferencesLocalizations {
   String get settingsDownloadData => 'Скачать мои данные';
 
   @override
-  String get settingsReportProblem => 'Сообщить о проблеме';
-
-  @override
-  String get settingsBlockedUsers => 'Заблокированные';
-
-  @override
   String get settingsGuestTitle => 'Войдите, чтобы открыть настройки';
 
   @override
@@ -149,12 +143,6 @@ class ClientPreferencesLocalizationsRu extends ClientPreferencesLocalizations {
   @override
   String get settingsSignOutDialogMessage =>
       'Чтобы снова получить доступ к аккаунту, потребуется войти.';
-
-  @override
-  String get settingsCommercial => 'Коммерческая деятельность';
-
-  @override
-  String get settingsCommercialDescription => 'Если проводите встречи за плату';
 
   @override
   String get settingsDevices => 'Устройства';

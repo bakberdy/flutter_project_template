@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
 import 'package:client_profile/src/common/presentation/models/own_profile_photos.dart';
-import 'package:client_profile/src/features/profile_photos/domain/entities/photo_kind.dart';
 import 'package:client_profile/src/features/profile_photos/domain/entities/profile_photo.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
@@ -19,7 +18,6 @@ import '../../../../../design_system/test/support/package_assets.dart';
 class _MockBloc extends Mock implements ProfilePhotosBloc {}
 
 const _avatar = ProfilePhoto(url: '/a.jpg', mediaId: 'm-a', altText: 'Me');
-const _cover = ProfilePhoto(url: '/c.jpg', mediaId: 'm-c');
 
 void main() {
   usePackageAssets();
@@ -27,7 +25,7 @@ void main() {
   late _MockBloc bloc;
   late StreamController<ProfilePhotosState> states;
   late OwnProfilePhotos? photos;
-  late Map<PhotoKind, ProfilePhoto?> shown;
+  late ProfilePhoto? shown;
 
   setUpAll(() {
     registerFallbackValue(const ProfilePhotosEvent.settingsRequested());
@@ -37,7 +35,7 @@ void main() {
     bloc = _MockBloc();
     states = StreamController<ProfilePhotosState>.broadcast();
     photos = null;
-    shown = {PhotoKind.avatar: _avatar, PhotoKind.cover: _cover};
+    shown = _avatar;
     when(() => bloc.state).thenReturn(const ProfilePhotosState());
     when(() => bloc.stream).thenAnswer((_) => states.stream);
     when(() => bloc.add(any())).thenReturn(null);
@@ -65,7 +63,7 @@ void main() {
           body: BlocProvider<ProfilePhotosBloc>.value(
             value: bloc,
             child: ProfilePhotosHost(
-              photoOf: (kind) => shown[kind],
+              photoOf: () => shown,
               builder: (context, value) {
                 photos = value;
                 return Column(
@@ -73,10 +71,6 @@ void main() {
                     TextButton(
                       onPressed: value.onAvatarTap,
                       child: const Text('avatar'),
-                    ),
-                    TextButton(
-                      onPressed: value.onCoverTap,
-                      child: const Text('cover'),
                     ),
                   ],
                 );
@@ -101,10 +95,10 @@ void main() {
   ProfilePhotosEvent lastEvent() =>
       verify(() => bloc.add(captureAny())).captured.last as ProfilePhotosEvent;
 
-  testWidgets('a tap with no photo opens the picker straight away (AC17)', (
+  testWidgets('a tap with no photo opens the picker straight away', (
     tester,
   ) async {
-    shown[PhotoKind.avatar] = null;
+    shown = null;
     await pump(tester);
 
     await tester.tap(find.text('avatar'));
@@ -113,10 +107,7 @@ void main() {
     expect(find.text('Change photo'), findsNothing);
     expect(
       lastEvent(),
-      const ProfilePhotosEvent.changeRequested(
-        kind: PhotoKind.avatar,
-        editorTitle: 'Crop photo',
-      ),
+      const ProfilePhotosEvent.changeRequested(editorTitle: 'Crop photo'),
     );
   });
 
@@ -134,17 +125,6 @@ void main() {
     verifyNever(() => bloc.add(any()));
   });
 
-  testWidgets('the cover sheet has its own labels', (tester) async {
-    await pump(tester);
-
-    await tester.tap(find.text('cover'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Change cover'), findsOneWidget);
-    expect(find.text('Cover description'), findsOneWidget);
-    expect(find.text('Remove cover'), findsOneWidget);
-  });
-
   testWidgets('Remove asks no confirmation and names the photo for Undo', (
     tester,
   ) async {
@@ -158,7 +138,6 @@ void main() {
     expect(
       lastEvent(),
       const ProfilePhotosEvent.removeRequested(
-        kind: PhotoKind.avatar,
         mediaId: 'm-a',
       ),
     );
@@ -167,17 +146,14 @@ void main() {
   testWidgets('Change photo from the sheet starts the change', (tester) async {
     await pump(tester);
 
-    await tester.tap(find.text('cover'));
+    await tester.tap(find.text('avatar'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Change cover'));
+    await tester.tap(find.text('Change photo'));
     await tester.pumpAndSettle();
 
     expect(
       lastEvent(),
-      const ProfilePhotosEvent.changeRequested(
-        kind: PhotoKind.cover,
-        editorTitle: 'Crop photo',
-      ),
+      const ProfilePhotosEvent.changeRequested(editorTitle: 'Crop photo'),
     );
   });
 
@@ -212,28 +188,27 @@ void main() {
     await emit(
       tester,
       const ProfilePhotosState(
-        uploading: PhotoKind.cover,
+        uploading: true,
         progress: 0.4,
-        hidden: {PhotoKind.avatar},
+        hidden: true,
       ),
     );
 
-    expect(photos?.upload, ProfileUpload.cover);
+    expect(photos?.upload, ProfileUpload.avatar);
     expect(photos?.uploadProgress, 0.4);
     expect(photos?.hideAvatar, isTrue);
-    expect(photos?.hideCover, isFalse);
   });
 
   testWidgets('no tap while an upload runs', (tester) async {
     when(() => bloc.state).thenReturn(
-      const ProfilePhotosState(uploading: PhotoKind.avatar, progress: 0.1),
+      const ProfilePhotosState(uploading: true, progress: 0.1),
     );
     await pump(tester);
 
-    await tester.tap(find.text('cover'));
+    await tester.tap(find.text('avatar'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Change cover'), findsNothing);
+    expect(find.text('Change photo'), findsNothing);
     verifyNever(() => bloc.add(any()));
   });
 
@@ -243,7 +218,7 @@ void main() {
     await emit(
       tester,
       const ProfilePhotosState(
-        outcome: PhotoOutcome.updated(PhotoKind.avatar),
+        outcome: PhotoOutcome.updated(),
         outcomeSerial: 1,
       ),
     );
@@ -259,7 +234,7 @@ void main() {
     await emit(
       tester,
       const ProfilePhotosState(
-        outcome: PhotoOutcome.removed(PhotoKind.avatar, 'm-a'),
+        outcome: PhotoOutcome.removed('m-a'),
         outcomeSerial: 1,
       ),
     );
@@ -270,7 +245,6 @@ void main() {
     expect(
       lastEvent(),
       const ProfilePhotosEvent.undoRequested(
-        kind: PhotoKind.avatar,
         mediaId: 'm-a',
       ),
     );

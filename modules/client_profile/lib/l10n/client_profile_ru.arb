@@ -33,7 +33,6 @@
     }
   },
   "accountRestrictedCheckAgain": "Проверить снова",
-  "accountRestrictedAppeal": "Обжаловать",
   "accountRestrictedSignOut": "Выйти",
   "userDeletionRequestedTitle": "Аккаунт ожидает удаления",
   "userDeletionRequestedMessage": "Этот аккаунт поставлен на удаление, поэтому войти в него нельзя.",
@@ -50,114 +49,24 @@
   "userDeletionSignOut": "Выйти",
   "userDeletedTitle": "Ваш аккаунт удалён",
   "userDeletedMessage": "Этот аккаунт был окончательно удалён. Чтобы продолжить, войдите в другой аккаунт.",
-  "ownProfileEventsCreated": "Создано встреч",
-  "ownProfileEventsAttended": "Посещено встреч",
-  "ownProfileRateLabel": "Явка на ваших встречах",
-  "ownProfileRateNote": "Появится после 3 встреч с отметкой о посещении",
-  "ownProfileCancellationsLabel": "Отмен за 90 дней",
-  "ownProfileForceMajeureNote": "Форс-мажор: {count}",
-  "@ownProfileForceMajeureNote": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "ownProfilePercent": "{value} %",
-  "@ownProfilePercent": {
-    "placeholders": {
-      "value": {
-        "type": "int"
-      }
-    }
-  },
-  "ownProfileMeta": "{city} · {months}",
-  "@ownProfileMeta": {
-    "placeholders": {
-      "city": {
-        "type": "String"
-      },
-      "months": {
-        "type": "String"
-      }
-    }
-  },
-  "ownProfileMonthsOnPlatform": "{count, plural, =0{Меньше месяца в приложении} one{{count} месяц в приложении} few{{count} месяца в приложении} many{{count} месяцев в приложении} other{{count} месяца в приложении}}",
-  "@ownProfileMonthsOnPlatform": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "ownProfileCommercial": "Коммерческий",
-  "ownProfileInterestsTitle": "Интересы",
-  "ownProfileLanguagesTitle": "Языки",
-  "ownProfileLanguageRu": "Русский",
-  "ownProfileLanguageKk": "Казахский",
-  "ownProfileLanguageEn": "Английский",
-  "ownProfileLanguageOther": "Другой",
   "ownProfileLoadingTitle": "Загружаем ваш профиль",
   "ownProfileLoadingDescription": "Это займёт немного времени.",
   "ownProfileErrorTitle": "Не удалось загрузить профиль",
   "ownProfileOfflineTitle": "Нет подключения",
   "ownProfileOfflineDescription": "Подключитесь к интернету и повторите попытку.",
   "ownProfileRetry": "Повторить",
-  "ownReliabilityTitle": "Ваша надёжность",
-  "ownReliabilityPending": "Появится после 5 подтверждений. Видно только вам.",
-  "ownReliabilityBasedOn": "{count, plural, one{На основе {count} подтверждённой встречи} few{На основе {count} подтверждённых встреч} many{На основе {count} подтверждённых встреч} other{На основе {count} подтверждённой встречи}}. Видно только вам.",
-  "@ownReliabilityBasedOn": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "ownReliabilityRestrictedSince": "Ограничение действует с {date}",
-  "@ownReliabilityRestrictedSince": {
-    "placeholders": {
-      "date": {
-        "type": "DateTime",
-        "format": "yMMMMd"
-      }
-    }
-  },
-  "ownReliabilityAppeal": "Оспорить",
-  "ownReliabilityAppealUnderReview": "Ваша апелляция на рассмотрении",
-  "ownReliabilityAppealUpheld": "Апелляция удовлетворена",
-  "ownReliabilityAppealRejected": "Апелляция отклонена",
-  "ownProfileValueUnavailable": "—",
   "ownProfileEdit": "Изменить",
-  "publicProfileRateLabel": "Явка на проведённых встречах",
-  "publicProfileLoadingTitle": "Загружаем профиль",
-  "publicProfileLoadingDescription": "Это займёт немного времени.",
-  "publicProfileErrorTitle": "Не удалось загрузить профиль",
-  "publicProfileUnavailableTitle": "Профиль недоступен",
-  "publicProfileUnavailableDescription": "Вы не можете посмотреть этот профиль.",
-  "publicProfileDeletedTitle": "Удалённый пользователь",
-  "publicProfileDeletedDescription": "Этот аккаунт удалён.",
-  "publicProfileBack": "Назад",
-  "profileEditorSave": "Сохранить",
   "profileEditorSaved": "Сохранено",
   "profileEditorNameLabel": "Имя",
   "profileEditorNameHelper": "{min}–{max} символов",
   "profileEditorNameTooShort": "Имя должно содержать не менее {min} символов",
   "profileEditorNameTooLong": "Имя должно содержать не более {max} символов",
   "profileEditorNameInvalid": "Имя должно содержать {min}–{max} символов",
-  "profileEditorNameNotAllowed": "Это имя не разрешено Правилами сообщества. Выберите другое.",
-  "profileEditorInterestsTitle": "Интересы",
-  "profileEditorLanguagesTitle": "Языки, на которых вы говорите",
-  "profileEditorCityLabel": "Город",
-  "profileEditorCatalogInvalid": "Некоторые варианты изменились. Проверьте выбор и сохраните снова.",
+  "profileEditorNameNotAllowed": "Это имя не разрешено правилами сообщества. Выберите другое.",
   "photoSheetAvatarTitle": "Фото профиля",
-  "photoSheetCoverTitle": "Обложка",
   "photoChange": "Изменить фото",
   "photoDescribe": "Описание фото",
   "photoRemove": "Удалить фото",
-  "coverAdd": "Добавить обложку",
-  "coverChange": "Изменить обложку",
-  "coverDescribe": "Описание обложки",
-  "coverRemove": "Удалить обложку",
   "photoEditorTitle": "Обрезка фото",
   "photoUpdated": "Фото обновлено",
   "photoRemoved": "Фото удалено",
@@ -187,8 +96,6 @@
   "deleteAccountTitle": "Удаление аккаунта",
   "deleteAccountHeadline": "Удалить аккаунт?",
   "deleteAccountIntro": "Прежде чем продолжить, вот что произойдёт:",
-  "deleteAccountEvents": "{events, plural, =0{У вас нет предстоящих встреч для отмены.} one{Ваша предстоящая встреча будет отменена, участников ({participants}) уведомят.} few{Ваши {events} предстоящие встречи будут отменены, участников ({participants}) уведомят.} many{Ваши {events} предстоящих встреч будут отменены, участников ({participants}) уведомят.} other{Ваши {events} предстоящих встреч будут отменены, участников ({participants}) уведомят.}}",
-  "deleteAccountJoins": "{joins, plural, =0{Вы ни в одной встрече не участвуете.} one{{joins} встречу, в которой вы участвуете, уберут из ваших планов.} few{{joins} встречи, в которых вы участвуете, уберут из ваших планов.} many{{joins} встреч, в которых вы участвуете, уберут из ваших планов.} other{{joins} встреч, в которых вы участвуете, уберут из ваших планов.}} {waitlist, plural, =0{} one{Вы также покинете {waitlist} лист ожидания.} few{Вы также покинете {waitlist} листа ожидания.} many{Вы также покинете {waitlist} листов ожидания.} other{Вы также покинете {waitlist} листов ожидания.}}",
   "deleteAccountErasure": "Ваши персональные данные будут удалены не позднее чем через {days} рабочих дней. Вы выйдете сразу и больше не сможете войти.",
   "deleteAccountDeletedUser": "Другие люди увидят ваш профиль как «Удалённый пользователь».",
   "deleteAccountAction": "Удалить аккаунт",
@@ -198,7 +105,7 @@
   "deleteAccountLoadingTitle": "Проверяем аккаунт",
   "deleteAccountErrorTitle": "Не удалось загрузить сведения",
   "dataExportTitle": "Скачать мои данные",
-  "dataExportIntro": "Вы можете получить копию своих данных: профиль, согласия, встречи, которые вы организовали и в которых участвовали, посещаемость, ваши сообщения и поданные жалобы. Копия готовится файлом, обычно в течение суток и не позднее чем через 15 рабочих дней.",
+  "dataExportIntro": "Вы можете получить копию своих данных: профиль и согласия. Копия готовится файлом, обычно в течение суток и не позднее чем через 15 рабочих дней.",
   "dataExportPreparing": "Готовится. Запрошено {requested}; будет готово не позднее {due}.",
   "dataExportReady": "Готово. Ссылка в приложении действует до {expires}.",
   "dataExportExpired": "Срок ссылки истёк. Можно запросить новую копию.",
@@ -209,105 +116,27 @@
   "dataExportDownload": "Скачать",
   "dataExportLoadingTitle": "Проверяем копию данных",
   "dataExportErrorTitle": "Не удалось загрузить статус",
-  "commercialTitle": "Я организую на коммерческой основе",
-  "commercialDescription": "Включите, если берёте с участников плату за свои встречи вне приложения: тренеры, клубы, площадки и гиды. Тогда это обязательно. В профиле и на карточках встреч появится «Коммерческий»; метка — ваше собственное заявление.",
-  "commercialSetByModerator": "Метку «Коммерческий» в вашем профиле поставил модератор, поэтому снять её нельзя.",
-  "myRequestsTitle": "Мои заявки",
-  "requestsChipActive": "Активные",
-  "requestsChipCompleted": "Завершённые",
-  "requestsEmptyActiveTitle": "Активных заявок нет",
-  "requestsEmptyCompletedTitle": "Завершённых заявок нет",
-  "requestsEmptyDescription": "Здесь появятся обжалования, заявки на участие, выгрузки данных и поданные вами жалобы.",
-  "requestsOfflineNote": "Нет подключения. Показан последний загруженный список.",
-  "requestsOfflineTitle": "Нет подключения",
-  "requestsErrorTitle": "Не удалось загрузить заявки",
-  "requestsLoadingTitle": "Загружаем заявки",
-  "requestRowSubtitle": "{subject} · {date}",
-  "requestTypeAppeal": "Обжалование",
-  "requestTypeJoinRequest": "Заявка на участие",
-  "requestTypeExport": "Выгрузка данных",
-  "requestTypeReport": "Жалоба",
-  "requestTypeModerationDecision": "Решение модерации",
-  "requestTypeOther": "Заявка",
-  "requestStatusPending": "Ждёт организатора",
-  "requestStatusApproved": "Одобрено",
-  "requestStatusApprovedWaitlisted": "Одобрено, в листе ожидания",
-  "requestStatusDeclined": "Отклонено",
-  "requestStatusExpired": "Истекло",
-  "requestStatusCancelled": "Отменено",
-  "requestStatusUnderReview": "На рассмотрении",
-  "requestStatusUpheld": "Обжалование удовлетворено",
-  "requestStatusRejected": "Отклонено",
-  "requestStatusResolved": "Решено",
-  "requestStatusReceived": "Получено",
-  "requestStatusInReview": "На рассмотрении",
-  "requestStatusAnswered": "Получен ответ",
-  "requestStatusClosed": "Закрыто",
-  "requestStatusPreparing": "Готовится",
-  "requestStatusReady": "Готово",
-  "requestStatusApplied": "Применено",
-  "requestStatusAppealed": "Обжаловано",
-  "requestStatusLifted": "Снято",
-  "requestStatusOther": "Обновлено",
-  "requestDetailTitle": "Заявка",
-  "requestDetailTimeline": "Статус",
-  "requestDetailReason": "Причина",
-  "requestDetailReplyActionTaken": "Меры приняты.",
-  "requestDetailReplyNoViolation": "Нарушений не найдено.",
-  "requestDetailDeadline": "Ответ до {date}",
-  "requestDetailActionUntil": "Доступно до {date}",
-  "requestDetailNotFound": "Этой заявки больше нет.",
-  "requestDetailActionFailed": "Не получилось. Повторите попытку.",
-  "publicProfileReport": "Пожаловаться",
-  "publicProfileBlock": "Заблокировать: {name}",
-  "@publicProfileBlock": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "profileEditorCancel": "Отмена",
   "profileEditorDone": "Готово",
-  "profileEditorAdd": "Добавить",
-  "myRequestsIntro": "Всё, что ждёт ответа: апелляции, заявки на встречи, выгрузка данных и жалобы.",
   "dataExportContentsHeader": "Что будет в файле",
   "dataExportContentProfile": "Профиль и согласия",
-  "dataExportContentEvents": "Встречи",
-  "dataExportContentMessages": "Ваши сообщения",
-  "dataExportContentReports": "Ваши жалобы",
   "dataExportContentsFooter": "Данных других людей в файле не будет.",
   "profileWallTitle": "Создайте свой профиль",
   "@profileWallTitle": {
     "description": "Title of the guest wall of the profile tab."
   },
-  "profileWallDescription": "С профилем можно записываться на встречи и проводить свои.",
+  "profileWallDescription": "С профилем можно настроить приложение под себя и управлять своими данными.",
   "@profileWallDescription": {
     "description": "Description under the title of the guest wall of the profile tab."
   },
-  "profileWallBenefitProfile": "Профиль с обложкой и интересами",
+  "profileWallBenefitProfile": "Профиль с именем и фото",
   "@profileWallBenefitProfile": {
-    "description": "What an account unlocks: a benefit row of the guest wall of the profile tab."
-  },
-  "profileWallBenefitEvents": "Создание своих встреч",
-  "@profileWallBenefitEvents": {
     "description": "What an account unlocks: a benefit row of the guest wall of the profile tab."
   },
   "profileWallBenefitSettings": "Настройки, согласия и данные",
   "@profileWallBenefitSettings": {
     "description": "What an account unlocks: a benefit row of the guest wall of the profile tab."
   },
-  "otherProfileWallTitle": "Зарегистрируйтесь, чтобы открыть профиль",
-  "otherProfileWallDescription": "Профили людей видны только зарегистрированным пользователям. Регистрация займёт пару минут.",
-  "otherProfileWallBenefitProfiles": "Профили и статистика организаторов",
-  "otherProfileWallBenefitJoin": "Запись на встречи и лист ожидания",
-  "otherProfileWallBenefitChats": "Чаты встреч и напоминания",
-  "requestWallTitle": "Зарегистрируйтесь, чтобы открыть заявку",
-  "requestWallDescription": "Ваши заявки видны только вам после входа. Регистрация занимает пару минут.",
-  "requestActionDownload": "Скачать",
-  "requestActionCancelRequest": "Отменить заявку",
-  "requestActionOpenReply": "Открыть ответ",
-  "requestActionAppeal": "Обжаловать",
   "appVersionWithBuild": "Версия {version} ({buildNumber})",
   "@appVersionWithBuild": {
     "placeholders": {
@@ -343,14 +172,5 @@
       }
     }
   },
-  "profileSettings": "Настройки",
-  "commercialScreenTitle": "Коммерческая деятельность",
-  "requestTargetEvent": "Мероприятие",
-  "requestTargetUser": "Пользователь",
-  "requestTargetAvatar": "Фото профиля",
-  "requestTargetCoverPhoto": "Обложка мероприятия",
-  "requestTargetMessage": "Сообщение",
-  "requestTargetInvitation": "Приглашение",
-  "requestTargetPlatform": "Приложение",
-  "requestTargetPhoto": "Фото"
+  "profileSettings": "Настройки"
 }

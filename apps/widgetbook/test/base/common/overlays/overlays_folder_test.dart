@@ -1,10 +1,8 @@
 import 'package:design_system/design_system.dart';
-import 'package:design_system/ui_desktop.dart';
 import 'package:design_system/ui_mobile.dart';
 import 'package:design_system_widgetbook/src/base/common/data_display/data_display_knobs.dart';
 import 'package:design_system_widgetbook/src/base/common/overlays/overlay_launcher.dart';
 import 'package:design_system_widgetbook/src/base/common/overlays/overlays_folder.dart';
-import 'package:design_system_widgetbook/src/base/desktop/overlays/desktop_overlays_folder.dart';
 import 'package:design_system_widgetbook/src/base/mobile/overlays/mobile_overlays_folder.dart';
 import 'package:design_system_widgetbook/src/catalogue_tree.dart';
 import 'package:design_system_widgetbook/src/design_system_widgetbook.dart';
@@ -68,8 +66,7 @@ void main() {
   const shown = {
     'Menu': DsMenu,
     'Popover': DsPopover,
-    // The catalogue is 1600 wide: the desktop alert.
-    'Alert': DsDialog<bool>,
+    'Alert': DsBottomSheet<bool>,
     'ImageViewer': DsImageViewer,
   };
 
@@ -114,7 +111,6 @@ void main() {
     await tester.tap(find.text(OverlaysFolder.open));
     await tester.pumpAndSettle();
     expect(find.byType(DsBottomSheet<bool>), findsOneWidget);
-    expect(find.byType(DsDialog<bool>), findsNothing);
   });
 
   testWidgets('every use case renders and opens its overlay', (tester) async {
@@ -156,17 +152,6 @@ void main() {
         anchor,
         builder: (_) => const Text(OverlaysFolder.text),
       ),
-      (anchor) => DsDrawer.show<void>(
-        anchor,
-        builder: (_) => const DsDrawer<void>(
-          title: OverlaysFolder.title,
-          child: Text(OverlaysFolder.text),
-        ),
-      ),
-      (anchor) => DsDialog.show<void>(
-        anchor,
-        builder: (_) => const DsDialog<void>(title: OverlaysFolder.title),
-      ),
       (anchor) => DsBottomSheet.show<void>(
         anchor,
         builder: (_) => const DsBottomSheet<void>(title: OverlaysFolder.title),
@@ -180,7 +165,7 @@ void main() {
         anchor,
         title: OverlaysFolder.title,
         primaryAction: const DsOverlayAction(
-          label: DesktopOverlaysFolder.primary,
+          label: OverlaysFolder.title,
         ),
       ),
       (anchor) => DsPermissionDialog.show(

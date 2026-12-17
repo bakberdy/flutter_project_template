@@ -18,7 +18,3 @@ export 'src/features/app_update/presentation/widgets/maintenance_scope.dart';
 export 'src/features/app_update/presentation/widgets/mandatory_update_overlay.dart';
 export 'src/features/auth/presentation/navigation/client_phone_verification_gate.dart';
 export 'src/features/pending_intent/presentation/navigation/pending_intent_coordinator.dart';
-export 'src/features/risk_acknowledgment/domain/usecases/ensure_before_first_join_use_case.dart';
-export 'src/features/risk_acknowledgment/domain/usecases/get_risk_acknowledgment_use_case.dart';
-export 'src/features/risk_acknowledgment/presentation/navigation/client_before_first_join_gate.dart';
-export 'src/features/risk_acknowledgment/presentation/navigation/client_risk_acknowledgment_prompt.dart';

@@ -28,9 +28,8 @@ const _failed = UserState(
   status: StateStatus.error(UnknownFailure(source: 'test')),
 );
 
-/// What the sequence after `authenticated` does (BRQ-01 S2, S5.5, S11, R4, A18;
-/// `auth-routes.md`): one refresh, the wait ends when the user settles, the
-/// flow leaves before the intent resumes.
+/// What the sequence after `authenticated` does: one refresh, the wait ends
+/// when the user settles, the flow leaves before the intent resumes.
 void main() {
   late _MockUserBloc userBloc;
   late StreamController<UserState> states;
@@ -128,7 +127,7 @@ void main() {
       expect(log.where((entry) => entry.startsWith('tab:')), isEmpty);
     });
 
-    test('a registration selects the Feed before the intent resumes, so a '
+    test('a registration selects Home before the intent resumes, so a '
         'pending tab still wins', () async {
       registrationOpen = true;
       final done = coordinator.onAuthenticated();
@@ -139,7 +138,7 @@ void main() {
 
       expect(
         log.skipWhile((entry) => entry != 'closeFlows').toList(),
-        ['closeFlows', 'tab:feed', 'flowLeft', 'resume:user-1'],
+        ['closeFlows', 'tab:home', 'flowLeft', 'resume:user-1'],
       );
     });
 
@@ -171,7 +170,7 @@ void main() {
     });
   });
 
-  group('a failed session load (D3)', () {
+  group('a failed session load', () {
     for (final (name, result) in [
       ('an error', _failed),
       ('a settled guest', _guest),
@@ -185,7 +184,7 @@ void main() {
         await done;
 
         expect(log, ['reSignIn', 'refresh', 'closeFlows', 'closePages']);
-        expect(tabs.requested.value, isNull, reason: 'no Feed on a failure');
+        expect(tabs.requested.value, isNull, reason: 'no Home on a failure');
       });
     }
 

@@ -12,7 +12,7 @@ part 'sessions_bloc.freezed.dart';
 part 'sessions_event.dart';
 part 'sessions_state.dart';
 
-/// Devices and sessions (BRQ-01 A19): the list, a revoke of one session and
+/// Devices and sessions: the list, a revoke of one session and
 /// "Sign out all other devices". Maps events to states; each event calls one
 /// use case. One action at a time.
 @injectable

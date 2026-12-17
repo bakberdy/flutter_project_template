@@ -4,7 +4,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:client_app/src/router/client_app_route_guard.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_auth/client_auth.dart';
-import 'package:client_events/client_events.dart';
+import 'package:client_notifications/client_notifications.dart';
+import 'package:client_preferences/client_preferences.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -42,8 +43,6 @@ class _FakePage extends Fake implements AutoRoutePage<dynamic> {
 class _MockPendingWriter extends Mock implements PendingIntentWriter {}
 
 class _FakeRouteMatch extends Fake implements RouteMatch<dynamic> {}
-
-RouteData<dynamic> _routeNamed(String name) => _FakeRoute(name);
 
 void main() {
   late bool signedIn;
@@ -142,16 +141,6 @@ void main() {
     await pumpEventQueue();
   }
 
-  String? pushedPath() {
-    final captured = verify(
-      () => stackRouter.pushPath(
-        captureAny(),
-        onFailure: any(named: 'onFailure'),
-      ),
-    ).captured;
-    return captured.isEmpty ? null : captured.single as String;
-  }
-
   void expectNothingPushed() => verifyNever(
     () => stackRouter.pushPath(any(), onFailure: any(named: 'onFailure')),
   );
@@ -161,14 +150,15 @@ void main() {
 
   group('routes resolve', () {
     final cases = <String, String>{
-      ClientEventsPaths.eventPageOf('e1'): EventPageRoute.name,
-      ClientProfilePaths.publicProfileOf('u1'): PublicProfileRoute.name,
-      ClientProfilePaths.profileWallOf('u1'): ProfileWallRoute.name,
-      ClientProfilePaths.requestWallOf('r1'): RequestWallRoute.name,
       ClientAuthPaths.signInWith(): AuthWrapperRoute.name,
       ClientAuthPaths.signUp: RegistrationRoute.name,
       ClientProfilePaths.deletionNoticeDue(): DeletionNoticeRoute.name,
       ClientAuthPaths.phoneVerification: PhoneVerificationWrapperRoute.name,
+      ClientPreferencesPaths.legalDocuments: LegalDocumentsRoute.name,
+      ClientProfilePaths.dataExport: DataExportRoute.name,
+      ClientProfilePaths.deleteAccount: DeleteAccountRoute.name,
+      ClientProfilePaths.devices: SessionsRoute.name,
+      ClientNotificationsPaths.settings: NotificationSettingsRoute.name,
     };
     for (final MapEntry(key: path, value: name) in cases.entries) {
       test('$path resolves to $name', () {
@@ -178,43 +168,29 @@ void main() {
   });
 
   group('primitive arguments arrive intact', () {
-    test('the event id reaches the event page route', () {
+    test('the document type and id reach the legal document route', () {
       final match = matchOf(
-        ClientEventsPaths.eventPageOf('e-1_x'),
+        ClientPreferencesPaths.legalDocumentOf(
+          documentType: 'privacy_policy',
+          documentId: 'd-1_x',
+        ),
       );
 
-      expect(match.name, EventPageRoute.name);
-      expect(match.params.getString('eventId'), 'e-1_x');
+      expect(match.name, LegalDocumentRoute.name);
+      expect(match.params.getString('documentType'), 'privacy_policy');
+      expect(match.params.getString('documentId'), 'd-1_x');
     });
 
-    test('the user id reaches the wall and the profile', () {
-      for (final path in [
-        ClientProfilePaths.profileWallOf('u-1_x'),
-        ClientProfilePaths.publicProfileOf('u-1_x'),
-      ]) {
-        expect(
-          matchOf(path).params.getString('userId'),
-          'u-1_x',
-          reason: path,
-        );
-      }
-    });
+    test('query values reach the delete-account route', () {
+      final query = matchOf(
+        ClientProfilePaths.deleteAccountFor(reason: 'a & b'),
+      ).queryParams;
 
-    test('query values reach the report route', () {
-      final path = ClientSafetyPaths.reportOf(
-        kind: ReportTargetKind.event.name,
-        targetId: 'e1',
-        subject: 'a & b',
-      );
-      final query = matchOf(path).queryParams;
-
-      expect(query.getString('kind'), ReportTargetKind.event.name);
-      expect(query.getString('targetId'), 'e1');
-      expect(query.getString('subject'), 'a & b');
+      expect(query.getString('reason'), 'a & b');
     });
   });
 
-  group('the sign-in flow and the registration (BRQ-01 R18, AC22)', () {
+  group('the sign-in flow and the registration', () {
     test('/sign-in opens for a guest', () async {
       expect(await navigate(ClientAuthPaths.signInWith()), isTrue);
       expectNothingPushed();
@@ -276,8 +252,6 @@ void main() {
     test('a later step opened by path is refused, for a guest too', () async {
       for (final path in [
         '${ClientAuthPaths.signIn}/code',
-        '${ClientAuthPaths.signUp}/birth-date',
-        '${ClientAuthPaths.signUp}/stop',
         '${ClientAuthPaths.signUp}/profile',
       ]) {
         expect(await navigate(path), isFalse, reason: path);
@@ -286,7 +260,7 @@ void main() {
     });
 
     test(
-      'is refused for a signed-in user whose session is intact (D6)',
+      'is refused for a signed-in user whose session is intact',
       () async {
         signedIn = true;
 
@@ -306,7 +280,7 @@ void main() {
     });
 
     test(
-      'the session end is checked before the account status (G1, R4)',
+      'the session end is checked before the account status',
       () async {
         signedIn = true;
         sessionEnded = true;
@@ -362,130 +336,13 @@ void main() {
   });
 
   group('a guest', () {
-    test('opens the event page', () async {
-      expect(await navigate(ClientEventsPaths.eventPageOf('e1')), isTrue);
-      expectNothingPushed();
-    });
-
-    test('meets the registration wall on a profile', () async {
-      final proceeds = await navigate(ClientProfilePaths.publicProfileOf('u1'));
-
-      expect(proceeds, isFalse);
-      expect(pushedPath(), ClientProfilePaths.profileWallOf('u1'));
-      verifyNever(() => stackRouter.removeWhere(any()));
-    });
-
-    test('meets the registration wall on a request', () async {
-      final proceeds = await navigate(ClientProfilePaths.requestDetailOf('r1'));
-
-      expect(proceeds, isFalse);
-      expect(pushedPath(), ClientProfilePaths.requestWallOf('r1'));
-    });
-
-    test('reports through the complaint channel, query kept', () async {
-      final proceeds = await navigate(
-        ClientSafetyPaths.reportOf(
-          kind: ReportTargetKind.event.name,
-          targetId: 'e1',
-          subject: 'Loud party',
-          authorId: 'u2',
-          authorName: 'Aigul',
-        ),
-      );
-
-      expect(proceeds, isFalse);
-      expect(
-        pushedPath(),
-        ClientSafetyPaths.guestComplaintOf(
-          kind: ReportTargetKind.event.name,
-          targetId: 'e1',
-          subject: 'Loud party',
-          authorId: 'u2',
-          authorName: 'Aigul',
-        ),
-      );
-    });
-
-    test('a report without a kind is a platform complaint', () async {
-      await navigate(ClientSafetyPaths.reportForm);
-
-      expect(
-        pushedPath(),
-        ClientSafetyPaths.guestComplaintOf(
-          kind: ReportTargetKind.platform.name,
-        ),
-      );
-    });
-
-    test('is signed in first for the chat, with the pending action', () async {
-      final proceeds = await navigate(ClientChatsPaths.chatOf('e1'));
-
-      expect(proceeds, isFalse);
-      final action =
-          verify(() => writer.write(captureAny())).captured.single
-              as PendingAction;
-      expect(action.type, PendingAction.openChatType);
-      expect(action.eventId, 'e1');
-      // The action was written before the sign-in flow was pushed.
-      expect(log, ['write:false']);
-      expectSignInPushed();
-    });
-
-    test('is signed in first for the event form, with the action', () async {
-      final proceeds = await navigate(ClientEventsPaths.createEvent());
-
-      expect(proceeds, isFalse);
-      final action =
-          verify(() => writer.write(captureAny())).captured.single
-              as PendingAction;
-      expect(action.type, PendingAction.createEventType);
-      expect(log, ['write:false']);
-      expectSignInPushed();
-    });
-
-    test('the event form with a duplicate also needs sign-in', () async {
-      expect(
-        await navigate(ClientEventsPaths.duplicateEvent('e1')),
-        isFalse,
-      );
-      expectSignInPushed();
-    });
-
-    test('is signed in first to block, with no pending action', () async {
-      final proceeds = await navigate(
-        ClientSafetyPaths.blockOf(userId: 'u2', name: 'Aigul'),
-      );
-
-      expect(proceeds, isFalse);
-      verifyNever(() => writer.write(any()));
-      expectSignInPushed();
-    });
-
-    test('cannot open the scanner', () async {
-      final proceeds = await navigate(ClientAttendancePaths.scannerOf('e1'));
-
-      expect(proceeds, isFalse);
-      verifyNever(() => writer.write(any()));
-      expectNothingPushed();
-    });
-
-    test('the sign-in drops a registration in progress', () async {
-      openRoutes.add(RegistrationRoute.name);
-
-      await navigate(ClientChatsPaths.chatOf('e1'));
-      // The push the guard made reaches the guard again, as it does in the
-      // router.
-      expect(await navigate(pushed.single), isTrue);
-
-      expect(openRoutes, [AuthWrapperRoute.name]);
-    });
-
-    test('the private invitation and the walls pass untouched (BRQ-01 R1, '
-        'BRQ-07 A2)', () async {
+    test('opens the legal documents', () async {
       for (final path in [
-        ClientEventsPaths.privateInviteOf('tok'),
-        ClientProfilePaths.profileWallOf('u1'),
-        ClientProfilePaths.requestWallOf('r1'),
+        ClientPreferencesPaths.legalDocuments,
+        ClientPreferencesPaths.legalDocumentOf(
+          documentType: 'privacy_policy',
+          documentId: 'd1',
+        ),
       ]) {
         expect(await navigate(path), isTrue, reason: path);
       }
@@ -493,35 +350,22 @@ void main() {
       verifyNever(() => writer.write(any()));
     });
 
-    test(
-      'any other page is closed and opens the sign-in (BRQ-01 R1)',
-      () async {
-        for (final path in [
-          ClientAttendancePaths.eventQrOf('e1'),
-          ClientAttendancePaths.checkOffOf('e1'),
-          ClientEventsPaths.privateLinkOf('e1'),
-          ClientEventsPaths.inviteUsersOf('e1'),
-          ClientSafetyPaths.appealOf('a1'),
-          ClientSafetyPaths.reportCaseOf('c1'),
-          ClientSafetyPaths.decisionOf('d1'),
-          ClientSafetyPaths.automatedDecisionOf('d1'),
-        ]) {
-          pushed.clear();
-          expect(await navigate(path), isFalse, reason: path);
-          expectSignInPushed();
-        }
-        verifyNever(() => writer.write(any()));
-      },
-    );
+    test('the sign-in drops a registration in progress', () async {
+      openRoutes.add(RegistrationRoute.name);
 
-    test('the account pages resume on the Profile tab (BRQ-01 S11)', () async {
+      await navigate(ClientProfilePaths.devices);
+      // The push the guard made reaches the guard again, as it does in the
+      // router.
+      expect(await navigate(pushed.single), isTrue);
+
+      expect(openRoutes, [AuthWrapperRoute.name]);
+    });
+
+    test('the account pages resume on the Profile tab', () async {
       for (final path in [
-        ClientProfilePaths.myRequests,
         ClientProfilePaths.dataExport,
         ClientProfilePaths.deleteAccount,
         ClientProfilePaths.devices,
-        ClientProfilePaths.commercial,
-        ClientSafetyPaths.blockedUsers,
         ClientNotificationsPaths.settings,
       ]) {
         pushed.clear();
@@ -533,6 +377,8 @@ void main() {
         ).called(1);
         expectSignInPushed();
       }
+      // The intent was written before the sign-in flow was pushed.
+      expect(log, everyElement('write:false'));
     });
   });
 
@@ -559,72 +405,37 @@ void main() {
   group('a signed-in user', () {
     setUp(() => signedIn = true);
 
-    test('opens a profile and drops the wall under it', () async {
-      final proceeds = await navigate(ClientProfilePaths.publicProfileOf('u1'));
-
-      expect(proceeds, isTrue);
-      expectNothingPushed();
-      final predicate =
-          verify(() => stackRouter.removeWhere(captureAny())).captured.single
-              as bool Function(RouteData<dynamic>);
-      expect(predicate(_routeNamed(ProfileWallRoute.name)), isTrue);
-      expect(predicate(_routeNamed(RequestWallRoute.name)), isFalse);
-      expect(predicate(_routeNamed(PublicProfileRoute.name)), isFalse);
-    });
-
-    test('opens a request and drops the wall under it', () async {
-      expect(await navigate(ClientProfilePaths.requestDetailOf('r1')), isTrue);
-      final predicate =
-          verify(() => stackRouter.removeWhere(captureAny())).captured.single
-              as bool Function(RouteData<dynamic>);
-      expect(predicate(_routeNamed(RequestWallRoute.name)), isTrue);
-      expect(predicate(_routeNamed(ProfileWallRoute.name)), isFalse);
-      expectNothingPushed();
-    });
-
-    test('opens the report form', () async {
-      final proceeds = await navigate(
-        ClientSafetyPaths.reportOf(kind: ReportTargetKind.event.name),
-      );
-
-      expect(proceeds, isTrue);
-      expectNothingPushed();
-    });
-
-    test('opens the account pages and the walls are refused', () async {
+    test('opens the account pages and the legal documents', () async {
       for (final path in [
-        ClientProfilePaths.myRequests,
         ClientProfilePaths.dataExport,
         ClientProfilePaths.deleteAccount,
         ClientProfilePaths.devices,
-        ClientProfilePaths.commercial,
-        ClientSafetyPaths.blockedUsers,
-        ClientAttendancePaths.eventQrOf('e1'),
-        ClientSafetyPaths.appealOf('a1'),
+        ClientNotificationsPaths.settings,
+        ClientPreferencesPaths.legalDocuments,
       ]) {
         expect(await navigate(path), isTrue, reason: path);
-      }
-      for (final path in [
-        ClientProfilePaths.profileWallOf('u1'),
-        ClientProfilePaths.requestWallOf('r1'),
-      ]) {
-        expect(await navigate(path), isFalse, reason: path);
+        await frame();
       }
       verifyNever(() => writer.write(any()));
       expectNothingPushed();
     });
+  });
 
-    test('opens the chat, the event form, block and the scanner', () async {
-      for (final path in [
-        ClientChatsPaths.chatOf('e1'),
-        ClientEventsPaths.createEvent(),
-        ClientSafetyPaths.blockOf(userId: 'u2', name: 'Aigul'),
-        ClientAttendancePaths.scannerOf('e1'),
-      ]) {
-        expect(await navigate(path), isTrue, reason: path);
-      }
-      verifyNever(() => writer.write(any()));
-      expectNothingPushed();
+  group('an account that is not active', () {
+    setUp(() => signedIn = true);
+
+    test('a suspended account opens only the legal documents', () async {
+      statusOf = UserStatus.suspended;
+
+      expect(await navigate(ClientPreferencesPaths.legalDocuments), isTrue);
+      expect(await navigate(ClientProfilePaths.devices), isFalse);
+    });
+
+    test('a deletion-pending account opens nothing', () async {
+      statusOf = UserStatus.deletionRequested;
+
+      expect(await navigate(ClientPreferencesPaths.legalDocuments), isFalse);
+      expect(await navigate(ClientProfilePaths.devices), isFalse);
     });
   });
 }

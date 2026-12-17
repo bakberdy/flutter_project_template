@@ -4,14 +4,9 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'media_purpose.g.dart';
 
-/// place_photo is uploaded by staff only (BRQ-13 S6). Trace BRQ-02 R12, BRQ-04 R7, BRQ-11 4.7.
 @JsonEnum(alwaysCreate: true, valueField: 'value')
 enum MediaPurpose {
-  avatar("avatar"),
-  cover("cover"),
-  eventPhoto("event_photo"),
-  reportEvidence("report_evidence"),
-  placePhoto("place_photo");
+  avatar("avatar");
 
   const MediaPurpose(this.value);
 

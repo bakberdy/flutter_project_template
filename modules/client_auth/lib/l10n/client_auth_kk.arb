@@ -28,7 +28,6 @@
   "authLimitRetry": "Қайталау",
   "authLimitBack": "Нөмір енгізуге оралу",
   "registrationTitle": "Тіркелу",
-  "registrationStep": "{total} қадамның {current}-қадамы",
   "registrationLoadingTitle": "Тіркелуді дайындап жатырмыз",
   "registrationLoadingDescription": "Бұл біраз уақыт алады.",
   "registrationLoadErrorTitle": "Тіркелуді ашу мүмкін болмады",
@@ -37,20 +36,13 @@
   "registrationConsentsSummary": "Бұл — Алматыдағы офлайн кездесулерге арналған тегін қолданба. Аккаунт ашу үшін Пайдаланушы келісімі мен Құпиялылық саясатын оқып, төменде қабылдаңыз.",
   "registrationTermsLink": "Пайдаланушы келісімі",
   "registrationPrivacyLink": "Құпиялылық саясаты",
-  "registrationTermsSummary": "Пайдаланушы келісімі қолданбаның қалай жұмыс істейтінін сипаттайды: оны кім пайдалана алады (18 жастан асқандар), іс-шаралар қалай жарияланады және оларға қалай қосылуға болады, қандай контентке тыйым салынған және ережелер бұзылса не болады. {appName} іс-шараларды ұйымдастырмайды: әр іс-шара үшін оның ұйымдастырушысы жауап береді.",
-  "registrationPrivacySummary": "Құпиялылық саясаты {appName} қандай дербес деректерді өңдейтінін (телефон нөмірі, аты, туған күні, қаласы және қызығушылықтары), олар не үшін қажет екенін, қанша уақыт сақталатынын және оларды қалай жүктеп алуға немесе жоюға болатынын түсіндіреді. Туған күн мен телефон нөмірі басқа адамдарға ешқашан көрсетілмейді. Өнім аналитикасы анонимді.",
+  "registrationTermsSummary": "Пайдаланушы келісімі қолданбаның қалай жұмыс істейтінін сипаттайды: оны кім пайдалана алады, іс-шаралар қалай жарияланады және оларға қалай қосылуға болады, қандай контентке тыйым салынған және ережелер бұзылса не болады. {appName} іс-шараларды ұйымдастырмайды: әр іс-шара үшін оның ұйымдастырушысы жауап береді.",
+  "registrationPrivacySummary": "Құпиялылық саясаты {appName} қандай дербес деректерді өңдейтінін (телефон нөмірі және аты), олар не үшін қажет екенін, қанша уақыт сақталатынын және оларды қалай жүктеп алуға немесе жоюға болатынын түсіндіреді. Телефон нөмірі басқа адамдарға ешқашан көрсетілмейді. Өнім аналитикасы анонимді.",
   "registrationC1Label": "Пайдаланушы келісімі мен Құпиялылық саясатын қабылдаймын және дербес деректерімді өңдеуге келісім беремін",
   "registrationC1Description": "Аккаунт ашу үшін міндетті",
   "registrationC5Label": "{appName} қолданбасынан жаңалықтар мен ұсыныстар алуға келісемін",
   "registrationC5Description": "Міндетті емес",
   "registrationContinue": "Жалғастыру",
-  "registrationBirthDateHeadline": "Туған күніңіз",
-  "registrationBirthDateDescription": "Қолданба {age} жастан асқан адамдарға арналған. Туған күніңіз басқа адамдарға ешқашан көрсетілмейді.",
-  "registrationBirthDateLabel": "Туған күні",
-  "registrationBirthDateConfirm": "Таңдау",
-  "registrationUnderAgeTitle": "Қолданба тек ересектерге арналған",
-  "registrationUnderAgeDescription": "Аккаунтты {age} жастан бастап ашуға болады. Аккаунт ашылған жоқ.",
-  "registrationUnderAgeBack": "Қолданбаға оралу",
   "registrationProfileHeadline": "Өзіңіз туралы",
   "registrationProfileDescription": "Бұл атты басқа адамдар көреді.",
   "registrationNameLabel": "Аты",
@@ -59,25 +51,17 @@
   "registrationNameTooLong": "{count} таңбадан аспауы керек",
   "registrationNameInvalid": "Бұл атты пайдалануға болмайды. {min}–{max} таңбадан тұратын ат енгізіңіз.",
   "registrationNameNotAllowed": "Бұл ат Қауымдастық ережелеріне сай емес. Басқасын таңдаңыз.",
-  "registrationInterestsTitle": "Қызығушылықтар",
-  "registrationInterestsDescription": "Міндетті емес. Лентада не көргіңіз келетінін таңдаңыз.",
-  "registrationCityLabel": "Қала",
   "registrationSubmit": "Аккаунт ашу",
   "registrationErrorConsentRequired": "Жалғастыру үшін Пайдаланушы келісімі мен Құпиялылық саясатын қабылдаңыз.",
-  "registrationErrorUnderAge": "Аккаунтты {age} жастан бастап ашуға болады.",
-  "registrationErrorBlocked": "Бұл нөмірмен тіркелу {date} дейін қолжетімсіз.",
-  "registrationErrorBlockedNoDate": "Бұл нөмірмен тіркелу уақытша қолжетімсіз.",
   "registrationErrorTokenInvalid": "Кіру уақыты аяқталды. Телефон нөмірін қайта енгізіңіз.",
   "registrationErrorDocumentsChanged": "Құжаттар жаңартылды. Тіркелуді жауып, қайта бастаңыз.",
-  "registrationErrorCatalogInvalid": "Таңдалған қала немесе қызығушылықтар енді қолжетімсіз. Қайта таңдаңыз.",
   "registrationErrorAlreadyRegistered": "Бұл нөмірдің аккаунты бар. Соған кіріңіз.",
   "registrationErrorRateLimited": "Тым көп әрекет. Сағат {time}-де қайталаңыз.",
   "registrationErrorRateLimitedNoTime": "Тым көп әрекет. Кейінірек қайталаңыз.",
   "registrationPersonalDataLink": "Дербес деректерді өңдеуге келісім",
-  "registrationPersonalDataSummary": "Осы келісімді бере отырып, сіз аккаунтыңызды ашу және жүргізу үшін {appName} қолданбасына телефон нөміріңізді, атыңызды, туған күніңізді, қалаңызды және қызығушылықтарыңызды өңдеуге рұқсат бересіз. Аккаунтты жою арқылы келісімді қайтарып алуға болады.",
+  "registrationPersonalDataSummary": "Осы келісімді бере отырып, сіз аккаунтыңызды ашу және жүргізу үшін {appName} қолданбасына телефон нөміріңізді және атыңызды өңдеуге рұқсат бересіз. Аккаунтты жою арқылы келісімді қайтарып алуға болады.",
   "registrationMarketingLink": "Жаңалықтар мен ұсыныстар алуға келісім",
   "registrationMarketingSummary": "Осы келісіммен {appName} сізге қолданба жаңалықтары мен ұсыныстарын жібере алады. Ол міндетті емес, аккаунтқа әсер етпейді және кез келген уақытта қайтарып алынады.",
-  "registrationBlockedTitle": "Тіркелу қолжетімсіз",
   "registrationErrorRateLimitedOn": "Тым көп әрекет. {date}, сағат {time}-де қайталаңыз.",
   "registrationErrorSessionNotSaved": "Аккаунт ашылды. Жалғастыру үшін кіріңіз.",
   "authOr": "немесе",
@@ -98,22 +82,6 @@
   "phoneVerificationLinkDeletedAccount": "Жойылған пайдаланушы",
   "phoneVerificationLinkExpired": "Растау мерзімі өтті. Телефон нөмірін қайта енгізіңіз.",
   "phoneVerificationLinkNotAllowed": "Бұл аккаунттарды байланыстыру мүмкін емес.",
-  "riskAckTitle": "Қатысу алдында",
-  "riskAckOrganizerTitle": "Жариялау алдында",
-  "riskAckHeadline": "Сіз өз тәуекеліңізбен қатысасыз",
-  "riskAckBody": "{appName} іс-шараларды ұйымдастырмайды, бағаламайды және онда болатын жағдайларға кепілдік бермейді. Сіз өз тәуекеліңізбен қатысасыз. Іс-шара үшін Ұйымдастырушы жауап береді.",
-  "riskAckOrganizerBody": "{appName} іс-шараларды ұйымдастырмайды. {appName} жария іс-шараны лентада көрінбес бұрын қарай алады, ал екі адамға арналған немесе жынысы бойынша шектелген іс-шараны әрдайым қарайды; сондай-ақ ережелерді бұзатын іс-шараны жасыруы немесе жоюы мүмкін. Қарау іс-шараға, орынға және келетін адамдарға ешқандай кепілдік бермейді. Ұйымдастырушы ретінде сіз өз іс-шараңыз үшін жауап бересіз және Ұйымдастырушы шарттарын қабылдайсыз.",
-  "riskAckCommunityRulesLink": "Қауымдастық ережелері",
-  "riskAckOrganizerTermsLink": "Ұйымдастырушы шарттары",
-  "riskAckCommunityRulesSummary": "Қауымдастық ережелері адамдардың іс-шараларда және олардың айналасында өзін қалай ұстайтынын сипаттайды: құрмет, қудалаусыз, өшпенділіксіз, заңсыз мазмұнсыз және шағымнан кейін не болатыны. Бұзған адам қолданбаға қолжетімділігін жоғалтуы мүмкін.",
-  "riskAckOrganizerTermsSummary": "Ұйымдастырушы шарттары Ұйымдастырушының нені жауап беретінін сипаттайды: іс-шара сипаттамасының дұрыстығы, орын және келетін адамдар, Қауымдастық ережелерін сақтау. {appName} іс-шараларды ұйымдастырмайды және кепілдік бермейді.",
-  "riskAckCheckboxLabel": "Мен мұны оқыдым және қабылдаймын",
-  "riskAckCheckboxDescription": "Міндетті",
-  "riskAckContinue": "Жалғастыру",
-  "riskAckDecline": "Қазір емес",
-  "riskAckLoadErrorTitle": "Бұл қадамды ашу мүмкін болмады",
-  "riskAckLoadingTitle": "Жүктелуде",
-  "riskAckSaveFailed": "Жауабыңызды сақтау мүмкін болмады. Қайта көріңіз.",
   "appUpdateBannerTitle": "Жаңа нұсқа қолжетімді",
   "@appUpdateBannerTitle": {
     "description": "Title of the dismissible banner shown when a newer app version exists (BRQ-01 S9.2)."
@@ -198,27 +166,6 @@
     }
   },
   "@registrationMarketingSummary": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "@riskAckBody": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "@riskAckOrganizerBody": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "@riskAckOrganizerTermsSummary": {
     "placeholders": {
       "appName": {
         "type": "String"

@@ -16,7 +16,7 @@ class UserDeletionRequest {
   const UserDeletionRequest({
     required this.confirmed,
 
-    /// consent_withdrawn records the C1 withdrawal. Trace BRQ-02 A7.
+    /// consent_withdrawn records the withdrawal of consent.
     required this.reason,
   });
 
@@ -31,7 +31,7 @@ class UserDeletionRequest {
   )
   final UserDeletionRequestConfirmed confirmed;
 
-  /// consent_withdrawn records the C1 withdrawal. Trace BRQ-02 A7.
+  /// consent_withdrawn records the withdrawal of consent.
   @JsonKey(
     required: true,
     disallowNullValue: true,

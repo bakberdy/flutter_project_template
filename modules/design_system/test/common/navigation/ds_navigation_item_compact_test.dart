@@ -1,10 +1,9 @@
 import 'package:design_system/design_system.dart';
 import 'package:design_system/src/common/actions/internal/ds_action_frame.dart';
-import 'package:design_system/ui_desktop.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../support/desktop_harness.dart';
+import '../../support/app_harness.dart';
 import '../../support/package_assets.dart';
 
 void main() {
@@ -34,10 +33,10 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     var taps = 0;
-    await pumpDesktop(tester, item(onPressed: () => taps++));
+    await pumpApp(tester, item(onPressed: () => taps++));
     expect(find.text('Пользователи'), findsNothing);
     expect(find.byType(DsIcon), findsOneWidget);
-    expect(find.byType(DsTooltip), findsOneWidget);
+    expect(find.byType(Tooltip), findsOneWidget);
     expect(
       tester.getSize(find.byType(DsNavigationItem)),
       const Size(64, 48),
@@ -59,7 +58,7 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    await pumpDesktop(
+    await pumpApp(
       tester,
       item(
         selected: true,
@@ -86,7 +85,7 @@ void main() {
   });
 
   testWidgets('vertical layout ignores showLabel', (tester) async {
-    await pumpDesktop(
+    await pumpApp(
       tester,
       SizedBox(
         width: 80,

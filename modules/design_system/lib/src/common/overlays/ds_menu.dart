@@ -2,8 +2,6 @@ import 'package:design_system/src/common/actions/ds_button.dart';
 import 'package:design_system/src/common/containers/ds_divider.dart';
 import 'package:design_system/src/common/lists/ds_settings_row.dart';
 import 'package:design_system/src/common/overlays/ds_menu_item.dart';
-import 'package:design_system/src/common/overlays/ds_popover.dart';
-import 'package:design_system/src/common/overlays/ds_popover_placement.dart';
 import 'package:design_system/src/common/overlays/internal/ds_menu_row.dart';
 import 'package:design_system/src/common/overlays/internal/ds_overlay_route.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
@@ -58,24 +56,17 @@ class DsMenu extends StatelessWidget {
   /// Figma `Title`; null is `Show Title=false`.
   final String? title;
 
-  /// Opens a menu of [items] beside the widget of [anchorContext] (window
-  /// width from 840 dp: a popover with an Actions or, with [selection], a
-  /// Selection menu) or in a bottom sheet (narrower: a Sheet menu under
-  /// [title]; [useRootNavigator] lifts it above a nested navigator).
-  /// [alignEnd] lines the popover's end edge up with the anchor's instead of
-  /// centring it. Choosing a row closes the menu, then runs the row's callback.
-  /// Completes when the menu is closed.
+  /// Opens a menu of [items] in a bottom sheet (a Sheet menu under [title];
+  /// [useRootNavigator] lifts it above a nested navigator). Choosing a row
+  /// closes the menu, then runs the row's callback. Completes when the menu is
+  /// closed.
   static Future<void> show(
     BuildContext anchorContext, {
     required List<DsMenuItem> items,
     String? title,
     bool selection = false,
-    DsPopoverPlacement placement = DsPopoverPlacement.bottom,
-    bool alignEnd = false,
     bool useRootNavigator = false,
   }) async {
-    final wide =
-        MediaQuery.sizeOf(anchorContext).width >= DsSize.breakpointExpanded;
     VoidCallback? chosen;
     List<DsMenuItem> closing(BuildContext context) => [
       for (final item in items)
@@ -95,33 +86,18 @@ class DsMenu extends StatelessWidget {
         ),
     ];
 
-    if (wide) {
-      await DsPopover.show<void>(
-        anchorContext,
-        placement: placement,
-        alignEnd: alignEnd,
-        showArrow: false,
-        padded: false,
-        builder: (context) => DsMenu(
+    await DsBottomSheet.show<void>(
+      anchorContext,
+      useRootNavigator: useRootNavigator,
+      builder: (context) => DsBottomSheet<void>(
+        title: title,
+        child: DsMenu(
           items: closing(context),
-          title: title,
-          type: selection ? DsMenuType.selection : DsMenuType.actions,
+          type: DsMenuType.sheet,
+          selection: selection,
         ),
-      );
-    } else {
-      await DsBottomSheet.show<void>(
-        anchorContext,
-        useRootNavigator: useRootNavigator,
-        builder: (context) => DsBottomSheet<void>(
-          title: title,
-          child: DsMenu(
-            items: closing(context),
-            type: DsMenuType.sheet,
-            selection: selection,
-          ),
-        ),
-      );
-    }
+      ),
+    );
     chosen?.call();
   }
 

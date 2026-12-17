@@ -10,11 +10,11 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-/// Saves the edited profile (BRQ-02 S4.1, BRQ-01 R11). The name is checked
-/// first (2–40 characters after trimming): an invalid name sends nothing
-/// and returns a [DisplayNameFailure]. A failed save is tracked once,
-/// without any profile value. A saved profile tells [OwnProfileChanges], so
-/// the own profile reloads.
+/// Saves the edited profile. The name is checked first (2–40 characters
+/// after trimming): an invalid name sends nothing and returns a
+/// [DisplayNameFailure]. A failed save is tracked once, without any profile
+/// value. A saved profile tells [OwnProfileChanges], so the own profile
+/// reloads.
 @lazySingleton
 class SaveProfileUseCase extends UseCase<EditableProfile, EditableProfile> {
   SaveProfileUseCase(this._repository, this._changes);

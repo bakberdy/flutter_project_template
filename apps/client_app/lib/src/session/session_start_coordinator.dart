@@ -12,7 +12,7 @@ import 'package:shared/shared.dart';
 /// - After an expired session the `SessionEndCoordinator` ends the re-sign-in
 ///   ([completeReSignIn]); nothing resumes.
 /// - Otherwise the user is reloaded and the wait ends when the load settles.
-///   With a loaded user the flow is removed, a registration selects the Feed,
+///   With a loaded user the flow is removed, a registration selects Home,
 ///   the sequence waits for the route to leave the navigator (a prompt opened
 ///   earlier would leave with it) and the pending intent resumes. When the
 ///   load fails the flow is removed and the pages above the shell close, so
@@ -95,8 +95,8 @@ class SessionStartCoordinator {
     }
 
     final registered = closeFlows();
-    // A pending tab requested later wins over the Feed.
-    if (registered) tabSelection.request(ClientMainTab.feed);
+    // A pending tab requested later wins over Home.
+    if (registered) tabSelection.request(ClientMainTab.home);
     await flowLeft();
     if (_disposed) return;
     await resumeIntent(user);

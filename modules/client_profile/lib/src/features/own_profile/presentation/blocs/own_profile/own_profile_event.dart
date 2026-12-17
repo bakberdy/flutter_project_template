@@ -7,8 +7,4 @@ sealed class OwnProfileEvent with _$OwnProfileEvent {
 
   /// Retry after a failure, or pull to refresh.
   const factory OwnProfileEvent.retried() = OwnProfileRetried;
-
-  /// The interface language changed (BRQ-14 AC2): the city, the interests
-  /// and the reasons load again in it.
-  const factory OwnProfileEvent.languageChanged() = OwnProfileLanguageChanged;
 }

@@ -3,15 +3,11 @@ import 'package:equatable/equatable.dart';
 
 /// The inline actions of a push (contract `NotificationPushAction`).
 enum PushAction {
-  /// N6 "I'm coming": records the Attendance Confirmation (BRQ-10 AC3).
-  confirmAttendance,
-
-  /// Every marketing push: opens the C5 checkbox (BRQ-10 S2 step 3).
+  /// Every marketing push: opens the marketing consent checkbox.
   turnOffMarketing,
   unknown;
 
   static PushAction fromKey(String? key) => switch (key) {
-    'confirm_attendance' => confirmAttendance,
     'turn_off_marketing' => turnOffMarketing,
     _ => unknown,
   };

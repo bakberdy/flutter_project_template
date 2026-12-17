@@ -1,7 +1,6 @@
-// The own profile screen states (BRQ-02 S1, S3, AC1): first load, offline,
-// error with Retry, a refresh that fails, the guest, the entries to Edit,
-// Settings and Appeal, words and layout, in the Profile tab composition
-// (`OwnProfileHost`).
+// The own profile screen states: first load, offline, error with Retry, a
+// refresh that fails, the guest, the entries to Edit and Settings, words and
+// layout, in the Profile tab composition (`OwnProfileHost`).
 import 'package:client_profile/client_profile.dart';
 import 'package:client_profile/src/features/own_profile/presentation/widgets/own_profile_skeleton.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -30,7 +29,7 @@ Future<ClientTestRouter> _pump(
   final env = await ClientFakeEnvironment.create(viewer: viewer);
   addTearDown(env.dispose);
   _l10n = await ClientProfileLocalizations.delegate.load(locale);
-  (seed ?? (server) => server.seedOwn(reputation: const FakeReputation()))(
+  (seed ?? (server) => server.seedOwn())(
     sl<FakeProfileServer>(),
   );
   before?.call(FakeCallControl.instance);
@@ -56,7 +55,6 @@ void main() {
       // screen exists (apps/client_app); the module itself must still never
       // show a profile without a session.
       expect(find.byType(ProfileHeader), findsNothing);
-      expect(find.byType(ReliabilityCard), findsNothing);
       expect(find.byType(DsAnswerPage), findsOneWidget);
     });
   });
@@ -79,25 +77,6 @@ void main() {
       await settleClient(tester);
       expect(shell.pushedPaths, [OwnProfileTestPaths.settings]);
     });
-
-    testWidgets('Appeal opens the appeal of the automated decision', (
-      tester,
-    ) async {
-      final shell = await _pump(
-        tester,
-        seed: (server) => server.seedOwn(
-          reliabilityPercent: 40,
-          confirmationsCounted: 6,
-          restriction: FakeRestriction(since: DateTime.utc(2026, 11, 3)),
-        ),
-      );
-      await tester.tap(
-        find.widgetWithText(DsButton, _l10n.ownReliabilityAppeal),
-      );
-      await settleClient(tester);
-      expect(shell.pushedPaths, hasLength(1));
-      expect(shell.pushedPaths.single, contains('decision-1'));
-    });
   });
 
   group('load states', () {
@@ -110,7 +89,6 @@ void main() {
       );
       expect(find.byType(OwnProfileSkeleton), findsOneWidget);
       expect(find.byType(ProfileHeader), findsNothing);
-      expect(find.byType(ReliabilityCard), findsNothing);
       FakeCallControl.instance.release(FakeOwnProfileRemoteDataSource.getOp);
       await settleClient(tester);
       expect(find.byType(ProfileHeader), findsOneWidget);
@@ -139,7 +117,6 @@ void main() {
       );
       expect(find.text(_l10n.ownProfileErrorTitle), findsOneWidget);
       expect(_retry(), findsOneWidget);
-      expect(find.byType(ReliabilityCard), findsNothing);
     });
 
     testWidgets('pull to refresh that fails keeps the profile on screen', (
@@ -166,14 +143,14 @@ void main() {
       tester,
     ) async {
       await _pump(tester);
-      sl<FakeProfileServer>().own.eventsAttended = 11;
+      sl<FakeProfileServer>().own.displayName = 'Dana Ospan';
       await tester.fling(
         find.byType(CustomScrollView),
         const Offset(0, 500),
         1000,
       );
       await settleClient(tester);
-      expect(find.text('11'), findsOneWidget);
+      expect(find.text('Dana Ospan'), findsOneWidget);
     });
   });
 
@@ -209,7 +186,7 @@ void main() {
   });
 
   group('layout', () {
-    testClientLayouts('own profile, restricted, long texts', (
+    testClientLayouts('own profile, long name', (
       tester,
       layout,
     ) async {
@@ -217,25 +194,6 @@ void main() {
       addTearDown(env.dispose);
       sl<FakeProfileServer>().seedOwn(
         displayName: 'Aliya-Gulnara Zhaksylykova-Bekmuratkyzy',
-        interestIds: [
-          for (final category
-              in sl<FakeCatalogRemoteDataSource>().seededCategories)
-            category.id,
-        ],
-        languages: const ['ru', 'kk', 'en', 'other'],
-        reputation: const FakeReputation(forceMajeureCancellations90d: 2),
-        isCommercial: true,
-        commercialSetBy: 'moderator',
-        reliabilityPercent: 40,
-        confirmationsCounted: 6,
-        restriction: FakeRestriction(
-          since: DateTime.utc(2026, 11, 3),
-          reason:
-              'The reliability of 40 % is below the 50 % threshold after six '
-              'confirmed events, so Open events behave as Approval events '
-              'for you until it recovers.',
-          appealStatus: 'under_review',
-        ),
       );
       await layout.pump(
         tester,

@@ -24,14 +24,12 @@ void main() {
   tearDown(() => router.dispose());
 
   final cases = <String, String>{
-    '/home': FeedTabRoute.name,
-    '/home/my-events': MyEventsTabRoute.name,
+    '/home': HomeTabRoute.name,
     '/home/notifications': NotificationsTabRoute.name,
     '/home/profile': UserProfileRoute.name,
     '/home/profile/appearance': UserPreferencesAppearanceRoute.name,
     '/home/profile/locale': UserPreferencesLocaleRoute.name,
     '/devices': SessionsRoute.name,
-    '/commercial': CommercialRoute.name,
     '/documents': LegalDocumentsRoute.name,
     '/documents/privacy_policy/d1': LegalDocumentRoute.name,
   };

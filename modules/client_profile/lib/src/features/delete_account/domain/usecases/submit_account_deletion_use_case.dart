@@ -7,7 +7,7 @@ import 'package:client_profile/src/features/delete_account/domain/repositories/a
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
-/// Requests the deletion of the account (BRQ-02 S5 step 2, R7, AC8, A7).
+/// Requests the deletion of the account.
 /// The server revokes every session at once and returns the latest date of
 /// erasure. A failure is tracked once.
 @lazySingleton

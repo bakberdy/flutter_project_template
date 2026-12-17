@@ -109,43 +109,6 @@ void main() {
       await tester.pump();
       expect(shell.signInRequested, isTrue);
     });
-
-    testWidgets('asks for the phone, then the risk acknowledgment', (
-      tester,
-    ) async {
-      final (_, shell) = await start(
-        tester,
-        const ClientViewer.signedIn(
-          phoneVerified: false,
-          participantRiskAcknowledged: false,
-        ),
-      );
-      final cleared = await shell.beforeFirstJoinGate.ensure(
-        AcknowledgmentKind.participant,
-      );
-      expect(cleared.getOrElse(() => false), isTrue);
-      expect(shell.phoneVerificationPrompts, 1);
-      expect(shell.riskAcknowledgmentPrompts, [AcknowledgmentKind.participant]);
-      // Both are given now: a second check asks nothing.
-      await shell.beforeFirstJoinGate.ensure(AcknowledgmentKind.participant);
-      expect(shell.phoneVerificationPrompts, 1);
-      expect(shell.riskAcknowledgmentPrompts, hasLength(1));
-    });
-
-    testWidgets('a declined risk acknowledgment does not clear the check', (
-      tester,
-    ) async {
-      final (_, shell) = await start(
-        tester,
-        const ClientViewer.signedIn(organizerRiskAcknowledged: false),
-      );
-      shell.riskAcknowledgmentAnswer = false;
-      final cleared = await shell.beforeFirstJoinGate.ensure(
-        AcknowledgmentKind.organizer,
-      );
-      expect(cleared.getOrElse(() => true), isFalse);
-      expect(shell.riskAcknowledgmentPrompts, [AcknowledgmentKind.organizer]);
-    });
   });
 
   group('the data layer', () {
@@ -163,26 +126,6 @@ void main() {
       );
       expect(result, isA<ApiException>());
       expect(env.apiRequestsWithoutFake, contains('GET /v1/anything'));
-    });
-
-    testWidgets('the catalog is seeded in three languages', (tester) async {
-      await start(tester, ClientViewer.guest);
-      final catalog = sl<CatalogRepository>();
-      for (final (code, almaty) in [
-        ('en', 'Almaty'),
-        ('ru', 'Алматы'),
-        ('kk', 'Алматы'),
-      ]) {
-        final cities = (await catalog.cities(languageCode: code)).getOrElse(
-          () => const [],
-        );
-        expect(cities.first.name, almaty);
-        expect(cities.first.isDefault, isTrue);
-        final categories = (await catalog.categories(
-          languageCode: code,
-        )).getOrElse(() => const []);
-        expect(categories, hasLength(8));
-      }
     });
 
     testWidgets('failNextTimeout and failNextOffline map to their failures', (

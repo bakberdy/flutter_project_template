@@ -242,26 +242,22 @@ abstract final class DataDisplayFolder {
           name: variant,
           builder: (context) => ActionStage(
             width: ActionKnobs.width(context),
-            child: _DesktopLook(
-              // Widgetbook knob name. hardcoded-ui-text: allow
-              enabled: DataDisplayKnobs.flag(context, 'Desktop theme'),
-              child: DsStatusLabel(
-                label: DataDisplayKnobs.text(
-                  context,
-                  DataDisplayKnobs.statusLabel,
-                  DataDisplayKnobs.longStatusLabel,
-                ),
-                tone: tone,
-                // Widgetbook knob name. hardcoded-ui-text: allow
-                icon:
-                    DataDisplayKnobs.flag(
-                      context,
-                      'Show icon',
-                      initialValue: true,
-                    )
-                    ? icon
-                    : null,
+            child: DsStatusLabel(
+              label: DataDisplayKnobs.text(
+                context,
+                DataDisplayKnobs.statusLabel,
+                DataDisplayKnobs.longStatusLabel,
               ),
+              tone: tone,
+              // Widgetbook knob name. hardcoded-ui-text: allow
+              icon:
+                  DataDisplayKnobs.flag(
+                    context,
+                    'Show icon',
+                    initialValue: true,
+                  )
+                  ? icon
+                  : null,
             ),
           ),
         ),
@@ -675,16 +671,4 @@ abstract final class DataDisplayFolder {
         ),
     ],
   );
-}
-
-/// The component as the Web Admin shows it while [enabled].
-class _DesktopLook extends StatelessWidget {
-  const _DesktopLook({required this.enabled, required this.child});
-
-  final bool enabled;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      enabled ? DsDesktopTheme(child: child) : child;
 }

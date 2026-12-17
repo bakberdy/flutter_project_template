@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
 /// The legal documents from every place that offers them, on the real app with
-/// its real router and guard (BRQ-14 S2.4, AC5).
+/// its real router and guard.
 const _link = 'Documents and rules';
 const _type = 'terms_of_service';
 

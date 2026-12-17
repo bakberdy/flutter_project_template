@@ -246,7 +246,7 @@ mixin _$SessionsState {
 /// on screen with Retry loading; cleared by a successful load.
  Failure? get listFailure;/// The failure of the last revoke, shown once.
  Failure? get transientActionFailure; String? get revokingSessionId; bool get revokingOthers;/// This device's own session was revoked: the user is signed out
-/// (Story 101.5).
+///.
  bool get signedOutThisDevice;
 /// Create a copy of SessionsState
 /// with the given fields replaced by the non-null parameter values.
@@ -349,7 +349,7 @@ class _SessionsState extends SessionsState {
 @override final  String? revokingSessionId;
 @override@JsonKey() final  bool revokingOthers;
 /// This device's own session was revoked: the user is signed out
-/// (Story 101.5).
+///.
 @override@JsonKey() final  bool signedOutThisDevice;
 
 /// Create a copy of SessionsState

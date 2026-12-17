@@ -1,7 +1,6 @@
 import 'package:core/core.dart';
 
-/// Failures only, with type and source: never a name or a profile value
-/// (BRQ-14 anonymous analytics).
+/// Failures only, with type and source: never a name or a profile value.
 final class ProfileEditorUseCaseEvent extends AnalyticsEvent {
   const ProfileEditorUseCaseEvent({required super.name, super.properties});
 

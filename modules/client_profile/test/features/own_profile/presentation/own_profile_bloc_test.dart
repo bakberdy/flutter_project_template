@@ -42,7 +42,7 @@ void main() {
     expect(bloc.state.profile, profile());
   });
 
-  test('a saved edit loads the profile again (Story 102.3, D2)', () async {
+  test('a saved edit loads the profile again', () async {
     answerWith(Right(profile()));
     final changes = OwnProfileChanges();
     final bloc = OwnProfileBloc(useCase, changes);
@@ -110,23 +110,5 @@ void main() {
     await bloc.stream.firstWhere((s) => s.status.isSuccess);
 
     verify(() => useCase(any())).called(1);
-  });
-
-  test('a new language is not dropped while a load runs, whose answer is '
-      '(BRQ-14 AC2)', () async {
-    final old = Completer<Either<Failure, OwnProfile>>();
-    when(() => useCase(any())).thenAnswer((_) => old.future);
-    final bloc = build()..add(const OwnProfileEvent.started());
-    await pumpEventQueue();
-
-    answerWith(Right(profile()));
-    bloc.add(const OwnProfileEvent.languageChanged());
-    await pumpEventQueue();
-    old.complete(const Left(NoConnectionFailure(source: 'old')));
-    await pumpEventQueue();
-
-    expect(bloc.state.status.isSuccess, isTrue);
-    expect(bloc.state.profile, profile());
-    verify(() => useCase(any())).called(2);
   });
 }

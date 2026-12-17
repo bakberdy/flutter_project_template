@@ -35,40 +35,14 @@ class MockLegalDocumentsRepository extends Mock
 class MockLegalDocumentTextRepository extends Mock
     implements LegalDocumentTextRepository {}
 
-class MockCatalogRepository extends Mock implements CatalogRepository {}
-
-class MockGuestChoicesStore extends Mock implements GuestChoicesStore {}
-
 /// The current documents of the backend's static reader.
 final List<LegalDocument> currentDocuments = [
   for (final type in LegalDocumentType.values)
     LegalDocument(type: type, version: '1.0', title: 'Title ${type.name}'),
 ];
 
-const almaty = CatalogCity(
-  id: '2a28dc09-fb56-53ec-ad97-5bca5d84256a',
-  slug: 'almaty',
-  name: 'Almaty',
-  isDefault: true,
-);
-
-const volleyball = CatalogCategory(
-  id: '11111111-1111-5111-8111-111111111111',
-  slug: 'volleyball',
-  name: 'Volleyball',
-  position: 0,
-);
-
-RegistrationData registrationData({
-  List<CatalogCategory> categories = const [],
-  GuestChoices guestChoices = const GuestChoices(),
-}) => RegistrationData(
-  documents: currentDocuments,
-  cities: const [almaty],
-  categories: categories,
-  defaultCityId: almaty.id,
-  guestChoices: guestChoices,
-);
+RegistrationData registrationData() =>
+    RegistrationData(documents: currentDocuments);
 
 /// A held token, valid for 30 minutes from [now].
 RegistrationToken registrationToken(DateTime now) => RegistrationToken(
@@ -98,8 +72,6 @@ BackendFailure registrationBackendFailure(
 /// repositories.
 class RegistrationHarness {
   RegistrationHarness() {
-    when(guestChoices.read)
-        .thenAnswer((_) async => const Right(GuestChoices()));
     // The document sheets read the text from the server; here it fails, so
     // they keep the local summary.
     when(
@@ -115,19 +87,17 @@ class RegistrationHarness {
     );
     GetIt.instance.registerFactory<RegistrationBloc>(
       () => RegistrationBloc(
-        LoadRegistrationDataUseCase(legalDocuments, catalogs, guestChoices),
+        LoadRegistrationDataUseCase(legalDocuments),
         RegisterUserUseCase(repository, tokenHolder),
       ),
     );
   }
 
-  final guestChoices = MockGuestChoicesStore();
   final legalDocumentTexts = MockLegalDocumentTextRepository();
 
   final MockRegistrationRepository repository = MockRegistrationRepository();
   final MockLegalDocumentsRepository legalDocuments =
       MockLegalDocumentsRepository();
-  final MockCatalogRepository catalogs = MockCatalogRepository();
   final RegistrationTokenHolder tokenHolder = InMemoryRegistrationTokenHolder();
   final CoreNavigationBloc navigation = CoreNavigationBloc();
 
@@ -137,41 +107,30 @@ class RegistrationHarness {
 
   static void setUpAll() {
     registerFallbackValue(
-      RegistrationSubmission(
+      const RegistrationSubmission(
         registrationToken: 'token',
         c5Granted: false,
-        documents: const [],
-        dateOfBirth: DateTime(2000),
+        documents: [],
         displayName: 'Name',
-        interestIds: const [],
-        cityId: almaty.id,
       ),
     );
     registerFallbackValue(
-      RegisterUserParams(
+      const RegisterUserParams(
         c1Granted: true,
         c5Granted: false,
-        documents: const [],
-        dateOfBirth: DateTime(2000),
+        documents: [],
         displayName: 'Name',
-        interestIds: const [],
-        cityId: almaty.id,
       ),
     );
   }
 
-  /// The repositories answer with the current documents, Almaty and
-  /// [categories].
-  void stubData({List<CatalogCategory> categories = const []}) {
+  /// The repository answers with the current documents.
+  void stubData() {
     when(
       () => legalDocuments.currentDocuments(
         languageCode: any(named: 'languageCode'),
       ),
     ).thenAnswer((_) async => Right(currentDocuments));
-    when(() => catalogs.cities(languageCode: any(named: 'languageCode')))
-        .thenAnswer((_) async => const Right([almaty]));
-    when(() => catalogs.categories(languageCode: any(named: 'languageCode')))
-        .thenAnswer((_) async => Right(categories));
   }
 
   void answerRegister(RegisterResult result) =>
@@ -216,7 +175,7 @@ class RegistrationHarness {
   }
 }
 
-/// Stands for the guest shell under the registration.
+/// Stands for the shell under the registration.
 class RegistrationShellPage extends StatelessWidget {
   const RegistrationShellPage({super.key});
 

@@ -15,7 +15,7 @@ Options:
 
 Examples:
   dart run tool/generation/create_feature_module.dart client_orders
-  dart run tool/generation/create_feature_module.dart admin_reports --feature reports
+  dart run tool/generation/create_feature_module.dart example_reports --feature reports
 ''';
 
 Future<void> main(List<String> arguments) async {

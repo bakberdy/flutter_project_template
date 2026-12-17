@@ -11,8 +11,8 @@ an unknown new group or an unreadable value fails `make config`, naming it.
 
 The files are source data and are not edited by hand: re-export from Figma and
 replace them, then run `make config`. It writes
-`modules/design_system/lib/src/foundation/tokens/kezin_palette.g.dart` (the
-`light` and `dark` values of `KezinPalette`). Never edit a hex value in Dart.
+`modules/design_system/lib/src/foundation/tokens/ds_palette.g.dart` (the
+`light` and `dark` values of `DsPalette`). Never edit a hex value in Dart.
 The JSON does not ship in the app.
 
 `Dark.tokens.json` currently carries a provisional correction of `Brand`

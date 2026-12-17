@@ -5,10 +5,8 @@ import 'package:client_auth/src/features/registration/domain/entities/registrati
 import 'package:client_auth/src/features/registration/domain/failures/consent_required_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/display_name_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/identity_already_registered_failure.dart';
-import 'package:client_auth/src/features/registration/domain/failures/registration_age_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_session_not_saved_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_token_invalid_failure.dart';
-import 'package:client_auth/src/features/registration/domain/rules/registration_age.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/load_registration_data_use_case.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/register_user_use_case.dart';
 import 'package:clock/clock.dart';
@@ -23,149 +21,33 @@ import '../../../../support/registration_harness.dart';
 /// 2026-11-27 10:00 in Asia/Almaty (UTC+5).
 final _now = DateTime.utc(2026, 11, 27, 5);
 
-/// 17 years and 364 days before 2026-11-27.
-final _almost18 = DateTime(2008, 11, 28);
-
-/// 18 years exactly on 2026-11-27.
-final _exactly18 = DateTime(2008, 11, 27);
-
 Failure? _failure<T>(Either<Failure, T> result) =>
     result.fold((failure) => failure, (_) => null);
 
 void main() {
   setUpAll(RegistrationHarness.setUpAll);
 
-  group('RegistrationAge (R10, AC10)', () {
-    test('17 years 364 days is under 18; 18 today is an adult', () {
-      expect(RegistrationAge.isAdultAt(_almost18, _now), isFalse);
-      expect(RegistrationAge.isAdultAt(_exactly18, _now), isTrue);
-    });
-
-    test('counts on the Asia/Almaty date, not the device date', () {
-      // 2026-11-26 19:00 UTC is already 2026-11-27 00:00 in Almaty.
-      expect(
-        RegistrationAge.isAdultAt(_exactly18, DateTime.utc(2026, 11, 26, 19)),
-        isTrue,
-      );
-      // 2026-11-26 18:59 UTC is still 2026-11-26 23:59 in Almaty.
-      expect(
-        RegistrationAge.isAdultAt(
-          _exactly18,
-          DateTime.utc(2026, 11, 26, 18, 59),
-        ),
-        isFalse,
-      );
-    });
-
-    test('a 29 February birthday is reached on 1 March', () {
-      final leap = DateTime(2008, 2, 29);
-      expect(
-        RegistrationAge.isAdultAt(leap, DateTime.utc(2026, 2, 28, 12)),
-        isFalse,
-      );
-      expect(
-        RegistrationAge.isAdultAt(leap, DateTime.utc(2026, 3, 1, 12)),
-        isTrue,
-      );
-    });
-  });
-
   group('LoadRegistrationDataUseCase', () {
     late MockLegalDocumentsRepository legalDocuments;
-    late MockCatalogRepository catalogs;
-    late MockGuestChoicesStore guestChoices;
 
     setUp(() {
       legalDocuments = MockLegalDocumentsRepository();
-      catalogs = MockCatalogRepository();
-      guestChoices = MockGuestChoicesStore();
-      when(guestChoices.read)
-          .thenAnswer((_) async => const Right(GuestChoices()));
       when(() => legalDocuments.currentDocuments(languageCode: 'kk'))
           .thenAnswer((_) async => Right(currentDocuments));
-      when(() => catalogs.cities(languageCode: 'kk'))
-          .thenAnswer((_) async => const Right([almaty]));
-      when(() => catalogs.categories(languageCode: 'kk'))
-          .thenAnswer((_) async => const Right([]));
     });
 
-    test('loads the documents and catalogs in the language', () async {
-      final result = await LoadRegistrationDataUseCase(
-        legalDocuments,
-        catalogs,
-        guestChoices,
-      )('kk');
+    test('loads the documents in the language', () async {
+      final result = await LoadRegistrationDataUseCase(legalDocuments)('kk');
 
       expect(result, Right<Failure, Object>(registrationData()));
     });
 
-    test('brings the choices the user made as a guest (AC11)', () async {
-      const chosen = GuestChoices(
-        cityId: '2a28dc09-fb56-53ec-ad97-5bca5d84256a',
-        interestIds: ['11111111-1111-5111-8111-111111111111'],
-      );
-      when(guestChoices.read).thenAnswer((_) async => const Right(chosen));
-
-      final result = await LoadRegistrationDataUseCase(
-        legalDocuments,
-        catalogs,
-        guestChoices,
-      )('kk');
-
-      expect(
-        result.getOrElse(() => throw StateError('failed')).guestChoices,
-        chosen,
-      );
-    });
-
-    test('unreadable guest choices read as none', () async {
-      when(guestChoices.read)
-          .thenAnswer((_) async => const Left(UnknownFailure(source: 'test')));
-
-      final result = await LoadRegistrationDataUseCase(
-        legalDocuments,
-        catalogs,
-        guestChoices,
-      )('kk');
-
-      expect(
-        result.getOrElse(() => throw StateError('failed')).guestChoices.isEmpty,
-        isTrue,
-      );
-    });
-
-    test('orders the interests by their position', () async {
-      const second = CatalogCategory(
-        id: '22222222-2222-5222-8222-222222222222',
-        slug: 'hiking',
-        name: 'Hiking',
-        position: 1,
-      );
-      when(() => catalogs.categories(languageCode: 'kk'))
-          .thenAnswer((_) async => const Right([second, volleyball]));
-
-      final result = await LoadRegistrationDataUseCase(
-        legalDocuments,
-        catalogs,
-        guestChoices,
-      )('kk');
-
-      expect(result.getOrElse(() => throw StateError('failed')).categories, [
-        volleyball,
-        second,
-      ]);
-    });
-
     test('passes a repository failure on', () async {
       const failure = NoConnectionFailure(source: 'test');
-      when(() => catalogs.cities(languageCode: 'kk'))
+      when(() => legalDocuments.currentDocuments(languageCode: 'kk'))
           .thenAnswer((_) async => const Left(failure));
 
-      final result = await LoadRegistrationDataUseCase(
-        legalDocuments,
-        catalogs,
-        guestChoices,
-      )('kk');
+      final result = await LoadRegistrationDataUseCase(legalDocuments)('kk');
 
       expect(_failure(result), failure);
     });
@@ -178,24 +60,7 @@ void main() {
       when(() => legalDocuments.currentDocuments(languageCode: 'kk'))
           .thenAnswer((_) async => Right(withoutPrivacy));
 
-      final result = await LoadRegistrationDataUseCase(
-        legalDocuments,
-        catalogs,
-        guestChoices,
-      )('kk');
-
-      expect(_failure(result), isA<InvalidResponseFailure>());
-    });
-
-    test('fails without a city', () async {
-      when(() => catalogs.cities(languageCode: 'kk'))
-          .thenAnswer((_) async => const Right([]));
-
-      final result = await LoadRegistrationDataUseCase(
-        legalDocuments,
-        catalogs,
-        guestChoices,
-      )('kk');
+      final result = await LoadRegistrationDataUseCase(legalDocuments)('kk');
 
       expect(_failure(result), isA<InvalidResponseFailure>());
     });
@@ -216,17 +81,12 @@ void main() {
     RegisterUserParams params({
       bool c1Granted = true,
       bool c5Granted = false,
-      DateTime? dateOfBirth,
       String displayName = 'Aigerim',
-      List<String> interestIds = const [],
     }) => RegisterUserParams(
       c1Granted: c1Granted,
       c5Granted: c5Granted,
       documents: currentDocuments,
-      dateOfBirth: dateOfBirth ?? _exactly18,
       displayName: displayName,
-      interestIds: interestIds,
-      cityId: almaty.id,
     );
 
     Future<Either<Failure, String>> register(RegisterUserParams params) =>
@@ -239,14 +99,14 @@ void main() {
         verify(() => repository.register(captureAny())).captured.single
             as RegistrationSubmission;
 
-    test('sends nothing without C1 (A13, AC9)', () async {
+    test('sends nothing without C1', () async {
       final result = await register(params(c1Granted: false));
 
       expect(_failure(result), isA<ConsentRequiredFailure>());
       verifyNever(() => repository.register(any()));
     });
 
-    test('C1 only sends the C1 documents, without C5 (AC9, D4)', () async {
+    test('C1 only sends the C1 documents, without C5', () async {
       await register(params());
 
       final submission = sent();
@@ -261,7 +121,7 @@ void main() {
       );
     });
 
-    test('a ticked C5 adds the marketing consent document (D4)', () async {
+    test('a ticked C5 adds the marketing consent document', () async {
       await register(params(c5Granted: true));
 
       final submission = sent();
@@ -276,24 +136,7 @@ void main() {
       );
     });
 
-    test(
-      'sends a date under 18 as entered for the backend (A14, D5)',
-      () async {
-        await register(params(dateOfBirth: _almost18));
-
-        expect(sent().dateOfBirth, _almost18);
-      },
-    );
-
     final ending = <String, Failure>{
-      'UNDER_MINIMUM_AGE': const UnderMinimumAgeFailure(
-        minimumAge: 18,
-        source: 'x',
-      ),
-      'REGISTRATION_BLOCKED': RegistrationBlockedFailure(
-        retryAt: DateTime.utc(2026, 12, 27),
-        source: 'x',
-      ),
       'IDENTITY_ALREADY_REGISTERED': const IdentityAlreadyRegisteredFailure(
         source: 'x',
       ),
@@ -306,7 +149,7 @@ void main() {
         when(() => repository.register(any()))
             .thenAnswer((_) async => Left(failure));
 
-        final result = await register(params(dateOfBirth: _almost18));
+        final result = await register(params());
 
         expect(_failure(result), failure);
         expect(tokenHolder.current, isNull);
@@ -332,7 +175,7 @@ void main() {
       ),
     };
     for (final MapEntry(key: name, value: matcher) in names.entries) {
-      test('a ${name.length}-character name "$name" (R11, A16)', () async {
+      test('a ${name.length}-character name "$name"', () async {
         final result = await register(params(displayName: name));
 
         if (matcher == null) {
@@ -345,24 +188,13 @@ void main() {
       });
     }
 
-    test('no interests are allowed (A16)', () async {
-      final result = await register(params());
+    test('sends the held token', () async {
+      await register(params());
 
-      expect(result.isRight(), isTrue);
-      expect(sent().interestIds, isEmpty);
+      expect(sent().registrationToken, 'r' * 32);
     });
 
-    test('sends the token, date, city and distinct interests', () async {
-      await register(params(interestIds: [volleyball.id, volleyball.id]));
-
-      final submission = sent();
-      expect(submission.registrationToken, 'r' * 32);
-      expect(submission.dateOfBirth, _exactly18);
-      expect(submission.cityId, almaty.id);
-      expect(submission.interestIds, [volleyball.id]);
-    });
-
-    test('success clears the redeemed token (D6)', () async {
+    test('success clears the redeemed token', () async {
       final result = await register(params());
 
       expect(result, const Right<Failure, String>('user-1'));
@@ -378,7 +210,7 @@ void main() {
       verifyNever(() => repository.register(any()));
     });
 
-    test('a refused token is cleared (D6)', () async {
+    test('a refused token is cleared', () async {
       when(() => repository.register(any())).thenAnswer(
         (_) async => const Left(RegistrationTokenInvalidFailure(source: 'x')),
       );
@@ -404,7 +236,7 @@ void main() {
     });
   });
 
-  group('analytics (BRQ-14 anonymous)', () {
+  group('analytics', () {
     late _MockAnalyticsProvider analytics;
     late MockRegistrationRepository repository;
     late RegistrationTokenHolder tokenHolder;
@@ -428,10 +260,7 @@ void main() {
       c1Granted: true,
       c5Granted: true,
       documents: currentDocuments,
-      dateOfBirth: _exactly18,
       displayName: 'Aigerim',
-      interestIds: [volleyball.id],
-      cityId: almaty.id,
     );
 
     Future<AnalyticsEvent> tracked() async {
@@ -454,7 +283,7 @@ void main() {
       expect(event.properties, const {'c5_granted': true});
     });
 
-    test('a failure carries no name, date of birth, token or id', () async {
+    test('a failure carries no name, token or id', () async {
       when(() => repository.register(any())).thenAnswer(
         (_) async =>
             Left(registrationBackendFailure('DISPLAY_NAME_NOT_ALLOWED')),
@@ -466,10 +295,7 @@ void main() {
       final values = '${event.properties}';
       for (final secret in [
         'Aigerim',
-        '2008',
         'r' * 32,
-        volleyball.id,
-        almaty.id,
         'user-1',
       ]) {
         expect(values, isNot(contains(secret)));

@@ -4,7 +4,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'user_deletion_request_reason.g.dart';
 
-/// consent_withdrawn records the C1 withdrawal. Trace BRQ-02 A7.
+/// consent_withdrawn records the withdrawal of consent.
 @JsonEnum(alwaysCreate: true, valueField: 'value')
 enum UserDeletionRequestReason {
   userRequest("user_request"),

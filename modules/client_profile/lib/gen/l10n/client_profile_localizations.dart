@@ -212,12 +212,6 @@ abstract class ClientProfileLocalizations {
   /// **'Check again'**
   String get accountRestrictedCheckAgain;
 
-  /// No description provided for @accountRestrictedAppeal.
-  ///
-  /// In en, this message translates to:
-  /// **'Appeal'**
-  String get accountRestrictedAppeal;
-
   /// No description provided for @accountRestrictedSignOut.
   ///
   /// In en, this message translates to:
@@ -266,102 +260,6 @@ abstract class ClientProfileLocalizations {
   /// **'This account has been permanently deleted. Sign in with another account to continue.'**
   String get userDeletedMessage;
 
-  /// Stat tile label of the own profile: events the person created (BRQ-02 S1.1). Gender-neutral.
-  ///
-  /// In en, this message translates to:
-  /// **'Events created'**
-  String get ownProfileEventsCreated;
-
-  /// Stat tile label of the own profile: events the person attended (BRQ-02 R15).
-  ///
-  /// In en, this message translates to:
-  /// **'Events attended'**
-  String get ownProfileEventsAttended;
-
-  /// Label of the attendance-rate tile of the organizer reputation (BRQ-02 S2.1).
-  ///
-  /// In en, this message translates to:
-  /// **'Attendance at your events'**
-  String get ownProfileRateLabel;
-
-  /// Note under the dash of the attendance-rate tile before 3 recorded events (BRQ-02 R3, AC3).
-  ///
-  /// In en, this message translates to:
-  /// **'Shown after 3 events with attendance'**
-  String get ownProfileRateNote;
-
-  /// Label of the cancellations tile: cancellations in the last 90 days (BRQ-02 S2.1).
-  ///
-  /// In en, this message translates to:
-  /// **'Cancellations in 90 days'**
-  String get ownProfileCancellationsLabel;
-
-  /// Note of the cancellations tile: force majeure cancellations, shown separately (BRQ-02 S2.1).
-  ///
-  /// In en, this message translates to:
-  /// **'Force majeure: {count}'**
-  String ownProfileForceMajeureNote(int count);
-
-  /// A whole percent, with a space before the sign.
-  ///
-  /// In en, this message translates to:
-  /// **'{value} %'**
-  String ownProfilePercent(int value);
-
-  /// City and time on the platform under the name in the own profile header.
-  ///
-  /// In en, this message translates to:
-  /// **'{city} · {months}'**
-  String ownProfileMeta(String city, String months);
-
-  /// Time on the platform in months (BRQ-02 S1.1).
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Less than a month in the app} one{{count} month in the app} other{{count} months in the app}}'**
-  String ownProfileMonthsOnPlatform(int count);
-
-  /// Status label next to the name of a Commercial profile (BRQ-02 R9).
-  ///
-  /// In en, this message translates to:
-  /// **'Commercial'**
-  String get ownProfileCommercial;
-
-  /// Section title of the interests of the own profile.
-  ///
-  /// In en, this message translates to:
-  /// **'Interests'**
-  String get ownProfileInterestsTitle;
-
-  /// Section title of the spoken languages of the own profile.
-  ///
-  /// In en, this message translates to:
-  /// **'Languages'**
-  String get ownProfileLanguagesTitle;
-
-  /// Name of the Russian language.
-  ///
-  /// In en, this message translates to:
-  /// **'Russian'**
-  String get ownProfileLanguageRu;
-
-  /// Name of the Kazakh language.
-  ///
-  /// In en, this message translates to:
-  /// **'Kazakh'**
-  String get ownProfileLanguageKk;
-
-  /// Name of the English language.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get ownProfileLanguageEn;
-
-  /// Name of a spoken language that is none of Russian, Kazakh, English.
-  ///
-  /// In en, this message translates to:
-  /// **'Other'**
-  String get ownProfileLanguageOther;
-
   /// Title of the loading state of the own profile.
   ///
   /// In en, this message translates to:
@@ -398,127 +296,13 @@ abstract class ClientProfileLocalizations {
   /// **'Try again'**
   String get ownProfileRetry;
 
-  /// Title of the private reliability card, shown only on the own profile (BRQ-02 S3).
-  ///
-  /// In en, this message translates to:
-  /// **'Your reliability'**
-  String get ownReliabilityTitle;
-
-  /// Note of the reliability card while there is no value yet (BRQ-02 R4): it appears after 5 confirmations.
-  ///
-  /// In en, this message translates to:
-  /// **'Shown after 5 confirmations. Only you see this.'**
-  String get ownReliabilityPending;
-
-  /// Description of the reliability card: how many confirmed events it is based on, and that only the owner sees it.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{Based on {count} confirmed event} other{Based on {count} confirmed events}}. Only you see this.'**
-  String ownReliabilityBasedOn(int count);
-
-  /// Line of the restricted reliability card: when the restriction started (BRQ-02 S3.3).
-  ///
-  /// In en, this message translates to:
-  /// **'Restriction since {date}'**
-  String ownReliabilityRestrictedSince(DateTime date);
-
-  /// Action of the restricted reliability card: appeal the restriction (BRQ-02 S3.4).
-  ///
-  /// In en, this message translates to:
-  /// **'Appeal'**
-  String get ownReliabilityAppeal;
-
-  /// Status line of the restricted reliability card: the appeal is being reviewed.
-  ///
-  /// In en, this message translates to:
-  /// **'Your appeal is under review'**
-  String get ownReliabilityAppealUnderReview;
-
-  /// Status line of the restricted reliability card: the appeal was upheld.
-  ///
-  /// In en, this message translates to:
-  /// **'Appeal upheld'**
-  String get ownReliabilityAppealUpheld;
-
-  /// Status line of the restricted reliability card: the appeal was rejected.
-  ///
-  /// In en, this message translates to:
-  /// **'Appeal rejected'**
-  String get ownReliabilityAppealRejected;
-
-  /// Value shown instead of a number that does not exist yet: a dash, the same in every language.
-  ///
-  /// In en, this message translates to:
-  /// **'—'**
-  String get ownProfileValueUnavailable;
-
   /// Edit action of the own profile header; opens the profile editor.
   ///
   /// In en, this message translates to:
   /// **'Edit'**
   String get ownProfileEdit;
 
-  /// Label of the attendance-rate tile on someone else's profile (BRQ-02 S2.1). Gender-neutral.
-  ///
-  /// In en, this message translates to:
-  /// **'Attendance at hosted events'**
-  String get publicProfileRateLabel;
-
-  /// Title of the loading state of someone else's profile.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading the profile'**
-  String get publicProfileLoadingTitle;
-
-  /// Description of the loading state of someone else's profile.
-  ///
-  /// In en, this message translates to:
-  /// **'Just a moment.'**
-  String get publicProfileLoadingDescription;
-
-  /// Title of the error state of someone else's profile.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load the profile'**
-  String get publicProfileErrorTitle;
-
-  /// Title when the owner blocked the viewer (BRQ-02 A1, AC2).
-  ///
-  /// In en, this message translates to:
-  /// **'Profile not available'**
-  String get publicProfileUnavailableTitle;
-
-  /// Description when the owner blocked the viewer (BRQ-02 A1, AC2).
-  ///
-  /// In en, this message translates to:
-  /// **'You cannot view this profile.'**
-  String get publicProfileUnavailableDescription;
-
-  /// Title for a deleted or deletion-pending account (BRQ-02 A2).
-  ///
-  /// In en, this message translates to:
-  /// **'Deleted user'**
-  String get publicProfileDeletedTitle;
-
-  /// Description for a deleted or deletion-pending account (BRQ-02 A2).
-  ///
-  /// In en, this message translates to:
-  /// **'This account has been deleted.'**
-  String get publicProfileDeletedDescription;
-
-  /// Action of the unavailable and deleted states of someone else's profile: leave the screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Back'**
-  String get publicProfileBack;
-
-  /// Profile editor button label.
-  ///
-  /// In en, this message translates to:
-  /// **'Save'**
-  String get profileEditorSave;
-
-  /// Snackbar after the profile changes were saved (BRQ-02 S4.1).
+  /// Snackbar after the profile changes were saved.
   ///
   /// In en, this message translates to:
   /// **'Saved'**
@@ -557,44 +341,14 @@ abstract class ClientProfileLocalizations {
   /// Inline error when the name breaks the Community Rules.
   ///
   /// In en, this message translates to:
-  /// **'This name is not allowed by the Community Rules. Choose another one.'**
+  /// **'This name is not allowed by the community rules. Choose another one.'**
   String get profileEditorNameNotAllowed;
 
-  /// Section title of the interest chips in the editor.
-  ///
-  /// In en, this message translates to:
-  /// **'Interests'**
-  String get profileEditorInterestsTitle;
-
-  /// Section title of the language chips in the editor.
-  ///
-  /// In en, this message translates to:
-  /// **'Languages you speak'**
-  String get profileEditorLanguagesTitle;
-
-  /// Label of the city field in the editor.
-  ///
-  /// In en, this message translates to:
-  /// **'City'**
-  String get profileEditorCityLabel;
-
-  /// Error when an interest or city is no longer in the catalog.
-  ///
-  /// In en, this message translates to:
-  /// **'Some options have changed. Check your choices and save again.'**
-  String get profileEditorCatalogInvalid;
-
-  /// Title of the action sheet of the avatar (BRQ-02 S9 step 1).
+  /// Title of the action sheet of the avatar.
   ///
   /// In en, this message translates to:
   /// **'Profile photo'**
   String get photoSheetAvatarTitle;
-
-  /// Title of the action sheet of the cover.
-  ///
-  /// In en, this message translates to:
-  /// **'Cover'**
-  String get photoSheetCoverTitle;
 
   /// Avatar action: pick a new photo.
   ///
@@ -614,49 +368,25 @@ abstract class ClientProfileLocalizations {
   /// **'Remove photo'**
   String get photoRemove;
 
-  /// Cover action label on the profile when there is no cover.
-  ///
-  /// In en, this message translates to:
-  /// **'Add cover'**
-  String get coverAdd;
-
-  /// Cover action: pick a new cover.
-  ///
-  /// In en, this message translates to:
-  /// **'Change cover'**
-  String get coverChange;
-
-  /// Cover action: edit the description.
-  ///
-  /// In en, this message translates to:
-  /// **'Cover description'**
-  String get coverDescribe;
-
-  /// Cover action: remove the cover.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove cover'**
-  String get coverRemove;
-
   /// Title of the system crop editor.
   ///
   /// In en, this message translates to:
   /// **'Crop photo'**
   String get photoEditorTitle;
 
-  /// Snackbar after a photo was uploaded (S9 step 3).
+  /// Snackbar after a photo was uploaded.
   ///
   /// In en, this message translates to:
   /// **'Photo updated'**
   String get photoUpdated;
 
-  /// Snackbar after a photo was removed (S9 step 5).
+  /// Snackbar after a photo was removed.
   ///
   /// In en, this message translates to:
   /// **'Photo removed'**
   String get photoRemoved;
 
-  /// Action of the removal Snackbar (A21).
+  /// Action of the removal Snackbar.
   ///
   /// In en, this message translates to:
   /// **'Undo'**
@@ -686,19 +416,19 @@ abstract class ClientProfileLocalizations {
   /// **'Description saved'**
   String get photoDescriptionSaved;
 
-  /// Reason shown when the photo is over 10 MB (A14, A19).
+  /// Reason shown when the photo is over 10 MB.
   ///
   /// In en, this message translates to:
   /// **'The photo is larger than 10 MB. Choose a smaller one.'**
   String get photoErrorTooLarge;
 
-  /// Reason shown for another format (A14, A19).
+  /// Reason shown for another format.
   ///
   /// In en, this message translates to:
   /// **'Use a JPEG, PNG or HEIC photo.'**
   String get photoErrorFormat;
 
-  /// Title of the state shown when library access is denied (A20).
+  /// Title of the state shown when library access is denied.
   ///
   /// In en, this message translates to:
   /// **'Allow access to your photos'**
@@ -716,7 +446,7 @@ abstract class ClientProfileLocalizations {
   /// **'Open settings'**
   String get photoAccessOpenSettings;
 
-  /// Marks the current device in the devices list (BRQ-01 A19).
+  /// Marks the current device in the devices list.
   ///
   /// In en, this message translates to:
   /// **'This device'**
@@ -812,19 +542,7 @@ abstract class ClientProfileLocalizations {
   /// **'Before you continue, here is what will happen:'**
   String get deleteAccountIntro;
 
-  /// Consequence: future organized events (BRQ-02 S5 step 1).
-  ///
-  /// In en, this message translates to:
-  /// **'{events, plural, =0{You have no upcoming events to cancel.} one{Your {events} upcoming event will be cancelled and its participants ({participants}) notified.} other{Your {events} upcoming events will be cancelled and their participants ({participants}) notified.}}'**
-  String deleteAccountEvents(int events, int participants);
-
-  /// Consequence: joins and waitlist entries.
-  ///
-  /// In en, this message translates to:
-  /// **'{joins, plural, =0{You have no joined events.} one{{joins} event you joined will be removed from your plans.} other{{joins} events you joined will be removed from your plans.}} {waitlist, plural, =0{} one{You will also leave {waitlist} waitlist.} other{You will also leave {waitlist} waitlists.}}'**
-  String deleteAccountJoins(int joins, int waitlist);
-
-  /// Consequence: erasure within 15 working days (R7); {days} is the number of working days.
+  /// Consequence: erasure within 15 working days; {days} is the number of working days.
   ///
   /// In en, this message translates to:
   /// **'Your personal data is erased within {days} working days at the latest. You are signed out at once and cannot sign in again.'**
@@ -872,16 +590,16 @@ abstract class ClientProfileLocalizations {
   /// **'Could not load the details'**
   String get deleteAccountErrorTitle;
 
-  /// Title of the data export screen (BRQ-02 S6).
+  /// Title of the data export screen.
   ///
   /// In en, this message translates to:
   /// **'Download my data'**
   String get dataExportTitle;
 
-  /// Introduction of the data export screen (S6 steps 1–2).
+  /// Introduction of the data export screen.
   ///
   /// In en, this message translates to:
-  /// **'You can get a copy of your data: profile, consents, events you organized and joined, attendance, your messages and reports you filed. It is prepared as a file, usually within a day and at the latest in 15 working days.'**
+  /// **'You can get a copy of your data: your profile and consents. It is prepared as a file, usually within a day and at the latest in 15 working days.'**
   String get dataExportIntro;
 
   /// Status Preparing; {requested} is a date and time, {due} a date.
@@ -890,19 +608,19 @@ abstract class ClientProfileLocalizations {
   /// **'Preparing. Requested {requested}; it will be ready by {due} at the latest.'**
   String dataExportPreparing(String requested, String due);
 
-  /// Status Ready; {expires} is a date and time (7 days, S6 step 3).
+  /// Status Ready; {expires} is a date and time.
   ///
   /// In en, this message translates to:
   /// **'Ready. The link in the app works until {expires}.'**
   String dataExportReady(String expires);
 
-  /// Status Expired (A12).
+  /// Status Expired.
   ///
   /// In en, this message translates to:
   /// **'The link has expired. You can request a new copy.'**
   String get dataExportExpired;
 
-  /// Shown while a new request is not possible yet (24 h, R8).
+  /// Shown while a new request is not possible yet (24 h).
   ///
   /// In en, this message translates to:
   /// **'You can request again after {when}.'**
@@ -944,312 +662,6 @@ abstract class ClientProfileLocalizations {
   /// **'Could not load the status'**
   String get dataExportErrorTitle;
 
-  /// Switch that shows the Commercial label (BRQ-02 S7).
-  ///
-  /// In en, this message translates to:
-  /// **'I organize commercially'**
-  String get commercialTitle;
-
-  /// Explains when the Commercial label is mandatory (R9); it never claims verification (R10).
-  ///
-  /// In en, this message translates to:
-  /// **'Turn this on if you charge participants for your events outside the app: trainers, clubs, venues and guides. It is mandatory then. Your profile and event cards show \"Commercial\"; the label is your own declaration.'**
-  String get commercialDescription;
-
-  /// Shown when the label was set by a moderator; also the error COMMERCIAL_SET_BY_MODERATOR.
-  ///
-  /// In en, this message translates to:
-  /// **'A moderator set the Commercial label on your profile, so you cannot turn it off.'**
-  String get commercialSetByModerator;
-
-  /// Title of the My requests screen and row (BRQ-02 S8).
-  ///
-  /// In en, this message translates to:
-  /// **'My requests'**
-  String get myRequestsTitle;
-
-  /// Chip of the requests list: requests under review.
-  ///
-  /// In en, this message translates to:
-  /// **'Active'**
-  String get requestsChipActive;
-
-  /// Chip of the requests list: every other state.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed'**
-  String get requestsChipCompleted;
-
-  /// Empty state of the Active chip (A17).
-  ///
-  /// In en, this message translates to:
-  /// **'No active requests'**
-  String get requestsEmptyActiveTitle;
-
-  /// Empty state of the Completed chip.
-  ///
-  /// In en, this message translates to:
-  /// **'No completed requests'**
-  String get requestsEmptyCompletedTitle;
-
-  /// Description of the empty state.
-  ///
-  /// In en, this message translates to:
-  /// **'Appeals, join requests, data exports and reports you file will appear here.'**
-  String get requestsEmptyDescription;
-
-  /// Note above the last loaded list when a reload fails (A17).
-  ///
-  /// In en, this message translates to:
-  /// **'No connection. Showing the last loaded list.'**
-  String get requestsOfflineNote;
-
-  /// Title of the offline state without a loaded list.
-  ///
-  /// In en, this message translates to:
-  /// **'No connection'**
-  String get requestsOfflineTitle;
-
-  /// Title of the error state.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load your requests'**
-  String get requestsErrorTitle;
-
-  /// Title while the list loads.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading your requests'**
-  String get requestsLoadingTitle;
-
-  /// Subtitle of a request row: the subject and the date.
-  ///
-  /// In en, this message translates to:
-  /// **'{subject} · {date}'**
-  String requestRowSubtitle(String subject, String date);
-
-  /// Request type.
-  ///
-  /// In en, this message translates to:
-  /// **'Appeal'**
-  String get requestTypeAppeal;
-
-  /// Request type.
-  ///
-  /// In en, this message translates to:
-  /// **'Join request'**
-  String get requestTypeJoinRequest;
-
-  /// Request type.
-  ///
-  /// In en, this message translates to:
-  /// **'Data export'**
-  String get requestTypeExport;
-
-  /// Request type.
-  ///
-  /// In en, this message translates to:
-  /// **'Report'**
-  String get requestTypeReport;
-
-  /// Request type.
-  ///
-  /// In en, this message translates to:
-  /// **'Moderation decision'**
-  String get requestTypeModerationDecision;
-
-  /// Request type this version does not know (S8 step 5).
-  ///
-  /// In en, this message translates to:
-  /// **'Request'**
-  String get requestTypeOther;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for the organizer'**
-  String get requestStatusPending;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Approved'**
-  String get requestStatusApproved;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Approved, on the waitlist'**
-  String get requestStatusApprovedWaitlisted;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Declined'**
-  String get requestStatusDeclined;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Expired'**
-  String get requestStatusExpired;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancelled'**
-  String get requestStatusCancelled;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Under review'**
-  String get requestStatusUnderReview;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Upheld'**
-  String get requestStatusUpheld;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Rejected'**
-  String get requestStatusRejected;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Resolved'**
-  String get requestStatusResolved;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Received'**
-  String get requestStatusReceived;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'In review'**
-  String get requestStatusInReview;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Answered'**
-  String get requestStatusAnswered;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Closed'**
-  String get requestStatusClosed;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Preparing'**
-  String get requestStatusPreparing;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Ready'**
-  String get requestStatusReady;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Applied'**
-  String get requestStatusApplied;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Appealed'**
-  String get requestStatusAppealed;
-
-  /// Request status.
-  ///
-  /// In en, this message translates to:
-  /// **'Lifted'**
-  String get requestStatusLifted;
-
-  /// Request status this version does not know.
-  ///
-  /// In en, this message translates to:
-  /// **'Updated'**
-  String get requestStatusOther;
-
-  /// Title of the request screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Request'**
-  String get requestDetailTitle;
-
-  /// Heading of the status timeline.
-  ///
-  /// In en, this message translates to:
-  /// **'Status'**
-  String get requestDetailTimeline;
-
-  /// Heading of the reason of a decision or rejection.
-  ///
-  /// In en, this message translates to:
-  /// **'Reason'**
-  String get requestDetailReason;
-
-  /// The only outcome a reporter sees about another user's sanction (BRQ-11 A8).
-  ///
-  /// In en, this message translates to:
-  /// **'Action was taken.'**
-  String get requestDetailReplyActionTaken;
-
-  /// Outcome of a report.
-  ///
-  /// In en, this message translates to:
-  /// **'No violation was found.'**
-  String get requestDetailReplyNoViolation;
-
-  /// Deadline of a request; {date} is a date.
-  ///
-  /// In en, this message translates to:
-  /// **'Reply by {date}'**
-  String requestDetailDeadline(String date);
-
-  /// Hint under an action; {date} is a date.
-  ///
-  /// In en, this message translates to:
-  /// **'Available until {date}'**
-  String requestDetailActionUntil(String date);
-
-  /// Shown when a request is gone and the list opens.
-  ///
-  /// In en, this message translates to:
-  /// **'This request no longer exists.'**
-  String get requestDetailNotFound;
-
-  /// Shown when a request action fails.
-  ///
-  /// In en, this message translates to:
-  /// **'The action did not work. Try again.'**
-  String get requestDetailActionFailed;
-
-  /// No description provided for @publicProfileReport.
-  ///
-  /// In en, this message translates to:
-  /// **'Report'**
-  String get publicProfileReport;
-
-  /// No description provided for @publicProfileBlock.
-  ///
-  /// In en, this message translates to:
-  /// **'Block {name}'**
-  String publicProfileBlock(String name);
-
   /// Cancel button of the profile editor app bar.
   ///
   /// In en, this message translates to:
@@ -1262,19 +674,7 @@ abstract class ClientProfileLocalizations {
   /// **'Done'**
   String get profileEditorDone;
 
-  /// Chip that opens the interests and languages pickers.
-  ///
-  /// In en, this message translates to:
-  /// **'Add'**
-  String get profileEditorAdd;
-
-  /// Intro under the title of My requests (BRQ-02 S8).
-  ///
-  /// In en, this message translates to:
-  /// **'Everything waiting for an answer: appeals, join requests, data exports and complaints.'**
-  String get myRequestsIntro;
-
-  /// Header of the list of the export contents (BRQ-02 S6 step 1).
+  /// Header of the list of the export contents.
   ///
   /// In en, this message translates to:
   /// **'What will be in the file'**
@@ -1286,25 +686,7 @@ abstract class ClientProfileLocalizations {
   /// **'Profile and consents'**
   String get dataExportContentProfile;
 
-  /// Export contents row: organized and joined events and attendance.
-  ///
-  /// In en, this message translates to:
-  /// **'Events'**
-  String get dataExportContentEvents;
-
-  /// Export contents row.
-  ///
-  /// In en, this message translates to:
-  /// **'Your messages'**
-  String get dataExportContentMessages;
-
-  /// Export contents row.
-  ///
-  /// In en, this message translates to:
-  /// **'Your reports'**
-  String get dataExportContentReports;
-
-  /// Footer of the export contents list (BRQ-02 R8, AC10).
+  /// Footer of the export contents list.
   ///
   /// In en, this message translates to:
   /// **'The file will not contain other people\'s data.'**
@@ -1319,92 +701,20 @@ abstract class ClientProfileLocalizations {
   /// Description under the title of the guest wall of the profile tab.
   ///
   /// In en, this message translates to:
-  /// **'With a profile you can join meetups and host your own.'**
+  /// **'With a profile you can personalize the app and manage your data.'**
   String get profileWallDescription;
 
   /// What an account unlocks: a benefit row of the guest wall of the profile tab.
   ///
   /// In en, this message translates to:
-  /// **'A profile with a cover and interests'**
+  /// **'A profile with your name and photo'**
   String get profileWallBenefitProfile;
-
-  /// What an account unlocks: a benefit row of the guest wall of the profile tab.
-  ///
-  /// In en, this message translates to:
-  /// **'Creating your own meetups'**
-  String get profileWallBenefitEvents;
 
   /// What an account unlocks: a benefit row of the guest wall of the profile tab.
   ///
   /// In en, this message translates to:
   /// **'Settings, consents and data'**
   String get profileWallBenefitSettings;
-
-  /// Title of the registration wall a guest sees when opening someone else's profile (BRQ-01 S11, AC20).
-  ///
-  /// In en, this message translates to:
-  /// **'Register to open the profile'**
-  String get otherProfileWallTitle;
-
-  /// No description provided for @otherProfileWallDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Profiles are visible only to registered users. Registration takes a couple of minutes.'**
-  String get otherProfileWallDescription;
-
-  /// No description provided for @otherProfileWallBenefitProfiles.
-  ///
-  /// In en, this message translates to:
-  /// **'Organizer profiles and stats'**
-  String get otherProfileWallBenefitProfiles;
-
-  /// No description provided for @otherProfileWallBenefitJoin.
-  ///
-  /// In en, this message translates to:
-  /// **'Joining meetups and the waitlist'**
-  String get otherProfileWallBenefitJoin;
-
-  /// No description provided for @otherProfileWallBenefitChats.
-  ///
-  /// In en, this message translates to:
-  /// **'Meetup chats and reminders'**
-  String get otherProfileWallBenefitChats;
-
-  /// Title of the registration wall a guest meets when a link opens a request (BRQ-02 S8, A18).
-  ///
-  /// In en, this message translates to:
-  /// **'Register to open your request'**
-  String get requestWallTitle;
-
-  /// Description of the registration wall for a request.
-  ///
-  /// In en, this message translates to:
-  /// **'Your requests are visible only to you after you sign in. Registration takes a couple of minutes.'**
-  String get requestWallDescription;
-
-  /// Button of a ready data export in My requests (BRQ-02 S8 step 4).
-  ///
-  /// In en, this message translates to:
-  /// **'Download'**
-  String get requestActionDownload;
-
-  /// Button of a pending join request in My requests (BRQ-05 S2 step 3, AC15).
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel request'**
-  String get requestActionCancelRequest;
-
-  /// Button of an answered report in My requests: opens the reasoned reply (BRQ-11).
-  ///
-  /// In en, this message translates to:
-  /// **'Open reply'**
-  String get requestActionOpenReply;
-
-  /// Button of a report reply or a moderation decision in My requests: opens the appeal form (BRQ-11).
-  ///
-  /// In en, this message translates to:
-  /// **'Appeal'**
-  String get requestActionAppeal;
 
   /// No description provided for @appVersionWithBuild.
   ///
@@ -1435,60 +745,6 @@ abstract class ClientProfileLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get profileSettings;
-
-  /// No description provided for @commercialScreenTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Commercial activity'**
-  String get commercialScreenTitle;
-
-  /// What a report is about.
-  ///
-  /// In en, this message translates to:
-  /// **'Event'**
-  String get requestTargetEvent;
-
-  /// What a report is about.
-  ///
-  /// In en, this message translates to:
-  /// **'User'**
-  String get requestTargetUser;
-
-  /// What a report is about.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile photo'**
-  String get requestTargetAvatar;
-
-  /// What a report is about.
-  ///
-  /// In en, this message translates to:
-  /// **'Event cover'**
-  String get requestTargetCoverPhoto;
-
-  /// What a report is about.
-  ///
-  /// In en, this message translates to:
-  /// **'Message'**
-  String get requestTargetMessage;
-
-  /// What a report is about.
-  ///
-  /// In en, this message translates to:
-  /// **'Invitation'**
-  String get requestTargetInvitation;
-
-  /// What a report is about.
-  ///
-  /// In en, this message translates to:
-  /// **'The app'**
-  String get requestTargetPlatform;
-
-  /// What a report is about.
-  ///
-  /// In en, this message translates to:
-  /// **'Photo'**
-  String get requestTargetPhoto;
 }
 
 class _ClientProfileLocalizationsDelegate

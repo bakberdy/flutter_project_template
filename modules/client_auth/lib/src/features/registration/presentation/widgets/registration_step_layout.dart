@@ -20,7 +20,7 @@ class RegistrationStepLayout extends StatelessWidget {
   });
 
   /// The total number of steps.
-  static const steps = 3;
+  static const steps = 2;
 
   /// From 1.
   final int step;
@@ -33,7 +33,7 @@ class RegistrationStepLayout extends StatelessWidget {
   /// whole flow).
   final VoidCallback? onBack;
 
-  /// The gap between the blocks (Figma 24; the profile step uses 16).
+  /// The gap between the blocks.
   final double spacing;
 
   @override

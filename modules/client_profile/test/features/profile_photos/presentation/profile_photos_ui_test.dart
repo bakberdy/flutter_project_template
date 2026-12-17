@@ -1,5 +1,4 @@
-// The avatar and cover photo actions on the own profile (BRQ-02 S9, A14,
-// A15, A19-A21, R12, R14, AC12, AC16-AC18) on the real bloc, use cases and
+// The avatar actions on the own profile on the real bloc, use cases and
 // repository with the profile server and the device picker faked, in the
 // Profile tab composition (`OwnProfileHost`).
 import 'package:client_profile/client_profile.dart';
@@ -27,7 +26,6 @@ FakeProfileServer get _server => sl<FakeProfileServer>();
 Future<ClientTestRouter> _pump(
   WidgetTester tester, {
   bool avatar = false,
-  bool cover = false,
   Locale locale = const Locale('en'),
   Size size = const Size(360, 1200),
   void Function(FakePhotoSelector selector)? picker,
@@ -37,7 +35,6 @@ Future<ClientTestRouter> _pump(
   _l10n = await ClientProfileLocalizations.delegate.load(locale);
   _server.seedOwn(
     avatar: avatar ? _photo('m-avatar', alt: 'Me on a hike') : null,
-    cover: cover ? _photo('m-cover') : null,
   );
   picker?.call(sl<FakePhotoSelector>());
   return pumpClientRoutes(
@@ -54,16 +51,8 @@ ProfileHeader _header(WidgetTester tester) =>
 
 Finder _avatar() => find.byType(DsAvatar);
 
-/// The cover action button: "Add cover" or "Change cover".
-Finder _coverButton(String label) => find.widgetWithText(DsButton, label);
-
 Future<void> _openAvatarSheet(WidgetTester tester) async {
   await tester.tap(_avatar());
-  await settleClient(tester);
-}
-
-Future<void> _openCoverSheet(WidgetTester tester) async {
-  await tester.tap(_coverButton(_l10n.coverChange));
   await settleClient(tester);
 }
 
@@ -79,13 +68,13 @@ int _calls(String op) => FakeCallControl.instance.calls(op);
 
 void main() {
   group('the tap on the avatar', () {
-    testWidgets('with no photo opens the device picker straight away (AC17)', (
+    testWidgets('with no photo opens the device picker straight away', (
       tester,
     ) async {
       await _pump(tester);
       await tester.tap(_avatar());
       await settleClient(tester);
-      expect(sl<FakePhotoSelector>().opened, [PhotoKind.avatar]);
+      expect(sl<FakePhotoSelector>().openedCount, 1);
       expect(find.byType(DsBottomSheet<PhotoAction>), findsNothing);
     });
 
@@ -98,28 +87,7 @@ void main() {
       expect(find.text(_l10n.photoChange), findsOneWidget);
       expect(find.text(_l10n.photoDescribe), findsOneWidget);
       expect(find.text(_l10n.photoRemove), findsOneWidget);
-      expect(sl<FakePhotoSelector>().opened, isEmpty);
-    });
-  });
-
-  group('the tap on the cover', () {
-    testWidgets('with no photo says "Add cover" and opens the picker '
-        'straight away', (tester) async {
-      await _pump(tester);
-      await tester.tap(_coverButton(_l10n.coverAdd));
-      await settleClient(tester);
-      expect(sl<FakePhotoSelector>().opened, [PhotoKind.cover]);
-    });
-
-    testWidgets('with a photo says "Change cover" and opens the cover sheet', (
-      tester,
-    ) async {
-      await _pump(tester, cover: true);
-      await _openCoverSheet(tester);
-      expect(find.text(_l10n.photoSheetCoverTitle), findsOneWidget);
-      expect(find.text(_l10n.coverChange), findsWidgets);
-      expect(find.text(_l10n.coverDescribe), findsOneWidget);
-      expect(find.text(_l10n.coverRemove), findsOneWidget);
+      expect(sl<FakePhotoSelector>().openedCount, 0);
     });
   });
 
@@ -142,7 +110,7 @@ void main() {
       await _openAvatarSheet(tester);
       await tester.tap(find.text(_l10n.photoChange));
       await settleClient(tester);
-      expect(sl<FakePhotoSelector>().opened, [PhotoKind.avatar]);
+      expect(sl<FakePhotoSelector>().openedCount, 1);
       expect(_server.own.avatar?.id, isNot('m-avatar'));
       expect(
         sl<FakeProfilePhotosRemoteDataSource>().received.values.single,
@@ -151,15 +119,6 @@ void main() {
       expect(findSnackbarText(_l10n.photoUpdated), findsOneWidget);
       // The profile reloaded with the new photo.
       expect(_calls(FakeOwnProfileRemoteDataSource.getOp), 2);
-    });
-
-    testWidgets('a new cover is uploaded, attached and told', (tester) async {
-      await _pump(tester);
-      await tester.tap(_coverButton(_l10n.coverAdd));
-      await settleClient(tester);
-      expect(_server.own.cover, isNotNull);
-      expect(findSnackbarText(_l10n.photoUpdated), findsOneWidget);
-      expect(_coverButton(_l10n.coverChange), findsOneWidget);
     });
 
     testWidgets('closing the picker changes nothing and tells nothing', (
@@ -178,8 +137,7 @@ void main() {
   });
 
   group('a change that fails keeps the previous photo and says why', () {
-    testWidgets('a file over 10 MB (A14, A19, AC16): size shown, nothing '
-        'sent', (tester) async {
+    testWidgets('a file over 10 MB: size shown, nothing sent', (tester) async {
       await _pump(
         tester,
         avatar: true,
@@ -193,20 +151,18 @@ void main() {
       expect(_server.own.avatar?.id, 'm-avatar');
     });
 
-    testWidgets('a format other than JPEG, PNG or HEIC (A14, A19)', (
-      tester,
-    ) async {
+    testWidgets('a format other than JPEG, PNG or HEIC', (tester) async {
       await _pump(
         tester,
-        cover: true,
+        avatar: true,
         picker: (selector) => selector.file = _file(type: 'image/gif'),
       );
-      await _openCoverSheet(tester);
-      await tester.tap(find.text(_l10n.coverChange).last);
+      await _openAvatarSheet(tester);
+      await tester.tap(find.text(_l10n.photoChange));
       await settleClient(tester);
       expect(findSnackbarText(_l10n.photoErrorFormat), findsOneWidget);
       expect(_calls(FakeProfilePhotosRemoteDataSource.createUploadOp), 0);
-      expect(_server.own.cover?.id, 'm-cover');
+      expect(_server.own.avatar?.id, 'm-avatar');
     });
 
     testWidgets('the server refuses the size (MEDIA_TOO_LARGE)', (
@@ -241,23 +197,23 @@ void main() {
       expect(_server.own.avatar?.id, 'm-avatar', reason: 'nothing half-saved');
     });
 
-    testWidgets('no network: a snackbar, the previous cover stays', (
+    testWidgets('no network: a snackbar, the previous avatar stays', (
       tester,
     ) async {
-      await _pump(tester, cover: true);
+      await _pump(tester, avatar: true);
       FakeCallControl.instance.failNextOffline(
         FakeProfilePhotosRemoteDataSource.createUploadOp,
       );
-      await _openCoverSheet(tester);
-      await tester.tap(find.text(_l10n.coverChange).last);
+      await _openAvatarSheet(tester);
+      await tester.tap(find.text(_l10n.photoChange));
       await settleClient(tester);
       expect(findSnackbar(), findsOneWidget);
       expect(find.text(_l10n.photoUpdated), findsNothing);
-      expect(_server.own.cover?.id, 'm-cover');
+      expect(_server.own.avatar?.id, 'm-avatar');
     });
   });
 
-  group('the library is denied (A20)', () {
+  group('the library is denied', () {
     testWidgets('a full-screen state with Open settings; the profile is '
         'unchanged', (tester) async {
       await _pump(
@@ -280,7 +236,7 @@ void main() {
     });
   });
 
-  group('description (R12)', () {
+  group('description', () {
     Future<void> openDescription(WidgetTester tester) async {
       await _openAvatarSheet(tester);
       await tester.tap(find.text(_l10n.photoDescribe));
@@ -354,17 +310,6 @@ void main() {
       expect(_server.media['m-avatar']?.alt, hasLength(120));
     });
 
-    testWidgets('a cover description works the same way', (tester) async {
-      await _pump(tester, cover: true);
-      await _openCoverSheet(tester);
-      await tester.tap(find.text(_l10n.coverDescribe));
-      await settleClient(tester);
-      await tester.enterText(field(), 'Mountains');
-      await tester.tap(save());
-      await settleClient(tester);
-      expect(_server.media['m-cover']?.alt, 'Mountains');
-    });
-
     testWidgets('closing the sheet changes nothing and sends nothing', (
       tester,
     ) async {
@@ -428,7 +373,7 @@ void main() {
     });
   });
 
-  group('remove and undo (S9.5, A15, A21, AC18)', () {
+  group('remove and undo', () {
     testWidgets('the avatar goes at once without a confirmation; Undo brings '
         'it back', (tester) async {
       await _pump(tester, avatar: true);
@@ -445,24 +390,6 @@ void main() {
       await settleClient(tester);
       expect(_server.own.avatar?.id, 'm-avatar');
       expect(_header(tester).avatar, isNotNull);
-    });
-
-    testWidgets('the cover goes to the mountain relief; Undo restores it', (
-      tester,
-    ) async {
-      await _pump(tester, cover: true);
-      expect(_header(tester).cover, isNotNull);
-      await _openCoverSheet(tester);
-      await tester.tap(find.text(_l10n.coverRemove));
-      await settleClient(tester);
-      expect(_server.own.cover, isNull);
-      expect(_header(tester).cover, isNull);
-      expect(find.byType(DsCoverArt), findsOneWidget);
-      expect(_coverButton(_l10n.coverAdd), findsOneWidget);
-      await tester.tap(find.text(_l10n.photoUndo));
-      await settleClient(tester);
-      expect(_server.own.cover?.id, 'm-cover');
-      expect(_header(tester).cover, isNotNull);
     });
 
     testWidgets('a failed removal brings the photo back and says why', (
@@ -506,29 +433,6 @@ void main() {
       expect(_server.own.avatar, isNull);
     });
 
-    testWidgets('the cover button while a new cover uploads', (tester) async {
-      await _pump(tester);
-      await expectActionLoadsOnItsButton(
-        tester,
-        button: _coverButton(_l10n.coverAdd),
-        operation: FakeProfilePhotosRemoteDataSource.createUploadOp,
-      );
-      expect(_server.own.cover, isNotNull);
-    });
-
-    testWidgets('the cover button while a new cover uploads, it fails', (
-      tester,
-    ) async {
-      await _pump(tester);
-      await expectActionLoadsOnItsButton(
-        tester,
-        button: _coverButton(_l10n.coverAdd),
-        operation: FakeProfilePhotosRemoteDataSource.createUploadOp,
-        failWith: (statusCode: 500, errorCode: 'INTERNAL_ERROR'),
-      );
-      expect(_server.own.cover, isNull);
-    });
-
     testWidgets('the byte upload shows progress on the avatar itself', (
       tester,
     ) async {
@@ -559,7 +463,6 @@ void main() {
       _server.seedOwn(
         displayName: 'Aliya-Gulnara Zhaksylykova-Bekmuratkyzy',
         avatar: _photo('m-avatar', alt: 'Me'),
-        cover: _photo('m-cover'),
       );
       await layout.pump(
         tester,

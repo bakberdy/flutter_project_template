@@ -18,7 +18,7 @@ typedef FakeDeviceSession = ({
   bool isCurrent,
 });
 
-/// `auth_list_sessions` and `auth_revoke_session` (BRQ-01 A19, Story 102.6).
+/// `auth_list_sessions` and `auth_revoke_session`.
 /// A live session is needed (see `requireAccountSession`); a session that is
 /// not there answers `SESSION_NOT_FOUND` 404.
 ///

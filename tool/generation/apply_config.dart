@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'src/admin_web.dart';
 import 'src/brand_files.dart';
 import 'src/deep_links.dart';
 import 'src/fonts.dart';
@@ -34,7 +33,6 @@ const _parts = <List<Output> Function(Directory, List<BrandFile>)>[
   iosIdentityOutputs,
   iosPermissionOutputs,
   deepLinkOutputs,
-  adminWebOutputs,
   paletteOutputs,
   fontOutputs,
 ];

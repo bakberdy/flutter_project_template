@@ -52,10 +52,10 @@ jobs:
           # logos and splash images), to find a leftover in the built apps.
           mkdir "${RUNNER_TEMP}/real-images"
           git archive HEAD config/brand apps/client_app/android \
-            apps/client_app/ios apps/admin_app/web |
+            apps/client_app/ios |
             tar --extract --directory "${RUNNER_TEMP}/real-images"
-          # The dummy brand mirrors config/brand/: both flavors, the logos and
-          # the admin icons, all neutral images of its own.
+          # The dummy brand mirrors config/brand/: both flavors and the logos,
+          # all neutral images of its own.
           cp -R test/fixtures/brand/config/brand/. config/brand/
           make DART=dart config
           # Android and iOS icons and splash screens from the dummy images.
@@ -65,23 +65,6 @@ jobs:
         run: |
           dart run tool/validation/check_brand.dart \
             --brand-file "${RUNNER_TEMP}/real-brand.json"
-
-      - name: Build the admin web app with the dummy brand
-        working-directory: apps/admin_app
-        run: |
-          set -euo pipefail
-          brand_defines=()
-          while IFS= read -r define; do
-            brand_defines+=(--dart-define="${define}")
-          done < <(jq -r 'to_entries[] | "\(.key)=\(.value)"' ../../config/brand/brand.production.json)
-          flutter build web --release \
-            --dart-define=API_URL=https://admin-ci.invalid \
-            --dart-define=FLAVOR=ci \
-            --dart-define=ENABLE_LOGGING=false \
-            --dart-define=ENABLE_ANALYTICS=false \
-            --dart-define=ANALYTICS_API_KEY=ci \
-            --dart-define=ENABLE_CRASHLYTICS=false \
-            "${brand_defines[@]}"
 
       - name: Build the client Android app with the dummy brand
         working-directory: apps/client_app
@@ -102,15 +85,13 @@ jobs:
 
       - name: Check the built apps hold no word and no image of the real brand
         run: |
-          # Every file of the APK and of the web build is scanned, binary
+          # Every file of the APK is scanned, binary
           # files included. The checkout path is compiled into libapp.so and
           # names where the build ran, so it is blanked out. No image of the
           # build may be identical to one of the real brand.
           dart run tool/validation/check_brand.dart \
             --brand-file "${RUNNER_TEMP}/real-brand.json" \
             --built "${RUNNER_TEMP}/apk" \
-            --built apps/admin_app/build/web \
             --build-root "${GITHUB_WORKSPACE}" \
             --forbid-images "${RUNNER_TEMP}/real-images" \
-            --expect "Example App" \
-            --expect "Example Admin"
+            --expect "Example App"

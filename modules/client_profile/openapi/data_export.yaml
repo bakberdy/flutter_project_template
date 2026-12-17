@@ -1,13 +1,13 @@
 openapi: 3.1.0
 info:
-  title: Kezin API
+  title: Client API
   version: 0.1.0
-  description: 'Slice of the Kezin contract (contracts/openapi.yaml) for Story 102.8: the data export
+  description: 'Slice of the client contract (contracts/openapi.yaml): the data export
     status and download. `users_request_data_export` answers 202 (new) or 200 (the export of the last
     24 h) with the same body; the generator keeps one status, so that call goes through `ApiClient.post`
     and parses `UserDataExportResponse`.'
 servers:
-- url: https://api.kezin.kz
+- url: https://api.example.com
 tags:
 - name: users
   description: Operations of the users module.
@@ -19,13 +19,11 @@ paths:
       tags:
       - users
       summary: Status of one data export.
-      description: 'Preparing → Ready (link valid 7 days) → Expired (S6.2–S6.3).
+      description: 'Preparing → Ready (link valid 7 days) → Expired.
 
         Errors: DATA_EXPORT_NOT_FOUND (404).
 
-        Allowed in a restricted session (scope account_restricted).
-
-        Trace: BRQ-02 S6.2–S6.3, 4.6.'
+        Allowed in a restricted session (scope account_restricted).'
       security:
       - UserBearer: []
       parameters:
@@ -49,21 +47,15 @@ paths:
       tags:
       - users
       summary: Get a short-lived download URL for a ready export.
-      description: 'The in-app link is valid 7 days from ready (S6.3); each call returns a fresh signed
-        URL
-
-        valid 5 minutes (Decision D-11, DECISIONS.md) so the file is never reachable by a long-lived link.
-        After
-
-        7 days the export is Expired (A12).
+      description: 'The in-app link is valid 7 days from ready; each call returns a fresh signed
+        URL valid 5 minutes so the file is never reachable by a long-lived link. After
+        7 days the export is Expired.
 
         Errors: DATA_EXPORT_NOT_FOUND (404), DATA_EXPORT_NOT_READY (409),
 
         DATA_EXPORT_EXPIRED (410).
 
-        Allowed in a restricted session (scope account_restricted).
-
-        Trace: BRQ-02 S6.3, S8.4, A12, AC14; BRQ-10 AC12.'
+        Allowed in a restricted session (scope account_restricted).'
       security:
       - UserBearer: []
       parameters:
@@ -122,7 +114,7 @@ components:
         due_on:
           type: string
           format: date
-          description: Requested + 15 working days. Trace BRQ-02 S6.2.
+          description: Requested + 15 working days.
         ready_at:
           type:
           - string
@@ -133,21 +125,20 @@ components:
           - string
           - 'null'
           format: date-time
-          description: Ready + 7 days. Trace BRQ-02 S6.3.
+          description: Ready + 7 days.
         next_request_available_at:
           type: string
           format: date-time
-          description: Requested + 24 h. Trace BRQ-02 R8, A12.
+          description: Requested + 24 h.
     UserDataExportStatus:
       type: string
       enum:
       - preparing
       - ready
       - expired
-      description: Trace BRQ-02 4.6 Export.
   securitySchemes:
     UserBearer:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.
+      description: Access token of an app user (role user).

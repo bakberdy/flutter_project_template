@@ -14,19 +14,17 @@ part 'user_data_export_response.g.dart';
 class UserDataExportResponse {
   const UserDataExportResponse({
     required this.exportId,
-
-    /// Trace BRQ-02 4.6 Export.
     required this.status,
     required this.requestedAt,
 
-    /// Requested + 15 working days. Trace BRQ-02 S6.2.
+    /// Requested + 15 working days.
     required this.dueOn,
     required this.readyAt,
 
-    /// Ready + 7 days. Trace BRQ-02 S6.3.
+    /// Ready + 7 days.
     required this.linkExpiresAt,
 
-    /// Requested + 24 h. Trace BRQ-02 R8, A12.
+    /// Requested + 24 h.
     required this.nextRequestAvailableAt,
     this.additionalProperties = const {},
   });
@@ -37,7 +35,6 @@ class UserDataExportResponse {
   @JsonKey(name: "export_id", required: true, disallowNullValue: true)
   final String exportId;
 
-  /// Trace BRQ-02 4.6 Export.
   @JsonKey(
     required: true,
     disallowNullValue: true,
@@ -55,7 +52,7 @@ class UserDataExportResponse {
   )
   final DateTime requestedAt;
 
-  /// Requested + 15 working days. Trace BRQ-02 S6.2.
+  /// Requested + 15 working days.
   @JsonKey(name: "due_on", required: true, disallowNullValue: true)
   final String dueOn;
 
@@ -67,7 +64,7 @@ class UserDataExportResponse {
   )
   final DateTime? readyAt;
 
-  /// Ready + 7 days. Trace BRQ-02 S6.3.
+  /// Ready + 7 days.
   @JsonKey(
     name: "link_expires_at",
     required: true,
@@ -76,7 +73,7 @@ class UserDataExportResponse {
   )
   final DateTime? linkExpiresAt;
 
-  /// Requested + 24 h. Trace BRQ-02 R8, A12.
+  /// Requested + 24 h.
   @JsonKey(
     name: "next_request_available_at",
     required: true,

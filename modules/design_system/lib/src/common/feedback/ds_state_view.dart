@@ -3,7 +3,6 @@ import 'package:design_system/src/common/containers/internal/ds_finite_width.dar
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/illustrations/ds_illustration.dart';
 import 'package:design_system/src/foundation/illustrations/ds_illustration_art.dart';
-import 'package:design_system/src/foundation/theme/ds_desktop_theme.dart';
 import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,7 +27,7 @@ class DsStateView extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.actionLoading = false,
-    this.expandAction,
+    this.expandAction = true,
     super.key,
   }) : assert(
          actionLabel == null || onAction != null,
@@ -54,8 +53,7 @@ class DsStateView extends StatelessWidget {
   final bool actionLoading;
 
   /// Whether the action fills the width; false hugs its label, centred.
-  /// Null fills it on a phone and hugs under [DsDesktopTheme].
-  final bool? expandAction;
+  final bool expandAction;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +96,7 @@ class DsStateView extends StatelessWidget {
                   label: actionLabel,
                   onPressed: onAction,
                   loading: actionLoading,
-                  expand: expandAction ?? !DsDesktopTheme.of(context),
+                  expand: expandAction,
                 ),
               ),
           ],

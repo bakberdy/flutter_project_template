@@ -1,30 +1,21 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:brand/brand.dart';
 import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/links/link_router.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared/shared.dart';
 
 const _hosts = {'example.test', 'www.example.test'};
 
-/// The public web address of the brand under test, without a slash.
-const _web = BrandConfig.webUrl;
+String _itemPath(String id) => '/item/$id';
+
+String _userPath(String id) => '/user/$id';
 
 LinkRouter _router() => LinkRouter(
   hosts: _hosts,
   patterns: [
-    LinkPattern.withId(
-      name: 'event',
-      prefix: 'e',
-      path: ClientEventsPaths.eventPageOf,
-    ),
-    LinkPattern.withId(
-      name: 'profile',
-      prefix: 'u',
-      path: ClientProfilePaths.publicProfileOf,
-    ),
+    LinkPattern.withId(name: 'item', prefix: 'e', path: _itemPath),
+    LinkPattern.withId(name: 'user', prefix: 'u', path: _userPath),
   ],
 );
 
@@ -46,10 +37,10 @@ Map<String, Object?> _productionBrand() {
 
 void main() {
   group('LinkRouter', () {
-    test('opens a public event link', () {
+    test('opens a link of a pattern', () {
       expect(
         _router().resolve(Uri.parse('https://example.test/e/abc-1')),
-        ClientEventsPaths.eventPageOf('abc-1'),
+        _itemPath('abc-1'),
       );
     });
 
@@ -63,16 +54,16 @@ void main() {
       ]) {
         expect(
           router.resolve(Uri.parse(url)),
-          ClientEventsPaths.eventPageOf('x1'),
+          _itemPath('x1'),
           reason: url,
         );
       }
     });
 
-    test('opens a profile link', () {
+    test('opens a link of another pattern', () {
       expect(
         _router().resolve(Uri.parse('https://example.test/u/u1')),
-        ClientProfilePaths.publicProfileOf('u1'),
+        _userPath('u1'),
       );
     });
 
@@ -100,18 +91,18 @@ void main() {
           LinkPattern.withId(
             name: 'a',
             prefix: 'e',
-            path: ClientEventsPaths.eventPageOf,
+            path: _itemPath,
           ),
           LinkPattern.withId(
             name: 'b',
             prefix: 'e',
-            path: ClientProfilePaths.publicProfileOf,
+            path: _userPath,
           ),
         ],
       );
       expect(
         router.resolve(Uri.parse('https://example.test/e/tok')),
-        ClientEventsPaths.eventPageOf('tok'),
+        _itemPath('tok'),
       );
     });
   });
@@ -129,35 +120,17 @@ void main() {
       );
     });
 
-    test('an event link opens the event page, in any language (103.2)', () {
+    test('has no patterns: no link of a brand host opens anything', () {
       final router = LinkRouter.brand();
+      final host = router.hosts.first;
 
-      expect(
-        router.resolve(Uri.parse('$_web/e/abc-1')),
-        ClientEventsPaths.eventPageOf('abc-1'),
-      );
-      expect(
-        router.resolve(Uri.parse('$_web/ru/e/abc-1')),
-        ClientEventsPaths.eventPageOf('abc-1'),
-      );
-    });
-
-    test('a profile link opens the public profile (103.8)', () {
-      expect(
-        LinkRouter.brand().resolve(Uri.parse('$_web/u/user-1')),
-        ClientProfilePaths.publicProfileOf('user-1'),
-      );
-    });
-
-    test('a private link opens the private invite (106.3)', () {
-      expect(
-        LinkRouter.brand().resolve(Uri.parse('$_web/i/tok-1')),
-        ClientEventsPaths.privateInviteOf('tok-1'),
-      );
-    });
-
-    test('an unknown link resolves to nothing', () {
-      expect(LinkRouter.brand().resolve(Uri.parse('$_web/x/abc')), isNull);
+      for (final path in ['/e/abc-1', '/ru/e/abc-1', '/u/user-1', '/x/abc']) {
+        expect(
+          router.resolve(Uri.parse('https://$host$path')),
+          isNull,
+          reason: path,
+        );
+      }
     });
   });
 
@@ -172,7 +145,7 @@ void main() {
       links
         ..markReady()
         ..markReady();
-      expect(opened, [ClientEventsPaths.eventPageOf('a')]);
+      expect(opened, [_itemPath('a')]);
     });
 
     test('a later link replaces a held one', () {
@@ -181,7 +154,7 @@ void main() {
         ..observe(Uri.parse('https://example.test/e/a'))
         ..observe(Uri.parse('https://example.test/e/b'))
         ..markReady();
-      expect(opened, [ClientEventsPaths.eventPageOf('b')]);
+      expect(opened, [_itemPath('b')]);
     });
 
     test('opens at once when ready; ignores unknown and internal paths', () {
@@ -191,7 +164,7 @@ void main() {
         ..observe(Uri.parse('/home/profile'))
         ..observe(Uri.parse('https://example.test/ru/almaty'))
         ..observe(Uri.parse('https://example.test/e/c'));
-      expect(opened, [ClientEventsPaths.eventPageOf('c')]);
+      expect(opened, [_itemPath('c')]);
     });
 
     test('an opener failure is reported, not thrown', () {
@@ -210,7 +183,7 @@ void main() {
 
     test('a tapped push is held until ready, then opened once', () {
       final opened = <String>[];
-      final path = ClientEventsPaths.eventPageOf('p1');
+      final path = _itemPath('p1');
       final links = IncomingLinks(router: _router(), open: opened.add)
         ..open(path);
       expect(opened, isEmpty);
@@ -232,7 +205,7 @@ void main() {
           onError: (error, _) => errors.add(error),
         )
         ..markReady()
-        ..open(ClientEventsPaths.eventPageOf('p1'));
+        ..open(_itemPath('p1'));
       expect(errors, hasLength(1));
     });
   });

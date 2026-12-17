@@ -117,11 +117,6 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
   String get registrationTitle => 'Тіркелу';
 
   @override
-  String registrationStep(int current, int total) {
-    return '$total қадамның $current-қадамы';
-  }
-
-  @override
   String get registrationLoadingTitle => 'Тіркелуді дайындап жатырмыз';
 
   @override
@@ -150,12 +145,12 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
 
   @override
   String registrationTermsSummary(String appName) {
-    return 'Пайдаланушы келісімі қолданбаның қалай жұмыс істейтінін сипаттайды: оны кім пайдалана алады (18 жастан асқандар), іс-шаралар қалай жарияланады және оларға қалай қосылуға болады, қандай контентке тыйым салынған және ережелер бұзылса не болады. $appName іс-шараларды ұйымдастырмайды: әр іс-шара үшін оның ұйымдастырушысы жауап береді.';
+    return 'Пайдаланушы келісімі қолданбаның қалай жұмыс істейтінін сипаттайды: оны кім пайдалана алады, іс-шаралар қалай жарияланады және оларға қалай қосылуға болады, қандай контентке тыйым салынған және ережелер бұзылса не болады. $appName іс-шараларды ұйымдастырмайды: әр іс-шара үшін оның ұйымдастырушысы жауап береді.';
   }
 
   @override
   String registrationPrivacySummary(String appName) {
-    return 'Құпиялылық саясаты $appName қандай дербес деректерді өңдейтінін (телефон нөмірі, аты, туған күні, қаласы және қызығушылықтары), олар не үшін қажет екенін, қанша уақыт сақталатынын және оларды қалай жүктеп алуға немесе жоюға болатынын түсіндіреді. Туған күн мен телефон нөмірі басқа адамдарға ешқашан көрсетілмейді. Өнім аналитикасы анонимді.';
+    return 'Құпиялылық саясаты $appName қандай дербес деректерді өңдейтінін (телефон нөмірі және аты), олар не үшін қажет екенін, қанша уақыт сақталатынын және оларды қалай жүктеп алуға немесе жоюға болатынын түсіндіреді. Телефон нөмірі басқа адамдарға ешқашан көрсетілмейді. Өнім аналитикасы анонимді.';
   }
 
   @override
@@ -175,31 +170,6 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
 
   @override
   String get registrationContinue => 'Жалғастыру';
-
-  @override
-  String get registrationBirthDateHeadline => 'Туған күніңіз';
-
-  @override
-  String registrationBirthDateDescription(int age) {
-    return 'Қолданба $age жастан асқан адамдарға арналған. Туған күніңіз басқа адамдарға ешқашан көрсетілмейді.';
-  }
-
-  @override
-  String get registrationBirthDateLabel => 'Туған күні';
-
-  @override
-  String get registrationBirthDateConfirm => 'Таңдау';
-
-  @override
-  String get registrationUnderAgeTitle => 'Қолданба тек ересектерге арналған';
-
-  @override
-  String registrationUnderAgeDescription(int age) {
-    return 'Аккаунтты $age жастан бастап ашуға болады. Аккаунт ашылған жоқ.';
-  }
-
-  @override
-  String get registrationUnderAgeBack => 'Қолданбаға оралу';
 
   @override
   String get registrationProfileHeadline => 'Өзіңіз туралы';
@@ -235,35 +205,11 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
       'Бұл ат Қауымдастық ережелеріне сай емес. Басқасын таңдаңыз.';
 
   @override
-  String get registrationInterestsTitle => 'Қызығушылықтар';
-
-  @override
-  String get registrationInterestsDescription =>
-      'Міндетті емес. Лентада не көргіңіз келетінін таңдаңыз.';
-
-  @override
-  String get registrationCityLabel => 'Қала';
-
-  @override
   String get registrationSubmit => 'Аккаунт ашу';
 
   @override
   String get registrationErrorConsentRequired =>
       'Жалғастыру үшін Пайдаланушы келісімі мен Құпиялылық саясатын қабылдаңыз.';
-
-  @override
-  String registrationErrorUnderAge(int age) {
-    return 'Аккаунтты $age жастан бастап ашуға болады.';
-  }
-
-  @override
-  String registrationErrorBlocked(String date) {
-    return 'Бұл нөмірмен тіркелу $date дейін қолжетімсіз.';
-  }
-
-  @override
-  String get registrationErrorBlockedNoDate =>
-      'Бұл нөмірмен тіркелу уақытша қолжетімсіз.';
 
   @override
   String get registrationErrorTokenInvalid =>
@@ -272,10 +218,6 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
   @override
   String get registrationErrorDocumentsChanged =>
       'Құжаттар жаңартылды. Тіркелуді жауып, қайта бастаңыз.';
-
-  @override
-  String get registrationErrorCatalogInvalid =>
-      'Таңдалған қала немесе қызығушылықтар енді қолжетімсіз. Қайта таңдаңыз.';
 
   @override
   String get registrationErrorAlreadyRegistered =>
@@ -296,7 +238,7 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
 
   @override
   String registrationPersonalDataSummary(String appName) {
-    return 'Осы келісімді бере отырып, сіз аккаунтыңызды ашу және жүргізу үшін $appName қолданбасына телефон нөміріңізді, атыңызды, туған күніңізді, қалаңызды және қызығушылықтарыңызды өңдеуге рұқсат бересіз. Аккаунтты жою арқылы келісімді қайтарып алуға болады.';
+    return 'Осы келісімді бере отырып, сіз аккаунтыңызды ашу және жүргізу үшін $appName қолданбасына телефон нөміріңізді және атыңызды өңдеуге рұқсат бересіз. Аккаунтты жою арқылы келісімді қайтарып алуға болады.';
   }
 
   @override
@@ -307,9 +249,6 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
   String registrationMarketingSummary(String appName) {
     return 'Осы келісіммен $appName сізге қолданба жаңалықтары мен ұсыныстарын жібере алады. Ол міндетті емес, аккаунтқа әсер етпейді және кез келген уақытта қайтарып алынады.';
   }
-
-  @override
-  String get registrationBlockedTitle => 'Тіркелу қолжетімсіз';
 
   @override
   String registrationErrorRateLimitedOn(String date, String time) {
@@ -419,62 +358,6 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
   @override
   String get phoneVerificationLinkNotAllowed =>
       'Бұл аккаунттарды байланыстыру мүмкін емес.';
-
-  @override
-  String get riskAckTitle => 'Қатысу алдында';
-
-  @override
-  String get riskAckOrganizerTitle => 'Жариялау алдында';
-
-  @override
-  String get riskAckHeadline => 'Сіз өз тәуекеліңізбен қатысасыз';
-
-  @override
-  String riskAckBody(String appName) {
-    return '$appName іс-шараларды ұйымдастырмайды, бағаламайды және онда болатын жағдайларға кепілдік бермейді. Сіз өз тәуекеліңізбен қатысасыз. Іс-шара үшін Ұйымдастырушы жауап береді.';
-  }
-
-  @override
-  String riskAckOrganizerBody(String appName) {
-    return '$appName іс-шараларды ұйымдастырмайды. $appName жария іс-шараны лентада көрінбес бұрын қарай алады, ал екі адамға арналған немесе жынысы бойынша шектелген іс-шараны әрдайым қарайды; сондай-ақ ережелерді бұзатын іс-шараны жасыруы немесе жоюы мүмкін. Қарау іс-шараға, орынға және келетін адамдарға ешқандай кепілдік бермейді. Ұйымдастырушы ретінде сіз өз іс-шараңыз үшін жауап бересіз және Ұйымдастырушы шарттарын қабылдайсыз.';
-  }
-
-  @override
-  String get riskAckCommunityRulesLink => 'Қауымдастық ережелері';
-
-  @override
-  String get riskAckOrganizerTermsLink => 'Ұйымдастырушы шарттары';
-
-  @override
-  String get riskAckCommunityRulesSummary =>
-      'Қауымдастық ережелері адамдардың іс-шараларда және олардың айналасында өзін қалай ұстайтынын сипаттайды: құрмет, қудалаусыз, өшпенділіксіз, заңсыз мазмұнсыз және шағымнан кейін не болатыны. Бұзған адам қолданбаға қолжетімділігін жоғалтуы мүмкін.';
-
-  @override
-  String riskAckOrganizerTermsSummary(String appName) {
-    return 'Ұйымдастырушы шарттары Ұйымдастырушының нені жауап беретінін сипаттайды: іс-шара сипаттамасының дұрыстығы, орын және келетін адамдар, Қауымдастық ережелерін сақтау. $appName іс-шараларды ұйымдастырмайды және кепілдік бермейді.';
-  }
-
-  @override
-  String get riskAckCheckboxLabel => 'Мен мұны оқыдым және қабылдаймын';
-
-  @override
-  String get riskAckCheckboxDescription => 'Міндетті';
-
-  @override
-  String get riskAckContinue => 'Жалғастыру';
-
-  @override
-  String get riskAckDecline => 'Қазір емес';
-
-  @override
-  String get riskAckLoadErrorTitle => 'Бұл қадамды ашу мүмкін болмады';
-
-  @override
-  String get riskAckLoadingTitle => 'Жүктелуде';
-
-  @override
-  String get riskAckSaveFailed =>
-      'Жауабыңызды сақтау мүмкін болмады. Қайта көріңіз.';
 
   @override
   String get appUpdateBannerTitle => 'Жаңа нұсқа қолжетімді';

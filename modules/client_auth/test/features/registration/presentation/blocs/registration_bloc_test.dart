@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:client_auth/src/features/registration/domain/entities/register_user_params.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_data.dart';
 import 'package:client_auth/src/features/registration/domain/failures/display_name_failure.dart';
-import 'package:client_auth/src/features/registration/domain/failures/registration_age_failure.dart';
+import 'package:client_auth/src/features/registration/domain/failures/identity_already_registered_failure.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/load_registration_data_use_case.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/register_user_use_case.dart';
 import 'package:client_auth/src/features/registration/presentation/blocs/registration/registration_bloc.dart';
@@ -11,7 +11,6 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:shared/shared.dart';
 
 import '../../../../support/registration_harness.dart';
 
@@ -25,14 +24,11 @@ void main() {
   late _MockLoad load;
   late _MockRegister registerUser;
   late RegistrationBloc bloc;
-  final dateOfBirth = DateTime(2000, 5, 17);
 
   setUp(() {
     load = _MockLoad();
     registerUser = _MockRegister();
-    when(() => load(any())).thenAnswer(
-      (_) async => Right(registrationData(categories: [volleyball])),
-    );
+    when(() => load(any())).thenAnswer((_) async => Right(registrationData()));
     when(() => registerUser(any()))
         .thenAnswer((_) async => const Right('user-1'));
     bloc = RegistrationBloc(load, registerUser);
@@ -44,52 +40,18 @@ void main() {
     await pumpEventQueue();
   }
 
-  test('starts with both consents unticked (R9)', () {
+  test('starts with both consents unticked', () {
     expect(bloc.state.c1Granted, isFalse);
     expect(bloc.state.c5Granted, isFalse);
   });
 
-  test('loads in the language and preselects the default city', () async {
+  test('loads the documents in the language', () async {
     await started();
 
     verify(() => load('ru')).called(1);
     expect(bloc.state.loadStatus, const StateStatus.success());
-    expect(bloc.state.cityId, almaty.id);
+    expect(bloc.state.data, registrationData());
   });
-
-  test('the guest choices are preselected on the first load (AC11)', () async {
-    when(() => load(any())).thenAnswer(
-      (_) async => Right(
-        registrationData(
-          categories: const [volleyball],
-          guestChoices: GuestChoices(
-            cityId: almaty.id,
-            interestIds: [volleyball.id, 'gone'],
-          ),
-        ),
-      ),
-    );
-
-    await started();
-
-    expect(bloc.state.cityId, almaty.id);
-    expect(bloc.state.interestIds, {volleyball.id});
-  });
-
-  test(
-    'a guest city the catalog no longer has falls back to the default',
-    () async {
-      when(() => load(any())).thenAnswer(
-        (_) async => Right(
-          registrationData(guestChoices: const GuestChoices(cityId: 'gone')),
-        ),
-      );
-
-      await started();
-
-      expect(bloc.state.cityId, almaty.id);
-    },
-  );
 
   test('a failed load can be retried', () async {
     const failure = NoConnectionFailure(source: 'test');
@@ -130,7 +92,7 @@ void main() {
     await pumpEventQueue();
     bloc.add(const RegistrationEvent.started(languageCode: 'kk'));
     await pumpEventQueue();
-    slow.complete(Right(registrationData(categories: [volleyball])));
+    slow.complete(Right(registrationData()));
     await pumpEventQueue();
 
     expect(bloc.state.languageCode, 'kk');
@@ -155,22 +117,10 @@ void main() {
     expect(bloc.state.loadStatus, const StateStatus.success());
   });
 
-  test('a reload drops interests no longer offered', () async {
-    await started();
-    bloc.add(
-      RegistrationEvent.interestToggled(id: volleyball.id, selected: true),
-    );
-    when(() => load(any())).thenAnswer((_) async => Right(registrationData()));
-    await started();
-
-    expect(bloc.state.interestIds, isEmpty);
-  });
-
   test('a submit after the account is created sends nothing', () async {
     await started();
     bloc
       ..add(const RegistrationEvent.c1Changed(granted: true))
-      ..add(RegistrationEvent.dateOfBirthChanged(dateOfBirth))
       ..add(const RegistrationEvent.displayNameChanged('Aigerim'))
       ..add(const RegistrationEvent.submitted());
     await pumpEventQueue();
@@ -189,11 +139,7 @@ void main() {
     bloc
       ..add(const RegistrationEvent.c1Changed(granted: true))
       ..add(const RegistrationEvent.c5Changed(granted: true))
-      ..add(RegistrationEvent.dateOfBirthChanged(dateOfBirth))
       ..add(const RegistrationEvent.displayNameChanged(' Aigerim '))
-      ..add(
-        RegistrationEvent.interestToggled(id: volleyball.id, selected: true),
-      )
       ..add(const RegistrationEvent.submitted())
       ..add(const RegistrationEvent.submitted());
     await pumpEventQueue();
@@ -209,10 +155,7 @@ void main() {
         c1Granted: true,
         c5Granted: true,
         documents: currentDocuments,
-        dateOfBirth: dateOfBirth,
         displayName: ' Aigerim ',
-        interestIds: [volleyball.id],
-        cityId: almaty.id,
       ),
     );
     expect(bloc.state.submitStatus, const StateStatus.success());
@@ -220,7 +163,7 @@ void main() {
 
   test('editing the name clears its error only', () async {
     await started();
-    bloc.add(RegistrationEvent.dateOfBirthChanged(dateOfBirth));
+    bloc.add(const RegistrationEvent.c1Changed(granted: true));
     const nameFailure = DisplayNameTooShortFailure(
       minLength: 2,
       source: 'test',
@@ -235,7 +178,7 @@ void main() {
     await pumpEventQueue();
     expect(bloc.state.submitStatus, const StateStatus.initial());
 
-    const blocked = RegistrationBlockedFailure(retryAt: null, source: 'test');
+    const blocked = IdentityAlreadyRegisteredFailure(source: 'test');
     when(() => registerUser(any()))
         .thenAnswer((_) async => const Left(blocked));
     bloc.add(const RegistrationEvent.submitted());
@@ -243,18 +186,5 @@ void main() {
     bloc.add(const RegistrationEvent.displayNameChanged('Aig'));
     await pumpEventQueue();
     expect(bloc.state.submitStatus, const StateStatus.error(blocked));
-  });
-
-  test('an interest can be removed again', () async {
-    bloc.add(
-      RegistrationEvent.interestToggled(id: volleyball.id, selected: true),
-    );
-    await pumpEventQueue();
-    bloc.add(
-      RegistrationEvent.interestToggled(id: volleyball.id, selected: false),
-    );
-    await pumpEventQueue();
-
-    expect(bloc.state.interestIds, isEmpty);
   });
 }

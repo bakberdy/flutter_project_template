@@ -14,7 +14,7 @@ typedef FakeNotificationSetting = ({
   bool canDisable,
 });
 
-/// `GET` and `PATCH /v1/notifications/settings` (BRQ-10 R1): the per-type
+/// `GET` and `PATCH /v1/notifications/settings`): the per-type
 /// switches. Only a signed-in viewer is let in (`UNAUTHORIZED` 401
 /// otherwise). Mandatory types (`can_disable` false) stay on; a change of
 /// one is `FORBIDDEN` 403.

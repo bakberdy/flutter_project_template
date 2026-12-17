@@ -308,18 +308,6 @@ abstract class ClientPreferencesLocalizations {
   /// **'Download my data'**
   String get settingsDownloadData;
 
-  /// No description provided for @settingsReportProblem.
-  ///
-  /// In en, this message translates to:
-  /// **'Report a problem'**
-  String get settingsReportProblem;
-
-  /// No description provided for @settingsBlockedUsers.
-  ///
-  /// In en, this message translates to:
-  /// **'Blocked users'**
-  String get settingsBlockedUsers;
-
   /// Title of Settings for a guest (BRQ-14: a guest does not open settings).
   ///
   /// In en, this message translates to:
@@ -361,18 +349,6 @@ abstract class ClientPreferencesLocalizations {
   /// In en, this message translates to:
   /// **'You will need to sign in again to access your account.'**
   String get settingsSignOutDialogMessage;
-
-  /// No description provided for @settingsCommercial.
-  ///
-  /// In en, this message translates to:
-  /// **'Commercial activity'**
-  String get settingsCommercial;
-
-  /// No description provided for @settingsCommercialDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'If you charge for your events'**
-  String get settingsCommercialDescription;
 
   /// No description provided for @settingsDevices.
   ///

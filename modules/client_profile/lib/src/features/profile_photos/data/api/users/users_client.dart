@@ -16,17 +16,12 @@ class UsersClient {
 
   /// Set the avatar from an uploaded image.
   ///
-  /// Attaches a ready media object of purpose `avatar` owned by the user (upload through
-  /// `/v1/media/uploads`; the circle crop is done on the device, S9.2). Also used by "Undo"
-  /// after a removal, with the previous media id, while that media still exists (A21). The
-  /// previous avatar is detached and purged later. Alt text is edited on the media object
-  /// (`PATCH /v1/media/{media_id}`, S9.4).
+  /// Attaches a ready media object of purpose `avatar` owned by the user (upload through `/v1/media/uploads`; the circle crop is done on the device). Also used by "Undo" after a removal, with the previous media id, while that media still exists. The previous avatar is detached and purged later. Alt text is edited on the media object (`PATCH /v1/media/{media_id}`).
   /// Errors: MEDIA_NOT_FOUND (404), MEDIA_NOT_READY (409), MEDIA_PURPOSE_MISMATCH (422).
-  /// Trace: BRQ-02 S9.1–S9.3, S9.5, A19, A21, R14, AC17.
   Future<models.UserOwnProfileResponse> usersSetAvatar({
     Map<String, Object?> extra = const {
       "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
+        {"url": "https://api.example.com"},
       ],
       "openapi.security": [
         {"UserBearer": []},
@@ -36,7 +31,7 @@ class UsersClient {
           "type": "http",
           "scheme": "bearer",
           "bearerFormat": "JWT",
-          "description": "Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.",
+          "description": "Access token of an app user (role user).",
         },
       },
     },
@@ -70,14 +65,12 @@ class UsersClient {
 
   /// Remove the avatar.
   ///
-  /// Removes without confirmation; the avatar shows initials (S9.5). The media object stays
-  /// restorable for "Undo" until the orphan purge (media module) (Decision D-11, DECISIONS.md).
+  /// Removes without confirmation; the avatar shows initials. The media object stays restorable for "Undo" until the orphan purge.
   /// Errors: none beyond 401.
-  /// Trace: BRQ-02 S9.5, A21.
   Future<models.UserOwnProfileResponse> usersRemoveAvatar({
     Map<String, Object?> extra = const {
       "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
+        {"url": "https://api.example.com"},
       ],
       "openapi.security": [
         {"UserBearer": []},
@@ -87,7 +80,7 @@ class UsersClient {
           "type": "http",
           "scheme": "bearer",
           "bearerFormat": "JWT",
-          "description": "Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.",
+          "description": "Access token of an app user (role user).",
         },
       },
     },
@@ -103,101 +96,6 @@ class UsersClient {
     );
     final response = await _transport.request<dynamic>(
       "/v1/users/me/avatar",
-      options: _options,
-      cancelToken: cancelToken,
-    );
-    return models.UserOwnProfileResponse.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  /// Set the cover photo from an uploaded image.
-  ///
-  /// Attaches a ready media object of purpose `cover` (3:1 crop on the device, JPEG / PNG /
-  /// HEIC ≤ 10 MB enforced by the media module, R12). On failure the previous cover stays;
-  /// nothing is half-saved (A14). Also used by "Undo" (A21, AC18).
-  /// Errors: MEDIA_NOT_FOUND (404), MEDIA_NOT_READY (409), MEDIA_PURPOSE_MISMATCH (422).
-  /// Trace: BRQ-02 S9.1–S9.3, S9.5, A14, A19, A21, R12, R14, AC12, AC16, AC18.
-  Future<models.UserOwnProfileResponse> usersSetCover({
-    Map<String, Object?> extra = const {
-      "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
-      ],
-      "openapi.security": [
-        {"UserBearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "UserBearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    required models.UserPhotoRequest body,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "PUT",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      contentType: "application/json",
-      headers: {
-        for (final entry
-            in (options?.headers ?? const <String, Object?>{}).entries)
-          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
-        'Accept': "application/json",
-      },
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/v1/users/me/cover",
-      options: _options,
-      data: convert.jsonEncode(body),
-      cancelToken: cancelToken,
-    );
-    return models.UserOwnProfileResponse.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  /// Remove the cover photo.
-  ///
-  /// The default mountain cover is shown at once (A15, AC18); "Undo" re-attaches the previous
-  /// media with PUT while it still exists.
-  /// Errors: none beyond 401.
-  /// Trace: BRQ-02 S9.5, A15, A21, AC18.
-  Future<models.UserOwnProfileResponse> usersRemoveCover({
-    Map<String, Object?> extra = const {
-      "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
-      ],
-      "openapi.security": [
-        {"UserBearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "UserBearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "DELETE",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/v1/users/me/cover",
       options: _options,
       cancelToken: cancelToken,
     );

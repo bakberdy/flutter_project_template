@@ -111,17 +111,6 @@
   "@registrationTitle": {
     "description": "App bar title of the registration steps (BRQ-01 S5)."
   },
-  "registrationStep": "Step {current} of {total}",
-  "@registrationStep": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "registrationLoadingTitle": "Preparing the registration",
   "registrationLoadingDescription": "This takes a moment.",
   "registrationLoadErrorTitle": "Could not open the registration",
@@ -139,7 +128,7 @@
   "@registrationPrivacyLink": {
     "description": "Opens the Privacy Policy (BRQ-01 S5.1)."
   },
-  "registrationTermsSummary": "The Terms of Service set out how the app works: who may use it (people aged 18 and over), how events are published and joined, what content is not allowed and what happens when the rules are broken. {appName} does not organize events; the organizer of each event is responsible for it.",
+  "registrationTermsSummary": "The Terms of Service set out how the app works: who may use it, how events are published and joined, what content is not allowed and what happens when the rules are broken. {appName} does not organize events; the organizer of each event is responsible for it.",
   "@registrationTermsSummary": {
     "description": "Summary of the Terms of Service shown in the document sheet until the full text is available (Story 101.3, D3).",
     "placeholders": {
@@ -148,7 +137,7 @@
       }
     }
   },
-  "registrationPrivacySummary": "The Privacy Policy explains which personal data {appName} processes (your phone number, name, date of birth, city and interests), why it is needed, how long it is kept and how you can download or delete it. Your date of birth and phone number are never shown to other people. Product analytics is anonymous.",
+  "registrationPrivacySummary": "The Privacy Policy explains which personal data {appName} processes (your phone number and name), why it is needed, how long it is kept and how you can download or delete it. Your phone number is never shown to other people. Product analytics is anonymous.",
   "@registrationPrivacySummary": {
     "description": "Summary of the Privacy Policy shown in the document sheet until the full text is available (Story 101.3, D3).",
     "placeholders": {
@@ -173,33 +162,6 @@
   },
   "registrationC5Description": "Optional",
   "registrationContinue": "Continue",
-  "registrationBirthDateHeadline": "Your date of birth",
-  "registrationBirthDateDescription": "The app is for people aged {age} and over. Your date of birth is never shown to other people.",
-  "@registrationBirthDateDescription": {
-    "placeholders": {
-      "age": {
-        "type": "int"
-      }
-    }
-  },
-  "registrationBirthDateLabel": "Date of birth",
-  "registrationBirthDateConfirm": "Select",
-  "@registrationBirthDateConfirm": {
-    "description": "Confirms the day in the date-of-birth picker."
-  },
-  "registrationUnderAgeTitle": "The app is for adults only",
-  "@registrationUnderAgeTitle": {
-    "description": "Stop screen of a date of birth under 18 (BRQ-01 A14, AC10)."
-  },
-  "registrationUnderAgeDescription": "You must be {age} or older to create an account. No account has been created.",
-  "@registrationUnderAgeDescription": {
-    "placeholders": {
-      "age": {
-        "type": "int"
-      }
-    }
-  },
-  "registrationUnderAgeBack": "Back to the app",
   "registrationProfileHeadline": "About you",
   "registrationProfileDescription": "Other people will see this name.",
   "registrationNameLabel": "Name",
@@ -248,36 +210,10 @@
   "@registrationNameNotAllowed": {
     "description": "DISPLAY_NAME_NOT_ALLOWED from the backend."
   },
-  "registrationInterestsTitle": "Interests",
-  "registrationInterestsDescription": "Optional. Choose what you would like to see in the feed.",
-  "registrationCityLabel": "City",
   "registrationSubmit": "Create account",
   "registrationErrorConsentRequired": "Accept the Terms of Service and the Privacy Policy to continue.",
   "@registrationErrorConsentRequired": {
     "description": "CONSENT_REQUIRED (BRQ-01 A13)."
-  },
-  "registrationErrorUnderAge": "You must be {age} or older to create an account.",
-  "@registrationErrorUnderAge": {
-    "description": "UNDER_MINIMUM_AGE from the backend (BRQ-01 A14).",
-    "placeholders": {
-      "age": {
-        "type": "int"
-      }
-    }
-  },
-  "registrationErrorBlocked": "Registration with this number is unavailable until {date}.",
-  "@registrationErrorBlocked": {
-    "description": "REGISTRATION_BLOCKED with the flag end (BRQ-01 A14).",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "27 Dec 2026"
-      }
-    }
-  },
-  "registrationErrorBlockedNoDate": "Registration with this number is temporarily unavailable.",
-  "@registrationErrorBlockedNoDate": {
-    "description": "REGISTRATION_BLOCKED without the flag end."
   },
   "registrationErrorTokenInvalid": "Your sign-in has expired. Enter your phone number again.",
   "@registrationErrorTokenInvalid": {
@@ -286,10 +222,6 @@
   "registrationErrorDocumentsChanged": "The documents have been updated. Close the registration and start it again.",
   "@registrationErrorDocumentsChanged": {
     "description": "DOCUMENT_VERSION_NOT_CURRENT."
-  },
-  "registrationErrorCatalogInvalid": "The selected city or interests are no longer available. Choose again.",
-  "@registrationErrorCatalogInvalid": {
-    "description": "CATALOG_ITEM_INVALID."
   },
   "registrationErrorAlreadyRegistered": "This number already has an account. Sign in instead.",
   "@registrationErrorAlreadyRegistered": {
@@ -313,7 +245,7 @@
   "@registrationPersonalDataLink": {
     "description": "Opens the personal-data consent given with C1 (BRQ-01 S5.2, D4)."
   },
-  "registrationPersonalDataSummary": "By giving this consent you allow {appName} to process your phone number, name, date of birth, city and interests to create and run your account. You can withdraw it by deleting your account.",
+  "registrationPersonalDataSummary": "By giving this consent you allow {appName} to process your phone number and name to create and run your account. You can withdraw it by deleting your account.",
   "@registrationPersonalDataSummary": {
     "description": "Summary of the personal-data consent shown in the document sheet (Story 101.3, D3).",
     "placeholders": {
@@ -334,10 +266,6 @@
         "type": "String"
       }
     }
-  },
-  "registrationBlockedTitle": "Registration is unavailable",
-  "@registrationBlockedTitle": {
-    "description": "Stop screen of REGISTRATION_BLOCKED (BRQ-01 A14, AC10)."
   },
   "registrationErrorRateLimitedOn": "Too many attempts. Try again on {date} at {time}.",
   "@registrationErrorRateLimitedOn": {
@@ -440,82 +368,6 @@
   "phoneVerificationLinkNotAllowed": "These accounts cannot be linked.",
   "@phoneVerificationLinkNotAllowed": {
     "description": "ACCOUNT_LINK_NOT_ALLOWED (Story 101.4, D6)."
-  },
-  "riskAckTitle": "Before you join",
-  "@riskAckTitle": {
-    "description": "App bar title of the risk acknowledgment (Story 104.1)."
-  },
-  "riskAckOrganizerTitle": "Before you publish",
-  "@riskAckOrganizerTitle": {
-    "description": "App bar title of the organizer acknowledgment (Story 104.1)."
-  },
-  "riskAckHeadline": "You take part at your own risk",
-  "@riskAckHeadline": {
-    "description": "Headline of the risk acknowledgment (BRQ-01 S6.1)."
-  },
-  "riskAckBody": "{appName} does not organize or vet events and gives no guarantee about what happens at them. You take part at your own risk. The Organizer is responsible for the event.",
-  "@riskAckBody": {
-    "description": "The risk acknowledgment text (BRQ-01 S6.1, R14). It must not use the words safe, verified or checked.",
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "riskAckOrganizerBody": "{appName} does not organize events. {appName} may review a public event before it appears in the feed, and always does for an event for two people or with a gender restriction; it may also hide or remove an event that breaks the rules. A review gives no guarantee about the event, the venue or the people who come. As the Organizer you are responsible for your event and you accept the Organizer Terms.",
-  "@riskAckOrganizerBody": {
-    "description": "The organizer acknowledgment text (BRQ-01 S6.2). It must match the real review process: BRQ-04 S4, S5 step 4, A12–A14, BR-014.",
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "riskAckCommunityRulesLink": "Community Rules",
-  "@riskAckCommunityRulesLink": {
-    "description": "Opens the Community Rules (BRQ-01 S6.1)."
-  },
-  "riskAckOrganizerTermsLink": "Organizer Terms",
-  "@riskAckOrganizerTermsLink": {
-    "description": "Opens the Organizer Terms (BRQ-01 S6.2)."
-  },
-  "riskAckCommunityRulesSummary": "The Community Rules describe how people treat each other at and around events: respect, no harassment, no hate, no illegal content, and what happens when a report is made. Anyone who breaks them may lose access to the app.",
-  "@riskAckCommunityRulesSummary": {
-    "description": "Summary of the Community Rules shown in the document sheet until the full text is available (Story 104.1)."
-  },
-  "riskAckOrganizerTermsSummary": "The Organizer Terms describe what an Organizer is responsible for: the accuracy of the event description, the place and the people who attend, and following the Community Rules. {appName} does not organize or guarantee events.",
-  "@riskAckOrganizerTermsSummary": {
-    "description": "Summary of the Organizer Terms (Story 104.1).",
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "riskAckCheckboxLabel": "I have read this and accept it",
-  "@riskAckCheckboxLabel": {
-    "description": "The required checkbox of the risk acknowledgment (BRQ-01 S6.2, A21)."
-  },
-  "riskAckCheckboxDescription": "Required",
-  "riskAckContinue": "Continue",
-  "@riskAckContinue": {
-    "description": "Accepts the acknowledgment."
-  },
-  "riskAckDecline": "Not now",
-  "@riskAckDecline": {
-    "description": "Declines the acknowledgment; the join is not completed (BRQ-01 A21)."
-  },
-  "riskAckLoadErrorTitle": "Could not open this step",
-  "@riskAckLoadErrorTitle": {
-    "description": "Error state title of the acknowledgment."
-  },
-  "riskAckLoadingTitle": "Loading",
-  "@riskAckLoadingTitle": {
-    "description": "Loading state title of the acknowledgment."
-  },
-  "riskAckSaveFailed": "Could not save your answer. Try again.",
-  "@riskAckSaveFailed": {
-    "description": "Snackbar when the acknowledgment could not be stored."
   },
   "appUpdateBannerTitle": "A new version is available",
   "@appUpdateBannerTitle": {

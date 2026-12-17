@@ -1,4 +1,3 @@
-import 'package:client_profile/src/features/profile_editor/domain/failures/catalog_item_invalid_failure.dart';
 import 'package:client_profile/src/features/profile_editor/domain/failures/display_name_failure.dart';
 import 'package:core/core.dart';
 
@@ -16,10 +15,6 @@ extension ProfileEditorFailureMapper on Failure {
         details: details,
       ),
       'DISPLAY_NAME_NOT_ALLOWED' => DisplayNameNotAllowedFailure(
-        source: source,
-        details: details,
-      ),
-      'CATALOG_ITEM_INVALID' => CatalogItemInvalidFailure(
         source: source,
         details: details,
       ),

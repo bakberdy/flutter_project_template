@@ -1,8 +1,8 @@
 {
   "@@locale": "en",
-  "mainNavigationFeed": "Feed",
-  "mainNavigationMyEvents": "My events",
-  "mainNavigationCreate": "Create",
+  "mainNavigationHome": "Home",
+  "homeTitle": "Nothing here yet",
+  "homeDescription": "This is where your app starts.",
   "mainNavigationNotifications": "Notifications",
   "mainNavigationProfile": "Profile",
   "sessionLoadFailureTitle": "Unable to load your session",

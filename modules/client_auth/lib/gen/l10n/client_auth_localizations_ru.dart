@@ -120,11 +120,6 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
   String get registrationTitle => 'Регистрация';
 
   @override
-  String registrationStep(int current, int total) {
-    return 'Шаг $current из $total';
-  }
-
-  @override
   String get registrationLoadingTitle => 'Готовим регистрацию';
 
   @override
@@ -153,12 +148,12 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
 
   @override
   String registrationTermsSummary(String appName) {
-    return 'Пользовательское соглашение описывает, как работает приложение: кто может им пользоваться (люди от 18 лет), как публикуются события и как к ним присоединиться, какой контент запрещён и что происходит при нарушении правил. $appName не организует события: за каждое событие отвечает его организатор.';
+    return 'Пользовательское соглашение описывает, как работает приложение: кто может им пользоваться, как публикуются события и как к ним присоединиться, какой контент запрещён и что происходит при нарушении правил. $appName не организует события: за каждое событие отвечает его организатор.';
   }
 
   @override
   String registrationPrivacySummary(String appName) {
-    return 'Политика конфиденциальности объясняет, какие персональные данные обрабатывает $appName (номер телефона, имя, дата рождения, город и интересы), зачем они нужны, сколько хранятся и как их выгрузить или удалить. Дата рождения и номер телефона никогда не показываются другим людям. Продуктовая аналитика анонимна.';
+    return 'Политика конфиденциальности объясняет, какие персональные данные обрабатывает $appName (номер телефона и имя), зачем они нужны, сколько хранятся и как их выгрузить или удалить. Номер телефона никогда не показывается другим людям. Продуктовая аналитика анонимна.';
   }
 
   @override
@@ -178,31 +173,6 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
 
   @override
   String get registrationContinue => 'Продолжить';
-
-  @override
-  String get registrationBirthDateHeadline => 'Ваша дата рождения';
-
-  @override
-  String registrationBirthDateDescription(int age) {
-    return 'Приложение — для людей от $age лет. Дата рождения никогда не показывается другим людям.';
-  }
-
-  @override
-  String get registrationBirthDateLabel => 'Дата рождения';
-
-  @override
-  String get registrationBirthDateConfirm => 'Выбрать';
-
-  @override
-  String get registrationUnderAgeTitle => 'Приложение — только для взрослых';
-
-  @override
-  String registrationUnderAgeDescription(int age) {
-    return 'Создать аккаунт можно с $age лет. Аккаунт не создан.';
-  }
-
-  @override
-  String get registrationUnderAgeBack => 'Вернуться в приложение';
 
   @override
   String get registrationProfileHeadline => 'О вас';
@@ -254,35 +224,11 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
       'Это имя нарушает Правила сообщества. Выберите другое.';
 
   @override
-  String get registrationInterestsTitle => 'Интересы';
-
-  @override
-  String get registrationInterestsDescription =>
-      'Необязательно. Выберите, что вам интересно видеть в ленте.';
-
-  @override
-  String get registrationCityLabel => 'Город';
-
-  @override
   String get registrationSubmit => 'Создать аккаунт';
 
   @override
   String get registrationErrorConsentRequired =>
       'Чтобы продолжить, примите Пользовательское соглашение и Политику конфиденциальности.';
-
-  @override
-  String registrationErrorUnderAge(int age) {
-    return 'Создать аккаунт можно с $age лет.';
-  }
-
-  @override
-  String registrationErrorBlocked(String date) {
-    return 'Регистрация с этим номером недоступна до $date.';
-  }
-
-  @override
-  String get registrationErrorBlockedNoDate =>
-      'Регистрация с этим номером временно недоступна.';
 
   @override
   String get registrationErrorTokenInvalid =>
@@ -291,10 +237,6 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
   @override
   String get registrationErrorDocumentsChanged =>
       'Документы обновились. Закройте регистрацию и начните её заново.';
-
-  @override
-  String get registrationErrorCatalogInvalid =>
-      'Выбранный город или интересы больше недоступны. Выберите ещё раз.';
 
   @override
   String get registrationErrorAlreadyRegistered =>
@@ -315,7 +257,7 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
 
   @override
   String registrationPersonalDataSummary(String appName) {
-    return 'Давая это согласие, вы разрешаете приложению $appName обрабатывать номер телефона, имя, дату рождения, город и интересы, чтобы создать и вести ваш аккаунт. Отозвать согласие можно, удалив аккаунт.';
+    return 'Давая это согласие, вы разрешаете приложению $appName обрабатывать номер телефона и имя, чтобы создать и вести ваш аккаунт. Отозвать согласие можно, удалив аккаунт.';
   }
 
   @override
@@ -326,9 +268,6 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
   String registrationMarketingSummary(String appName) {
     return 'С этим согласием $appName может присылать вам новости о приложении и предложения. Оно необязательно, не влияет на аккаунт и отзывается в любой момент.';
   }
-
-  @override
-  String get registrationBlockedTitle => 'Регистрация недоступна';
 
   @override
   String registrationErrorRateLimitedOn(String date, String time) {
@@ -436,62 +375,6 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
 
   @override
   String get phoneVerificationLinkNotAllowed => 'Эти аккаунты нельзя связать.';
-
-  @override
-  String get riskAckTitle => 'Перед участием';
-
-  @override
-  String get riskAckOrganizerTitle => 'Перед публикацией';
-
-  @override
-  String get riskAckHeadline => 'Вы участвуете на свой страх и риск';
-
-  @override
-  String riskAckBody(String appName) {
-    return '$appName не организует события, не оценивает их и не даёт гарантий относительно того, что на них происходит. Вы участвуете на свой страх и риск. За событие отвечает Организатор.';
-  }
-
-  @override
-  String riskAckOrganizerBody(String appName) {
-    return '$appName не организует события. $appName может рассмотреть публичное событие до его появления в ленте, а событие на двоих или с ограничением по полу рассматривает всегда; $appName также может скрыть или удалить событие, нарушающее правила. Рассмотрение не даёт никаких гарантий относительно события, места и людей, которые придут. Как Организатор вы отвечаете за своё событие и принимаете Условия для организаторов.';
-  }
-
-  @override
-  String get riskAckCommunityRulesLink => 'Правила сообщества';
-
-  @override
-  String get riskAckOrganizerTermsLink => 'Условия для организаторов';
-
-  @override
-  String get riskAckCommunityRulesSummary =>
-      'Правила сообщества описывают, как люди ведут себя на событиях и вокруг них: уважение, никаких домогательств, ненависти и незаконного контента, и что происходит после жалобы. Нарушитель может потерять доступ к приложению.';
-
-  @override
-  String riskAckOrganizerTermsSummary(String appName) {
-    return 'Условия для организаторов описывают, за что отвечает Организатор: достоверность описания события, место и людей, которые приходят, и соблюдение Правил сообщества. $appName не организует события и не даёт гарантий.';
-  }
-
-  @override
-  String get riskAckCheckboxLabel => 'Я прочитал(а) это и принимаю';
-
-  @override
-  String get riskAckCheckboxDescription => 'Обязательно';
-
-  @override
-  String get riskAckContinue => 'Продолжить';
-
-  @override
-  String get riskAckDecline => 'Не сейчас';
-
-  @override
-  String get riskAckLoadErrorTitle => 'Не удалось открыть этот шаг';
-
-  @override
-  String get riskAckLoadingTitle => 'Загрузка';
-
-  @override
-  String get riskAckSaveFailed =>
-      'Не удалось сохранить ответ. Попробуйте ещё раз.';
 
   @override
   String get appUpdateBannerTitle => 'Доступна новая версия';

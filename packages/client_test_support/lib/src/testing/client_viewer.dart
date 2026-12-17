@@ -31,13 +31,11 @@ enum ClientAccountStatus {
 /// ```
 class ClientViewer extends Equatable {
   /// A signed-in user. By default an active account with a verified phone
-  /// and both risk acknowledgments given.
+  ///
   const ClientViewer.signedIn({
     this.userId = 'user-1',
     this.status = ClientAccountStatus.active,
     this.phoneVerified = true,
-    this.participantRiskAcknowledged = true,
-    this.organizerRiskAcknowledged = true,
     this.restrictionReason,
     this.blockedUntil,
     this.appealCaseId,
@@ -49,8 +47,6 @@ class ClientViewer extends Equatable {
       userId = null,
       status = ClientAccountStatus.active,
       phoneVerified = false,
-      participantRiskAcknowledged = false,
-      organizerRiskAcknowledged = false,
       restrictionReason = null,
       blockedUntil = null,
       appealCaseId = null,
@@ -114,12 +110,6 @@ class ClientViewer extends Equatable {
   /// Whether the phone is verified (`phone_verified` of `/v1/users/me`).
   final bool phoneVerified;
 
-  /// Whether the risk acknowledgment before a first join was given.
-  final bool participantRiskAcknowledged;
-
-  /// Whether the risk acknowledgment before a first publication was given.
-  final bool organizerRiskAcknowledged;
-
   /// The localized reason of a suspension or ban the holder keeps.
   final String? restrictionReason;
 
@@ -143,8 +133,6 @@ class ClientViewer extends Equatable {
     final parts = [
       status.name,
       if (!phoneVerified) 'phone not verified',
-      if (!participantRiskAcknowledged) 'participant risk not acknowledged',
-      if (!organizerRiskAcknowledged) 'organizer risk not acknowledged',
     ];
     return 'signed in (${parts.join(', ')})';
   }
@@ -153,17 +141,11 @@ class ClientViewer extends Equatable {
   ClientViewer copyWith({
     ClientAccountStatus? status,
     bool? phoneVerified,
-    bool? participantRiskAcknowledged,
-    bool? organizerRiskAcknowledged,
   }) => isSignedIn
       ? ClientViewer.signedIn(
           userId: userId ?? 'user-1',
           status: status ?? this.status,
           phoneVerified: phoneVerified ?? this.phoneVerified,
-          participantRiskAcknowledged:
-              participantRiskAcknowledged ?? this.participantRiskAcknowledged,
-          organizerRiskAcknowledged:
-              organizerRiskAcknowledged ?? this.organizerRiskAcknowledged,
           restrictionReason: restrictionReason,
           blockedUntil: blockedUntil,
           appealCaseId: appealCaseId,
@@ -177,8 +159,6 @@ class ClientViewer extends Equatable {
     userId,
     status,
     phoneVerified,
-    participantRiskAcknowledged,
-    organizerRiskAcknowledged,
     restrictionReason,
     blockedUntil,
     appealCaseId,

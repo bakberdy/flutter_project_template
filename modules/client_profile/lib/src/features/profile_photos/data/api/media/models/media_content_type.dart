@@ -4,7 +4,6 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'media_content_type.g.dart';
 
-/// Trace BRQ-02 R12, BRQ-04 R7.
 @JsonEnum(alwaysCreate: true, valueField: 'value')
 enum MediaContentType {
   imageJpeg("image/jpeg"),

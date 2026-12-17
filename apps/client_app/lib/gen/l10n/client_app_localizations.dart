@@ -104,23 +104,23 @@ abstract class ClientAppLocalizations {
     Locale('ru'),
   ];
 
-  /// No description provided for @mainNavigationFeed.
+  /// No description provided for @mainNavigationHome.
   ///
   /// In en, this message translates to:
-  /// **'Feed'**
-  String get mainNavigationFeed;
+  /// **'Home'**
+  String get mainNavigationHome;
 
-  /// No description provided for @mainNavigationMyEvents.
+  /// No description provided for @homeTitle.
   ///
   /// In en, this message translates to:
-  /// **'My events'**
-  String get mainNavigationMyEvents;
+  /// **'Nothing here yet'**
+  String get homeTitle;
 
-  /// No description provided for @mainNavigationCreate.
+  /// No description provided for @homeDescription.
   ///
   /// In en, this message translates to:
-  /// **'Create'**
-  String get mainNavigationCreate;
+  /// **'This is where your app starts.'**
+  String get homeDescription;
 
   /// No description provided for @mainNavigationNotifications.
   ///

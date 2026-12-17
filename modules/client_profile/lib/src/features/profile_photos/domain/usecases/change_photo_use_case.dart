@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:client_profile/src/common/domain/own_profile_changes.dart';
 import 'package:client_profile/src/features/profile_photos/domain/analytics/profile_photos_events.dart';
-import 'package:client_profile/src/features/profile_photos/domain/entities/photo_kind.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
@@ -13,12 +12,9 @@ import 'package:injectable/injectable.dart';
 
 class ChangePhotoParams extends Equatable {
   const ChangePhotoParams({
-    required this.kind,
     required this.editorTitle,
     required this.onProgress,
   });
-
-  final PhotoKind kind;
 
   /// Title of the system crop editor.
   final String editorTitle;
@@ -27,24 +23,23 @@ class ChangePhotoParams extends Equatable {
   final void Function(double progress) onProgress;
 
   @override
-  List<Object?> get props => [kind, editorTitle];
+  List<Object?> get props => [editorTitle];
 }
 
 /// What happened to a [ChangePhotoUseCase] run that did not fail.
 enum PhotoChangeOutcome { changed, cancelled }
 
-/// Changes the avatar or the cover (BRQ-02 S9 steps 2–3, R12, A14, A19):
-/// the user picks and crops a photo, the file is checked (JPEG, PNG or HEIC,
-/// at most 10 MB), uploaded and attached. Nothing is attached unless every
-/// step succeeds, so the previous photo stays. A changed photo tells
-/// [OwnProfileChanges], so the own profile reloads. A failure is tracked
-/// once, without any file value.
+/// Changes the avatar: the user picks and crops a photo, the file is checked
+/// (JPEG, PNG or HEIC, at most 10 MB), uploaded and attached. Nothing is
+/// attached unless every step succeeds, so the previous photo stays. A changed
+/// photo tells [OwnProfileChanges], so the own profile reloads. A failure is
+/// tracked once, without any file value.
 @lazySingleton
 class ChangePhotoUseCase
     extends UseCase<PhotoChangeOutcome, ChangePhotoParams> {
   ChangePhotoUseCase(this._selector, this._repository, this._changes);
 
-  /// The largest photo the backend takes (BRQ-02 R12).
+  /// The largest photo the backend takes.
   static const maxBytes = 10 * 1024 * 1024;
 
   static const _allowedTypes = {'image/jpeg', 'image/png', 'image/heic'};
@@ -55,10 +50,7 @@ class ChangePhotoUseCase
 
   @override
   FutureEither<PhotoChangeOutcome> call(ChangePhotoParams params) async {
-    final selected = await _selector.select(
-      params.kind,
-      editorTitle: params.editorTitle,
-    );
+    final selected = await _selector.select(editorTitle: params.editorTitle);
     return selected.fold<FutureEither<PhotoChangeOutcome>>(
       (failure) async => _failed(failure),
       (file) async {
@@ -66,7 +58,6 @@ class ChangePhotoUseCase
         final invalid = _check(file);
         if (invalid != null) return _failed(invalid);
         final uploaded = await _repository.upload(
-          kind: params.kind,
           file: file,
           onProgress: params.onProgress,
         );

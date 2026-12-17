@@ -6,10 +6,10 @@ import 'package:material_ui/material_ui.dart';
 const double _lineShare = 0.7;
 
 /// The own profile on its first load: bones in the places and at the sizes
-/// of `OwnProfileContent` (header, reliability, stats, interests, languages).
+/// of `OwnProfileContent` (the header).
 ///
 /// Every text bone is laid out with the real text style, so each block is as
-/// high as the loaded one at any text scale; the cover, avatar ring and tiles
+/// high as the loaded one at any text scale; the cover and the avatar ring
 /// use the same tokens as the real widgets. It is hidden from screen readers
 /// and announced as the loading title instead.
 class OwnProfileSkeleton extends StatelessWidget {
@@ -21,30 +21,7 @@ class OwnProfileSkeleton extends StatelessWidget {
       container: true,
       label: context.l10n.ownProfileLoadingTitle,
       child: const ExcludeSemantics(
-        child: DsShimmerScope(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: DsSpacing.spacing16,
-            children: [
-              _HeaderBones(),
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: DsSpacing.spacing16,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: DsSpacing.spacing16,
-                  children: [
-                    _ReliabilityBones(),
-                    _StatsBones(),
-                    _TagsBones(titleWidth: 120, tags: [72, 96, 64]),
-                    _TagsBones(titleWidth: 96, tags: [80, 88]),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+        child: DsShimmerScope(child: _HeaderBones()),
       ),
     );
   }
@@ -66,8 +43,8 @@ class _TextBone extends StatelessWidget {
   );
 }
 
-/// The cover with the avatar ring over its bottom edge, then the name and
-/// the meta line: the layout of `ProfileHeader`.
+/// The cover with the avatar ring over its bottom edge, then the name: the
+/// layout of `ProfileHeader`.
 class _HeaderBones extends StatelessWidget {
   const _HeaderBones();
 
@@ -126,7 +103,6 @@ class _HeaderBones extends StatelessWidget {
             spacing: DsSpacing.spacing4,
             children: [
               _TextBone(style: text.headlineMedium, width: 220),
-              _TextBone(style: text.bodyMedium, width: 260),
             ],
           ),
         ),
@@ -156,126 +132,4 @@ class _AvatarRingBone extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// The two stat tiles: value and label in a `Surface Container` tile.
-class _StatsBones extends StatelessWidget {
-  const _StatsBones();
-
-  @override
-  Widget build(BuildContext context) => const IntrinsicHeight(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: DsSpacing.spacing8,
-      children: [
-        Expanded(child: _StatTileBones(labelWidth: 112)),
-        Expanded(child: _StatTileBones(labelWidth: 132)),
-      ],
-    ),
-  );
-}
-
-class _StatTileBones extends StatelessWidget {
-  const _StatTileBones({required this.labelWidth});
-
-  final double labelWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = context.dsText;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: context.dsColors.surfaceContainer,
-        borderRadius: DsShape.radiusLarge,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(DsSpacing.spacing16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: DsSpacing.spacing4,
-          children: [
-            _TextBone(style: text.headlineLarge, width: 32),
-            _TextBone(style: text.bodyMedium, width: labelWidth),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A group title and a row of tag pills (the interests, the languages).
-class _TagsBones extends StatelessWidget {
-  const _TagsBones({required this.titleWidth, required this.tags});
-
-  final double titleWidth;
-  final List<double> tags;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: DsSpacing.spacing8,
-    children: [
-      _TextBone(style: context.dsText.titleMedium, width: titleWidth),
-      Wrap(
-        spacing: DsSpacing.spacing8,
-        runSpacing: DsSpacing.spacing8,
-        children: [
-          for (final width in tags)
-            DsSkeletonBone(
-              width: width,
-              radius: DsShape.radiusFull,
-              // The real label sets the pill's height.
-              sizer: const DsStatusLabel(label: ' '),
-            ),
-        ],
-      ),
-    ],
-  );
-}
-
-/// The reliability card: title and value, then two description lines.
-class _ReliabilityBones extends StatelessWidget {
-  const _ReliabilityBones();
-
-  @override
-  Widget build(BuildContext context) {
-    final text = context.dsText;
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        shape: DsShape.shapeLarge.copyWith(
-          side: BorderSide(color: context.dsColors.outlineVariant),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(DsSpacing.spacing16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: DsSpacing.spacing8,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _TextBone(style: text.titleMedium, width: 144),
-                _TextBone(style: text.headlineSmall, width: 56),
-              ],
-            ),
-            // The description wraps to two lines on a phone.
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: DsSkeletonBone(
-                    paintShare: _lineShare,
-                    sizer: Text(' ', style: text.bodyMedium, maxLines: 1),
-                  ),
-                ),
-                _TextBone(style: text.bodyMedium, width: 160),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

@@ -2,6 +2,7 @@ import 'package:client_app/app/app.dart';
 import 'package:client_app/di/session_module.dart';
 import 'package:client_app/src/shell/client_main_navigation_bar.dart';
 import 'package:client_auth/gen/l10n/client_auth_localizations.dart';
+import 'package:client_notifications/client_notifications.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:client_test_support/src/client_app/client_app_config.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
@@ -12,6 +13,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:shared/shared.dart';
 
 const _locales = [Locale('en'), Locale('ru'), Locale('kk')];
 const _store = 'https://apps.example/app';
@@ -22,7 +24,7 @@ Future<ClientAuthLocalizations> _l10n([
 
 FakeStoreOpener get _opener => sl<FakeStoreOpener>();
 
-/// Almaty is UTC+5 all year (BRQ-01 S9).
+/// Almaty is UTC+5 all year.
 DateTime _almaty(DateTime utc) => utc.toUtc().add(const Duration(hours: 5));
 
 /// "10 Dec 20:00" in [tag].
@@ -66,7 +68,7 @@ Future<void> _backToForeground(WidgetTester tester) async {
 }
 
 void main() {
-  group('optional update (BRQ-01 S9, A23, AC16; spec 101-8)', () {
+  group('optional update', () {
     for (final locale in _locales) {
       for (final viewer in [
         ClientViewer.guest,
@@ -85,9 +87,9 @@ void main() {
           expect(_banner(), findsOneWidget);
           expect(find.text(l10n.appUpdateBannerTitle), findsOneWidget);
           expect(_button(l10n.appUpdateAction), findsOneWidget);
-          // The feed stays usable (AC16): the shell and its bar are there.
+          // The app stays usable: the shell and its bar are there.
           expect(find.byType(ClientMainNavigationBar), findsOneWidget);
-          expect(app.shows('FeedTabRoute'), isTrue);
+          expect(app.shows('HomeTabRoute'), isTrue);
         });
       }
     }
@@ -144,7 +146,7 @@ void main() {
     });
   });
 
-  group('mandatory update (BRQ-01 R15, AC17; spec 101-8)', () {
+  group('mandatory update', () {
     for (final locale in _locales) {
       testWidgets('blocks the whole app with the update state in '
           '${locale.languageCode}', (tester) async {
@@ -169,7 +171,7 @@ void main() {
         viewer: const ClientViewer.signedIn(),
       );
 
-      await app.open('/event/e-1');
+      await app.open(ClientNotificationsPaths.settings);
 
       expect(find.text(l10n.appUpdateRequiredTitle), findsOneWidget);
       expect(_button(l10n.appUpdateAction), findsOneWidget);
@@ -177,14 +179,22 @@ void main() {
 
     testWidgets('the system Back does not leave the state', (tester) async {
       final l10n = await _l10n();
-      final app = await _pump(tester, appConfig(update: 'mandatory'));
-      await app.open('/event/e-1');
+      final app = await _pump(
+        tester,
+        appConfig(update: 'mandatory'),
+        viewer: const ClientViewer.signedIn(),
+      );
+      await app.open(ClientNotificationsPaths.settings);
 
       await tester.binding.handlePopRoute();
       await settleApp(tester);
 
       expect(find.text(l10n.appUpdateRequiredTitle), findsOneWidget);
-      expect(app.shows('EventPageRoute'), isTrue, reason: 'nothing was popped');
+      expect(
+        app.shows(NotificationSettingsRoute.name),
+        isTrue,
+        reason: 'nothing was popped',
+      );
     });
 
     testWidgets('Update opens the store; a store that fails keeps the state '
@@ -222,7 +232,7 @@ void main() {
     });
   });
 
-  group('planned maintenance (BRQ-01 S9 step 5, R19, AC23; spec 101-9)', () {
+  group('planned maintenance', () {
     for (final locale in _locales) {
       testWidgets('a window within 24 h shows the banner with its time in '
           '${locale.languageCode}', (tester) async {
@@ -254,7 +264,7 @@ void main() {
                     '${DateFormat.Hm(tag).format(end)}',
               );
         expect(find.text(title), findsOneWidget);
-        expect(app.shows('FeedTabRoute'), isTrue, reason: 'the app is usable');
+        expect(app.shows('HomeTabRoute'), isTrue, reason: 'the app is usable');
         expect(find.byType(ClientMainNavigationBar), findsOneWidget);
       });
     }
@@ -316,7 +326,7 @@ void main() {
     });
   });
 
-  group('maintenance in progress (spec 101-9)', () {
+  group('maintenance in progress', () {
     final running = _window(
       const Duration(hours: -1),
       const Duration(hours: 2),
@@ -389,7 +399,7 @@ void main() {
       await tapClearOfDock(tester, _button(l10n.updateAndMaintenanceRetry));
 
       expect(find.text(l10n.maintenanceBlockingDescription), findsNothing);
-      expect(app.shows('FeedTabRoute'), isTrue);
+      expect(app.shows('HomeTabRoute'), isTrue);
     });
 
     testWidgets('Try again loads on its own button (the config is read)', (

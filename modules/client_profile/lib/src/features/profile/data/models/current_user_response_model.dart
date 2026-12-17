@@ -2,7 +2,7 @@ import 'package:shared/shared.dart';
 
 /// The fields of contract `UserAccountResponse` (`GET /v1/users/me`,
 /// `users_get_current_user`) that the session needs, mapped onto the
-/// existing [User] entity (Story 101.2).
+/// existing [User] entity.
 class CurrentUserResponseModel {
   const CurrentUserResponseModel({
     required this.userId,
@@ -43,7 +43,7 @@ class CurrentUserResponseModel {
   final String? displayName;
 
   /// The restriction details are not part of this response: the profile
-  /// use case adds the held ones (Story 101.6, D2).
+  /// use case adds the held ones.
   User toEntity() => User(
     id: userId,
     email: '',

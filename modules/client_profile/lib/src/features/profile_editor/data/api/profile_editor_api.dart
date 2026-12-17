@@ -8,7 +8,7 @@ export 'exports.dart';
 
 final class ProfileEditorApi {
   /// API title from info.title.
-  static const String title = "Kezin API";
+  static const String title = "Client API";
 
   /// API version from info.version.
   static const String apiVersion = "0.1.0";

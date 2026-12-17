@@ -20,13 +20,9 @@ void main() {
     repository = AccountDeletionRepositoryImpl(remote);
   });
 
-  test('the preview maps the counts', () async {
+  test('the preview maps the erasure period', () async {
     when(() => remote.preview()).thenAnswer(
       (_) async => UserDeletionPreviewResponse.fromJson({
-        'future_organized_events': 2,
-        'notified_participants': 9,
-        'active_joins': 1,
-        'waitlist_entries': 3,
         'erasure_working_days': 15,
       }),
     );

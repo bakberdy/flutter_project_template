@@ -84,29 +84,10 @@ void main() {
   ) async {
     await pump(tester, loaded);
 
-    expect(
-      find.text(
-        'Your 2 upcoming events will be '
-        'cancelled and their participants (9) notified.',
-      ),
-      findsOneWidget,
-    );
     expect(find.textContaining('15 working days'), findsOneWidget);
     expect(find.textContaining('Deleted user'), findsOneWidget);
     expect(find.text('Delete account'), findsWidgets);
     verifyNever(() => bloc.add(any()));
-  });
-
-  testWidgets('with nothing to cancel the lines say so', (tester) async {
-    await pump(
-      tester,
-      const DeleteAccountState(
-        previewStatus: StateStatus.success(),
-        preview: emptyPreview,
-      ),
-    );
-
-    expect(find.text('You have no upcoming events to cancel.'), findsOneWidget);
   });
 
   testWidgets('the Dialog asks first; nothing is sent until it is confirmed', (

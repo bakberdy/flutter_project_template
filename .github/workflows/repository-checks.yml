@@ -78,7 +78,7 @@ jobs:
         working-directory: modules/design_system
         run: |
           dart run index_generator
-          git diff --exit-code -- lib/design_system.dart lib/ui_mobile.dart lib/ui_desktop.dart
+          git diff --exit-code -- lib/design_system.dart lib/ui_mobile.dart
 
       - name: Run root tool tests
         run: dart test test/tool

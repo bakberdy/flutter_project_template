@@ -6,7 +6,6 @@ import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart'
 import 'package:design_system/src/foundation/extensions/design_system_localization_x.dart';
 import 'package:design_system/src/foundation/icons/ds_icon.dart';
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
-import 'package:design_system/src/foundation/theme/ds_desktop_theme.dart';
 import 'package:design_system/src/foundation/tokens/ds_shape.dart';
 import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
@@ -55,7 +54,7 @@ enum DsBannerLayout {
 /// and never goes away by itself. Results of an action are snackbars,
 /// decisions are dialogs.
 ///
-/// A `Brand` 8 % tint (under [DsDesktopTheme] the colour of the tone)
+/// A `Brand` 8 % tint (the colour of the tone for an error)
 /// behind a 20 dp tone icon, the [title] (`body/medium`
 /// `On Surface`), the optional [message] (`body/medium` `On Surface
 /// Variant`) and up to two text actions (`Shared/Button/Text` Small); texts
@@ -270,7 +269,7 @@ class DsBanner extends StatelessWidget {
     }
 
     final inline = layout == DsBannerLayout.inline;
-    final tint = DsDesktopTheme.of(context) ? iconColor : context.dsBrand.brand;
+    final tint = context.dsBrand.brand;
     return DsFiniteWidth(
       fallback: DsSize.bannerDefaultWidth,
       child: Semantics(

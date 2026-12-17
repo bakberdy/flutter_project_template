@@ -24,13 +24,13 @@ const _unverifiedPhone = ClientViewer.signedIn(phoneVerified: false);
 final _matrix = <ShownWhen<ClientViewer>>[
   ShownWhen(
     'the settings list',
-    brq: 'BRQ-10 R1, S2 (per-account notification settings)',
+    brq: 'the settings belong to the signed-in account',
     when: {_member, _unverifiedPhone},
     finder: () => find.byType(DsListView),
   ),
   ShownWhen(
     'the load-failed state with Retry',
-    brq: 'BRQ-10 R1 (nothing to show without an account)',
+    brq: 'nothing to show without an account',
     when: {_guest},
     finder: () => find.byType(DsStateView),
   ),
@@ -54,32 +54,32 @@ Future<void> _scrollTo(WidgetTester tester, Finder target) =>
       scrollable: find.byType(Scrollable).first,
     );
 
-typedef _R1Type = ({String code, String key, bool canDisable, String brq});
+typedef _TypeRow = ({String code, String key, bool canDisable});
 
-/// The types of BRQ-10 R1 in order, with "Can be turned off".
-const List<_R1Type> _r1Types = [
-  (code: 'N1', key: 'join_request_received', canDisable: true, brq: 'R1 N1'),
-  (code: 'N2', key: 'join_request_decided', canDisable: true, brq: 'R1 N2'),
-  (code: 'N3', key: 'waitlist_promoted', canDisable: false, brq: 'R1 N3, 4.2'),
-  (code: 'N4', key: 'event_changed', canDisable: false, brq: 'R1 N4, AC1'),
-  (code: 'N5', key: 'event_cancelled', canDisable: false, brq: 'R1 N5, 4.2'),
-  (code: 'N6', key: 'reminder_24h', canDisable: true, brq: 'R1 N6'),
-  (code: 'N7', key: 'reminder_2h', canDisable: true, brq: 'R1 N7'),
-  (code: 'N8', key: 'event_review_status', canDisable: false, brq: 'R1 N8'),
-  (code: 'N9', key: 'chat_message', canDisable: true, brq: 'R1 N9, AC2'),
-  (code: 'N10', key: 'case_update', canDisable: false, brq: 'R1 N10'),
-  (code: 'N11', key: 'decision_applied', canDisable: false, brq: 'R1 N11'),
-  (code: 'N12', key: 'event_invitation', canDisable: true, brq: 'R1 N12'),
-  (code: 'N13', key: 'account_security', canDisable: false, brq: 'R1 N13'),
-  (code: 'N14', key: 'data_export', canDisable: false, brq: 'R1 N14'),
-  (code: 'N15', key: 'check_off_reminder', canDisable: true, brq: 'R1 N15, R9'),
+/// The notification types in order, with "Can be turned off".
+const List<_TypeRow> _typeRows = [
+  (code: 'N1', key: 'join_request_received', canDisable: true),
+  (code: 'N2', key: 'join_request_decided', canDisable: true),
+  (code: 'N3', key: 'waitlist_promoted', canDisable: false),
+  (code: 'N4', key: 'event_changed', canDisable: false),
+  (code: 'N5', key: 'event_cancelled', canDisable: false),
+  (code: 'N6', key: 'reminder_24h', canDisable: true),
+  (code: 'N7', key: 'reminder_2h', canDisable: true),
+  (code: 'N8', key: 'event_review_status', canDisable: false),
+  (code: 'N9', key: 'chat_message', canDisable: true),
+  (code: 'N10', key: 'case_update', canDisable: false),
+  (code: 'N11', key: 'decision_applied', canDisable: false),
+  (code: 'N12', key: 'event_invitation', canDisable: true),
+  (code: 'N13', key: 'account_security', canDisable: false),
+  (code: 'N14', key: 'data_export', canDisable: false),
+  (code: 'N15', key: 'check_off_reminder', canDisable: true),
 ];
 
 /// N9 starts off (the fake server's typical account); the rest are on.
 bool _seedEnabled(String key) => key != 'chat_message';
 
-List<FakeNotificationSetting> _allTypes([List<_R1Type>? only]) => [
-  for (final type in only ?? _r1Types)
+List<FakeNotificationSetting> _allTypes([List<_TypeRow>? only]) => [
+  for (final type in only ?? _typeRows)
     (
       type: type.key,
       enabled: _seedEnabled(type.key),
@@ -90,7 +90,7 @@ List<FakeNotificationSetting> _allTypes([List<_R1Type>? only]) => [
 Future<ClientTestRouter> _startWithAllTypes(
   WidgetTester tester, {
   Locale locale = const Locale('en'),
-  List<_R1Type>? only,
+  List<_TypeRow>? only,
 }) async {
   final env = await ClientFakeEnvironment.create(viewer: _member);
   addTearDown(env.dispose);
@@ -203,9 +203,9 @@ void main() {
     });
   });
 
-  group('every type of BRQ-10 R1 and its switch', () {
+  group('every notification type and its switch', () {
     for (final locale in const [Locale('en'), Locale('ru')]) {
-      for (final type in _r1Types) {
+      for (final type in _typeRows) {
         testWidgets(
           '${type.code} ${type.key} in ${locale.languageCode}: '
           '${type.canDisable ? 'a switch' : 'always on, no switch'}',
@@ -231,7 +231,7 @@ void main() {
               expect(
                 find.descendant(of: row, matching: find.byType(DsSwitch)),
                 findsNothing,
-                reason: '${type.code} has no off switch (${type.brq})',
+                reason: '${type.code} has no off switch',
               );
               expect(widget.value, l10n.notificationSettingsAlwaysOn);
               expect(widget.onTap, isNull);
@@ -247,7 +247,7 @@ void main() {
       await _startWithAllTypes(tester);
       expect(
         find.byType(DsSwitch),
-        findsNWidgets(_r1Types.where((t) => t.canDisable).length),
+        findsNWidgets(_typeRows.where((t) => t.canDisable).length),
       );
     });
 
@@ -264,14 +264,14 @@ void main() {
     ) async {
       await _startWithAllTypes(
         tester,
-        only: _r1Types.where((t) => t.canDisable).toList(),
+        only: _typeRows.where((t) => t.canDisable).toList(),
       );
       expect(find.text(_en.notificationSettingsLockedHeader), findsNothing);
       expect(find.text(_en.notificationSettingsOptionalHeader), findsOneWidget);
     });
   });
 
-  group('turning a type off and on (A2, AC2)', () {
+  group('turning a type off and on', () {
     Finder row(String key) => find.widgetWithText(
       DsSettingsRow,
       notificationTypeLabel(_en, NotificationKind.fromKey(key)),
@@ -369,7 +369,7 @@ void main() {
     });
   });
 
-  group('consent C5 "Recommendations and news" (S2, R3, A8, AC6, AC7)', () {
+  group('consent C5 "Recommendations and news"', () {
     Finder checkbox() => find.byType(DsCheckbox);
 
     Future<FakeMarketingConsentStore> startWithConsent(
@@ -395,7 +395,7 @@ void main() {
       return store;
     }
 
-    testWidgets('a checkbox, never a switch, off by default (AC6)', (
+    testWidgets('a checkbox, never a switch, off by default', (
       tester,
     ) async {
       await startWithConsent(tester);
@@ -416,7 +416,7 @@ void main() {
       );
     });
 
-    testWidgets('shows the weekly limit of R3', (tester) async {
+    testWidgets('shows the weekly limit', (tester) async {
       await startWithConsent(tester);
       expect(
         find.text(_en.notificationSettingsMarketingDescription(2)),
@@ -436,7 +436,7 @@ void main() {
       }
     });
 
-    testWidgets('ticking records the consent; unticking withdraws it (AC7)', (
+    testWidgets('ticking records the consent; unticking withdraws it', (
       tester,
     ) async {
       final store = await startWithConsent(tester);
@@ -489,7 +489,7 @@ void main() {
     });
 
     testWidgets(
-      'a new consent text: the box is off and a banner says why (A8)',
+      'a new consent text: the box is off and a banner says why',
       (
         tester,
       ) async {

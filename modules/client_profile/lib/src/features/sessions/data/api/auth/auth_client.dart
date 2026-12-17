@@ -16,16 +16,14 @@ class AuthClient {
   ///
   /// The user's signed-in devices (platform, device label, app version, last activity), the
   /// current one marked. No install or device identifier is returned or stored.
-  /// The BRQs name "signed out elsewhere" and N13 but no sessions screen; the list is kept from the
-  /// template so the user can end a single other session (Decision Q-SESSION = D-5, DECISIONS.md).
+  /// The user can end a single other session.
   /// Allowed sort_key: created_at, last_active_at.
   /// Errors: INVALID_SORT_KEY (422).
   /// Allowed in a restricted session (scope account_restricted).
-  /// Trace: BRQ-01 A19; BRQ-10 N13.
   Future<models.AuthSessionPageResponse> authListSessions({
     Map<String, Object?> extra = const {
       "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
+        {"url": "https://api.example.com"},
       ],
       "openapi.security": [
         {"UserBearer": []},
@@ -35,7 +33,7 @@ class AuthClient {
           "type": "http",
           "scheme": "bearer",
           "bearerFormat": "JWT",
-          "description": "Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.",
+          "description": "Access token of an app user (role user).",
         },
       },
     },
@@ -68,15 +66,14 @@ class AuthClient {
   /// End one session of the user.
   ///
   /// Revokes one session of the current user; that device then gets SESSION_REVOKED
-  /// ("You were signed out", BRQ-01 A19). Revoking the current session equals sign-out on
+  /// ("You were signed out"). Revoking the current session equals sign-out on
   /// this device.
   /// Errors: SESSION_NOT_FOUND (404).
   /// Allowed in a restricted session (scope account_restricted).
-  /// Trace: BRQ-01 A19; BRQ-10 N13.
   Future<models.SuccessResponse> authRevokeSession({
     Map<String, Object?> extra = const {
       "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
+        {"url": "https://api.example.com"},
       ],
       "openapi.security": [
         {"UserBearer": []},
@@ -86,7 +83,7 @@ class AuthClient {
           "type": "http",
           "scheme": "bearer",
           "bearerFormat": "JWT",
-          "description": "Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.",
+          "description": "Access token of an app user (role user).",
         },
       },
     },

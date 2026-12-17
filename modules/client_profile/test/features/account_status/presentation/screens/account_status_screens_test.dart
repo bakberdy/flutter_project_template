@@ -60,8 +60,9 @@ void main() {
   }
 
   group('AccountRestrictedScreen', () {
-    testWidgets('a suspension shows the reason, the end date, Appeal and '
-        'Sign out (matrix: Suspended)', (tester) async {
+    testWidgets('a suspension shows the reason, the end date and Sign out', (
+      tester,
+    ) async {
       await pump(
         tester,
         AccountRestrictedScreen(
@@ -69,7 +70,6 @@ void main() {
             status: UserStatus.suspended,
             reason: 'Repeated no-shows',
             blockedUntil: DateTime(2099, 12, 12, 12),
-            appealCaseId: 'case-1',
           ),
         ),
       );
@@ -77,18 +77,16 @@ void main() {
       expect(find.text('Your account is suspended'), findsOneWidget);
       expect(find.text('Repeated no-shows'), findsOneWidget);
       expect(find.text('Suspended until December 12, 2099'), findsOneWidget);
-      expect(find.text('Appeal'), findsOneWidget);
       expect(find.text('Sign out'), findsOneWidget);
     });
 
-    testWidgets('a ban has no end date (matrix: Banned)', (tester) async {
+    testWidgets('a ban has no end date ', (tester) async {
       await pump(
         tester,
         const AccountRestrictedScreen(
           restriction: AccountRestriction(
             status: UserStatus.banned,
             reason: 'Fraud',
-            appealCaseId: 'case-2',
           ),
         ),
       );
@@ -96,11 +94,9 @@ void main() {
       expect(find.text('Your account is banned'), findsOneWidget);
       expect(find.text('Fraud'), findsOneWidget);
       expect(find.textContaining('until'), findsNothing);
-      expect(find.text('Appeal'), findsOneWidget);
     });
 
-    testWidgets('without details: the generic reason, Sign out only '
-        '(matrix: restricted at start)', (tester) async {
+    testWidgets('without details: the generic reason', (tester) async {
       await pump(
         tester,
         const AccountRestrictedScreen(
@@ -110,35 +106,8 @@ void main() {
 
       expect(find.text('A moderator restricted your account.'), findsOneWidget);
       expect(find.textContaining('until'), findsNothing);
-      expect(find.text('Appeal'), findsNothing);
       expect(find.text('Sign out'), findsOneWidget);
       expect(find.byType(DsButton), findsNWidgets(2));
-    });
-
-    testWidgets('Appeal opens the appeal path with the decision id', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        const AccountRestrictedScreen(
-          restriction: AccountRestriction(
-            status: UserStatus.banned,
-            appealCaseId: 'case-2',
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Appeal'));
-      await tester.pump();
-
-      verify(
-        () => router.pushPath<Object?>(
-          ClientSafetyPaths.appealOf(
-            'case-2',
-            subject: AppealSubject.moderationDecision.name,
-          ),
-        ),
-      ).called(1);
     });
 
     testWidgets('Sign out dispatches the logout', (tester) async {
@@ -147,7 +116,6 @@ void main() {
         const AccountRestrictedScreen(
           restriction: AccountRestriction(
             status: UserStatus.suspended,
-            appealCaseId: 'case-1',
           ),
         ),
       );

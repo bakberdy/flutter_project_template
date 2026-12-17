@@ -3,7 +3,7 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-/// "Open settings" of the photo-access state (BRQ-02 A20).
+/// "Open settings" of the photo-access state.
 @lazySingleton
 class OpenAppSettingsUseCase extends UseCase<Unit, NoParams> {
   OpenAppSettingsUseCase(this._opener);

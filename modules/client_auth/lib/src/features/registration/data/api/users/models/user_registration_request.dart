@@ -17,17 +17,8 @@ class UserRegistrationRequest {
     required this.registrationToken,
     required this.consents,
 
-    /// Private, never shown publicly. Trace BRQ-01 R10, 4.7.
-    required this.dateOfBirth,
-
-    /// Trimmed before the length check. Trace BRQ-01 R11.
+    /// Trimmed before the length check.
     required this.displayName,
-
-    /// Catalog interest ids; may be empty (BRQ-01 A16). Prefilled by the client from the guest choices (S2.3, AC11). maxItems is a safety cap (Decision D-11, DECISIONS.md).
-    required this.interestIds,
-
-    /// Catalog city id (default Almaty on the client). Trace BRQ-01 S5.4.
-    required this.cityId,
 
     /// For the sessions list only; no install or hardware identifier. (Decision D-11, DECISIONS.md)
     required this.device,
@@ -42,21 +33,9 @@ class UserRegistrationRequest {
   @JsonKey(required: true, disallowNullValue: true)
   final UserRegistrationConsents consents;
 
-  /// Private, never shown publicly. Trace BRQ-01 R10, 4.7.
-  @JsonKey(name: "date_of_birth", required: true, disallowNullValue: true)
-  final String dateOfBirth;
-
-  /// Trimmed before the length check. Trace BRQ-01 R11.
+  /// Trimmed before the length check.
   @JsonKey(name: "display_name", required: true, disallowNullValue: true)
   final String displayName;
-
-  /// Catalog interest ids; may be empty (BRQ-01 A16). Prefilled by the client from the guest choices (S2.3, AC11). maxItems is a safety cap (Decision D-11, DECISIONS.md).
-  @JsonKey(name: "interest_ids", required: true, disallowNullValue: true)
-  final List<String> interestIds;
-
-  /// Catalog city id (default Almaty on the client). Trace BRQ-01 S5.4.
-  @JsonKey(name: "city_id", required: true, disallowNullValue: true)
-  final String cityId;
 
   /// For the sessions list only; no install or hardware identifier. (Decision D-11, DECISIONS.md)
   @JsonKey(required: true, disallowNullValue: true)

@@ -4,7 +4,6 @@
 // Nothing here is a fake: the fakes live in `client_test_support`.
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
-import 'package:client_auth/src/features/registration/domain/rules/registration_age.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';
@@ -40,7 +39,6 @@ final List<AutoRoute> authUiRoutes = [
     children: registrationRoutes,
   ),
   ...clientAuthPhoneVerificationRoutes,
-  ...clientAuthRiskAcknowledgmentRoutes,
 ];
 
 const String hostPath = '/host';
@@ -153,10 +151,6 @@ void holdRegistrationToken({String value = 'registration-token-1'}) =>
         expiresAt: clock.now().add(const Duration(minutes: 30)),
       ),
     );
-
-/// Today's calendar date in Asia/Almaty, as the registration counts the age
-/// (BRQ-01 R10).
-DateTime almatyToday() => RegistrationAge.almatyDate(clock.now());
 
 /// A Snackbar must not hide the primary action of the screen it reports
 /// on: the person has to be able to try again at once. Fails when a

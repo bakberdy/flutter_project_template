@@ -2,15 +2,9 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'catalog_item.dart';
-import 'media_image.dart';
-import 'user_commercial_state.dart';
-import 'user_profile_stats.dart';
-import 'user_reliability.dart';
-
 part 'user_own_profile_response.g.dart';
 
-/// Slice of the contract response. `user_id`, `gender` and the `set_by` of `commercial` are owner-only and not read by this screen; unknown keys are accepted, so a field added later never blocks the profile. `spoken_languages` stay plain strings.
+/// Slice of the contract response. Unknown keys are accepted, so a field added later never blocks the editor.
 @JsonSerializable(
   explicitToJson: true,
   includeIfNull: true,
@@ -19,23 +13,6 @@ part 'user_own_profile_response.g.dart';
 class UserOwnProfileResponse {
   const UserOwnProfileResponse({
     required this.displayName,
-    required this.avatar,
-
-    /// Null gives the default mountain cover.
-    required this.cover,
-    required this.interests,
-    required this.spokenLanguages,
-
-    /// Localized reference-data item (interest, city).
-    required this.city,
-    required this.monthsOnPlatform,
-
-    /// Slice of the contract schema; `set_by` is owner-only and not read here (Story 102.9).
-    required this.commercial,
-    required this.stats,
-
-    /// Owner only; never shown to anyone else.
-    required this.reliability,
     this.additionalProperties = const {},
   });
 
@@ -45,55 +22,7 @@ class UserOwnProfileResponse {
   @JsonKey(name: "display_name", required: true, disallowNullValue: true)
   final String displayName;
 
-  @JsonKey(required: true)
-  final MediaImage? avatar;
-
-  /// Null gives the default mountain cover.
-  @JsonKey(required: true)
-  final MediaImage? cover;
-
-  @JsonKey(required: true, disallowNullValue: true)
-  final List<CatalogItem> interests;
-
-  @JsonKey(name: "spoken_languages", required: true, disallowNullValue: true)
-  final List<String> spokenLanguages;
-
-  /// Localized reference-data item (interest, city).
-  @JsonKey(required: true, disallowNullValue: true)
-  final CatalogItem city;
-
-  @JsonKey(
-    name: "months_on_platform",
-    required: true,
-    disallowNullValue: true,
-    fromJson: UserOwnProfileResponse._read_monthsOnPlatform,
-    toJson: UserOwnProfileResponse._write_monthsOnPlatform,
-  )
-  final int monthsOnPlatform;
-
-  /// Slice of the contract schema; `set_by` is owner-only and not read here (Story 102.9).
-  @JsonKey(required: true, disallowNullValue: true)
-  final UserCommercialState commercial;
-
-  @JsonKey(required: true, disallowNullValue: true)
-  final UserProfileStats stats;
-
-  /// Owner only; never shown to anyone else.
-  @JsonKey(required: true, disallowNullValue: true)
-  final UserReliability reliability;
-
-  static const _knownKeys = <String>{
-    "display_name",
-    "avatar",
-    "cover",
-    "interests",
-    "spoken_languages",
-    "city",
-    "months_on_platform",
-    "commercial",
-    "stats",
-    "reliability",
-  };
+  static const _knownKeys = <String>{"display_name"};
 
   @JsonKey(
     readValue: UserOwnProfileResponse._extras,
@@ -101,10 +30,6 @@ class UserOwnProfileResponse {
     includeToJson: false,
   )
   final Map<String, Object?> additionalProperties;
-
-  static int _read_monthsOnPlatform(Object? value) => value as int;
-
-  static Object? _write_monthsOnPlatform(int value) => value;
 
   static Object? _extras(Map map, String _) => {
     for (final entry in map.entries)

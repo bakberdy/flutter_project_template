@@ -132,8 +132,8 @@ Directory _workspaceRoot() {
 /// The UI barrels of each catalogued package: the overall barrel plus one
 /// barrel per platform.
 const _barrels = <String, List<String>>{
-  'design_system': ['design_system.dart', 'ui_mobile.dart', 'ui_desktop.dart'],
-  'shared': ['shared.dart', 'ui_mobile.dart', 'ui_desktop.dart'],
+  'design_system': ['design_system.dart', 'ui_mobile.dart'],
+  'shared': ['shared.dart', 'ui_mobile.dart'],
 };
 
 /// `export 'uri' show A, B hide C;` with either quote style.

@@ -2,8 +2,8 @@ import 'package:client_notifications/src/common/domain/entities/notification_kin
 import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:equatable/equatable.dart';
 
-/// A received push (contract `NotificationPushPayload`, BRQ-10 R4): only the
-/// type, a title, a minimal text and a target.
+/// A received push (contract `NotificationPushPayload`): only the type, a
+/// title, a minimal text and a target.
 class PushMessage extends Equatable {
   const PushMessage({
     required this.notificationId,
@@ -20,7 +20,7 @@ class PushMessage extends Equatable {
   final String body;
   final NotificationTarget target;
 
-  /// Inline actions (`confirm_attendance`, `turn_off_marketing`).
+  /// Inline actions (`turn_off_marketing`).
   final List<String> actions;
 
   @override

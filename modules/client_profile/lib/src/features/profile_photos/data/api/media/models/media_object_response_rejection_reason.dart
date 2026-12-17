@@ -4,7 +4,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'media_object_response_rejection_reason.g.dart';
 
-/// Shown as the reason in the snackbar. Trace BRQ-02 A14, A19.
+/// Shown as the reason in the snackbar.
 @JsonEnum(alwaysCreate: true, valueField: 'value')
 enum MediaObjectResponseRejectionReason {
   tooLarge("too_large"),

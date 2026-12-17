@@ -3,15 +3,15 @@ part of 'profile_editor_bloc.dart';
 @freezed
 sealed class ProfileEditorState with _$ProfileEditorState {
   const factory ProfileEditorState({
-    /// Loading of the profile and the catalogs.
+    /// Loading of the profile.
     @Default(StateStatus.initial()) StateStatus loadStatus,
 
     /// The last failed load. Kept while a retry runs, so the error view stays
     /// on screen with Retry loading; cleared by a successful load.
     Failure? loadFailure,
 
-    /// The saved profile and the catalogs; null until loaded.
-    ProfileEditorData? data,
+    /// The saved profile; null until loaded.
+    EditableProfile? saved,
 
     /// The values on screen; null until loaded.
     EditableProfile? draft,
@@ -23,9 +23,9 @@ sealed class ProfileEditorState with _$ProfileEditorState {
 
   /// The draft differs from the saved profile (a Dialog asks before leaving).
   bool get dirty {
-    final data = this.data;
+    final saved = this.saved;
     final draft = this.draft;
-    return data != null && draft != null && !draft.sameAs(data.profile);
+    return saved != null && draft != null && draft != saved;
   }
 
   /// The failure of the last save, if it failed.

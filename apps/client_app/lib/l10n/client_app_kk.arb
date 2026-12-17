@@ -1,8 +1,8 @@
 {
   "@@locale": "kk",
-  "mainNavigationFeed": "Лента",
-  "mainNavigationMyEvents": "Кездесулер",
-  "mainNavigationCreate": "Құру",
+  "mainNavigationHome": "Басты бет",
+  "homeTitle": "Әзірге бос",
+  "homeDescription": "Қолданба осы жерден басталады.",
   "mainNavigationNotifications": "Хабарлар",
   "mainNavigationProfile": "Профиль",
   "sessionLoadFailureTitle": "Сессияны жүктеу мүмкін болмады",

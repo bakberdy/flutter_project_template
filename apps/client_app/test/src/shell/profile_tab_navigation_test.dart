@@ -1,7 +1,6 @@
-// The rows of the Profile tab (BRQ-02 S1) in the real app: the settings,
-// appearance, language, editor and devices pages open inside the Profile tab
-// and Back returns to it; the notification settings and My requests open over
-// the app.
+// The rows of the Profile tab in the real app: the settings, appearance,
+// language and editor pages open inside the Profile tab and Back returns to
+// it; the devices and the notification settings open over the app.
 import 'package:client_app/app/app.dart';
 import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
@@ -92,16 +91,10 @@ void main() {
     expect(app.routeChain.last, UserProfileRoute.name);
   });
 
-  testWidgets('My requests and the notification settings open over the '
-      'tab and Back returns', (tester) async {
+  testWidgets('the notification settings open over the tab and Back returns', (
+    tester,
+  ) async {
     final app = await _openProfileTab(tester);
-
-    await tapVisible(tester, find.text('My requests'));
-    await settleApp(tester);
-    expect(app.routeChain.last, MyRequestsRoute.name);
-    await tester.binding.handlePopRoute();
-    await settleApp(tester);
-    expect(app.routeChain.last, UserProfileRoute.name);
 
     await _openSettings(tester);
     await tapVisible(tester, find.text('Notifications and sounds'));

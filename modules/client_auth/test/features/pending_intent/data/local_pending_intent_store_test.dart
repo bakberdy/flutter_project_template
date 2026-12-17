@@ -68,7 +68,7 @@ void main() {
   }
 
   test('take removes the intent, peek keeps it', () async {
-    await save(const PendingDestination.tab(ClientMainTab.myEvents));
+    await save(const PendingDestination.tab(ClientMainTab.home));
 
     expect(await at(savedAt, peek), isNotNull);
     expect(await at(savedAt, peek), isNotNull);
@@ -78,7 +78,7 @@ void main() {
   });
 
   test('a new intent replaces the old one (R4)', () async {
-    await save(const PendingDestination.tab(ClientMainTab.myEvents));
+    await save(const PendingDestination.tab(ClientMainTab.home));
     await save(const PendingAction(type: 'create_event'));
 
     expect(
@@ -115,7 +115,7 @@ void main() {
   });
 
   test('an intent of an abandoned sign-in is kept up to 24 h (A5)', () async {
-    await save(const PendingDestination.tab(ClientMainTab.myEvents));
+    await save(const PendingDestination.tab(ClientMainTab.home));
 
     // Peeking again and again, as abandoned sign-ins do, keeps it.
     final later = savedAt.add(const Duration(hours: 23));
@@ -123,7 +123,7 @@ void main() {
     // A later sign-in resumes it.
     expect(
       await at(later, take),
-      const PendingDestination.tab(ClientMainTab.myEvents),
+      const PendingDestination.tab(ClientMainTab.home),
     );
   });
 

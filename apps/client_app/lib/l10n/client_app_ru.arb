@@ -1,8 +1,8 @@
 {
   "@@locale": "ru",
-  "mainNavigationFeed": "Лента",
-  "mainNavigationMyEvents": "Мои встречи",
-  "mainNavigationCreate": "Создать",
+  "mainNavigationHome": "Главная",
+  "homeTitle": "Здесь пока пусто",
+  "homeDescription": "Отсюда начинается ваше приложение.",
   "mainNavigationNotifications": "Уведомления",
   "mainNavigationProfile": "Профиль",
   "sessionLoadFailureTitle": "Не удалось загрузить сессию",

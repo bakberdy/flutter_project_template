@@ -11,4 +11,3 @@ export 'src/features/profile/presentation/blocs/user/user_bloc_current_user_read
 export 'src/features/profile/presentation/blocs/user_profile/user_profile_bloc.dart';
 export 'src/features/profile/presentation/widgets/profile_guest_wall.dart';
 export 'src/features/profile/presentation/widgets/profile_scope.dart';
-export 'src/features/profile_photos/domain/entities/photo_kind.dart';

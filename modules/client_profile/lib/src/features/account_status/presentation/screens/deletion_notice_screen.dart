@@ -3,7 +3,7 @@ import 'package:client_profile/src/features/account_status/presentation/screens/
 import 'package:flutter/widgets.dart';
 
 /// The deletion notice a guest meets when a sign-in is refused, or a session
-/// is ended, for a pending deletion (BRQ-01 A19). It opens by
+/// is ended, for a pending deletion. It opens by
 /// `ClientProfilePaths.deletionNotice` above whatever the guest sees.
 ///
 /// [dueOn] is the primitive `dueOn` query value, an ISO 8601 date. A missing

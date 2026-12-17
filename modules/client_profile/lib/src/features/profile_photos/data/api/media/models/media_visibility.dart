@@ -4,7 +4,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'media_visibility.g.dart';
 
-/// Moderator hide / remove. media is the single owner of this state; owner modules never delete their reference on moderation (adversary F11). Trace BRQ-11 4.6, BRQ-13 4.6 Profile photo, A18.
+/// Moderator hide / remove. The media module is the single owner of this state.
 @JsonEnum(alwaysCreate: true, valueField: 'value')
 enum MediaVisibility {
   visible("visible"),

@@ -1,17 +1,11 @@
-# Generates two slices of the `/v1` client from the
-# architecture contract (`contracts/openapi.yaml`) (Story 102.1, D1):
-# `openapi/own_profile.yaml`, the operation `users_get_own_profile`, narrowed
-# to what the screen reads (owner-only `gender` and `commercial.set_by` are
-# left out; unknown keys are accepted, `spoken_languages` and `appeal_status`
-# stay plain strings). Keep all of it when the slice is refreshed.
-# The public-profile slice (Story 102.2, D1) is `openapi/public_profile.yaml`,
-# the operation `users_get_public_profile`: no reliability, gender, phone,
-# date of birth or location, and unknown keys are accepted too.
-# The editor slice (Story 102.3, D1) is `openapi/profile_editor.yaml`:
-# `users_get_own_profile` (to read ids) and `users_update_own_profile`.
-# The photos slice (Story 102.4) is `openapi/profile_photos.yaml`, extracted
-# from the contract: avatar and cover set / remove and the media upload flow
-# (`media_create_upload`, `media_complete_upload`, `media_update_alt_text`).
+# Generates the slices of the `/v1` client from the architecture contract
+# (`contracts/openapi.yaml`), one file per feature in `openapi/`:
+# `own_profile.yaml` (the operation `users_get_own_profile`, narrowed to the
+# name and the avatar; unknown keys are accepted), `profile_editor.yaml`
+# (`users_get_own_profile` and `users_update_own_profile`),
+# `profile_photos.yaml` (avatar set / remove and the media upload flow:
+# `media_create_upload`, `media_complete_upload`, `media_update_alt_text`),
+# `sessions.yaml`, `account_deletion.yaml` and `data_export.yaml`.
 # To update, replace the slice file and run, from this package:
 #   dart run swagger_parser
 #   dart run build_runner build --delete-conflicting-outputs
@@ -20,12 +14,6 @@ swagger_parser:
     http_client: dio
     serializer: json_serializable
     prune_unused_models: true
-    # The contract's RequestStatus clashes with the shared RequestStatus type; the Dart model is renamed (wire values unchanged).
-    naming:
-      replace_rules:
-        - target: models
-          pattern: '^RequestStatus$'
-          replacement: 'UserRequestStatus'
     exclude_parameters:
       - name: Accept-Language
         in: header
@@ -39,11 +27,6 @@ swagger_parser:
       output_directory: lib/src/features/own_profile/data/api
       generation:
         root_api_class_name: OwnProfileApi
-    public_profile:
-      schema_path: openapi/public_profile.yaml
-      output_directory: lib/src/features/public_profile/data/api
-      generation:
-        root_api_class_name: PublicProfileApi
     profile_editor:
       schema_path: openapi/profile_editor.yaml
       output_directory: lib/src/features/profile_editor/data/api
@@ -65,19 +48,9 @@ swagger_parser:
       generation:
         root_api_class_name: AccountDeletionApi
     # `users_request_data_export` is called through `ApiClient.post`: it answers
-    # 200 or 202 and the generated client accepts one status (Story 102.8, D1).
+    # 200 or 202 and the generated client accepts one status.
     data_export:
       schema_path: openapi/data_export.yaml
       output_directory: lib/src/features/data_export/data/api
       generation:
         root_api_class_name: DataExportApi
-    commercial:
-      schema_path: openapi/commercial.yaml
-      output_directory: lib/src/features/commercial/data/api
-      generation:
-        root_api_class_name: CommercialApi
-    requests:
-      schema_path: openapi/requests.yaml
-      output_directory: lib/src/features/my_requests/data/api
-      generation:
-        root_api_class_name: RequestsApi

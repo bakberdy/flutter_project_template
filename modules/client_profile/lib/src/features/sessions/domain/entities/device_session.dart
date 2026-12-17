@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// Where the user is signed in (`auth_list_sessions`, BRQ-01 A19): the
+/// Where the user is signed in: the
 /// platform, an optional device label, the app version and the last
 /// activity. No install or device identifier is returned or stored.
 class DeviceSession extends Equatable {

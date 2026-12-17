@@ -27,17 +27,6 @@ class _MockTokens extends Mock implements PushTokenRepository {}
 
 class _MockNotifications extends Mock implements NotificationReadState {}
 
-class _FakeConfirmer implements AttendanceConfirmer {
-  bool succeeds = true;
-  final confirmed = <String>[];
-
-  @override
-  Future<bool> confirm(String eventId) async {
-    confirmed.add(eventId);
-    return succeeds;
-  }
-}
-
 class _FakeGateway implements PushGateway {
   PushPermission current = PushPermission.notAsked;
   PushPermission answer = PushPermission.granted;
@@ -144,7 +133,7 @@ void main() {
       expect(await prompt(), PushPrompt.none);
     });
 
-    test('shows the denied banner until it is closed (A1)', () async {
+    test('shows the denied banner until it is closed', () async {
       gateway.current = PushPermission.denied;
       expect(await prompt(), PushPrompt.denied);
       store.dismissed = true;
@@ -179,7 +168,7 @@ void main() {
     });
 
     test('a refusal still registers the device and turns to the denied '
-        'banner (A1)', () async {
+        'banner', () async {
       gateway.answer = PushPermission.denied;
 
       final result = await enable()(const NoParams());
@@ -245,8 +234,7 @@ void main() {
       gateway.initial = _push(
         'n-1',
         const NotificationTarget(
-          type: NotificationTargetType.chat,
-          eventId: 'e-1',
+          type: NotificationTargetType.notificationSettings,
         ),
       );
       final opened = <String>[];
@@ -266,8 +254,7 @@ void main() {
           _push(
             'n-2',
             const NotificationTarget(
-              type: NotificationTargetType.event,
-              eventId: 'e-2',
+              type: NotificationTargetType.notificationSettings,
             ),
           ),
         ),
@@ -275,8 +262,8 @@ void main() {
       await pumpEventQueue();
 
       expect(opened, [
-        ClientChatsPaths.chatOf('e-1'),
-        ClientEventsPaths.eventPageOf('e-2'),
+        ClientNotificationsPaths.settings,
+        ClientNotificationsPaths.settings,
       ]);
       verify(() => notifications.markRead('n-1')).called(1);
       verify(() => notifications.markRead('n-2')).called(1);
@@ -304,8 +291,7 @@ void main() {
             _push(
               'n-3',
               const NotificationTarget(
-                type: NotificationTargetType.request,
-                requestId: 'r-1',
+                type: NotificationTargetType.notificationSettings,
               ),
             ),
           ),
@@ -323,44 +309,26 @@ void main() {
         );
       await pumpEventQueue();
 
-      expect(opened, [ClientProfilePaths.requestDetailOf('r-1')]);
+      expect(opened, [ClientNotificationsPaths.settings]);
       verifyNever(() => notifications.markRead(any()));
       await subscription.cancel();
     });
   });
 
   group('WatchPushActionsUseCase', () {
-    late _MockNotifications notifications;
-    late _FakeConfirmer confirmer;
-    const reminder = PushMessage(
+    const marketing = PushMessage(
       notificationId: 'n-6',
-      type: NotificationKind.reminder24h,
-      target: NotificationTarget(
-        type: NotificationTargetType.event,
-        eventId: 'e-6',
-      ),
+      type: NotificationKind.marketingNews,
+      target: NotificationTarget(type: NotificationTargetType.none),
     );
 
-    setUp(() {
-      notifications = _MockNotifications();
-      confirmer = _FakeConfirmer();
-      when(
-        () => notifications.markRead(any()),
-      ).thenAnswer((_) async => const Right(0));
-    });
-
-    Future<List<String>> run(
-      List<PushActionTap> taps, {
-      bool signedIn = true,
-    }) async {
+    Future<List<String>> run(List<PushActionTap> taps) async {
       final opened = <String>[];
       final subscription =
           WatchPushActionsUseCase(
                 gateway,
-                confirmer,
-                notifications,
               )
-              .connect(PushWatchParams(signedIn: () => signedIn))
+              .connect(PushWatchParams(signedIn: () => true))
               .listen(
                 (r) => r.fold((_) {}, opened.add),
               );
@@ -372,74 +340,45 @@ void main() {
       return opened;
     }
 
-    test('"I\'m coming" confirms without opening anything (AC3)', () async {
-      final opened = await run(const [
-        PushActionTap(action: PushAction.confirmAttendance, message: reminder),
-      ]);
-
-      expect(opened, isEmpty);
-      expect(confirmer.confirmed, ['e-6']);
-      verify(() => notifications.markRead('n-6')).called(1);
-    });
-
-    test('a failed confirmation opens the event page', () async {
-      confirmer.succeeds = false;
-
-      final opened = await run(const [
-        PushActionTap(action: PushAction.confirmAttendance, message: reminder),
-      ]);
-
-      expect(opened, [ClientEventsPaths.eventPageOf('e-6')]);
-      verifyNever(() => notifications.markRead(any()));
-    });
-
-    test('signed out, the event page opens without a confirmation', () async {
-      final opened = await run(const [
-        PushActionTap(action: PushAction.confirmAttendance, message: reminder),
-      ], signedIn: false);
-
-      expect(opened, [ClientEventsPaths.eventPageOf('e-6')]);
-      expect(confirmer.confirmed, isEmpty);
-    });
-
     test('turning marketing off opens the notification settings', () async {
       final opened = await run(const [
-        PushActionTap(action: PushAction.turnOffMarketing, message: reminder),
+        PushActionTap(action: PushAction.turnOffMarketing, message: marketing),
       ]);
 
       expect(opened, [ClientNotificationsPaths.settings]);
     });
+
+    test('an unknown action opens nothing', () async {
+      final opened = await run(const [
+        PushActionTap(action: PushAction.unknown, message: marketing),
+      ]);
+
+      expect(opened, isEmpty);
+    });
   });
 
   group('resolveNotificationTarget', () {
-    test('"Who was there" opens the check-off path', () {
+    test('the notification settings target opens the settings path', () {
       expect(
         resolveNotificationTarget(
           const NotificationTarget(
-            type: NotificationTargetType.attendanceCheckOff,
-            eventId: 'e-15',
+            type: NotificationTargetType.notificationSettings,
           ),
         ),
-        ClientAttendancePaths.checkOffOf('e-15'),
+        ClientNotificationsPaths.settings,
       );
     });
 
-    test('a decision opens the decision path, a missing id nothing', () {
-      expect(
-        resolveNotificationTarget(
-          const NotificationTarget(
-            type: NotificationTargetType.decision,
-            decisionId: 'd-1',
-          ),
-        ),
-        ClientSafetyPaths.decisionOf('d-1'),
-      );
-      expect(
-        resolveNotificationTarget(
-          const NotificationTarget(type: NotificationTargetType.decision),
-        ),
-        isNull,
-      );
+    test('the other targets open nothing', () {
+      for (final type in [
+        NotificationTargetType.settings,
+        NotificationTargetType.none,
+      ]) {
+        expect(
+          resolveNotificationTarget(NotificationTarget(type: type)),
+          isNull,
+        );
+      }
     });
   });
 }

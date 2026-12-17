@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:client_profile/src/common/presentation/helpers/profile_media.dart';
 import 'package:client_profile/src/common/presentation/models/own_profile_photos.dart';
-import 'package:client_profile/src/features/profile_photos/domain/entities/photo_kind.dart';
 import 'package:client_profile/src/features/profile_photos/domain/entities/profile_photo.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
@@ -17,8 +16,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The photo actions of the own profile (BRQ-02 S9): a tap on the avatar
-/// or the cover opens the action sheet, or the device picker straight away
+/// The avatar actions of the own profile: a tap on the avatar opens the
+/// action sheet, or the device picker straight away
 /// when there is no photo. The new photo shows at once with upload progress;
 /// results are told in Snackbars ("Photo updated", "Photo removed" with
 /// "Undo"); a denied library opens a full-screen state. Needs a
@@ -32,50 +31,39 @@ class ProfilePhotosHost extends StatelessWidget {
     super.key,
   });
 
-  /// The photo of `kind` now on the profile; null when there is none.
-  final ProfilePhoto? Function(PhotoKind kind) photoOf;
+  /// The photo now on the profile; null when there is none.
+  final ProfilePhoto? Function() photoOf;
 
   final Widget Function(BuildContext context, OwnProfilePhotos photos) builder;
 
-  void _change(BuildContext context, PhotoKind kind) =>
-      context.read<ProfilePhotosBloc>().add(
-        ProfilePhotosEvent.changeRequested(
-          kind: kind,
-          editorTitle: context.l10n.photoEditorTitle,
-        ),
-      );
+  void _change(BuildContext context) => context.read<ProfilePhotosBloc>().add(
+    ProfilePhotosEvent.changeRequested(
+      editorTitle: context.l10n.photoEditorTitle,
+    ),
+  );
 
-  Future<void> _onTap(BuildContext context, PhotoKind kind) async {
+  Future<void> _onTap(BuildContext context) async {
     final bloc = context.read<ProfilePhotosBloc>();
     // One action at a time.
-    if (bloc.state.uploading != null) return;
-    final photo = bloc.state.hidden.contains(kind) ? null : photoOf(kind);
+    if (bloc.state.uploading) return;
+    final photo = bloc.state.hidden ? null : photoOf();
     if (photo == null) {
-      _change(context, kind);
+      _change(context);
       return;
     }
-    final action = await PhotoActionSheet.show(context, kind);
+    final action = await PhotoActionSheet.show(context);
     if (action == null || !context.mounted) return;
     switch (action) {
       case PhotoAction.change:
-        _change(context, kind);
+        _change(context);
       case PhotoAction.describe:
-        await _describe(context, kind, photo);
+        await _describe(context, photo);
       case PhotoAction.remove:
-        bloc.add(
-          ProfilePhotosEvent.removeRequested(
-            kind: kind,
-            mediaId: photo.mediaId,
-          ),
-        );
+        bloc.add(ProfilePhotosEvent.removeRequested(mediaId: photo.mediaId));
     }
   }
 
-  Future<void> _describe(
-    BuildContext context,
-    PhotoKind kind,
-    ProfilePhoto photo,
-  ) async {
+  Future<void> _describe(BuildContext context, ProfilePhoto photo) async {
     final mediaId = photo.mediaId;
     if (mediaId == null) return;
     final l10n = context.l10n;
@@ -84,7 +72,7 @@ class ProfilePhotosHost extends StatelessWidget {
       bloc: context.read<ProfilePhotosBloc>(),
       mediaId: mediaId,
       current: photo.altText,
-      title: kind == PhotoKind.avatar ? l10n.photoDescribe : l10n.coverDescribe,
+      title: l10n.photoDescribe,
     );
   }
 
@@ -92,9 +80,8 @@ class ProfilePhotosHost extends StatelessWidget {
     final l10n = context.l10n;
     final bloc = context.read<ProfilePhotosBloc>();
     switch (state.outcome) {
-      case PhotoUpdated(:final kind):
-        // The old photo must not stay on any screen (UX-DR8).
-        final old = photoOf(kind);
+      case PhotoUpdated():
+        final old = photoOf();
         if (old != null) {
           profileImageProvider(
             context,
@@ -107,7 +94,7 @@ class ProfilePhotosHost extends StatelessWidget {
           message: l10n.photoUpdated,
           tone: DsSnackbarTone.success,
         );
-      case PhotoRemoved(:final kind, :final mediaId):
+      case PhotoRemoved(:final mediaId):
         DsSnackbar.show(
           context,
           message: l10n.photoRemoved,
@@ -116,10 +103,7 @@ class ProfilePhotosHost extends StatelessWidget {
           onAction: mediaId == null
               ? null
               : () => bloc.add(
-                  ProfilePhotosEvent.undoRequested(
-                    kind: kind,
-                    mediaId: mediaId,
-                  ),
+                  ProfilePhotosEvent.undoRequested(mediaId: mediaId),
                 ),
         );
       case PhotoDescribed():
@@ -150,7 +134,7 @@ class ProfilePhotosHost extends StatelessWidget {
     }
   }
 
-  /// The reason, named in the Snackbar (BRQ-02 A14, A19).
+  /// The reason, named in the Snackbar.
   static String _failureText(BuildContext context, Failure failure) =>
       switch (failure) {
         PhotoTooLargeFailure() => context.l10n.photoErrorTooLarge,
@@ -165,20 +149,13 @@ class ProfilePhotosHost extends StatelessWidget {
           previous.outcomeSerial != current.outcomeSerial,
       listener: _onOutcome,
       builder: (context, state) {
-        final uploading = state.uploading;
         return builder(
           context,
           OwnProfilePhotos(
-            upload: switch (uploading) {
-              PhotoKind.avatar => ProfileUpload.avatar,
-              PhotoKind.cover => ProfileUpload.cover,
-              null => ProfileUpload.none,
-            },
+            upload: state.uploading ? ProfileUpload.avatar : ProfileUpload.none,
             uploadProgress: state.progress,
-            hideAvatar: state.hidden.contains(PhotoKind.avatar),
-            hideCover: state.hidden.contains(PhotoKind.cover),
-            onAvatarTap: () => unawaited(_onTap(context, PhotoKind.avatar)),
-            onCoverTap: () => unawaited(_onTap(context, PhotoKind.cover)),
+            hideAvatar: state.hidden,
+            onAvatarTap: () => unawaited(_onTap(context)),
           ),
         );
       },

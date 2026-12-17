@@ -2,19 +2,14 @@ import 'dart:async';
 
 import 'package:brand/brand_config.dart';
 import 'package:client_auth/src/features/registration/data/mappers/registration_failure_mapper.dart';
-import 'package:client_auth/src/features/registration/domain/entities/registration_submission.dart';
+import 'package:client_auth/src/features/registration/domain/entities/legal_document.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_session_not_saved_failure.dart';
-import 'package:client_auth/src/features/registration/domain/rules/registration_age.dart';
-import 'package:client_auth/src/features/registration/presentation/blocs/registration/registration_bloc.dart';
-import 'package:client_auth/src/features/registration/presentation/screens/registration_birth_date_screen.dart';
 import 'package:client_auth/src/features/registration/presentation/screens/registration_consents_screen.dart';
 import 'package:client_auth/src/features/registration/presentation/screens/registration_profile_screen.dart';
-import 'package:client_auth/src/features/registration/presentation/screens/registration_stop_screen.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -23,12 +18,6 @@ import 'package:shared/shared.dart';
 import '../../../../../../design_system/test/support/package_assets.dart';
 import '../../../../support/keyboard.dart';
 import '../../../../support/registration_harness.dart';
-
-/// 17 years and 364 days old today in Asia/Almaty.
-DateTime _almost18() {
-  final today = RegistrationAge.almatyDate(DateTime.now());
-  return DateTime(today.year - 18, today.month, today.day + 1);
-}
 
 void main() {
   usePackageAssets();
@@ -64,54 +53,21 @@ void main() {
   bool enabled(WidgetTester tester, Finder button) =>
       tester.widget<DsButton>(button).onPressed != null;
 
-  RegistrationBloc bloc(WidgetTester tester) => tester
-      .element(find.byType(RegistrationConsentsScreen, skipOffstage: false))
-      .read<RegistrationBloc>();
-
   /// Not pumpAndSettle: a snackbar's countdown would run out first.
   Future<void> settle(WidgetTester tester) async {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  /// Ticks C1, enters [dateOfBirth] and continues to the profile step.
-  Future<void> toProfile(WidgetTester tester, {DateTime? dateOfBirth}) async {
+  /// Ticks C1 and continues to the profile step.
+  Future<void> toProfile(WidgetTester tester) async {
     await tester.tap(c1);
     await tester.pump();
-    await tester.tap(continueButton);
-    await tester.pumpAndSettle();
-    bloc(tester).add(
-      RegistrationEvent.dateOfBirthChanged(dateOfBirth ?? DateTime(1990, 4)),
-    );
-    await tester.pumpAndSettle();
     await tester.tap(continueButton);
     await tester.pumpAndSettle();
   }
 
   group('keyboard', () {
-    testWidgets('the action of the date of birth sits on the keyboard and '
-        'works without closing it', (tester) async {
-      await harness.pump(tester);
-      await tester.tap(c1);
-      await tester.pump();
-      await tester.tap(continueButton);
-      await tester.pumpAndSettle();
-
-      await tester.enterText(
-        find.descendant(
-          of: find.byType(DsDateField),
-          matching: find.byType(EditableText),
-        ),
-        '10121990',
-      );
-      await openKeyboard(tester);
-
-      expect(gapAboveKeyboard(tester, continueButton), DsSpacing.spacing8);
-      await tester.tap(continueButton);
-      await tester.pumpAndSettle();
-      expect(find.byType(RegistrationProfileScreen), findsOneWidget);
-    });
-
     testWidgets('"Create account" sits on the keyboard; Done only hides it', (
       tester,
     ) async {
@@ -130,8 +86,8 @@ void main() {
     });
   });
 
-  group('consents (S5.1–S5.2)', () {
-    testWidgets('Continue waits for C1; C5 alone is not enough (A13, AC9)', (
+  group('consents', () {
+    testWidgets('Continue waits for C1; C5 alone is not enough', (
       tester,
     ) async {
       await harness.pump(tester);
@@ -157,16 +113,16 @@ void main() {
 
       await tester.tap(continueButton);
       await tester.pumpAndSettle();
-      expect(find.byType(RegistrationBirthDateScreen), findsOneWidget);
+      expect(find.byType(RegistrationProfileScreen), findsOneWidget);
     });
 
-    testWidgets('shows the step indicator at step 1 of 3', (tester) async {
+    testWidgets('shows the step indicator at step 1 of 2', (tester) async {
       await harness.pump(tester);
 
       final indicator = tester.widget<DsStepIndicator>(
         find.byType(DsStepIndicator),
       );
-      expect(indicator.count, 3);
+      expect(indicator.count, 2);
       expect(indicator.currentIndex, 0);
     });
 
@@ -184,7 +140,7 @@ void main() {
       );
     });
 
-    testWidgets('the consent documents open their sheets (D4)', (tester) async {
+    testWidgets('the consent documents open their sheets', (tester) async {
       await harness.pump(tester);
 
       await tester.tap(
@@ -228,7 +184,7 @@ void main() {
 
     testWidgets('a failed load offers a retry', (tester) async {
       when(
-        () => harness.catalogs.cities(languageCode: 'en'),
+        () => harness.legalDocuments.currentDocuments(languageCode: 'en'),
       ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
       await harness.pump(tester);
 
@@ -246,15 +202,15 @@ void main() {
       tester,
     ) async {
       when(
-        () => harness.catalogs.cities(languageCode: 'en'),
+        () => harness.legalDocuments.currentDocuments(languageCode: 'en'),
       ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
       await harness.pump(tester);
 
       harness.stubData();
-      final cities = Completer<Either<Failure, List<CatalogCity>>>();
+      final documents = Completer<Either<Failure, List<LegalDocument>>>();
       when(
-        () => harness.catalogs.cities(languageCode: 'en'),
-      ).thenAnswer((_) => cities.future);
+        () => harness.legalDocuments.currentDocuments(languageCode: 'en'),
+      ).thenAnswer((_) => documents.future);
       await tester.tap(find.widgetWithText(DsButton, 'Retry'));
       await tester.pump();
 
@@ -264,93 +220,24 @@ void main() {
         isTrue,
       );
 
-      cities.complete(const Right([almaty]));
+      documents.complete(Right(currentDocuments));
       await tester.pumpAndSettle();
       expect(c1, findsOneWidget);
     });
   });
 
-  group('date of birth (S5.3)', () {
-    testWidgets('Continue waits for a date; a double tap opens one step', (
-      tester,
-    ) async {
-      await harness.pump(tester);
-      await tester.tap(c1);
-      await tester.pump();
-      await tester.tap(continueButton);
-      await tester.tap(continueButton, warnIfMissed: false);
-      await tester.pumpAndSettle();
-
-      expect(
-        find.byType(RegistrationBirthDateScreen, skipOffstage: false),
-        findsOneWidget,
-      );
-      expect(enabled(tester, continueButton), isFalse);
-    });
-
-    testWidgets('an empty field opens the calendar 18 years back', (
-      tester,
-    ) async {
-      await harness.pump(tester);
-      await tester.tap(c1);
-      await tester.pump();
-      await tester.tap(continueButton);
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(DsDateField),
-          matching: find.byType(DsIconButton),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      final today = RegistrationAge.almatyDate(DateTime.now());
-      final picker = tester.widget<DsDatePicker>(
-        find.byType(DsDatePicker),
-      );
-      expect(picker.initialDate, isNull);
-      expect(
-        picker.initialDisplayDate,
-        DateTime(today.year - RegistrationAge.minimum, today.month),
-      );
-    });
-
-    testWidgets('an adult continues to the profile', (tester) async {
+  group('profile', () {
+    testWidgets('asks for the name only', (tester) async {
       await harness.pump(tester);
       await toProfile(tester);
 
-      expect(find.byType(RegistrationProfileScreen), findsOneWidget);
-    });
-  });
-
-  group('profile (S5.4–S5.5)', () {
-    testWidgets('hides the interests without categories; city preselected', (
-      tester,
-    ) async {
-      await harness.pump(tester);
-      await toProfile(tester);
-
-      expect(find.text('Interests'), findsNothing);
+      expect(find.byType(DsTextField), findsOneWidget);
       expect(find.byType(DsFilterChip), findsNothing);
-      expect(
-        tester
-            .widget<DsSelectField<String>>(
-              find.byType(DsSelectField<String>),
-            )
-            .value,
-        almaty.id,
+      expect(find.byType(DsSelectField<String>), findsNothing);
+      final indicator = tester.widget<DsStepIndicator>(
+        find.byType(DsStepIndicator),
       );
-      // The interface language is never asked (S5.4).
-      expect(find.textContaining('Language'), findsNothing);
-    });
-
-    testWidgets('offers the catalog interests', (tester) async {
-      harness.stubData(categories: [volleyball]);
-      await harness.pump(tester);
-      await toProfile(tester);
-
-      expect(find.text('Interests'), findsOneWidget);
-      expect(find.widgetWithText(DsFilterChip, 'Volleyball'), findsOne);
+      expect(indicator.currentIndex, 1);
     });
 
     testWidgets('a blank name shows an inline error and sends nothing', (
@@ -367,7 +254,7 @@ void main() {
       verifyNever(() => harness.repository.register(any()));
     });
 
-    testWidgets('creates the account and signs in (D6)', (tester) async {
+    testWidgets('creates the account and signs in', (tester) async {
       await harness.pump(tester);
       await toProfile(tester);
 
@@ -409,7 +296,7 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
     });
 
-    testWidgets('an expired token returns to the phone step (D6)', (
+    testWidgets('an expired token returns to the phone step', (
       tester,
     ) async {
       harness.answerRegister(
@@ -469,63 +356,11 @@ void main() {
     Future<void> submitWith(WidgetTester tester, Failure failure) async {
       harness.answerRegister(Left(failure));
       await harness.pump(tester);
-      await toProfile(tester, dateOfBirth: _almost18());
+      await toProfile(tester);
       await tester.enterText(nameInput, 'Aigerim');
       await tester.tap(createButton);
       await settle(tester);
     }
-
-    testWidgets('under 18 is sent; the refusal stops the flow (A14, AC10)', (
-      tester,
-    ) async {
-      await submitWith(
-        tester,
-        registrationBackendFailure(
-          'UNDER_MINIMUM_AGE',
-          statusCode: 403,
-        ).toRegistrationFailure(),
-      );
-      await tester.pumpAndSettle();
-
-      final sent =
-          verify(() => harness.repository.register(captureAny()))
-                  .captured
-                  .single
-              as RegistrationSubmission;
-      expect(sent.dateOfBirth, _almost18());
-      expect(find.byType(RegistrationStopScreen), findsOneWidget);
-      expect(find.text('The app is for adults only'), findsOneWidget);
-      expect(harness.tokenHolder.current, isNull);
-
-      await tester.tap(find.text('Back to the app'));
-      await tester.pumpAndSettle();
-      expect(find.text('Shell'), findsOneWidget);
-    });
-
-    testWidgets('a blocked identity stops with the end date (A14)', (
-      tester,
-    ) async {
-      await submitWith(
-        tester,
-        registrationBackendFailure(
-          'REGISTRATION_BLOCKED',
-          statusCode: 403,
-          retryAt: DateTime(2026, 12, 27, 10),
-        ).toRegistrationFailure(),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(RegistrationStopScreen), findsOneWidget);
-      expect(find.text('Registration is unavailable'), findsOneWidget);
-      expect(
-        find.text(
-          'Registration with this number is unavailable until '
-          'Sunday, December 27, 2026.',
-        ),
-        findsOneWidget,
-      );
-      expect(harness.tokenHolder.current, isNull);
-    });
 
     final toSignIn = <String, (Failure, String)>{
       'IDENTITY_ALREADY_REGISTERED': (
@@ -578,21 +413,6 @@ void main() {
         DsCheckboxSelection.unchecked,
       );
       expect(enabled(tester, continueButton), isFalse);
-    });
-
-    testWidgets('a changed catalog reloads and stays on the profile', (
-      tester,
-    ) async {
-      await submitWith(
-        tester,
-        registrationBackendFailure('CATALOG_ITEM_INVALID')
-            .toRegistrationFailure(),
-      );
-      expect(find.textContaining('no longer available'), findsOneWidget);
-      await tester.pumpAndSettle();
-
-      verify(() => harness.catalogs.cities(languageCode: 'en')).called(2);
-      expect(find.byType(RegistrationProfileScreen), findsOneWidget);
     });
 
     testWidgets('a rate limit on another day shows the date and time', (

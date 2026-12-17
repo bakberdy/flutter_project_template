@@ -17,10 +17,6 @@ class AccountDeletionRepositoryImpl implements AccountDeletionRepository {
   FutureEither<DeletionPreview> preview() => _run('preview', () async {
     final response = await _remote.preview();
     return DeletionPreview(
-      futureOrganizedEvents: response.futureOrganizedEvents,
-      notifiedParticipants: response.notifiedParticipants,
-      activeJoins: response.activeJoins,
-      waitlistEntries: response.waitlistEntries,
       erasureWorkingDays: response.erasureWorkingDays.value,
     );
   });

@@ -11,9 +11,8 @@ import 'package:client_test_support/src/testing/fake_call_control.dart';
 /// `users_get_own_profile` and `users_update_own_profile` of the profile
 /// editor. Plays the server's rules: the name is 2-40 characters
 /// (`INVALID_DISPLAY_NAME`, 422), a name in [notAllowedNames] breaks the
-/// Community Rules (`DISPLAY_NAME_NOT_ALLOWED`, 422), an unknown city or
-/// interest is `CATALOG_ITEM_INVALID` (422). A saved edit is what the own
-/// profile loads next.
+/// community rules (`DISPLAY_NAME_NOT_ALLOWED`, 422). A saved edit is what
+/// the own profile loads next.
 class FakeProfileEditorRemoteDataSource
     implements ProfileEditorRemoteDataSource {
   FakeProfileEditorRemoteDataSource(this._server, this._session);
@@ -25,7 +24,7 @@ class FakeProfileEditorRemoteDataSource
   static const getOp = 'profile_editor.get';
   static const updateOp = 'profile_editor.update';
 
-  /// Display names the server refuses under the Community Rules.
+  /// Display names the server refuses under the community rules.
   final Set<String> notAllowedNames = {'admin'};
 
   /// The last request the server accepted.
@@ -56,8 +55,6 @@ class FakeProfileEditorRemoteDataSource
     const path = '/v1/users/me/profile';
     _requireUser(path);
     final name = request.displayName ?? '';
-    final cityId = request.cityId ?? '';
-    final interestIds = request.interestIds ?? const <String>[];
     final length = name.runes.length;
     if (length < 2 || length > 40) {
       throw fakeClientApiError(
@@ -75,19 +72,7 @@ class FakeProfileEditorRemoteDataSource
         errorCode: 'DISPLAY_NAME_NOT_ALLOWED',
       );
     }
-    if (!_server.isCity(cityId) || !interestIds.every(_server.isCategory)) {
-      throw fakeClientApiError(
-        method: 'PATCH',
-        path: path,
-        statusCode: 422,
-        errorCode: 'CATALOG_ITEM_INVALID',
-      );
-    }
-    _server.own
-      ..displayName = name
-      ..interestIds = [...interestIds]
-      ..languages = [...?request.spokenLanguages]
-      ..cityId = cityId;
+    _server.own.displayName = name;
     lastUpdate = request;
     return UserOwnProfileResponse.fromJson(_server.ownJson());
   }

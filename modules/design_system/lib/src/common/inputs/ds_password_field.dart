@@ -12,7 +12,6 @@ import 'package:design_system/src/common/inputs/internal/ds_field_supporting.dar
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/icons/ds_icon.dart';
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
-import 'package:design_system/src/foundation/theme/ds_desktop_theme.dart';
 import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,8 +21,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// The toggle is named "Show password" / "Hide password" and reports its
 /// toggled state; read-only hides it, disabled disables it. Autocorrect and
-/// suggestions are off. The control is 56 high around the toggle, 48 like
-/// the other fields under [DsDesktopTheme]. [errorText] replaces the helper
+/// suggestions are off. The control is 56 high around the toggle. [errorText] replaces the helper
 /// and keeps the value; [successText] (for example, passwords match) shows a
 /// check.
 class DsPasswordField extends StatefulWidget {
@@ -136,11 +134,9 @@ class _DsPasswordFieldState extends State<DsPasswordField>
           error: error != null,
           focusNode: focusNode,
           minHeight: DsSize.textFieldMedium,
-          padding: EdgeInsets.symmetric(
+          padding: const EdgeInsets.symmetric(
             horizontal: DsSpacing.spacing16,
-            vertical: DsDesktopTheme.of(context)
-                ? DsSpacing.spacing0
-                : DsSpacing.spacing4,
+            vertical: DsSpacing.spacing4,
           ),
           child: Row(
             spacing: dsFieldControlGap,

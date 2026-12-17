@@ -18,14 +18,14 @@ class DescribePhotoParams extends Equatable {
   List<Object?> get props => [mediaId, text];
 }
 
-/// Saves the description (alt text) of a photo (BRQ-02 S9 step 4, R12): at
+/// Saves the description (alt text) of a photo: at
 /// most 120 characters after trimming; an empty text clears it. A text over
 /// the limit is cut to it. Tells [OwnProfileChanges].
 @lazySingleton
 class DescribePhotoUseCase extends UseCase<Unit, DescribePhotoParams> {
   DescribePhotoUseCase(this._repository, this._changes);
 
-  /// The longest description (BRQ-02 R12).
+  /// The longest description.
   static const maxLength = 120;
 
   final ProfilePhotosRepository _repository;

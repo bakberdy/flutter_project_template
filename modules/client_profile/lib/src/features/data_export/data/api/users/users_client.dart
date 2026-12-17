@@ -16,14 +16,13 @@ class UsersClient {
 
   /// Status of one data export.
   ///
-  /// Preparing → Ready (link valid 7 days) → Expired (S6.2–S6.3).
+  /// Preparing → Ready (link valid 7 days) → Expired.
   /// Errors: DATA_EXPORT_NOT_FOUND (404).
   /// Allowed in a restricted session (scope account_restricted).
-  /// Trace: BRQ-02 S6.2–S6.3, 4.6.
   Future<models.UserDataExportResponse> usersGetDataExport({
     Map<String, Object?> extra = const {
       "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
+        {"url": "https://api.example.com"},
       ],
       "openapi.security": [
         {"UserBearer": []},
@@ -33,7 +32,7 @@ class UsersClient {
           "type": "http",
           "scheme": "bearer",
           "bearerFormat": "JWT",
-          "description": "Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.",
+          "description": "Access token of an app user (role user).",
         },
       },
     },
@@ -63,17 +62,14 @@ class UsersClient {
 
   /// Get a short-lived download URL for a ready export.
   ///
-  /// The in-app link is valid 7 days from ready (S6.3); each call returns a fresh signed URL
-  /// valid 5 minutes (Decision D-11, DECISIONS.md) so the file is never reachable by a long-lived link. After
-  /// 7 days the export is Expired (A12).
+  /// The in-app link is valid 7 days from ready; each call returns a fresh signed URL valid 5 minutes so the file is never reachable by a long-lived link. After 7 days the export is Expired.
   /// Errors: DATA_EXPORT_NOT_FOUND (404), DATA_EXPORT_NOT_READY (409),
   /// DATA_EXPORT_EXPIRED (410).
   /// Allowed in a restricted session (scope account_restricted).
-  /// Trace: BRQ-02 S6.3, S8.4, A12, AC14; BRQ-10 AC12.
   Future<models.UserDataExportDownloadResponse> usersGetDataExportDownload({
     Map<String, Object?> extra = const {
       "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
+        {"url": "https://api.example.com"},
       ],
       "openapi.security": [
         {"UserBearer": []},
@@ -83,7 +79,7 @@ class UsersClient {
           "type": "http",
           "scheme": "bearer",
           "bearerFormat": "JWT",
-          "description": "Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.",
+          "description": "Access token of an app user (role user).",
         },
       },
     },

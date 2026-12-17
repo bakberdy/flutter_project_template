@@ -1,7 +1,6 @@
 import 'package:core/core.dart';
 
-/// Failures only, with type and source: never an id or a date (BRQ-14
-/// anonymous analytics).
+/// Failures only, with type and source: never an id or a date.
 final class DataExportUseCaseEvent extends AnalyticsEvent {
   const DataExportUseCaseEvent({required super.name, super.properties});
 

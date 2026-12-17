@@ -10,7 +10,6 @@ import 'package:client_auth/src/features/auth/domain/providers/apple_identity_pr
 import 'package:client_auth/src/features/auth/domain/providers/google_identity_provider.dart';
 import 'package:client_auth/src/features/registration/data/datasources/legal_documents_remote_data_source.dart';
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart';
-import 'package:client_auth/src/features/risk_acknowledgment/data/datasources/risk_acknowledgment_remote_data_source.dart';
 import 'package:client_profile/src/features/profile/data/datasources/user_profile_remote_data_source.dart';
 import 'package:client_test_support/src/client_auth/fake_app_config_remote_data_source.dart';
 import 'package:client_test_support/src/client_auth/fake_apple_identity_provider.dart';
@@ -21,7 +20,6 @@ import 'package:client_test_support/src/client_auth/fake_legal_document_text_rem
 import 'package:client_test_support/src/client_auth/fake_legal_documents_remote_data_source.dart';
 import 'package:client_test_support/src/client_auth/fake_phone_verification_remote_data_source.dart';
 import 'package:client_test_support/src/client_auth/fake_registration_remote_data_source.dart';
-import 'package:client_test_support/src/client_auth/fake_risk_acknowledgment_remote_data_source.dart';
 import 'package:client_test_support/src/client_auth/fake_store_opener.dart';
 import 'package:client_test_support/src/client_auth/fake_user_profile_remote_data_source.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
@@ -38,7 +36,6 @@ export 'package:client_test_support/src/client_auth/fake_legal_document_text_rem
 export 'package:client_test_support/src/client_auth/fake_legal_documents_remote_data_source.dart';
 export 'package:client_test_support/src/client_auth/fake_phone_verification_remote_data_source.dart';
 export 'package:client_test_support/src/client_auth/fake_registration_remote_data_source.dart';
-export 'package:client_test_support/src/client_auth/fake_risk_acknowledgment_remote_data_source.dart';
 export 'package:client_test_support/src/client_auth/fake_store_opener.dart';
 export 'package:client_test_support/src/client_auth/fake_user_profile_remote_data_source.dart';
 
@@ -46,7 +43,6 @@ export 'package:client_test_support/src/client_auth/fake_user_profile_remote_dat
 /// the viewer, and the app configuration:
 ///
 /// - `UserProfileRemoteDataSource` (the current user, sign-out): the viewer;
-/// - `RiskAcknowledgmentRemoteDataSource`: the risk-acknowledgment state;
 /// - `AppConfigRemoteDataSource`: no update, no maintenance.
 ///
 /// And the rest of the module, so its screens run on the real container:
@@ -67,15 +63,6 @@ Future<void> registerClientAuthFakes(GetIt sl) async {
   await registerFake<UserProfileRemoteDataSource>(
     sl,
     FakeUserProfileRemoteDataSource(session),
-  );
-  final riskAcknowledgment = FakeRiskAcknowledgmentRemoteDataSource(session);
-  // Under its own type too, for a test to read what was accepted.
-  sl.registerSingleton<FakeRiskAcknowledgmentRemoteDataSource>(
-    riskAcknowledgment,
-  );
-  await registerFake<RiskAcknowledgmentRemoteDataSource>(
-    sl,
-    riskAcknowledgment,
   );
   final appConfig = FakeAppConfigRemoteDataSource();
   // Under its own type too, for a test to set the version gate.

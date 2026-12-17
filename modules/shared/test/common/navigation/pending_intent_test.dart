@@ -86,7 +86,7 @@ void main() {
       tester,
     ) async {
       await pump(tester);
-      const intent = PendingDestination.tab(ClientMainTab.myEvents);
+      const intent = PendingDestination.tab(ClientMainTab.home);
 
       await context.startSignIn(intent: intent, mode: SignInMode.register);
 

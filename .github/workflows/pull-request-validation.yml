@@ -50,9 +50,9 @@ jobs:
         run: |
           set -euo pipefail
           # The build can only change with the brand files, the generator and
-          # its tools, the native and web files, the apps, the shared module
+          # its tools, the native files, the apps, the shared module
           # (it reads BrandConfig), dependencies and the workflows.
-          pattern='^(config/|tool/|test/fixtures/brand/|Makefile$|pubspec\.(yaml|lock)$|\.github/|apps/|modules/shared/)|(^|/)(android|ios|web)/'
+          pattern='^(config/|tool/|test/fixtures/brand/|Makefile$|pubspec\.(yaml|lock)$|\.github/|apps/|modules/shared/)|(^|/)(android|ios)/'
           if git diff --name-only "${BASE_SHA}...HEAD" | grep -Eq "${pattern}"; then
             echo "relevant=true" >> "${GITHUB_OUTPUT}"
           else
@@ -111,4 +111,4 @@ jobs:
             exit 1
           fi
 
-          echo "All mandatory Client/Admin pull request checks succeeded."
+          echo "All mandatory pull request checks succeeded."

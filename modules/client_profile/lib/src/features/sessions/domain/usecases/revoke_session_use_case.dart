@@ -6,7 +6,7 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-/// Revokes one session of the user (BRQ-01 A19): that device is signed out.
+/// Revokes one session of the user: that device is signed out.
 /// A session that is already gone counts as revoked. A failure is tracked
 /// once.
 @lazySingleton

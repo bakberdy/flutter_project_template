@@ -119,14 +119,13 @@ void main() {
 
     test('a tab destination opens without a prompt', () async {
       when(() => store.take()).thenAnswer(
-        (_) async =>
-            const Right(PendingDestination.tab(ClientMainTab.myEvents)),
+        (_) async => const Right(PendingDestination.tab(ClientMainTab.home)),
       );
 
       expect(
         await resolve(),
         const OpenPendingDestination(
-          PendingDestination.tab(ClientMainTab.myEvents),
+          PendingDestination.tab(ClientMainTab.home),
         ),
       );
     });

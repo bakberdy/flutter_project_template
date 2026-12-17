@@ -16,15 +16,13 @@ class UsersClient {
 
   final Dio _transport;
 
-  /// The user's own profile with stats and own reliability.
+  /// The user's own profile.
   ///
-  /// Everything of the public profile plus the private parts only the owner sees.
   /// Errors: DEPENDENCY_UNAVAILABLE (503).
-  /// Trace: BRQ-02 S1.1-S1.2, S2, S3.1-S3.4, S7, S9, R1, R3, R4, R5, R15, AC3, AC4, AC5, AC12, AC20.
   Future<models.UserOwnProfileResponse> usersGetOwnProfile({
     Map<String, Object?> extra = const {
       "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
+        {"url": "https://api.example.com"},
       ],
       "openapi.security": [
         {"UserBearer": []},
@@ -51,13 +49,13 @@ class UsersClient {
     );
   }
 
-  /// Edit name, interests, languages and city.
+  /// Edit the display name.
   ///
-  /// Profile editor (S4.1). Avatar and cover are not edited here (R14). Display name 2-40. Errors: INVALID_DISPLAY_NAME (422), DISPLAY_NAME_NOT_ALLOWED (422), CATALOG_ITEM_INVALID (422). Trace: BRQ-02 S4.1, R1, R11; BRQ-01 R11, A16.
+  /// Display name 2-40 characters. Errors: INVALID_DISPLAY_NAME (422), DISPLAY_NAME_NOT_ALLOWED (422).
   Future<models.UserOwnProfileResponse> usersUpdateOwnProfile({
     Map<String, Object?> extra = const {
       "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
+        {"url": "https://api.example.com"},
       ],
       "openapi.security": [
         {"UserBearer": []},

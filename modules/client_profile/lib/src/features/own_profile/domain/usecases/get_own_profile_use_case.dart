@@ -6,9 +6,8 @@ import 'package:client_profile/src/features/own_profile/domain/repositories/own_
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
-/// Loads the signed-in user's own profile (BRQ-02 S1, S2, S3, S7, AC1, AC3).
-/// A failed
-/// load is tracked once, without any profile value.
+/// Loads the signed-in user's own profile. A failed load is tracked once,
+/// without any profile value.
 @lazySingleton
 class GetOwnProfileUseCase extends UseCase<OwnProfile, NoParams> {
   GetOwnProfileUseCase(this._repository);

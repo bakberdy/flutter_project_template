@@ -17,10 +17,6 @@ class FakeNotification {
     this.message = 'Something happened',
     this.eventTitle,
     this.targetType = 'none',
-    this.eventId,
-    this.chatId,
-    this.requestId,
-    this.decisionId,
     this.isRead = false,
   });
 
@@ -35,20 +31,16 @@ class FakeNotification {
 
   /// The contract's `NotificationTargetType` key.
   final String targetType;
-  final String? eventId;
-  final String? chatId;
-  final String? requestId;
-  final String? decisionId;
   bool isRead;
 }
 
 /// `GET /v1/notifications`, `POST /v1/notifications/{id}/read`,
 /// `POST /v1/notifications/read-all`, `GET /v1/notifications/unread-count`
-/// (BRQ-10 S3, R6). Plays the server's rules:
+/// Plays the server's rules:
 /// - only a signed-in viewer is let in (`UNAUTHORIZED` 401 otherwise);
 /// - the list is the last 30 days, newest first, paged (`has_next`);
 /// - the unread count is the Notifications tab badge: N9 chat items are not
-///   counted (R6, AC17);
+///   counted;
 /// - an unknown id is `NOTIFICATION_NOT_FOUND` 404.
 ///
 /// Starts empty; seed with [seed] or [add].
@@ -65,7 +57,7 @@ class FakeNotificationRemoteDataSource implements NotificationRemoteDataSource {
   static const markAllReadOp = 'notifications.mark_all_read';
   static const unreadCountOp = 'notifications.unread_count';
 
-  /// The retention of the center (BRQ-10 R6).
+  /// How long the center keeps an item.
   static const retention = Duration(days: 30);
 
   final List<FakeNotification> _items = [];
@@ -91,11 +83,7 @@ class FakeNotificationRemoteDataSource implements NotificationRemoteDataSource {
     String title = 'The event changed',
     String message = 'The start time moved',
     String? eventTitle = 'Sunday hike',
-    String targetType = 'event',
-    String? eventId = 'e-1',
-    String? chatId,
-    String? requestId,
-    String? decisionId,
+    String targetType = 'none',
     bool isRead = false,
     DateTime? createdAt,
     Duration ago = Duration.zero,
@@ -107,10 +95,6 @@ class FakeNotificationRemoteDataSource implements NotificationRemoteDataSource {
       message: message,
       eventTitle: eventTitle,
       targetType: targetType,
-      eventId: eventId,
-      chatId: chatId,
-      requestId: requestId,
-      decisionId: decisionId,
       isRead: isRead,
       createdAt: createdAt ?? _now().subtract(ago),
     );
@@ -141,10 +125,6 @@ class FakeNotificationRemoteDataSource implements NotificationRemoteDataSource {
     'event_title': item.eventTitle,
     'target': {
       'type': item.targetType,
-      'event_id': item.eventId,
-      'chat_id': item.chatId,
-      'request_id': item.requestId,
-      'decision_id': item.decisionId,
     },
     'created_at': item.createdAt.toUtc().toIso8601String(),
     'is_read': item.isRead,

@@ -16,18 +16,12 @@ class MediaClient {
 
   /// Reserve a media object and get a presigned upload URL.
   ///
-  /// Checks purpose, format and declared size before any byte is sent: JPEG / PNG / HEIC up
-  /// to 10 MB for avatar, cover and event photos (BRQ-02 R12, BRQ-04 R7); report screenshots
-  /// up to 5 MB (BRQ-11 4.7). The presigned PUT is valid 15 minutes (Decision D-24, DECISIONS.md) and bound to
-  /// the declared content type and length. Purpose `place_photo` is staff-only and refused
-  /// here. Crop (circle / 3:1) happens on the device; there is no upload form (R14).
-  /// Errors: MEDIA_PURPOSE_NOT_ALLOWED (403), MEDIA_TOO_LARGE (422),
-  /// MEDIA_UNSUPPORTED_FORMAT (422), DEPENDENCY_UNAVAILABLE (503).
-  /// Trace: BRQ-02 S9.2–S9.3, R12, R14, A14, A19, AC16; BRQ-04 R7; BRQ-11 S1.2, 4.7.
+  /// Checks purpose, format and declared size before any byte is sent: JPEG / PNG / HEIC up to 10 MB. The presigned PUT is valid 15 minutes and bound to the declared content type and length. The crop (circle) happens on the device; there is no upload form.
+  /// Errors: MEDIA_PURPOSE_NOT_ALLOWED (403), MEDIA_TOO_LARGE (422), MEDIA_UNSUPPORTED_FORMAT (422), DEPENDENCY_UNAVAILABLE (503).
   Future<models.MediaUploadResponse> mediaCreateUpload({
     Map<String, Object?> extra = const {
       "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
+        {"url": "https://api.example.com"},
       ],
       "openapi.security": [
         {"UserBearer": []},
@@ -37,7 +31,7 @@ class MediaClient {
           "type": "http",
           "scheme": "bearer",
           "bearerFormat": "JWT",
-          "description": "Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.",
+          "description": "Access token of an app user (role user).",
         },
       },
     },
@@ -71,15 +65,12 @@ class MediaClient {
 
   /// Set or clear the alt text ("Photo description").
   ///
-  /// Up to 120 characters (BRQ-02 S9.4, R12). Optional for avatar and cover; event photos
-  /// need it before publishing, which the events module checks (BRQ-04 R7, AC15). Alt text of
-  /// event photos is part of the stop-word check done by events at save / publish.
+  /// Up to 120 characters; optional for the avatar.
   /// Errors: MEDIA_NOT_FOUND (404).
-  /// Trace: BRQ-02 S9.4, R12, AC12; BRQ-04 R7.
   Future<models.MediaObjectResponse> mediaUpdateAltText({
     Map<String, Object?> extra = const {
       "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
+        {"url": "https://api.example.com"},
       ],
       "openapi.security": [
         {"UserBearer": []},
@@ -89,7 +80,7 @@ class MediaClient {
           "type": "http",
           "scheme": "bearer",
           "bearerFormat": "JWT",
-          "description": "Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.",
+          "description": "Access token of an app user (role user).",
         },
       },
     },
@@ -127,18 +118,12 @@ class MediaClient {
 
   /// Finish an upload; the server checks and processes the file.
   ///
-  /// Called after the PUT succeeds. The server checks the stored object (real size, magic
-  /// bytes, decodable image), strips metadata (including GPS, BRQ-14 R8), converts HEIC to
-  /// JPEG (Decision D-24, DECISIONS.md), records width / height and marks the object `ready`. A file that fails
-  /// the checks is `rejected` and deleted; nothing is attached, so the previous photo stays
-  /// (BRQ-02 A14, A19). Idempotent for an already ready object.
-  /// Errors: MEDIA_NOT_FOUND (404), MEDIA_UPLOAD_MISSING (409), MEDIA_TOO_LARGE (422),
-  /// MEDIA_UNSUPPORTED_FORMAT (422), MEDIA_UNREADABLE (422), DEPENDENCY_UNAVAILABLE (503).
-  /// Trace: BRQ-02 S9.3, A14, A19, R12, AC16; BRQ-04 R7; BRQ-11 4.7.
+  /// Called after the PUT succeeds. The server checks the stored object (real size, magic bytes, decodable image), strips metadata, converts HEIC to JPEG, records width / height and marks the object `ready`. A file that fails the checks is `rejected` and deleted; nothing is attached, so the previous photo stays. Idempotent for an already ready object.
+  /// Errors: MEDIA_NOT_FOUND (404), MEDIA_UPLOAD_MISSING (409), MEDIA_TOO_LARGE (422), MEDIA_UNSUPPORTED_FORMAT (422), MEDIA_UNREADABLE (422), DEPENDENCY_UNAVAILABLE (503).
   Future<models.MediaObjectResponse> mediaCompleteUpload({
     Map<String, Object?> extra = const {
       "openapi.servers": [
-        {"url": "https://api.kezin.kz"},
+        {"url": "https://api.example.com"},
       ],
       "openapi.security": [
         {"UserBearer": []},
@@ -148,7 +133,7 @@ class MediaClient {
           "type": "http",
           "scheme": "bearer",
           "bearerFormat": "JWT",
-          "description": "Access token of an app user (role user). Trace BRQ-01 S3, S4, S8.",
+          "description": "Access token of an app user (role user).",
         },
       },
     },

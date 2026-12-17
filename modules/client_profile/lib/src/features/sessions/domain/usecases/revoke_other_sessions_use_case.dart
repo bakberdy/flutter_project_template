@@ -7,7 +7,7 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-/// "Sign out all other devices" (BRQ-01 A19): revokes every session that is
+/// "Sign out all other devices": revokes every session that is
 /// not this device, one after another; the contract has no bulk operation.
 /// The current session is never revoked here, so the user stays signed in.
 /// The first failure stops the run and is returned; the sessions revoked

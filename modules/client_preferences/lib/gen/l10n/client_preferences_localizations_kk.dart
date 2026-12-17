@@ -120,12 +120,6 @@ class ClientPreferencesLocalizationsKk extends ClientPreferencesLocalizations {
   String get settingsDownloadData => 'Деректерімді жүктеу';
 
   @override
-  String get settingsReportProblem => 'Мәселе туралы хабарлау';
-
-  @override
-  String get settingsBlockedUsers => 'Бұғатталғандар';
-
-  @override
   String get settingsGuestTitle => 'Баптауларды ашу үшін кіріңіз';
 
   @override
@@ -147,12 +141,6 @@ class ClientPreferencesLocalizationsKk extends ClientPreferencesLocalizations {
   @override
   String get settingsSignOutDialogMessage =>
       'Аккаунтқа қайта кіру үшін қайта авторизациядан өту қажет болады.';
-
-  @override
-  String get settingsCommercial => 'Коммерциялық қызмет';
-
-  @override
-  String get settingsCommercialDescription => 'Кездесулерді ақылы өткізсеңіз';
 
   @override
   String get settingsDevices => 'Құрылғылар';

@@ -55,7 +55,7 @@ void main() {
     ).called(1);
   });
 
-  group('restricted accounts (BRQ-01 A19)', () {
+  group('restricted accounts', () {
     User statusOf(UserStatus status) => User(
       id: 'user-id',
       email: '',

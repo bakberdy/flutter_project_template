@@ -3,7 +3,6 @@ import 'package:design_system/src/common/actions/internal/ds_action_style.dart';
 import 'package:design_system/src/common/containers/internal/ds_finite_width.dart';
 import 'package:design_system/src/common/display/ds_badge.dart';
 import 'package:design_system/src/common/navigation/internal/ds_vertical_navigation_item.dart';
-import 'package:design_system/src/desktop/overlays/ds_tooltip.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/icons/ds_icon.dart';
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
@@ -118,7 +117,7 @@ class DsNavigationItem extends StatelessWidget {
     );
     if (!showLabel) {
       final badgeLabel = DsVerticalNavigationItem.badgeSemanticLabel(badge);
-      return DsTooltip(
+      return Tooltip(
         message: label,
         // The frame's accessible name is the label already.
         excludeFromSemantics: true,

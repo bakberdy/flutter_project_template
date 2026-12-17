@@ -11,7 +11,7 @@ part 'media_alt_text_request.g.dart';
 )
 class MediaAltTextRequest {
   const MediaAltTextRequest({
-    /// Trimmed; empty or null clears it. Trace BRQ-02 R12.
+    /// Trimmed; empty or null clears it.
     required this.altText,
     this.additionalProperties = const {},
   });
@@ -19,7 +19,7 @@ class MediaAltTextRequest {
   factory MediaAltTextRequest.fromJson(Map<String, Object?> json) =>
       _$MediaAltTextRequestFromJson(json);
 
-  /// Trimmed; empty or null clears it. Trace BRQ-02 R12.
+  /// Trimmed; empty or null clears it.
   @JsonKey(name: "alt_text", required: true)
   final String? altText;
 

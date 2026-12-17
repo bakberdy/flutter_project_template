@@ -1,8 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:shared/shared.dart';
 
-/// What the app does after sign-in with the pending intent (BRQ-01 S2,
-/// AC4; Story 101.7, D4).
+/// What the app does after sign-in with the pending intent.
 sealed class PendingResolution extends Equatable {
   const PendingResolution();
 

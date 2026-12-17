@@ -2,19 +2,10 @@ import 'package:client_profile/src/features/profile_editor/data/api/profile_edit
 import 'package:client_profile/src/features/profile_editor/domain/entities/editable_profile.dart';
 
 extension EditableProfileResponseMapper on UserOwnProfileResponse {
-  EditableProfile toEditable() => EditableProfile(
-    displayName: displayName,
-    interestIds: [for (final item in interests) item.id],
-    languages: spokenLanguages,
-    cityId: city.id,
-  );
+  EditableProfile toEditable() => EditableProfile(displayName: displayName);
 }
 
 extension EditableProfileRequestMapper on EditableProfile {
-  UserProfileUpdateRequest toRequest() => UserProfileUpdateRequest(
-    displayName: displayName.trim(),
-    interestIds: interestIds,
-    spokenLanguages: languages,
-    cityId: cityId,
-  );
+  UserProfileUpdateRequest toRequest() =>
+      UserProfileUpdateRequest(displayName: displayName.trim());
 }

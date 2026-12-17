@@ -87,18 +87,6 @@ List<ShownWhen<ClientViewer>> _matrix(ClientPreferencesLocalizations l10n) {
       finder: () => _row(l10n.settingsDownloadData),
     ),
     ShownWhen(
-      'Blocked users row',
-      brq: 'BRQ-11 S3.2',
-      when: signedIn,
-      finder: () => _row(l10n.settingsBlockedUsers),
-    ),
-    ShownWhen(
-      'Report a problem row',
-      brq: 'BRQ-11 S1 (a report about the app itself)',
-      when: signedIn,
-      finder: () => _row(l10n.settingsReportProblem),
-    ),
-    ShownWhen(
       'Delete account action',
       brq: 'BRQ-02 S5',
       when: signedIn,
@@ -183,11 +171,6 @@ void main() {
     final leads = <(String, String Function(ClientPreferencesLocalizations))>[
       (ClientNotificationsPaths.settings, (l) => l.notificationsTitle),
       (ClientProfilePaths.dataExport, (l) => l.settingsDownloadData),
-      (ClientSafetyPaths.blockedUsers, (l) => l.settingsBlockedUsers),
-      (
-        ClientSafetyPaths.reportOf(kind: ReportTargetKind.platform.name),
-        (l) => l.settingsReportProblem,
-      ),
     ];
     for (final (path, title) in leads) {
       testWidgets('the row opens $path', (tester) async {

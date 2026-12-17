@@ -63,7 +63,7 @@ class AccountStateCoordinator {
         _onRestriction(report);
       case AccountDeletionPendingReport(:final dueOn):
         // The session ended: the user reloads as a guest, who then sees the
-        // notice above the Feed.
+        // notice above Home.
         closeFlows();
         restrictionHolder.clear();
         _openNoticeOnceGuest(dueOn);

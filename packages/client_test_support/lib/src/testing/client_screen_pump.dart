@@ -1,14 +1,8 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:client_attendance/client_attendance.dart';
 import 'package:client_auth/client_auth.dart';
-import 'package:client_chats/client_chats.dart';
-import 'package:client_events/client_events.dart';
-import 'package:client_feed/client_feed.dart';
 import 'package:client_notifications/client_notifications.dart';
-import 'package:client_plans/client_plans.dart';
 import 'package:client_preferences/client_preferences.dart';
 import 'package:client_profile/client_profile.dart';
-import 'package:client_safety/client_safety.dart';
 import 'package:client_test_support/src/testing/client_test_router.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/loading_button_expectations.dart';
@@ -37,16 +31,10 @@ const List<Locale> clientTestLocales = [
 /// the app's own).
 const List<LocalizationsDelegate<Object?>> clientTestLocalizationsDelegates = [
   ...GlobalMaterialLocalizations.delegates,
-  ClientAttendanceLocalizations.delegate,
   ClientAuthLocalizations.delegate,
-  ClientChatsLocalizations.delegate,
-  ClientEventsLocalizations.delegate,
-  ClientFeedLocalizations.delegate,
   ClientNotificationsLocalizations.delegate,
-  ClientPlansLocalizations.delegate,
   ClientProfileLocalizations.delegate,
   ClientPreferencesLocalizations.delegate,
-  ClientSafetyLocalizations.delegate,
   DesignSystemLocalizations.delegate,
   SharedLocalizations.delegate,
 ];
@@ -64,10 +52,9 @@ const List<LocalizationsDelegate<Object?>> clientTestLocalizationsDelegates = [
 /// - `CurrentUserReader`, `PendingIntentWriter` (recording),
 ///   `AccountDeletionHandler` (recording), `PendingActionRegistry` (empty) and
 ///   `MainTabReselection`;
-/// - the real `PhoneVerificationGate` and `BeforeFirstJoinGate` over the
-///   fakes: they read the viewer's phone and risk acknowledgment, and ask
-///   the shell (recorded) when a prompt is due; the answers are set on the
-///   returned [ClientTestRouter].
+/// - the real `PhoneVerificationGate` over the fakes: it reads the viewer's
+///   phone and asks the shell (recorded) when a prompt is due; the answer is
+///   set on the returned [ClientTestRouter].
 ///
 /// The screen creates its real blocs from the container: start a
 /// `ClientFakeEnvironment` first. The returned [ClientTestRouter] records
@@ -131,9 +118,6 @@ Future<ClientTestRouter> pumpClientRoutes(
       RepositoryProvider<PhoneVerificationGate>.value(
         value: shell.phoneVerificationGate,
       ),
-      RepositoryProvider<BeforeFirstJoinGate>.value(
-        value: shell.beforeFirstJoinGate,
-      ),
     ],
     child: MultiBlocProvider(
       providers: [
@@ -185,28 +169,5 @@ void _wireGates(ClientTestRouter shell) {
       }
       return answer;
     },
-  );
-  shell.beforeFirstJoinGate = ClientBeforeFirstJoinGate(
-    EnsureBeforeFirstJoinUseCase(
-      phoneGate: shell.phoneVerificationGate,
-      getState: sl<GetRiskAcknowledgmentUseCase>(),
-      prompt: ClientRiskAcknowledgmentPrompt(
-        openPath: (path) async {
-          final kind = AcknowledgmentKind.values.firstWhere(
-            (kind) => path.endsWith('/${kind.name}'),
-            orElse: () => AcknowledgmentKind.participant,
-          );
-          shell.riskAcknowledgmentPrompts.add(kind);
-          shell.pushedPaths.add(path);
-          final answer = shell.riskAcknowledgmentAnswer;
-          if (answer ?? false) {
-            session.viewer = kind == AcknowledgmentKind.participant
-                ? session.viewer.copyWith(participantRiskAcknowledged: true)
-                : session.viewer.copyWith(organizerRiskAcknowledged: true);
-          }
-          return answer;
-        },
-      ),
-    ),
   );
 }

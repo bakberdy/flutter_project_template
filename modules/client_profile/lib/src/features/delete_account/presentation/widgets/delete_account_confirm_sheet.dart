@@ -6,7 +6,7 @@ import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The confirmation of the account deletion (irreversible, BRQ-02 S5, AC8).
+/// The confirmation of the account deletion.
 /// Confirm sends the request and the sheet stays open with the loading state
 /// on the confirm button; it closes when the request has answered (a failure
 /// is shown by the screen, a success hands the deletion to the shell).

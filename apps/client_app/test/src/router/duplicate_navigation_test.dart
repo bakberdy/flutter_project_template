@@ -7,40 +7,47 @@ import 'package:shared/shared.dart';
 import '../../support/path_navigation_harness.dart';
 
 void main() {
-  final placeP1 = ClientEventsPaths.placePageOf('p-1');
+  final documentD1 = ClientPreferencesPaths.legalDocumentOf(
+    documentType: 'privacy_policy',
+    documentId: 'd1',
+  );
+  final documentD2 = ClientPreferencesPaths.legalDocumentOf(
+    documentType: 'privacy_policy',
+    documentId: 'd2',
+  );
 
   test('the page on top is not opened again', () async {
     final harness = PathNavigationHarness(signedIn: true);
 
-    expect(await harness.navigate(placeP1), isTrue);
+    expect(await harness.navigate(documentD1), isTrue);
     await harness.endFrame();
-    expect(await harness.navigate(placeP1), isFalse);
+    expect(await harness.navigate(documentD1), isFalse);
   });
 
   test('a second navigation in the same frame is refused', () async {
     final harness = PathNavigationHarness(signedIn: true);
-    expect(await harness.navigate(placeP1), isTrue);
+    expect(await harness.navigate(documentD1), isTrue);
     // The stack does not show the first push yet.
     harness.openRoutes.clear();
 
-    expect(await harness.navigate(placeP1), isFalse);
+    expect(await harness.navigate(documentD1), isFalse);
 
     // A frame later, with the page gone, it opens again.
     await harness.endFrame();
-    expect(await harness.navigate(placeP1), isTrue);
+    expect(await harness.navigate(documentD1), isTrue);
   });
 
-  test('another place, or the same one under another page, opens', () async {
+  test('another document, or the same one under another page, opens', () async {
     final harness = PathNavigationHarness(signedIn: true);
 
-    expect(await harness.navigate(placeP1), isTrue);
+    expect(await harness.navigate(documentD1), isTrue);
     await harness.endFrame();
     expect(
-      await harness.navigate(ClientEventsPaths.placePageOf('p-2')),
+      await harness.navigate(documentD2),
       isTrue,
     );
     await harness.endFrame();
-    expect(await harness.navigate(placeP1), isTrue);
+    expect(await harness.navigate(documentD1), isTrue);
   });
 
   test('a guest is refused once for a double tap on a closed path', () async {

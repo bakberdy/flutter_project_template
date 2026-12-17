@@ -1,5 +1,4 @@
 import 'package:client_profile/src/features/profile_photos/data/datasources/profile_photos_remote_data_source.dart';
-import 'package:client_profile/src/features/profile_photos/domain/entities/photo_kind.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
@@ -15,7 +14,6 @@ class ProfilePhotosRepositoryImpl implements ProfilePhotosRepository {
 
   @override
   FutureEither<Unit> upload({
-    required PhotoKind kind,
     required AppPickedFile file,
     required void Function(double progress) onProgress,
   }) => _run('upload', () async {
@@ -24,7 +22,6 @@ class ProfilePhotosRepositoryImpl implements ProfilePhotosRepository {
       throw const FormatException('No content type');
     }
     final reserved = await _remoteDataSource.createUpload(
-      kind: kind,
       contentType: contentType,
       sizeBytes: file.bytes.length,
     );
@@ -35,16 +32,15 @@ class ProfilePhotosRepositoryImpl implements ProfilePhotosRepository {
       onProgress: onProgress,
     );
     await _remoteDataSource.completeUpload(reserved.mediaId);
-    await _remoteDataSource.attach(kind, reserved.mediaId);
+    await _remoteDataSource.attach(reserved.mediaId);
   });
 
   @override
-  FutureEither<Unit> remove(PhotoKind kind) =>
-      _run('remove', () => _remoteDataSource.detach(kind));
+  FutureEither<Unit> remove() => _run('remove', _remoteDataSource.detach);
 
   @override
-  FutureEither<Unit> restore(PhotoKind kind, String mediaId) =>
-      _run('restore', () => _remoteDataSource.attach(kind, mediaId));
+  FutureEither<Unit> restore(String mediaId) =>
+      _run('restore', () => _remoteDataSource.attach(mediaId));
 
   @override
   FutureEither<Unit> describe({

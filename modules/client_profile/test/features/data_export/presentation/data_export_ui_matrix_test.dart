@@ -1,4 +1,4 @@
-// UI matrix of "Download my data" (BRQ-02 S6, R8, A10, A12; spec-102-8), on
+// UI matrix of "Download my data", on
 // the real screen, bloc, use cases and repository; only the remote data
 // source and the system browser (a plugin) are fakes.
 import 'package:client_profile/client_profile.dart';
@@ -29,20 +29,20 @@ Finder _action() => find.byType(DsBottomActionBar);
 final _viewerMatrix = <ShownWhen<ClientViewer>>[
   ShownWhen(
     'the explanation and the list of contents',
-    brq: 'BRQ-02 S6 step 1 (what the file holds)',
+    brq: 'Data export',
     when: _withSession,
     finder: _contents,
   ),
   ShownWhen(
     'the action of the export',
-    brq: 'BRQ-02 S6',
+    brq: 'Data export',
     when: _withSession,
     finder: _action,
   ),
 ];
 
-/// Where the export is (BRQ-02 section 4.6 "Export: None -> Preparing ->
-/// Ready (link 7 days) -> Expired"; R8: one request per 24 h).
+/// Where the export is: none, preparing, ready (link valid 7 days) or
+/// expired; one request per 24 h.
 enum _Export { none, preparing, ready, expiredWithin24h, expiredAfter24h }
 
 Finder _text(String text) => find.textContaining(text);
@@ -50,13 +50,13 @@ Finder _text(String text) => find.textContaining(text);
 final _statusMatrix = <ShownWhen<_Export>>[
   ShownWhen(
     'the Request a copy action',
-    brq: 'BRQ-02 S6 step 1, spec-102-8 "No export yet"',
+    brq: 'Data export',
     when: {_Export.none},
     finder: () => find.widgetWithText(DsButton, _en.dataExportRequest),
   ),
   ShownWhen(
     'the Preparing line',
-    brq: 'BRQ-02 S6 step 2',
+    brq: 'Data export',
     when: {_Export.preparing},
     finder: () => _text(
       _en.dataExportPreparing('\u0000', '\u0001').split('\u0000').first,
@@ -64,37 +64,37 @@ final _statusMatrix = <ShownWhen<_Export>>[
   ),
   ShownWhen(
     'the Refresh status action',
-    brq: 'BRQ-02 S6 step 2 (status is shown, preparing)',
+    brq: 'Data export',
     when: {_Export.preparing},
     finder: () => find.widgetWithText(DsButton, _en.dataExportRefresh),
   ),
   ShownWhen(
     'the Ready line with the end of the link',
-    brq: 'BRQ-02 S6 step 3 (link valid 7 days)',
+    brq: 'Data export',
     when: {_Export.ready},
     finder: () => _text(_en.dataExportReady('\u0000').split('\u0000').first),
   ),
   ShownWhen(
     'the Download action',
-    brq: 'BRQ-02 S6 step 3, AC14',
+    brq: 'Data export',
     when: {_Export.ready},
     finder: () => find.widgetWithText(DsButton, _en.dataExportDownload),
   ),
   ShownWhen(
     'the Expired line',
-    brq: 'BRQ-02 S6 step 3, A12',
+    brq: 'Data export',
     when: {_Export.expiredWithin24h, _Export.expiredAfter24h},
     finder: () => find.text(_en.dataExportExpired),
   ),
   ShownWhen(
     'the Request a new copy action',
-    brq: 'BRQ-02 A12, R8',
+    brq: 'Data export',
     when: {_Export.expiredWithin24h, _Export.expiredAfter24h},
     finder: () => find.widgetWithText(DsButton, _en.dataExportRequestNew),
   ),
   ShownWhen(
     'the time a new request is possible again',
-    brq: 'BRQ-02 A12, R8 (one request per 24 h), spec-102-8',
+    brq: 'Data export',
     when: {_Export.expiredWithin24h},
     finder: () =>
         _text(_en.dataExportNextRequest('\u0000').split('\u0000').first),
@@ -166,7 +166,7 @@ void main() {
     // A guest, a deletion-pending and a deleted viewer never reach this
     // screen: the app route guard refuses the path, pinned by
     // apps/client_app/test/app_viewer_by_path_matrix_test.dart
-    // (ClientProfilePaths.dataExport row, BRQ-01 R17).
+    // (ClientProfilePaths.dataExport row).
   });
 
   group('what each state of the export shows and allows', () {
@@ -184,22 +184,19 @@ void main() {
             enabled,
             export != _Export.expiredWithin24h,
             reason:
-                'Request a new copy is off inside the 24 h window (R8) and '
+                'Request a new copy is off inside the 24 h window and '
                 'every other action is on',
           );
         });
       }
     }
 
-    testWidgets('the file explanation lists what is in it and what is not', (
+    testWidgets('the file explanation lists what is in it', (
       tester,
     ) async {
       await _pump(tester, _member);
       expect(find.text(_en.dataExportIntro), findsOneWidget);
       expect(find.text(_en.dataExportContentProfile), findsOneWidget);
-      expect(find.text(_en.dataExportContentEvents), findsOneWidget);
-      expect(find.text(_en.dataExportContentMessages), findsOneWidget);
-      expect(find.text(_en.dataExportContentReports), findsOneWidget);
       expect(find.text(_en.dataExportContentsFooter), findsOneWidget);
     });
   });
@@ -214,7 +211,7 @@ void main() {
     });
 
     testWidgets(
-      'a second request within 24 h shows the existing export (A10, R8)',
+      'a second request within 24 h shows the existing export',
       (tester) async {
         // Another device: the export exists on the server, this one has no id.
         final env = await ClientFakeEnvironment.create(viewer: _member);

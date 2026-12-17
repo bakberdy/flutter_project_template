@@ -32,8 +32,7 @@ void main(List<String> arguments) {
 const requiredLanguages = ['en', 'ru', 'kk'];
 
 /// Project rule 4, with the word forms of each language. English also bans
-/// "safe" / "safety", which carry the same promise (see the admin parity
-/// test that already enforces this for the Web Admin).
+/// "safe" / "safety", which carry the same promise.
 final bannedWords = <String, RegExp>{
   'en': RegExp(r'\b(checked|safe|safely|safety)\b', caseSensitive: false),
   'ru': RegExp('(проверен|безопасн)', caseSensitive: false),

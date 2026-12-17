@@ -6,7 +6,7 @@ import 'package:client_profile/src/features/delete_account/domain/repositories/a
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
-/// Loads the consequences of deleting the account (BRQ-02 S5 step 1). A
+/// Loads the consequences of deleting the account. A
 /// failed load is tracked once.
 @lazySingleton
 class LoadDeletionPreviewUseCase extends UseCase<DeletionPreview, NoParams> {

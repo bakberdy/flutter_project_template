@@ -36,9 +36,7 @@ void main() {
   late _MockResolve resolve;
   late _MockClear clear;
   late PendingActionRegistry handlers;
-  late List<String> opened;
   late ClientMainTab? requestedTab;
-  late Talker talker;
   late GlobalKey<NavigatorState> navigatorKey;
   late PendingIntentCoordinator coordinator;
 
@@ -56,20 +54,16 @@ void main() {
     resolve = _MockResolve();
     clear = _MockClear();
     handlers = PendingActionRegistry();
-    opened = [];
     requestedTab = null;
-    talker = Talker();
     navigatorKey = GlobalKey<NavigatorState>();
     when(() => clear(any())).thenAnswer((_) async => const Right(unit));
     coordinator = PendingIntentCoordinator(
       resolveUseCase: resolve,
       clearUseCase: clear,
       handlers: handlers,
-      openPath: opened.add,
       selectTab: (tab) => requestedTab = tab,
       dropTab: () => requestedTab = null,
       context: () => navigatorKey.currentContext,
-      talker: talker,
     );
   });
 
@@ -105,37 +99,15 @@ void main() {
       expect(requestedTab, ClientMainTab.notifications);
     });
 
-    test('a profile opens through its path (A26)', () async {
+    test('a profile without a screen is dropped', () async {
+      requestedTab = ClientMainTab.profile;
       resolveTo(
         const OpenPendingDestination(PendingDestination.profile('user-9')),
       );
 
       await coordinator.resume(_user());
 
-      expect(opened, [ClientProfilePaths.publicProfileOf('user-9')]);
       expect(requestedTab, isNull);
-    });
-
-    test('a request opens through its path (A18)', () async {
-      resolveTo(
-        const OpenPendingDestination(PendingDestination.request('request-5')),
-      );
-
-      await coordinator.resume(_user());
-
-      expect(opened, [ClientProfilePaths.requestDetailOf('request-5')]);
-      expect(requestedTab, isNull);
-    });
-
-    test('an id with reserved characters stays one path segment', () async {
-      resolveTo(
-        const OpenPendingDestination(PendingDestination.profile('a/b c')),
-      );
-
-      await coordinator.resume(_user());
-
-      expect(opened, [ClientProfilePaths.publicProfileOf('a/b c')]);
-      expect(opened.single, isNot(contains('a/b')));
     });
 
     test('nothing pending does nothing', () async {
@@ -176,34 +148,6 @@ void main() {
     await first;
 
     verify(() => resolve(any())).called(1);
-  });
-
-  group('destination errors', () {
-    test('a throwing path opener is reported and the Feed stays', () async {
-      coordinator = PendingIntentCoordinator(
-        resolveUseCase: resolve,
-        clearUseCase: clear,
-        handlers: handlers,
-        openPath: (_) => throw StateError('boom'),
-        selectTab: (tab) => requestedTab = tab,
-        dropTab: () => requestedTab = null,
-        context: () => null,
-        talker: talker,
-      );
-      resolveTo(
-        const OpenPendingDestination(PendingDestination.profile('user-9')),
-      );
-
-      await coordinator.resume(_user());
-
-      final logged = talker.history
-          .where((data) => data.logLevel == LogLevel.error)
-          .toList();
-      expect(logged, hasLength(1));
-      expect(logged.single.message, 'Pending route failed');
-      expect(logged.single.exception, isA<StateError>());
-      expect(requestedTab, isNull);
-    });
   });
 
   group('actions', () {

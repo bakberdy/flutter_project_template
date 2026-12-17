@@ -1,6 +1,5 @@
-// UI matrix of "Delete account" (BRQ-02 S5, R7, AC8, A7; spec-102-7), on the
-// real screen, bloc, use cases and repository; only the remote data source is
-// a fake.
+// UI matrix of "Delete account", on the real screen, bloc, use cases and
+// repository; only the remote data source is a fake.
 import 'package:client_profile/client_profile.dart';
 import 'package:client_profile/src/features/delete_account/domain/entities/deletion_reason.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -43,19 +42,19 @@ Finder _consequences() => find.byType(DsListGroup);
 final _matrix = <ShownWhen<ClientViewer>>[
   ShownWhen(
     'the consequences before anything is sent',
-    brq: 'BRQ-02 S5 step 1, spec-102-7 (consequences first)',
+    brq: 'Delete account',
     when: _withSession,
     finder: _consequences,
   ),
   ShownWhen(
     'the Delete account button',
-    brq: 'BRQ-02 S5 step 1',
+    brq: 'Delete account',
     when: _withSession,
     finder: _deleteButton,
   ),
   ShownWhen(
     'the load-failed state with Retry',
-    brq: 'spec-102-7 (offline / error: answer state with Retry; no session)',
+    brq: 'Delete account',
     when: {_guest, _deletionPending, _deleted},
     finder: () => find.byType(DsAnswerPage),
   ),
@@ -119,35 +118,15 @@ void main() {
   });
 
   group('the consequences', () {
-    testWidgets('are counted from the preview, in en and ru', (tester) async {
+    testWidgets('come from the preview, in en and ru', (tester) async {
       for (final locale in const [Locale('en'), Locale('ru')]) {
         await _pump(tester, _member, locale: locale);
         final l10n = await loadProfileL10n(locale);
         expect(find.text(l10n.deleteAccountHeadline), findsOneWidget);
-        expect(find.text(l10n.deleteAccountEvents(2, 5)), findsOneWidget);
-        expect(find.text(l10n.deleteAccountJoins(3, 1)), findsOneWidget);
         expect(find.text(l10n.deleteAccountErasure(15)), findsOneWidget);
         expect(find.text(l10n.deleteAccountDeletedUser), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       }
-    });
-
-    testWidgets('no events or joins: the lines say there is nothing', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        _member,
-        seed: (fake) => fake
-          ..futureOrganizedEvents = 0
-          ..notifiedParticipants = 0
-          ..activeJoins = 0
-          ..waitlistEntries = 0,
-      );
-      final l10n = await loadProfileL10n(const Locale('en'));
-      expect(find.text(l10n.deleteAccountEvents(0, 0)), findsOneWidget);
-      expect(find.text(l10n.deleteAccountJoins(0, 0)), findsOneWidget);
-      expect(find.text(l10n.deleteAccountEvents(2, 5)), findsNothing);
     });
 
     testWidgets('opening the screen sends no deletion', (tester) async {
@@ -212,7 +191,7 @@ void main() {
       expect(_sheet(), findsNothing);
     });
 
-    testWidgets('the reason of a consent withdrawal travels with it (A7)', (
+    testWidgets('the reason of a consent withdrawal travels with it', (
       tester,
     ) async {
       await _pump(
@@ -318,11 +297,6 @@ void main() {
     testClientLayouts('delete account', (tester, layout) async {
       final env = await ClientFakeEnvironment.create(viewer: _member);
       addTearDown(env.dispose);
-      sl<FakeAccountDeletionRemoteDataSource>()
-        ..futureOrganizedEvents = 12
-        ..notifiedParticipants = 148
-        ..activeJoins = 31
-        ..waitlistEntries = 9;
       await layout.pump(
         tester,
         routes: clientProfilePublicRoutes,

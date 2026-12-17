@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
-import 'package:client_profile/src/features/profile_editor/domain/entities/profile_editor_data.dart';
+import 'package:client_profile/src/features/profile_editor/domain/entities/editable_profile.dart';
 import 'package:client_profile/src/features/profile_editor/domain/failures/display_name_failure.dart';
 import 'package:client_profile/src/features/profile_editor/domain/usecases/load_profile_editor_use_case.dart';
 import 'package:client_profile/src/features/profile_editor/domain/usecases/save_profile_use_case.dart';
@@ -30,12 +30,15 @@ void main() {
   late _MockLoad load;
   late _MockSave save;
 
-  setUpAll(() => registerFallbackValue(savedProfile));
+  setUpAll(() {
+    registerFallbackValue(savedProfile);
+    registerFallbackValue(const NoParams());
+  });
 
   setUp(() {
     load = _MockLoad();
     save = _MockSave();
-    when(() => load(any())).thenAnswer((_) async => const Right(editorData));
+    when(() => load(any())).thenAnswer((_) async => const Right(savedProfile));
   });
 
   Future<ProfileEditorBloc> pump(
@@ -46,7 +49,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final bloc = ProfileEditorBloc(load, save)
-      ..add(ProfileEditorEvent.started(languageCode: locale));
+      ..add(const ProfileEditorEvent.started());
     // Closing inside the fake-async test zone is not awaited: it would hang.
     addTearDown(() => unawaited(bloc.close()));
     await tester.pumpWidget(
@@ -86,19 +89,13 @@ void main() {
 
   Finder field(String label) => find.widgetWithText(DsTextField, label);
 
-  testWidgets('shows the saved values, no avatar or cover control', (
+  testWidgets('shows the saved name, no avatar control', (
     tester,
   ) async {
     await pump(tester);
 
     expect(find.text('Aida Nur'), findsOneWidget);
-    expect(find.text('Hiking'), findsOneWidget);
-    // An interest that is not chosen is only in the picker behind Add.
-    expect(find.text('Board games'), findsNothing);
-    expect(find.text('Add'), findsNWidgets(2));
-    expect(find.text('Russian'), findsOneWidget);
     expect(find.textContaining('Avatar'), findsNothing);
-    expect(find.textContaining('Cover'), findsNothing);
     // Nothing changed yet: Done (save) in the app bar is off.
     expect(
       tester.widget<DsButton>(find.widgetWithText(DsButton, 'Done')).onPressed,
@@ -157,7 +154,7 @@ void main() {
     final bloc = await pump(tester);
 
     expect(find.text('No connection'), findsOneWidget);
-    when(() => load(any())).thenAnswer((_) async => const Right(editorData));
+    when(() => load(any())).thenAnswer((_) async => const Right(savedProfile));
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
 
@@ -173,7 +170,7 @@ void main() {
     );
     await pump(tester);
 
-    final pending = Completer<Either<Failure, ProfileEditorData>>();
+    final pending = Completer<Either<Failure, EditableProfile>>();
     when(() => load(any())).thenAnswer((_) => pending.future);
     await tester.tap(find.text('Try again'));
     await tester.pump();
@@ -182,12 +179,12 @@ void main() {
     final page = tester.widget<DsAnswerPage>(find.byType(DsAnswerPage));
     expect(page.primaryActionLoading, isTrue);
 
-    pending.complete(const Right(editorData));
+    pending.complete(const Right(savedProfile));
     await tester.pumpAndSettle();
     expect(field('Name'), findsOneWidget);
   });
 
-  group('accessibility (NFR-06)', () {
+  group('accessibility', () {
     testWidgets('meets the tap-target, label and contrast guidelines', (
       tester,
     ) async {

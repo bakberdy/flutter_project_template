@@ -18,17 +18,15 @@ part 'media_object_response.g.dart';
 class MediaObjectResponse {
   const MediaObjectResponse({
     required this.mediaId,
-
-    /// place_photo is uploaded by staff only (BRQ-13 S6). Trace BRQ-02 R12, BRQ-04 R7, BRQ-11 4.7.
     required this.purpose,
 
-    /// Content-check state of the file (size, format, decodability); no automated image moderation in MVP (Decision D-24, DECISIONS.md).
+    /// Content-check state of the file (size, format, decodability).
     required this.status,
 
-    /// Shown as the reason in the snackbar. Trace BRQ-02 A14, A19.
+    /// Shown as the reason in the snackbar.
     required this.rejectionReason,
 
-    /// Moderator hide / remove. media is the single owner of this state; owner modules never delete their reference on moderation (adversary F11). Trace BRQ-11 4.6, BRQ-13 4.6 Profile photo, A18.
+    /// Moderator hide / remove. The media module is the single owner of this state.
     required this.visibility,
 
     /// Display values once ready; null while uploading or when rejected.
@@ -43,7 +41,6 @@ class MediaObjectResponse {
   @JsonKey(name: "media_id", required: true, disallowNullValue: true)
   final String mediaId;
 
-  /// place_photo is uploaded by staff only (BRQ-13 S6). Trace BRQ-02 R12, BRQ-04 R7, BRQ-11 4.7.
   @JsonKey(
     required: true,
     disallowNullValue: true,
@@ -52,7 +49,7 @@ class MediaObjectResponse {
   )
   final MediaPurpose purpose;
 
-  /// Content-check state of the file (size, format, decodability); no automated image moderation in MVP (Decision D-24, DECISIONS.md).
+  /// Content-check state of the file (size, format, decodability).
   @JsonKey(
     required: true,
     disallowNullValue: true,
@@ -61,7 +58,7 @@ class MediaObjectResponse {
   )
   final MediaStatus status;
 
-  /// Shown as the reason in the snackbar. Trace BRQ-02 A14, A19.
+  /// Shown as the reason in the snackbar.
   @JsonKey(
     name: "rejection_reason",
     required: true,
@@ -70,7 +67,7 @@ class MediaObjectResponse {
   )
   final MediaObjectResponseRejectionReason? rejectionReason;
 
-  /// Moderator hide / remove. media is the single owner of this state; owner modules never delete their reference on moderation (adversary F11). Trace BRQ-11 4.6, BRQ-13 4.6 Profile photo, A18.
+  /// Moderator hide / remove. The media module is the single owner of this state.
   @JsonKey(
     required: true,
     disallowNullValue: true,

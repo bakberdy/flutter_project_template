@@ -9,10 +9,10 @@ import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_call_control.dart';
 
 /// `users_request_data_export`, `users_get_data_export` and
-/// `users_get_data_export_download` (BRQ-02 S6, R8, A10, A12, Story 102.8).
+/// `users_get_data_export_download`.
 ///
 /// Plays the server's rules: one request per 24 h (within it the request
-/// answers with the existing export, A10); a download of an export that is
+/// answers with the existing export); a download of an export that is
 /// not ready is `DATA_EXPORT_NOT_READY` 409, of an expired one
 /// `DATA_EXPORT_EXPIRED` 410; an unknown id is `DATA_EXPORT_NOT_FOUND` 404.
 class FakeDataExportRemoteDataSource implements DataExportRemoteDataSource {

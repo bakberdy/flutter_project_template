@@ -1,8 +1,7 @@
 # client_test_support
 
 Test-only fakes, a fake environment and widget-test helpers for the
-mobile app (`apps/client_app` and `modules/client_*`). It is the mobile twin of
-`packages/admin_test_support`.
+mobile app (`apps/client_app` and `modules/client_*`).
 
 - A **dev dependency** of `apps/client_app` and every `modules/client_*`; never
   imported from a `lib/` (`test/tool/validation/test_support_scope_test.dart`
@@ -304,16 +303,10 @@ Each module worker edits only:
 
 | Module | Registration file(s) (`lib/src/<module>/`) |
 |---|---|
-| client_auth | `client_auth_fakes.dart` (already fakes the viewer: current user, risk acknowledgment, app config) |
-| client_attendance | `client_attendance_fakes.dart` |
-| client_chats | `client_chats_fakes.dart` |
-| client_events | `event_page_fakes.dart` (event_page, sharing, common/invitations, common/participation) and `event_organizer_fakes.dart` (event_editor, event_organizer) |
-| client_feed | `client_feed_fakes.dart` |
+| client_auth | `client_auth_fakes.dart` (already fakes the viewer: current user, app config) |
 | client_notifications | `client_notifications_fakes.dart` (notification settings done; center and push are not) |
-| client_plans | `client_plans_fakes.dart` |
 | client_preferences | `client_preferences_fakes.dart` |
-| client_profile | `profile_fakes.dart` (own_profile, profile, public_profile, profile_editor, profile_photos, commercial) and `account_fakes.dart` (account_status, data_export, delete_account, my_requests, sessions) |
-| client_safety | `client_safety_fakes.dart` |
+| client_profile | `profile_fakes.dart` (own_profile, profile, profile_editor, profile_photos) and `account_fakes.dart` (account_status, data_export, delete_account, sessions) |
 
 Nobody but the coordinator touches `lib/src/testing/**`, `lib/src/shared/**`,
 `lib/client_test_support.dart`, the pubspec or the lockfile. If a helper is

@@ -13,11 +13,11 @@ part 'user_deletion_response.g.dart';
 )
 class UserDeletionResponse {
   const UserDeletionResponse({
-    /// Derived from the account's active holds, highest precedence wins: deleted > deletion_requested > banned > suspended > active (AD-10). Trace BRQ-01 §4.6, BRQ-02 §4.7.
+    /// Derived from the account's active holds, highest precedence wins: deleted > deletion_requested > banned > suspended > active.
     required this.status,
     required this.requestedAt,
 
-    /// Requested + 15 working days (Kazakhstan calendar), the latest date of erasure; the job erases on its first 15-minute tick after the request, usually earlier. User-facing copy says "at the latest". Trace BRQ-02 R7.
+    /// Requested + 15 working days (Kazakhstan calendar), the latest date of erasure; the job erases on its first 15-minute tick after the request, usually earlier. User-facing copy says "at the latest".
     required this.deletionDueOn,
     this.additionalProperties = const {},
   });
@@ -25,7 +25,7 @@ class UserDeletionResponse {
   factory UserDeletionResponse.fromJson(Map<String, Object?> json) =>
       _$UserDeletionResponseFromJson(json);
 
-  /// Derived from the account's active holds, highest precedence wins: deleted > deletion_requested > banned > suspended > active (AD-10). Trace BRQ-01 §4.6, BRQ-02 §4.7.
+  /// Derived from the account's active holds, highest precedence wins: deleted > deletion_requested > banned > suspended > active.
   @JsonKey(
     required: true,
     disallowNullValue: true,
@@ -43,7 +43,7 @@ class UserDeletionResponse {
   )
   final DateTime requestedAt;
 
-  /// Requested + 15 working days (Kazakhstan calendar), the latest date of erasure; the job erases on its first 15-minute tick after the request, usually earlier. User-facing copy says "at the latest". Trace BRQ-02 R7.
+  /// Requested + 15 working days (Kazakhstan calendar), the latest date of erasure; the job erases on its first 15-minute tick after the request, usually earlier. User-facing copy says "at the latest".
   @JsonKey(name: "deletion_due_on", required: true, disallowNullValue: true)
   final String deletionDueOn;
 

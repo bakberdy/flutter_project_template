@@ -13,7 +13,7 @@ import 'package:widgetbook/widgetbook.dart';
 /// The design system catalogue.
 ///
 /// The directory tree mirrors the code layout (`Base` / `Product`, then
-/// Common / Mobile / Desktop); [CatalogueTree] places every component.
+/// Common / Mobile); [CatalogueTree] places every component.
 class DesignSystemWidgetbook extends StatelessWidget {
   const DesignSystemWidgetbook({this.initialRoute = '/', super.key});
 
@@ -67,7 +67,7 @@ class DesignSystemWidgetbook extends StatelessWidget {
     ),
   ];
 
-  /// The Common / Mobile / Desktop folders of [root].
+  /// The Common / Mobile folders of [root].
   static List<WidgetbookFolder> _platforms(String root) => [
     for (final platform in CatalogueTree.platforms)
       WidgetbookFolder(

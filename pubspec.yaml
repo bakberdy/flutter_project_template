@@ -7,31 +7,15 @@ environment:
 
 workspace:
   - apps/client_app
-  - apps/admin_app
   - apps/widgetbook
   - config/brand
   - modules/core
   - modules/design_system
   - modules/shared
-  - modules/admin_api
-  - modules/admin_users
-  - modules/admin_auth
   - modules/client_auth
   - modules/client_profile
   - modules/client_preferences
-  - modules/admin_moderation
-  - modules/client_events
   - modules/client_notifications
-  - modules/client_feed
-  - modules/admin_compliance
-  - modules/admin_analytics
-  - modules/admin_events
-  - modules/admin_places
-  - modules/client_chats
-  - modules/client_safety
-  - modules/client_attendance
-  - modules/client_plans
-  - packages/admin_test_support
   - packages/client_test_support
 
 dev_dependencies:

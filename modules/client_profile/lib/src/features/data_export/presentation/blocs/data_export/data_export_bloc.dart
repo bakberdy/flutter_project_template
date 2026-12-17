@@ -12,7 +12,7 @@ part 'data_export_bloc.freezed.dart';
 part 'data_export_event.dart';
 part 'data_export_state.dart';
 
-/// "Download my data" (BRQ-02 S6, A10, A12, R8): the status of the export,
+/// "Download my data": the status of the export,
 /// a request, the refresh and the download. Maps events to states; each event
 /// calls one use case. One action at a time.
 @injectable

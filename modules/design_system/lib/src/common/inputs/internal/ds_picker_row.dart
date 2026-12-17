@@ -9,7 +9,6 @@ import 'package:design_system/src/common/inputs/internal/ds_filter_scope.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/icons/ds_icon.dart';
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
-import 'package:design_system/src/foundation/theme/ds_desktop_theme.dart';
 import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:design_system/src/foundation/tokens/ds_state.dart';
@@ -33,9 +32,7 @@ import 'package:material_ui/material_ui.dart';
 /// The whole row (at least 48 high) is the target: a tap, Enter or Space
 /// calls [onOpen] with the pill's context, the anchor of the overlay.
 /// Below the width where the pill would get less than 80, the pill goes
-/// under the label. Under [DsDesktopTheme] the label is always above and
-/// the pill fills the field, 48 high, with the helper or error below it, as
-/// in a text field; in a `DsFilterRow` the label is `label/large` `On
+/// under the label. In a `DsFilterScope` the label is above, `label/large` `On
 /// Surface Variant`. [onClear] adds a clear button after the pill.
 /// Semantics: one button named by the label, valued by the value (or the
 /// placeholder), hinted by the helper or error, `expanded` while [open].
@@ -119,7 +116,7 @@ class _DsPickerRowState extends State<DsPickerRow> {
     final interactive = _interactive;
     final leadingIcon = widget.leadingIcon;
     final filter = DsFilterScope.of(context);
-    final above = filter || DsDesktopTheme.of(context);
+    final above = filter;
     final labelStyle = filter
         ? text.labelLarge?.copyWith(color: scheme.onSurfaceVariant)
         : text.titleMedium?.copyWith(color: scheme.onSurface);

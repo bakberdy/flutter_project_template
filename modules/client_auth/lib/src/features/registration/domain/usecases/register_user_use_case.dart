@@ -6,7 +6,6 @@ import 'package:client_auth/src/features/registration/domain/entities/registrati
 import 'package:client_auth/src/features/registration/domain/failures/consent_required_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/display_name_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/identity_already_registered_failure.dart';
-import 'package:client_auth/src/features/registration/domain/failures/registration_age_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_session_not_saved_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_token_invalid_failure.dart';
 import 'package:client_auth/src/features/registration/domain/repositories/registration_repository.dart';
@@ -17,15 +16,13 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-/// Creates the account and signs in (BRQ-01 S5.2–S5.5, R9–R11, A13, A14,
-/// A16). Nothing is sent without C1 ([ConsentRequiredFailure]), with a
-/// name outside 2–40 characters after trimming ([DisplayNameFailure]) or
-/// without a held registration token ([RegistrationTokenInvalidFailure]).
-/// The date of birth is sent as entered, also under 18: the backend
-/// refuses it and flags the identity (A14, AC10, D5). The consents carry
-/// the C1 documents and, with C5, the marketing consent (D4). The token is
-/// cleared once redeemed or when the attempt ends ([endsRegistration],
-/// D6); the session tokens are stored by the repository.
+/// Creates the account and signs in. Nothing is sent without C1
+/// ([ConsentRequiredFailure]), with a name outside 2–40 characters after
+/// trimming ([DisplayNameFailure]) or without a held registration token
+/// ([RegistrationTokenInvalidFailure]). The consents carry the C1
+/// documents and, with C5, the marketing consent. The token is cleared once
+/// redeemed or when the attempt ends ([endsRegistration]); the session
+/// tokens are stored by the repository.
 @lazySingleton
 class RegisterUserUseCase extends UseCase<String, RegisterUserParams> {
   RegisterUserUseCase(this._repository, this._registrationTokenHolder);
@@ -56,10 +53,7 @@ class RegisterUserUseCase extends UseCase<String, RegisterUserParams> {
           for (final type in types)
             ...params.documents.where((document) => document.type == type),
         ],
-        dateOfBirth: params.dateOfBirth,
         displayName: displayName,
-        interestIds: params.interestIds.toSet().toList(),
-        cityId: params.cityId,
       ),
     );
     result.fold(
@@ -81,13 +75,11 @@ class RegisterUserUseCase extends UseCase<String, RegisterUserParams> {
 
   /// Whether [failure] ends this registration attempt, so the held token
   /// can no longer be redeemed: the token is refused or used, the identity
-  /// has an account, or the backend refused the age (A14, AC10: it flags
-  /// the identity; a later attempt starts with a new sign-in).
+  /// has an account, or the session could not be saved.
   static bool endsRegistration(Failure failure) => switch (failure) {
     RegistrationTokenInvalidFailure() ||
     IdentityAlreadyRegisteredFailure() ||
-    RegistrationSessionNotSavedFailure() ||
-    RegistrationAgeFailure() => true,
+    RegistrationSessionNotSavedFailure() => true,
     _ => false,
   };
 

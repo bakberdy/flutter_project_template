@@ -3,7 +3,6 @@ import 'package:client_auth/src/features/registration/data/datasources/registrat
 import 'package:client_auth/src/features/registration/data/repositories/registration_repository_impl.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_submission.dart';
 import 'package:client_auth/src/features/registration/domain/failures/display_name_failure.dart';
-import 'package:client_auth/src/features/registration/domain/failures/registration_age_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_session_not_saved_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_token_invalid_failure.dart';
 import 'package:core/core.dart';
@@ -65,10 +64,7 @@ void main() {
             {'document_type': 'terms_of_service', 'version': '1.0'},
           ],
         },
-        'date_of_birth': '2000-01-01',
         'display_name': 'Name',
-        'interest_ids': <String>[],
-        'city_id': almaty.id,
         'device': {'platform': 'ios', 'device_label': null},
       }),
     );
@@ -109,10 +105,7 @@ void main() {
         registrationToken: 'r' * 32,
         c5Granted: c5Granted,
         documents: currentDocuments.take(c5Granted ? 4 : 3).toList(),
-        dateOfBirth: DateTime(2008, 3, 7),
         displayName: 'Aigerim',
-        interestIds: [volleyball.id],
-        cityId: almaty.id,
       );
 
   test('sends the contract request', () async {
@@ -125,10 +118,10 @@ void main() {
             as UserRegistrationRequest;
     final json = body.toJson();
     expect(json['registration_token'], 'r' * 32);
-    expect(json['date_of_birth'], '2008-03-07');
     expect(json['display_name'], 'Aigerim');
-    expect(json['interest_ids'], [volleyball.id]);
-    expect(json['city_id'], almaty.id);
+    expect(json.containsKey('date_of_birth'), isFalse);
+    expect(json.containsKey('interest_ids'), isFalse);
+    expect(json.containsKey('city_id'), isFalse);
     expect(body.consents.toJson(), {
       'c1_granted': true,
       'c5_granted': true,
@@ -232,15 +225,6 @@ void main() {
 
   final errors = <String, (int, Matcher)>{
     'REGISTRATION_TOKEN_INVALID': (410, isA<RegistrationTokenInvalidFailure>()),
-    'UNDER_MINIMUM_AGE': (403, isA<UnderMinimumAgeFailure>()),
-    'REGISTRATION_BLOCKED': (
-      403,
-      isA<RegistrationBlockedFailure>().having(
-        (f) => f.retryAt,
-        'retryAt',
-        DateTime.utc(2026, 12, 27, 5),
-      ),
-    ),
     'DISPLAY_NAME_NOT_ALLOWED': (422, isA<DisplayNameNotAllowedFailure>()),
   };
   for (final MapEntry(key: code, value: (status, matcher)) in errors.entries) {

@@ -4,7 +4,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'media_status.g.dart';
 
-/// Content-check state of the file (size, format, decodability); no automated image moderation in MVP (Decision D-24, DECISIONS.md).
+/// Content-check state of the file (size, format, decodability).
 @JsonEnum(alwaysCreate: true, valueField: 'value')
 enum MediaStatus {
   uploading("uploading"),

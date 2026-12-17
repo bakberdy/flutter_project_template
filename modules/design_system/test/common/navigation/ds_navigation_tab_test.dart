@@ -4,7 +4,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../support/desktop_harness.dart';
+import '../../support/app_harness.dart';
 import '../../support/package_assets.dart';
 
 void main() {
@@ -19,7 +19,7 @@ void main() {
   testWidgets('selected: Primary label, 2 dp indicator, 48 high, hugs', (
     tester,
   ) async {
-    await pumpDesktop(
+    await pumpApp(
       tester,
       DsNavigationTab(label: 'Лента', selected: true, onPressed: () {}),
     );
@@ -43,7 +43,7 @@ void main() {
   testWidgets('unselected: On Surface Variant, no indicator; badge after', (
     tester,
   ) async {
-    await pumpDesktop(
+    await pumpApp(
       tester,
       DsNavigationTab(
         label: 'Уведомления',
@@ -67,7 +67,7 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     var taps = 0;
-    await pumpDesktop(
+    await pumpApp(
       tester,
       DsNavigationTab(
         label: 'Лента',
@@ -88,7 +88,7 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    await pumpDesktop(
+    await pumpApp(
       tester,
       const DsNavigationTab(
         label: 'Лента',

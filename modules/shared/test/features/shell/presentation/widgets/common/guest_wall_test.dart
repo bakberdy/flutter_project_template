@@ -12,7 +12,7 @@ class MockStackRouter extends Mock implements StackRouter {}
 
 class MockPendingIntentWriter extends Mock implements PendingIntentWriter {}
 
-const _destination = PendingDestination.tab(ClientMainTab.myEvents);
+const _destination = PendingDestination.tab(ClientMainTab.home);
 const _register = 'Register';
 const _signIn = 'Already have an account? Sign in';
 const _documents = 'Documents and rules';

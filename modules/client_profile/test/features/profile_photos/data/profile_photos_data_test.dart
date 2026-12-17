@@ -1,7 +1,6 @@
 import 'package:client_profile/src/features/profile_photos/data/api/profile_photos_api.dart';
 import 'package:client_profile/src/features/profile_photos/data/datasources/profile_photos_remote_data_source.dart';
 import 'package:client_profile/src/features/profile_photos/data/repositories/profile_photos_repository_impl.dart';
-import 'package:client_profile/src/features/profile_photos/domain/entities/photo_kind.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
 import 'package:core/core.dart';
@@ -48,15 +47,12 @@ void main() {
   late ProfilePhotosRepositoryImpl repository;
   late List<String> calls;
 
-  setUpAll(() => registerFallbackValue(PhotoKind.avatar));
-
   setUp(() {
     remote = _MockRemote();
     repository = ProfilePhotosRepositoryImpl(remote);
     calls = [];
     when(
       () => remote.createUpload(
-        kind: any(named: 'kind'),
         contentType: any(named: 'contentType'),
         sizeBytes: any(named: 'sizeBytes'),
       ),
@@ -84,21 +80,20 @@ void main() {
         'created_at': '2026-12-01T10:00:00Z',
       });
     });
-    when(() => remote.attach(any(), any())).thenAnswer((_) async {
+    when(() => remote.attach(any())).thenAnswer((_) async {
       calls.add('attach');
     });
   });
 
   test('upload reserves, sends, completes, then attaches, in order', () async {
     final result = await repository.upload(
-      kind: PhotoKind.avatar,
       file: _file,
       onProgress: (_) {},
     );
 
     expect(result.isRight(), isTrue);
     expect(calls, ['create', 'put', 'complete', 'attach']);
-    verify(() => remote.attach(PhotoKind.avatar, 'm-1')).called(1);
+    verify(() => remote.attach('m-1')).called(1);
   });
 
   test('a failed send attaches nothing: the previous photo stays', () async {
@@ -112,21 +107,19 @@ void main() {
     ).thenAnswer((_) async => throw _backend(403, 'X'));
 
     final result = await repository.upload(
-      kind: PhotoKind.cover,
       file: _file,
       onProgress: (_) {},
     );
 
     expect(result.isLeft(), isTrue);
-    verifyNever(() => remote.attach(any(), any()));
+    verifyNever(() => remote.attach(any()));
   });
 
-  test('a rejected file maps to the reason of the server (A14)', () async {
+  test('a rejected file maps to the reason of the server', () async {
     when(() => remote.completeUpload(any())).thenThrow(
       _backend(422, 'MEDIA_UNSUPPORTED_FORMAT'),
     );
     final format = (await repository.upload(
-      kind: PhotoKind.avatar,
       file: _file,
       onProgress: (_) {},
     )).swap().toOption().toNullable();
@@ -134,13 +127,11 @@ void main() {
 
     when(
       () => remote.createUpload(
-        kind: any(named: 'kind'),
         contentType: any(named: 'contentType'),
         sizeBytes: any(named: 'sizeBytes'),
       ),
     ).thenThrow(_backend(422, 'MEDIA_TOO_LARGE'));
     final large = (await repository.upload(
-      kind: PhotoKind.avatar,
       file: _file,
       onProgress: (_) {},
     )).swap().toOption().toNullable();
@@ -149,7 +140,6 @@ void main() {
 
   test('a file without a content type is not sent', () async {
     final result = await repository.upload(
-      kind: PhotoKind.avatar,
       file: const AppPickedFile(
         bytes: [1],
         filename: 'a',
@@ -163,12 +153,12 @@ void main() {
   });
 
   test('remove, restore and describe go to their operations', () async {
-    when(() => remote.detach(any())).thenAnswer((_) async {});
+    when(() => remote.detach()).thenAnswer((_) async {});
     when(() => remote.setAltText(any(), any())).thenAnswer((_) async {});
 
-    expect((await repository.remove(PhotoKind.cover)).isRight(), isTrue);
+    expect((await repository.remove()).isRight(), isTrue);
     expect(
-      (await repository.restore(PhotoKind.cover, 'm-2')).isRight(),
+      (await repository.restore('m-2')).isRight(),
       isTrue,
     );
     expect(
@@ -179,8 +169,8 @@ void main() {
       isTrue,
     );
 
-    verify(() => remote.detach(PhotoKind.cover)).called(1);
-    verify(() => remote.attach(PhotoKind.cover, 'm-2')).called(1);
+    verify(() => remote.detach()).called(1);
+    verify(() => remote.attach('m-2')).called(1);
     verify(() => remote.setAltText('m-2', 'A mountain')).called(1);
   });
 }

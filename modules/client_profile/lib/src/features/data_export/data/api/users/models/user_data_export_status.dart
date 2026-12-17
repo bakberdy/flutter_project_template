@@ -4,7 +4,6 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'user_data_export_status.g.dart';
 
-/// Trace BRQ-02 4.6 Export.
 @JsonEnum(alwaysCreate: true, valueField: 'value')
 enum UserDataExportStatus {
   preparing("preparing"),

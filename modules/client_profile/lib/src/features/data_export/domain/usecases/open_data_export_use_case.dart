@@ -6,7 +6,7 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-/// Downloads a ready export (BRQ-02 S6 step 3, A12): asks for a fresh signed
+/// Downloads a ready export: asks for a fresh signed
 /// link (valid 5 minutes, so the file is never reachable by a long-lived
 /// link) and opens it. A failure is tracked once; an export that is not
 /// ready or expired comes back as the server's error code.

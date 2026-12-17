@@ -4,7 +4,6 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'user_deletion_preview_response_erasure_working_days.g.dart';
 
-/// Trace BRQ-02 R7.
 @JsonEnum(alwaysCreate: true, valueField: 'value')
 enum UserDeletionPreviewResponseErasureWorkingDays {
   field15(15);

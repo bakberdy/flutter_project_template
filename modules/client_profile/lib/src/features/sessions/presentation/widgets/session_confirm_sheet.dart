@@ -7,11 +7,10 @@ import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The confirmation of a sign-out of devices (irreversible, BRQ-01 A19,
-/// Story 102.6). Confirm starts the request and the sheet stays open with the
-/// loading state on the confirm button, then closes when the request has
-/// answered (the failure, if any, is shown by the screen); Dismiss closes it
-/// and changes nothing.
+/// The confirmation of a sign-out of devices. Confirm starts the request and
+/// the sheet stays open with the loading state on the confirm button, then
+/// closes when the request has answered (the failure, if any, is shown by the
+/// screen); Dismiss closes it and changes nothing.
 abstract final class SessionConfirmSheet {
   static Future<void> show(
     BuildContext context, {

@@ -97,7 +97,7 @@ void main() {
     expect(bloc.state.signedOutThisDevice, isFalse);
   });
 
-  test('revoking this device signs the user out (Story 101.5)', () async {
+  test('revoking this device signs the user out', () async {
     when(() => revoke(any())).thenAnswer((_) async => const Right(unit));
     await opened();
 

@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// An uploaded avatar or cover ready to display (`MediaImage`).
+/// An uploaded avatar ready to display (`MediaImage`).
 class OwnProfileImage extends Equatable {
   const OwnProfileImage({required this.url, this.altText, this.mediaId});
 
@@ -10,7 +10,7 @@ class OwnProfileImage extends Equatable {
   /// Description for screen readers; null when the owner gave none.
   final String? altText;
 
-  /// The media object, to describe, remove or restore it (BRQ-02 S9).
+  /// The media object, to describe, remove or restore it.
   final String? mediaId;
 
   @override

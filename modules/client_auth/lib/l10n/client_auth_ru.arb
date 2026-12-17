@@ -28,7 +28,6 @@
   "authLimitRetry": "Повторить",
   "authLimitBack": "Назад к вводу номера",
   "registrationTitle": "Регистрация",
-  "registrationStep": "Шаг {current} из {total}",
   "registrationLoadingTitle": "Готовим регистрацию",
   "registrationLoadingDescription": "Это займёт немного времени.",
   "registrationLoadErrorTitle": "Не удалось открыть регистрацию",
@@ -37,20 +36,13 @@
   "registrationConsentsSummary": "Это бесплатное приложение для офлайн-встреч в Алматы. Чтобы создать аккаунт, прочитайте Пользовательское соглашение и Политику конфиденциальности и примите их ниже.",
   "registrationTermsLink": "Пользовательское соглашение",
   "registrationPrivacyLink": "Политика конфиденциальности",
-  "registrationTermsSummary": "Пользовательское соглашение описывает, как работает приложение: кто может им пользоваться (люди от 18 лет), как публикуются события и как к ним присоединиться, какой контент запрещён и что происходит при нарушении правил. {appName} не организует события: за каждое событие отвечает его организатор.",
-  "registrationPrivacySummary": "Политика конфиденциальности объясняет, какие персональные данные обрабатывает {appName} (номер телефона, имя, дата рождения, город и интересы), зачем они нужны, сколько хранятся и как их выгрузить или удалить. Дата рождения и номер телефона никогда не показываются другим людям. Продуктовая аналитика анонимна.",
+  "registrationTermsSummary": "Пользовательское соглашение описывает, как работает приложение: кто может им пользоваться, как публикуются события и как к ним присоединиться, какой контент запрещён и что происходит при нарушении правил. {appName} не организует события: за каждое событие отвечает его организатор.",
+  "registrationPrivacySummary": "Политика конфиденциальности объясняет, какие персональные данные обрабатывает {appName} (номер телефона и имя), зачем они нужны, сколько хранятся и как их выгрузить или удалить. Номер телефона никогда не показывается другим людям. Продуктовая аналитика анонимна.",
   "registrationC1Label": "Я принимаю Пользовательское соглашение и Политику конфиденциальности и даю согласие на обработку моих персональных данных",
   "registrationC1Description": "Обязательно для создания аккаунта",
   "registrationC5Label": "Хочу получать новости и предложения от приложения {appName}",
   "registrationC5Description": "Необязательно",
   "registrationContinue": "Продолжить",
-  "registrationBirthDateHeadline": "Ваша дата рождения",
-  "registrationBirthDateDescription": "Приложение — для людей от {age} лет. Дата рождения никогда не показывается другим людям.",
-  "registrationBirthDateLabel": "Дата рождения",
-  "registrationBirthDateConfirm": "Выбрать",
-  "registrationUnderAgeTitle": "Приложение — только для взрослых",
-  "registrationUnderAgeDescription": "Создать аккаунт можно с {age} лет. Аккаунт не создан.",
-  "registrationUnderAgeBack": "Вернуться в приложение",
   "registrationProfileHeadline": "О вас",
   "registrationProfileDescription": "Это имя увидят другие люди.",
   "registrationNameLabel": "Имя",
@@ -59,25 +51,17 @@
   "registrationNameTooLong": "{count, plural, one{Не больше {count} символа} few{Не больше {count} символов} many{Не больше {count} символов} other{Не больше {count} символа}}",
   "registrationNameInvalid": "Это имя нельзя использовать. Введите имя от {min} до {max} символов.",
   "registrationNameNotAllowed": "Это имя нарушает Правила сообщества. Выберите другое.",
-  "registrationInterestsTitle": "Интересы",
-  "registrationInterestsDescription": "Необязательно. Выберите, что вам интересно видеть в ленте.",
-  "registrationCityLabel": "Город",
   "registrationSubmit": "Создать аккаунт",
   "registrationErrorConsentRequired": "Чтобы продолжить, примите Пользовательское соглашение и Политику конфиденциальности.",
-  "registrationErrorUnderAge": "Создать аккаунт можно с {age} лет.",
-  "registrationErrorBlocked": "Регистрация с этим номером недоступна до {date}.",
-  "registrationErrorBlockedNoDate": "Регистрация с этим номером временно недоступна.",
   "registrationErrorTokenInvalid": "Время входа истекло. Введите номер телефона ещё раз.",
   "registrationErrorDocumentsChanged": "Документы обновились. Закройте регистрацию и начните её заново.",
-  "registrationErrorCatalogInvalid": "Выбранный город или интересы больше недоступны. Выберите ещё раз.",
   "registrationErrorAlreadyRegistered": "У этого номера уже есть аккаунт. Войдите в него.",
   "registrationErrorRateLimited": "Слишком много попыток. Повторите в {time}.",
   "registrationErrorRateLimitedNoTime": "Слишком много попыток. Повторите позже.",
   "registrationPersonalDataLink": "Согласие на обработку персональных данных",
-  "registrationPersonalDataSummary": "Давая это согласие, вы разрешаете приложению {appName} обрабатывать номер телефона, имя, дату рождения, город и интересы, чтобы создать и вести ваш аккаунт. Отозвать согласие можно, удалив аккаунт.",
+  "registrationPersonalDataSummary": "Давая это согласие, вы разрешаете приложению {appName} обрабатывать номер телефона и имя, чтобы создать и вести ваш аккаунт. Отозвать согласие можно, удалив аккаунт.",
   "registrationMarketingLink": "Согласие на получение новостей и предложений",
   "registrationMarketingSummary": "С этим согласием {appName} может присылать вам новости о приложении и предложения. Оно необязательно, не влияет на аккаунт и отзывается в любой момент.",
-  "registrationBlockedTitle": "Регистрация недоступна",
   "registrationErrorRateLimitedOn": "Слишком много попыток. Повторите {date} в {time}.",
   "registrationErrorSessionNotSaved": "Аккаунт создан. Войдите, чтобы продолжить.",
   "authOr": "или",
@@ -98,22 +82,6 @@
   "phoneVerificationLinkDeletedAccount": "Удалённый пользователь",
   "phoneVerificationLinkExpired": "Срок подтверждения истёк. Введите номер телефона ещё раз.",
   "phoneVerificationLinkNotAllowed": "Эти аккаунты нельзя связать.",
-  "riskAckTitle": "Перед участием",
-  "riskAckOrganizerTitle": "Перед публикацией",
-  "riskAckHeadline": "Вы участвуете на свой страх и риск",
-  "riskAckBody": "{appName} не организует события, не оценивает их и не даёт гарантий относительно того, что на них происходит. Вы участвуете на свой страх и риск. За событие отвечает Организатор.",
-  "riskAckOrganizerBody": "{appName} не организует события. {appName} может рассмотреть публичное событие до его появления в ленте, а событие на двоих или с ограничением по полу рассматривает всегда; {appName} также может скрыть или удалить событие, нарушающее правила. Рассмотрение не даёт никаких гарантий относительно события, места и людей, которые придут. Как Организатор вы отвечаете за своё событие и принимаете Условия для организаторов.",
-  "riskAckCommunityRulesLink": "Правила сообщества",
-  "riskAckOrganizerTermsLink": "Условия для организаторов",
-  "riskAckCommunityRulesSummary": "Правила сообщества описывают, как люди ведут себя на событиях и вокруг них: уважение, никаких домогательств, ненависти и незаконного контента, и что происходит после жалобы. Нарушитель может потерять доступ к приложению.",
-  "riskAckOrganizerTermsSummary": "Условия для организаторов описывают, за что отвечает Организатор: достоверность описания события, место и людей, которые приходят, и соблюдение Правил сообщества. {appName} не организует события и не даёт гарантий.",
-  "riskAckCheckboxLabel": "Я прочитал(а) это и принимаю",
-  "riskAckCheckboxDescription": "Обязательно",
-  "riskAckContinue": "Продолжить",
-  "riskAckDecline": "Не сейчас",
-  "riskAckLoadErrorTitle": "Не удалось открыть этот шаг",
-  "riskAckLoadingTitle": "Загрузка",
-  "riskAckSaveFailed": "Не удалось сохранить ответ. Попробуйте ещё раз.",
   "appUpdateBannerTitle": "Доступна новая версия",
   "@appUpdateBannerTitle": {
     "description": "Title of the dismissible banner shown when a newer app version exists (BRQ-01 S9.2)."
@@ -198,27 +166,6 @@
     }
   },
   "@registrationMarketingSummary": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "@riskAckBody": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "@riskAckOrganizerBody": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "@riskAckOrganizerTermsSummary": {
     "placeholders": {
       "appName": {
         "type": "String"

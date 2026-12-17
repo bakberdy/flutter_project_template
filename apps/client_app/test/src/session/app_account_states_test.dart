@@ -3,7 +3,6 @@ import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_app/src/shell/client_main_navigation_bar.dart';
 import 'package:client_profile/client_profile.dart';
-import 'package:client_safety/client_safety.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
 import 'package:client_test_support/src/client_app/client_app_shell_finders.dart';
@@ -32,15 +31,19 @@ Future<SharedLocalizations> _sharedL10n([
 void _expectNoShell(ClientAppHandle app) {
   expect(find.byType(ClientMainNavigationBar), findsNothing);
   expect(app.shows('MainNavigationRoute'), isFalse);
-  for (final route in ['FeedTabRoute', 'MyEventsTabRoute', 'ProfileTabRoute']) {
+  for (final route in [
+    'HomeTabRoute',
+    'NotificationsTabRoute',
+    'ProfileTabRoute',
+  ]) {
     expect(app.shows(route), isFalse, reason: route);
   }
 }
 
 void main() {
-  group('suspended (BRQ-01 A19; spec 101-6)', () {
+  group('suspended', () {
     for (final locale in _locales) {
-      testWidgets('reason, end date, Appeal and Sign out replace the app in '
+      testWidgets('reason, end date and Sign out replace the app in '
           '${locale.languageCode}', (tester) async {
         final l10n = await _l10n(locale);
         final app = await pumpClientApp(
@@ -51,7 +54,6 @@ void main() {
           viewer: ClientViewer.suspended(
             reason: 'Spam in chats',
             blockedUntil: _until,
-            appealCaseId: 'case-7',
           ),
         );
 
@@ -67,7 +69,6 @@ void main() {
           findsOneWidget,
           reason: 'the end date of a suspension',
         );
-        expect(find.text(l10n.accountRestrictedAppeal), findsOneWidget);
         expect(find.text(l10n.accountRestrictedSignOut), findsOneWidget);
         expect(find.text(l10n.accountRestrictedBannedTitle), findsNothing);
       });
@@ -81,27 +82,12 @@ void main() {
         tester,
         app: const App(),
         registerApp: registerSessionObjects,
-        viewer: const ClientViewer.suspended(appealCaseId: 'case-7'),
+        viewer: const ClientViewer.suspended(),
       );
 
       expect(find.text(l10n.accountRestrictedSuspendedTitle), findsOneWidget);
       expect(find.text(l10n.accountRestrictedGenericReason), findsOneWidget);
       expect(find.textContaining(_until.year.toString()), findsNothing);
-    });
-
-    testWidgets('without a case to appeal there is no Appeal, only Sign out', (
-      tester,
-    ) async {
-      final l10n = await _l10n(const Locale('en'));
-      await pumpClientApp(
-        tester,
-        app: const App(),
-        registerApp: registerSessionObjects,
-        viewer: ClientViewer.suspended(reason: 'Spam', blockedUntil: _until),
-      );
-
-      expect(find.text(l10n.accountRestrictedAppeal), findsNothing);
-      expect(find.text(l10n.accountRestrictedSignOut), findsOneWidget);
     });
 
     testWidgets('a suspension that ended shows no old date or reason', (
@@ -125,9 +111,9 @@ void main() {
     });
   });
 
-  group('banned (BRQ-01 A19)', () {
+  group('banned', () {
     for (final locale in _locales) {
-      testWidgets('reason and Appeal, no end date, in ${locale.languageCode}', (
+      testWidgets('reason, no end date, in ${locale.languageCode}', (
         tester,
       ) async {
         final l10n = await _l10n(locale);
@@ -138,20 +124,18 @@ void main() {
           locale: locale,
           viewer: const ClientViewer.banned(
             reason: 'Fraud',
-            appealCaseId: 'case-9',
           ),
         );
 
         _expectNoShell(app);
         expect(find.text(l10n.accountRestrictedBannedTitle), findsOneWidget);
         expect(find.text('Fraud'), findsOneWidget);
-        expect(find.text(l10n.accountRestrictedAppeal), findsOneWidget);
         expect(find.text(l10n.accountRestrictedSignOut), findsOneWidget);
         expect(find.text(l10n.accountRestrictedSuspendedTitle), findsNothing);
       });
     }
 
-    testWidgets('reason unknown, no case: the generic reason and Sign out '
+    testWidgets('reason unknown: the generic reason and Sign out '
         'only', (tester) async {
       final l10n = await _l10n(const Locale('en'));
       await pumpClientApp(
@@ -162,33 +146,11 @@ void main() {
       );
 
       expect(find.text(l10n.accountRestrictedGenericReason), findsOneWidget);
-      expect(find.text(l10n.accountRestrictedAppeal), findsNothing);
       expect(find.text(l10n.accountRestrictedSignOut), findsOneWidget);
     });
   });
 
   group('what stays reachable from a restricted account', () {
-    testWidgets('Appeal opens the appeal of its case, Back returns to the '
-        'state', (tester) async {
-      final l10n = await _l10n(const Locale('en'));
-      final app = await pumpClientApp(
-        tester,
-        app: const App(),
-        registerApp: registerSessionObjects,
-        viewer: const ClientViewer.suspended(
-          reason: 'Spam',
-          appealCaseId: 'case-7',
-        ),
-      );
-
-      await tapAlertFreeButton(tester, l10n.accountRestrictedAppeal);
-
-      expect(app.shows(AppealFormRoute.name), isTrue);
-      await tester.binding.handlePopRoute();
-      await settleApp(tester);
-      expect(app.routeChain, ['RootNavigationRoute', 'AccountRestrictedRoute']);
-    });
-
     testWidgets('Sign out returns to the guest shell and clears the tokens', (
       tester,
     ) async {
@@ -202,7 +164,7 @@ void main() {
 
       await tapAlertFreeButton(tester, l10n.accountRestrictedSignOut);
 
-      expect(app.shows('FeedTabRoute'), isTrue);
+      expect(app.shows('HomeTabRoute'), isTrue);
       expect(
         await tester.runAsync(() => sl<TokenStorage>().containsRefreshToken()),
         isFalse,
@@ -268,7 +230,7 @@ void main() {
     });
   });
 
-  group('deletion pending and deleted (BRQ-01 A19)', () {
+  group('deletion pending and deleted', () {
     for (final locale in _locales) {
       testWidgets('pending: the state with Sign out in '
           '${locale.languageCode}', (tester) async {
@@ -308,30 +270,6 @@ void main() {
       });
     }
 
-    // BRQ-01 A19: "pending deletion -> full-screen state with the deletion
-    // date". `GET /v1/users/me` (`UserAccountResponse`) carries only the
-    // status, so a user who is already signed in with a pending deletion has
-    // no date to show: it exists only for a refused sign-in
-    // (`ACCOUNT_DELETION_PENDING`) and in the answer of the delete flow.
-    testWidgets(
-      'SKIPPED needs a backend contract change (deletion_due_on in '
-      'UserAccountResponse): pending deletion of a signed-in user shows the '
-      'date',
-      (tester) async {
-        final l10n = await _l10n(const Locale('en'));
-        final due = DateTime(2026, 12, 24);
-        await pumpClientApp(
-          tester,
-          app: const App(),
-          registerApp: registerSessionObjects,
-          viewer: ClientViewer.deletionPending(dueOn: due),
-        );
-
-        expect(find.text(l10n.userDeletionRequestedDueOn(due)), findsOneWidget);
-      },
-      skip: true,
-    );
-
     testWidgets('Sign out returns to the guest shell', (tester) async {
       final l10n = await _l10n(const Locale('en'));
       final app = await pumpClientApp(
@@ -343,10 +281,10 @@ void main() {
 
       await tapAlertFreeButton(tester, l10n.userDeletionSignOut);
 
-      expect(app.shows('FeedTabRoute'), isTrue);
+      expect(app.shows('HomeTabRoute'), isTrue);
     });
 
-    testWidgets('a refused sign-in shows the date over the guest Feed; "Back '
+    testWidgets('a refused sign-in shows the date over the guest Home; "Back '
         'to the app" returns to it', (tester) async {
       final l10n = await _l10n(const Locale('en'));
       final app = await pumpClientApp(
@@ -366,12 +304,12 @@ void main() {
       expect(find.text(l10n.userDeletionSignOut), findsNothing);
 
       await tapAlertFreeButton(tester, l10n.userDeletionBackToApp);
-      expect(app.shows('FeedTabRoute'), isTrue);
+      expect(app.shows('HomeTabRoute'), isTrue);
     });
   });
 
   group('the account state wins over a pushed page', () {
-    testWidgets('a suspended user who opens an event link keeps the state', (
+    testWidgets('a suspended user who opens an account page keeps the state', (
       tester,
     ) async {
       final app = await pumpClientApp(
@@ -381,7 +319,7 @@ void main() {
         viewer: const ClientViewer.suspended(reason: 'Spam'),
       );
 
-      await app.open('/event/e-1');
+      await app.open(ClientNotificationsPaths.settings);
 
       expect(app.routeChain, ['RootNavigationRoute', 'AccountRestrictedRoute']);
       expect(app.rootStack, ['RootNavigationRoute']);

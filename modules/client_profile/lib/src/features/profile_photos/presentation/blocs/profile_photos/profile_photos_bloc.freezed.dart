@@ -47,10 +47,9 @@ $ProfilePhotosEventCopyWith(ProfilePhotosEvent _, $Res Function(ProfilePhotosEve
 
 
 class _ChangeRequested implements ProfilePhotosEvent {
-  const _ChangeRequested({required this.kind, required this.editorTitle});
+  const _ChangeRequested({required this.editorTitle});
   
 
- final  PhotoKind kind;
  final  String editorTitle;
 
 /// Create a copy of ProfilePhotosEvent
@@ -63,18 +62,18 @@ _$ChangeRequestedCopyWith<_ChangeRequested> get copyWith => __$ChangeRequestedCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChangeRequested&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.editorTitle, editorTitle) || other.editorTitle == editorTitle));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChangeRequested&&(identical(other.editorTitle, editorTitle) || other.editorTitle == editorTitle));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,kind,editorTitle);
+    return Object.hash(runtimeType,editorTitle);
 }
 
 @override
 String toString() {
-    return 'ProfilePhotosEvent.changeRequested(kind: $kind, editorTitle: $editorTitle)';
+    return 'ProfilePhotosEvent.changeRequested(editorTitle: $editorTitle)';
 }
 
 
@@ -85,7 +84,7 @@ abstract mixin class _$ChangeRequestedCopyWith<$Res> implements $ProfilePhotosEv
   factory _$ChangeRequestedCopyWith(_ChangeRequested value, $Res Function(_ChangeRequested) _then) = __$ChangeRequestedCopyWithImpl;
 @useResult
 $Res call({
- PhotoKind kind, String editorTitle
+ String editorTitle
 });
 
 
@@ -102,10 +101,9 @@ class __$ChangeRequestedCopyWithImpl<$Res>
 
 /// Create a copy of ProfilePhotosEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? kind = null,Object? editorTitle = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? editorTitle = null,}) {
   return _then(_ChangeRequested(
-kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
-as PhotoKind,editorTitle: null == editorTitle ? _self.editorTitle : editorTitle // ignore: cast_nullable_to_non_nullable
+editorTitle: null == editorTitle ? _self.editorTitle : editorTitle // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -185,10 +183,9 @@ as double,
 
 
 class _RemoveRequested implements ProfilePhotosEvent {
-  const _RemoveRequested({required this.kind, required this.mediaId});
+  const _RemoveRequested({required this.mediaId});
   
 
- final  PhotoKind kind;
  final  String? mediaId;
 
 /// Create a copy of ProfilePhotosEvent
@@ -201,18 +198,18 @@ _$RemoveRequestedCopyWith<_RemoveRequested> get copyWith => __$RemoveRequestedCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RemoveRequested&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.mediaId, mediaId) || other.mediaId == mediaId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RemoveRequested&&(identical(other.mediaId, mediaId) || other.mediaId == mediaId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,kind,mediaId);
+    return Object.hash(runtimeType,mediaId);
 }
 
 @override
 String toString() {
-    return 'ProfilePhotosEvent.removeRequested(kind: $kind, mediaId: $mediaId)';
+    return 'ProfilePhotosEvent.removeRequested(mediaId: $mediaId)';
 }
 
 
@@ -223,7 +220,7 @@ abstract mixin class _$RemoveRequestedCopyWith<$Res> implements $ProfilePhotosEv
   factory _$RemoveRequestedCopyWith(_RemoveRequested value, $Res Function(_RemoveRequested) _then) = __$RemoveRequestedCopyWithImpl;
 @useResult
 $Res call({
- PhotoKind kind, String? mediaId
+ String? mediaId
 });
 
 
@@ -240,10 +237,9 @@ class __$RemoveRequestedCopyWithImpl<$Res>
 
 /// Create a copy of ProfilePhotosEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? kind = null,Object? mediaId = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? mediaId = freezed,}) {
   return _then(_RemoveRequested(
-kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
-as PhotoKind,mediaId: freezed == mediaId ? _self.mediaId : mediaId // ignore: cast_nullable_to_non_nullable
+mediaId: freezed == mediaId ? _self.mediaId : mediaId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -255,10 +251,9 @@ as String?,
 
 
 class _UndoRequested implements ProfilePhotosEvent {
-  const _UndoRequested({required this.kind, required this.mediaId});
+  const _UndoRequested({required this.mediaId});
   
 
- final  PhotoKind kind;
  final  String mediaId;
 
 /// Create a copy of ProfilePhotosEvent
@@ -271,18 +266,18 @@ _$UndoRequestedCopyWith<_UndoRequested> get copyWith => __$UndoRequestedCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UndoRequested&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.mediaId, mediaId) || other.mediaId == mediaId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UndoRequested&&(identical(other.mediaId, mediaId) || other.mediaId == mediaId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,kind,mediaId);
+    return Object.hash(runtimeType,mediaId);
 }
 
 @override
 String toString() {
-    return 'ProfilePhotosEvent.undoRequested(kind: $kind, mediaId: $mediaId)';
+    return 'ProfilePhotosEvent.undoRequested(mediaId: $mediaId)';
 }
 
 
@@ -293,7 +288,7 @@ abstract mixin class _$UndoRequestedCopyWith<$Res> implements $ProfilePhotosEven
   factory _$UndoRequestedCopyWith(_UndoRequested value, $Res Function(_UndoRequested) _then) = __$UndoRequestedCopyWithImpl;
 @useResult
 $Res call({
- PhotoKind kind, String mediaId
+ String mediaId
 });
 
 
@@ -310,10 +305,9 @@ class __$UndoRequestedCopyWithImpl<$Res>
 
 /// Create a copy of ProfilePhotosEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? kind = null,Object? mediaId = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? mediaId = null,}) {
   return _then(_UndoRequested(
-kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
-as PhotoKind,mediaId: null == mediaId ? _self.mediaId : mediaId // ignore: cast_nullable_to_non_nullable
+mediaId: null == mediaId ? _self.mediaId : mediaId // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -458,78 +452,41 @@ $PhotoOutcomeCopyWith(PhotoOutcome _, $Res Function(PhotoOutcome) __);
 
 
 class PhotoUpdated implements PhotoOutcome {
-  const PhotoUpdated(this.kind);
+  const PhotoUpdated();
   
 
- final  PhotoKind kind;
 
-/// Create a copy of PhotoOutcome
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$PhotoUpdatedCopyWith<PhotoUpdated> get copyWith => _$PhotoUpdatedCopyWithImpl<PhotoUpdated>(this, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is PhotoUpdated&&(identical(other.kind, kind) || other.kind == kind));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PhotoUpdated);
 }
 
 
 @override
-int get hashCode {
-    return Object.hash(runtimeType,kind);
-}
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-    return 'PhotoOutcome.updated(kind: $kind)';
+    return 'PhotoOutcome.updated()';
 }
 
 
 }
 
-/// @nodoc
-abstract mixin class $PhotoUpdatedCopyWith<$Res> implements $PhotoOutcomeCopyWith<$Res> {
-  factory $PhotoUpdatedCopyWith(PhotoUpdated value, $Res Function(PhotoUpdated) _then) = _$PhotoUpdatedCopyWithImpl;
-@useResult
-$Res call({
- PhotoKind kind
-});
 
 
-
-
-}
-/// @nodoc
-class _$PhotoUpdatedCopyWithImpl<$Res>
-    implements $PhotoUpdatedCopyWith<$Res> {
-  _$PhotoUpdatedCopyWithImpl(this._self, this._then);
-
-  final PhotoUpdated _self;
-  final $Res Function(PhotoUpdated) _then;
-
-/// Create a copy of PhotoOutcome
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? kind = null,}) {
-  return _then(PhotoUpdated(
-null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
-as PhotoKind,
-  ));
-}
-
-
-}
 
 /// @nodoc
 
 
 class PhotoRemoved implements PhotoOutcome {
-  const PhotoRemoved(this.kind, this.mediaId);
+  const PhotoRemoved(this.mediaId);
   
 
- final  PhotoKind kind;
  final  String? mediaId;
 
 /// Create a copy of PhotoOutcome
@@ -542,18 +499,18 @@ $PhotoRemovedCopyWith<PhotoRemoved> get copyWith => _$PhotoRemovedCopyWithImpl<P
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is PhotoRemoved&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.mediaId, mediaId) || other.mediaId == mediaId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PhotoRemoved&&(identical(other.mediaId, mediaId) || other.mediaId == mediaId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,kind,mediaId);
+    return Object.hash(runtimeType,mediaId);
 }
 
 @override
 String toString() {
-    return 'PhotoOutcome.removed(kind: $kind, mediaId: $mediaId)';
+    return 'PhotoOutcome.removed(mediaId: $mediaId)';
 }
 
 
@@ -564,7 +521,7 @@ abstract mixin class $PhotoRemovedCopyWith<$Res> implements $PhotoOutcomeCopyWit
   factory $PhotoRemovedCopyWith(PhotoRemoved value, $Res Function(PhotoRemoved) _then) = _$PhotoRemovedCopyWithImpl;
 @useResult
 $Res call({
- PhotoKind kind, String? mediaId
+ String? mediaId
 });
 
 
@@ -581,10 +538,9 @@ class _$PhotoRemovedCopyWithImpl<$Res>
 
 /// Create a copy of PhotoOutcome
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? kind = null,Object? mediaId = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? mediaId = freezed,}) {
   return _then(PhotoRemoved(
-null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
-as PhotoKind,freezed == mediaId ? _self.mediaId : mediaId // ignore: cast_nullable_to_non_nullable
+freezed == mediaId ? _self.mediaId : mediaId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -727,12 +683,12 @@ as Failure,
 /// @nodoc
 mixin _$ProfilePhotosState {
 
-/// The photo being uploaded; its progress shows over it.
- PhotoKind? get uploading;/// Share (0..1) of the bytes sent, null before the first byte.
+/// The photo is being uploaded; its progress shows over it.
+ bool get uploading;/// Share (0..1) of the bytes sent, null before the first byte.
  double? get progress;/// The description is being saved: Save of the description sheet shows
 /// its loading state.
- bool get describing;/// Photos removed, shown as missing at once (initials, mountain cover).
- Set<PhotoKind> get hidden;/// The last result; [outcomeSerial] tells a new one from the same.
+ bool get describing;/// The photo was removed, shown as missing at once (initials).
+ bool get hidden;/// The last result; [outcomeSerial] tells a new one from the same.
  PhotoOutcome? get outcome; int get outcomeSerial;
 /// Create a copy of ProfilePhotosState
 /// with the given fields replaced by the non-null parameter values.
@@ -745,14 +701,14 @@ $ProfilePhotosStateCopyWith<ProfilePhotosState> get copyWith => _$ProfilePhotosS
 @override
 bool operator ==(Object other) {
   final _this = this as ProfilePhotosState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfilePhotosState&&(identical(other.uploading, _this.uploading) || other.uploading == _this.uploading)&&(identical(other.progress, _this.progress) || other.progress == _this.progress)&&(identical(other.describing, _this.describing) || other.describing == _this.describing)&&const DeepCollectionEquality().equals(other.hidden, _this.hidden)&&(identical(other.outcome, _this.outcome) || other.outcome == _this.outcome)&&(identical(other.outcomeSerial, _this.outcomeSerial) || other.outcomeSerial == _this.outcomeSerial));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfilePhotosState&&(identical(other.uploading, _this.uploading) || other.uploading == _this.uploading)&&(identical(other.progress, _this.progress) || other.progress == _this.progress)&&(identical(other.describing, _this.describing) || other.describing == _this.describing)&&(identical(other.hidden, _this.hidden) || other.hidden == _this.hidden)&&(identical(other.outcome, _this.outcome) || other.outcome == _this.outcome)&&(identical(other.outcomeSerial, _this.outcomeSerial) || other.outcomeSerial == _this.outcomeSerial));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ProfilePhotosState;
-  return Object.hash(runtimeType,_this.uploading,_this.progress,_this.describing,const DeepCollectionEquality().hash(_this.hidden),_this.outcome,_this.outcomeSerial);
+  return Object.hash(runtimeType,_this.uploading,_this.progress,_this.describing,_this.hidden,_this.outcome,_this.outcomeSerial);
 }
 
 @override
@@ -769,7 +725,7 @@ abstract mixin class $ProfilePhotosStateCopyWith<$Res>  {
   factory $ProfilePhotosStateCopyWith(ProfilePhotosState value, $Res Function(ProfilePhotosState) _then) = _$ProfilePhotosStateCopyWithImpl;
 @useResult
 $Res call({
- PhotoKind? uploading, double? progress, bool describing, Set<PhotoKind> hidden, PhotoOutcome? outcome, int outcomeSerial
+ bool uploading, double? progress, bool describing, bool hidden, PhotoOutcome? outcome, int outcomeSerial
 });
 
 
@@ -786,13 +742,13 @@ class _$ProfilePhotosStateCopyWithImpl<$Res>
 
 /// Create a copy of ProfilePhotosState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? uploading = freezed,Object? progress = freezed,Object? describing = null,Object? hidden = null,Object? outcome = freezed,Object? outcomeSerial = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? uploading = null,Object? progress = freezed,Object? describing = null,Object? hidden = null,Object? outcome = freezed,Object? outcomeSerial = null,}) {
   return _then(ProfilePhotosState(
-uploading: freezed == uploading ? _self.uploading : uploading // ignore: cast_nullable_to_non_nullable
-as PhotoKind?,progress: freezed == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
+uploading: null == uploading ? _self.uploading : uploading // ignore: cast_nullable_to_non_nullable
+as bool,progress: freezed == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
 as double?,describing: null == describing ? _self.describing : describing // ignore: cast_nullable_to_non_nullable
 as bool,hidden: null == hidden ? _self.hidden : hidden // ignore: cast_nullable_to_non_nullable
-as Set<PhotoKind>,outcome: freezed == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
+as bool,outcome: freezed == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
 as PhotoOutcome?,outcomeSerial: null == outcomeSerial ? _self.outcomeSerial : outcomeSerial // ignore: cast_nullable_to_non_nullable
 as int,
   ));
@@ -818,25 +774,18 @@ $PhotoOutcomeCopyWith<$Res>? get outcome {
 
 
 class _ProfilePhotosState implements ProfilePhotosState {
-  const _ProfilePhotosState({this.uploading, this.progress, this.describing = false,  Set<PhotoKind> hidden = const <PhotoKind>{}, this.outcome, this.outcomeSerial = 0}): _hidden = hidden;
+  const _ProfilePhotosState({this.uploading = false, this.progress, this.describing = false, this.hidden = false, this.outcome, this.outcomeSerial = 0});
   
 
-/// The photo being uploaded; its progress shows over it.
-@override final  PhotoKind? uploading;
+/// The photo is being uploaded; its progress shows over it.
+@override@JsonKey() final  bool uploading;
 /// Share (0..1) of the bytes sent, null before the first byte.
 @override final  double? progress;
 /// The description is being saved: Save of the description sheet shows
 /// its loading state.
 @override@JsonKey() final  bool describing;
-/// Photos removed, shown as missing at once (initials, mountain cover).
- final  Set<PhotoKind> _hidden;
-/// Photos removed, shown as missing at once (initials, mountain cover).
-@override@JsonKey() Set<PhotoKind> get hidden {
-  if (_hidden is EqualUnmodifiableSetView) return _hidden;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableSetView(_hidden);
-}
-
+/// The photo was removed, shown as missing at once (initials).
+@override@JsonKey() final  bool hidden;
 /// The last result; [outcomeSerial] tells a new one from the same.
 @override final  PhotoOutcome? outcome;
 @override@JsonKey() final  int outcomeSerial;
@@ -851,13 +800,13 @@ _$ProfilePhotosStateCopyWith<_ProfilePhotosState> get copyWith => __$ProfilePhot
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfilePhotosState&&(identical(other.uploading, uploading) || other.uploading == uploading)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.describing, describing) || other.describing == describing)&&const DeepCollectionEquality().equals(other.hidden, _hidden)&&(identical(other.outcome, outcome) || other.outcome == outcome)&&(identical(other.outcomeSerial, outcomeSerial) || other.outcomeSerial == outcomeSerial));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfilePhotosState&&(identical(other.uploading, uploading) || other.uploading == uploading)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.describing, describing) || other.describing == describing)&&(identical(other.hidden, hidden) || other.hidden == hidden)&&(identical(other.outcome, outcome) || other.outcome == outcome)&&(identical(other.outcomeSerial, outcomeSerial) || other.outcomeSerial == outcomeSerial));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,uploading,progress,describing,const DeepCollectionEquality().hash(_hidden),outcome,outcomeSerial);
+    return Object.hash(runtimeType,uploading,progress,describing,hidden,outcome,outcomeSerial);
 }
 
 @override
@@ -873,7 +822,7 @@ abstract mixin class _$ProfilePhotosStateCopyWith<$Res> implements $ProfilePhoto
   factory _$ProfilePhotosStateCopyWith(_ProfilePhotosState value, $Res Function(_ProfilePhotosState) _then) = __$ProfilePhotosStateCopyWithImpl;
 @override @useResult
 $Res call({
- PhotoKind? uploading, double? progress, bool describing, Set<PhotoKind> hidden, PhotoOutcome? outcome, int outcomeSerial
+ bool uploading, double? progress, bool describing, bool hidden, PhotoOutcome? outcome, int outcomeSerial
 });
 
 
@@ -890,13 +839,13 @@ class __$ProfilePhotosStateCopyWithImpl<$Res>
 
 /// Create a copy of ProfilePhotosState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? uploading = freezed,Object? progress = freezed,Object? describing = null,Object? hidden = null,Object? outcome = freezed,Object? outcomeSerial = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? uploading = null,Object? progress = freezed,Object? describing = null,Object? hidden = null,Object? outcome = freezed,Object? outcomeSerial = null,}) {
   return _then(_ProfilePhotosState(
-uploading: freezed == uploading ? _self.uploading : uploading // ignore: cast_nullable_to_non_nullable
-as PhotoKind?,progress: freezed == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
+uploading: null == uploading ? _self.uploading : uploading // ignore: cast_nullable_to_non_nullable
+as bool,progress: freezed == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
 as double?,describing: null == describing ? _self.describing : describing // ignore: cast_nullable_to_non_nullable
-as bool,hidden: null == hidden ? _self._hidden : hidden // ignore: cast_nullable_to_non_nullable
-as Set<PhotoKind>,outcome: freezed == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
+as bool,hidden: null == hidden ? _self.hidden : hidden // ignore: cast_nullable_to_non_nullable
+as bool,outcome: freezed == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
 as PhotoOutcome?,outcomeSerial: null == outcomeSerial ? _self.outcomeSerial : outcomeSerial // ignore: cast_nullable_to_non_nullable
 as int,
   ));

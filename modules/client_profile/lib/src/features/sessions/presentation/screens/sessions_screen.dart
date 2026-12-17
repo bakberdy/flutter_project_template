@@ -14,7 +14,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// Devices and sessions (BRQ-01 A19, Story 102.6): where the user is signed
+/// Devices and sessions: where the user is signed
 /// in, with this device marked; swipe a row to sign that device out, or
 /// "Sign out all other devices" (disabled and replaced by the empty state
 /// when there are none). Revoking this device signs the user out.
@@ -65,7 +65,7 @@ class SessionsScreen extends StatelessWidget
 
   Future<void> _onChanged(BuildContext context, SessionsState state) async {
     if (state.signedOutThisDevice) {
-      // Revoking this device is sign-out (Story 101.5).
+      // Revoking this device is sign-out.
       context.read<CoreNavigationBloc>().add(
         const CoreNavigationEvent.loggedOut(),
       );

@@ -10,7 +10,7 @@ abstract interface class DataExportRepository {
   FutureEither<DataExport?> current();
 
   /// Requests a copy. Within 24 h of the last request the server returns
-  /// that export instead of a new one (BRQ-02 A10, R8).
+  /// that export instead of a new one.
   FutureEither<DataExport> request();
 
   /// A fresh signed download link of a ready export (valid 5 minutes).

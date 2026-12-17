@@ -12,13 +12,13 @@ class ClientAppLocalizationsKk extends ClientAppLocalizations {
   ClientAppLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
-  String get mainNavigationFeed => 'Лента';
+  String get mainNavigationHome => 'Басты бет';
 
   @override
-  String get mainNavigationMyEvents => 'Кездесулер';
+  String get homeTitle => 'Әзірге бос';
 
   @override
-  String get mainNavigationCreate => 'Құру';
+  String get homeDescription => 'Қолданба осы жерден басталады.';
 
   @override
   String get mainNavigationNotifications => 'Хабарлар';

@@ -1,12 +1,9 @@
-import 'package:client_auth/src/features/registration/domain/failures/catalog_item_invalid_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/consent_required_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/display_name_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/document_version_not_current_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/identity_already_registered_failure.dart';
-import 'package:client_auth/src/features/registration/domain/failures/registration_age_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_rate_limited_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_token_invalid_failure.dart';
-import 'package:client_auth/src/features/registration/domain/rules/registration_age.dart';
 import 'package:core/core.dart';
 
 /// Maps backend failures of `users_register_user` to their typed failures
@@ -26,16 +23,6 @@ extension RegistrationFailureMapper on Failure {
         source: source,
         details: details,
       ),
-      'UNDER_MINIMUM_AGE' => UnderMinimumAgeFailure(
-        minimumAge: RegistrationAge.minimum,
-        source: source,
-        details: details,
-      ),
-      'REGISTRATION_BLOCKED' => RegistrationBlockedFailure(
-        retryAt: details.retryAt,
-        source: source,
-        details: details,
-      ),
       'INVALID_DISPLAY_NAME' => DisplayNameInvalidFailure(
         source: source,
         details: details,
@@ -49,10 +36,6 @@ extension RegistrationFailureMapper on Failure {
         details: details,
       ),
       'IDENTITY_ALREADY_REGISTERED' => IdentityAlreadyRegisteredFailure(
-        source: source,
-        details: details,
-      ),
-      'CATALOG_ITEM_INVALID' => CatalogItemInvalidFailure(
         source: source,
         details: details,
       ),

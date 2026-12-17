@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// A photo on the own profile, as the photo actions need it (BRQ-02 S9).
+/// A photo on the own profile, as the photo actions need it.
 class ProfilePhoto extends Equatable {
   const ProfilePhoto({required this.url, this.mediaId, this.altText});
 

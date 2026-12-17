@@ -4,7 +4,7 @@ import 'package:client_test_support/src/testing/client_viewer.dart';
 /// The server rule every account operation shares: a request needs a live
 /// session. A guest has none, and a deletion-pending or deleted account has
 /// none either (the server revoked every session when the deletion was
-/// confirmed, BRQ-02 R7). A suspended or banned account keeps a restricted
+/// confirmed). A suspended or banned account keeps a restricted
 /// session in which these operations are allowed (`x-allow-restricted-session`
 /// of the contract), so it is let in.
 void requireAccountSession(

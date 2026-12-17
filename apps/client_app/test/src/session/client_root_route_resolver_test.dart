@@ -29,7 +29,7 @@ void main() {
     ]);
   });
 
-  test('a reload keeps the shell only after a confirmed guest (D5)', () {
+  test('a reload keeps the shell only after a confirmed guest', () {
     const loading = UserState(status: StateStatus.loading());
     expect(_names(loading, lastSettledWasGuest: true), [
       MainNavigationRoute.name,
@@ -44,13 +44,13 @@ void main() {
     );
   });
 
-  test('opens the shell for a guest (BRQ-01 R18, AC21)', () {
+  test('opens the shell for a guest', () {
     expect(_names(const UserState(status: StateStatus.success())), [
       MainNavigationRoute.name,
     ]);
   });
 
-  test('never holds the sign-in flow or the registration (AC22)', () {
+  test('never holds the sign-in flow or the registration', () {
     for (final state in [
       const UserState(),
       const UserState(status: StateStatus.loading()),
@@ -78,7 +78,7 @@ void main() {
     );
   });
 
-  test('routes each account status to its screen (BRQ-01 A19)', () {
+  test('routes each account status to its screen', () {
     UserState with_(UserStatus status) => UserState(
       user: _user(status: status),
       status: const StateStatus.success(),

@@ -89,7 +89,7 @@ void main() {
     );
   });
 
-  testWidgets('preparing: shows the status and no new request (A10)', (
+  testWidgets('preparing: shows the status and no new request', (
     tester,
   ) async {
     await pump(tester, loaded(exportOf(DataExportStatus.preparing)));
@@ -135,7 +135,7 @@ void main() {
     expect(find.textContaining('request again after'), findsOneWidget);
   });
 
-  testWidgets('expired and 24 h passed: a new request is possible (A12)', (
+  testWidgets('expired and 24 h passed: a new request is possible', (
     tester,
   ) async {
     await pump(

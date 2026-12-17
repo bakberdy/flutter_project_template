@@ -272,12 +272,6 @@ abstract class ClientAuthLocalizations {
   /// **'Registration'**
   String get registrationTitle;
 
-  /// No description provided for @registrationStep.
-  ///
-  /// In en, this message translates to:
-  /// **'Step {current} of {total}'**
-  String registrationStep(int current, int total);
-
   /// No description provided for @registrationLoadingTitle.
   ///
   /// In en, this message translates to:
@@ -329,13 +323,13 @@ abstract class ClientAuthLocalizations {
   /// Summary of the Terms of Service shown in the document sheet until the full text is available (Story 101.3, D3).
   ///
   /// In en, this message translates to:
-  /// **'The Terms of Service set out how the app works: who may use it (people aged 18 and over), how events are published and joined, what content is not allowed and what happens when the rules are broken. {appName} does not organize events; the organizer of each event is responsible for it.'**
+  /// **'The Terms of Service set out how the app works: who may use it, how events are published and joined, what content is not allowed and what happens when the rules are broken. {appName} does not organize events; the organizer of each event is responsible for it.'**
   String registrationTermsSummary(String appName);
 
   /// Summary of the Privacy Policy shown in the document sheet until the full text is available (Story 101.3, D3).
   ///
   /// In en, this message translates to:
-  /// **'The Privacy Policy explains which personal data {appName} processes (your phone number, name, date of birth, city and interests), why it is needed, how long it is kept and how you can download or delete it. Your date of birth and phone number are never shown to other people. Product analytics is anonymous.'**
+  /// **'The Privacy Policy explains which personal data {appName} processes (your phone number and name), why it is needed, how long it is kept and how you can download or delete it. Your phone number is never shown to other people. Product analytics is anonymous.'**
   String registrationPrivacySummary(String appName);
 
   /// Mandatory consent C1; a checkbox, unticked by default (BRQ-01 S5.2, R9).
@@ -367,48 +361,6 @@ abstract class ClientAuthLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get registrationContinue;
-
-  /// No description provided for @registrationBirthDateHeadline.
-  ///
-  /// In en, this message translates to:
-  /// **'Your date of birth'**
-  String get registrationBirthDateHeadline;
-
-  /// No description provided for @registrationBirthDateDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The app is for people aged {age} and over. Your date of birth is never shown to other people.'**
-  String registrationBirthDateDescription(int age);
-
-  /// No description provided for @registrationBirthDateLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Date of birth'**
-  String get registrationBirthDateLabel;
-
-  /// Confirms the day in the date-of-birth picker.
-  ///
-  /// In en, this message translates to:
-  /// **'Select'**
-  String get registrationBirthDateConfirm;
-
-  /// Stop screen of a date of birth under 18 (BRQ-01 A14, AC10).
-  ///
-  /// In en, this message translates to:
-  /// **'The app is for adults only'**
-  String get registrationUnderAgeTitle;
-
-  /// No description provided for @registrationUnderAgeDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'You must be {age} or older to create an account. No account has been created.'**
-  String registrationUnderAgeDescription(int age);
-
-  /// No description provided for @registrationUnderAgeBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to the app'**
-  String get registrationUnderAgeBack;
 
   /// No description provided for @registrationProfileHeadline.
   ///
@@ -458,24 +410,6 @@ abstract class ClientAuthLocalizations {
   /// **'This name is not allowed by the Community Rules. Choose another one.'**
   String get registrationNameNotAllowed;
 
-  /// No description provided for @registrationInterestsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Interests'**
-  String get registrationInterestsTitle;
-
-  /// No description provided for @registrationInterestsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Optional. Choose what you would like to see in the feed.'**
-  String get registrationInterestsDescription;
-
-  /// No description provided for @registrationCityLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'City'**
-  String get registrationCityLabel;
-
   /// No description provided for @registrationSubmit.
   ///
   /// In en, this message translates to:
@@ -488,24 +422,6 @@ abstract class ClientAuthLocalizations {
   /// **'Accept the Terms of Service and the Privacy Policy to continue.'**
   String get registrationErrorConsentRequired;
 
-  /// UNDER_MINIMUM_AGE from the backend (BRQ-01 A14).
-  ///
-  /// In en, this message translates to:
-  /// **'You must be {age} or older to create an account.'**
-  String registrationErrorUnderAge(int age);
-
-  /// REGISTRATION_BLOCKED with the flag end (BRQ-01 A14).
-  ///
-  /// In en, this message translates to:
-  /// **'Registration with this number is unavailable until {date}.'**
-  String registrationErrorBlocked(String date);
-
-  /// REGISTRATION_BLOCKED without the flag end.
-  ///
-  /// In en, this message translates to:
-  /// **'Registration with this number is temporarily unavailable.'**
-  String get registrationErrorBlockedNoDate;
-
   /// REGISTRATION_TOKEN_INVALID; the flow returns to the phone step (D6).
   ///
   /// In en, this message translates to:
@@ -517,12 +433,6 @@ abstract class ClientAuthLocalizations {
   /// In en, this message translates to:
   /// **'The documents have been updated. Close the registration and start it again.'**
   String get registrationErrorDocumentsChanged;
-
-  /// CATALOG_ITEM_INVALID.
-  ///
-  /// In en, this message translates to:
-  /// **'The selected city or interests are no longer available. Choose again.'**
-  String get registrationErrorCatalogInvalid;
 
   /// IDENTITY_ALREADY_REGISTERED.
   ///
@@ -551,7 +461,7 @@ abstract class ClientAuthLocalizations {
   /// Summary of the personal-data consent shown in the document sheet (Story 101.3, D3).
   ///
   /// In en, this message translates to:
-  /// **'By giving this consent you allow {appName} to process your phone number, name, date of birth, city and interests to create and run your account. You can withdraw it by deleting your account.'**
+  /// **'By giving this consent you allow {appName} to process your phone number and name to create and run your account. You can withdraw it by deleting your account.'**
   String registrationPersonalDataSummary(String appName);
 
   /// Opens the marketing consent given with C5 (BRQ-01 R9, D4).
@@ -565,12 +475,6 @@ abstract class ClientAuthLocalizations {
   /// In en, this message translates to:
   /// **'With this consent {appName} may send you news about the app and offers. It is optional, does not affect your account and can be withdrawn at any time.'**
   String registrationMarketingSummary(String appName);
-
-  /// Stop screen of REGISTRATION_BLOCKED (BRQ-01 A14, AC10).
-  ///
-  /// In en, this message translates to:
-  /// **'Registration is unavailable'**
-  String get registrationBlockedTitle;
 
   /// RATE_LIMITED with a retry time on another day.
   ///
@@ -691,102 +595,6 @@ abstract class ClientAuthLocalizations {
   /// In en, this message translates to:
   /// **'These accounts cannot be linked.'**
   String get phoneVerificationLinkNotAllowed;
-
-  /// App bar title of the risk acknowledgment (Story 104.1).
-  ///
-  /// In en, this message translates to:
-  /// **'Before you join'**
-  String get riskAckTitle;
-
-  /// App bar title of the organizer acknowledgment (Story 104.1).
-  ///
-  /// In en, this message translates to:
-  /// **'Before you publish'**
-  String get riskAckOrganizerTitle;
-
-  /// Headline of the risk acknowledgment (BRQ-01 S6.1).
-  ///
-  /// In en, this message translates to:
-  /// **'You take part at your own risk'**
-  String get riskAckHeadline;
-
-  /// The risk acknowledgment text (BRQ-01 S6.1, R14). It must not use the words safe, verified or checked.
-  ///
-  /// In en, this message translates to:
-  /// **'{appName} does not organize or vet events and gives no guarantee about what happens at them. You take part at your own risk. The Organizer is responsible for the event.'**
-  String riskAckBody(String appName);
-
-  /// The organizer acknowledgment text (BRQ-01 S6.2). It must match the real review process: BRQ-04 S4, S5 step 4, A12–A14, BR-014.
-  ///
-  /// In en, this message translates to:
-  /// **'{appName} does not organize events. {appName} may review a public event before it appears in the feed, and always does for an event for two people or with a gender restriction; it may also hide or remove an event that breaks the rules. A review gives no guarantee about the event, the venue or the people who come. As the Organizer you are responsible for your event and you accept the Organizer Terms.'**
-  String riskAckOrganizerBody(String appName);
-
-  /// Opens the Community Rules (BRQ-01 S6.1).
-  ///
-  /// In en, this message translates to:
-  /// **'Community Rules'**
-  String get riskAckCommunityRulesLink;
-
-  /// Opens the Organizer Terms (BRQ-01 S6.2).
-  ///
-  /// In en, this message translates to:
-  /// **'Organizer Terms'**
-  String get riskAckOrganizerTermsLink;
-
-  /// Summary of the Community Rules shown in the document sheet until the full text is available (Story 104.1).
-  ///
-  /// In en, this message translates to:
-  /// **'The Community Rules describe how people treat each other at and around events: respect, no harassment, no hate, no illegal content, and what happens when a report is made. Anyone who breaks them may lose access to the app.'**
-  String get riskAckCommunityRulesSummary;
-
-  /// Summary of the Organizer Terms (Story 104.1).
-  ///
-  /// In en, this message translates to:
-  /// **'The Organizer Terms describe what an Organizer is responsible for: the accuracy of the event description, the place and the people who attend, and following the Community Rules. {appName} does not organize or guarantee events.'**
-  String riskAckOrganizerTermsSummary(String appName);
-
-  /// The required checkbox of the risk acknowledgment (BRQ-01 S6.2, A21).
-  ///
-  /// In en, this message translates to:
-  /// **'I have read this and accept it'**
-  String get riskAckCheckboxLabel;
-
-  /// No description provided for @riskAckCheckboxDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Required'**
-  String get riskAckCheckboxDescription;
-
-  /// Accepts the acknowledgment.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get riskAckContinue;
-
-  /// Declines the acknowledgment; the join is not completed (BRQ-01 A21).
-  ///
-  /// In en, this message translates to:
-  /// **'Not now'**
-  String get riskAckDecline;
-
-  /// Error state title of the acknowledgment.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not open this step'**
-  String get riskAckLoadErrorTitle;
-
-  /// Loading state title of the acknowledgment.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading'**
-  String get riskAckLoadingTitle;
-
-  /// Snackbar when the acknowledgment could not be stored.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save your answer. Try again.'**
-  String get riskAckSaveFailed;
 
   /// Title of the dismissible banner shown when a newer app version exists (BRQ-01 S9.2).
   ///

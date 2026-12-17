@@ -13,15 +13,6 @@ part 'user_deletion_preview_response.g.dart';
 )
 class UserDeletionPreviewResponse {
   const UserDeletionPreviewResponse({
-    /// Future events that will be cancelled. Trace BRQ-02 S5.1.
-    required this.futureOrganizedEvents,
-
-    /// Participants of those events who will be notified.
-    required this.notifiedParticipants,
-    required this.activeJoins,
-    required this.waitlistEntries,
-
-    /// Trace BRQ-02 R7.
     required this.erasureWorkingDays,
     this.additionalProperties = const {},
   });
@@ -29,45 +20,6 @@ class UserDeletionPreviewResponse {
   factory UserDeletionPreviewResponse.fromJson(Map<String, Object?> json) =>
       _$UserDeletionPreviewResponseFromJson(json);
 
-  /// Future events that will be cancelled. Trace BRQ-02 S5.1.
-  @JsonKey(
-    name: "future_organized_events",
-    required: true,
-    disallowNullValue: true,
-    fromJson: UserDeletionPreviewResponse._read_futureOrganizedEvents,
-    toJson: UserDeletionPreviewResponse._write_futureOrganizedEvents,
-  )
-  final int futureOrganizedEvents;
-
-  /// Participants of those events who will be notified.
-  @JsonKey(
-    name: "notified_participants",
-    required: true,
-    disallowNullValue: true,
-    fromJson: UserDeletionPreviewResponse._read_notifiedParticipants,
-    toJson: UserDeletionPreviewResponse._write_notifiedParticipants,
-  )
-  final int notifiedParticipants;
-
-  @JsonKey(
-    name: "active_joins",
-    required: true,
-    disallowNullValue: true,
-    fromJson: UserDeletionPreviewResponse._read_activeJoins,
-    toJson: UserDeletionPreviewResponse._write_activeJoins,
-  )
-  final int activeJoins;
-
-  @JsonKey(
-    name: "waitlist_entries",
-    required: true,
-    disallowNullValue: true,
-    fromJson: UserDeletionPreviewResponse._read_waitlistEntries,
-    toJson: UserDeletionPreviewResponse._write_waitlistEntries,
-  )
-  final int waitlistEntries;
-
-  /// Trace BRQ-02 R7.
   @JsonKey(
     name: "erasure_working_days",
     required: true,
@@ -77,13 +29,7 @@ class UserDeletionPreviewResponse {
   )
   final UserDeletionPreviewResponseErasureWorkingDays erasureWorkingDays;
 
-  static const _knownKeys = <String>{
-    "future_organized_events",
-    "notified_participants",
-    "active_joins",
-    "waitlist_entries",
-    "erasure_working_days",
-  };
+  static const _knownKeys = <String>{"erasure_working_days"};
 
   @JsonKey(
     readValue: UserDeletionPreviewResponse._extras,
@@ -91,22 +37,6 @@ class UserDeletionPreviewResponse {
     includeToJson: false,
   )
   final Map<String, Object?> additionalProperties;
-
-  static int _read_futureOrganizedEvents(Object? value) => value as int;
-
-  static Object? _write_futureOrganizedEvents(int value) => value;
-
-  static int _read_notifiedParticipants(Object? value) => value as int;
-
-  static Object? _write_notifiedParticipants(int value) => value;
-
-  static int _read_activeJoins(Object? value) => value as int;
-
-  static Object? _write_activeJoins(int value) => value;
-
-  static int _read_waitlistEntries(Object? value) => value as int;
-
-  static Object? _write_waitlistEntries(int value) => value;
 
   static UserDeletionPreviewResponseErasureWorkingDays _read_erasureWorkingDays(
     Object? value,

@@ -1,15 +1,9 @@
 // The own profile is hosted in an app tab (`UserProfileScreen` of
 // `lib/src/profile_tab`), whose route needs the tab around it. This is the same
 // composition, test-only: the blocs the tab creates, the photo actions, the
-// own profile and pull to refresh, behind a route the pump can open. The
-// commercial host adds the "I organize commercially" group of
-// `CommercialScreen` under it, so a test sees the switch and its label
-// together. Edit and Settings go through the router
-// like in the app.
+// own profile and pull to refresh, behind a route the pump can open. Edit and
+// Settings go through the router like in the app.
 import 'package:auto_route/auto_route.dart';
-import 'package:client_profile/client_profile.dart';
-import 'package:client_profile/src/features/commercial/presentation/blocs/commercial/commercial_bloc.dart';
-import 'package:client_profile/src/features/commercial/presentation/widgets/commercial_status_group.dart';
 import 'package:client_profile/src/features/own_profile/presentation/blocs/own_profile/own_profile_bloc.dart';
 import 'package:client_profile/src/features/own_profile/presentation/widgets/own_profile_view.dart';
 import 'package:client_profile/src/features/profile_editor/presentation/screens/profile_editor_screen.dart';
@@ -25,7 +19,6 @@ import 'package:shared/shared.dart';
 /// Settings is recorded by the shell as an unknown path).
 abstract final class OwnProfileTestPaths {
   static const host = '/own-profile-host';
-  static const commercial = '/commercial-host';
   static const editor = '/profile-editor-host';
   static const settings = '/settings-host';
 }
@@ -36,18 +29,9 @@ final NamedRouteDef ownProfileHostRoute = NamedRouteDef(
   builder: (context, data) => const OwnProfileHost().wrappedRoute(context),
 );
 
-final NamedRouteDef commercialHostRoute = NamedRouteDef(
-  name: 'CommercialHostRoute',
-  path: OwnProfileTestPaths.commercial,
-  builder: (context, data) =>
-      const OwnProfileHost(commercial: true).wrappedRoute(context),
-);
-
-/// The Profile tab body (`UserProfileScreen`) without "My requests".
+/// The Profile tab body (`UserProfileScreen`).
 class OwnProfileHost extends StatelessWidget implements AutoRouteWrapper {
-  const OwnProfileHost({this.commercial = false, super.key});
-
-  final bool commercial;
+  const OwnProfileHost({super.key});
 
   @override
   Widget wrappedRoute(BuildContext context) => MultiBlocProvider(
@@ -57,17 +41,12 @@ class OwnProfileHost extends StatelessWidget implements AutoRouteWrapper {
             context.di<OwnProfileBloc>()..add(const OwnProfileEvent.started()),
       ),
       BlocProvider(create: (context) => context.di<ProfilePhotosBloc>()),
-      BlocProvider(create: (context) => context.di<CommercialBloc>()),
     ],
     child: this,
   );
 
-  static ProfilePhoto? _photoOf(BuildContext context, PhotoKind kind) {
-    final profile = context.read<OwnProfileBloc>().state.profile;
-    final image = switch (kind) {
-      PhotoKind.avatar => profile?.avatar,
-      PhotoKind.cover => profile?.cover,
-    };
+  static ProfilePhoto? _photoOf(BuildContext context) {
+    final image = context.read<OwnProfileBloc>().state.profile?.avatar;
     return image == null
         ? null
         : ProfilePhoto(
@@ -87,7 +66,7 @@ class OwnProfileHost extends StatelessWidget implements AutoRouteWrapper {
           slivers: [
             SliverToBoxAdapter(
               child: ProfilePhotosHost(
-                photoOf: (kind) => _photoOf(context, kind),
+                photoOf: () => _photoOf(context),
                 builder: (context, photos) => OwnProfileView(
                   onSettings: () => context.router.pushPath(
                     OwnProfileTestPaths.settings,
@@ -99,41 +78,11 @@ class OwnProfileHost extends StatelessWidget implements AutoRouteWrapper {
                 ),
               ),
             ),
-            if (commercial)
-              const SliverToBoxAdapter(
-                child: DsListView(groups: [_CommercialGroup()]),
-              ),
           ],
         ),
       ),
     );
   }
-}
-
-/// The group, only once the profile is loaded.
-class _CommercialGroup extends StatelessWidget implements DsGroupedRow {
-  const _CommercialGroup();
-
-  @override
-  bool get hasLeading => false;
-
-  @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<OwnProfileBloc, OwnProfileState>(
-        buildWhen: (previous, current) =>
-            previous.profile?.isCommercial != current.profile?.isCommercial ||
-            previous.profile?.isCommercialSetByModerator !=
-                current.profile?.isCommercialSetByModerator ||
-            (previous.profile == null) != (current.profile == null),
-        builder: (context, state) {
-          final profile = state.profile;
-          if (profile == null) return const SizedBox.shrink();
-          return CommercialStatusGroup(
-            isCommercial: profile.isCommercial,
-            setByModerator: profile.isCommercialSetByModerator,
-          );
-        },
-      );
 }
 
 /// The profile editor as its route does in the app (the screen wraps its own

@@ -4,7 +4,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'media_image.g.dart';
 
-/// An uploaded image ready to display. Trace BRQ-02 R12, BRQ-04 R7.
+/// An uploaded image ready to display.
 @JsonSerializable(
   explicitToJson: true,
   includeIfNull: true,

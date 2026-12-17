@@ -45,10 +45,6 @@ index_generator:
       file_name: ui_mobile
       include:
         - src/mobile/**.dart
-    - directory_path: lib
-      file_name: ui_desktop
-      include:
-        - src/desktop/**.dart
 
 flutter:
   generate: true

@@ -5,7 +5,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shared/shared.dart';
 
-/// Consent C5 "Recommendations and news" (BRQ-10 S2, R3, A8), faked at the
+/// Consent C5 "Recommendations and news", faked at the
 /// `MarketingConsentStore` contract of `shared`.
 ///
 /// The consent store belongs to `client_preferences` and its data source
@@ -13,8 +13,8 @@ import 'package:shared/shared.dart';
 /// settings test that needs C5 seeded installs this one into the started
 /// container with `installFakeMarketingConsent`, BEFORE the screen is
 /// pumped (the use case that reads it resolves the store when it first
-/// runs). It plays the server's rules: off by default (AC6), only a
-/// signed-in viewer is let in, and a change is recorded (AC7).
+/// runs). It plays the server's rules: off by default, only a
+/// signed-in viewer is let in, and a change is recorded.
 class FakeMarketingConsentStore implements MarketingConsentStore {
   FakeMarketingConsentStore(
     this._session, {
@@ -28,10 +28,10 @@ class FakeMarketingConsentStore implements MarketingConsentStore {
   /// The consent now.
   bool granted;
 
-  /// The 7-day limit (BRQ-10 R3).
+  /// The 7-day limit.
   int maxPerWeek;
 
-  /// The text changed materially and the consent was withdrawn (A8).
+  /// The text changed materially and the consent was withdrawn.
   bool resetForNewText;
 
   /// The operations a test holds, counts or fails with `FakeCallControl`.

@@ -10,12 +10,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
 /// Resumes what a guest was about to do once sign-in or registration has
-/// completed and the user is loaded (BRQ-01 S2, S11, R4, A5, A26, AC4;
-/// Story 101.7, D4, D6). The session start of the app calls [resume] with
-/// the loaded user, after the flow has left the navigator.
+/// completed and the user is loaded. The session start of the app calls
+/// [resume] with the loaded user, after the flow has left the navigator.
 ///
-/// - A tab is selected in the shell through [selectTab]; a profile or a
-///   request opens through [openPath].
+/// - A tab is selected in the shell through [selectTab]; a destination
+///   without a screen in this app is dropped.
 /// - An action with a registered handler is offered behind a prompt and
 ///   runs only on Confirm; Cancel or dismissing drops it. A handler that
 ///   throws shows an error Snackbar. The intent is removed when taken, so
@@ -25,25 +24,21 @@ import 'package:shared/shared.dart';
 /// - A second call while one is running returns at once, so the prompt is
 ///   never shown twice.
 class PendingIntentCoordinator {
-  /// The use cases and the log are the module's own; they are read from the
-  /// container unless a caller passes them.
+  /// The use cases are the module's own; they are read from the container
+  /// unless a caller passes them.
   PendingIntentCoordinator({
     required this.handlers,
-    required this.openPath,
     required this.selectTab,
     required this.dropTab,
     required this.context,
     ResolvePendingIntentUseCase? resolveUseCase,
     ClearPendingIntentUseCase? clearUseCase,
-    Talker? talker,
   }) : _resolveUseCase = resolveUseCase ?? sl<ResolvePendingIntentUseCase>(),
-       _clearUseCase = clearUseCase ?? sl<ClearPendingIntentUseCase>(),
-       _talker = talker ?? sl<Talker>();
+       _clearUseCase = clearUseCase ?? sl<ClearPendingIntentUseCase>();
 
   bool _running = false;
 
   final PendingActionRegistry handlers;
-  final void Function(String path) openPath;
 
   /// Asks the shell to select a tab.
   final void Function(ClientMainTab tab) selectTab;
@@ -56,7 +51,6 @@ class PendingIntentCoordinator {
 
   final ResolvePendingIntentUseCase _resolveUseCase;
   final ClearPendingIntentUseCase _clearUseCase;
-  final Talker _talker;
 
   /// The user signed in or registered and is loaded: resumes the pending
   /// intent, if any.
@@ -94,22 +88,11 @@ class PendingIntentCoordinator {
 
   void _open(PendingDestination destination) {
     switch (destination) {
-      case PendingRequestDestination(:final requestId):
-        _openPath(ClientProfilePaths.requestDetailOf(requestId));
       case PendingTabDestination(:final tab):
         selectTab(tab);
-      case PendingProfileDestination(:final userId):
-        _openPath(ClientProfilePaths.publicProfileOf(userId));
-    }
-  }
-
-  /// Without an opener the shell stays where it is; a failing opener is
-  /// logged and the shell stays too.
-  void _openPath(String path) {
-    try {
-      openPath(path);
-    } on Object catch (error, stackTrace) {
-      _talker.error('Pending route failed', error, stackTrace);
+      case PendingProfileDestination() || PendingRequestDestination():
+        // No screen for it: the shell stays where it is.
+        dropTab();
     }
   }
 

@@ -5,22 +5,13 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Fills the registration that is open in the real app up to its last step
-/// (BRQ-01 S5.1-S5.4): the mandatory consent, an adult's date of birth, the
-/// name. The date goes through the field's own callback: the calendar is
-/// tested in `client_auth`.
+/// Fills the registration that is open in the real app up to its last step:
+/// the mandatory consent, then the name.
 Future<void> fillRegistrationThroughTheApp(WidgetTester tester) async {
   final l10n = await ClientAuthLocalizations.delegate.load(const Locale('en'));
   final next = find.widgetWithText(DsButton, l10n.registrationContinue);
 
   await tapVisible(tester, find.text(l10n.registrationC1Label));
-  await tapVisible(tester, next);
-
-  tester
-      .widget<DsDateField>(find.byType(DsDateField))
-      .onChanged
-      ?.call(DateTime(1990, 5, 17));
-  await settleApp(tester);
   await tapVisible(tester, next);
 
   await tester.enterText(

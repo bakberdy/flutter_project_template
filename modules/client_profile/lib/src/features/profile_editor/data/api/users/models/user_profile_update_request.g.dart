@@ -13,36 +13,12 @@ UserProfileUpdateRequest _$UserProfileUpdateRequestFromJson(
 ) {
   $checkKeys(
     json,
-    allowedKeys: const [
-      'display_name',
-      'interest_ids',
-      'spoken_languages',
-      'city_id',
-    ],
-    disallowNullValues: const [
-      'display_name',
-      'interest_ids',
-      'spoken_languages',
-      'city_id',
-    ],
+    allowedKeys: const ['display_name'],
+    disallowNullValues: const ['display_name'],
   );
-  return UserProfileUpdateRequest(
-    displayName: json['display_name'] as String?,
-    interestIds: (json['interest_ids'] as List<dynamic>?)
-        ?.map((e) => e as String)
-        .toList(),
-    spokenLanguages: (json['spoken_languages'] as List<dynamic>?)
-        ?.map((e) => e as String)
-        .toList(),
-    cityId: json['city_id'] as String?,
-  );
+  return UserProfileUpdateRequest(displayName: json['display_name'] as String?);
 }
 
 Map<String, dynamic> _$UserProfileUpdateRequestToJson(
   UserProfileUpdateRequest instance,
-) => <String, dynamic>{
-  'display_name': ?instance.displayName,
-  'interest_ids': ?instance.interestIds,
-  'spoken_languages': ?instance.spokenLanguages,
-  'city_id': ?instance.cityId,
-};
+) => <String, dynamic>{'display_name': ?instance.displayName};

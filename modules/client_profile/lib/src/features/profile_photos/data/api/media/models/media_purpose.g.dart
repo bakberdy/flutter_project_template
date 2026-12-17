@@ -8,10 +8,4 @@ part of 'media_purpose.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-const _$MediaPurposeEnumMap = {
-  MediaPurpose.avatar: 'avatar',
-  MediaPurpose.cover: 'cover',
-  MediaPurpose.eventPhoto: 'event_photo',
-  MediaPurpose.reportEvidence: 'report_evidence',
-  MediaPurpose.placePhoto: 'place_photo',
-};
+const _$MediaPurposeEnumMap = {MediaPurpose.avatar: 'avatar'};

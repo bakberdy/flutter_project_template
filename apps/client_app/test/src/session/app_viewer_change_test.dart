@@ -1,79 +1,43 @@
 import 'package:client_app/app/app.dart';
 import 'package:client_app/di/session_module.dart';
-import 'package:client_events/client_events.dart';
-import 'package:client_feed/client_feed.dart';
-import 'package:client_test_support/client_test_support.dart';
+import 'package:client_app/gen/l10n/client_app_localizations.dart';
+import 'package:client_notifications/client_notifications.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
 import 'package:client_test_support/src/client_app/client_app_shell_finders.dart';
 import 'package:client_test_support/src/client_app/client_app_sign_in.dart';
-import 'package:core/core.dart';
-import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
-/// Screens opened by a guest follow the sign-in and the sign-out (BRQ-01 S2,
-/// AC4).
+/// The tabs follow the sign-in and the sign-out: the guest wall of a tab gives
+/// way to the screen of the signed-in user, and back.
 const _en = Locale('en');
 
-Finder _button(String label) => find.byWidgetPredicate(
-  (widget) => widget is DsButton && widget.label == label,
-  description: 'DsButton "$label"',
-);
-
 void main() {
-  testWidgets('the event page opened as a guest offers the signed-in action '
-      'after sign-in, also when the prompt is dismissed', (tester) async {
-    final events = await ClientEventsLocalizations.delegate.load(_en);
-    final app = await pumpClientApp(
-      tester,
-      app: const App(),
-      registerApp: registerSessionObjects,
-      seed: (_) async => sl<FakeEventWorld>().seedEvent(),
+  testWidgets('the Notifications tab shows the wall to a guest, the list '
+      'after sign-in and the wall again after sign-out', (tester) async {
+    final l10n = await ClientAppLocalizations.delegate.load(_en);
+    final notifications = await ClientNotificationsLocalizations.delegate.load(
+      _en,
     );
-    await app.open(ClientEventsPaths.eventPageOf('e-1'));
-    await tapVisible(tester, _button(events.eventActionJoin));
-    await signInThroughTheApp(tester);
-    // The resume prompt is dismissed.
-    await tester.binding.handlePopRoute();
-    await settleApp(tester);
-
-    final reads = FakeCallControl.instance.calls(
-      FakeParticipationRemoteDataSource.joinOp,
-    );
-    expect(reads, 0);
-    await tapVisible(tester, _button(events.eventActionJoin));
-
-    expect(
-      FakeCallControl.instance.calls(FakeParticipationRemoteDataSource.joinOp),
-      1,
-      reason: 'the Join of a signed-in viewer joins',
-    );
-  });
-
-  testWidgets('the feed shows the signed-in header after sign-in and the '
-      'guest one after sign-out', (tester) async {
-    final feed = await ClientFeedLocalizations.delegate.load(_en);
     final app = await pumpClientApp(
       tester,
       app: const App(),
       registerApp: registerSessionObjects,
     );
-    expect(find.text(feed.feedTitleGuest), findsOneWidget);
-    expect(find.text(feed.feedChipAll), findsOneWidget);
+    await tapMainTab(tester, l10n.mainNavigationNotifications);
+    expect(find.text(notifications.notificationsWallTitle), findsOneWidget);
 
     await app.open(ClientAuthPaths.signInWith());
     await signInThroughTheApp(tester);
 
-    expect(app.shows('FeedTabRoute'), isTrue);
-    expect(find.text(feed.feedTitleUser), findsOneWidget);
-    expect(find.text(feed.feedChipForYou), findsOneWidget);
-    expect(find.text(feed.feedTitleGuest), findsNothing);
+    expect(app.shows('NotificationsTabRoute'), isTrue);
+    expect(find.text(notifications.notificationsWallTitle), findsNothing);
 
     await signOutThroughTheApp(tester);
 
-    expect(find.text(feed.feedTitleGuest), findsOneWidget);
-    expect(find.text(feed.feedChipAll), findsOneWidget);
-    expect(find.text(feed.feedTitleUser), findsNothing);
+    expect(app.shows('HomeTabRoute'), isTrue);
+    await tapMainTab(tester, l10n.mainNavigationNotifications);
+    expect(find.text(notifications.notificationsWallTitle), findsOneWidget);
   });
 }

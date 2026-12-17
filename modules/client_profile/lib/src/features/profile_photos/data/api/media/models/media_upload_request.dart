@@ -14,13 +14,10 @@ part 'media_upload_request.g.dart';
 )
 class MediaUploadRequest {
   const MediaUploadRequest({
-    /// place_photo is uploaded by staff only (BRQ-13 S6). Trace BRQ-02 R12, BRQ-04 R7, BRQ-11 4.7.
     required this.purpose,
-
-    /// Trace BRQ-02 R12, BRQ-04 R7.
     required this.contentType,
 
-    /// ≤ 10 MB; ≤ 5 MB (5242880) for report_evidence. Trace BRQ-02 R12, BRQ-11 4.7.
+    /// At most 10 MB.
     required this.sizeBytes,
     this.additionalProperties = const {},
   });
@@ -28,7 +25,6 @@ class MediaUploadRequest {
   factory MediaUploadRequest.fromJson(Map<String, Object?> json) =>
       _$MediaUploadRequestFromJson(json);
 
-  /// place_photo is uploaded by staff only (BRQ-13 S6). Trace BRQ-02 R12, BRQ-04 R7, BRQ-11 4.7.
   @JsonKey(
     required: true,
     disallowNullValue: true,
@@ -37,7 +33,6 @@ class MediaUploadRequest {
   )
   final MediaPurpose purpose;
 
-  /// Trace BRQ-02 R12, BRQ-04 R7.
   @JsonKey(
     name: "content_type",
     required: true,
@@ -47,7 +42,7 @@ class MediaUploadRequest {
   )
   final MediaContentType contentType;
 
-  /// ≤ 10 MB; ≤ 5 MB (5242880) for report_evidence. Trace BRQ-02 R12, BRQ-11 4.7.
+  /// At most 10 MB.
   @JsonKey(
     name: "size_bytes",
     required: true,

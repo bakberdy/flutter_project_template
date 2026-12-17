@@ -13,11 +13,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// Deleting the account (BRQ-02 S5, R7, AC8, A7): what will happen, then a
+/// Deleting the account: what will happen, then a
 /// Dialog to confirm (irreversible). When the deletion is requested the
 /// client app is told through the `AccountDeletionHandler` with the latest date
 /// of erasure; it ends the session and shows the deletion-pending state
-/// (BRQ-01 A19).
+///.
 @RoutePage()
 class DeleteAccountScreen extends StatelessWidget implements AutoRouteWrapper {
   const DeleteAccountScreen({@queryParam this.reason, super.key});
@@ -144,11 +144,6 @@ class _Consequences extends StatelessWidget {
     final text = context.dsText;
     final scheme = context.dsColors;
     final lines = [
-      l10n.deleteAccountEvents(
-        preview.futureOrganizedEvents,
-        preview.notifiedParticipants,
-      ),
-      l10n.deleteAccountJoins(preview.activeJoins, preview.waitlistEntries),
       l10n.deleteAccountErasure(preview.erasureWorkingDays),
       l10n.deleteAccountDeletedUser,
     ];
@@ -179,8 +174,7 @@ class _Consequences extends StatelessWidget {
   }
 }
 
-/// The sticky actions (Figma `Последствия удаления`): the destructive Delete
-/// (S5 step 1).
+/// The sticky actions: the destructive Delete.
 class _DeleteActions extends StatelessWidget {
   const _DeleteActions({required this.onDelete});
 

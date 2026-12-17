@@ -1,6 +1,5 @@
-// BRQ-10 S1, S2 step 3, S4, A1, A12, AC3, AC4, AC13 and Stories 110.2 and
-// 110.3 on the real push prompt banner (above the center list), the real
-// `PushHost`, bloc, use cases and repositories. Faked: the remote data
+// The push prompt banner (above the center list), the real `PushHost`, bloc,
+// use cases and repositories. Faked: the remote data
 // sources and, at the module's `PushGateway` contract, the OS and the push
 // service (the plugins are not mocked).
 import 'package:client_notifications/client_notifications.dart';
@@ -52,21 +51,19 @@ PushMessage _push(
   actions: actions,
   target: NotificationTarget(
     type: NotificationTargetType.fromKey(type.targetType),
-    eventId: 'e-1',
-    requestId: type.requestId,
-    decisionId: type.decisionId,
   ),
 );
 
-PushMessage _eventPush({String id = 'n-1', String type = 'reminder_24h'}) =>
-    PushMessage(
-      notificationId: id,
-      type: NotificationKind.fromKey(type),
-      target: const NotificationTarget(
-        type: NotificationTargetType.event,
-        eventId: 'e-1',
-      ),
-    );
+PushMessage _settingsPush({
+  String id = 'n-1',
+  String type = 'marketing_recommendation',
+}) => PushMessage(
+  notificationId: id,
+  type: NotificationKind.fromKey(type),
+  target: const NotificationTarget(
+    type: NotificationTargetType.notificationSettings,
+  ),
+);
 
 /// What the screen under test hands back besides the shell.
 class _Hosted {
@@ -129,35 +126,35 @@ void main() {
     return _Hosted(env, shell, signedIn, opened);
   }
 
-  group('what the center says about push (S1 step 3, A1)', () {
+  group('what the center says about push', () {
     final matrix = <ShownWhen<PushPermission>>[
       ShownWhen(
         'the explanation before the OS dialog',
-        brq: 'BRQ-10 S1 step 3 (never asked); Story 110.2 D2',
+        brq: 'the user was never asked',
         when: {PushPermission.notAsked},
         finder: () => find.text(_en.pushExplainTitle),
       ),
       ShownWhen(
         'the "Turn on" and "Not now" actions',
-        brq: 'BRQ-10 S1 step 3; Story 110.2 D2',
+        brq: 'the user was never asked',
         when: {PushPermission.notAsked},
         finder: () => find.widgetWithText(DsButton, _en.pushExplainEnable),
       ),
       ShownWhen(
         'the denied banner',
-        brq: 'BRQ-10 A1 (one banner explains how to enable push)',
+        brq: 'push is denied',
         when: {PushPermission.denied},
         finder: () => find.text(_en.pushDeniedTitle),
       ),
       ShownWhen(
         'the way to the system settings',
-        brq: 'BRQ-10 A1; Story 110.2 D3',
+        brq: 'push is denied',
         when: {PushPermission.denied},
         finder: () => find.widgetWithText(DsButton, _en.pushDeniedOpenSettings),
       ),
       const ShownWhen(
         'any banner at all',
-        brq: 'BRQ-10 A1 (granted: nothing to explain)',
+        brq: 'a banner shows only when push needs attention',
         when: {PushPermission.notAsked, PushPermission.denied},
         finder: _banner,
       ),
@@ -201,7 +198,7 @@ void main() {
       expect(_banner(), findsNothing);
     });
 
-    testWidgets('items reach the center whatever the permission (AC4)', (
+    testWidgets('items reach the center whatever the permission', (
       tester,
     ) async {
       await startCenter(
@@ -294,7 +291,7 @@ void main() {
         routes: notificationCenterHostRoutes,
         path: notificationCenterWithPushHostPath,
       );
-      expect(_banner(), findsNothing, reason: 'no repeated prompt (A1)');
+      expect(_banner(), findsNothing, reason: 'no repeated prompt');
     });
 
     testWidgets('"Turn on" loads on its own button and succeeds', (
@@ -335,7 +332,7 @@ void main() {
     });
   });
 
-  group('denied for good: the way to the system settings (A1)', () {
+  group('denied for good: the way to the system settings', () {
     void denied() => _os.osPermission = PushPermission.denied;
 
     testWidgets('the OS dialog never opens again', (tester) async {
@@ -390,7 +387,7 @@ void main() {
         routes: notificationCenterHostRoutes,
         path: notificationCenterWithPushHostPath,
       );
-      expect(_banner(), findsNothing, reason: 'no repeated prompt (A1)');
+      expect(_banner(), findsNothing, reason: 'no repeated prompt');
     });
 
     testWidgets('"Open settings" loads on its own button and succeeds', (
@@ -418,7 +415,7 @@ void main() {
     });
   });
 
-  group('token registration (S1, 4.7)', () {
+  group('token registration', () {
     for (final permission in [
       PushPermission.granted,
       PushPermission.provisional,
@@ -491,7 +488,7 @@ void main() {
       expect(_tokens.registrations, isEmpty);
     });
 
-    testWidgets('the token goes with the device language (R5): en', (
+    testWidgets('the token goes with the device language: en', (
       tester,
     ) async {
       await startHosted(
@@ -502,7 +499,7 @@ void main() {
     });
 
     for (final language in const ['ru', 'kk']) {
-      testWidgets('the token goes with the device language (R5): $language', (
+      testWidgets('the token goes with the device language: $language', (
         tester,
       ) async {
         await startHosted(
@@ -558,10 +555,10 @@ void main() {
     });
   });
 
-  group('what a tapped push opens (S1 step 4)', () {
+  group('what a tapped push opens', () {
     for (final type in notificationTypeCases) {
       testWidgets(
-        '${type.code} ${type.key}: ${type.opens ?? 'nothing'} (${type.brq})',
+        '${type.code} ${type.key}: ${type.opens ?? 'nothing'}',
         (
           tester,
         ) async {
@@ -580,7 +577,7 @@ void main() {
     }
 
     testWidgets(
-      'an expired session: the path is handed over, nothing is read (FR-008)',
+      'an expired session: the path is handed over, nothing is read',
       (
         tester,
       ) async {
@@ -589,9 +586,9 @@ void main() {
           viewer: ClientViewer.guest,
           setUp: () => _server.add(id: 'n-1'),
         );
-        _os.tapPush(_eventPush());
+        _os.tapPush(_settingsPush());
         await settleClient(tester);
-        expect(hosted.opened, [ClientEventsPaths.eventPageOf('e-1')]);
+        expect(hosted.opened, [ClientNotificationsPaths.settings]);
         expect(
           FakeCallControl.instance.calls(
             FakeNotificationRemoteDataSource.markReadOp,
@@ -619,11 +616,11 @@ void main() {
         tester,
         setUp: () {
           _server.add(id: 'n-1');
-          _os.launchPush = _eventPush();
+          _os.launchPush = _settingsPush();
         },
       );
       await settleClient(tester);
-      expect(hosted.opened, [ClientEventsPaths.eventPageOf('e-1')]);
+      expect(hosted.opened, [ClientNotificationsPaths.settings]);
     });
   });
 
@@ -641,90 +638,27 @@ void main() {
         title: 'Arrived by push',
         ago: const Duration(minutes: -1),
       );
-      _os.receiveInForeground(_eventPush(id: 'b', type: 'event_changed'));
+      _os.receiveInForeground(_settingsPush(id: 'b', type: 'event_changed'));
       await settleClient(tester);
       expect(hosted.opened, isEmpty);
       expect(sl<NotificationUnreadTracker>().count, 2);
       expect(find.text('Arrived by push'), findsOneWidget);
     });
 
-    testWidgets('a chat push does not raise the Notifications badge (R6)', (
+    testWidgets('a chat push does not raise the Notifications badge', (
       tester,
     ) async {
       await startHosted(tester, setUp: () => _server.add(id: 'a'));
-      _server.add(id: 'chat', type: 'chat_message', targetType: 'chat');
-      _os.receiveInForeground(_eventPush(id: 'chat', type: 'chat_message'));
+      _server.add(id: 'chat', type: 'chat_message');
+      _os.receiveInForeground(_settingsPush(id: 'chat', type: 'chat_message'));
       await settleClient(tester);
       expect(sl<NotificationUnreadTracker>().count, 1);
     });
   });
 
-  group('inline actions and reminders (S4, AC3, AC13)', () {
-    void seedGoing({bool going = true}) {
-      final world = sl<FakeEventWorld>();
-      world.seedEvent(
-        startAt: world.now().add(const Duration(hours: 20)),
-        relation: going ? FakeEventRelation.going : FakeEventRelation.none,
-      );
-      _server.add(id: 'n-1', type: 'reminder_24h');
-    }
-
-    final confirm = _eventPush();
-
+  group('inline actions', () {
     testWidgets(
-      'N6 "I\'m coming": recorded, marked read, nothing opens (AC3)',
-      (
-        tester,
-      ) async {
-        final hosted = await startHosted(tester, setUp: seedGoing);
-        _os.tapAction(PushAction.confirmAttendance, confirm);
-        await settleClient(tester);
-        expect(
-          FakeCallControl.instance.calls(
-            FakeParticipationRemoteDataSource.confirmAttendanceOp,
-          ),
-          1,
-        );
-        expect(sl<FakeEventWorld>().event('e-1')?.confirmed, isTrue);
-        expect(_server.markedRead, ['n-1']);
-        expect(hosted.opened, isEmpty);
-      },
-    );
-
-    testWidgets('N6 "I\'m coming" refused: the event page opens', (
-      tester,
-    ) async {
-      final hosted = await startHosted(
-        tester,
-        setUp: () => seedGoing(going: false),
-      );
-      _os.tapAction(PushAction.confirmAttendance, confirm);
-      await settleClient(tester);
-      expect(hosted.opened, [ClientEventsPaths.eventPageOf('e-1')]);
-      expect(_server.markedRead, isEmpty);
-    });
-
-    testWidgets('N6 "I\'m coming" with an expired session: the event page', (
-      tester,
-    ) async {
-      final hosted = await startHosted(
-        tester,
-        viewer: ClientViewer.guest,
-        setUp: seedGoing,
-      );
-      _os.tapAction(PushAction.confirmAttendance, confirm);
-      await settleClient(tester);
-      expect(hosted.opened, [ClientEventsPaths.eventPageOf('e-1')]);
-      expect(
-        FakeCallControl.instance.calls(
-          FakeParticipationRemoteDataSource.confirmAttendanceOp,
-        ),
-        0,
-      );
-    });
-
-    testWidgets(
-      '"Turn off" on a marketing push opens the settings (S2 step 3)',
+      '"Turn off" on a marketing push opens the settings ',
       (
         tester,
       ) async {
@@ -746,7 +680,7 @@ void main() {
 
     testWidgets('an unknown action does nothing', (tester) async {
       final hosted = await startHosted(tester);
-      _os.tapAction(PushAction.unknown, confirm);
+      _os.tapAction(PushAction.unknown, _settingsPush());
       await settleClient(tester);
       expect(hosted.opened, isEmpty);
     });

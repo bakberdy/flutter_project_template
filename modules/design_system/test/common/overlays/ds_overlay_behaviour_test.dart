@@ -1,7 +1,5 @@
 import 'package:design_system/design_system.dart';
-import 'package:design_system/ui_desktop.dart';
 import 'package:design_system/ui_mobile.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -95,13 +93,13 @@ void main() {
     ) async {
       await pumpOverlayHost(
         tester,
-        (context) => DsDialog.show<void>(
+        (context) => DsBottomSheet.show<void>(
           context,
-          builder: (dialogContext) => DsDialog<void>(
+          builder: (sheetContext) => DsBottomSheet<void>(
             title: _title,
             primaryAction: DsOverlayAction(
               label: 'Дальше',
-              onPressed: () => Navigator.of(dialogContext).push(
+              onPressed: () => Navigator.of(sheetContext).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const Scaffold(body: Text('next page')),
                 ),
@@ -109,35 +107,12 @@ void main() {
             ),
           ),
         ),
-        width: 1280,
       );
       await openOverlay(tester);
       await tester.tap(find.text('Дальше'));
       await tester.pumpAndSettle();
       expect(find.text('next page'), findsOneWidget);
-      expect(find.byType(DsDialog<void>), findsNothing);
-    });
-
-    testWidgets('a panel inline inside another overlay closes nothing', (
-      tester,
-    ) async {
-      await pumpOverlayHost(
-        tester,
-        (context) => DsBottomSheet.show<void>(
-          context,
-          builder: (_) => const DsBottomSheet<void>(
-            title: 'Внешняя',
-            child: DsDialog<void>(
-              title: 'Внутренняя',
-              primaryAction: DsOverlayAction(label: 'Внутри'),
-            ),
-          ),
-        ),
-      );
-      await openOverlay(tester);
-      await tester.tap(find.text('Внутри'));
-      await tester.pumpAndSettle();
-      expect(find.text('Внешняя'), findsOneWidget);
+      expect(find.byType(DsBottomSheet<void>), findsNothing);
     });
 
     testWidgets('a second tap while closing does not close the page below', (
@@ -145,14 +120,13 @@ void main() {
     ) async {
       await pumpOverlayHost(
         tester,
-        (context) => DsDialog.show<void>(
+        (context) => DsBottomSheet.show<void>(
           context,
-          builder: (_) => const DsDialog<void>(
+          builder: (_) => const DsBottomSheet<void>(
             title: _title,
             primaryAction: DsOverlayAction(label: 'Да'),
           ),
         ),
-        width: 1280,
       );
       await openOverlay(tester);
       await tester.tap(find.text('Да'));
@@ -389,68 +363,6 @@ void main() {
     });
   });
 
-  group('tooltip', () {
-    Future<void> pump(WidgetTester tester, String message) => pumpPanel(
-      tester,
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: 120),
-          DsTooltip(
-            message: message,
-            child: DsIconButton(
-              icon: DsIcons.settings,
-              semanticLabel: 'Настройки',
-              onPressed: () {},
-            ),
-          ),
-          const TextField(),
-        ],
-      ),
-    );
-
-    testWidgets('Escape hides it while focus is elsewhere', (tester) async {
-      await pump(tester, 'Подсказка');
-      await tester.tap(find.byType(TextField));
-      await tester.longPress(find.byType(DsIconButton));
-      await tester.pump();
-      expect(find.text('Подсказка'), findsOneWidget);
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.pump();
-      expect(find.text('Подсказка'), findsNothing);
-    });
-
-    testWidgets('stays open while the pointer is over the bubble', (
-      tester,
-    ) async {
-      await pump(tester, 'Подсказка');
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      addTearDown(mouse.removePointer);
-      await mouse.addPointer(location: Offset.zero);
-      await mouse.moveTo(tester.getCenter(find.byType(DsIconButton)));
-      await tester.pump(DsMotion.tooltipWait);
-      await tester.pump();
-      expect(find.text('Подсказка'), findsOneWidget);
-      await mouse.moveTo(tester.getCenter(find.text('Подсказка')));
-      await tester.pump(DsMotion.durationShort * 2);
-      expect(find.text('Подсказка'), findsOneWidget);
-      await mouse.moveTo(Offset.zero);
-      await tester.pump(DsMotion.durationShort);
-      expect(find.text('Подсказка'), findsNothing);
-    });
-
-    testWidgets('an empty message hides it', (tester) async {
-      await pump(tester, 'Подсказка');
-      await tester.longPress(find.byType(DsIconButton));
-      await tester.pump();
-      expect(find.text('Подсказка'), findsOneWidget);
-      await pump(tester, '');
-      await tester.pump();
-      expect(find.text('Подсказка'), findsNothing);
-      await tester.pump(DsMotion.tooltipDisplay);
-    });
-  });
-
   group('panels', () {
     testWidgets('an Alert sheet with actions honours showClose', (
       tester,
@@ -470,65 +382,5 @@ void main() {
       expect(find.bySemanticsLabel('Close'), findsOneWidget);
     });
 
-    test('Alert or Short dialogs cannot drop the scroll view', () {
-      expect(
-        () => DsDialog<void>(
-          title: _title,
-          type: DsDialogType.alert,
-          length: DsDialogLength.long,
-          scrollable: false,
-        ),
-        throwsAssertionError,
-      );
-      expect(
-        () => DsMenu(
-          items: [
-            DsMenuItem(label: 'a', icon: DsIcons.add, onSelected: () {}),
-          ],
-          selection: true,
-        ),
-        throwsAssertionError,
-      );
-    });
-
-    testWidgets('drawer follows the opener direction under an LTR app', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(1280, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: DsTheme.light(),
-          localizationsDelegates: const [
-            ...GlobalMaterialLocalizations.delegates,
-            DesignSystemLocalizations.delegate,
-          ],
-          supportedLocales: DesignSystemLocalizations.supportedLocales,
-          locale: const Locale('en'),
-          home: Directionality(
-            textDirection: TextDirection.rtl,
-            child: Scaffold(
-              body: Builder(
-                builder: (context) => GestureDetector(
-                  onTap: () => DsDrawer.show<void>(
-                    context,
-                    builder: (_) => const DsDrawer<void>(
-                      title: 'Детали',
-                      scrollable: false,
-                      child: SizedBox.expand(),
-                    ),
-                  ),
-                  child: const Text('open'),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await openOverlay(tester);
-      expect(tester.getRect(find.byType(DsDrawer<void>)).left, 0);
-      expect(tester.takeException(), isNull);
-    });
   });
 }

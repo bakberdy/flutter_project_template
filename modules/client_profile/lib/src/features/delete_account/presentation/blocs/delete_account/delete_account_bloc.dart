@@ -13,7 +13,7 @@ part 'delete_account_bloc.freezed.dart';
 part 'delete_account_event.dart';
 part 'delete_account_state.dart';
 
-/// Deleting the account (BRQ-02 S5, AC8, A7): the consequences first, then
+/// Deleting the account: the consequences first, then
 /// the request after the user confirmed. Maps events to states; each event
 /// calls one use case. A second confirmation while the request runs is
 /// dropped.
@@ -28,8 +28,8 @@ class DeleteAccountBloc extends Bloc<DeleteAccountEvent, DeleteAccountState> {
     on<_Confirmed>(_onConfirmed, transformer: droppable());
   }
 
-  /// Why the account is deleted (`consentWithdrawn` records the C1
-  /// withdrawal, A7).
+  /// Why the account is deleted (`consentWithdrawn` records the withdrawal
+  /// of consent).
   final DeletionReason reason;
   final LoadDeletionPreviewUseCase _loadPreview;
   final SubmitAccountDeletionUseCase _request;

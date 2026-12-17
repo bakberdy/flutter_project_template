@@ -4,7 +4,7 @@ Catalogue of the design system, browsable in the light and the dark
 theme. It shows five token groups today - palette, type scale, spacing, shape
 and elevation (with the focus indicator) - and the icon set; the size, state
 and motion tokens have no page. Component stories add their use cases one by one. A developer tool, not
-product UI: web only, English labels, no localization.
+product UI: an Android and iOS app, English labels, no localization.
 
 The package is named `design_system_widgetbook` because a package cannot carry the
 name of its `widgetbook` dependency.
@@ -20,8 +20,7 @@ make widgetbook
 or from this directory:
 
 ```sh
-flutter run -d chrome --dart-define-from-file=../../config/brand/brand.development.json
-flutter build web --dart-define-from-file=../../config/brand/brand.development.json
+flutter run --dart-define-from-file=../../config/brand/brand.development.json
 ```
 
 The theme switch (Light / Dark) is the **Theme** addon on the **Addons** tab
@@ -32,9 +31,8 @@ of the right panel. It renders the use case under `DsTheme.light()` or
 
 - `lib/src/design_system_widgetbook.dart` - the `Widgetbook` root: theme addon and the
   directory tree, written by hand (no `widgetbook_generator`). The tree
-  mirrors the code layout: `Base` → `Foundation` / `Common` / `Mobile` /
-  `Desktop` → category, and `Product` → `Common` / `Mobile` / `Desktop` →
-  domain.
+  mirrors the code layout: `Base` → `Foundation` / `Common` / `Mobile` →
+  category, and `Product` → `Mobile` → domain.
 - `lib/src/catalogue_tree.dart` - `CatalogueTree` places every component.
   Each `CatalogueSection` (root, platform, category or domain) takes its
   `families` from the folder class that builds the components; the tree
@@ -42,18 +40,15 @@ of the right panel. It renders the use case under `DsTheme.light()` or
   `StateError` when two components of one platform share a name, a built
   component is in no section, or a section lists a component nobody builds.
   `CatalogueTree.route(component, useCase)` gives a use case's route (narrow
-  `platforms` for `Pagination` and `PhotoUpload`, which exist on Mobile and
-  Desktop); `CatalogueTree.pageRoute(page)` gives a foundation page's.
+  `platforms` for a name used on several platforms); `CatalogueTree.pageRoute(page)` gives a foundation page's.
 - `lib/src/base/foundation/` - Palette, Type scale, Spacing, Shape, Elevation.
   Each page lists its tokens explicitly with their Figma names.
   `icons_page.dart` (Icons) is built from `DsIcons.values` instead: a new
   icon shows up without touching the page.
-- `lib/src/base/{common,mobile,desktop}/<category>/` and
-  `lib/src/product/{common,mobile,desktop}/<domain>/` - the folder classes
+- `lib/src/base/{common,mobile}/<category>/` and
+  `lib/src/product/mobile/<domain>/` - the folder classes
   (`*Folder`), one per catalogue folder, mirroring `design_system` and
-  `shared`. `lib/src/product/common/` keeps the shared product classes
-  (`ProductFolder`, `ProductEventsPlaces`, `ProductMessagingAccount`,
-  `ProductFiltersPickers`), which expose one `families` list per domain.
+  `shared`.
 - `test/` - widget tests against values typed by hand from the token mapping.
   Only the spacing page is compared with the design system's own list
   (`DsSpacing.values`), so only a new spacing fails a test by itself. The

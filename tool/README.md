@@ -21,10 +21,6 @@ holds a brand value from `config/brand/brand.<flavor>.json`, and nothing else:
   missing env file gives a placeholder under the brand organization);
 - the iOS permission texts (`Info.plist`, `InfoPlist.strings` in en, ru, kk);
 - the deep-link hosts (Android manifest, iOS entitlements);
-- the admin web files (`index.html`, `manifest.json`, the default
-  notification title of `firebase-messaging-sw.js`, the two maskable icons
-  copied from `config/brand/admin/`, and the rounded icons and favicon
-  derived from them);
 - the design-system palette values (`ds_palette.g.dart`, from the `Schemes`
   group of `config/design/Light.tokens.json` and `Dark.tokens.json`; the
   palette class itself is hand-written);
@@ -85,8 +81,8 @@ because they can only be fixed there. Binary files and lock files are skipped.
 The allow-list `config/brand/allow_list.json` (read by the check, never part of
 the scan because it sits in `config/`) names the few brand words that cannot
 move because something outside this repository holds them: the backend
-contract (`modules/*/openapi/`, the Dart clients generated from it and the
-`kezin_staff_refresh` cookie; the backend is out of scope, D1) and real
+contract (`modules/*/openapi/` and the Dart clients generated from it carry
+the old backend's names until the neutral contract replaces them) and real
 repository, organization and deployment names. It has two kinds of entry, each
 with a required `reason`: `strings` (an exact string, optionally only in one
 exact file `path`) and `paths` (one exact file; no pattern, no folder). A
@@ -101,13 +97,11 @@ narrow as possible.
 The Pull Request Validation job "Dummy Brand" (`.github/workflows/dummy-brand-check.yml`)
 proves that the brand lives in `config/` only. In a clean checkout it copies
 `test/fixtures/brand/config/brand/` over `config/brand/` (both flavors, neutral
-logos and admin icons), runs `make DART=dart config client-identity`, runs
-`check_brand` with the real brand's words over the sources, builds the admin web
-app and the client Android debug APK, and then runs
-`check_brand --built <dir> [--ignore <suffix>] [--expect <text>]` over the web
-build and the unpacked APK. `--built` reads every file as ASCII and UTF-16 text runs (binary files included),
-applies the allow-list strings (an entry bound to a source file also covers the
-web file copied from it) and fails on any other hit. `--build-root <dir>` blanks
+logos), runs `make DART=dart config client-identity`, runs
+`check_brand` with the real brand's words over the sources, builds the client Android release APK, and then runs
+`check_brand --built <dir> [--ignore <suffix>] [--expect <text>]` over the
+unpacked APK. `--built` reads every file as ASCII and UTF-16 text runs (binary files included),
+applies the allow-list strings and fails on any other hit. `--build-root <dir>` blanks
 the checkout path, which compiled code embeds, out of the text. `--expect`
 fails unless the dummy name is in the output. `--forbid-images <dir>` fails when
 an image (1 KB or larger) of the build is byte for byte identical to an image of
@@ -117,7 +111,7 @@ compiled Dart code (`libapp.so`) is scanned; it needs no secrets because
 Gradle signs with the debug key when there is no `key.properties`. The job runs only when the
 scope job sees a change in `config/`, `tool/`, `test/fixtures/brand/`, the
 Makefile, `pubspec.*`, `.github/`, `apps/`, `modules/shared/` or an
-`android/`, `ios/` or `web/` folder; the gate accepts the skip only then.
+`android/` or `ios/` folder; the gate accepts the skip only then.
 To run the steps locally, copy the fixture over `config/brand/`, run
 `make config client-identity`, build, and restore with
 `git checkout config apps && git clean -fd apps config`.

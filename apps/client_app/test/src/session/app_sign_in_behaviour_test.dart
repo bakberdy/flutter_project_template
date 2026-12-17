@@ -3,10 +3,9 @@ import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_auth/client_auth.dart';
-import 'package:client_events/client_events.dart';
 import 'package:client_notifications/client_notifications.dart';
+import 'package:client_preferences/client_preferences.dart';
 import 'package:client_profile/client_profile.dart';
-import 'package:client_safety/client_safety.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
 import 'package:client_test_support/src/client_app/client_app_session_end.dart';
@@ -22,22 +21,12 @@ import '../../support/app_registration.dart';
 import '../../support/route_stack.dart';
 
 /// The sign-in behaviour of the real app, told only by what a person sees and
-/// by the route stacks, so it holds however the app opens the flow
-/// (`protected-behaviour.md` of the client app cleanup: B4-B8, B13, G1-G4).
+/// by the route stacks, so it holds however the app opens the flow.
 const _en = Locale('en');
-const _suspended = ClientViewer.suspended(
-  reason: 'Spam',
-  appealCaseId: 'case-1',
-);
+const _suspended = ClientViewer.suspended(reason: 'Spam');
 
 Future<ClientAppLocalizations> _l10n() =>
     ClientAppLocalizations.delegate.load(_en);
-
-Future<ClientAuthLocalizations> _authL10n() =>
-    ClientAuthLocalizations.delegate.load(_en);
-
-Future<ClientEventsLocalizations> _eventsL10n() =>
-    ClientEventsLocalizations.delegate.load(_en);
 
 Future<ClientProfileLocalizations> _profileL10n() =>
     ClientProfileLocalizations.delegate.load(_en);
@@ -59,6 +48,9 @@ Finder _button(String label) => find.byWidgetPredicate(
   (widget) => widget is DsButton && widget.label == label,
   description: 'DsButton "$label"',
 );
+
+Future<Finder> _wallSignIn() async =>
+    find.text((await _sharedL10n()).registrationWallSignIn);
 
 bool _selected(WidgetTester tester, String tab) =>
     tester.widget<DsNavigationItem>(mainTabItem(tab)).selected;
@@ -95,12 +87,12 @@ void _expectRegistrationShown(ClientAppHandle app) {
   expectRouteGone(app.router, AuthWrapperRoute.name);
 }
 
-/// The guest Feed with no page, flow or dialog above it.
-Future<void> _expectGuestFeed(WidgetTester tester, ClientAppHandle app) async {
+/// Guest Home with no page, flow or dialog above it.
+Future<void> _expectGuestHome(WidgetTester tester, ClientAppHandle app) async {
   final l10n = await _l10n();
   _expectNoFlow(app);
   expect(app.rootStack, [RootNavigationRoute.name]);
-  expect(app.shows('FeedTabRoute'), isTrue);
+  expect(app.shows('HomeTabRoute'), isTrue);
   expect(find.text(l10n.sessionExpiredTitle), findsNothing);
   await tapMainTab(tester, l10n.mainNavigationProfile);
   expect(
@@ -110,15 +102,19 @@ Future<void> _expectGuestFeed(WidgetTester tester, ClientAppHandle app) async {
   );
 }
 
-Future<ClientAppHandle> _openEvent(WidgetTester tester) async {
+/// A signed-in viewer with the notification settings open above the root.
+Future<ClientAppHandle> _openSettingsPage(
+  WidgetTester tester, {
+  ClientViewer viewer = const ClientViewer.signedIn(),
+}) async {
   final app = await pumpClientApp(
     tester,
     app: const App(),
     registerApp: registerSessionObjects,
-    seed: (_) async => sl<FakeEventWorld>().seedEvent(),
+    viewer: viewer,
   );
-  await app.open(ClientEventsPaths.eventPageOf('e-1'));
-  expect(app.rootStack.last, EventPageRoute.name);
+  await app.open(ClientNotificationsPaths.settings);
+  expect(app.rootStack.last, NotificationSettingsRoute.name);
   return app;
 }
 
@@ -131,7 +127,7 @@ Future<void> _expireAndAskToSignIn(WidgetTester tester) async {
   await settleApp(tester);
 }
 
-/// A guest on [tab] (its label) opens the flow with ⊕.
+/// A guest on [tab] (its label) opens the flow from the wall of the tab.
 Future<ClientAppHandle> _askFromTab(WidgetTester tester, String tab) async {
   final app = await pumpClientApp(
     tester,
@@ -139,14 +135,13 @@ Future<ClientAppHandle> _askFromTab(WidgetTester tester, String tab) async {
     registerApp: registerSessionObjects,
   );
   await tapMainTab(tester, tab);
-  await tapCreate(tester);
+  await tapVisible(tester, await _wallSignIn());
   _expectSignInShown(app);
   return app;
 }
 
 void main() {
-  group('G1: a suspended account whose session expired signs in again '
-      '(BRQ-01 A18, A19)', () {
+  group('a suspended account whose session expired signs in again', () {
     Future<ClientAppHandle> pumpSuspended(WidgetTester tester) async {
       final app = await pumpClientApp(
         tester,
@@ -174,14 +169,14 @@ void main() {
       expect(app.shows('MainNavigationRoute'), isFalse);
     });
 
-    // The session end is checked before the account status (risk R4): the
-    // guard refuses `/sign-in` to a restricted account, except after its
-    // session ended.
-    testWidgets('over the appeal form: the flow opens on top, and signing in '
-        'returns to the form', (tester) async {
+    // The session end is checked before the account status: the guard
+    // refuses `/sign-in` to a restricted account, except after its session
+    // ended.
+    testWidgets('over the legal documents: the flow opens on top, and signing '
+        'in returns to them', (tester) async {
       final app = await pumpSuspended(tester);
-      await app.open(ClientSafetyPaths.appealOf('case-1'));
-      expect(app.rootStack.last, AppealFormRoute.name);
+      await app.open(ClientPreferencesPaths.legalDocuments);
+      expect(app.rootStack.last, LegalDocumentsRoute.name);
 
       await _expireAndAskToSignIn(tester);
       _expectSignInShown(app);
@@ -189,11 +184,14 @@ void main() {
       await signInThroughTheApp(tester, account: _suspended);
 
       _expectNoFlow(app);
-      expect(app.rootStack, [RootNavigationRoute.name, AppealFormRoute.name]);
+      expect(app.rootStack, [
+        RootNavigationRoute.name,
+        LegalDocumentsRoute.name,
+      ]);
     });
 
     testWidgets('a suspended account whose session is intact cannot open the '
-        'sign-in by path (D6)', (tester) async {
+        'sign-in by path', (tester) async {
       final app = await pumpSuspended(tester);
 
       await app.open(ClientAuthPaths.signInWith());
@@ -203,28 +201,10 @@ void main() {
     });
   });
 
-  group('G2: two quick taps open one flow (BRQ-01 S2)', () {
-    testWidgets('on Join: Back leaves the one flow for the event', (
+  group('two quick taps open one flow', () {
+    testWidgets('on the wall of a tab: Back leaves the one flow for the tab', (
       tester,
     ) async {
-      final events = await _eventsL10n();
-      final app = await _openEvent(tester);
-      final join = _button(events.eventActionJoin);
-      await tester.ensureVisible(join);
-      await tester.pump();
-
-      // The start of the button: the debug dock floats over its end.
-      final button = tester.getRect(join);
-      await _tapTwice(tester, Offset(button.left + 24, button.center.dy));
-
-      _expectSignInShown(app);
-
-      await _back(tester);
-      _expectNoFlow(app);
-      expect(app.rootStack, [RootNavigationRoute.name, EventPageRoute.name]);
-    });
-
-    testWidgets('on ⊕: Back leaves the one flow for the tab', (tester) async {
       final l10n = await _l10n();
       final app = await pumpClientApp(
         tester,
@@ -232,9 +212,11 @@ void main() {
         registerApp: registerSessionObjects,
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
-      final create = tester.getRect(createAction);
+      final signIn = await _wallSignIn();
+      await tester.ensureVisible(signIn);
+      await tester.pump();
 
-      await _tapTwice(tester, Offset(create.center.dx, create.top + 12));
+      await _tapTwice(tester, tester.getCenter(signIn));
 
       _expectSignInShown(app);
 
@@ -245,9 +227,8 @@ void main() {
     });
   });
 
-  group('G3: the session expired and the number has no account (BRQ-01 A18, '
-      'S5)', () {
-    Future<void> expectLeavingEndsOnTheGuestFeed(
+  group('the session expired and the number has no account', () {
+    Future<void> expectLeavingEndsOnGuestHome(
       WidgetTester tester,
       ClientAppHandle app,
     ) async {
@@ -258,10 +239,10 @@ void main() {
       _expectRegistrationShown(app);
 
       await _back(tester);
-      await _expectGuestFeed(tester, app);
+      await _expectGuestHome(tester, app);
     }
 
-    testWidgets('from a tab: leaving the registration ends on the guest Feed', (
+    testWidgets('from a tab: leaving the registration ends on guest Home', (
       tester,
     ) async {
       final l10n = await _l10n();
@@ -273,70 +254,47 @@ void main() {
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
 
-      await expectLeavingEndsOnTheGuestFeed(tester, app);
+      await expectLeavingEndsOnGuestHome(tester, app);
     });
 
-    testWidgets('above a pushed page: leaving the registration ends on the '
-        'guest Feed with no page above it', (tester) async {
+    testWidgets('above a pushed page: leaving the registration ends on '
+        'guest Home with no page above it', (tester) async {
+      final app = await _openSettingsPage(tester);
+
+      await expectLeavingEndsOnGuestHome(tester, app);
+    });
+  });
+
+  group('a registration completed after an account page asked', () {
+    testWidgets('the flow closes and the Profile tab opens, once', (
+      tester,
+    ) async {
+      final l10n = await _l10n();
       final app = await pumpClientApp(
         tester,
         app: const App(),
         registerApp: registerSessionObjects,
-        viewer: const ClientViewer.signedIn(),
       );
-      await app.open(ClientEventsPaths.createEvent());
-      expect(app.rootStack.last, EventEditorRoute.name);
+      await app.open(ClientNotificationsPaths.settings);
+      _expectSignInShown(app);
+      await signInWithoutAccountThroughTheApp(tester);
+      _expectRegistrationShown(app);
 
-      await expectLeavingEndsOnTheGuestFeed(tester, app);
+      await fillRegistrationThroughTheApp(tester);
+      await submitRegistrationThroughTheApp(tester);
+
+      expect(
+        sl<FakeRegistrationRemoteDataSource>().registrations,
+        hasLength(1),
+      );
+      _expectNoFlow(app);
+      expect(app.shows('ProfileTabRoute'), isTrue);
+      expect(_selected(tester, l10n.mainNavigationProfile), isTrue);
+      expect(await _pending(tester), isNull, reason: 'taken: once');
     });
   });
 
-  group(
-    'G4: a registration completed above a pushed page (BRQ-01 S5.5, AC4)',
-    () {
-      testWidgets(
-        'the flow closes onto the page and the pending prompt shows',
-        (
-          tester,
-        ) async {
-          final events = await _eventsL10n();
-          final app = await _openEvent(tester);
-          await tapVisible(tester, _button(events.eventActionJoin));
-          await signInWithoutAccountThroughTheApp(tester);
-          _expectRegistrationShown(app);
-
-          await fillRegistrationThroughTheApp(tester);
-          await submitRegistrationThroughTheApp(tester);
-
-          expect(
-            sl<FakeRegistrationRemoteDataSource>().registrations,
-            hasLength(1),
-          );
-          _expectNoFlow(app);
-          expect(app.rootStack, [
-            RootNavigationRoute.name,
-            EventPageRoute.name,
-          ]);
-          expect(
-            find.text(
-              (await _authL10n()).pendingActionTitle(events.pendingJoinLabel),
-            ),
-            findsOneWidget,
-          );
-          expect(
-            FakeCallControl.instance.calls(
-              FakeParticipationRemoteDataSource.joinOp,
-            ),
-            0,
-            reason: 'never silently (R4)',
-          );
-          expect(await _pending(tester), isNull, reason: 'taken: once');
-        },
-      );
-    },
-  );
-
-  group('the registration from a tab (BRQ-01 S5, S11)', () {
+  group('the registration from a tab', () {
     testWidgets('B4: it replaces the sign-in; Back returns to the same tab', (
       tester,
     ) async {
@@ -370,7 +328,7 @@ void main() {
       _expectSignInShown(app);
     });
 
-    testWidgets('B6: a completed registration lands on the Feed', (
+    testWidgets('B6: a completed registration lands on Home', (
       tester,
     ) async {
       final l10n = await _l10n();
@@ -387,22 +345,22 @@ void main() {
       await submitRegistrationThroughTheApp(tester);
 
       _expectNoFlow(app);
-      expect(app.shows('FeedTabRoute'), isTrue);
-      expect(_selected(tester, l10n.mainNavigationFeed), isTrue);
+      expect(app.shows('HomeTabRoute'), isTrue);
+      expect(_selected(tester, l10n.mainNavigationHome), isTrue);
 
-      // Signing out later lands on the guest Feed without the flow.
+      // Signing out later lands on guest Home without the flow.
       await signOutThroughTheApp(tester);
-      await _expectGuestFeed(tester, app);
+      await _expectGuestHome(tester, app);
     });
 
-    testWidgets('B6: a pending tab wins over the Feed', (tester) async {
+    testWidgets('B6: a pending tab wins over Home', (tester) async {
       final l10n = await _l10n();
       final app = await pumpClientApp(
         tester,
         app: const App(),
         registerApp: registerSessionObjects,
       );
-      await tapMainTab(tester, l10n.mainNavigationMyEvents);
+      await tapMainTab(tester, l10n.mainNavigationNotifications);
       await tapVisible(
         tester,
         find.text((await _sharedL10n()).registrationWallRegister),
@@ -413,14 +371,15 @@ void main() {
       await submitRegistrationThroughTheApp(tester);
 
       _expectNoFlow(app);
-      expect(app.shows('MyEventsTabRoute'), isTrue);
-      expect(_selected(tester, l10n.mainNavigationMyEvents), isTrue);
+      expect(app.shows('NotificationsTabRoute'), isTrue);
+      expect(_selected(tester, l10n.mainNavigationNotifications), isTrue);
       expect(await _pending(tester), isNull);
     });
   });
 
-  testWidgets('B7: the selected tab survives the session load after sign-in '
-      '(BRQ-01 S2)', (tester) async {
+  testWidgets('B7: the selected tab survives the session load after sign-in', (
+    tester,
+  ) async {
     final l10n = await _l10n();
     final app = await pumpClientApp(
       tester,
@@ -444,55 +403,31 @@ void main() {
   });
 
   testWidgets('B8: signing in after the session expired returns to the same '
-      'form with its values (BRQ-01 A18, AC13)', (tester) async {
-    const title = 'Morning run';
-    final events = await _eventsL10n();
-    final app = await pumpClientApp(
-      tester,
-      app: const App(),
-      registerApp: registerSessionObjects,
-      viewer: const ClientViewer.signedIn(),
-    );
-    await app.open(ClientEventsPaths.createEvent());
-    await tapVisible(
-      tester,
-      find
-          .bySemanticsLabel(
-            events.eventEditorAddBlock(events.eventEditorSheetHeaderTitle),
-          )
-          .first,
-    );
-    await tester.enterText(
-      find.descendant(
-        of: find.byWidgetPredicate(
-          (widget) =>
-              widget is DsTextField &&
-              widget.label == events.eventEditorTitleLabel,
-        ),
-        matching: find.byType(EditableText),
-      ),
-      title,
-    );
-    await settleApp(tester);
-    await _back(tester);
-    expect(find.text(title), findsOneWidget);
-    final written = tester.element(find.text(title));
+      'page, still mounted', (tester) async {
+    final notifications = await _notificationsL10n();
+    final app = await _openSettingsPage(tester);
+    final title = find.text(notifications.notificationSettingsTitle);
+    expect(title, findsOneWidget);
+    final written = tester.element(title);
 
     await _expireAndAskToSignIn(tester);
     _expectSignInShown(app);
     await signInThroughTheApp(tester);
 
     _expectNoFlow(app);
-    expect(app.rootStack, [RootNavigationRoute.name, EventEditorRoute.name]);
+    expect(app.rootStack, [
+      RootNavigationRoute.name,
+      NotificationSettingsRoute.name,
+    ]);
     expect(
-      tester.element(find.text(title)),
+      tester.element(find.text(notifications.notificationSettingsTitle)),
       same(written),
-      reason: 'the same form stayed mounted; it is not a restored draft',
+      reason: 'the same page stayed mounted',
     );
   });
 
   testWidgets('B13: a sign-in refused for a pending deletion shows its date; '
-      '"Back to the app" returns to the guest Feed (BRQ-01 A19)', (
+      '"Back to the app" returns to guest Home', (
     tester,
   ) async {
     final profile = await _profileL10n();
@@ -519,17 +454,19 @@ void main() {
     await tapClearOfDock(tester, _button(profile.userDeletionBackToApp));
 
     expect(find.text(profile.userDeletionRequestedDueOn(dueOn)), findsNothing);
-    await _expectGuestFeed(tester, app);
+    await _expectGuestHome(tester, app);
   });
 
-  group('G5: the session load fails after sign-in (D3, BRQ-01 S2, spec '
-      '101-5)', () {
-    testWidgets('above a page: the flow and the page close, the failure page '
-        'shows and the intent stays stored', (tester) async {
+  group('the session load fails after sign-in', () {
+    testWidgets('above a page: the flow closes, the failure page shows and '
+        'the destination stays stored', (tester) async {
       final l10n = await _l10n();
-      final events = await _eventsL10n();
-      final app = await _openEvent(tester);
-      await tapVisible(tester, _button(events.eventActionJoin));
+      final app = await pumpClientApp(
+        tester,
+        app: const App(),
+        registerApp: registerSessionObjects,
+      );
+      await app.open(ClientNotificationsPaths.settings);
       _expectSignInShown(app);
       FakeCallControl.instance.failNextOffline(
         FakeUserProfileRemoteDataSource.getCurrentUserOp,
@@ -542,16 +479,9 @@ void main() {
       expect(find.text(l10n.sessionLoadFailureTitle), findsOneWidget);
       expect(find.text(l10n.retry), findsOneWidget);
       expect(
-        find.text(
-          (await _authL10n()).pendingActionTitle(events.pendingJoinLabel),
-        ),
-        findsNothing,
-        reason: 'nothing resumes on a failure',
-      );
-      expect(
         await _pending(tester),
-        const PendingAction(type: PendingAction.joinEventType, eventId: 'e-1'),
-        reason: 'the intent stays for the next sign-in',
+        const PendingDestination.tab(ClientMainTab.profile),
+        reason: 'the destination stays for the next sign-in',
       );
     });
 
@@ -572,18 +502,14 @@ void main() {
     });
   });
 
-  group('G6: another account signs in after the session expired (D4, '
-      'BRQ-01 S2)', () {
-    testWidgets('over an open event form: the form closes and the person '
-        'lands on the Feed', (tester) async {
-      final app = await pumpClientApp(
-        tester,
-        app: const App(),
-        registerApp: registerSessionObjects,
-        viewer: const ClientViewer.signedIn(),
-      );
-      await app.open(ClientEventsPaths.createEvent());
-      expect(app.rootStack, [RootNavigationRoute.name, EventEditorRoute.name]);
+  group('another account signs in after the session expired', () {
+    testWidgets('over an open page: the page closes and the person lands on '
+        'Home', (tester) async {
+      final app = await _openSettingsPage(tester);
+      expect(app.rootStack, [
+        RootNavigationRoute.name,
+        NotificationSettingsRoute.name,
+      ]);
 
       await _expireAndAskToSignIn(tester);
       _expectSignInShown(app);
@@ -594,23 +520,19 @@ void main() {
 
       _expectNoFlow(app);
       expect(app.rootStack, [RootNavigationRoute.name]);
-      expect(app.shows('FeedTabRoute'), isTrue);
+      expect(app.shows('HomeTabRoute'), isTrue);
       expect(find.byType(DsPhoneField, skipOffstage: false), findsNothing);
     });
   });
 
-  group('the sign-in swapped for the registration during a re-sign-in (D7, '
-      'BRQ-01 A18, S5)', () {
+  group('the sign-in swapped for the registration during a re-sign-in', () {
     testWidgets('the flow counts as open and the stale user stays under it; '
-        'completing the registration lands on the Feed', (tester) async {
-      final app = await pumpClientApp(
+        'completing the registration lands on Home', (tester) async {
+      // Not the user the registration creates (`user-1`).
+      final app = await _openSettingsPage(
         tester,
-        app: const App(),
-        registerApp: registerSessionObjects,
-        // Not the user the registration creates (`user-1`).
         viewer: const ClientViewer.signedIn(userId: 'old-user'),
       );
-      await app.open(ClientEventsPaths.createEvent());
       await _expireAndAskToSignIn(tester);
 
       await signInWithoutAccountThroughTheApp(tester);
@@ -618,20 +540,20 @@ void main() {
       _expectRegistrationShown(app);
       expect(app.rootStack, [
         RootNavigationRoute.name,
-        EventEditorRoute.name,
+        NotificationSettingsRoute.name,
         RegistrationRoute.name,
-      ], reason: 'the stale user and its form stay under the registration');
+      ], reason: 'the stale user and its page stay under the registration');
 
       await fillRegistrationThroughTheApp(tester);
       await submitRegistrationThroughTheApp(tester);
 
       _expectNoFlow(app);
       expect(app.rootStack, [RootNavigationRoute.name]);
-      expect(app.shows('FeedTabRoute'), isTrue);
+      expect(app.shows('HomeTabRoute'), isTrue);
     });
   });
 
-  group('a later step opened by path (BRQ-01 AC22, risk R5)', () {
+  group('a later step opened by path', () {
     testWidgets('does nothing while the flow is open', (tester) async {
       final l10n = await _l10n();
       final app = await _askFromTab(tester, l10n.mainNavigationNotifications);

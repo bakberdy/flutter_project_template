@@ -1,5 +1,4 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
-import 'package:client_profile/src/features/profile_photos/domain/entities/photo_kind.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/change_photo_use_case.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/describe_photo_use_case.dart';
@@ -15,9 +14,9 @@ part 'profile_photos_bloc.freezed.dart';
 part 'profile_photos_event.dart';
 part 'profile_photos_state.dart';
 
-/// The avatar and the cover of the own profile (BRQ-02 S9): change,
-/// describe, remove with undo. Maps events to states; each event calls one
-/// use case. One action at a time: a tap while one runs is dropped.
+/// The avatar of the own profile: change, describe, remove with undo. Maps
+/// events to states; each event calls one use case. One action at a time: a tap
+/// while one runs is dropped.
 @injectable
 class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
   ProfilePhotosBloc(
@@ -30,7 +29,7 @@ class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
     on<_ChangeRequested>(_onChange, transformer: droppable());
     // Progress arrives while the change runs: its own, concurrent handler.
     on<_Progressed>((event, emit) {
-      if (state.uploading != null) {
+      if (state.uploading) {
         emit(state.copyWith(progress: event.progress));
       }
     });
@@ -55,17 +54,16 @@ class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
     _ChangeRequested event,
     Emitter<ProfilePhotosState> emit,
   ) async {
-    emit(state.copyWith(uploading: event.kind, progress: null));
+    emit(state.copyWith(uploading: true, progress: null));
     final result = await _change(
       ChangePhotoParams(
-        kind: event.kind,
         editorTitle: event.editorTitle,
         onProgress: (progress) {
           if (!isClosed) add(ProfilePhotosEvent.progressed(progress));
         },
       ),
     );
-    final idle = state.copyWith(uploading: null, progress: null);
+    final idle = state.copyWith(uploading: false, progress: null);
     result.fold(
       (failure) => emit(
         _withOutcome(
@@ -78,8 +76,8 @@ class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
       (outcome) => emit(
         outcome == PhotoChangeOutcome.changed
             ? _withOutcome(
-                idle.copyWith(hidden: {...idle.hidden}..remove(event.kind)),
-                PhotoOutcome.updated(event.kind),
+                idle.copyWith(hidden: false),
+                const PhotoOutcome.updated(),
               )
             : idle,
       ),
@@ -91,17 +89,17 @@ class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
     Emitter<ProfilePhotosState> emit,
   ) async {
     // The photo goes at once; a failure brings it back.
-    emit(state.copyWith(hidden: {...state.hidden, event.kind}));
-    final result = await _remove(event.kind);
+    emit(state.copyWith(hidden: true));
+    final result = await _remove(const NoParams());
     result.fold(
       (failure) => emit(
         _withOutcome(
-          state.copyWith(hidden: {...state.hidden}..remove(event.kind)),
+          state.copyWith(hidden: false),
           PhotoOutcome.failed(failure),
         ),
       ),
       (_) => emit(
-        _withOutcome(state, PhotoOutcome.removed(event.kind, event.mediaId)),
+        _withOutcome(state, PhotoOutcome.removed(event.mediaId)),
       ),
     );
   }
@@ -110,13 +108,10 @@ class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
     _UndoRequested event,
     Emitter<ProfilePhotosState> emit,
   ) async {
-    final result = await _restore(
-      RestorePhotoParams(kind: event.kind, mediaId: event.mediaId),
-    );
+    final result = await _restore(event.mediaId);
     result.fold(
       (failure) => emit(_withOutcome(state, PhotoOutcome.failed(failure))),
-      (_) =>
-          emit(state.copyWith(hidden: {...state.hidden}..remove(event.kind))),
+      (_) => emit(state.copyWith(hidden: false)),
     );
   }
 

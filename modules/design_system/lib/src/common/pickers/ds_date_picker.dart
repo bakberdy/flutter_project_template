@@ -1,5 +1,4 @@
 import 'package:design_system/src/common/actions/ds_button.dart';
-import 'package:design_system/src/common/overlays/ds_popover_placement.dart';
 import 'package:design_system/src/common/overlays/internal/ds_overlay_route.dart';
 import 'package:design_system/src/common/pickers/internal/ds_calendar_dates.dart';
 import 'package:design_system/src/common/pickers/internal/ds_calendar_focus.dart';
@@ -36,7 +35,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// [framed] draws the Figma surface (`Surface Container Low`,
 /// Corner/Extra-large); [DsDatePicker.show] puts the panel unframed in a
-/// bottom sheet or a popover, which give the surface.
+/// bottom sheet, which gives the surface.
 class DsDatePicker extends StatefulWidget {
   DsDatePicker({
     required this.confirmLabel,
@@ -92,14 +91,11 @@ class DsDatePicker extends StatefulWidget {
   /// passes true, inline pickers leave it to the user.
   final bool autofocus;
 
-  /// Opens the picker adaptively and completes with the confirmed day, or
-  /// null when it is dismissed: below 840 dp window width in a bottom
-  /// sheet, from 840 in a popover beside the widget of [context] (the
-  /// field), 392 wide. Focus moves into the picker and returns to the
-  /// opener when it closes. As in `DsBottomSheet.show`, the sheet opens
-  /// on the nearest navigator unless [useRootNavigator] (a picker belongs
-  /// to the page of its field); the popover always opens on the root
-  /// navigator, above everything, like `DsPopover.show`.
+  /// Opens the picker in a bottom sheet and completes with the confirmed day,
+  /// or null when it is dismissed. Focus moves into the picker and returns to
+  /// the opener when it closes. As in `DsBottomSheet.show`, the sheet opens on
+  /// the nearest navigator unless [useRootNavigator] (a picker belongs to the
+  /// page of its field).
   static Future<DateTime?> show(
     BuildContext context, {
     required String confirmLabel,
@@ -110,13 +106,11 @@ class DsDatePicker extends StatefulWidget {
     DateTime? initialDisplayDate,
     DateTime? currentDate,
     SelectableDayPredicate? selectableDayPredicate,
-    DsPopoverPlacement placement = DsPopoverPlacement.bottom,
     bool useRootNavigator = false,
   }) {
     return DsPickerOverlay.open<DateTime>(
       context,
       useRootNavigator: useRootNavigator,
-      placement: placement,
       builder: (overlay) => DsDatePicker(
         title: title,
         confirmLabel: confirmLabel,

@@ -7,9 +7,9 @@ import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_call_control.dart';
 import 'package:core/core.dart';
 
-/// `PUT` and `DELETE /v1/notifications/push-tokens/current` (BRQ-10 S1,
-/// 4.7). Only a signed-in viewer is let in (`UNAUTHORIZED` 401). The token
-/// the server holds, and every body it was sent, are readable.
+/// `PUT` and `DELETE /v1/notifications/push-tokens/current`. Only a signed-in
+/// viewer is let in (`UNAUTHORIZED` 401). The token the server
+/// holds, and every body it was sent, are readable.
 class FakePushTokenRemoteDataSource implements PushTokenRemoteDataSource {
   FakePushTokenRemoteDataSource(this._session);
 

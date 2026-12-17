@@ -1,5 +1,4 @@
 import 'package:design_system/design_system.dart';
-import 'package:design_system/ui_desktop.dart';
 import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,7 +16,7 @@ void main() {
   usePackageAssets();
 
   group('DsAlert', () {
-    for (final (width, sheet) in [(390.0, true), (1280.0, false)]) {
+    for (final (width, sheet) in [(390.0, true)]) {
       testWidgets('at $width opens a ${sheet ? 'sheet' : 'dialog'} alert '
           'and returns the value', (tester) async {
         bool? result;
@@ -34,10 +33,6 @@ void main() {
         expect(
           find.byType(DsBottomSheet<bool>),
           sheet ? findsOneWidget : findsNothing,
-        );
-        expect(
-          find.byType(DsDialog<bool>),
-          sheet ? findsNothing : findsOneWidget,
         );
         await tester.tap(find.text('Удалить'));
         await tester.pumpAndSettle();

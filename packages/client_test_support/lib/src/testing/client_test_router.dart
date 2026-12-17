@@ -186,18 +186,6 @@ class ClientTestRouter {
   /// phone becomes verified), cancelled (false) or dismissed (null).
   bool? phoneVerificationAnswer = true;
 
-  /// The kinds of risk acknowledgment that were offered, oldest first.
-  final List<AcknowledgmentKind> riskAcknowledgmentPrompts = [];
-
-  /// What the risk acknowledgment answers: accepted (true, and the viewer's
-  /// acknowledgment becomes current), declined (false) or dismissed (null).
-  bool? riskAcknowledgmentAnswer = true;
-
-  /// The checks before a first join or publication, as the app runs them:
-  /// the real gate, the phone check and the risk acknowledgment, over the
-  /// answers above. Set by `pumpClientRoutes`.
-  late BeforeFirstJoinGate beforeFirstJoinGate;
-
   /// The real phone verification gate over the answer above.
   late PhoneVerificationGate phoneVerificationGate;
 

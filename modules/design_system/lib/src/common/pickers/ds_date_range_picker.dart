@@ -10,7 +10,6 @@ import 'package:design_system/src/common/pickers/internal/ds_month_swipe.dart';
 import 'package:design_system/src/common/pickers/internal/ds_picker_overlay.dart';
 import 'package:design_system/src/common/pickers/internal/ds_picker_surface.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
-import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -90,13 +89,11 @@ class DsDateRangePicker extends StatefulWidget {
   /// passes true, inline pickers leave it to the user.
   final bool autofocus;
 
-  /// Opens the picker adaptively and completes with the applied period, or
-  /// null for Cancel or a dismissal: below 840 dp window width in a bottom
-  /// sheet with one month, from 840 in a dialog with two months. Focus
-  /// returns to the opener when it closes. The sheet opens on the nearest
-  /// navigator unless [useRootNavigator] (as `DsBottomSheet.show`: the
-  /// picker belongs to the page of its field); the dialog always opens on
-  /// the root navigator so its scrim covers the whole app.
+  /// Opens the picker in a bottom sheet with one month and completes with the
+  /// applied period, or null for Cancel or a dismissal. Focus returns to the
+  /// opener when it closes. The sheet opens on the nearest navigator unless
+  /// [useRootNavigator] (as `DsBottomSheet.show`: the picker belongs to the
+  /// page of its field).
   static Future<DateTimeRange?> show(
     BuildContext context, {
     required String applyLabel,
@@ -111,9 +108,7 @@ class DsDateRangePicker extends StatefulWidget {
   }) => DsPickerOverlay.open<DateTimeRange>(
     context,
     useRootNavigator: useRootNavigator,
-    dialogMaxWidth: DsSize.dateRangePickerTwoMonthsWidth,
     builder: (overlay) {
-      final wide = DsPickerOverlay.isWide(overlay);
       return DsDateRangePicker(
         title: title,
         applyLabel: applyLabel,
@@ -123,11 +118,7 @@ class DsDateRangePicker extends StatefulWidget {
         initialRange: initialRange,
         currentDate: currentDate,
         selectableDayPredicate: selectableDayPredicate,
-        layout: wide
-            ? DsDateRangePickerLayout.twoMonths
-            : DsDateRangePickerLayout.oneMonth,
-        // The dialog takes the picker's own surface; the sheet gives one.
-        framed: wide,
+        framed: false,
         autofocus: true,
         onApply: (range) => DsOverlayRoute.close<DateTimeRange>(overlay, range),
       );

@@ -8,13 +8,10 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:shared/shared.dart';
 
 import '../support/profile_editor_fixtures.dart';
 
 class _MockRepo extends Mock implements ProfileEditorRepository {}
-
-class _MockCatalogs extends Mock implements CatalogRepository {}
 
 class _MockAnalyticsProvider extends Mock implements AnalyticsProvider {}
 
@@ -37,50 +34,29 @@ void main() {
   tearDown(() => Analytics.initialize([]));
 
   group('LoadProfileEditorUseCase', () {
-    late _MockCatalogs catalogs;
     late LoadProfileEditorUseCase useCase;
 
-    setUp(() {
-      catalogs = _MockCatalogs();
-      useCase = LoadProfileEditorUseCase(repo, catalogs);
+    setUp(() => useCase = LoadProfileEditorUseCase(repo));
+
+    test('loads the profile and tracks nothing', () async {
       when(() => repo.load())
           .thenAnswer((_) async => const Right(savedProfile));
-      when(
-        () => catalogs.cities(languageCode: any(named: 'languageCode')),
-      ).thenAnswer((_) async => const Right([almaty, astana]));
-      when(
-        () => catalogs.categories(languageCode: any(named: 'languageCode')),
-      ).thenAnswer((_) async => const Right([hiking, board]));
+
+      final profile = (await useCase(const NoParams())).toOption().toNullable();
+
+      expect(profile, savedProfile);
+      verifyNever(() => analytics.track(any()));
     });
 
-    test('loads the profile and the catalogs, categories in order', () async {
-      final data = (await useCase('kk')).toOption().toNullable();
-
-      expect(data?.profile, savedProfile);
-      expect(data?.cities, [almaty, astana]);
-      expect(data?.categories, [board, hiking]);
-      verify(() => catalogs.cities(languageCode: 'kk')).called(1);
-    });
-
-    test('any failing part is a tracked failure', () async {
+    test('a failure is tracked once', () async {
       when(() => repo.load()).thenAnswer(
         (_) async => const Left(NoConnectionFailure(source: 't')),
       );
 
-      final result = await useCase('en');
+      final result = await useCase(const NoParams());
 
       expect(result.isLeft(), isTrue);
       verify(() => analytics.track(any())).called(1);
-    });
-
-    test('an empty city catalog cannot be edited', () async {
-      when(
-        () => catalogs.cities(languageCode: any(named: 'languageCode')),
-      ).thenAnswer((_) async => const Right([]));
-
-      final failure = (await useCase('en')).swap().toOption().toNullable();
-
-      expect(failure, isA<InvalidResponseFailure>());
     });
   });
 
@@ -133,7 +109,7 @@ void main() {
     });
 
     test('a saved profile is returned and tells the own profile', () async {
-      final edited = savedProfile.copyWith(languages: ['ru', 'kk']);
+      final edited = savedProfile.copyWith(displayName: 'Aida');
 
       final result = await useCase(edited);
 

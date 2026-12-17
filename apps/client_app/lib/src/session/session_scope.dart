@@ -132,9 +132,6 @@ class _SessionScopeState extends State<SessionScope> {
       RepositoryProvider<PhoneVerificationGate>.value(
         value: sl<PhoneVerificationGate>(),
       ),
-      RepositoryProvider<BeforeFirstJoinGate>.value(
-        value: sl<BeforeFirstJoinGate>(),
-      ),
     ],
     child: MultiBlocProvider(
       providers: [

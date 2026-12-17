@@ -1,6 +1,6 @@
-// UI matrix of the full-screen account states (BRQ-01 A19, FR-010; spec-101-6)
-// on the real screens, `UserBloc`, use cases and repository; only the remote
-// data source is a fake. The host route plays what the app's root resolver
+// UI matrix of the full-screen account states on the real screens,
+// `UserBloc`, use cases and repository; only the remote data source is a fake.
+// The host route plays what the app's root resolver
 // does (`clientRoutesForUserState` of `apps/client_app`, tested there): a
 // suspended or banned user gets the restricted state, a pending or deleted
 // account the deletion state, anyone else neither.
@@ -22,32 +22,28 @@ final _until = DateTime.now().add(const Duration(days: 9));
 const _guest = ClientViewer.guest;
 const _active = ClientViewer.signedIn();
 const _unverifiedPhone = ClientViewer.signedIn(phoneVerified: false);
-final _suspendedWithAppeal = ClientViewer.suspended(
+final _suspendedDetailed = ClientViewer.suspended(
   reason: 'Repeated spam in event chats',
   blockedUntil: _until,
-  appealCaseId: 'case-9',
 );
 const _suspendedBare = ClientViewer.suspended();
-const _bannedWithAppeal = ClientViewer.banned(
-  reason: 'Fraud',
-  appealCaseId: 'case-7',
-);
+const _bannedDetailed = ClientViewer.banned(reason: 'Fraud');
 const _bannedBare = ClientViewer.banned();
 final _deletionPending = ClientViewer.deletionPending(
   dueOn: DateTime(2027, 1, 12),
 );
 const _deleted = ClientViewer.deleted();
 
-final _suspended = {_suspendedWithAppeal, _suspendedBare};
-final _banned = {_bannedWithAppeal, _bannedBare};
+final _suspended = {_suspendedDetailed, _suspendedBare};
+final _banned = {_bannedDetailed, _bannedBare};
 final _restricted = {..._suspended, ..._banned};
 final _allViewers = [
   _guest,
   _active,
   _unverifiedPhone,
-  _suspendedWithAppeal,
+  _suspendedDetailed,
   _suspendedBare,
-  _bannedWithAppeal,
+  _bannedDetailed,
   _bannedBare,
   _deletionPending,
   _deleted,
@@ -120,69 +116,61 @@ Finder _button(String label) => find.widgetWithText(DsButton, label);
 final _matrix = <ShownWhen<ClientViewer>>[
   ShownWhen(
     'the suspended title',
-    brq: 'BRQ-01 A19 (suspended: full-screen state)',
+    brq: 'Account states',
     when: _suspended,
     finder: () => find.text(_en.accountRestrictedSuspendedTitle),
   ),
   ShownWhen(
     'the banned title',
-    brq: 'BRQ-01 A19 (banned: full-screen state)',
+    brq: 'Account states',
     when: _banned,
     finder: () => find.text(_en.accountRestrictedBannedTitle),
   ),
   ShownWhen(
     'the reason the moderator gave',
-    brq: 'BRQ-01 A19 (reason)',
-    when: {_suspendedWithAppeal},
+    brq: 'Account states',
+    when: {_suspendedDetailed},
     finder: () => find.text('Repeated spam in event chats'),
   ),
   ShownWhen(
     'the generic reason when the reason is not known',
-    brq: 'spec-101-6 D2 (restricted, no details: generic reason)',
+    brq: 'Account states',
     when: {_suspendedBare, _bannedBare},
     finder: () => find.text(_en.accountRestrictedGenericReason),
   ),
   ShownWhen(
     'the end date of a suspension',
-    brq: 'BRQ-01 A19 (end date), spec-101-6 I/O "Suspended"',
-    when: {_suspendedWithAppeal},
+    brq: 'Account states',
+    when: {_suspendedDetailed},
     finder: () => find.text(_en.accountRestrictedUntil(_until)),
   ),
   ShownWhen(
-    'the Appeal action (only with an appeal case)',
-    brq: 'BRQ-01 A19 (appeal link), spec-101-6 D5',
-    when: {_suspendedWithAppeal, _bannedWithAppeal},
-    finder: () => _button(_en.accountRestrictedAppeal),
-  ),
-  ShownWhen(
     'Sign out',
-    brq:
-        'spec-101-6 (a restricted session offers only Sign out and Appeal; a '
-        'signed-in deletion state only Sign out)',
+    brq: 'Account states (a restricted session offers Sign out)',
     when: {..._restricted, _deletionPending, _deleted},
     finder: () => _button(_en.accountRestrictedSignOut),
   ),
   ShownWhen(
     'Check again',
-    brq: 'spec-101-6 review #4 (a way out when the restriction ends)',
+    brq: 'Account states',
     when: _restricted,
     finder: () => _button(_en.accountRestrictedCheckAgain),
   ),
   ShownWhen(
     'the deletion-pending title',
-    brq: 'BRQ-01 A19 (pending deletion: full-screen state)',
+    brq: 'Account states',
     when: {_deletionPending},
     finder: () => find.text(_en.userDeletionRequestedTitle),
   ),
   ShownWhen(
     'the deleted title',
-    brq: 'BRQ-01 account state Deleted',
+    brq: 'Account states',
     when: {_deleted},
     finder: () => find.text(_en.userDeletedTitle),
   ),
   ShownWhen(
     'no full-screen state at all',
-    brq: 'BRQ-01 account states (an active user keeps the app)',
+    brq: 'Account states',
     when: {_guest, _active, _unverifiedPhone},
     finder: () => find.byKey(const Key('main-shell')),
   ),
@@ -225,7 +213,7 @@ void main() {
     testWidgets('has no Back, no app bar and no navigation bar', (
       tester,
     ) async {
-      await _pump(tester, _suspendedWithAppeal);
+      await _pump(tester, _suspendedDetailed);
       expect(find.byType(DsAppBar), findsNothing);
       expect(_blocksBack(), findsOneWidget);
     });
@@ -238,32 +226,16 @@ void main() {
       expect(shell.signOutRequested, isTrue);
     });
 
-    testWidgets('Sign out is the main action when there is nothing to '
-        'appeal', (tester) async {
+    testWidgets('Sign out is the main action', (tester) async {
       await _pump(tester, _bannedBare);
       final primary = tester.widgetList<DsButton>(find.byType(DsButton)).first;
       expect(primary.label, _en.accountRestrictedSignOut);
     });
 
-    testWidgets('Appeal opens the appeal of the moderation decision', (
-      tester,
-    ) async {
-      final shell = await _pump(tester, _suspendedWithAppeal);
-      await tester.tap(_button(_en.accountRestrictedAppeal));
-      await tester.pump();
-      expect(shell.pushedPaths, [
-        ClientSafetyPaths.appealOf(
-          'case-9',
-          subject: AppealSubject.moderationDecision.name,
-        ),
-      ]);
-      expect(shell.signOutRequested, isFalse);
-    });
-
     testWidgets('Check again asks the app for the account state', (
       tester,
     ) async {
-      final shell = await _pump(tester, _suspendedWithAppeal);
+      final shell = await _pump(tester, _suspendedDetailed);
       await tester.tap(_button(_en.accountRestrictedCheckAgain));
       await tester.pump();
       expect(shell.userRefreshRequested, isTrue);
@@ -445,7 +417,7 @@ void main() {
   group('texts', () {
     for (final locale in const [Locale('en'), Locale('ru'), Locale('kk')]) {
       for (final viewer in [
-        _suspendedWithAppeal,
+        _suspendedDetailed,
         _bannedBare,
         _deletionPending,
         _deleted,
@@ -471,8 +443,8 @@ void main() {
 
   group('layout', () {
     for (final viewer in [
-      _suspendedWithAppeal,
-      _bannedWithAppeal,
+      _suspendedDetailed,
+      _bannedDetailed,
       _deletionPending,
     ]) {
       testClientLayouts('state of ${viewer.label}', (tester, layout) async {
@@ -500,7 +472,6 @@ void main() {
                       'участников; Чаттарда қайталанған жарнама тарату және '
                       'қатысушыларды алдау',
                   blockedUntil: _until,
-                  appealCaseId: 'case-9',
                 ),
               ),
             ),

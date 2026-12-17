@@ -7,7 +7,7 @@ import 'package:shared/shared.dart';
 /// How long the phone verification gate waits for the user to load.
 const settledUserTimeout = Duration(seconds: 5);
 
-/// The user of [bloc] once it is not loading (Story 101.4, D5): a signed-in
+/// The user of [bloc] once it is not loading: a signed-in
 /// user is not taken for a guest while the first refresh runs, and a
 /// verified phone is seen right after the flow closes.
 ///

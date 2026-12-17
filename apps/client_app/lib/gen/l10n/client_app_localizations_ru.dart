@@ -12,13 +12,13 @@ class ClientAppLocalizationsRu extends ClientAppLocalizations {
   ClientAppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get mainNavigationFeed => 'Лента';
+  String get mainNavigationHome => 'Главная';
 
   @override
-  String get mainNavigationMyEvents => 'Мои встречи';
+  String get homeTitle => 'Здесь пока пусто';
 
   @override
-  String get mainNavigationCreate => 'Создать';
+  String get homeDescription => 'Отсюда начинается ваше приложение.';
 
   @override
   String get mainNavigationNotifications => 'Уведомления';

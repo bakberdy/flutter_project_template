@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 
 /// Failures only, with type and source: never a session, device or time
-/// (BRQ-14 anonymous analytics).
+///.
 final class SessionsUseCaseEvent extends AnalyticsEvent {
   const SessionsUseCaseEvent({required super.name, super.properties});
 

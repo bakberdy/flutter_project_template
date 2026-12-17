@@ -9,27 +9,10 @@ import 'package:design_system_widgetbook/src/base/common/pickers/pickers_folder.
 import 'package:design_system_widgetbook/src/base/common/search/search_folder.dart';
 import 'package:design_system_widgetbook/src/base/common/selection/selection_folder.dart';
 import 'package:design_system_widgetbook/src/base/common/upload/upload_folder.dart';
-import 'package:design_system_widgetbook/src/base/desktop/data/desktop_data_folder.dart';
-import 'package:design_system_widgetbook/src/base/desktop/layout/desktop_layout_folder.dart';
-import 'package:design_system_widgetbook/src/base/desktop/navigation/desktop_navigation_folder.dart';
-import 'package:design_system_widgetbook/src/base/desktop/overlays/desktop_overlays_folder.dart';
-import 'package:design_system_widgetbook/src/base/desktop/upload/desktop_upload_folder.dart';
 import 'package:design_system_widgetbook/src/base/mobile/navigation/mobile_navigation_folder.dart';
 import 'package:design_system_widgetbook/src/base/mobile/overlays/mobile_overlays_folder.dart';
 import 'package:design_system_widgetbook/src/base/mobile/scaffolds/scaffolds_folder.dart';
 import 'package:design_system_widgetbook/src/base/mobile/upload/mobile_upload_folder.dart';
-import 'package:design_system_widgetbook/src/product/common/product_events_places.dart';
-import 'package:design_system_widgetbook/src/product/common/product_filters_pickers.dart';
-import 'package:design_system_widgetbook/src/product/common/product_folder.dart';
-import 'package:design_system_widgetbook/src/product/common/product_messaging_account.dart';
-import 'package:design_system_widgetbook/src/product/desktop/attendance/desktop_attendance_folder.dart';
-import 'package:design_system_widgetbook/src/product/desktop/filters/desktop_filters_folder.dart';
-import 'package:design_system_widgetbook/src/product/desktop/moderation/desktop_moderation_folder.dart';
-import 'package:design_system_widgetbook/src/product/desktop/places/desktop_places_folder.dart';
-import 'package:design_system_widgetbook/src/product/desktop/shell/desktop_shell_folder.dart';
-import 'package:design_system_widgetbook/src/product/mobile/events/mobile_events_folder.dart';
-import 'package:design_system_widgetbook/src/product/mobile/filters/mobile_filters_folder.dart';
-import 'package:design_system_widgetbook/src/product/mobile/places/mobile_places_folder.dart';
 import 'package:design_system_widgetbook/src/product/mobile/shell/mobile_shell_folder.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -42,7 +25,7 @@ final class CatalogueSection {
   /// `Base` or `Product`.
   final String root;
 
-  /// `Common`, `Mobile` or `Desktop`.
+  /// `Common` or `Mobile`.
   final String platform;
 
   /// The category (base) or domain (product).
@@ -73,10 +56,9 @@ abstract final class CatalogueTree {
   static const String foundation = 'Foundation';
   static const String common = 'Common';
   static const String mobile = 'Mobile';
-  static const String desktop = 'Desktop';
 
   /// The platform folders, in catalogue order.
-  static const List<String> platforms = [common, mobile, desktop];
+  static const List<String> platforms = [common, mobile];
 
   static const CatalogueSection actions = CatalogueSection(
     base,
@@ -183,175 +165,11 @@ abstract final class CatalogueTree {
     MobileUploadFolder.families,
   );
 
-  static const CatalogueSection desktopData = CatalogueSection(
-    base,
-    desktop,
-    DesktopDataFolder.name,
-    DesktopDataFolder.families,
-  );
-
-  static const CatalogueSection desktopNavigation = CatalogueSection(
-    base,
-    desktop,
-    DesktopNavigationFolder.name,
-    DesktopNavigationFolder.families,
-  );
-
-  static const CatalogueSection desktopLayout = CatalogueSection(
-    base,
-    desktop,
-    DesktopLayoutFolder.name,
-    DesktopLayoutFolder.families,
-  );
-
-  static const CatalogueSection desktopOverlays = CatalogueSection(
-    base,
-    desktop,
-    DesktopOverlaysFolder.name,
-    DesktopOverlaysFolder.families,
-  );
-
-  static const CatalogueSection desktopUpload = CatalogueSection(
-    base,
-    desktop,
-    DesktopUploadFolder.name,
-    DesktopUploadFolder.families,
-  );
-
-  static const CatalogueSection account = CatalogueSection(
-    product,
-    common,
-    'Account',
-    ProductMessagingAccount.accountFamilies,
-  );
-
-  static const CatalogueSection auth = CatalogueSection(
-    product,
-    common,
-    'Auth',
-    ProductMessagingAccount.authFamilies,
-  );
-
-  static const CatalogueSection events = CatalogueSection(
-    product,
-    common,
-    'Events',
-    [
-      ...ProductEventsPlaces.eventsFamilies,
-      ...ProductFolder.eventsFamilies,
-    ],
-  );
-
-  static const CatalogueSection filters = CatalogueSection(
-    product,
-    common,
-    'Filters',
-    ProductFiltersPickers.families,
-  );
-
-  static const CatalogueSection messaging = CatalogueSection(
-    product,
-    common,
-    'Messaging',
-    ProductMessagingAccount.messagingFamilies,
-  );
-
-  static const CatalogueSection notifications = CatalogueSection(
-    product,
-    common,
-    'Notifications',
-    ProductMessagingAccount.notificationsFamilies,
-  );
-
-  static const CatalogueSection people = CatalogueSection(
-    product,
-    common,
-    'People',
-    ProductFolder.peopleFamilies,
-  );
-
-  static const CatalogueSection places = CatalogueSection(
-    product,
-    common,
-    'Places',
-    ProductEventsPlaces.placesFamilies,
-  );
-
-  static const CatalogueSection profile = CatalogueSection(
-    product,
-    common,
-    'Profile',
-    ProductFolder.profileFamilies,
-  );
-
-  static const CatalogueSection safety = CatalogueSection(
-    product,
-    common,
-    'Safety',
-    ProductMessagingAccount.safetyFamilies,
-  );
-
-  static const CatalogueSection mobileEvents = CatalogueSection(
-    product,
-    mobile,
-    MobileEventsFolder.name,
-    MobileEventsFolder.families,
-  );
-
-  static const CatalogueSection mobileFilters = CatalogueSection(
-    product,
-    mobile,
-    MobileFiltersFolder.name,
-    MobileFiltersFolder.families,
-  );
-
-  static const CatalogueSection mobilePlaces = CatalogueSection(
-    product,
-    mobile,
-    MobilePlacesFolder.name,
-    MobilePlacesFolder.families,
-  );
-
   static const CatalogueSection mobileShell = CatalogueSection(
     product,
     mobile,
     MobileShellFolder.name,
     MobileShellFolder.families,
-  );
-
-  static const CatalogueSection desktopAttendance = CatalogueSection(
-    product,
-    desktop,
-    DesktopAttendanceFolder.name,
-    DesktopAttendanceFolder.families,
-  );
-
-  static const CatalogueSection desktopFilters = CatalogueSection(
-    product,
-    desktop,
-    DesktopFiltersFolder.name,
-    DesktopFiltersFolder.families,
-  );
-
-  static const CatalogueSection desktopModeration = CatalogueSection(
-    product,
-    desktop,
-    DesktopModerationFolder.name,
-    DesktopModerationFolder.families,
-  );
-
-  static const CatalogueSection desktopPlaces = CatalogueSection(
-    product,
-    desktop,
-    DesktopPlacesFolder.name,
-    DesktopPlacesFolder.families,
-  );
-
-  static const CatalogueSection desktopShell = CatalogueSection(
-    product,
-    desktop,
-    DesktopShellFolder.name,
-    DesktopShellFolder.families,
   );
 
   /// Every component folder, in catalogue order.
@@ -371,30 +189,7 @@ abstract final class CatalogueTree {
     mobileNavigation,
     mobileOverlays,
     mobileUpload,
-    desktopData,
-    desktopNavigation,
-    desktopLayout,
-    desktopOverlays,
-    desktopUpload,
-    account,
-    auth,
-    events,
-    filters,
-    messaging,
-    notifications,
-    people,
-    places,
-    profile,
-    safety,
-    mobileEvents,
-    mobileFilters,
-    mobilePlaces,
     mobileShell,
-    desktopAttendance,
-    desktopFilters,
-    desktopModeration,
-    desktopPlaces,
-    desktopShell,
   ];
 
   /// The components of each `root / platform`, by name; built once.
@@ -420,31 +215,8 @@ abstract final class CatalogueTree {
         ...MobileOverlaysFolder.components(),
         ...MobileUploadFolder.components(),
       ],
-      (base, desktop): [
-        ...DesktopDataFolder.components(),
-        ...DesktopNavigationFolder.components(),
-        ...DesktopLayoutFolder.components(),
-        ...DesktopOverlaysFolder.components(),
-        ...DesktopUploadFolder.components(),
-      ],
       (product, mobile): [
-        ...MobileEventsFolder.components(),
-        ...MobileFiltersFolder.components(),
-        ...MobilePlacesFolder.components(),
         ...MobileShellFolder.components(),
-      ],
-      (product, desktop): [
-        ...DesktopAttendanceFolder.components(),
-        ...DesktopFiltersFolder.components(),
-        ...DesktopModerationFolder.components(),
-        ...DesktopPlacesFolder.components(),
-        ...DesktopShellFolder.components(),
-      ],
-      (product, common): [
-        ...ProductFolder.components(),
-        ...ProductEventsPlaces.components(),
-        ...ProductMessagingAccount.components(),
-        ...ProductFiltersPickers.components(),
       ],
     }.entries)
       key: indexComponents(key, components),

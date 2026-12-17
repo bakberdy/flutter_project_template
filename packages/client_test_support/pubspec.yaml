@@ -20,26 +20,14 @@ dependencies:
 
   auto_route: ^11.1.0
   bloc: ^9.2.1
-  client_attendance:
-    path: ../../modules/client_attendance
   client_auth:
     path: ../../modules/client_auth
-  client_chats:
-    path: ../../modules/client_chats
-  client_events:
-    path: ../../modules/client_events
-  client_feed:
-    path: ../../modules/client_feed
   client_notifications:
     path: ../../modules/client_notifications
-  client_plans:
-    path: ../../modules/client_plans
   client_preferences:
     path: ../../modules/client_preferences
   client_profile:
     path: ../../modules/client_profile
-  client_safety:
-    path: ../../modules/client_safety
   core: ^0.1.0
   dartz: ^0.10.1
   design_system: ^0.1.0

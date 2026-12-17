@@ -76,9 +76,6 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
   String get accountRestrictedCheckAgain => 'Қайта тексеру';
 
   @override
-  String get accountRestrictedAppeal => 'Шағымдану';
-
-  @override
   String get accountRestrictedSignOut => 'Шығу';
 
   @override
@@ -110,69 +107,6 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
       'Бұл аккаунт біржола жойылды. Жалғастыру үшін басқа аккаунтпен кіріңіз.';
 
   @override
-  String get ownProfileEventsCreated => 'Құрылған кездесулер';
-
-  @override
-  String get ownProfileEventsAttended => 'Қатысқан кездесулер';
-
-  @override
-  String get ownProfileRateLabel => 'Кездесулеріңізге келу';
-
-  @override
-  String get ownProfileRateNote =>
-      'Қатысу белгіленген 3 кездесуден кейін көрсетіледі';
-
-  @override
-  String get ownProfileCancellationsLabel => '90 күндегі бас тартулар';
-
-  @override
-  String ownProfileForceMajeureNote(int count) {
-    return 'Форс-мажор: $count';
-  }
-
-  @override
-  String ownProfilePercent(int value) {
-    return '$value %';
-  }
-
-  @override
-  String ownProfileMeta(String city, String months) {
-    return '$city · $months';
-  }
-
-  @override
-  String ownProfileMonthsOnPlatform(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Қолданбада $count ай',
-      zero: 'Қолданбада бір айдан аз',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get ownProfileCommercial => 'Коммерциялық';
-
-  @override
-  String get ownProfileInterestsTitle => 'Қызығушылықтар';
-
-  @override
-  String get ownProfileLanguagesTitle => 'Тілдер';
-
-  @override
-  String get ownProfileLanguageRu => 'Орысша';
-
-  @override
-  String get ownProfileLanguageKk => 'Қазақша';
-
-  @override
-  String get ownProfileLanguageEn => 'Ағылшынша';
-
-  @override
-  String get ownProfileLanguageOther => 'Басқа';
-
-  @override
   String get ownProfileLoadingTitle => 'Профиліңіз жүктелуде';
 
   @override
@@ -192,78 +126,7 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
   String get ownProfileRetry => 'Қайталау';
 
   @override
-  String get ownReliabilityTitle => 'Сенімділігіңіз';
-
-  @override
-  String get ownReliabilityPending =>
-      '5 растаудан кейін көрсетіледі. Тек сізге көрінеді.';
-
-  @override
-  String ownReliabilityBasedOn(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count расталған кездесу негізінде',
-    );
-    return '$_temp0. Тек сізге көрінеді.';
-  }
-
-  @override
-  String ownReliabilityRestrictedSince(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return 'Шектеу $dateString бастап күшінде';
-  }
-
-  @override
-  String get ownReliabilityAppeal => 'Шағымдану';
-
-  @override
-  String get ownReliabilityAppealUnderReview => 'Шағымыңыз қаралуда';
-
-  @override
-  String get ownReliabilityAppealUpheld => 'Шағым қанағаттандырылды';
-
-  @override
-  String get ownReliabilityAppealRejected => 'Шағым қабылданбады';
-
-  @override
-  String get ownProfileValueUnavailable => '—';
-
-  @override
   String get ownProfileEdit => 'Өзгерту';
-
-  @override
-  String get publicProfileRateLabel => 'Өткізілген кездесулерге келу';
-
-  @override
-  String get publicProfileLoadingTitle => 'Профиль жүктелуде';
-
-  @override
-  String get publicProfileLoadingDescription => 'Бір сәт күте тұрыңыз.';
-
-  @override
-  String get publicProfileErrorTitle => 'Профиль жүктелмеді';
-
-  @override
-  String get publicProfileUnavailableTitle => 'Профиль қолжетімсіз';
-
-  @override
-  String get publicProfileUnavailableDescription =>
-      'Бұл профильді көре алмайсыз.';
-
-  @override
-  String get publicProfileDeletedTitle => 'Жойылған пайдаланушы';
-
-  @override
-  String get publicProfileDeletedDescription => 'Бұл аккаунт жойылған.';
-
-  @override
-  String get publicProfileBack => 'Артқа';
-
-  @override
-  String get profileEditorSave => 'Сақтау';
 
   @override
   String get profileEditorSaved => 'Сақталды';
@@ -293,26 +156,10 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
 
   @override
   String get profileEditorNameNotAllowed =>
-      'Бұл атқа Қауымдастық ережелері рұқсат етпейді. Басқасын таңдаңыз.';
-
-  @override
-  String get profileEditorInterestsTitle => 'Қызығушылықтар';
-
-  @override
-  String get profileEditorLanguagesTitle => 'Сіз сөйлейтін тілдер';
-
-  @override
-  String get profileEditorCityLabel => 'Қала';
-
-  @override
-  String get profileEditorCatalogInvalid =>
-      'Кейбір нұсқалар өзгерді. Таңдауыңызды тексеріп, қайта сақтаңыз.';
+      'Бұл атқа қауымдастық ережелері рұқсат етпейді. Басқасын таңдаңыз.';
 
   @override
   String get photoSheetAvatarTitle => 'Профиль суреті';
-
-  @override
-  String get photoSheetCoverTitle => 'Мұқаба';
 
   @override
   String get photoChange => 'Суретті өзгерту';
@@ -322,18 +169,6 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
 
   @override
   String get photoRemove => 'Суретті жою';
-
-  @override
-  String get coverAdd => 'Мұқаба қосу';
-
-  @override
-  String get coverChange => 'Мұқабаны өзгерту';
-
-  @override
-  String get coverDescribe => 'Мұқаба сипаттамасы';
-
-  @override
-  String get coverRemove => 'Мұқабаны жою';
 
   @override
   String get photoEditorTitle => 'Суретті қию';
@@ -433,35 +268,6 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
       'Жалғастырмас бұрын не болатынын біліп алыңыз:';
 
   @override
-  String deleteAccountEvents(int events, int participants) {
-    String _temp0 = intl.Intl.pluralLogic(
-      events,
-      locale: localeName,
-      other:
-          'Алдағы $events іс-шараңыз бас тартылады, қатысушылар ($participants) хабардар етіледі.',
-      zero: 'Бас тартатын алдағы іс-шараларыңыз жоқ.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String deleteAccountJoins(int joins, int waitlist) {
-    String _temp0 = intl.Intl.pluralLogic(
-      joins,
-      locale: localeName,
-      other: 'Сіз қатысатын $joins іс-шара жоспарларыңыздан алынады.',
-      zero: 'Сіз ешбір іс-шараға қатыспайсыз.',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      waitlist,
-      locale: localeName,
-      other: 'Сіз сондай-ақ $waitlist күту тізімінен шығасыз.',
-      zero: '',
-    );
-    return '$_temp0 $_temp1';
-  }
-
-  @override
   String deleteAccountErasure(int days) {
     return 'Жеке деректеріңіз ең кеш дегенде $days жұмыс күні ішінде жойылады. Сіз бірден шығасыз және қайта кіре алмайсыз.';
   }
@@ -493,7 +299,7 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
 
   @override
   String get dataExportIntro =>
-      'Деректеріңіздің көшірмесін алуға болады: профиль, келісімдер, ұйымдастырған және қатысқан іс-шаралар, қатысу, хабарламаларыңыз және берген шағымдар. Көшірме файл болып дайындалады, әдетте бір тәулік ішінде, ең кеш дегенде 15 жұмыс күнінде.';
+      'Деректеріңіздің көшірмесін алуға болады: профиль және келісімдер. Көшірме файл болып дайындалады, әдетте бір тәулік ішінде, ең кеш дегенде 15 жұмыс күнінде.';
 
   @override
   String dataExportPreparing(String requested, String due) {
@@ -533,197 +339,16 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
   String get dataExportErrorTitle => 'Күйді жүктеу мүмкін болмады';
 
   @override
-  String get commercialTitle => 'Мен коммерциялық негізде ұйымдастырамын';
-
-  @override
-  String get commercialDescription =>
-      'Іс-шараларыңыз үшін қатысушылардан қолданбадан тыс ақы алсаңыз қосыңыз: жаттықтырушылар, клубтар, алаңдар және гидтер. Онда бұл міндетті. Профильде және іс-шара карточкаларында «Коммерциялық» көрінеді; белгі — өзіңіздің мәлімдемеңіз.';
-
-  @override
-  String get commercialSetByModerator =>
-      'Профиліңіздегі «Коммерциялық» белгісін модератор қойды, сондықтан оны өшіру мүмкін емес.';
-
-  @override
-  String get myRequestsTitle => 'Менің сұраныстарым';
-
-  @override
-  String get requestsChipActive => 'Белсенді';
-
-  @override
-  String get requestsChipCompleted => 'Аяқталған';
-
-  @override
-  String get requestsEmptyActiveTitle => 'Белсенді сұраныстар жоқ';
-
-  @override
-  String get requestsEmptyCompletedTitle => 'Аяқталған сұраныстар жоқ';
-
-  @override
-  String get requestsEmptyDescription =>
-      'Мұнда шағымданулар, қатысуға өтінімдер, деректерді жүктеу және сіз берген шағымдар көрінеді.';
-
-  @override
-  String get requestsOfflineNote =>
-      'Байланыс жоқ. Соңғы жүктелген тізім көрсетілді.';
-
-  @override
-  String get requestsOfflineTitle => 'Байланыс жоқ';
-
-  @override
-  String get requestsErrorTitle => 'Сұраныстарды жүктеу мүмкін болмады';
-
-  @override
-  String get requestsLoadingTitle => 'Сұраныстар жүктелуде';
-
-  @override
-  String requestRowSubtitle(String subject, String date) {
-    return '$subject · $date';
-  }
-
-  @override
-  String get requestTypeAppeal => 'Шағымдану';
-
-  @override
-  String get requestTypeJoinRequest => 'Қатысуға өтінім';
-
-  @override
-  String get requestTypeExport => 'Деректерді жүктеу';
-
-  @override
-  String get requestTypeReport => 'Шағым';
-
-  @override
-  String get requestTypeModerationDecision => 'Модерация шешімі';
-
-  @override
-  String get requestTypeOther => 'Сұраныс';
-
-  @override
-  String get requestStatusPending => 'Ұйымдастырушыны күтуде';
-
-  @override
-  String get requestStatusApproved => 'Мақұлданды';
-
-  @override
-  String get requestStatusApprovedWaitlisted => 'Мақұлданды, күту тізімінде';
-
-  @override
-  String get requestStatusDeclined => 'Қабылданбады';
-
-  @override
-  String get requestStatusExpired => 'Мерзімі өтті';
-
-  @override
-  String get requestStatusCancelled => 'Бас тартылды';
-
-  @override
-  String get requestStatusUnderReview => 'Қарастырылуда';
-
-  @override
-  String get requestStatusUpheld => 'Шағым қанағаттандырылды';
-
-  @override
-  String get requestStatusRejected => 'Қабылданбады';
-
-  @override
-  String get requestStatusResolved => 'Шешілді';
-
-  @override
-  String get requestStatusReceived => 'Алынды';
-
-  @override
-  String get requestStatusInReview => 'Қарастырылуда';
-
-  @override
-  String get requestStatusAnswered => 'Жауап алынды';
-
-  @override
-  String get requestStatusClosed => 'Жабылды';
-
-  @override
-  String get requestStatusPreparing => 'Дайындалуда';
-
-  @override
-  String get requestStatusReady => 'Дайын';
-
-  @override
-  String get requestStatusApplied => 'Қолданылды';
-
-  @override
-  String get requestStatusAppealed => 'Шағымданылды';
-
-  @override
-  String get requestStatusLifted => 'Алынып тасталды';
-
-  @override
-  String get requestStatusOther => 'Жаңартылды';
-
-  @override
-  String get requestDetailTitle => 'Сұраныс';
-
-  @override
-  String get requestDetailTimeline => 'Күйі';
-
-  @override
-  String get requestDetailReason => 'Себебі';
-
-  @override
-  String get requestDetailReplyActionTaken => 'Шаралар қабылданды.';
-
-  @override
-  String get requestDetailReplyNoViolation => 'Бұзушылық табылмады.';
-
-  @override
-  String requestDetailDeadline(String date) {
-    return 'Жауап беру мерзімі: $date';
-  }
-
-  @override
-  String requestDetailActionUntil(String date) {
-    return '$date дейін қолжетімді';
-  }
-
-  @override
-  String get requestDetailNotFound => 'Бұл сұраныс енді жоқ.';
-
-  @override
-  String get requestDetailActionFailed => 'Болмады. Қайталап көріңіз.';
-
-  @override
-  String get publicProfileReport => 'Шағымдану';
-
-  @override
-  String publicProfileBlock(String name) {
-    return 'Бұғаттау: $name';
-  }
-
-  @override
   String get profileEditorCancel => 'Бас тарту';
 
   @override
   String get profileEditorDone => 'Дайын';
 
   @override
-  String get profileEditorAdd => 'Қосу';
-
-  @override
-  String get myRequestsIntro =>
-      'Жауап күтіп тұрғанның бәрі: апелляциялар, кездесуге өтінімдер, деректерді жүктеп алу және шағымдар.';
-
-  @override
   String get dataExportContentsHeader => 'Файлда не болады';
 
   @override
   String get dataExportContentProfile => 'Профиль және келісімдер';
-
-  @override
-  String get dataExportContentEvents => 'Кездесулер';
-
-  @override
-  String get dataExportContentMessages => 'Сіздің хабарламаларыңыз';
-
-  @override
-  String get dataExportContentReports => 'Сіздің шағымдарыңыз';
 
   @override
   String get dataExportContentsFooter =>
@@ -734,55 +359,14 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
 
   @override
   String get profileWallDescription =>
-      'Профильмен кездесулерге жазылып, өз кездесулеріңізді өткізе аласыз.';
+      'Профильмен қолданбаны өзіңізге бейімдеп, деректеріңізді басқара аласыз.';
 
   @override
-  String get profileWallBenefitProfile =>
-      'Мұқабасы мен қызығушылықтары бар профиль';
-
-  @override
-  String get profileWallBenefitEvents => 'Өз кездесулеріңізді құру';
+  String get profileWallBenefitProfile => 'Аты мен фотосы бар профиль';
 
   @override
   String get profileWallBenefitSettings =>
       'Баптаулар, келісімдер және деректер';
-
-  @override
-  String get otherProfileWallTitle => 'Профильді ашу үшін тіркеліңіз';
-
-  @override
-  String get otherProfileWallDescription =>
-      'Адамдардың профильдерін тек тіркелген пайдаланушылар көреді. Тіркелу бірнеше минутты алады.';
-
-  @override
-  String get otherProfileWallBenefitProfiles =>
-      'Ұйымдастырушылардың профильдері мен статистикасы';
-
-  @override
-  String get otherProfileWallBenefitJoin =>
-      'Кездесулерге жазылу және күту тізімі';
-
-  @override
-  String get otherProfileWallBenefitChats => 'Кездесу чаттары мен еске салулар';
-
-  @override
-  String get requestWallTitle => 'Сұранысты ашу үшін тіркеліңіз';
-
-  @override
-  String get requestWallDescription =>
-      'Сұраныстарыңыз кіргеннен кейін тек өзіңізге көрінеді. Тіркелу бірнеше минутты алады.';
-
-  @override
-  String get requestActionDownload => 'Жүктеу';
-
-  @override
-  String get requestActionCancelRequest => 'Сұранысты болдырмау';
-
-  @override
-  String get requestActionOpenReply => 'Жауапты ашу';
-
-  @override
-  String get requestActionAppeal => 'Шағымдану';
 
   @override
   String appVersionWithBuild(String version, String buildNumber) {
@@ -806,31 +390,4 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
 
   @override
   String get profileSettings => 'Баптаулар';
-
-  @override
-  String get commercialScreenTitle => 'Коммерциялық қызмет';
-
-  @override
-  String get requestTargetEvent => 'Іс-шара';
-
-  @override
-  String get requestTargetUser => 'Пайдаланушы';
-
-  @override
-  String get requestTargetAvatar => 'Профиль суреті';
-
-  @override
-  String get requestTargetCoverPhoto => 'Іс-шара мұқабасы';
-
-  @override
-  String get requestTargetMessage => 'Хабарлама';
-
-  @override
-  String get requestTargetInvitation => 'Шақыру';
-
-  @override
-  String get requestTargetPlatform => 'Қолданба';
-
-  @override
-  String get requestTargetPhoto => 'Сурет';
 }

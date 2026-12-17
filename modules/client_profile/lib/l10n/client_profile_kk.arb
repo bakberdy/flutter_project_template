@@ -33,7 +33,6 @@
     }
   },
   "accountRestrictedCheckAgain": "Қайта тексеру",
-  "accountRestrictedAppeal": "Шағымдану",
   "accountRestrictedSignOut": "Шығу",
   "userDeletionRequestedTitle": "Аккаунт жоюды күтіп тұр",
   "userDeletionRequestedMessage": "Бұл аккаунт жоюға жоспарланған, сондықтан оған кіру мүмкін емес.",
@@ -50,114 +49,24 @@
   "userDeletionSignOut": "Шығу",
   "userDeletedTitle": "Аккаунтыңыз жойылды",
   "userDeletedMessage": "Бұл аккаунт біржола жойылды. Жалғастыру үшін басқа аккаунтпен кіріңіз.",
-  "ownProfileEventsCreated": "Құрылған кездесулер",
-  "ownProfileEventsAttended": "Қатысқан кездесулер",
-  "ownProfileRateLabel": "Кездесулеріңізге келу",
-  "ownProfileRateNote": "Қатысу белгіленген 3 кездесуден кейін көрсетіледі",
-  "ownProfileCancellationsLabel": "90 күндегі бас тартулар",
-  "ownProfileForceMajeureNote": "Форс-мажор: {count}",
-  "@ownProfileForceMajeureNote": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "ownProfilePercent": "{value} %",
-  "@ownProfilePercent": {
-    "placeholders": {
-      "value": {
-        "type": "int"
-      }
-    }
-  },
-  "ownProfileMeta": "{city} · {months}",
-  "@ownProfileMeta": {
-    "placeholders": {
-      "city": {
-        "type": "String"
-      },
-      "months": {
-        "type": "String"
-      }
-    }
-  },
-  "ownProfileMonthsOnPlatform": "{count, plural, =0{Қолданбада бір айдан аз} other{Қолданбада {count} ай}}",
-  "@ownProfileMonthsOnPlatform": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "ownProfileCommercial": "Коммерциялық",
-  "ownProfileInterestsTitle": "Қызығушылықтар",
-  "ownProfileLanguagesTitle": "Тілдер",
-  "ownProfileLanguageRu": "Орысша",
-  "ownProfileLanguageKk": "Қазақша",
-  "ownProfileLanguageEn": "Ағылшынша",
-  "ownProfileLanguageOther": "Басқа",
   "ownProfileLoadingTitle": "Профиліңіз жүктелуде",
   "ownProfileLoadingDescription": "Бір сәт күте тұрыңыз.",
   "ownProfileErrorTitle": "Профиль жүктелмеді",
   "ownProfileOfflineTitle": "Байланыс жоқ",
   "ownProfileOfflineDescription": "Интернетке қосылып, қайталап көріңіз.",
   "ownProfileRetry": "Қайталау",
-  "ownReliabilityTitle": "Сенімділігіңіз",
-  "ownReliabilityPending": "5 растаудан кейін көрсетіледі. Тек сізге көрінеді.",
-  "ownReliabilityBasedOn": "{count, plural, other{{count} расталған кездесу негізінде}}. Тек сізге көрінеді.",
-  "@ownReliabilityBasedOn": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "ownReliabilityRestrictedSince": "Шектеу {date} бастап күшінде",
-  "@ownReliabilityRestrictedSince": {
-    "placeholders": {
-      "date": {
-        "type": "DateTime",
-        "format": "yMMMMd"
-      }
-    }
-  },
-  "ownReliabilityAppeal": "Шағымдану",
-  "ownReliabilityAppealUnderReview": "Шағымыңыз қаралуда",
-  "ownReliabilityAppealUpheld": "Шағым қанағаттандырылды",
-  "ownReliabilityAppealRejected": "Шағым қабылданбады",
-  "ownProfileValueUnavailable": "—",
   "ownProfileEdit": "Өзгерту",
-  "publicProfileRateLabel": "Өткізілген кездесулерге келу",
-  "publicProfileLoadingTitle": "Профиль жүктелуде",
-  "publicProfileLoadingDescription": "Бір сәт күте тұрыңыз.",
-  "publicProfileErrorTitle": "Профиль жүктелмеді",
-  "publicProfileUnavailableTitle": "Профиль қолжетімсіз",
-  "publicProfileUnavailableDescription": "Бұл профильді көре алмайсыз.",
-  "publicProfileDeletedTitle": "Жойылған пайдаланушы",
-  "publicProfileDeletedDescription": "Бұл аккаунт жойылған.",
-  "publicProfileBack": "Артқа",
-  "profileEditorSave": "Сақтау",
   "profileEditorSaved": "Сақталды",
   "profileEditorNameLabel": "Аты",
   "profileEditorNameHelper": "{min}–{max} таңба",
   "profileEditorNameTooShort": "Аты кемінде {min} таңбадан тұруы керек",
   "profileEditorNameTooLong": "Аты көбі {max} таңбадан тұруы керек",
   "profileEditorNameInvalid": "Аты {min}–{max} таңбадан тұруы керек",
-  "profileEditorNameNotAllowed": "Бұл атқа Қауымдастық ережелері рұқсат етпейді. Басқасын таңдаңыз.",
-  "profileEditorInterestsTitle": "Қызығушылықтар",
-  "profileEditorLanguagesTitle": "Сіз сөйлейтін тілдер",
-  "profileEditorCityLabel": "Қала",
-  "profileEditorCatalogInvalid": "Кейбір нұсқалар өзгерді. Таңдауыңызды тексеріп, қайта сақтаңыз.",
+  "profileEditorNameNotAllowed": "Бұл атқа қауымдастық ережелері рұқсат етпейді. Басқасын таңдаңыз.",
   "photoSheetAvatarTitle": "Профиль суреті",
-  "photoSheetCoverTitle": "Мұқаба",
   "photoChange": "Суретті өзгерту",
   "photoDescribe": "Сурет сипаттамасы",
   "photoRemove": "Суретті жою",
-  "coverAdd": "Мұқаба қосу",
-  "coverChange": "Мұқабаны өзгерту",
-  "coverDescribe": "Мұқаба сипаттамасы",
-  "coverRemove": "Мұқабаны жою",
   "photoEditorTitle": "Суретті қию",
   "photoUpdated": "Сурет жаңартылды",
   "photoRemoved": "Сурет жойылды",
@@ -187,8 +96,6 @@
   "deleteAccountTitle": "Аккаунтты жою",
   "deleteAccountHeadline": "Аккаунтты жою керек пе?",
   "deleteAccountIntro": "Жалғастырмас бұрын не болатынын біліп алыңыз:",
-  "deleteAccountEvents": "{events, plural, =0{Бас тартатын алдағы іс-шараларыңыз жоқ.} other{Алдағы {events} іс-шараңыз бас тартылады, қатысушылар ({participants}) хабардар етіледі.}}",
-  "deleteAccountJoins": "{joins, plural, =0{Сіз ешбір іс-шараға қатыспайсыз.} other{Сіз қатысатын {joins} іс-шара жоспарларыңыздан алынады.}} {waitlist, plural, =0{} other{Сіз сондай-ақ {waitlist} күту тізімінен шығасыз.}}",
   "deleteAccountErasure": "Жеке деректеріңіз ең кеш дегенде {days} жұмыс күні ішінде жойылады. Сіз бірден шығасыз және қайта кіре алмайсыз.",
   "deleteAccountDeletedUser": "Басқа адамдар профиліңізді «Жойылған пайдаланушы» ретінде көреді.",
   "deleteAccountAction": "Аккаунтты жою",
@@ -198,7 +105,7 @@
   "deleteAccountLoadingTitle": "Аккаунт тексерілуде",
   "deleteAccountErrorTitle": "Мәліметтерді жүктеу мүмкін болмады",
   "dataExportTitle": "Деректерімді жүктеу",
-  "dataExportIntro": "Деректеріңіздің көшірмесін алуға болады: профиль, келісімдер, ұйымдастырған және қатысқан іс-шаралар, қатысу, хабарламаларыңыз және берген шағымдар. Көшірме файл болып дайындалады, әдетте бір тәулік ішінде, ең кеш дегенде 15 жұмыс күнінде.",
+  "dataExportIntro": "Деректеріңіздің көшірмесін алуға болады: профиль және келісімдер. Көшірме файл болып дайындалады, әдетте бір тәулік ішінде, ең кеш дегенде 15 жұмыс күнінде.",
   "dataExportPreparing": "Дайындалуда. Сұратылды: {requested}; ең кеш {due} дейін дайын болады.",
   "dataExportReady": "Дайын. Қолданбадағы сілтеме {expires} дейін жарамды.",
   "dataExportExpired": "Сілтеменің мерзімі аяқталды. Жаңа көшірме сұратуға болады.",
@@ -209,105 +116,27 @@
   "dataExportDownload": "Жүктеу",
   "dataExportLoadingTitle": "Деректер көшірмесі тексерілуде",
   "dataExportErrorTitle": "Күйді жүктеу мүмкін болмады",
-  "commercialTitle": "Мен коммерциялық негізде ұйымдастырамын",
-  "commercialDescription": "Іс-шараларыңыз үшін қатысушылардан қолданбадан тыс ақы алсаңыз қосыңыз: жаттықтырушылар, клубтар, алаңдар және гидтер. Онда бұл міндетті. Профильде және іс-шара карточкаларында «Коммерциялық» көрінеді; белгі — өзіңіздің мәлімдемеңіз.",
-  "commercialSetByModerator": "Профиліңіздегі «Коммерциялық» белгісін модератор қойды, сондықтан оны өшіру мүмкін емес.",
-  "myRequestsTitle": "Менің сұраныстарым",
-  "requestsChipActive": "Белсенді",
-  "requestsChipCompleted": "Аяқталған",
-  "requestsEmptyActiveTitle": "Белсенді сұраныстар жоқ",
-  "requestsEmptyCompletedTitle": "Аяқталған сұраныстар жоқ",
-  "requestsEmptyDescription": "Мұнда шағымданулар, қатысуға өтінімдер, деректерді жүктеу және сіз берген шағымдар көрінеді.",
-  "requestsOfflineNote": "Байланыс жоқ. Соңғы жүктелген тізім көрсетілді.",
-  "requestsOfflineTitle": "Байланыс жоқ",
-  "requestsErrorTitle": "Сұраныстарды жүктеу мүмкін болмады",
-  "requestsLoadingTitle": "Сұраныстар жүктелуде",
-  "requestRowSubtitle": "{subject} · {date}",
-  "requestTypeAppeal": "Шағымдану",
-  "requestTypeJoinRequest": "Қатысуға өтінім",
-  "requestTypeExport": "Деректерді жүктеу",
-  "requestTypeReport": "Шағым",
-  "requestTypeModerationDecision": "Модерация шешімі",
-  "requestTypeOther": "Сұраныс",
-  "requestStatusPending": "Ұйымдастырушыны күтуде",
-  "requestStatusApproved": "Мақұлданды",
-  "requestStatusApprovedWaitlisted": "Мақұлданды, күту тізімінде",
-  "requestStatusDeclined": "Қабылданбады",
-  "requestStatusExpired": "Мерзімі өтті",
-  "requestStatusCancelled": "Бас тартылды",
-  "requestStatusUnderReview": "Қарастырылуда",
-  "requestStatusUpheld": "Шағым қанағаттандырылды",
-  "requestStatusRejected": "Қабылданбады",
-  "requestStatusResolved": "Шешілді",
-  "requestStatusReceived": "Алынды",
-  "requestStatusInReview": "Қарастырылуда",
-  "requestStatusAnswered": "Жауап алынды",
-  "requestStatusClosed": "Жабылды",
-  "requestStatusPreparing": "Дайындалуда",
-  "requestStatusReady": "Дайын",
-  "requestStatusApplied": "Қолданылды",
-  "requestStatusAppealed": "Шағымданылды",
-  "requestStatusLifted": "Алынып тасталды",
-  "requestStatusOther": "Жаңартылды",
-  "requestDetailTitle": "Сұраныс",
-  "requestDetailTimeline": "Күйі",
-  "requestDetailReason": "Себебі",
-  "requestDetailReplyActionTaken": "Шаралар қабылданды.",
-  "requestDetailReplyNoViolation": "Бұзушылық табылмады.",
-  "requestDetailDeadline": "Жауап беру мерзімі: {date}",
-  "requestDetailActionUntil": "{date} дейін қолжетімді",
-  "requestDetailNotFound": "Бұл сұраныс енді жоқ.",
-  "requestDetailActionFailed": "Болмады. Қайталап көріңіз.",
-  "publicProfileReport": "Шағымдану",
-  "publicProfileBlock": "Бұғаттау: {name}",
-  "@publicProfileBlock": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "profileEditorCancel": "Бас тарту",
   "profileEditorDone": "Дайын",
-  "profileEditorAdd": "Қосу",
-  "myRequestsIntro": "Жауап күтіп тұрғанның бәрі: апелляциялар, кездесуге өтінімдер, деректерді жүктеп алу және шағымдар.",
   "dataExportContentsHeader": "Файлда не болады",
   "dataExportContentProfile": "Профиль және келісімдер",
-  "dataExportContentEvents": "Кездесулер",
-  "dataExportContentMessages": "Сіздің хабарламаларыңыз",
-  "dataExportContentReports": "Сіздің шағымдарыңыз",
   "dataExportContentsFooter": "Файлда басқа адамдардың деректері болмайды.",
   "profileWallTitle": "Профиліңізді жасаңыз",
   "@profileWallTitle": {
     "description": "Title of the guest wall of the profile tab."
   },
-  "profileWallDescription": "Профильмен кездесулерге жазылып, өз кездесулеріңізді өткізе аласыз.",
+  "profileWallDescription": "Профильмен қолданбаны өзіңізге бейімдеп, деректеріңізді басқара аласыз.",
   "@profileWallDescription": {
     "description": "Description under the title of the guest wall of the profile tab."
   },
-  "profileWallBenefitProfile": "Мұқабасы мен қызығушылықтары бар профиль",
+  "profileWallBenefitProfile": "Аты мен фотосы бар профиль",
   "@profileWallBenefitProfile": {
-    "description": "What an account unlocks: a benefit row of the guest wall of the profile tab."
-  },
-  "profileWallBenefitEvents": "Өз кездесулеріңізді құру",
-  "@profileWallBenefitEvents": {
     "description": "What an account unlocks: a benefit row of the guest wall of the profile tab."
   },
   "profileWallBenefitSettings": "Баптаулар, келісімдер және деректер",
   "@profileWallBenefitSettings": {
     "description": "What an account unlocks: a benefit row of the guest wall of the profile tab."
   },
-  "otherProfileWallTitle": "Профильді ашу үшін тіркеліңіз",
-  "otherProfileWallDescription": "Адамдардың профильдерін тек тіркелген пайдаланушылар көреді. Тіркелу бірнеше минутты алады.",
-  "otherProfileWallBenefitProfiles": "Ұйымдастырушылардың профильдері мен статистикасы",
-  "otherProfileWallBenefitJoin": "Кездесулерге жазылу және күту тізімі",
-  "otherProfileWallBenefitChats": "Кездесу чаттары мен еске салулар",
-  "requestWallTitle": "Сұранысты ашу үшін тіркеліңіз",
-  "requestWallDescription": "Сұраныстарыңыз кіргеннен кейін тек өзіңізге көрінеді. Тіркелу бірнеше минутты алады.",
-  "requestActionDownload": "Жүктеу",
-  "requestActionCancelRequest": "Сұранысты болдырмау",
-  "requestActionOpenReply": "Жауапты ашу",
-  "requestActionAppeal": "Шағымдану",
   "appVersionWithBuild": "Нұсқа {version} ({buildNumber})",
   "@appVersionWithBuild": {
     "placeholders": {
@@ -343,14 +172,5 @@
       }
     }
   },
-  "profileSettings": "Баптаулар",
-  "commercialScreenTitle": "Коммерциялық қызмет",
-  "requestTargetEvent": "Іс-шара",
-  "requestTargetUser": "Пайдаланушы",
-  "requestTargetAvatar": "Профиль суреті",
-  "requestTargetCoverPhoto": "Іс-шара мұқабасы",
-  "requestTargetMessage": "Хабарлама",
-  "requestTargetInvitation": "Шақыру",
-  "requestTargetPlatform": "Қолданба",
-  "requestTargetPhoto": "Сурет"
+  "profileSettings": "Баптаулар"
 }

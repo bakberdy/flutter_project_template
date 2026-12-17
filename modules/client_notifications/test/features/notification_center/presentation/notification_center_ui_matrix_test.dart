@@ -1,6 +1,5 @@
-// BRQ-10 S3, A6, A9, A10, R1, R6, AC9-AC12, AC16, AC17 and Story 110.1 on the
-// real center view (hosted the way the Notifications tab hosts it), the real
-// bloc, use cases and repository; only the remote data source is a fake.
+// The real center view (hosted the way the Notifications tab hosts it), the
+// real bloc, use cases and repository; only the remote data source is a fake.
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
@@ -22,13 +21,13 @@ const _unverifiedPhone = ClientViewer.signedIn(phoneVerified: false);
 final _viewerMatrix = <ShownWhen<ClientViewer>>[
   ShownWhen(
     'the notification list',
-    brq: 'BRQ-10 S3 step 1, 4.2 (signed-in user)',
+    brq: 'a signed-in user reads the list',
     when: {_member, _unverifiedPhone},
     finder: () => find.byType(NotificationItem),
   ),
   ShownWhen(
     'the load-failed state with Retry',
-    brq: 'BRQ-10 AC16 (a guest is served nothing)',
+    brq: 'a guest is served nothing',
     when: {_guest},
     finder: () => find.byType(DsStateView),
   ),
@@ -109,7 +108,7 @@ void main() {
     });
   });
 
-  group('opened again (BRQ-10 S1, AC9)', () {
+  group('opened again', () {
     /// Another page covers the center, then Back: the person is on the tab
     /// again, as after leaving it for another tab.
     Future<void> coverAndReturn(
@@ -156,7 +155,7 @@ void main() {
     for (final locale in const [Locale('en'), Locale('ru')]) {
       for (final type in notificationTypeCases) {
         testWidgets(
-          '${type.code} ${type.key} in ${locale.languageCode} (${type.brq})',
+          '${type.code} ${type.key} in ${locale.languageCode}',
           (tester) async {
             final shell = await start(
               tester,
@@ -168,8 +167,6 @@ void main() {
                 message: 'Message of ${type.code}',
                 eventTitle: 'Event of ${type.code}',
                 targetType: type.targetType,
-                requestId: type.requestId,
-                decisionId: type.decisionId,
               ),
             );
             // The settings target opens a real route above the host.
@@ -212,29 +209,12 @@ void main() {
       }
     }
 
-    testWidgets('a request target without an id opens My requests (A10)', (
-      tester,
-    ) async {
-      final shell = await start(
-        tester,
-        seed: (server) => server.add(
-          type: 'join_request_decided',
-          targetType: 'request',
-          eventId: null,
-        ),
-      );
-      await tester.tap(_items);
-      await settleClient(tester);
-      expect(shell.pushedPaths, [ClientProfilePaths.myRequests]);
-    });
-
     testWidgets('an item without a target opens nothing but is read', (
       tester,
     ) async {
       final shell = await start(
         tester,
-        seed: (server) =>
-            server.add(targetType: 'none', eventId: null, eventTitle: null),
+        seed: (server) => server.add(eventTitle: null),
       );
       await tester.tap(_items);
       await settleClient(tester);
@@ -247,7 +227,8 @@ void main() {
     ) async {
       final shell = await start(
         tester,
-        seed: (server) => server.add(isRead: true),
+        seed: (server) =>
+            server.add(isRead: true, targetType: 'notification_settings'),
       );
       expect(tester.widget<NotificationItem>(_items).read, isTrue);
       await tester.tap(_items);
@@ -258,19 +239,22 @@ void main() {
         ),
         0,
       );
-      expect(shell.pushedPaths, [ClientEventsPaths.eventPageOf('e-1')]);
+      expect(shell.pushedPaths, [ClientNotificationsPaths.settings]);
     });
 
-    testWidgets('a failed mark-read never blocks the target (D6)', (
+    testWidgets('a failed mark-read never blocks the target', (
       tester,
     ) async {
-      final shell = await start(tester, seed: (server) => server.add());
+      final shell = await start(
+        tester,
+        seed: (server) => server.add(targetType: 'notification_settings'),
+      );
       FakeCallControl.instance.failNext(
         FakeNotificationRemoteDataSource.markReadOp,
       );
       await tester.tap(_items);
       await settleClient(tester);
-      expect(shell.pushedPaths, [ClientEventsPaths.eventPageOf('e-1')]);
+      expect(shell.pushedPaths, [ClientNotificationsPaths.settings]);
     });
 
     testWidgets('a double tap sends one mark-read request', (tester) async {
@@ -320,7 +304,7 @@ void main() {
       );
     });
 
-    testWidgets('Today and Earlier, newest first (S3 step 1)', (tester) async {
+    testWidgets('Today and Earlier, newest first ', (tester) async {
       await start(
         tester,
         seed: (server) => server
@@ -381,12 +365,12 @@ void main() {
       expect(find.text(ru.notificationsEarlier), findsOneWidget);
     });
 
-    testWidgets('today shows the clock time (S3)', (tester) async {
+    testWidgets('today shows the clock time ', (tester) async {
       await start(tester, seed: (server) => server.add());
       expect(find.textContaining(RegExp(r'^\d{2}:\d{2}$')), findsOneWidget);
     });
 
-    testWidgets('an item older than 30 days is not listed (AC10)', (
+    testWidgets('an item older than 30 days is not listed ', (
       tester,
     ) async {
       await start(
@@ -401,20 +385,20 @@ void main() {
   });
 
   group('the unread badge', () {
-    testWidgets('counts unread items without N9 chat items (AC17)', (
+    testWidgets('counts unread items without chat items', (
       tester,
     ) async {
       await start(
         tester,
         seed: (server) => server
-          ..add(id: 'c1', type: 'chat_message', targetType: 'chat')
-          ..add(id: 'c2', type: 'chat_message', targetType: 'chat')
+          ..add(id: 'c1', type: 'chat_message')
+          ..add(id: 'c2', type: 'chat_message')
           ..add(id: 'n4'),
       );
       expect(sl<NotificationUnreadTracker>().count, 1);
     });
 
-    testWidgets('three unread items show 3; a tap on N4 lowers it (AC9)', (
+    testWidgets('three unread items show 3; a tap lowers it', (
       tester,
     ) async {
       await start(
@@ -466,7 +450,7 @@ void main() {
         seed: (server) => server
           ..add(id: 'a')
           ..add(id: 'b', ago: const Duration(minutes: 1))
-          ..add(id: 'c', type: 'chat_message', targetType: 'chat'),
+          ..add(id: 'c', type: 'chat_message'),
       );
       await tester.tap(_markAll(_en));
       await settleClient(tester);
@@ -534,7 +518,7 @@ void main() {
   });
 
   group('the header', () {
-    testWidgets('has the settings entry and no bell (R10, S3 step 3)', (
+    testWidgets('has the settings entry and no bell ', (
       tester,
     ) async {
       final shell = await start(tester, seed: (server) => server.add());
@@ -569,7 +553,7 @@ void main() {
       expect(_items, findsOneWidget);
     });
 
-    testWidgets('empty: "Nothing new yet" and no mark-all action (A9)', (
+    testWidgets('empty: "Nothing new yet" and no mark-all action ', (
       tester,
     ) async {
       await start(tester);
@@ -651,7 +635,7 @@ void main() {
     );
 
     testWidgets(
-      'offline with a kept list: the list and an offline banner (A9)',
+      'offline with a kept list: the list and an offline banner ',
       (
         tester,
       ) async {
@@ -774,8 +758,6 @@ void main() {
               'ұзын мекенжай мәтіні, ${type.code}',
           eventTitle: 'Воскресный поход на Кок-Жайляу с ночёвкой и костром',
           targetType: type.targetType,
-          requestId: type.requestId,
-          decisionId: type.decisionId,
           isRead: i.isEven,
           ago: Duration(hours: i * 7),
         );

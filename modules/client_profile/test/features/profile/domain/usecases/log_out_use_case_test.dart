@@ -42,7 +42,7 @@ void main() {
     expect(holder.current, isNull);
   });
 
-  test('a remote failure still ends signed out (FR-010)', () async {
+  test('a remote failure still ends signed out', () async {
     when(repository.logOut).thenAnswer(
       (_) async => const Left<Failure, void>(UnknownFailure(source: 'test')),
     );

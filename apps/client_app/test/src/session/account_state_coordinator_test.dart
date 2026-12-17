@@ -81,7 +81,7 @@ void main() {
         blockedOperation: blockedOperation,
       );
 
-  test('a refused operation keeps the details and refreshes the user (D3)', () {
+  test('a refused operation keeps the details and refreshes the user', () {
     coordinator.handle(report(blockedOperation: true));
 
     verify(() => holder.hold(suspended)).called(1);

@@ -108,38 +108,6 @@ String toString() {
 
 
 /// @nodoc
-
-
-class OwnProfileLanguageChanged implements OwnProfileEvent {
-  const OwnProfileLanguageChanged();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is OwnProfileLanguageChanged);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'OwnProfileEvent.languageChanged()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
 mixin _$OwnProfileState {
 
  StateStatus get status;/// The last profile loaded. A failed refresh keeps it on screen.

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:client_profile/src/features/profile_editor/domain/entities/profile_editor_data.dart';
+import 'package:client_profile/src/features/profile_editor/domain/entities/editable_profile.dart';
 import 'package:client_profile/src/features/profile_editor/domain/failures/display_name_failure.dart';
 import 'package:client_profile/src/features/profile_editor/domain/usecases/load_profile_editor_use_case.dart';
 import 'package:client_profile/src/features/profile_editor/domain/usecases/save_profile_use_case.dart';
@@ -21,12 +21,15 @@ void main() {
   late _MockSave save;
   late ProfileEditorBloc bloc;
 
-  setUpAll(() => registerFallbackValue(savedProfile));
+  setUpAll(() {
+    registerFallbackValue(savedProfile);
+    registerFallbackValue(const NoParams());
+  });
 
   setUp(() {
     load = _MockLoad();
     save = _MockSave();
-    when(() => load(any())).thenAnswer((_) async => const Right(editorData));
+    when(() => load(any())).thenAnswer((_) async => const Right(savedProfile));
     bloc = ProfileEditorBloc(load, save);
   });
 
@@ -35,7 +38,7 @@ void main() {
   Future<void> settle() => Future<void>.delayed(Duration.zero);
 
   Future<void> opened() async {
-    bloc.add(const ProfileEditorEvent.started(languageCode: 'en'));
+    bloc.add(const ProfileEditorEvent.started());
     await settle();
   }
 
@@ -45,7 +48,7 @@ void main() {
     expect(bloc.state.loadStatus, isA<SuccessStateStatus>());
     expect(bloc.state.draft, savedProfile);
     expect(bloc.state.dirty, isFalse);
-    verify(() => load('en')).called(1);
+    verify(() => load(any())).called(1);
   });
 
   test('a failed load shows the error and Retry loads again', () async {
@@ -56,7 +59,7 @@ void main() {
     expect(bloc.state.loadStatus, isA<ErrorStateStatus>());
     expect(bloc.state.draft, isNull);
 
-    when(() => load(any())).thenAnswer((_) async => const Right(editorData));
+    when(() => load(any())).thenAnswer((_) async => const Right(savedProfile));
     await opened();
     expect(bloc.state.draft, savedProfile);
   });
@@ -67,50 +70,26 @@ void main() {
     );
     await opened();
 
-    final pending = Completer<Either<Failure, ProfileEditorData>>();
+    final pending = Completer<Either<Failure, EditableProfile>>();
     when(() => load(any())).thenAnswer((_) => pending.future);
     await opened();
     expect(bloc.state.loadStatus.isLoading, isTrue);
     expect(bloc.state.loadFailure, isA<NoConnectionFailure>());
 
-    pending.complete(const Right(editorData));
+    pending.complete(const Right(savedProfile));
     await settle();
     expect(bloc.state.loadFailure, isNull);
   });
 
-  test('edits make the draft dirty; undoing them makes it clean', () async {
+  test('an edit makes the draft dirty; undoing it makes it clean', () async {
     await opened();
 
-    bloc
-      ..add(const ProfileEditorEvent.nameChanged('Aida'))
-      ..add(const ProfileEditorEvent.cityChanged('city-astana'))
-      ..add(
-        const ProfileEditorEvent.interestToggled(
-          id: 'cat-board',
-          selected: true,
-        ),
-      )
-      ..add(
-        const ProfileEditorEvent.languageToggled(code: 'kk', selected: true),
-      );
+    bloc.add(const ProfileEditorEvent.nameChanged('Aida'));
     await settle();
 
     expect(bloc.state.dirty, isTrue);
-    expect(bloc.state.draft?.interestIds, ['cat-hiking', 'cat-board']);
-    expect(bloc.state.draft?.languages, ['ru', 'kk']);
 
-    bloc
-      ..add(const ProfileEditorEvent.nameChanged('Aida Nur'))
-      ..add(const ProfileEditorEvent.cityChanged('city-almaty'))
-      ..add(
-        const ProfileEditorEvent.interestToggled(
-          id: 'cat-board',
-          selected: false,
-        ),
-      )
-      ..add(
-        const ProfileEditorEvent.languageToggled(code: 'kk', selected: false),
-      );
+    bloc.add(const ProfileEditorEvent.nameChanged('Aida Nur'));
     await settle();
 
     expect(bloc.state.dirty, isFalse);

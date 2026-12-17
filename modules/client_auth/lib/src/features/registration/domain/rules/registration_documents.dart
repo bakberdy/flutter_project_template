@@ -1,9 +1,8 @@
 import 'package:client_auth/src/features/registration/domain/entities/legal_document_type.dart';
 
-/// The documents a registration consent carries (BRQ-01 S5.2, R9; BRQ-14
-/// S2.3, AC6), as the backend checks them: C1 is given with the Terms,
-/// the Privacy Policy and the personal-data consent; C5, when ticked, with
-/// the marketing consent (D4).
+/// The documents a registration consent carries, as the backend checks
+/// them: C1 is given with the Terms, the Privacy Policy and the
+/// personal-data consent; C5, when ticked, with the marketing consent.
 abstract final class RegistrationDocuments {
   static const c1Types = [
     LegalDocumentType.termsOfService,

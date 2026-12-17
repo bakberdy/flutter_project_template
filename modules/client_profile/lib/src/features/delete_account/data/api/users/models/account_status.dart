@@ -4,7 +4,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'account_status.g.dart';
 
-/// Derived from the account's active holds, highest precedence wins: deleted > deletion_requested > banned > suspended > active (AD-10). Trace BRQ-01 §4.6, BRQ-02 §4.7.
+/// Derived from the account's active holds, highest precedence wins: deleted > deletion_requested > banned > suspended > active.
 @JsonEnum(alwaysCreate: true, valueField: 'value')
 enum AccountStatus {
   active("active"),

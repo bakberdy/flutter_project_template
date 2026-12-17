@@ -20,10 +20,6 @@ abstract final class NotificationMapper {
       eventTitle: json['event_title'] as String?,
       target: NotificationTarget(
         type: NotificationTargetType.fromKey(target['type'] as String?),
-        eventId: target['event_id'] as String?,
-        chatId: target['chat_id'] as String?,
-        requestId: target['request_id'] as String?,
-        decisionId: target['decision_id'] as String?,
       ),
       createdAt: createdAt,
       isRead: json['is_read'] as bool? ?? false,

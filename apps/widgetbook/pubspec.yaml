@@ -1,5 +1,5 @@
 name: design_system_widgetbook
-description: "Design system catalogue - a Widgetbook web app for tokens and components."
+description: "Design system catalogue - a Widgetbook app for tokens and components."
 publish_to: none
 version: 0.1.0
 resolution: workspace
@@ -28,4 +28,6 @@ dev_dependencies:
   flutter_svg: ^2.4.0
 
 flutter:
+  config:
+    enable-swift-package-manager: true
   uses-material-design: true

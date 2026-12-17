@@ -3,15 +3,15 @@
 
 import 'package:client_profile/src/features/profile_photos/data/api/profile_photos_api.dart';
 import 'package:client_profile/src/features/profile_photos/data/datasources/profile_photos_remote_data_source.dart';
-import 'package:client_profile/src/features/profile_photos/domain/entities/photo_kind.dart';
 import 'package:client_test_support/src/client_profile/profile/fake_profile_server.dart';
 import 'package:client_test_support/src/testing/client_api_error.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_call_control.dart';
 
-/// The photo flow of the own profile (BRQ-02 S9): reserve a media object,
-/// send the bytes to the presigned URL, complete it, attach it as avatar or
-/// cover; remove (detach), restore (attach again) and set the alt text.
+/// The avatar flow of the own profile: reserve a media object, send the
+/// bytes to the presigned URL, complete it, attach it as the avatar; remove
+/// (detach), restore (attach again) and set the alt text.
+/// set the alt text.
 /// Nothing is attached unless every step succeeds, as on the server.
 class FakeProfilePhotosRemoteDataSource
     implements ProfilePhotosRemoteDataSource {
@@ -28,9 +28,6 @@ class FakeProfilePhotosRemoteDataSource
   static const detachOp = 'profile_photos.detach';
   static const setAltTextOp = 'profile_photos.set_alt_text';
 
-  /// The kind each reserved media object was reserved for.
-  final Map<String, PhotoKind> _reserved = {};
-
   /// The bytes of every file the server received, by media id.
   final Map<String, List<int>> received = {};
 
@@ -46,14 +43,12 @@ class FakeProfilePhotosRemoteDataSource
 
   @override
   Future<MediaUploadResponse> createUpload({
-    required PhotoKind kind,
     required String contentType,
     required int sizeBytes,
   }) async {
     await FakeCallControl.instance.enter(createUploadOp);
     _requireUser('/v1/media/uploads');
     final media = _server.newMedia();
-    _reserved[media.id] = kind;
     return MediaUploadResponse.fromJson({
       'media_id': media.id,
       'upload_url': 'https://storage.fake.test/upload/${media.id}',
@@ -90,7 +85,7 @@ class FakeProfilePhotosRemoteDataSource
     }
     return MediaObjectResponse.fromJson({
       'media_id': mediaId,
-      'purpose': _reserved[mediaId]?.name ?? 'avatar',
+      'purpose': 'avatar',
       'status': 'ready',
       'rejection_reason': null,
       'visibility': 'visible',
@@ -100,36 +95,27 @@ class FakeProfilePhotosRemoteDataSource
   }
 
   @override
-  Future<void> attach(PhotoKind kind, String mediaId) async {
+  Future<void> attach(String mediaId) async {
     await FakeCallControl.instance.enter(attachOp);
-    _requireUser('/v1/users/me/${kind.name}');
+    const path = '/v1/users/me/avatar';
+    _requireUser(path);
     final media = _server.media[mediaId];
     if (media == null) {
       throw fakeClientApiError(
         method: 'PUT',
-        path: '/v1/users/me/${kind.name}',
+        path: path,
         statusCode: 404,
         errorCode: 'MEDIA_NOT_FOUND',
       );
     }
-    switch (kind) {
-      case PhotoKind.avatar:
-        _server.own.avatar = media;
-      case PhotoKind.cover:
-        _server.own.cover = media;
-    }
+    _server.own.avatar = media;
   }
 
   @override
-  Future<void> detach(PhotoKind kind) async {
+  Future<void> detach() async {
     await FakeCallControl.instance.enter(detachOp);
-    _requireUser('/v1/users/me/${kind.name}');
-    switch (kind) {
-      case PhotoKind.avatar:
-        _server.own.avatar = null;
-      case PhotoKind.cover:
-        _server.own.cover = null;
-    }
+    _requireUser('/v1/users/me/avatar');
+    _server.own.avatar = null;
   }
 
   @override

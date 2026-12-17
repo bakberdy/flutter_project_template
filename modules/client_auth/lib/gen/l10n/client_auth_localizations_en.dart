@@ -119,11 +119,6 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
   String get registrationTitle => 'Registration';
 
   @override
-  String registrationStep(int current, int total) {
-    return 'Step $current of $total';
-  }
-
-  @override
   String get registrationLoadingTitle => 'Preparing the registration';
 
   @override
@@ -152,12 +147,12 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
 
   @override
   String registrationTermsSummary(String appName) {
-    return 'The Terms of Service set out how the app works: who may use it (people aged 18 and over), how events are published and joined, what content is not allowed and what happens when the rules are broken. $appName does not organize events; the organizer of each event is responsible for it.';
+    return 'The Terms of Service set out how the app works: who may use it, how events are published and joined, what content is not allowed and what happens when the rules are broken. $appName does not organize events; the organizer of each event is responsible for it.';
   }
 
   @override
   String registrationPrivacySummary(String appName) {
-    return 'The Privacy Policy explains which personal data $appName processes (your phone number, name, date of birth, city and interests), why it is needed, how long it is kept and how you can download or delete it. Your date of birth and phone number are never shown to other people. Product analytics is anonymous.';
+    return 'The Privacy Policy explains which personal data $appName processes (your phone number and name), why it is needed, how long it is kept and how you can download or delete it. Your phone number is never shown to other people. Product analytics is anonymous.';
   }
 
   @override
@@ -177,31 +172,6 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
 
   @override
   String get registrationContinue => 'Continue';
-
-  @override
-  String get registrationBirthDateHeadline => 'Your date of birth';
-
-  @override
-  String registrationBirthDateDescription(int age) {
-    return 'The app is for people aged $age and over. Your date of birth is never shown to other people.';
-  }
-
-  @override
-  String get registrationBirthDateLabel => 'Date of birth';
-
-  @override
-  String get registrationBirthDateConfirm => 'Select';
-
-  @override
-  String get registrationUnderAgeTitle => 'The app is for adults only';
-
-  @override
-  String registrationUnderAgeDescription(int age) {
-    return 'You must be $age or older to create an account. No account has been created.';
-  }
-
-  @override
-  String get registrationUnderAgeBack => 'Back to the app';
 
   @override
   String get registrationProfileHeadline => 'About you';
@@ -238,35 +208,11 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
       'This name is not allowed by the Community Rules. Choose another one.';
 
   @override
-  String get registrationInterestsTitle => 'Interests';
-
-  @override
-  String get registrationInterestsDescription =>
-      'Optional. Choose what you would like to see in the feed.';
-
-  @override
-  String get registrationCityLabel => 'City';
-
-  @override
   String get registrationSubmit => 'Create account';
 
   @override
   String get registrationErrorConsentRequired =>
       'Accept the Terms of Service and the Privacy Policy to continue.';
-
-  @override
-  String registrationErrorUnderAge(int age) {
-    return 'You must be $age or older to create an account.';
-  }
-
-  @override
-  String registrationErrorBlocked(String date) {
-    return 'Registration with this number is unavailable until $date.';
-  }
-
-  @override
-  String get registrationErrorBlockedNoDate =>
-      'Registration with this number is temporarily unavailable.';
 
   @override
   String get registrationErrorTokenInvalid =>
@@ -275,10 +221,6 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
   @override
   String get registrationErrorDocumentsChanged =>
       'The documents have been updated. Close the registration and start it again.';
-
-  @override
-  String get registrationErrorCatalogInvalid =>
-      'The selected city or interests are no longer available. Choose again.';
 
   @override
   String get registrationErrorAlreadyRegistered =>
@@ -299,7 +241,7 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
 
   @override
   String registrationPersonalDataSummary(String appName) {
-    return 'By giving this consent you allow $appName to process your phone number, name, date of birth, city and interests to create and run your account. You can withdraw it by deleting your account.';
+    return 'By giving this consent you allow $appName to process your phone number and name to create and run your account. You can withdraw it by deleting your account.';
   }
 
   @override
@@ -309,9 +251,6 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
   String registrationMarketingSummary(String appName) {
     return 'With this consent $appName may send you news about the app and offers. It is optional, does not affect your account and can be withdrawn at any time.';
   }
-
-  @override
-  String get registrationBlockedTitle => 'Registration is unavailable';
 
   @override
   String registrationErrorRateLimitedOn(String date, String time) {
@@ -422,61 +361,6 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
   @override
   String get phoneVerificationLinkNotAllowed =>
       'These accounts cannot be linked.';
-
-  @override
-  String get riskAckTitle => 'Before you join';
-
-  @override
-  String get riskAckOrganizerTitle => 'Before you publish';
-
-  @override
-  String get riskAckHeadline => 'You take part at your own risk';
-
-  @override
-  String riskAckBody(String appName) {
-    return '$appName does not organize or vet events and gives no guarantee about what happens at them. You take part at your own risk. The Organizer is responsible for the event.';
-  }
-
-  @override
-  String riskAckOrganizerBody(String appName) {
-    return '$appName does not organize events. $appName may review a public event before it appears in the feed, and always does for an event for two people or with a gender restriction; it may also hide or remove an event that breaks the rules. A review gives no guarantee about the event, the venue or the people who come. As the Organizer you are responsible for your event and you accept the Organizer Terms.';
-  }
-
-  @override
-  String get riskAckCommunityRulesLink => 'Community Rules';
-
-  @override
-  String get riskAckOrganizerTermsLink => 'Organizer Terms';
-
-  @override
-  String get riskAckCommunityRulesSummary =>
-      'The Community Rules describe how people treat each other at and around events: respect, no harassment, no hate, no illegal content, and what happens when a report is made. Anyone who breaks them may lose access to the app.';
-
-  @override
-  String riskAckOrganizerTermsSummary(String appName) {
-    return 'The Organizer Terms describe what an Organizer is responsible for: the accuracy of the event description, the place and the people who attend, and following the Community Rules. $appName does not organize or guarantee events.';
-  }
-
-  @override
-  String get riskAckCheckboxLabel => 'I have read this and accept it';
-
-  @override
-  String get riskAckCheckboxDescription => 'Required';
-
-  @override
-  String get riskAckContinue => 'Continue';
-
-  @override
-  String get riskAckDecline => 'Not now';
-
-  @override
-  String get riskAckLoadErrorTitle => 'Could not open this step';
-
-  @override
-  String get riskAckLoadingTitle => 'Loading';
-
-  @override
-  String get riskAckSaveFailed => 'Could not save your answer. Try again.';
 
   @override
   String get appUpdateBannerTitle => 'A new version is available';

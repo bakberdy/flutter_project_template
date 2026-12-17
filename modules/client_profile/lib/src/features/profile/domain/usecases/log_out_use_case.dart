@@ -10,8 +10,8 @@ import 'package:shared/shared.dart';
 /// Signs out on this device (`auth_sign_out`, scope `this_device`). The
 /// local tokens are cleared whatever the request answers, so the outcome is
 /// always a signed-out guest; a remote failure is only tracked, never
-/// returned (BRQ-01 FR-010). The [SignOutHooks] of other modules run first,
-/// while the session is still valid (Story 110.2).
+/// returned. The [SignOutHooks] of other modules run first,
+/// while the session is still valid.
 @lazySingleton
 class LogOutUseCase extends UseCase<void, NoParams> {
   LogOutUseCase(this._repository, this._restrictionHolder, this._hooks);

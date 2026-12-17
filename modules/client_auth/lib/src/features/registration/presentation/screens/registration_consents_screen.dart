@@ -16,17 +16,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// Registration, step 1 (BRQ-01 S5.1–S5.2, R9, A13, AC9): the agreement
-/// summary with the Terms and Privacy links, the mandatory consent C1 and
-/// the optional marketing consent C5, both unticked checkboxes. Continue
-/// stays disabled until C1 is ticked. Back closes the registration.
+/// Registration, step 1: the agreement summary with the Terms and Privacy
+/// links, the mandatory consent C1 and the optional marketing consent C5,
+/// both unticked checkboxes. Continue stays disabled until C1 is ticked.
+/// Back closes the registration.
 @RoutePage()
 class RegistrationConsentsScreen extends StatelessWidget {
   const RegistrationConsentsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // The registration opens over the guest shell: closing its first step
+    // The registration opens over the app: closing its first step
     // pops the whole flow from the root router.
     final flowRouter = context.router.parent<StackRouter>();
     final close = flowRouter != null && flowRouter.canPop()
@@ -87,7 +87,7 @@ class _ConsentsStep extends StatelessWidget {
         onPressed: c1Granted
             ? () => unawaited(
                 // Navigate, not push: a double tap opens it once.
-                context.router.navigate(const RegistrationBirthDateRoute()),
+                context.router.navigate(const RegistrationProfileRoute()),
               )
             : null,
       ),
@@ -119,7 +119,7 @@ class _ConsentsStep extends StatelessWidget {
           onChanged: (granted) =>
               bloc.add(RegistrationEvent.c1Changed(granted: granted)),
         ),
-        // C1 is also given with the personal-data consent (D4).
+        // C1 is also given with the personal-data consent.
         LegalDocumentLink(
           label: l10n.registrationPersonalDataLink,
           title: personalData?.title ?? l10n.registrationPersonalDataLink,
@@ -146,7 +146,7 @@ class _ConsentsStep extends StatelessWidget {
   }
 }
 
-/// The documents and catalogs are loading, or failed with [failure] and
+/// The documents are loading, or failed with [failure] and
 /// can be retried.
 class _RegistrationLoadState extends StatelessWidget {
   const _RegistrationLoadState({

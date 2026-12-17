@@ -1,7 +1,6 @@
 import 'dart:ui' show SemanticsAction;
 
 import 'package:design_system/design_system.dart';
-import 'package:design_system/src/common/inputs/internal/ds_field_control.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,26 +37,6 @@ void main() {
             )
             .selected,
         isTrue,
-      );
-    });
-
-    testWidgets('desktop theme: as high as a text field beside it', (
-      tester,
-    ) async {
-      Future<double> heightOf(Widget field) async {
-        await pumpField(tester, field);
-        return tester.getSize(find.byType(DsFieldControl)).height;
-      }
-
-      expect(
-        await heightOf(const DsPasswordField(label: 'P')),
-        DsSize.textFieldMedium + 2 * DsSpacing.spacing4,
-      );
-      expect(
-        await heightOf(
-          const DsDesktopTheme(child: DsPasswordField(label: 'P')),
-        ),
-        await heightOf(const DsTextField(label: 'E')),
       );
     });
 

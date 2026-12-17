@@ -8,10 +8,10 @@ import 'package:client_test_support/src/client_profile/account/fake_account_acce
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_call_control.dart';
 
-/// `users_preview_account_deletion` and `users_request_account_deletion`
-/// (BRQ-02 S5, R7, Story 102.7). The request records the reason it was sent
-/// with in [requestedReasons]; the erasure date is [deletionDueOn] (the
-/// latest date, 15 working days after the request).
+/// `users_preview_account_deletion` and `users_request_account_deletion`.
+/// The request records the reason it was sent with in [requestedReasons];
+/// the erasure date is [deletionDueOn] (the latest date, 15 working days
+/// after the request).
 class FakeAccountDeletionRemoteDataSource
     implements AccountDeletionRemoteDataSource {
   FakeAccountDeletionRemoteDataSource(this._session);
@@ -20,12 +20,6 @@ class FakeAccountDeletionRemoteDataSource
 
   static const previewOp = 'account_deletion.preview';
   static const requestOp = 'account_deletion.request';
-
-  /// What deleting the account does, as the server counts it.
-  int futureOrganizedEvents = 2;
-  int notifiedParticipants = 5;
-  int activeJoins = 3;
-  int waitlistEntries = 1;
 
   /// The latest date of erasure the request answers with.
   DateTime deletionDueOn = DateTime.utc(2027, 1, 12);
@@ -37,11 +31,7 @@ class FakeAccountDeletionRemoteDataSource
   Future<UserDeletionPreviewResponse> preview() async {
     await FakeCallControl.instance.enter(previewOp);
     requireAccountSession(_session, path: '/v1/users/me/deletion-preview');
-    return UserDeletionPreviewResponse(
-      futureOrganizedEvents: futureOrganizedEvents,
-      notifiedParticipants: notifiedParticipants,
-      activeJoins: activeJoins,
-      waitlistEntries: waitlistEntries,
+    return const UserDeletionPreviewResponse(
       erasureWorkingDays: UserDeletionPreviewResponseErasureWorkingDays.field15,
     );
   }

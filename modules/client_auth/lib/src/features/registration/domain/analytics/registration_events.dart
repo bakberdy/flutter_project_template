@@ -1,7 +1,6 @@
 import 'package:core/core.dart';
 
-/// Properties of a failed registration step: never the name, the date of
-/// birth or a token (BRQ-14 anonymous analytics).
+/// Properties of a failed registration step: never the name or a token.
 Map<String, dynamic> registrationFailureProperties(Failure failure) => {
   AnalyticsPropertyKeys.failureType: failure.details?.type.name,
   AnalyticsPropertyKeys.errorCode: failure.details?.errorCode,

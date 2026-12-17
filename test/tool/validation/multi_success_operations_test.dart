@@ -24,20 +24,6 @@ void main() {
     },
   );
 
-  test('the invitation spam report is generated in all_statuses mode', () {
-    final inputs = _inputs(
-      Directory('${workspace.path}/modules/client_events'),
-    );
-    final spam = inputs.singleWhere(
-      (input) => input.schema.endsWith('invitation_spam_report.yaml'),
-    );
-    expect(spam.allStatuses, isTrue);
-    expect(
-      _multiSuccess(spam.schemaFile).map((op) => op.operationId),
-      ['reports_create_invitation_spam_report'],
-    );
-  });
-
   group('fixtures', () {
     late Directory fixture;
 

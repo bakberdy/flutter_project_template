@@ -1,5 +1,4 @@
 import 'package:client_profile/src/common/domain/own_profile_changes.dart';
-import 'package:client_profile/src/features/profile_photos/domain/entities/photo_kind.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
@@ -35,7 +34,6 @@ void main() {
   late _MockAnalyticsProvider analytics;
 
   setUpAll(() {
-    registerFallbackValue(PhotoKind.avatar);
     registerFallbackValue(_file());
     registerFallbackValue(const AnalyticsEvent(name: 'fallback'));
   });
@@ -62,7 +60,6 @@ void main() {
       progress.clear();
       when(
         () => repo.upload(
-          kind: any(named: 'kind'),
           file: any(named: 'file'),
           onProgress: any(named: 'onProgress'),
         ),
@@ -70,29 +67,22 @@ void main() {
     });
 
     void picked(AppPickedFile? file) => when(
-      () => selector.select(any(), editorTitle: any(named: 'editorTitle')),
+      () => selector.select(editorTitle: any(named: 'editorTitle')),
     ).thenAnswer((_) async => Right(file));
 
-    Future<Either<Failure, PhotoChangeOutcome>> run([
-      PhotoKind kind = PhotoKind.avatar,
-    ]) => useCase(
-      ChangePhotoParams(
-        kind: kind,
-        editorTitle: 'Crop',
-        onProgress: progress.add,
-      ),
+    Future<Either<Failure, PhotoChangeOutcome>> run() => useCase(
+      ChangePhotoParams(editorTitle: 'Crop', onProgress: progress.add),
     );
 
     test('a picked photo is uploaded and tells the own profile', () async {
       picked(_file());
 
-      final result = await run(PhotoKind.cover);
+      final result = await run();
 
       expect(result.toOption().toNullable(), PhotoChangeOutcome.changed);
       expect(notified, 1);
       verify(
         () => repo.upload(
-          kind: PhotoKind.cover,
           file: any(named: 'file'),
           onProgress: any(named: 'onProgress'),
         ),
@@ -108,14 +98,13 @@ void main() {
       expect(notified, 0);
       verifyNever(
         () => repo.upload(
-          kind: any(named: 'kind'),
           file: any(named: 'file'),
           onProgress: any(named: 'onProgress'),
         ),
       );
     });
 
-    test('a file over 10 MB is refused before any request (A14)', () async {
+    test('a file over 10 MB is refused before any request', () async {
       picked(_file(size: ChangePhotoUseCase.maxBytes + 1));
 
       final failure = (await run()).swap().toOption().toNullable();
@@ -131,7 +120,7 @@ void main() {
     });
 
     for (final type in ['image/gif', 'application/pdf', null]) {
-      test('$type is refused as an unsupported format (A14)', () async {
+      test('$type is refused as an unsupported format', () async {
         picked(_file(type: type));
 
         final failure = (await run()).swap().toOption().toNullable();
@@ -148,9 +137,9 @@ void main() {
       });
     }
 
-    test('denied library access is passed on (A20)', () async {
+    test('denied library access is passed on', () async {
       when(
-        () => selector.select(any(), editorTitle: any(named: 'editorTitle')),
+        () => selector.select(editorTitle: any(named: 'editorTitle')),
       ).thenAnswer(
         (_) async => const Left(PhotoAccessDeniedFailure(source: 't')),
       );
@@ -161,11 +150,10 @@ void main() {
       verify(() => analytics.track(any())).called(1);
     });
 
-    test('a failed upload tells nothing and is tracked once (A19)', () async {
+    test('a failed upload tells nothing and is tracked once', () async {
       picked(_file());
       when(
         () => repo.upload(
-          kind: any(named: 'kind'),
           file: any(named: 'file'),
           onProgress: any(named: 'onProgress'),
         ),
@@ -181,21 +169,21 @@ void main() {
 
   group('RemovePhotoUseCase and RestorePhotoUseCase', () {
     test('a removal tells the own profile', () async {
-      when(() => repo.remove(any())).thenAnswer((_) async => const Right(unit));
+      when(repo.remove).thenAnswer((_) async => const Right(unit));
 
-      final result = await RemovePhotoUseCase(repo, changes)(PhotoKind.cover);
+      final result = await RemovePhotoUseCase(repo, changes)(const NoParams());
 
       expect(result.isRight(), isTrue);
       expect(notified, 1);
-      verify(() => repo.remove(PhotoKind.cover)).called(1);
+      verify(repo.remove).called(1);
     });
 
     test('a failed removal tells nothing', () async {
       when(
-        () => repo.remove(any()),
+        repo.remove,
       ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
 
-      final result = await RemovePhotoUseCase(repo, changes)(PhotoKind.avatar);
+      final result = await RemovePhotoUseCase(repo, changes)(const NoParams());
 
       expect(result.isLeft(), isTrue);
       expect(notified, 0);
@@ -203,16 +191,14 @@ void main() {
 
     test('Undo puts the previous media object back', () async {
       when(
-        () => repo.restore(any(), any()),
+        () => repo.restore(any()),
       ).thenAnswer((_) async => const Right(unit));
 
-      final result = await RestorePhotoUseCase(repo, changes)(
-        const RestorePhotoParams(kind: PhotoKind.avatar, mediaId: 'm-1'),
-      );
+      final result = await RestorePhotoUseCase(repo, changes)('m-1');
 
       expect(result.isRight(), isTrue);
       expect(notified, 1);
-      verify(() => repo.restore(PhotoKind.avatar, 'm-1')).called(1);
+      verify(() => repo.restore('m-1')).called(1);
     });
   });
 
@@ -251,7 +237,7 @@ void main() {
       expect(sent(), isNull);
     });
 
-    test('a text over 120 characters is cut to 120 (R12)', () async {
+    test('a text over 120 characters is cut to 120', () async {
       await useCase(DescribePhotoParams(mediaId: 'm-1', text: 'a' * 130));
 
       expect(sent()?.length, 120);

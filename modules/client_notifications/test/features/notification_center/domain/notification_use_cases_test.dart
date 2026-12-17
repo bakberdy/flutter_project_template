@@ -38,8 +38,7 @@ AppNotification _item(
   NotificationKind type = NotificationKind.eventChanged,
   bool isRead = false,
   NotificationTarget target = const NotificationTarget(
-    type: NotificationTargetType.event,
-    eventId: 'e-1',
+    type: NotificationTargetType.notificationSettings,
   ),
 }) => AppNotification(
   id: id,
@@ -134,7 +133,7 @@ void main() {
         expect(unread.count, 2);
         expect(
           result.getOrElse(() => null),
-          ClientEventsPaths.eventPageOf('e-1'),
+          ClientNotificationsPaths.settings,
         );
       },
     );
@@ -147,34 +146,27 @@ void main() {
         );
         final useCase = OpenNotificationUseCase(repository, unread);
 
-        final failed = await useCase(
-          _item(
-            'a',
-            target: const NotificationTarget(
-              type: NotificationTargetType.chat,
-              eventId: 'e-9',
-            ),
-          ),
-        );
+        final failed = await useCase(_item('a'));
         await useCase(_item('b', isRead: true));
 
-        expect(failed.getOrElse(() => null), ClientChatsPaths.chatOf('e-9'));
+        expect(
+          failed.getOrElse(() => null),
+          ClientNotificationsPaths.settings,
+        );
         verifyNever(() => repository.markRead('b'));
       },
     );
 
-    test('a request target without an id opens My requests', () async {
+    test('an item without a target opens nothing', () async {
       final result = await OpenNotificationUseCase(repository, unread)(
         _item(
           'a',
           isRead: true,
-          target: const NotificationTarget(
-            type: NotificationTargetType.request,
-          ),
+          target: const NotificationTarget(type: NotificationTargetType.none),
         ),
       );
 
-      expect(result.getOrElse(() => null), ClientProfilePaths.myRequests);
+      expect(result.getOrElse(() => ''), isNull);
     });
   });
 }

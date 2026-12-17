@@ -1,5 +1,4 @@
 import 'package:client_profile/src/features/profile_photos/data/api/profile_photos_api.dart';
-import 'package:client_profile/src/features/profile_photos/domain/entities/photo_kind.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 
@@ -7,7 +6,6 @@ import 'package:injectable/injectable.dart';
 /// presigned PUT of the file bytes.
 abstract interface class ProfilePhotosRemoteDataSource {
   Future<MediaUploadResponse> createUpload({
-    required PhotoKind kind,
     required String contentType,
     required int sizeBytes,
   });
@@ -23,9 +21,9 @@ abstract interface class ProfilePhotosRemoteDataSource {
 
   Future<MediaObjectResponse> completeUpload(String mediaId);
 
-  Future<void> attach(PhotoKind kind, String mediaId);
+  Future<void> attach(String mediaId);
 
-  Future<void> detach(PhotoKind kind);
+  Future<void> detach();
 
   Future<void> setAltText(String mediaId, String? altText);
 }
@@ -39,15 +37,11 @@ class ProfilePhotosRemoteDataSourceImpl
 
   @override
   Future<MediaUploadResponse> createUpload({
-    required PhotoKind kind,
     required String contentType,
     required int sizeBytes,
   }) => _api.media.mediaCreateUpload(
     body: MediaUploadRequest(
-      purpose: switch (kind) {
-        PhotoKind.avatar => MediaPurpose.avatar,
-        PhotoKind.cover => MediaPurpose.cover,
-      },
+      purpose: MediaPurpose.avatar,
       contentType: MediaContentType.fromJson(contentType),
       sizeBytes: sizeBytes,
     ),
@@ -83,24 +77,13 @@ class ProfilePhotosRemoteDataSourceImpl
       _api.media.mediaCompleteUpload(mediaId: mediaId);
 
   @override
-  Future<void> attach(PhotoKind kind, String mediaId) async {
-    final body = UserPhotoRequest(mediaId: mediaId);
-    switch (kind) {
-      case PhotoKind.avatar:
-        await _api.users.usersSetAvatar(body: body);
-      case PhotoKind.cover:
-        await _api.users.usersSetCover(body: body);
-    }
+  Future<void> attach(String mediaId) async {
+    await _api.users.usersSetAvatar(body: UserPhotoRequest(mediaId: mediaId));
   }
 
   @override
-  Future<void> detach(PhotoKind kind) async {
-    switch (kind) {
-      case PhotoKind.avatar:
-        await _api.users.usersRemoveAvatar();
-      case PhotoKind.cover:
-        await _api.users.usersRemoveCover();
-    }
+  Future<void> detach() async {
+    await _api.users.usersRemoveAvatar();
   }
 
   @override

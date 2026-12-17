@@ -53,7 +53,7 @@ AppNotification _notification(
   title: title,
   message: 'The organizer changed the start time to 19:00.',
   eventTitle: 'Board games at the café',
-  target: NotificationTarget(type: NotificationTargetType.event, eventId: id),
+  target: const NotificationTarget(type: NotificationTargetType.none),
   createdAt: createdAt,
   isRead: isRead,
 );
@@ -204,7 +204,7 @@ void main() {
     });
   }
 
-  group('accessibility (NFR-06)', () {
+  group('accessibility', () {
     for (final dark in [false, true]) {
       final theme = dark ? 'dark' : 'light';
 

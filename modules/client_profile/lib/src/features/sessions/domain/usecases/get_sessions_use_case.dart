@@ -6,7 +6,7 @@ import 'package:client_profile/src/features/sessions/domain/repositories/session
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
-/// Lists where the user is signed in (BRQ-01 A19), the most recently active
+/// Lists where the user is signed in, the most recently active
 /// first. A failure is tracked once.
 @lazySingleton
 class GetSessionsUseCase extends UseCase<List<DeviceSession>, NoParams> {

@@ -11,7 +11,7 @@ part 'user_photo_request.g.dart';
 )
 class UserPhotoRequest {
   const UserPhotoRequest({
-    /// A ready media object owned by the user, purpose avatar or cover.
+    /// A ready media object owned by the user, purpose avatar.
     required this.mediaId,
     this.additionalProperties = const {},
   });
@@ -19,7 +19,7 @@ class UserPhotoRequest {
   factory UserPhotoRequest.fromJson(Map<String, Object?> json) =>
       _$UserPhotoRequestFromJson(json);
 
-  /// A ready media object owned by the user, purpose avatar or cover.
+  /// A ready media object owned by the user, purpose avatar.
   @JsonKey(name: "media_id", required: true, disallowNullValue: true)
   final String mediaId;
 

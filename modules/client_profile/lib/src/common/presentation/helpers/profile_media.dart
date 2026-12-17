@@ -18,7 +18,7 @@ ImageProvider? profileImageProvider(
         maxWidth: mediaDecodeSize(context, logicalWidth),
       );
 
-/// Opens the avatar full screen (BRQ-02 S9.6, AC19): no action sheet. Does
+/// Opens the avatar full screen: no action sheet. Does
 /// nothing when the URL cannot be resolved.
 Future<void> viewProfileAvatar(
   BuildContext context, {

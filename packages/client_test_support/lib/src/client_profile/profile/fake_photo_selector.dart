@@ -1,7 +1,6 @@
 // Test fakes implement contracts that live in another package's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_profile/src/features/profile_photos/domain/entities/photo_kind.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_test_support/src/testing/fake_call_control.dart';
@@ -16,7 +15,7 @@ enum FakePhotoChoice {
   /// The user closed the picker or the crop editor.
   cancelled,
 
-  /// Library access is denied (BRQ-02 A20).
+  /// Library access is denied.
   accessDenied,
 }
 
@@ -39,16 +38,13 @@ class FakePhotoSelector implements PhotoSelector {
     contentType: 'image/jpeg',
   );
 
-  /// The kinds the picker was opened for, oldest first.
-  final List<PhotoKind> opened = [];
+  /// How many times the picker was opened.
+  int openedCount = 0;
 
   @override
-  FutureEither<AppPickedFile?> select(
-    PhotoKind kind, {
-    required String editorTitle,
-  }) async {
+  FutureEither<AppPickedFile?> select({required String editorTitle}) async {
     await FakeCallControl.instance.enter(selectOp);
-    opened.add(kind);
+    openedCount++;
     return switch (next) {
       FakePhotoChoice.picked => Right(file),
       FakePhotoChoice.cancelled => const Right(null),

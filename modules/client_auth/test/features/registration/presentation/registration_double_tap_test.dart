@@ -1,7 +1,7 @@
-// A double tap on "Continue" of registration step 2: the first tap opens
-// step 3, the second lands on its "Create account", under the finger, while
+// A double tap on "Continue" of registration step 1: the first tap opens
+// step 2, the second lands on its "Create account", under the finger, while
 // the step still enters. The app holds input until the step is in place, so
-// the account form is never submitted by that tap (BRQ-01 S5.3-S5.5).
+// the account form is never submitted by that tap.
 import 'package:client_test_support/client_test_support.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +15,7 @@ void main() {
   ) async {
     await openRegistration(tester);
     final l10n = await l10nOf(const Locale('en'));
-    await fillBirthDate(tester, l10n, viaCalendar: false);
+    await tapAndSettle(tester, consentC1());
 
     await tester.tap(registrationContinue(l10n));
     await pumpBetweenTaps(tester);

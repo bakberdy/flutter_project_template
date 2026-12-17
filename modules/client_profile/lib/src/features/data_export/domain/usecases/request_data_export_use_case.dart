@@ -6,7 +6,7 @@ import 'package:client_profile/src/features/data_export/domain/repositories/data
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
-/// Requests a copy of the personal data (BRQ-02 S6 step 1, R8, A10). Within
+/// Requests a copy of the personal data. Within
 /// 24 h of the previous request the server answers with that export, which
 /// is then shown instead of a new one. A failure is tracked once.
 @lazySingleton

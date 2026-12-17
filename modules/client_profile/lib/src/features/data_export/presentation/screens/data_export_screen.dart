@@ -11,7 +11,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// "Download my data" (BRQ-02 S6, R8, A10, A12): request a copy of the
+/// "Download my data": request a copy of the
 /// personal data, see it prepared, download it while the in-app link is
 /// valid (7 days), and ask for a new copy once it expired and 24 h passed.
 @RoutePage()
@@ -147,16 +147,10 @@ class _ExportBody extends StatelessWidget {
           header: l10n.dataExportContentsHeader,
           footer: l10n.dataExportContentsFooter,
           children: [
-            for (final title in [
-              l10n.dataExportContentProfile,
-              l10n.dataExportContentEvents,
-              l10n.dataExportContentMessages,
-              l10n.dataExportContentReports,
-            ])
-              DsSettingsRow(
-                title: title,
-                accessory: DsSettingsAccessory.none,
-              ),
+            DsSettingsRow(
+              title: l10n.dataExportContentProfile,
+              accessory: DsSettingsAccessory.none,
+            ),
           ],
         ),
       ],

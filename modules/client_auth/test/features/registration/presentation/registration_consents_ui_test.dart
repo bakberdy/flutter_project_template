@@ -1,6 +1,5 @@
 // Registration, step 1: the agreement, the consents and the loading of the
-// documents and catalogs (BRQ-01 S5.1-S5.2, R9, A13, AC9, AC19; Story
-// 101.3 D3, D4) on the real screen, bloc, use cases and repositories.
+// documents on the real screen, bloc, use cases and repositories.
 import 'package:brand/brand_config.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_auth/src/features/registration/data/api/registration_api.dart'
@@ -30,7 +29,7 @@ void main() {
   group('what the first step shows', () {
     for (final locale in const [Locale('en'), Locale('ru')]) {
       testWidgets('two unticked checkboxes, the summary and the four '
-          'document links, never a switch (R9, AC19) in '
+          'document links, never a switch in '
           '${locale.languageCode}', (tester) async {
         await openRegistration(tester, locale: locale);
         final l10n = await l10nOf(locale);
@@ -62,7 +61,7 @@ void main() {
             reason: document.link,
           );
         }
-        // No analytics consent: product analytics is anonymous (BRQ-14 R10).
+        // No analytics consent: product analytics is anonymous.
         expect(
           find.textContaining(
             RegExp('analytic|аналитик', caseSensitive: false),
@@ -86,7 +85,7 @@ void main() {
     });
   });
 
-  group('the consents (R9, A13, AC9)', () {
+  group('the consents', () {
     testWidgets('C1 is required: Continue is disabled until it is ticked, '
         'and C5 alone does not enable it', (tester) async {
       await openRegistration(tester);
@@ -106,7 +105,7 @@ void main() {
       final l10n = await l10nOf(const Locale('en'));
       await tester.tap(registrationContinue(l10n), warnIfMissed: false);
       await settleClient(tester);
-      expect(find.text(l10n.registrationBirthDateHeadline), findsNothing);
+      expect(find.text(l10n.registrationProfileHeadline), findsNothing);
       expect(
         find.text(l10n.registrationConsentsHeadline(BrandConfig.appName)),
         findsOneWidget,
@@ -118,12 +117,12 @@ void main() {
     ) async {
       await openRegistration(tester);
       final l10n = await l10nOf(const Locale('en'));
-      await goToBirthDate(tester, l10n);
-      expect(find.byType(DsDateField), findsOneWidget);
+      await goToProfile(tester, l10n);
+      expect(find.byType(DsTextField), findsOneWidget);
     });
   });
 
-  group('the documents open in a sheet (S5.1)', () {
+  group('the documents open in a sheet', () {
     for (final locale in const [Locale('en'), Locale('ru')]) {
       for (final index in [0, 1, 2, 3]) {
         testWidgets('link ${index + 1} opens its document in '
@@ -186,7 +185,7 @@ void main() {
     });
   });
 
-  group('loading the documents and the catalogs', () {
+  group('loading the documents', () {
     testWidgets('while loading: a full-screen loading state and no '
         'consents', (tester) async {
       await createAuthEnvironment();
@@ -280,23 +279,6 @@ void main() {
       final l10n = await l10nOf(const Locale('en'));
       expect(find.text(l10n.registrationLoadErrorTitle), findsOneWidget);
       expect(checkboxes(), findsNothing);
-    });
-
-    testWidgets('a catalog that fails stops the registration the same way', (
-      tester,
-    ) async {
-      await createAuthEnvironment();
-      holdRegistrationToken();
-      FakeCallControl.instance.failNextOffline(
-        FakeCatalogRemoteDataSource.citiesOp,
-      );
-      await pumpClientRoutes(
-        tester,
-        routes: authUiRoutes,
-        path: registrationPath,
-      );
-      final l10n = await l10nOf(const Locale('en'));
-      expect(find.text(l10n.registrationLoadErrorTitle), findsOneWidget);
     });
   });
 

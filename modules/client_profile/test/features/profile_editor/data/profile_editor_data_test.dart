@@ -1,7 +1,6 @@
 import 'package:client_profile/src/features/profile_editor/data/api/profile_editor_api.dart';
 import 'package:client_profile/src/features/profile_editor/data/datasources/profile_editor_remote_data_source.dart';
 import 'package:client_profile/src/features/profile_editor/data/repositories/profile_editor_repository_impl.dart';
-import 'package:client_profile/src/features/profile_editor/domain/failures/catalog_item_invalid_failure.dart';
 import 'package:client_profile/src/features/profile_editor/domain/failures/display_name_failure.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,24 +11,7 @@ import '../support/profile_editor_fixtures.dart';
 class _MockRemote extends Mock implements ProfileEditorRemoteDataSource {}
 
 Map<String, Object?> _response({String name = 'Aida Nur'}) => {
-  'user_id': 'u-1',
   'display_name': name,
-  'avatar': null,
-  'cover': null,
-  'interests': [
-    {'id': 'cat-hiking', 'name': 'Hiking'},
-  ],
-  'spoken_languages': ['ru'],
-  'city': {'id': 'city-almaty', 'name': 'Almaty'},
-  'months_on_platform': 3,
-  'commercial': {'is_commercial': false},
-  'gender': null,
-  'stats': {'events_created': 0, 'events_attended': 0, 'reputation': null},
-  'reliability': {
-    'percent': 100,
-    'confirmations_counted': 0,
-    'restriction': null,
-  },
 };
 
 DioException _backend(int status, String code) {
@@ -60,7 +42,7 @@ void main() {
     repository = ProfileEditorRepositoryImpl(remote);
   });
 
-  test('load reads the ids the editor needs', () async {
+  test('load reads the name the editor needs', () async {
     when(
       () => remote.getOwnProfile(),
     ).thenAnswer((_) async => UserOwnProfileResponse.fromJson(_response()));
@@ -70,31 +52,25 @@ void main() {
     expect(profile, savedProfile);
   });
 
-  test('save sends the trimmed name, ids and languages', () async {
+  test('save sends the trimmed name', () async {
     when(() => remote.update(any())).thenAnswer(
       (_) async => UserOwnProfileResponse.fromJson(_response(name: 'Aida')),
     );
 
     final saved = (await repository.save(
-      savedProfile.copyWith(displayName: '  Aida ', languages: ['ru', 'kk']),
+      savedProfile.copyWith(displayName: '  Aida '),
     )).toOption().toNullable();
 
     final request =
         verify(() => remote.update(captureAny())).captured.single
             as UserProfileUpdateRequest;
-    expect(request.toJson(), {
-      'display_name': 'Aida',
-      'interest_ids': ['cat-hiking'],
-      'spoken_languages': ['ru', 'kk'],
-      'city_id': 'city-almaty',
-    });
+    expect(request.toJson(), {'display_name': 'Aida'});
     expect(saved?.displayName, 'Aida');
   });
 
   for (final (code, matcher) in <(String, Matcher)>[
     ('INVALID_DISPLAY_NAME', isA<DisplayNameInvalidFailure>()),
     ('DISPLAY_NAME_NOT_ALLOWED', isA<DisplayNameNotAllowedFailure>()),
-    ('CATALOG_ITEM_INVALID', isA<CatalogItemInvalidFailure>()),
   ]) {
     test('$code maps to its typed failure', () async {
       when(() => remote.update(any())).thenThrow(_backend(422, code));

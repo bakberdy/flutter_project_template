@@ -4,7 +4,6 @@
 	client-xcode-dev client-xcode-prod client-identity client-icons client-splash \
 	client-android-deploy-dev client-android-deploy-prod \
 	client-ios-deploy-dev client-ios-deploy-prod \
-	admin-dev admin-prod \
 	widgetbook
 
 # The Dart runner; CI runs `make DART=dart ...` because it has no fvm.
@@ -13,14 +12,11 @@ DART ?= fvm dart
 .DEFAULT_GOAL := help
 
 CLIENT_APP := apps/client_app
-ADMIN_APP := apps/admin_app
 CLIENT_FLAVORS := development production
 WIDGETBOOK_APP := apps/widgetbook
 
 CLIENT_CONFIG_DEVELOPMENT := ../../config/env/client/config.development.json
 CLIENT_CONFIG_PRODUCTION := ../../config/env/client/config.production.json
-ADMIN_CONFIG_DEVELOPMENT := ../../config/env/admin/config.development.json
-ADMIN_CONFIG_PRODUCTION := ../../config/env/admin/config.production.json
 
 # The brand values of a flavor (config/brand/brand.<flavor>.json). BrandConfig
 # reads them as defines, so every run, build and test passes them next to the
@@ -58,12 +54,8 @@ help:
 	@echo "  make client-android-deploy-dev|prod   Upload AAB with Fastlane"
 	@echo "  make client-ios-deploy-dev|prod       Upload IPA to TestFlight with Fastlane (SPM)"
 	@echo ""
-	@echo "Admin"
-	@echo "  make admin-dev        Run admin app with development config"
-	@echo "  make admin-prod       Run admin app with production config"
-	@echo ""
 	@echo "Design system"
-	@echo "  make widgetbook       Run the Widgetbook catalogue in Chrome"
+	@echo "  make widgetbook       Run the Widgetbook catalogue on the selected device"
 
 config:
 	$(DART) run tool/generation/apply_config.dart
@@ -138,14 +130,6 @@ client-ios-deploy-dev: check
 client-ios-deploy-prod: check
 	cd $(CLIENT_APP)/ios && bundle exec fastlane beta_production
 
-admin-dev:
-	$(WARN_IF_CONFIG_STALE)
-	cd $(ADMIN_APP) && flutter run --dart-define-from-file=$(ADMIN_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
-
-admin-prod:
-	$(WARN_IF_CONFIG_STALE)
-	cd $(ADMIN_APP) && flutter run --dart-define-from-file=$(ADMIN_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
-
 widgetbook:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(WIDGETBOOK_APP) && flutter run -d chrome --dart-define-from-file=$(BRAND_DEVELOPMENT)
+	cd $(WIDGETBOOK_APP) && flutter run --dart-define-from-file=$(BRAND_DEVELOPMENT)

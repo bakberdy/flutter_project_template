@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:client_profile/src/features/account_status/presentation/illustrations/account_status_illustration.dart';
@@ -9,10 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The full-screen state of a suspended or banned account (BRQ-01 A19,
-/// FR-010, Story 101.6): the reason, the end date of a suspension and
-/// only what a restricted session may do, Appeal (when there is a
-/// decision to appeal) and Sign out. No Back, no navigation.
+/// The full-screen state of a suspended or banned account: the reason, the
+/// end date of a suspension and only what a restricted session may do:
+/// Sign out. No Back, no navigation.
 @RoutePage()
 class AccountRestrictedScreen extends StatelessWidget {
   const AccountRestrictedScreen({required this.restriction, super.key});
@@ -30,24 +27,11 @@ class AccountRestrictedScreen extends StatelessWidget {
         const CoreNavigationEvent.refreshUser(),
       );
 
-  void _appeal(BuildContext context, String appealCaseId) {
-    unawaited(
-      context.router.pushPath(
-        // The value is the moderation decision the refusal names, not a case.
-        ClientSafetyPaths.appealOf(
-          appealCaseId,
-          subject: AppealSubject.moderationDecision.name,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final banned = restriction.status == UserStatus.banned;
     final blockedUntil = restriction.blockedUntil;
-    final appealCaseId = restriction.appealCaseId;
     // An end date in the past says nothing: show no date and no old reason.
     final ended = blockedUntil != null && blockedUntil.isBefore(DateTime.now());
     return PopScope(
@@ -68,18 +52,8 @@ class AccountRestrictedScreen extends StatelessWidget {
                 details: !banned && blockedUntil != null && !ended
                     ? l10n.accountRestrictedUntil(blockedUntil.toLocal())
                     : null,
-                primaryActionLabel: appealCaseId == null
-                    ? l10n.accountRestrictedSignOut
-                    : l10n.accountRestrictedAppeal,
-                onPrimaryAction: appealCaseId == null
-                    ? () => _signOut(context)
-                    : () => _appeal(context, appealCaseId),
-                secondaryActionLabel: appealCaseId == null
-                    ? null
-                    : l10n.accountRestrictedSignOut,
-                onSecondaryAction: appealCaseId == null
-                    ? null
-                    : () => _signOut(context),
+                primaryActionLabel: l10n.accountRestrictedSignOut,
+                onPrimaryAction: () => _signOut(context),
               ),
             ),
             SafeArea(
