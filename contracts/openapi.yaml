@@ -1,0 +1,2915 @@
+openapi: 3.1.0
+info:
+  title: App API
+  version: 1.0.0
+  description: |
+    Everything the app expects from a server: sign-in, registration, the account, settings,
+    consents, notifications and push. All paths are under `/v1`, bodies are JSON in snake case.
+
+    **Headers.** Every request carries `Accept-Language`, `X-Client-Platform`, `X-App-Version`
+    and `X-Client-Instance`; requests of a signed-in person carry `Authorization: Bearer <access token>`.
+
+    **Errors.** Every error answers `ErrorResponse`. The app branches on `details.error_code`.
+    HTTP 401 on a request with a session makes the app call `POST /v1/auth/refresh` once
+    and repeat the request. 429 carries `details.retry_at`.
+
+    **Paging.** Lists take `page_number` (from 1) and `limit` and answer `items` and `pagination`.
+
+    **Restricted sessions.** A restricted or blocked account signs in to a session that reaches only
+    the operations marked `x-allow-restricted-session: true`; every other operation answers 403
+    `ACCOUNT_RESTRICTED` or `ACCOUNT_BLOCKED` with `details.blocked_until` and `details.status_reason`.
+
+    **Repeated requests.** The app sends no idempotency key. `PUT`, `DELETE` and the "mark read"
+    operations are safe to repeat; the one-time tokens (registration, link, refresh) are refused
+    when used twice.
+servers:
+- url: https://api.acme.example
+  description: Production
+tags:
+- name: app_configs
+  description: Version gate and maintenance window.
+- name: auth
+  description: Sign-in, phone verification, token refresh and sign-out.
+- name: sessions
+  description: The signed-in devices of the person.
+- name: registration
+  description: Creating the account.
+- name: legal_documents
+  description: Legal documents in force and their versions.
+- name: settings
+  description: Interface language and consents.
+- name: profile
+  description: The account of the signed-in person.
+- name: own_profile
+  description: Reading the own profile.
+- name: profile_editor
+  description: Changing the name.
+- name: profile_photos
+  description: The avatar and its upload.
+- name: data_export
+  description: Export of the personal data.
+- name: account_deletion
+  description: Deleting the account.
+- name: notifications
+  description: The notification center.
+- name: notification_settings
+  description: Which kinds of notifications are received.
+- name: push_tokens
+  description: Push token of the device.
+paths:
+  /v1/app-config:
+    get:
+      operationId: app_configs_get_config
+      tags:
+      - app_configs
+      summary: Read the version gate and the maintenance window.
+      description: |
+        Called without a session at every launch and when the app returns to the foreground.
+
+        With `X-Client-Platform` and `X-App-Version` the server computes `version_gate.update`:
+        `mandatory` below the minimum supported version (the app shows a full-screen "Update" page
+        without a way back), `optional` below the latest version (a banner the person can dismiss
+        until the next version), otherwise `none`. Without the headers `update` is `none` and the
+        gate may be `null`. `maintenance` is `null` when no window is planned; the app shows a
+        banner before `starts_at` and a full-screen page between `starts_at` and `ends_at`.
+
+        The answer may be cached by the client for five minutes (`Cache-Control: max-age=300`).
+        The app never blocks on a value it does not know, so a new `update` value is read as `none`.
+
+        Errors: `RATE_LIMITED` (429).
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - $ref: '#/components/parameters/ClientInstance'
+      responses:
+        '200':
+          description: Client configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppConfigResponse'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/auth/sms-code:
+    post:
+      operationId: auth_request_sms_code
+      tags:
+      - auth
+      summary: Send a sign-in code by SMS.
+      description: |
+        Without a session. Validates the phone number (E.164) and sends one SMS with a 6-digit,
+        single-use code valid for 5 minutes, written in the `Accept-Language` language. The answer
+        gives the moment from which a resend is allowed (60 seconds after sending).
+
+        Limits: per number at most 5 codes per hour, per device (`X-Client-Instance`, required) at most
+        10 code requests per hour. On reaching a limit the number or the device is blocked for one hour
+        and `details.retry_at` carries the exact moment the action is allowed again.
+        If the SMS provider fails, `details.offer = sign_in_with_provider` makes the app offer Apple or
+        Google instead.
+
+        Errors: `INVALID_PHONE_NUMBER` (422), `CLIENT_INSTANCE_REQUIRED` (400),
+        `OTP_RESEND_TOO_EARLY` (429), `OTP_NUMBER_LIMIT_REACHED` (429), `OTP_DEVICE_LIMIT_REACHED` (429),
+        `RATE_LIMITED` (429), `OTP_DELIVERY_FAILED` (503), `DEPENDENCY_UNAVAILABLE` (503).
+        The app shows the number field error for 422, a countdown to `resend_available_at` or
+        `details.retry_at` for 429, and a message with the provider offer for 503.
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - $ref: '#/components/parameters/ClientInstance'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthSmsCodeRequest'
+      responses:
+        '202':
+          description: Code sent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSmsCodeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/auth/sms-code/verify:
+    post:
+      operationId: auth_verify_sms_code
+      tags:
+      - auth
+      summary: Check the SMS code and sign in, or start registration for a new number.
+      description: |
+        Without a session. Checks the code in constant time. A known number signs in and returns the
+        tokens (`outcome = signed_in`). An unknown number returns `outcome = registration_required`
+        with a short-lived registration token that the app passes to `POST /v1/users/registration`.
+
+        A wrong code answers 400 with `details.attempts_left`; the third wrong attempt invalidates the
+        code. An account that is restricted or blocked signs in, and `account_restriction` says why;
+        the session then reaches only the operations marked `x-allow-restricted-session`, and every
+        other operation answers `ACCOUNT_RESTRICTED` or `ACCOUNT_BLOCKED` (403). An account whose
+        deletion is pending is refused with `ACCOUNT_DELETION_PENDING` (403) and
+        `details.deletion_due_on`. `consent_required` is true when a document version in force needs
+        a new acceptance before the person continues.
+
+        Errors: `OTP_REQUEST_NOT_FOUND` (404), `OTP_CODE_INVALID` (400), `OTP_CODE_INVALIDATED` (410),
+        `OTP_CODE_EXPIRED` (410), `ACCOUNT_DELETION_PENDING` (403), `RATE_LIMITED` (429),
+        `DEPENDENCY_UNAVAILABLE` (503). The app shows the remaining attempts for `OTP_CODE_INVALID`
+        and a "Request a new code" action for 404 and 410.
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - $ref: '#/components/parameters/ClientInstance'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthSmsCodeVerifyRequest'
+      responses:
+        '200':
+          description: Signed in, or registration required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSignInResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/Gone'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/auth/apple:
+    post:
+      operationId: auth_sign_in_with_apple
+      tags:
+      - auth
+      summary: Sign in with Apple.
+      description: |
+        Without a session; iOS only. Verifies the Apple identity token (signature, audience, nonce,
+        expiry). A linked identity signs in (`outcome = signed_in`); an unknown identity returns
+        `outcome = registration_required`. The e-mail the provider shares, if any, is stored privately
+        and never shown. Restricted, blocked and deletion-pending accounts are treated as at the SMS
+        sign-in.
+
+        Errors: `PROVIDER_NOT_AVAILABLE_ON_PLATFORM` (403, any platform but `ios`),
+        `PROVIDER_TOKEN_INVALID` (400), `ACCOUNT_DELETION_PENDING` (403), `RATE_LIMITED` (429),
+        `PROVIDER_UNAVAILABLE` (503).
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - $ref: '#/components/parameters/ClientInstance'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthAppleSignInRequest'
+      responses:
+        '200':
+          description: Signed in, or registration required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSignInResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/auth/google:
+    post:
+      operationId: auth_sign_in_with_google
+      tags:
+      - auth
+      summary: Sign in with Google.
+      description: |
+        Without a session. Verifies the Google ID token (signature, audience of the client id of the
+        platform, expiry). A linked identity signs in (`outcome = signed_in`); an unknown identity
+        returns `outcome = registration_required`. Restricted, blocked and deletion-pending accounts
+        are treated as at the SMS sign-in.
+
+        Errors: `PROVIDER_TOKEN_INVALID` (400), `ACCOUNT_DELETION_PENDING` (403), `RATE_LIMITED` (429),
+        `PROVIDER_UNAVAILABLE` (503).
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - $ref: '#/components/parameters/ClientInstance'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthGoogleSignInRequest'
+      responses:
+        '200':
+          description: Signed in, or registration required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSignInResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/auth/phone-verification/sms-code:
+    post:
+      operationId: auth_request_phone_verification_code
+      tags:
+      - auth
+      summary: Send a code to verify the phone of the signed-in account.
+      description: |
+        For an account created with Apple or Google, which has no phone yet. Same code rules and limits
+        as the sign-in code (`X-Client-Instance` is required).
+
+        Limits: per number at most 5 codes per hour, per device (`X-Client-Instance`, required) at most
+        10 code requests per hour. On reaching a limit the number or the device is blocked for one hour
+        and `details.retry_at` carries the exact moment the action is allowed again.
+        If the SMS provider fails, `details.offer = sign_in_with_provider` makes the app offer Apple or
+        Google instead.
+
+        Errors: `PHONE_ALREADY_VERIFIED` (409), `INVALID_PHONE_NUMBER` (422),
+        `CLIENT_INSTANCE_REQUIRED` (400), `OTP_RESEND_TOO_EARLY` (429), `OTP_NUMBER_LIMIT_REACHED` (429),
+        `OTP_DEVICE_LIMIT_REACHED` (429), `OTP_DELIVERY_FAILED` (503), `DEPENDENCY_UNAVAILABLE` (503).
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - $ref: '#/components/parameters/ClientInstance'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthSmsCodeRequest'
+      responses:
+        '202':
+          description: Code sent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSmsCodeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/auth/phone-verification/verify:
+    post:
+      operationId: auth_verify_phone
+      tags:
+      - auth
+      summary: Verify the phone of the signed-in account.
+      description: |
+        Checks the code. If the number is free it is attached to the current account
+        (`outcome = verified`). If the number already belongs to another account, nothing changes yet
+        and the outcome is `link_confirmation_required` with a link token and the name and photo of
+        that account, so the app asks the person to confirm; the confirmation is
+        `POST /v1/auth/phone-verification/confirm-link`.
+
+        Errors: `OTP_REQUEST_NOT_FOUND` (404), `OTP_CODE_INVALID` (400), `OTP_CODE_INVALIDATED` (410),
+        `OTP_CODE_EXPIRED` (410), `PHONE_ALREADY_VERIFIED` (409), `DEPENDENCY_UNAVAILABLE` (503).
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthPhoneVerifyRequest'
+      responses:
+        '200':
+          description: Verified, or linking to an existing account needs confirmation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthPhoneVerificationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '410':
+          $ref: '#/components/responses/Gone'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/auth/phone-verification/confirm-link:
+    post:
+      operationId: auth_confirm_account_link
+      tags:
+      - auth
+      summary: Link the sign-in method of this account to the account that owns the phone.
+      description: |
+        Moves the Apple or Google identity of the current account to the account that owns the verified
+        phone, closes the current account (it has no phone, so it holds no data of its own) and signs
+        this device in to the owning account. Afterwards exactly one account exists for the phone. The
+        new session replaces the current one. An owning account that is restricted or blocked gets a
+        restricted session.
+
+        Errors: `LINK_TOKEN_INVALID` (410), `ACCOUNT_DELETION_PENDING` (403),
+        `ACCOUNT_LINK_NOT_ALLOWED` (409).
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthConfirmLinkRequest'
+      responses:
+        '200':
+          description: Signed in to the linked account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokensResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '410':
+          $ref: '#/components/responses/Gone'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/auth/refresh:
+    post:
+      operationId: auth_refresh_token
+      tags:
+      - auth
+      summary: Rotate the refresh token and get a new access token.
+      description: |
+        Called by the app on a 401 and never by a screen. The refresh token is single-use: the answer
+        carries a new pair, and the old refresh token is dead. The app saves the new refresh token
+        first. Several requests that fail at the same time share one refresh. The access token lives
+        about 15 minutes; the refresh token slides for 30 days. Any number of devices may hold sessions.
+
+        A revoked session (signed out on another device, ended in the sessions list, account deleted)
+        answers `SESSION_REVOKED` and the app shows "You were signed out"; every other 401 shows the
+        sign-in dialog and keeps unsent form data on the device. A network failure or a 5xx does not
+        end the session: the tokens stay and the original request fails with its own error.
+        When the account became restricted or blocked, the answer carries `account_restriction`; once
+        it is restored the field is `null`. A deletion-pending account answers
+        `ACCOUNT_DELETION_PENDING` (403) with `details.deletion_due_on`, and the app shows the deletion
+        notice instead of the sign-in dialog. Allowed in a restricted session.
+
+        Errors: `REFRESH_TOKEN_INVALID` (401), `SESSION_REVOKED` (401), `SESSION_EXPIRED` (401),
+        `ACCOUNT_DELETION_PENDING` (403), `DEPENDENCY_UNAVAILABLE` (503).
+      x-allow-restricted-session: true
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRefreshRequest'
+      responses:
+        '200':
+          description: New token pair.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthRefreshResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/auth/sign-out:
+    post:
+      operationId: auth_sign_out
+      tags:
+      - auth
+      summary: Sign out.
+      description: |
+        `this_device` ends the current session; `all_devices` ends every session of the account. The
+        other devices then answer `SESSION_REVOKED` and show "You were signed out". The server also
+        removes the push token of an ended session. The app clears its tokens whatever the answer is,
+        and sends this request with the session-end report turned off. Allowed in a restricted session.
+      x-allow-restricted-session: true
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthSignOutRequest'
+      responses:
+        '200':
+          description: Signed out.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/users/registration:
+    post:
+      operationId: users_register_user
+      tags:
+      - registration
+      summary: Create the account after a verified phone or provider identity.
+      description: |
+        Redeems the registration token that a sign-in answered with `registration_required`. The account
+        is created with the name, the consents and the device, and the answer signs the device in.
+
+        Consents: `consents` lists one decision for every consent document the app showed, in the
+        version the person saw (the documents come from `GET /v1/legal-documents`; the server defines
+        which ones are required). A required consent that is missing or not granted is refused with
+        `CONSENT_REQUIRED`; a version that is no longer the one in force with
+        `DOCUMENT_VERSION_NOT_CURRENT`, after which the app reloads the documents and asks again.
+        An optional consent is stored as given.
+
+        Errors: `REGISTRATION_TOKEN_INVALID` (410, expired or already used), `CONSENT_REQUIRED` (422),
+        `DOCUMENT_VERSION_NOT_CURRENT` (409), `INVALID_DISPLAY_NAME` (422), `DISPLAY_NAME_NOT_ALLOWED`
+        (422), `IDENTITY_ALREADY_REGISTERED` (409), `REGISTRATION_BLOCKED` (403, `details.retry_at`),
+        `RATE_LIMITED` (429). The app maps each of them to a message on the form or a restart of the
+        sign-in.
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - $ref: '#/components/parameters/ClientInstance'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegistrationRequest'
+      responses:
+        '201':
+          description: Account created and signed in.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRegistrationResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '410':
+          $ref: '#/components/responses/Gone'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/legal-documents:
+    get:
+      operationId: legal_documents_list_current
+      tags:
+      - legal_documents
+      - registration
+      summary: List the legal documents in force.
+      description: |
+        Without a session. One entry per document code and language: the version in force, and the
+        next version when one is announced. The list drives the consents of the registration form and
+        the "Legal documents" screen. The app asks for the language it shows and reads the first page
+        with `limit = 100`, or `limit = 1` with `code` to find one document; the list of a deployment is short.
+
+        An entry whose `registration_consent` is `required` must be accepted to register,
+        `optional` is offered with a checkbox, `none` is only readable.
+
+        Errors: `RATE_LIMITED` (429).
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - $ref: '#/components/parameters/ClientInstance'
+      - $ref: '#/components/parameters/PageNumber'
+      - $ref: '#/components/parameters/Limit'
+      - name: code
+        in: query
+        required: false
+        description: Only the document with this code, for example to open the text behind a consent.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - name: language
+        in: query
+        required: false
+        description: Only documents in this language. Without it the `Accept-Language` language is used.
+        schema:
+          $ref: '#/components/schemas/Language'
+      responses:
+        '200':
+          description: One page of documents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LegalDocumentPageResponse'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/legal-documents/{document_id}:
+    get:
+      operationId: legal_documents_get_document
+      tags:
+      - legal_documents
+      summary: Read one legal document version.
+      description: |
+        Without a session. Short summary first, then the full text, the version and the date it takes
+        effect. An announced version (`status = announced`) can be read before its date. `translations`
+        lists the same version in the other languages. The app keeps the last downloaded version in
+        force for offline reading and shows its version number.
+
+        Errors: `RATE_LIMITED` (429).
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - $ref: '#/components/parameters/ClientInstance'
+      - name: document_id
+        in: path
+        required: true
+        description: Id from the list, or of a translation.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: The document version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LegalDocumentResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/auth/sessions:
+    get:
+      operationId: auth_list_sessions
+      tags:
+      - sessions
+      summary: List the signed-in devices of the person.
+      description: |
+        Platform, device label, app version and last activity of every active session; the current one
+        is marked. No install or hardware identifier is returned or stored. The app reads the first
+        page with `limit = 100` and sorts by `last_active_at`, newest first. Allowed in a restricted
+        session.
+      x-allow-restricted-session: true
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - $ref: '#/components/parameters/PageNumber'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Active sessions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSessionPageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/auth/sessions/{session_id}:
+    delete:
+      operationId: auth_revoke_session
+      tags:
+      - sessions
+      summary: End one session.
+      description: |
+        Revokes one session of the person. That device then answers `SESSION_REVOKED` and shows "You
+        were signed out". Ending the current session equals signing out on this device. Allowed in a
+        restricted session.
+
+        Errors: `SESSION_NOT_FOUND` (404).
+      x-allow-restricted-session: true
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - name: session_id
+        in: path
+        required: true
+        description: Session to end.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Session ended.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/users/me/settings:
+    patch:
+      operationId: users_update_settings
+      tags:
+      - settings
+      summary: Save the interface language.
+      description: |
+        Stores the language the person chose in the app so that SMS, notifications and e-mails follow
+        it. `system` means "follow the device". The app sends the request after every change of the
+        language and ignores a failure: the choice is applied on the device first.
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserSettingsUpdateRequest'
+      responses:
+        '200':
+          description: Settings after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSettingsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/users/me/consents:
+    get:
+      operationId: users_get_consents
+      tags:
+      - settings
+      summary: Read the consents of the person.
+      description: |
+        One entry for every consent the server defines, in the order the app shows them. `required`
+        consents are shown as accepted and cannot be withdrawn in the settings. Withdrawing a required
+        consent is done by deleting the account. `version` is the version in force, which the app sends
+        back when it records a decision; `reset_due_to_text_change` is true when an earlier grant was
+        cleared because the text changed and the person has not answered again.
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      responses:
+        '200':
+          description: Consents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserConsentsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: users_record_consent
+      tags:
+      - settings
+      summary: Record a grant or a withdrawal of an optional consent.
+      description: |
+        Stores the decision with the version of the document the person saw and the time. A withdrawal
+        takes effect at once and is kept as evidence. The answer is the whole list, as in
+        `GET /v1/users/me/consents`.
+
+        Errors: `DOCUMENT_VERSION_NOT_CURRENT` (409, the version sent is not the one in force; the app
+        reloads the list), `CONSENT_NOT_WITHDRAWABLE` (409, the consent is required).
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentDecision'
+      responses:
+        '200':
+          description: Consents after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserConsentsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/users/me:
+    get:
+      operationId: users_get_current_user
+      tags:
+      - profile
+      summary: Read the account of the signed-in person.
+      description: |
+        The state of the account and the data the app needs at launch: id, name, status, whether the
+        phone is verified. The app calls it after sign-in and at every launch; a 403 on this path never
+        raises an account-state report by itself, because this request is how the app learns the
+        state. `status` drives the full-screen account states: `restricted` (temporary, may carry an
+        end date), `blocked` (permanent), `deletion_pending`. Allowed in a restricted session.
+      x-allow-restricted-session: true
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      responses:
+        '200':
+          description: Current account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAccountResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/users/me/profile:
+    get:
+      operationId: users_get_own_profile
+      tags:
+      - own_profile
+      - profile_editor
+      summary: Read the own profile.
+      description: The name and the photo of the person, as others see them.
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      responses:
+        '200':
+          description: Own profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOwnProfileResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      operationId: users_update_own_profile
+      tags:
+      - profile_editor
+      summary: Change the name.
+      description: |
+        Saves the display name. The name is trimmed, 2 to 40 characters.
+
+        Errors: `INVALID_DISPLAY_NAME` (422, length or characters), `DISPLAY_NAME_NOT_ALLOWED` (422,
+        refused by the name rules). The app shows both on the name field.
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileUpdateRequest'
+      responses:
+        '200':
+          description: Profile after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOwnProfileResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/media/uploads:
+    post:
+      operationId: media_create_upload
+      tags:
+      - profile_photos
+      summary: Reserve an upload and get a presigned URL.
+      description: |
+        Checks the purpose, the format and the declared size before any byte is sent: JPEG, PNG or
+        HEIC up to 10 MB. The answer is a presigned `PUT` URL that is valid for 15 minutes and bound to
+        the declared content type and length; the app sends the bytes to it with a plain client and
+        exactly the headers in `upload_headers`. The crop (a circle for the avatar) is made on the
+        device.
+
+        Errors: `MEDIA_TOO_LARGE` (422), `MEDIA_UNSUPPORTED_FORMAT` (422),
+        `DEPENDENCY_UNAVAILABLE` (503).
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaUploadRequest'
+      responses:
+        '201':
+          description: Upload reserved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaUploadResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/media/{media_id}/complete:
+    post:
+      operationId: media_complete_upload
+      tags:
+      - profile_photos
+      summary: Finish an upload.
+      description: |
+        Called after the `PUT` succeeded. The server checks the stored object (real size, content,
+        decodable image), strips the metadata including the location, converts HEIC to JPEG and marks
+        the object ready. A file that fails the checks is deleted and nothing is attached, so the
+        previous photo stays. Safe to call again for an object that is ready.
+
+        Errors: `MEDIA_UPLOAD_MISSING` (409, no bytes arrived), `MEDIA_TOO_LARGE` (422),
+        `MEDIA_UNSUPPORTED_FORMAT` (422), `MEDIA_UNREADABLE` (422), `DEPENDENCY_UNAVAILABLE` (503).
+        The app shows a message for the three media codes and keeps the old photo.
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - name: media_id
+        in: path
+        required: true
+        description: Object from the reservation.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: The processed object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaObjectResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/media/{media_id}:
+    patch:
+      operationId: media_update_alt_text
+      tags:
+      - profile_photos
+      summary: Set or clear the photo description.
+      description: Up to 120 characters, trimmed; an empty value or `null` clears it. The description
+        is read by screen readers.
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - name: media_id
+        in: path
+        required: true
+        description: Object to describe.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaAltTextRequest'
+      responses:
+        '200':
+          description: The updated object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaObjectResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/users/me/avatar:
+    put:
+      operationId: users_set_avatar
+      tags:
+      - profile_photos
+      summary: Use an uploaded image as the avatar.
+      description: |
+        Attaches a ready object of the person. The previous avatar is detached and deleted later. The
+        app also uses this request for "Undo" after a removal, with the media id of the removed
+        avatar, as long as that object still exists.
+
+        Errors: `MEDIA_NOT_FOUND` (404), `MEDIA_NOT_READY` (409), `MEDIA_PURPOSE_MISMATCH` (422).
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPhotoRequest'
+      responses:
+        '200':
+          description: Profile after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOwnProfileResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+    delete:
+      operationId: users_remove_avatar
+      tags:
+      - profile_photos
+      summary: Remove the avatar.
+      description: |
+        Removes it without a confirmation; the app shows the initials instead. The object stays
+        restorable for "Undo" until it is cleaned up. Safe to repeat.
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      responses:
+        '200':
+          description: Profile after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOwnProfileResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/users/me/data-exports:
+    post:
+      operationId: users_request_data_export
+      tags:
+      - data_export
+      summary: Request an export of the personal data.
+      description: |
+        Starts a job that builds one JSON file with the data of the person. At most one export per 24
+        hours: a new request answers 202 with `status = preparing`; within 24 hours of the previous
+        request the existing export is returned with 200. The file is due on `due_on`, in practice
+        much sooner. The app stores the `export_id` on the device and reads the state with it.
+        Allowed in a restricted session.
+      x-allow-restricted-session: true
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      responses:
+        '202':
+          description: Export requested.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDataExportResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '200':
+          description: An export requested in the last 24 hours exists already.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDataExportResponse'
+  /v1/users/me/data-exports/{export_id}:
+    get:
+      operationId: users_get_data_export
+      tags:
+      - data_export
+      summary: Read the state of an export.
+      description: |
+        The app asks when the screen opens. `ready` has `ready_at` and `link_expires_at`; `expired`
+        means the file is gone and the person may request a new one from `next_request_available_at`.
+
+        Errors: `DATA_EXPORT_NOT_FOUND` (404, the server no longer knows the id; the app forgets it and
+        offers a new request).
+      x-allow-restricted-session: true
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - name: export_id
+        in: path
+        required: true
+        description: Export of the person.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: The export.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDataExportResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/users/me/data-exports/{export_id}/download:
+    get:
+      operationId: users_get_data_export_download
+      tags:
+      - data_export
+      summary: Get the download link of a ready export.
+      description: |
+        Returns a short-lived presigned URL (a few minutes). The app opens it in the system browser.
+
+        Errors: `DATA_EXPORT_NOT_READY` (409), `DATA_EXPORT_EXPIRED` (410), `DATA_EXPORT_NOT_FOUND` (404).
+      x-allow-restricted-session: true
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - name: export_id
+        in: path
+        required: true
+        description: Export of the person.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Download link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDataExportDownloadResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '410':
+          $ref: '#/components/responses/Gone'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/users/me/deletion-preview:
+    get:
+      operationId: users_preview_account_deletion
+      tags:
+      - account_deletion
+      summary: Show what deleting the account means.
+      description: 'Read before the confirmation screen: how many working days the erasure takes. Allowed
+        in a restricted session.'
+      x-allow-restricted-session: true
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      responses:
+        '200':
+          description: Preview.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDeletionPreviewResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/users/me/deletion:
+    post:
+      operationId: users_request_account_deletion
+      tags:
+      - account_deletion
+      summary: Delete the account.
+      description: |
+        Starts the deletion. The account becomes `deletion_pending`: all sessions end, the person can no
+        longer sign in, and the data is erased by `deletion_due_on`. The app clears every local trace of
+        the account when the answer arrives and shows the deletion notice. `reason` is
+        `consent_withdrawn` when the person withdrew a required consent and chose deletion instead.
+        Allowed in a restricted session.
+
+        Errors: `ACCOUNT_DELETION_PENDING` (403, already requested).
+      x-allow-restricted-session: true
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDeletionRequest'
+      responses:
+        '202':
+          description: Deletion requested.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDeletionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/notifications:
+    get:
+      operationId: notifications_list_notifications
+      tags:
+      - notifications
+      summary: List the in-app notifications.
+      description: |
+        Items of the last 30 days, newest first. Items of a kind the person turned off are never
+        created. `title` and `message` are written in the `Accept-Language` language. The app reads
+        pages of 50 (up to 10 pages) until `pagination.has_next` is false, and groups the items
+        by day on the device. Allowed sort keys: `created_at`.
+
+        Errors: `INVALID_SORT_KEY` (422).
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - $ref: '#/components/parameters/PageNumber'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/SortingMethod'
+      - $ref: '#/components/parameters/SortKey'
+      responses:
+        '200':
+          description: One page of items.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationItemPageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/notifications/unread-count:
+    get:
+      operationId: notifications_get_unread_count
+      tags:
+      - notifications
+      summary: Read the badge of the Notifications tab.
+      description: The number of unread items. The app shows "99+" above 99.
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      responses:
+        '200':
+          description: Badge value.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationUnreadCountResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/notifications/read-all:
+    post:
+      operationId: notifications_mark_all_read
+      tags:
+      - notifications
+      summary: Mark every item read.
+      description: Safe to repeat.
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      responses:
+        '200':
+          description: All items read; `unread_count` is 0.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationUnreadCountResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/notifications/{notification_id}/read:
+    post:
+      operationId: notifications_mark_notification_read
+      tags:
+      - notifications
+      summary: Mark one item read.
+      description: Safe to repeat. The answer carries the new badge value so the app does not ask again.
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      - name: notification_id
+        in: path
+        required: true
+        description: Item of the person.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Item read.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationUnreadCountResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/notifications/settings:
+    get:
+      operationId: notifications_get_settings
+      tags:
+      - notification_settings
+      summary: Read which kinds of notifications the person receives.
+      description: |
+        One row per notification kind. A kind that cannot be turned off (`can_disable = false`) is
+        returned with `enabled = true`; the app shows it as a locked switch.
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      responses:
+        '200':
+          description: Current settings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSettingsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      operationId: notifications_update_settings
+      tags:
+      - notification_settings
+      summary: Turn kinds of notifications on or off.
+      description: |
+        A change applies to notifications created after it: nothing is pushed and no item is created for
+        a kind that is off. Turning off a kind that cannot be turned off is refused with
+        `NOTIFICATION_KIND_LOCKED` (409); turning it on is a no-op. The answer is the whole list.
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationSettingsUpdateRequest'
+      responses:
+        '200':
+          description: Settings after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSettingsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/notifications/push-tokens/current:
+    put:
+      operationId: notifications_register_push_token
+      tags:
+      - push_tokens
+      summary: Register the push token of this device.
+      description: |
+        Stores the registration token of the push provider for the device of the current session,
+        with the platform, the language of the device (used for push texts) and the permission state of
+        the system. The app calls it after sign-in, at every launch and whenever the provider rotates
+        the token, only on `ios` and `android`. A token that belongs to another account is moved to the
+        caller. With `permission = denied` the token is stored, and no push is sent. No answer body.
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationPushTokenRequest'
+      responses:
+        '204':
+          description: Token stored.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+    delete:
+      operationId: notifications_delete_push_token
+      tags:
+      - push_tokens
+      summary: Remove the push token of this device.
+      description: |
+        Called by the app before sign-out. The server also removes the token itself when a session ends or the account is deleted. Safe to
+        repeat. No answer body.
+      security:
+      - UserBearer: []
+      parameters:
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - $ref: '#/components/parameters/ClientPlatform'
+      - $ref: '#/components/parameters/AppVersion'
+      responses:
+        '204':
+          description: Token removed, or there was none.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    UserBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token of a signed-in person, issued by sign-in, registration or refresh.
+  parameters:
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      required: false
+      description: |
+        Language of every localized string in the response: `ru`, `kk` or `en`. A missing or
+        unsupported value is answered in `ru`. The app sends the language the person chose in
+        the settings, or the device language when the choice is "system".
+      schema:
+        type: string
+        enum:
+        - ru
+        - kk
+        - en
+    ClientPlatform:
+      name: X-Client-Platform
+      in: header
+      required: false
+      description: 'Platform of the app: `ios` or `android`. Used for the version gate and for the provider
+        checks.'
+      schema:
+        $ref: '#/components/schemas/ClientPlatform'
+    AppVersion:
+      name: X-App-Version
+      in: header
+      required: false
+      description: Installed app version as `major.minor.patch`; a build suffix is cut off by the app.
+      schema:
+        type: string
+        pattern: ^\d+\.\d+\.\d+$
+    ClientInstance:
+      name: X-Client-Instance
+      in: header
+      required: false
+      description: |
+        Random 32-character value the app generates once per install and keeps in secure storage.
+        It is only a rate-limit key for requests without a session and for the SMS limits per
+        device; do not store it with user data or use it for analytics. If secure storage fails, the
+        app uses a value that lasts until the app is closed.
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 64
+    PageNumber:
+      name: page_number
+      in: query
+      required: false
+      description: Page to read, counted from 1.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Items per page.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    SortingMethod:
+      name: sorting_method
+      in: query
+      required: false
+      description: Direction of the sort.
+      schema:
+        type: string
+        enum:
+        - asc
+        - desc
+        default: desc
+    SortKey:
+      name: sort_key
+      in: query
+      required: false
+      description: Field to sort by; each operation lists its allowed values. Any other value is answered
+        with `INVALID_SORT_KEY` (422).
+      schema:
+        type: string
+        minLength: 1
+        default: created_at
+  responses:
+    BadRequest:
+      description: The request is understood but cannot be processed, for example a wrong code or a missing
+        header. `details.error_code` says why.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: The access token is missing, invalid or expired, or the session was ended. The app
+        refreshes the token once and repeats the request; `SESSION_REVOKED` shows "You were signed out",
+        every other final 401 shows the sign-in dialog.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: 'The person is known but not allowed: an account state (`ACCOUNT_RESTRICTED`, `ACCOUNT_BLOCKED`,
+        `ACCOUNT_DELETION_PENDING`) or a platform check.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: The object does not exist, or it does not belong to the person.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: The object is in a state that does not allow the action.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Gone:
+      description: A code, link or token was valid once and is not any more.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unprocessable:
+      description: Validation failed; `details.field_errors` names the fields.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    TooManyRequests:
+      description: A rate limit or an attempt limit is reached; `details.retry_at` is the first moment
+        the action is allowed again.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServiceUnavailable:
+      description: A dependency (SMS provider, identity provider, storage) is unavailable. The app offers
+        to try again.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    AccountStatus:
+      type: string
+      enum:
+      - active
+      - restricted
+      - blocked
+      - deletion_pending
+      description: |
+        `active`: normal use. `restricted`: a temporary restriction, the session reaches only the
+        operations marked `x-allow-restricted-session`. `blocked`: the same, permanent.
+        `deletion_pending`: the deletion was requested and the data is erased by the due date.
+    AppConfigMaintenance:
+      type: object
+      additionalProperties: false
+      description: A planned window in which the service is unavailable.
+      required:
+      - starts_at
+      - ends_at
+      properties:
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+    AppConfigResponse:
+      type: object
+      additionalProperties: false
+      description: Unknown extra keys are ignored by the app, so a field can be added without breaking
+        an old version.
+      required:
+      - version_gate
+      properties:
+        version_gate:
+          oneOf:
+          - $ref: '#/components/schemas/AppConfigVersionGate'
+          - type: 'null'
+        maintenance:
+          oneOf:
+          - $ref: '#/components/schemas/AppConfigMaintenance'
+          - type: 'null'
+    AppConfigVersionGate:
+      type: object
+      additionalProperties: false
+      required:
+      - latest_version
+      - minimum_version
+      - update
+      - store_url
+      properties:
+        latest_version:
+          type: string
+          pattern: ^\d+\.\d+\.\d+$
+        minimum_version:
+          type: string
+          pattern: ^\d+\.\d+\.\d+$
+        update:
+          type: string
+          description: One of `none`, `optional`, `mandatory`. Any other value is read as `none`.
+        store_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+          description: Store page of the app for the platform; `null` hides the "Update" action.
+    AuthAccountRestriction:
+      type: object
+      additionalProperties: false
+      description: What the full-screen account state shows.
+      required:
+      - status
+      - blocked_until
+      - status_reason
+      properties:
+        status:
+          type: string
+          enum:
+          - restricted
+          - blocked
+        blocked_until:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: End of a restriction; `null` for a block.
+        status_reason:
+          type: string
+          description: Localized reason.
+    AuthAppleSignInRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - identity_token
+      - nonce
+      - device
+      properties:
+        identity_token:
+          type: string
+          minLength: 1
+          maxLength: 8192
+          description: Identity token (JWT) from Sign in with Apple.
+        nonce:
+          type: string
+          minLength: 16
+          maxLength: 128
+          description: Raw nonce whose SHA-256 the app put into the Apple request.
+        device:
+          $ref: '#/components/schemas/AuthDeviceInfo'
+    AuthConfirmLinkRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - link_token
+      - device
+      properties:
+        link_token:
+          type: string
+          minLength: 32
+          maxLength: 128
+        device:
+          $ref: '#/components/schemas/AuthDeviceInfo'
+    AuthDeviceInfo:
+      type: object
+      additionalProperties: false
+      description: Shown in the sessions list only. Carries no install, advertising or hardware identifier.
+      required:
+      - platform
+      - device_label
+      properties:
+        platform:
+          $ref: '#/components/schemas/ClientPlatform'
+        device_label:
+          type:
+          - string
+          - 'null'
+          maxLength: 128
+          description: Model name such as "iPhone 15"; the app cuts it to 128 characters.
+    AuthGoogleSignInRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - id_token
+      - device
+      properties:
+        id_token:
+          type: string
+          minLength: 1
+          maxLength: 8192
+          description: ID token from Google Sign-In.
+        device:
+          $ref: '#/components/schemas/AuthDeviceInfo'
+    AuthPhoneLinkRequired:
+      type: object
+      additionalProperties: false
+      required:
+      - outcome
+      - link_token
+      - link_expires_at
+      - existing_account
+      properties:
+        outcome:
+          type: string
+          const: link_confirmation_required
+        link_token:
+          type: string
+          minLength: 32
+          maxLength: 128
+          description: Single use, valid for 10 minutes.
+        link_expires_at:
+          type: string
+          format: date-time
+        existing_account:
+          $ref: '#/components/schemas/PersonRef'
+    AuthPhoneVerificationResponse:
+      description: Outcome of the phone verification.
+      oneOf:
+      - $ref: '#/components/schemas/AuthPhoneVerified'
+      - $ref: '#/components/schemas/AuthPhoneLinkRequired'
+      discriminator:
+        propertyName: outcome
+        mapping:
+          verified: '#/components/schemas/AuthPhoneVerified'
+          link_confirmation_required: '#/components/schemas/AuthPhoneLinkRequired'
+    AuthPhoneVerified:
+      type: object
+      additionalProperties: false
+      required:
+      - outcome
+      - phone_verified_at
+      properties:
+        outcome:
+          type: string
+          const: verified
+        phone_verified_at:
+          type: string
+          format: date-time
+    AuthPhoneVerifyRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - otp_request_id
+      - code
+      properties:
+        otp_request_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          pattern: ^\d{6}$
+    AuthRefreshRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - refresh_token
+      properties:
+        refresh_token:
+          type: string
+          minLength: 1
+          maxLength: 512
+    AuthRefreshResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - tokens
+      - account_restriction
+      properties:
+        tokens:
+          $ref: '#/components/schemas/AuthTokens'
+        account_restriction:
+          oneOf:
+          - $ref: '#/components/schemas/AuthAccountRestriction'
+          - type: 'null'
+          description: 'Follows the current state of the account: filled while it is restricted or blocked,
+            `null` after it was restored.'
+    AuthRegistrationRequired:
+      type: object
+      additionalProperties: false
+      required:
+      - outcome
+      - registration_token
+      - registration_expires_at
+      properties:
+        outcome:
+          type: string
+          const: registration_required
+        registration_token:
+          type: string
+          minLength: 32
+          maxLength: 128
+          description: Opaque, single use, valid for 30 minutes; redeemed by `POST /v1/users/registration`.
+        registration_expires_at:
+          type: string
+          format: date-time
+    AuthSessionItem:
+      type: object
+      additionalProperties: false
+      required:
+      - session_id
+      - platform
+      - device_label
+      - app_version
+      - last_active_at
+      - is_current
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        platform:
+          $ref: '#/components/schemas/ClientPlatform'
+        device_label:
+          type:
+          - string
+          - 'null'
+          maxLength: 128
+        app_version:
+          type:
+          - string
+          - 'null'
+          maxLength: 32
+        last_active_at:
+          type: string
+          format: date-time
+        is_current:
+          type: boolean
+    AuthSessionPageResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - pagination
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuthSessionItem'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+    AuthSignInResponse:
+      description: Outcome of a sign-in attempt.
+      oneOf:
+      - $ref: '#/components/schemas/AuthSignedIn'
+      - $ref: '#/components/schemas/AuthRegistrationRequired'
+      discriminator:
+        propertyName: outcome
+        mapping:
+          signed_in: '#/components/schemas/AuthSignedIn'
+          registration_required: '#/components/schemas/AuthRegistrationRequired'
+    AuthSignOutRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - scope
+      properties:
+        scope:
+          type: string
+          enum:
+          - this_device
+          - all_devices
+    AuthSignedIn:
+      type: object
+      additionalProperties: false
+      required:
+      - outcome
+      - user_id
+      - tokens
+      - consent_required
+      - account_restriction
+      properties:
+        outcome:
+          type: string
+          const: signed_in
+        user_id:
+          type: string
+          format: uuid
+        tokens:
+          $ref: '#/components/schemas/AuthTokens'
+        consent_required:
+          type: boolean
+          description: A document version in force needs a new acceptance before the person continues.
+        account_restriction:
+          oneOf:
+          - $ref: '#/components/schemas/AuthAccountRestriction'
+          - type: 'null'
+          description: Set when the account is restricted or blocked.
+    AuthSmsCodeRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - phone
+      properties:
+        phone:
+          type: string
+          pattern: ^\+[1-9]\d{7,14}$
+          description: Phone number in E.164 format.
+          example: '+15551234567'
+    AuthSmsCodeResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - otp_request_id
+      - code_length
+      - expires_at
+      - resend_available_at
+      properties:
+        otp_request_id:
+          type: string
+          format: uuid
+          description: Passed back with the code.
+        code_length:
+          type: integer
+          const: 6
+        expires_at:
+          type: string
+          format: date-time
+          description: End of the validity of the code, 5 minutes after sending.
+        resend_available_at:
+          type: string
+          format: date-time
+          description: First moment a new code can be requested, 60 seconds after sending.
+    AuthSmsCodeVerifyRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - otp_request_id
+      - code
+      - device
+      properties:
+        otp_request_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          pattern: ^\d{6}$
+        device:
+          $ref: '#/components/schemas/AuthDeviceInfo'
+    AuthTokens:
+      type: object
+      additionalProperties: false
+      required:
+      - access_token
+      - refresh_token
+      - token_type
+      - access_expires_at
+      - refresh_expires_at
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        token_type:
+          type: string
+          const: bearer
+        access_expires_at:
+          type: string
+          format: date-time
+        refresh_expires_at:
+          type: string
+          format: date-time
+    AuthTokensResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - tokens
+      properties:
+        tokens:
+          $ref: '#/components/schemas/AuthTokens'
+    ClientPlatform:
+      type: string
+      enum:
+      - ios
+      - android
+    ConsentDecision:
+      type: object
+      additionalProperties: false
+      description: One decision of the person about one consent document.
+      required:
+      - code
+      - version
+      - granted
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Code of the consent document, as the server defines it in `GET /v1/legal-documents`.
+        version:
+          type: string
+          pattern: ^\d+\.\d+$
+          description: Version of the document the person saw when deciding.
+        granted:
+          type: boolean
+    ErrorDetails:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - status_code
+      - error_code
+      properties:
+        type:
+          $ref: '#/components/schemas/ErrorPresentation'
+        status_code:
+          type: integer
+        error_code:
+          type: string
+          pattern: ^[A-Z][A-Z0-9_]*$
+          description: Stable domain code in upper snake case.
+        field_errors:
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/FieldError'
+          description: Set for validation errors; the app shows each message on its field.
+        retry_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: When the action is allowed again (code limits, rate limits, registration cooldown).
+        blocked_until:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: End of a restriction shown in a full-screen state.
+        offer:
+          type:
+          - string
+          - 'null'
+          enum:
+          - sign_in_with_provider
+          - open_settings
+          - update_app
+          - null
+          description: 'An alternative the app offers next to the message: Apple or Google after an SMS
+            failure, the system settings, or the store page.'
+        attempts_left:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: Attempts left after a wrong code.
+        deletion_due_on:
+          type:
+          - string
+          - 'null'
+          format: date
+          description: Date the account is erased, when the account is deletion-pending.
+        status_reason:
+          type:
+          - string
+          - 'null'
+          description: Reason of a restriction, localized.
+    ErrorPresentation:
+      type: string
+      enum:
+      - snackbar
+      - banner
+      - inline
+      - alert
+      - full_screen
+      - silent
+      description: |
+        How the app shows the error: a snackbar for a small result, a banner or an inline message for
+        a warning, an alert dialog or a full-screen state for a blocking one, `silent` for none.
+        An unknown value is shown as `snackbar`.
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      description: |
+        The body of every error answer. The app branches on `details.error_code`, never on `message`.
+        A body without `details` is read as a plain error of the HTTP status.
+      required:
+      - message
+      - code
+      - details
+      properties:
+        message:
+          type: string
+          description: Text for the person, localized by `Accept-Language`.
+        code:
+          type: integer
+          description: HTTP status code.
+        details:
+          $ref: '#/components/schemas/ErrorDetails'
+    FieldError:
+      type: object
+      additionalProperties: false
+      required:
+      - field_name
+      - message
+      properties:
+        field_name:
+          type: string
+        message:
+          type: string
+          description: Localized text.
+    Language:
+      type: string
+      enum:
+      - ru
+      - kk
+      - en
+    LegalDocumentPageResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - pagination
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LegalDocumentSummary'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+    LegalDocumentResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - document_id
+      - code
+      - language
+      - version
+      - status
+      - title
+      - summary
+      - body
+      - effective_at
+      - translations
+      properties:
+        document_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        language:
+          $ref: '#/components/schemas/Language'
+        version:
+          type: string
+          pattern: ^\d+\.\d+$
+          description: Version of a document as `major.minor`.
+        status:
+          type: string
+          enum:
+          - announced
+          - effective
+          - superseded
+        title:
+          type: string
+        summary:
+          type: string
+          description: Short summary of the key terms.
+        body:
+          type: string
+          description: Full text.
+        effective_at:
+          type: string
+          format: date-time
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LegalDocumentTranslation'
+    LegalDocumentSummary:
+      type: object
+      additionalProperties: false
+      required:
+      - document_id
+      - code
+      - version
+      - title
+      - effective_at
+      - registration_consent
+      - upcoming
+      properties:
+        document_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Stable code of the document (for example `terms`); the same code in every language
+            and version.
+        version:
+          type: string
+          pattern: ^\d+\.\d+$
+          description: Version of a document as `major.minor`.
+        title:
+          type: string
+        effective_at:
+          type: string
+          format: date-time
+          description: When this version took effect.
+        registration_consent:
+          type: string
+          enum:
+          - required
+          - optional
+          - none
+          description: 'Whether the registration form asks for the document: a required checkbox, an optional
+            checkbox, or not at all.'
+        upcoming:
+          oneOf:
+          - $ref: '#/components/schemas/LegalDocumentUpcoming'
+          - type: 'null'
+          description: The next version, when one is announced.
+    LegalDocumentTranslation:
+      type: object
+      additionalProperties: false
+      required:
+      - language
+      - document_id
+      properties:
+        language:
+          $ref: '#/components/schemas/Language'
+        document_id:
+          type: string
+          format: uuid
+          description: Id to read the translation with.
+    LegalDocumentUpcoming:
+      type: object
+      additionalProperties: false
+      required:
+      - document_id
+      - version
+      - effective_at
+      properties:
+        document_id:
+          type: string
+          format: uuid
+        version:
+          type: string
+          pattern: ^\d+\.\d+$
+          description: Version of a document as `major.minor`.
+        effective_at:
+          type: string
+          format: date-time
+          description: When the announced version takes effect.
+    MediaAltTextRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - alt_text
+      properties:
+        alt_text:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+    MediaImage:
+      type: object
+      additionalProperties: false
+      description: An uploaded image ready to display.
+      required:
+      - media_id
+      - url
+      - alt_text
+      properties:
+        media_id:
+          type: string
+          format: uuid
+        url:
+          type: string
+          format: uri
+        alt_text:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+          description: Description for screen readers.
+    MediaObjectResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - media_id
+      - image
+      properties:
+        media_id:
+          type: string
+          format: uuid
+        image:
+          $ref: '#/components/schemas/MediaImage'
+    MediaUploadRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - purpose
+      - content_type
+      - size_bytes
+      properties:
+        purpose:
+          type: string
+          enum:
+          - avatar
+        content_type:
+          type: string
+          enum:
+          - image/jpeg
+          - image/png
+          - image/heic
+        size_bytes:
+          type: integer
+          minimum: 1
+          maximum: 10485760
+          description: At most 10 MB.
+    MediaUploadResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - media_id
+      - upload_url
+      - upload_headers
+      properties:
+        media_id:
+          type: string
+          format: uuid
+        upload_url:
+          type: string
+          format: uri
+          description: Presigned URL for a `PUT`, valid for 15 minutes.
+        upload_headers:
+          type: object
+          additionalProperties:
+            type: string
+          description: Headers the `PUT` must carry (`Content-Type`, `Content-Length`).
+    NotificationItem:
+      type: object
+      additionalProperties: false
+      required:
+      - notification_id
+      - type
+      - title
+      - message
+      - target
+      - created_at
+      - is_read
+      properties:
+        notification_id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/NotificationKind'
+        title:
+          type: string
+          description: Localized headline.
+        message:
+          type: string
+          description: Localized text.
+        target:
+          $ref: '#/components/schemas/NotificationTarget'
+        created_at:
+          type: string
+          format: date-time
+        is_read:
+          type: boolean
+    NotificationItemPageResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - pagination
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationItem'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+    NotificationKind:
+      type: string
+      enum:
+      - system
+      - security
+      - account
+      - marketing
+      description: |
+        `system`: service news and maintenance. `security`: sign-ins, changes of credentials and other
+        events the person must see. `account`: the state of the account and its requests, for example a
+        ready data export. `marketing`: offers; sent only with the marketing consent. An unknown kind is
+        shown as a plain item.
+    NotificationPushTokenRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - token
+      - platform
+      - language
+      - permission
+      properties:
+        token:
+          type: string
+          minLength: 16
+          maxLength: 4096
+          description: Registration token of the push provider.
+        platform:
+          type: string
+          enum:
+          - ios
+          - android
+        language:
+          $ref: '#/components/schemas/Language'
+        permission:
+          type: string
+          enum:
+          - granted
+          - denied
+          - provisional
+          description: Permission state of the system at registration time; "not asked" is sent as `denied`.
+    NotificationSetting:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - enabled
+      - can_disable
+      properties:
+        type:
+          $ref: '#/components/schemas/NotificationKind'
+        enabled:
+          type: boolean
+        can_disable:
+          type: boolean
+          description: False for a kind the person cannot turn off.
+    NotificationSettingChange:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - enabled
+      properties:
+        type:
+          $ref: '#/components/schemas/NotificationKind'
+        enabled:
+          type: boolean
+    NotificationSettingsResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationSetting'
+    NotificationSettingsUpdateRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - changes
+      properties:
+        changes:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/NotificationSettingChange'
+    NotificationTarget:
+      type: object
+      additionalProperties: false
+      description: Where a notification leads when it is tapped; the same object travels in the push data.
+      required:
+      - type
+      - entity_type
+      - entity_id
+      - path
+      properties:
+        type:
+          type: string
+          enum:
+          - none
+          - entity
+          - path
+          description: '`none`: the item opens nothing. `entity`: it opens the object named by `entity_type`
+            and `entity_id`. `path`: it opens `path`.'
+        entity_type:
+          type:
+          - string
+          - 'null'
+          maxLength: 64
+          description: Kind of the object, defined by the product (for example `order`). The app opens
+            a screen only for the types it knows.
+        entity_id:
+          type:
+          - string
+          - 'null'
+          maxLength: 128
+        path:
+          type:
+          - string
+          - 'null'
+          maxLength: 256
+          description: Route inside the app, for example `/settings/notifications`.
+    NotificationUnreadCountResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - unread_count
+      properties:
+        unread_count:
+          type: integer
+          minimum: 0
+    PaginationMeta:
+      type: object
+      additionalProperties: false
+      description: Paging data that every page answer carries, with `items` beside it.
+      required:
+      - page
+      - limit
+      - total_items
+      - total_pages
+      - has_next
+      - has_previous
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total_items:
+          type: integer
+        total_pages:
+          type: integer
+        has_next:
+          type: boolean
+        has_previous:
+          type: boolean
+    PersonRef:
+      type: object
+      additionalProperties: false
+      description: Name and photo of an account, shown to the person who owns it.
+      required:
+      - user_id
+      - display_name
+      - avatar
+      - is_deleted
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        avatar:
+          oneOf:
+          - $ref: '#/components/schemas/MediaImage'
+          - type: 'null'
+        is_deleted:
+          type: boolean
+    SuccessResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - message
+      properties:
+        message:
+          type: string
+          description: Localized confirmation text.
+    UserAccountResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - user_id
+      - status
+      - display_name
+      - phone_verified
+      - created_at
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+        display_name:
+          type: string
+          minLength: 2
+          maxLength: 40
+        phone_verified:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+    UserConsentState:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - title
+      - required
+      - granted
+      - version
+      - changed_at
+      - reset_due_to_text_change
+      properties:
+        code:
+          type: string
+        title:
+          type: string
+          description: Localized title of the document.
+        required:
+          type: boolean
+        granted:
+          type: boolean
+        version:
+          type: string
+          pattern: ^\d+\.\d+$
+          description: Version in force; send it back with a decision.
+        changed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Time of the last decision.
+        reset_due_to_text_change:
+          type: boolean
+    UserConsentsResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserConsentState'
+    UserDataExportDownloadResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - url
+      properties:
+        url:
+          type: string
+          format: uri
+          description: Presigned download URL, valid for a few minutes.
+    UserDataExportResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - export_id
+      - status
+      - requested_at
+      - due_on
+      - ready_at
+      - link_expires_at
+      - next_request_available_at
+      properties:
+        export_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/UserDataExportStatus'
+        requested_at:
+          type: string
+          format: date-time
+        due_on:
+          type: string
+          format: date
+          description: Latest date the file is ready.
+        ready_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        link_expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: End of the time the file can be downloaded.
+        next_request_available_at:
+          type: string
+          format: date-time
+          description: First moment a new export may be requested.
+    UserDataExportStatus:
+      type: string
+      enum:
+      - preparing
+      - ready
+      - expired
+    UserDeletionPreviewResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - erasure_working_days
+      properties:
+        erasure_working_days:
+          type: integer
+          minimum: 1
+          description: Working days from the request to the erasure.
+    UserDeletionRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - confirmed
+      - reason
+      properties:
+        confirmed:
+          type: boolean
+          const: true
+        reason:
+          type: string
+          enum:
+          - user_request
+          - consent_withdrawn
+    UserDeletionResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - deletion_due_on
+      properties:
+        deletion_due_on:
+          type: string
+          format: date
+          description: Date the data is erased.
+    UserInterfaceLanguage:
+      type: string
+      enum:
+      - system
+      - ru
+      - kk
+      - en
+    UserOwnProfileResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - display_name
+      - avatar
+      properties:
+        display_name:
+          type: string
+          minLength: 2
+          maxLength: 40
+        avatar:
+          oneOf:
+          - $ref: '#/components/schemas/MediaImage'
+          - type: 'null'
+    UserPhotoRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - media_id
+      properties:
+        media_id:
+          type: string
+          format: uuid
+          description: A ready object of the person.
+    UserProfileUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        display_name:
+          type: string
+          minLength: 2
+          maxLength: 40
+      minProperties: 1
+    UserRegistrationRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - registration_token
+      - display_name
+      - consents
+      - device
+      properties:
+        registration_token:
+          type: string
+          minLength: 32
+          maxLength: 128
+        display_name:
+          type: string
+          minLength: 2
+          maxLength: 40
+        consents:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/ConsentDecision'
+          description: One decision for every consent document the app showed.
+        device:
+          $ref: '#/components/schemas/AuthDeviceInfo'
+    UserRegistrationResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - user_id
+      - tokens
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        tokens:
+          $ref: '#/components/schemas/AuthTokens'
+    UserSettingsResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - interface_language
+      properties:
+        interface_language:
+          $ref: '#/components/schemas/UserInterfaceLanguage'
+    UserSettingsUpdateRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - interface_language
+      properties:
+        interface_language:
+          $ref: '#/components/schemas/UserInterfaceLanguage'
