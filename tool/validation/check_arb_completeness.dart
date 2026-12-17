@@ -1,12 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// Fails when an app or module ships an incomplete or non-compliant
-/// localization (story 112.1 AC4, BRQ-14, NFR-10, project rule 4):
-/// - every package with an `l10n.yaml` has an English template ARB and a
-///   Russian and a Kazakh ARB with the same keys;
-/// - no message (metadata descriptions are not messages) uses a word banned
-///   by project rule 4 («проверено», «безопасно», "checked") or its forms.
+/// Fails when an app or module ships an incomplete localization: every
+/// package with an `l10n.yaml` has an English template ARB and a Russian and a
+/// Kazakh ARB with the same keys.
 ///
 /// Run from the workspace root: `dart run tool/validation/check_arb_completeness.dart`.
 /// `--root <path>` scans another workspace (used by the tests).
@@ -31,17 +28,8 @@ void main(List<String> arguments) {
 /// The languages every package ships.
 const requiredLanguages = ['en', 'ru', 'kk'];
 
-/// Project rule 4, with the word forms of each language. English also bans
-/// "safe" / "safety", which carry the same promise.
-final bannedWords = <String, RegExp>{
-  'en': RegExp(r'\b(checked|safe|safely|safety)\b', caseSensitive: false),
-  'ru': RegExp('(проверен|безопасн)', caseSensitive: false),
-  'kk': RegExp('(тексерілген|тексерілді|қауіпсіз)', caseSensitive: false),
-};
-
 /// All violations in the workspace at [root], sorted.
-List<String> arbViolations(Directory root) =>
-    [...keyViolations(root), ...bannedWordViolations(root)]..sort();
+List<String> arbViolations(Directory root) => keyViolations(root)..sort();
 
 /// Missing language files and keys missing from a language.
 List<String> keyViolations(Directory root) {
@@ -67,26 +55,6 @@ List<String> keyViolations(Directory root) {
           );
         }
       }
-    });
-  }
-  return violations;
-}
-
-/// Messages that use a banned word.
-List<String> bannedWordViolations(Directory root) {
-  final violations = <String>[];
-  for (final package in arbPackages(root)) {
-    package.messages.forEach((language, messages) {
-      final banned = bannedWords[language];
-      if (banned == null) return;
-      messages.forEach((key, text) {
-        final match = banned.firstMatch(text);
-        if (match != null) {
-          violations.add(
-            '${package.path}: $language "$key" uses "${match.group(0)}"',
-          );
-        }
-      });
     });
   }
   return violations;

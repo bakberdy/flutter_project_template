@@ -35,9 +35,9 @@ help:
 	@echo ""
 	@echo "Config and quality"
 	@echo "  make config           Write the native files that hold a brand value from config/brand/brand.<flavor>.json"
-	@echo "  make check            Run every validator: config freshness, ARB completeness and banned"
-	@echo "                        words, hardcoded UI strings, design tokens, brand words"
-	@echo "                        (release builds run it first)"
+	@echo "  make check            Run every validator: config freshness, ARB completeness,"
+	@echo "                        hardcoded UI strings, design tokens, brand words, leftover"
+	@echo "                        API descriptions (release builds run it first)"
 	@echo ""
 	@echo "Client"
 	@echo "  make client-dev       Run client app with development config"
@@ -66,6 +66,7 @@ check:
 	$(DART) run tool/validation/check_hardcoded_ui_strings.dart
 	$(DART) run tool/validation/check_design_tokens.dart
 	$(DART) run tool/validation/check_brand.dart
+	$(DART) run tool/validation/check_leftovers.dart
 
 client-dev:
 	$(WARN_IF_CONFIG_STALE)

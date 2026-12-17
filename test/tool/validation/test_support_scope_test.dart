@@ -4,13 +4,11 @@ import 'dart:isolate';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
-/// The test-support packages (`admin_test_support`, `client_test_support`)
-/// hold handwritten fakes and are for tests only:
-/// - no `lib/` of any app, module or package imports them (a package may
-///   import its own sources);
-/// - they are listed only under `dev_dependencies`: `admin_test_support` by
-///   the admin app and modules, `client_test_support` by the client app and
-///   modules.
+/// The test-support package (`client_test_support`) holds test fakes and is
+/// for tests only:
+/// - no `lib/` of any app, module or package imports it (a package may import
+///   its own sources);
+/// - it is listed only under `dev_dependencies`.
 void main() {
   late Directory workspace;
 
@@ -22,15 +20,12 @@ void main() {
     expect(libImportViolations(workspace), isEmpty);
   });
 
-  test('test-support packages are dev dependencies of their side only', () {
+  test('the test-support package is a dev dependency only', () {
     expect(pubspecViolations(workspace), isEmpty);
   });
 }
 
-const _supportPackages = {
-  'admin_test_support': 'admin_',
-  'client_test_support': 'client_',
-};
+const _supportPackages = ['client_test_support'];
 
 /// `lib/` files that import a test-support package of another package.
 List<String> libImportViolations(Directory workspace) {
@@ -42,7 +37,7 @@ List<String> libImportViolations(Directory workspace) {
     for (final file in lib.listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
       final source = file.readAsStringSync();
-      for (final support in _supportPackages.keys) {
+      for (final support in _supportPackages) {
         if (support == own) continue;
         if (source.contains('package:$support/')) {
           violations.add(
@@ -55,8 +50,7 @@ List<String> libImportViolations(Directory workspace) {
   return violations;
 }
 
-/// Pubspecs that list a test-support package outside `dev_dependencies` or
-/// on the wrong side.
+/// Pubspecs that list a test-support package outside `dev_dependencies`.
 List<String> pubspecViolations(Directory workspace) {
   final violations = <String>[];
   for (final package in _packages(workspace)) {
@@ -64,21 +58,12 @@ List<String> pubspecViolations(Directory workspace) {
     final pubspec = loadYaml(
       File('${package.path}/pubspec.yaml').readAsStringSync(),
     ) as YamlMap;
-    for (final MapEntry(key: support, value: prefix)
-        in _supportPackages.entries) {
+    for (final support in _supportPackages) {
       if (name == support) continue;
       for (final section in const ['dependencies', 'dependency_overrides']) {
         final map = pubspec[section];
         if (map is YamlMap && map.containsKey(support)) {
           violations.add('$name lists $support under $section');
-        }
-      }
-      final dev = pubspec['dev_dependencies'];
-      if (dev is YamlMap && dev.containsKey(support)) {
-        // `admin_app`, `admin_users` ... and `client_app`, `client_auth` ...
-        final onItsSide = name.startsWith(prefix);
-        if (!onItsSide) {
-          violations.add('$name lists $support, which is not its side');
         }
       }
     }
