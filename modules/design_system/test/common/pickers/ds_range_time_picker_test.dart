@@ -15,7 +15,6 @@ DsDateRangePicker _range({
   ValueChanged<DateTimeRange>? onApply,
   VoidCallback? onCancel,
   DateTimeRange? initialRange,
-  DsDateRangePickerLayout layout = DsDateRangePickerLayout.oneMonth,
   DateTime? firstDate,
   DateTime? lastDate,
   DateTime? currentDate,
@@ -31,7 +30,6 @@ DsDateRangePicker _range({
   lastDate: lastDate ?? pickerLast,
   currentDate: currentDate ?? DateTime(2026, 11),
   selectableDayPredicate: predicate,
-  layout: layout,
   autofocus: true,
 );
 
@@ -138,27 +136,17 @@ void main() {
       expect(dayWidget(tester, 11).inRange, isTrue);
     });
 
-    testWidgets('Two Months: months side by side, 24 apart; arrows move both', (
-      tester,
-    ) async {
-      await pumpPickerApp(
-        tester,
-        width: 900,
-        child: Center(
-          child: SizedBox(
-            width: DsSize.dateRangePickerTwoMonthsWidth,
-            child: _range(layout: DsDateRangePickerLayout.twoMonths),
-          ),
-        ),
-      );
-      final november = tester.getRect(find.text('November 2026'));
-      final december = tester.getRect(find.text('December 2026'));
-      expect(november.center.dy, december.center.dy);
-      expect(december.center.dx - november.center.dx, 360 + 24);
+    testWidgets('one month is shown; the arrows move it', (tester) async {
+      await pumpPickerApp(tester, child: _range());
+      expect(find.text('November 2026'), findsOneWidget);
+      expect(find.text('December 2026'), findsNothing);
       await tester.tap(find.bySemanticsLabel('Next month'));
       await tester.pump();
       expect(find.text('December 2026'), findsOneWidget);
-      expect(find.text('January 2027'), findsOneWidget);
+      expect(find.text('November 2026'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Previous month'));
+      await tester.pump();
+      expect(find.text('November 2026'), findsOneWidget);
     });
 
     testWidgets('Cancel calls onCancel', (tester) async {

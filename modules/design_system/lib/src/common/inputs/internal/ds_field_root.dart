@@ -3,7 +3,7 @@ import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The vertical auto-layout root of a text-entry component: fills the width
-/// its parent gives, up to the Figma max width of 840, starting at the
+/// its parent gives, up to the Figma maximum field width, starting at the
 /// leading edge; hugs its children in height. Without a width bound (for
 /// example in a `Row` without `Expanded`) it takes the Figma default 320.
 ///

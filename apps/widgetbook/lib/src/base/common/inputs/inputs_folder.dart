@@ -6,15 +6,14 @@ import 'package:design_system_widgetbook/src/base/common/inputs/selection_field_
 import 'package:design_system_widgetbook/src/base/common/inputs/slider_use_cases.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Base / Common / Inputs`: the input components of page
-/// `01 — Base · Shared`, one use case per Figma variant. Other Figma
-/// properties are knobs, with a label-length and a container-width knob on
-/// every use case. Search is `Base / Common / Search`; the selection fields
+/// `Base / Common / Inputs`: the input components, one use case per variant.
+/// Other properties are knobs, with a label-length and a container-width
+/// knob on every use case. Search is `Base / Common / Search`; the selection fields
 /// come from [SelectionFieldUseCases], the sliders from [SliderUseCases].
 abstract final class InputsFolder {
   static const String name = 'Inputs';
 
-  /// Families in the order of `component-catalog.md`.
+  /// Families in catalogue order.
   static const List<String> families = [
     'TextField',
     'PhoneField',
@@ -30,7 +29,7 @@ abstract final class InputsFolder {
     ...SliderUseCases.families,
   ];
 
-  /// Figma sets of `Shared/TextField/*` as use-case names.
+  /// The text field appearance × size as use-case names.
   static const Map<String, (DsTextFieldAppearance, DsTextFieldSize)>
   textFieldVariants = {
     'Filled Medium': (

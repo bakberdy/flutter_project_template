@@ -14,18 +14,9 @@ import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Figma property `Layout` of `Shared/DateRangePicker`.
-enum DsDateRangePickerLayout {
-  /// Desktop: two months side by side, 24 apart.
-  twoMonths,
-
-  /// Mobile: one month; a swipe changes it.
-  oneMonth,
-}
-
 /// `Shared/DateRangePicker`: a period "from — to" — padding 16, gap 16:
 /// the optional [title], the Range Summary (start "—" end, `body/large`),
-/// one or two months (navigation, weekdays, grid) and the actions Cancel
+/// the month (navigation, weekdays, grid) and the actions Cancel
 /// (`Button/Text`) and Apply (`Button/Primary`), Medium, 8 apart.
 ///
 /// The first tap selects the start, the second the end; a day before the
@@ -50,7 +41,6 @@ class DsDateRangePicker extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.onCancel,
-    this.layout = DsDateRangePickerLayout.oneMonth,
     this.framed = true,
     this.autofocus = false,
     super.key,
@@ -82,7 +72,6 @@ class DsDateRangePicker extends StatefulWidget {
   /// Today; defaults to the device date.
   final DateTime? currentDate;
   final SelectableDayPredicate? selectableDayPredicate;
-  final DsDateRangePickerLayout layout;
   final bool framed;
 
   /// Gives the grid the keyboard focus when the picker appears; `show`
@@ -137,8 +126,6 @@ class _DsDateRangePickerState extends State<DsDateRangePicker> {
   DateTime get _today =>
       DsCalendarDates.day(widget.currentDate ?? DateTime.now());
 
-  bool get _twoMonths => widget.layout == DsDateRangePickerLayout.twoMonths;
-
   @override
   void initState() {
     super.initState();
@@ -152,7 +139,6 @@ class _DsDateRangePickerState extends State<DsDateRangePicker> {
     final initial = widget.initialRange;
     final initialChanged = oldWidget.initialRange != initial;
     if (initialChanged ||
-        oldWidget.layout != widget.layout ||
         !DsCalendarDates.sameDay(oldWidget.firstDate, widget.firstDate) ||
         !DsCalendarDates.sameDay(oldWidget.lastDate, widget.lastDate) ||
         !DsCalendarDates.sameDay(
@@ -166,7 +152,7 @@ class _DsDateRangePickerState extends State<DsDateRangePicker> {
     }
   }
 
-  /// Rebuilds the navigator for the current bounds and layout with the
+  /// Rebuilds the navigator for the current bounds with the
   /// period [start]…[end], kept only while all its days are enabled.
   void _reset(DateTime? start, DateTime? end) {
     _navigator = DsCalendarNavigator(
@@ -174,7 +160,6 @@ class _DsDateRangePickerState extends State<DsDateRangePicker> {
       lastDate: widget.lastDate,
       selectableDayPredicate: widget.selectableDayPredicate,
       initialFocus: start ?? _today,
-      monthsShown: _twoMonths ? 2 : 1,
     );
     final startOk = start != null && _navigator.isEnabled(start);
     final endOk =
@@ -251,14 +236,6 @@ class _DsDateRangePickerState extends State<DsDateRangePicker> {
     final title = widget.title;
     final start = _start;
     final end = _end;
-    final months = _twoMonths ? 2 : 1;
-    final format = DsCalendarText.of(context);
-    // One live region for the visible months.
-    final announcement = [
-      for (var index = 0; index < months; index++)
-        format.month(DsCalendarDates.addMonths(_navigator.month, index)),
-    ].join(' – ');
-
     return DsPickerSurface(
       framed: widget.framed,
       elevated: true,
@@ -280,52 +257,33 @@ class _DsDateRangePickerState extends State<DsDateRangePicker> {
             autofocus: widget.autofocus,
             onMove: _onMove,
             onActivate: () => _select(_navigator.focused),
-            builder: (context, showRing) => Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: DsSpacing.spacing24,
+            builder: (context, showRing) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: DsSpacing.spacing8,
               children: [
-                for (var index = 0; index < months; index++)
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: DsSpacing.spacing8,
-                      children: [
-                        DsMonthNavigation(
-                          month: DsCalendarDates.addMonths(
-                            _navigator.month,
-                            index,
-                          ),
-                          onPrevious: _navigator.canShowPrevious
-                              ? () => _showMonth(-1)
-                              : null,
-                          onNext: _navigator.canShowNext
-                              ? () => _showMonth(1)
-                              : null,
-                          // Two Months: back on the first, forward on the
-                          // last.
-                          showPrevious: index == 0,
-                          showNext: index == months - 1,
-                          announcement: index == 0 ? announcement : null,
-                        ),
-                        DsMonthSwipe(
-                          onSwipe: _showMonth,
-                          child: DsCalendarGrid(
-                            month: DsCalendarDates.addMonths(
-                              _navigator.month,
-                              index,
-                            ),
-                            today: _today,
-                            start: start,
-                            end: end,
-                            focused: showRing ? _navigator.focused : null,
-                            isEnabled: _navigator.isEnabled,
-                            onDayTap: _select,
-                            gap: DsSpacing.spacing8,
-                          ),
-                        ),
-                      ],
-                    ),
+                DsMonthNavigation(
+                  month: _navigator.month,
+                  onPrevious: _navigator.canShowPrevious
+                      ? () => _showMonth(-1)
+                      : null,
+                  onNext: _navigator.canShowNext ? () => _showMonth(1) : null,
+                  announcement: DsCalendarText.of(
+                    context,
+                  ).month(_navigator.month),
+                ),
+                DsMonthSwipe(
+                  onSwipe: _showMonth,
+                  child: DsCalendarGrid(
+                    month: _navigator.month,
+                    today: _today,
+                    start: start,
+                    end: end,
+                    focused: showRing ? _navigator.focused : null,
+                    isEnabled: _navigator.isEnabled,
+                    onDayTap: _select,
+                    gap: DsSpacing.spacing8,
                   ),
+                ),
               ],
             ),
           ),
@@ -368,9 +326,9 @@ class _RangeSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.dsColors;
     final style = context.dsText.bodyLarge;
-    final format = DsCalendarText.of(context);
     final start = this.start;
     final end = this.end;
+    final format = DsCalendarText.of(context);
     const dash = '—';
     final startText = start == null
         ? dash

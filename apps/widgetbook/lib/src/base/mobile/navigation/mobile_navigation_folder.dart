@@ -6,9 +6,8 @@ import 'package:design_system_widgetbook/src/base/common/selection/selection_val
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Base / Mobile / Navigation`: `Mobile/Pagination` of page
-/// `03 — Base · Mobile` and the ⊕ create destination of
-/// `Product/Mobile/BottomNavigation`, one use case per Figma variant.
+/// `Base / Mobile / Navigation`: the pagination and the ⊕ create
+/// destination of the bottom navigation, one use case per variant.
 abstract final class MobileNavigationFolder {
   static const String name = 'Navigation';
 
@@ -18,7 +17,7 @@ abstract final class MobileNavigationFolder {
     'CreateDestination',
   ];
 
-  /// Figma `Position` × `Async` of `Mobile/Pagination` (0-based page of 12).
+  /// The pagination position × async state (0-based page of 12).
   static const Map<String, (int, bool)> paginationVariants = {
     'First': (0, false),
     'Middle': (5, false),
@@ -63,7 +62,7 @@ abstract final class MobileNavigationFolder {
     ],
   );
 
-  static const String createLabel = 'Создать встречу';
+  static const String createLabel = 'Create an item';
 
   static WidgetbookComponent _createDestination() => WidgetbookComponent(
     name: 'CreateDestination',

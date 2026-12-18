@@ -8,7 +8,7 @@ import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The raised ⊕ of `Product/Mobile/BottomNavigation` («Создать встречу»):
+/// The raised ⊕ of a bottom navigation bar:
 /// a 64 circle in `Brand` (Elevation 3) holding `Add` 28 in `On Brand`,
 /// and [label] in `label/medium` `On Surface Variant` 10 below it,
 /// ellipsized to the width it is given (the 72 slot of the bar).

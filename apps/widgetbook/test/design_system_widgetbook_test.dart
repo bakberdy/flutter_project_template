@@ -18,7 +18,8 @@ void main() {
     WidgetTester tester, {
     String initialRoute = '/',
   }) async {
-    // Wide enough for Widgetbook's desktop layout with its side panels.
+    // Widgetbook's own panel layout (navigation tree and addon panels
+    // beside the use case) needs a wide window.
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

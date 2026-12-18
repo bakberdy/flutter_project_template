@@ -9,8 +9,7 @@ class IconsPage extends StatelessWidget {
   const IconsPage({super.key});
 
   static const String name = 'Icons';
-  static const String _source =
-      'Figma page 00 — Foundations · Shared/Icon/* · 24 dp';
+  static const String _source = 'Design system icons · 24 dp';
 
   @override
   Widget build(BuildContext context) => IconTheme.merge(

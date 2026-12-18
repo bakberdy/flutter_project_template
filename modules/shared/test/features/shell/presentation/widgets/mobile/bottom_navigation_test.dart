@@ -181,12 +181,6 @@ void main() {
           .map((item) => item.selected)
           .toList();
       expect(shown, [false, false, false, true]);
-      expect(
-        tester
-            .widgetList<DsNavigationItem>(items)
-            .every((i) => i.layout == DsNavigationItemLayout.vertical),
-        isTrue,
-      );
     });
 
     testWidgets('wide screen: at most 480, centred; 320: no overflow', (

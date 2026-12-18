@@ -5,7 +5,7 @@ import 'package:design_system/src/common/inputs/internal/ds_slider_scale.dart';
 import 'package:design_system/src/common/inputs/internal/ds_slider_track.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Shared/RangeSlider` of page `01 — Base · Shared`: a lower and an upper
+/// `Shared/RangeSlider`: a lower and an upper
 /// value on one scale, with the `Shared/Slider` layout; the `Values` text
 /// is both values as [formatValue] writes them ("20–80").
 ///

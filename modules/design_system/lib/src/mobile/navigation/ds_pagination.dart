@@ -12,7 +12,7 @@ import 'package:design_system/src/foundation/tokens/ds_state.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Mobile/Pagination` of page `03 — Base · Mobile`: previous / next
+/// `Mobile/Pagination`: previous / next
 /// buttons around the page label.
 ///
 /// Fills its parent's width (408 inside an unbounded row): padding 16,

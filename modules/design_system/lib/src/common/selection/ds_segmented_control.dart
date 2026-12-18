@@ -1,6 +1,5 @@
 import 'package:design_system/src/common/actions/internal/ds_action_frame.dart';
 import 'package:design_system/src/common/actions/internal/ds_action_style.dart';
-import 'package:design_system/src/common/inputs/internal/ds_filter_scope.dart';
 import 'package:design_system/src/common/selection/ds_segment.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/icons/ds_icon.dart';
@@ -24,9 +23,6 @@ import 'package:material_ui/material_ui.dart';
 /// selected segment); while a segment has focus, the left and right arrows
 /// (mirrored in RTL) move focus and selection to the neighbouring enabled
 /// segment. Screen readers announce the group with [semanticLabel].
-///
-/// In a desktop `DsFilterRow` the segments are 40 high, so the control
-/// is 48 like the fields beside it.
 class DsSegmentedControl extends StatefulWidget {
   const DsSegmentedControl({
     required this.segments,
@@ -204,7 +200,6 @@ class _SegmentItem extends StatelessWidget {
         ? color
         : color.withValues(alpha: DsState.disabledContent);
     final icon = segment.icon;
-    final filter = DsFilterScope.of(context);
     return DsActionFrame(
       style: DsActionStyle(
         background: selected ? scheme.surfaceContainerLowest : null,
@@ -218,13 +213,13 @@ class _SegmentItem extends StatelessWidget {
       selected: selected,
       inMutuallyExclusiveGroup: true,
       focusNode: focusNode,
-      minSize: Size(
+      minSize: const Size(
         DsSize.segmentMinWidth,
-        filter ? DsSize.buttonSmall : DsSize.buttonMedium,
+        DsSize.buttonMedium,
       ),
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
         horizontal: DsSpacing.spacing8,
-        vertical: filter ? DsSpacing.spacing8 : DsSpacing.spacing12,
+        vertical: DsSpacing.spacing12,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

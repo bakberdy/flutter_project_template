@@ -6,11 +6,10 @@ import 'package:shared/shared.dart';
 import 'package:shared/ui_mobile.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Product / Mobile / Shell`: `Product/Mobile/BottomNavigation`,
-/// `Product/Mobile/Header` and `Product/Mobile/Footer` of page
-/// `06 — Product · Mobile`, one use case per Figma variant, each in a stage
-/// with a container-width knob. Selection reacts to taps. Sample texts are
-/// catalogue content, not app text.
+/// `Product / Mobile / Shell`: the bottom navigation, the header and the
+/// footer, one use case per variant, each in a stage with a container-width
+/// knob. Selection reacts to taps. Sample texts are catalogue content, not
+/// app text.
 abstract final class MobileShellFolder {
   static const String name = 'Shell';
 
@@ -21,53 +20,54 @@ abstract final class MobileShellFolder {
     'MobileFooter',
   ];
 
-  /// Mobile stage widths: Figma 440, a common 390 and the narrowest 320.
+  /// Mobile stage widths: a wide phone (440), a common one (390) and the
+  /// narrowest (320).
   static const List<double> mobileWidths = [440, 390, 320];
 
   static const List<String> mainLabels = [
-    'Лента',
-    'Мои встречи',
-    'Уведомления',
-    'Профиль',
+    'Home',
+    'Orders',
+    'Alerts',
+    'Profile',
   ];
 
-  static const String createLabel = 'Создать';
+  static const String createLabel = 'Create';
 
   static const String tagline = 'Less scrolling. More living.';
 
-  static const String copyright = '© 2026 Example · Алматы';
+  static const String copyright = '© 2026 Example · Springfield';
 
   static const List<String> footerLinks = [
-    'О проекте',
-    'Правила сообщества',
-    'Поддержка',
-    'Пользовательское соглашение',
-    'Политика конфиденциальности',
+    'About',
+    'Help center',
+    'Support',
+    'Terms of use',
+    'Privacy policy',
   ];
 
-  static const String badgeLabel = 'Есть новое';
+  static const String badgeLabel = 'Has updates';
 
-  static const String city = 'Алматы';
+  static const String city = 'Springfield';
 
-  static const String greeting = 'Добрый вечер, Баха';
+  static const String greeting = 'Good evening, Alex';
 
-  static const String searchLabel = 'Поиск';
+  static const String searchLabel = 'Search';
 
-  /// Figma `Active` of `Product/Mobile/BottomNavigation` (0-based).
+  /// The selected destination of the bottom navigation (0-based).
   static const Map<String, int> bottomVariants = {
-    'Feed': 0,
-    'MyEvents': 1,
-    'Notifications': 2,
+    'Home': 0,
+    'Orders': 1,
+    'Alerts': 2,
     'Profile': 3,
   };
 
-  /// Figma `Show Greeting` of `Product/Mobile/Header`.
+  /// Whether the header shows a greeting instead of the logo only.
   static const Map<String, bool> headerVariants = {
     'Logo': false,
     'Greeting': true,
   };
 
-  /// `Product/Desktop/Footer` and `Product/Mobile/Footer` have no variants.
+  /// The footer has no variants.
   static const List<String> footerVariants = ['Default'];
 
   static const DsBadge _dot = DsBadge.dot(
@@ -76,7 +76,7 @@ abstract final class MobileShellFolder {
     semanticLabel: badgeLabel,
   );
 
-  /// Feed · My events · Notifications · Profile with the Figma icons.
+  /// Home · Orders · Alerts · Profile destinations.
   static List<DsNavigationDestination> mainDestinations({
     required bool badges,
   }) => [

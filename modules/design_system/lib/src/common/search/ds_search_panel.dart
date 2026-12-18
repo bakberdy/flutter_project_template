@@ -15,14 +15,14 @@ import 'package:material_ui/material_ui.dart';
 /// Where `DsSearchPanel` shows its results.
 enum DsSearchPanelPresentation {
   /// Below the bar, above the page content, as wide as the bar; closes on
-  /// Esc or a tap outside (desktop header and hero).
+  /// Esc or a tap outside.
   dropdown,
 
   /// Under the bar in the page flow (mobile search screen).
   inline,
 }
 
-/// `Shared/SearchPanel` of page `01 — Base · Shared`: a `DsSearchBar`
+/// `Shared/SearchPanel`: a `DsSearchBar`
 /// with `DsSearchQuickResults` 8 under it. [results] null is Figma
 /// `Content=Idle`; a disabled [searchBar] is `Availability=Disabled` and
 /// shows no results.

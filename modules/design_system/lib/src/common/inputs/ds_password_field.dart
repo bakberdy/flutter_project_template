@@ -21,9 +21,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// The toggle is named "Show password" / "Hide password" and reports its
 /// toggled state; read-only hides it, disabled disables it. Autocorrect and
-/// suggestions are off. The control is 56 high around the toggle. [errorText] replaces the helper
-/// and keeps the value; [successText] (for example, passwords match) shows a
-/// check.
+/// suggestions are off. The control is 56 high around the toggle. [errorText]
+/// replaces the helper and keeps the value; [successText] (for example,
+/// passwords match) shows a check.
 class DsPasswordField extends StatefulWidget {
   const DsPasswordField({
     required this.label,

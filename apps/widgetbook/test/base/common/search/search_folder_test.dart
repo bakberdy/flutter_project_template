@@ -40,7 +40,7 @@ void main() {
   T first<T extends Widget>(WidgetTester tester) =>
       tester.widget<T>(find.byType(T).first);
 
-  test('every search family has its Figma variants as use cases', () {
+  test('every search family has its variants as use cases', () {
     final all = components();
     expect(all.map((component) => component.name), families.keys);
     expect(SearchFolder.families, families.keys);
@@ -68,7 +68,7 @@ void main() {
     expect(useCases['SearchHeader'], ['Default']);
   });
 
-  /// Checks that each use case renders its Figma variant.
+  /// Checks that each use case renders its variant.
   final variants = <String, void Function(WidgetTester, String)>{
     for (final MapEntry(key: name, value: state)
         in SearchFolder.barVariants.entries)
@@ -137,9 +137,9 @@ void main() {
         builder: (context, controller) => Text(controller.text),
       ),
     );
-    await tester.pumpWidget(host('поход'));
-    expect(find.text('поход'), findsOneWidget);
+    await tester.pumpWidget(host('order'));
+    expect(find.text('order'), findsOneWidget);
     await tester.pumpWidget(host(''));
-    expect(find.text('поход'), findsNothing);
+    expect(find.text('order'), findsNothing);
   });
 }

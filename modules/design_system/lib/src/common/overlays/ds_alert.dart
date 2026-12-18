@@ -3,7 +3,7 @@ import 'package:design_system/src/common/overlays/ds_overlay_tone.dart';
 import 'package:design_system/src/mobile/overlays/ds_bottom_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The Alert of Global Rules: a confirmation or a result that needs a
+/// The alert: a confirmation or a result that needs a
 /// decision. It opens a `Mobile/BottomSheet` `Type=Alert` with the title,
 /// description, tone and actions and completes with the value of the action
 /// that closed it (null when dismissed). Irreversible actions pass a

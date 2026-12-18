@@ -11,7 +11,6 @@ class DsCalendarNavigator {
     required DateTime lastDate,
     required DateTime initialFocus,
     this.selectableDayPredicate,
-    this.monthsShown = 1,
   }) : firstDate = DsCalendarDates.day(firstDate),
        lastDate = DsCalendarDates.day(lastDate),
        assert(
@@ -35,17 +34,11 @@ class DsCalendarNavigator {
   /// stretches stay cheap.
   static const int _searchLimit = 366;
 
-  /// One month (DatePicker, range One Month) or two (range Two Months).
-  final int monthsShown;
-
-  /// The first month shown.
+  /// The month shown.
   late DateTime month;
 
   /// The day that carries the keyboard focus ring.
   late DateTime focused;
-
-  DateTime get _lastVisible =>
-      DsCalendarDates.addMonths(month, monthsShown - 1);
 
   bool isEnabled(DateTime date) {
     final day = DsCalendarDates.day(date);
@@ -57,8 +50,7 @@ class DsCalendarNavigator {
   bool get canShowPrevious =>
       DsCalendarDates.monthsBetween(firstDate, month) > 0;
 
-  bool get canShowNext =>
-      DsCalendarDates.monthsBetween(_lastVisible, lastDate) > 0;
+  bool get canShowNext => DsCalendarDates.monthsBetween(month, lastDate) > 0;
 
   /// Shows the previous (-1) or next (1) month; the focus ring keeps its
   /// day of the month where it can.
@@ -182,31 +174,16 @@ class DsCalendarNavigator {
     return true;
   }
 
-  /// Scrolls the months so that [date] is shown.
+  /// Shows the month of [date].
   void _reveal(DateTime date) {
-    if (DsCalendarDates.monthsBetween(month, date) < 0) {
-      month = DsCalendarDates.month(date);
-    } else if (DsCalendarDates.monthsBetween(_lastVisible, date) > 0) {
-      month = DsCalendarDates.addMonths(
-        DsCalendarDates.month(date),
-        1 - monthsShown,
-      );
-    }
+    month = DsCalendarDates.month(date);
   }
 
-  /// The first visible month when [date] should be shown: its own month,
-  /// or one earlier when the last month would pass [lastDate].
+  /// The month that shows [date]: its own, never one before [firstDate].
   DateTime _firstVisibleFor(DateTime date) {
     final own = DsCalendarDates.month(date);
-    final overflow = DsCalendarDates.monthsBetween(
-      lastDate,
-      DsCalendarDates.addMonths(own, monthsShown - 1),
-    );
-    final shifted = overflow > 0
-        ? DsCalendarDates.addMonths(own, -overflow)
-        : own;
     // Never a month before firstDate, even when both bounds share a month.
     final first = DsCalendarDates.month(firstDate);
-    return shifted.isBefore(first) ? first : shifted;
+    return own.isBefore(first) ? first : own;
   }
 }

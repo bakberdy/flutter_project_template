@@ -12,11 +12,7 @@ dependencies:
   flutter:
     sdk: flutter
 
-  auto_route: ^11.1.0
-  client_auth: ^0.1.0
-  client_profile: ^0.1.0
   design_system: ^0.1.0
-  flutter_bloc: ^9.1.1
   material_ui: ^1.11.1
   shared: ^0.1.0
   widgetbook: ^3.25.0

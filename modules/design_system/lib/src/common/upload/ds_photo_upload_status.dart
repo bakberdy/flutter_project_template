@@ -1,5 +1,4 @@
-/// Figma property `Status` of `Mobile/PhotoUpload` and
-/// `Desktop/PhotoUpload`.
+/// The state of a `DsPhotoUpload`.
 enum DsPhotoUploadStatus {
   /// Nothing chosen: the add prompt with the choose button.
   empty,

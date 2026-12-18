@@ -34,7 +34,6 @@ DsDateRangePicker _range({
   DateTime? currentDate,
   DateTimeRange? initialRange,
   SelectableDayPredicate? predicate,
-  DsDateRangePickerLayout layout = DsDateRangePickerLayout.oneMonth,
 }) => DsDateRangePicker(
   applyLabel: 'Применить',
   cancelLabel: 'Отмена',
@@ -44,7 +43,6 @@ DsDateRangePicker _range({
   currentDate: currentDate ?? DateTime(2026, 11),
   initialRange: initialRange,
   selectableDayPredicate: predicate,
-  layout: layout,
   autofocus: true,
 );
 
@@ -224,22 +222,17 @@ void main() {
       expect(dayWidget(tester, 18).selected, isFalse);
     });
 
-    testWidgets('Two Months up to December 2026: November and December, '
-        'one arrow each side, Next disabled, one live region', (tester) async {
-      await pumpPickerApp(
+    testWidgets('up to December 2026: December shown, Next disabled, one '
+        'live region', (tester) async {
+      await _pump(
         tester,
-        width: 900,
-        child: SizedBox(
-          width: DsSize.dateRangePickerTwoMonthsWidth,
-          child: _range(
-            layout: DsDateRangePickerLayout.twoMonths,
-            lastDate: DateTime(2026, 12, 31),
-            currentDate: DateTime(2026, 12, 15),
-          ),
+        _range(
+          lastDate: DateTime(2026, 12, 31),
+          currentDate: DateTime(2026, 12, 15),
         ),
       );
-      expect(find.text('November 2026'), findsOneWidget);
       expect(find.text('December 2026'), findsOneWidget);
+      expect(find.text('November 2026'), findsNothing);
       final arrows = tester
           .widgetList<DsIconButton>(find.byType(DsIconButton))
           .toList();
@@ -247,27 +240,23 @@ void main() {
         'Previous month',
         'Next month',
       ]);
+      expect(arrows.first.onPressed, isNotNull);
       expect(arrows.last.onPressed, isNull);
       final live = tester
           .widgetList<DsMonthNavigation>(find.byType(DsMonthNavigation))
           .where((navigation) => navigation.announcement != null);
-      expect(live.single.announcement, 'November 2026 – December 2026');
+      expect(live.single.announcement, 'December 2026');
     });
 
-    testWidgets('bounds in one month: no month before firstDate', (
+    testWidgets('bounds in one month: both arrows are disabled', (
       tester,
     ) async {
-      await pumpPickerApp(
+      await _pump(
         tester,
-        width: 900,
-        child: SizedBox(
-          width: DsSize.dateRangePickerTwoMonthsWidth,
-          child: _range(
-            layout: DsDateRangePickerLayout.twoMonths,
-            firstDate: DateTime(2026, 11, 3),
-            lastDate: DateTime(2026, 11, 20),
-            currentDate: DateTime(2026, 11, 10),
-          ),
+        _range(
+          firstDate: DateTime(2026, 11, 3),
+          lastDate: DateTime(2026, 11, 20),
+          currentDate: DateTime(2026, 11, 10),
         ),
       );
       expect(find.text('October 2026'), findsNothing);

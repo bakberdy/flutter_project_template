@@ -9,9 +9,8 @@ import 'package:material_ui/material_ui.dart';
 /// `Shared/SplitButton`: a Primary main action that fills the row, a 4 dp
 /// gap and a round Primary menu button.
 ///
-/// The menu button opens a `Shared/Menu` of [menuItems] with
-/// `DsMenu.show` (Figma `Menu=Open`): a popover under the button from
-/// 840 dp window width, a bottom sheet below it. While the menu is open the
+/// The menu button opens a menu of [menuItems] in a bottom sheet with
+/// `DsMenu.show` (Figma `Menu=Open`). While the menu is open the
 /// menu button is announced as expanded; when it closes, focus returns to
 /// the menu button. Needs a bounded width, like any fill component.
 class DsSplitButton extends StatefulWidget {

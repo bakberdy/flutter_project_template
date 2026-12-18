@@ -6,8 +6,7 @@ import 'package:shared/src/features/auth/presentation/widgets/common/account_men
 /// `Product/Shared/AccountMenu`: the account shortcuts opened from the
 /// avatar of the web header (BRQ-12 S5, S6) or a mobile sheet.
 ///
-/// Content only (decision C1): `DsPopover` or `DsBottomSheet` gives
-/// the surface. Column padding 8, gap 4.
+/// Content only: a `DsBottomSheet` gives the surface. Column padding 8, gap 4.
 ///
 /// [AccountMenu.signedIn] (`Auth=Signed In`): the identity row (gap
 /// 12: `Shared/Avatar` Large from [avatar] or the initials of [name],
@@ -76,10 +75,13 @@ class AccountMenu extends StatelessWidget {
   final String? signInLabel;
   final VoidCallback? onSignIn;
 
+  /// Width used where the parent gives none.
+  static const double _width = 320;
+
   @override
   Widget build(BuildContext context) {
     return ProductFallbackWidth(
-      width: DsSize.popoverMaxWidth,
+      width: _width,
       child: Padding(
         padding: const EdgeInsets.all(DsSpacing.spacing8),
         child: signedIn ? _SignedIn(menu: this) : _SignedOut(menu: this),

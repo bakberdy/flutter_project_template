@@ -1,14 +1,12 @@
 import 'package:design_system/src/foundation/tokens/ds_size.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Figma layer `Touch Target`: widens the hit area of [child] to at least
+/// Widens the hit area of [child] to at least
 /// [minSize] around its centre without changing its layout size.
 ///
-/// Without [minSize] the area follows Figma Global Rules 12, A4:
-/// 48 × 48 on touch platforms, 24 × 24 on pointer platforms (see
-/// [DsSize.touchTargetFor]).
+/// Without [minSize] the area is [DsSize.touchTargetMobile] square.
 ///
 /// A tap that lands in the widened area is passed to [child] at the nearest
 /// point inside it, so the visual box of a Small button (40 high) or a Link
@@ -28,11 +26,11 @@ class DsTouchTarget extends SingleChildRenderObjectWidget {
     super.key,
   });
 
-  /// Null takes the platform minimum.
+  /// Null takes [DsSize.touchTargetMobile] square.
   final Size? minSize;
 
   Size get _resolvedMinSize =>
-      minSize ?? Size.square(DsSize.touchTargetFor(defaultTargetPlatform));
+      minSize ?? const Size.square(DsSize.touchTargetMobile);
 
   /// Where [child] sits in the widened area: the centre by default;
   /// `centerStart` widens toward the end only.

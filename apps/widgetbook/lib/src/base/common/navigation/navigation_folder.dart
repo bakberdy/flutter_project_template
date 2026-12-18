@@ -5,59 +5,43 @@ import 'package:design_system_widgetbook/src/base/common/selection/selection_val
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Base / Common / Navigation`: the navigation parts of page
-/// `01 — Base · Shared` and the section link of `Product/Desktop/Header`,
-/// one use case per Figma variant (`Interaction` is runtime state), with a
-/// container-width knob on every use case. Tabs and navigation items start
-/// at their variant and react to taps. Sample texts are catalogue content,
-/// not app text.
+/// `Base / Common / Navigation`: tabs, the navigation item, steppers and the
+/// step indicator, one use case per variant, with a container-width knob on
+/// every use case. Tabs and navigation items start at their variant and
+/// react to taps. Sample texts are catalogue content, not app text.
 abstract final class NavigationFolder {
   static const String name = 'Navigation';
 
-  /// Families in the order of `component-catalog.md`, then the section
-  /// link `Product/Desktop/Header` is built from.
   static const List<String> families = [
     'Tabs',
     'NavigationItem',
-    'Breadcrumbs',
     'Stepper',
     'StepIndicator',
-    'NavigationTab',
   ];
 
   static const List<String> tabLabels = [
-    'Описание',
-    'Участники',
-    'Чат',
-    'Фото',
-    'Правила',
+    'Overview',
+    'Orders',
+    'Messages',
+    'Photos',
+    'Rules',
   ];
 
-  static const String longTabLabel = 'Обсуждение встречи';
+  static const String longTabLabel = 'Discussion of the order';
 
-  static const String itemLabel = 'Лента';
-
-  static const List<String> breadcrumbLabels = ['Главная', 'Встречи'];
-
-  static const String currentPage = 'Походы';
+  static const String itemLabel = 'Home';
 
   static const List<String> stepTitles = [
-    'Данные',
-    'Проверка',
-    'Готово',
-    'Шаг 4',
-    'Шаг 5',
+    'Details',
+    'Review',
+    'Done',
+    'Step 4',
+    'Step 5',
   ];
 
-  static const String badgeLabel = 'Есть новое';
+  static const String badgeLabel = 'Has updates';
 
-  /// `Selection` of the section link (`Shared/Tabs/Item`, Primary).
-  static const Map<String, bool> navigationTabVariants = {
-    'Unselected': false,
-    'Selected': true,
-  };
-
-  /// Figma `Appearance` × `Layout` of `Shared/Tabs`.
+  /// The tabs' `appearance` × `layout`.
   static const Map<String, (DsTabsAppearance, DsTabsLayout)> tabsAppearances = {
     'Primary Fixed': (DsTabsAppearance.primary, DsTabsLayout.fixed),
     'Primary Scrollable': (
@@ -71,7 +55,7 @@ abstract final class NavigationFolder {
     ),
   };
 
-  /// Figma `Active` of `Shared/Tabs` (and `Current` of the steppers, 0-based).
+  /// The active tab (and the current step of the steppers), 0-based.
   static const Map<String, int> activeVariants = {
     'First': 0,
     'Second': 1,
@@ -80,21 +64,13 @@ abstract final class NavigationFolder {
     'Fifth': 4,
   };
 
-  /// Figma `Layout` × `Selection` of `Shared/NavigationItem`.
-  static const Map<String, (DsNavigationItemLayout, bool)> itemVariants = {
-    'Horizontal Unselected': (DsNavigationItemLayout.horizontal, false),
-    'Horizontal Selected': (DsNavigationItemLayout.horizontal, true),
-    'Vertical Unselected': (DsNavigationItemLayout.vertical, false),
-    'Vertical Selected': (DsNavigationItemLayout.vertical, true),
+  /// The `selected` state of `DsNavigationItem`.
+  static const Map<String, bool> itemVariants = {
+    'Unselected': false,
+    'Selected': true,
   };
 
-  /// Figma `Layout` of `Shared/Breadcrumbs`.
-  static const Map<String, DsBreadcrumbsLayout> breadcrumbsVariants = {
-    'Full': DsBreadcrumbsLayout.full,
-    'Collapsed': DsBreadcrumbsLayout.collapsed,
-  };
-
-  /// Figma `Orientation` × `Current` × `Validation` of `Shared/Stepper`.
+  /// The stepper's orientation × current step × error state.
   static const Map<String, (DsStepperOrientation, int, bool)> stepperVariants =
       {
         'Horizontal 1': (DsStepperOrientation.horizontal, 0, false),
@@ -106,7 +82,7 @@ abstract final class NavigationFolder {
         'Vertical 3': (DsStepperOrientation.vertical, 2, false),
       };
 
-  /// Figma `Current` of `Shared/StepIndicator` (0-based).
+  /// The current step of the step indicator, 0-based.
   static const Map<String, int> indicatorVariants = {'1': 0, '2': 1, '3': 2};
 
   static WidgetbookFolder folder() => WidgetbookFolder(
@@ -114,10 +90,8 @@ abstract final class NavigationFolder {
     children: [
       _tabs(),
       _navigationItem(),
-      _breadcrumbs(),
       _stepper(),
       _stepIndicator(),
-      _navigationTab(),
     ],
   );
 
@@ -197,67 +171,37 @@ abstract final class NavigationFolder {
   static WidgetbookComponent _navigationItem() => WidgetbookComponent(
     name: 'NavigationItem',
     useCases: [
-      for (final MapEntry(key: variant, value: (layout, selected))
+      for (final MapEntry(key: variant, value: selected)
           in itemVariants.entries)
         WidgetbookUseCase(
           name: variant,
           builder: (context) {
             final enabled = ActionKnobs.enabled(context);
             final badge = _badge(context);
-            final vertical = layout == DsNavigationItemLayout.vertical;
             return ActionStage(
               width: ActionKnobs.width(context),
               child: SelectionValueHost<bool>(
                 initialValue: selected,
                 builder: (context, value, onChanged) => SizedBox(
-                  width: vertical ? DsSize.navigationRail : null,
+                  width: DsSize.navigationItemMinWidth,
                   child: DsNavigationItem(
                     label: itemLabel,
                     icon: DsIcons.feedOutline,
                     selectedIcon: DsIcons.feedFilled,
                     selected: value,
-                    layout: layout,
-                    badge: !badge
-                        ? null
-                        : vertical
+                    badge: badge
                         ? const DsBadge.dot(
                             size: DsBadgeSize.small,
                             tone: DsBadgeTone.error,
                             semanticLabel: badgeLabel,
                           )
-                        : const DsBadge.count(3),
+                        : null,
                     onPressed: enabled ? () => onChanged(!value) : null,
                   ),
                 ),
               ),
             );
           },
-        ),
-    ],
-  );
-
-  static WidgetbookComponent _breadcrumbs() => WidgetbookComponent(
-    name: 'Breadcrumbs',
-    useCases: [
-      for (final MapEntry(key: variant, value: layout)
-          in breadcrumbsVariants.entries)
-        WidgetbookUseCase(
-          name: variant,
-          builder: (context) => ActionStage(
-            width: ActionKnobs.width(context),
-            child: DsBreadcrumbs(
-              items: [
-                for (final label in breadcrumbLabels)
-                  DsBreadcrumb(label: label, onPressed: () {}),
-              ],
-              current: context.knobs.string(
-                // Widgetbook knob name. hardcoded-ui-text: allow
-                label: 'Current',
-                initialValue: currentPage,
-              ),
-              layout: layout,
-            ),
-          ),
         ),
     ],
   );
@@ -306,33 +250,6 @@ abstract final class NavigationFolder {
               currentIndex: current,
             ),
           ),
-        ),
-    ],
-  );
-
-  static WidgetbookComponent _navigationTab() => WidgetbookComponent(
-    name: 'NavigationTab',
-    useCases: [
-      for (final MapEntry(key: variant, value: selected)
-          in navigationTabVariants.entries)
-        WidgetbookUseCase(
-          name: variant,
-          builder: (context) {
-            final enabled = ActionKnobs.enabled(context);
-            final badge = _badge(context);
-            return ActionStage(
-              width: ActionKnobs.width(context),
-              child: SelectionValueHost<bool>(
-                initialValue: selected,
-                builder: (context, value, onChanged) => DsNavigationTab(
-                  label: itemLabel,
-                  selected: value,
-                  badge: badge ? const DsBadge.count(3) : null,
-                  onPressed: enabled ? () => onChanged(!value) : null,
-                ),
-              ),
-            );
-          },
         ),
     ],
   );

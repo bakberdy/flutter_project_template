@@ -3,7 +3,7 @@ import 'package:design_system_widgetbook/src/base/common/actions/action_stage.da
 import 'package:material_ui/material_ui.dart';
 
 /// The stage of an overlay use case: a button that opens the overlay with
-/// its own context, so popovers and menus anchor to it and sheets and
+/// its own context, so menus anchor to it and sheets and
 /// dialogs open in the theme chosen in the addon.
 class OverlayLauncher extends StatelessWidget {
   const OverlayLauncher({

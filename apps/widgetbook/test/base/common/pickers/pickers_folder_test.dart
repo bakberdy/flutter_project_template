@@ -75,15 +75,16 @@ void main() {
       for (final component in all)
         component.name: component.useCases.map((useCase) => useCase.name),
     };
-    expect(useCases['DatePicker'], ['DatePicker', 'Disabled Days', 'Adaptive']);
-    expect(useCases['DateRangePicker'], [
-      ...PickersFolder.rangeVariants.keys,
-      'Adaptive',
+    expect(useCases['DatePicker'], [
+      'DatePicker',
+      'Disabled Days',
+      'In a sheet',
     ]);
+    expect(useCases['DateRangePicker'], ['DateRangePicker', 'In a sheet']);
     expect(useCases['TimePicker'], [
       'TimePicker',
       'No Quick Times',
-      'Adaptive',
+      'In a sheet',
     ]);
   });
 

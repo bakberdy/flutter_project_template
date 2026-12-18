@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Holds the value of a selection use case so a tap changes it, starting
-/// from [initialValue] (the Figma variant) and again whenever it changes.
+/// from [initialValue] (the variant) and again whenever it changes.
 class SelectionValueHost<T> extends StatefulWidget {
   const SelectionValueHost({
     required this.initialValue,

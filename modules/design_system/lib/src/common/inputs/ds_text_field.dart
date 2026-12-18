@@ -26,10 +26,10 @@ enum DsTextFieldAppearance { filled, outlined }
 /// padding 0 · 16) and `/Compact` (40, padding 0 · 16; its icon buttons are
 /// Small).
 enum DsTextFieldSize {
-  /// Mobile forms and desktop forms; pairs with Button Medium.
+  /// Forms; pairs with Button Medium.
   medium(DsSize.textFieldMedium, DsSpacing.spacing0),
 
-  /// Desktop tables, filters and toolbars; pairs with Button Small.
+  /// Dense lists, filters and toolbars; pairs with Button Small.
   compact(DsSize.textFieldCompact, DsSpacing.spacing0);
 
   const DsTextFieldSize(this.minHeight, this.verticalPadding);
@@ -41,8 +41,8 @@ enum DsTextFieldSize {
 /// `Shared/TextField/{Filled,Outlined}/{Medium,Compact}` of page
 /// `01 — Base · Shared`: single-line text entry with an external label.
 ///
-/// Fills the width of its parent up to 840 and hugs its height: the
-/// supporting line wraps and the control grows with large text.
+/// Fills the width of its parent up to the maximum field width and hugs its
+/// height: the supporting line wraps and the control grows with large text.
 ///
 /// [errorText] is Figma `Validation=Error`: it replaces the helper under the
 /// field, keeps the value, rings the control in `Error` and marks the input

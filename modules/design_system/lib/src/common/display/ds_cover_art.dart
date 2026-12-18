@@ -4,14 +4,12 @@ import 'package:design_system/src/foundation/illustrations/ds_recolored_svg.dart
 import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The default cover (BRQ-02 S1, "the default mountain cover"): the
-/// `Mountains` art of `Product/Shared/ProfileHeader` on `Surface
-/// Container`, its lines in `Outline Variant` and `Brand` of the current
-/// theme.
+/// The default cover of a profile: the art on `Surface Container`, its
+/// lines in `Outline Variant` and `Brand` of the current theme.
 ///
-/// Fills the box it is given and covers it, keeping the mountains at the
-/// bottom; an unbounded side takes the Figma frame size
-/// ([DsSize.coverArt], 440 × 200). Decorative: excluded from semantics.
+/// Fills the box it is given and covers it, keeping the art at the bottom;
+/// an unbounded side takes the frame size ([DsSize.coverArt], 440 × 200).
+/// Decorative: excluded from semantics.
 class DsCoverArt extends StatelessWidget {
   const DsCoverArt(this.art, {super.key});
 

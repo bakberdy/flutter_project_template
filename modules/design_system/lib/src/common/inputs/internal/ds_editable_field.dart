@@ -8,7 +8,6 @@ import 'package:design_system/src/common/inputs/internal/ds_field_label.dart';
 import 'package:design_system/src/common/inputs/internal/ds_field_root.dart';
 import 'package:design_system/src/common/inputs/internal/ds_field_style.dart';
 import 'package:design_system/src/common/inputs/internal/ds_field_supporting.dart';
-import 'package:design_system/src/common/inputs/internal/ds_filter_scope.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/icons/ds_icon.dart';
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
@@ -22,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// chevron button (`Expand More`, `Expand Less` while [expanded]) that
 /// calls [onTrailingPressed]. With [trailingIcon] the button shows that
 /// icon instead of the chevron (the calendar or clock of a masked
-/// field). Built from the story 6 field parts, so
+/// field). Built from the shared field parts, so
 /// label, error, success, read-only and disabled behave as in
 /// `DsTextField`.
 ///
@@ -86,8 +85,6 @@ class DsEditableField extends StatelessWidget {
     final error = errorText;
     final success = error == null ? successText : null;
     final disabled = availability.isDisabled;
-    // In a filter row every label looks the same, above a pill or a field.
-    final filter = DsFilterScope.of(context);
     final style = DsFieldStyle.of(
       context.dsColors,
       context.dsText,
@@ -111,10 +108,8 @@ class DsEditableField extends StatelessWidget {
         DsFieldLabel(
           label: label,
           required: required,
-          style: filter ? context.dsText.labelLarge : style.labelStyle,
-          color: filter && !disabled && error == null
-              ? context.dsColors.onSurfaceVariant
-              : style.label,
+          style: style.labelStyle,
+          color: style.label,
           requiredColor: style.requiredMark,
         ),
         KeyedSubtree(
