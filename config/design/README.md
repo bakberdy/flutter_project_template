@@ -15,11 +15,6 @@ replace them, then run `make config`. It writes
 `light` and `dark` values of `DsPalette`). Never edit a hex value in Dart.
 The JSON does not ship in the app.
 
-`Dark.tokens.json` currently carries a provisional correction of `Brand`
-(`#B69DF8`) and `On Brand` (`#181818`), the pair the code uses for contrast on
-dark surfaces. The same two values must be set in the Dark mode of the Figma
-file; otherwise the next export reverts them.
-
 ## Fonts
 
 `fonts/` holds the font files (and their licenses), one folder per family.

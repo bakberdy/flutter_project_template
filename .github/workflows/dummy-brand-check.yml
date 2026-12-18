@@ -1,8 +1,9 @@
 name: Dummy Brand Check
 
 # Proves that the brand lives in config/ only: the brand is replaced by the
-# dummy brand of test/fixtures/brand/, both apps are built, and neither the
-# sources nor the built output hold a word of the real brand (D28).
+# dummy brand of test/fixtures/brand/, the client Android app is built, and
+# neither the sources nor the built output hold a word or an image of the real
+# brand.
 
 on:
   workflow_call:

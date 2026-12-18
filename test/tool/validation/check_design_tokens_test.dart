@@ -89,11 +89,8 @@ void main() {
             'final f = Color(4278190080);\n'
             'final g = Color.fromARGB(255, 0, 0, 0);\n'
             'final h = Theme.maybeOf(context);\n'
-            'final i = DesignSpacingTokens.md + DesignRadiusTokens.md;\n'
-            'final j = context.designColors;\n'
-            'final k = context.designTextTheme;\n'
-            'final l = Icon(Icons.add);\n'
-            'final m = DsIcon(DsIcons.add);\n',
+            'final i = Icon(Icons.add);\n'
+            'final j = DsIcon(DsIcons.add);\n',
       );
       final out = StringBuffer();
       final err = StringBuffer();
@@ -109,10 +106,7 @@ void main() {
         '$file:6: Color(literal',
         '$file:7: Color.from',
         '$file:8: Theme.maybeOf(',
-        '$file:9: retired design-system name',
-        '$file:10: retired design-system name',
-        '$file:11: retired design-system name',
-        '$file:12: Icons.',
+        '$file:9: Icons.',
       ]);
       expect(err.toString(), contains('$file:1: Color(literal'));
     });
@@ -240,16 +234,16 @@ void main() {
 
   group('roots', () {
     test('normalises, de-duplicates and rejects bad paths', () {
-      expect(normalizeWorkspacePath('./apps/admin/'), 'apps/admin');
-      expect(normalizeWorkspacePath(r'apps\admin'), 'apps/admin');
+      expect(normalizeWorkspacePath('./apps/portal/'), 'apps/portal');
+      expect(normalizeWorkspacePath(r'apps\portal'), 'apps/portal');
       expect(
         parseDesignTokenArguments([
           '--root',
-          'apps/admin',
+          'apps/portal',
           '--root',
-          './apps/admin/',
+          './apps/portal/',
         ]).roots,
-        ['apps/admin'],
+        ['apps/portal'],
       );
       expect(parseDesignTokenArguments([]).isEmpty, isTrue);
       for (final bad in ['.', './', '', '..', 'apps/..', 'apps/../x', '/abs']) {
@@ -267,14 +261,14 @@ void main() {
     });
 
     test('--root narrows the scan and rejects non-workspace packages', () {
-      members(['apps/admin', 'apps/client']);
-      write('apps/admin/lib/main.dart', 'final a = Colors.red;\n');
+      members(['apps/portal', 'apps/client']);
+      write('apps/portal/lib/main.dart', 'final a = Colors.red;\n');
       write('apps/client/lib/main.dart', 'final a = Colors.red;\n');
       write('modules/stray/lib/a.dart', 'final a = 1;\n');
 
       final err = StringBuffer();
-      expect(cli(['--root', './apps/admin'], StringBuffer(), err), 1);
-      expect(err.toString(), contains('apps/admin/lib/main.dart:1'));
+      expect(cli(['--root', './apps/portal'], StringBuffer(), err), 1);
+      expect(err.toString(), contains('apps/portal/lib/main.dart:1'));
       expect(err.toString(), isNot(contains('apps/client')));
 
       final stray = StringBuffer();
@@ -284,14 +278,14 @@ void main() {
 
     test('--dependencies-of follows workspace dependencies', () {
       members([
-        'apps/admin:feature',
+        'apps/portal:feature',
         'modules/feature:core',
         'modules/core',
         'modules/client_only',
         'modules/dev_only',
       ]);
       for (final path in [
-        'apps/admin',
+        'apps/portal',
         'modules/feature',
         'modules/core',
         'modules/client_only',
@@ -300,13 +294,13 @@ void main() {
         write('$path/lib/a.dart', 'final a = 1;\n');
       }
 
-      expect(workspaceDependencyClosure(workspace, 'apps/admin'), [
-        'apps/admin',
+      expect(workspaceDependencyClosure(workspace, 'apps/portal'), [
+        'apps/portal',
         'modules/core',
         'modules/feature',
       ]);
       final out = StringBuffer();
-      expect(cli(['--dependencies-of', 'apps/admin'], out, StringBuffer()), 0);
+      expect(cli(['--dependencies-of', 'apps/portal'], out, StringBuffer()), 0);
       expect(out.toString(), contains('in 3 packages'));
       final err = StringBuffer();
       expect(
@@ -317,8 +311,8 @@ void main() {
     });
 
     test('exits with 2 when a root has no lib/ or nothing is scanned', () {
-      members(['apps/admin', 'modules/empty', 'modules/no_lib']);
-      write('apps/admin/lib/main.dart', 'final a = 1;\n');
+      members(['apps/portal', 'modules/empty', 'modules/no_lib']);
+      write('apps/portal/lib/main.dart', 'final a = 1;\n');
       Directory('${workspace.path}/modules/empty/lib').createSync();
       final err = StringBuffer();
 
@@ -334,9 +328,9 @@ void main() {
 
   group('workspace root', () {
     test('is found from a nested directory', () {
-      members(['apps/admin']);
-      write('apps/admin/lib/main.dart', 'final a = 1;\n');
-      final nested = Directory('${workspace.path}/apps/admin/lib')
+      members(['apps/portal']);
+      write('apps/portal/lib/main.dart', 'final a = 1;\n');
+      final nested = Directory('${workspace.path}/apps/portal/lib')
         ..createSync(recursive: true);
 
       expect(

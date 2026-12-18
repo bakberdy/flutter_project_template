@@ -82,7 +82,7 @@ val developmentKeyProps = loadKeyProps("key.development.properties")
 val sharedKeyProps = loadKeyProps("key.properties")
 
 android {
-    namespace = "com.acme.app"
+    namespace = "app.client"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

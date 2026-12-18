@@ -19,7 +19,6 @@ modules/<module_name>/
 │       │   ├── config/
 │       │   │   ├── constants/
 │       │   │   │   ├── <module_name>_constants.dart
-│       │   │   │   ├── <module_name>_api_endpoints.dart
 │       │   │   │   └── <module_name>_navigation_paths.dart
 │       │   │   ├── di/
 │       │   │   │   ├── <module_name>_di.dart
@@ -100,7 +99,9 @@ Create only folders that contain code.
 - Presentation imports domain, never data. BLoCs never call `Analytics.track`;
   use cases track operation results.
 - Keep configuration in `common/config/{constants,di,router}` with one module
-  constants, endpoint, and path file. Only data imports endpoints.
+  constants and path file. The template holds no server path: a remote data
+  source is an interface with an in-memory sample implementation (see
+  "Data sources" below).
 - Use constructor injection, `injectable`, and `@InjectableInit.microPackage`;
   the app installs the generated module.
 - Use AutoRoute and `@RoutePage()`; root route composition stays in the app.
@@ -131,6 +132,16 @@ Create only folders that contain code.
 - Use `resolution: workspace`, declare only used dependencies, generate all
   derived code, and never edit generated files.
 
+## Data sources
+
+A remote data source is an interface in `data/datasources/` that speaks in the
+models of its module. Register the in-memory implementation marked
+`SampleDataSource` (from `core`) for it, so the app runs without a server; an
+app connects its backend by registering its own implementation instead. The
+module generator creates this slice (data source, sample implementation,
+repository, use case, tests) for the first feature. A production build refuses
+to start while a marked data source is registered.
+
 ## Validation
 
 ```sh
@@ -155,6 +166,9 @@ their sources change.
 - [ ] Internal features do not import each other.
 - [ ] Data, domain, and presentation dependencies point in the correct
       direction.
+- [ ] Every remote data source is an interface with a sample implementation
+      marked `SampleDataSource`; the module holds no OpenAPI file, generated
+      client or server path.
 - [ ] Every data model extends its domain entity, uses generated JSON
       serialization, and owns any `fromEntity` conversion factory.
 - [ ] Configuration, context extensions, DI, and routing use canonical paths.
