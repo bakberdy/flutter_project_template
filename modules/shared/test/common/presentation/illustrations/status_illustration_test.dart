@@ -181,10 +181,9 @@ void main() {
       // Empty: brand benches, tertiary-container lamp, on-surface lines.
       expect(colors, contains(rgb(scheme.onSurface)));
       expect(colors, contains(rgb(scheme.tertiaryContainer)));
-      expect(
-        colors,
-        contains(theme.brightness == Brightness.dark ? 0xB69DF8 : 0x5726D2),
-      );
+      final brand = theme.extension<DsBrandColors>()?.brand;
+      expect(brand, isNotNull);
+      expect(colors, contains(rgb(brand ?? scheme.primary)));
       if (theme.brightness == Brightness.dark) {
         expect(colors, isNot(contains(0x1D1D1D)));
         expect(colors, isNot(contains(0xFFB84D)));
