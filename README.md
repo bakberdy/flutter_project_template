@@ -51,6 +51,9 @@ Start an iOS simulator or an Android emulator, then:
 make client-dev
 ```
 
+With more than one device connected Flutter stops and asks for one: list them
+with `fvm flutter devices` and run `make client-dev DEVICE=<id>`.
+
 The app starts under the placeholder brand of `config/brand/brand.development.json`
 with the tabs Home, Notifications and
 Profile. Home is an empty start screen that says where to begin; sign in from
@@ -89,6 +92,11 @@ Everything a new app changes is in `config/`. In order:
    and their colour role maps there.
 
 `make check` fails when a brand word appears anywhere outside `config/`.
+It checks the words of the new brand only. A case-insensitive search for the
+old name (the placeholder brand) still finds `config/brand/README.md`, which documents the
+placeholder brand; edit it or leave it. The tests read the palette from the
+colour export, so a new palette needs no test changes. Golden images hold the
+template palette: regenerate them with the `update-goldens` label.
 [`config/brand/README.md`](config/brand/README.md) describes every key, the
 generated files and how to add a flavor. Signing keys and store accounts are
 CI secrets, not files in the repository.

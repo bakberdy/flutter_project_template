@@ -249,8 +249,9 @@ pull request and proves that nothing else holds the template brand.
 5. `config/env/<app>/config.<flavor>.json`: the API URL and other environment
    values (not brand values).
 6. `config/design/{Light,Dark}.tokens.json` (the colour export of your design)
-   and `make config` again for the palette. Palette tests and golden images hold
-   the template palette; regenerate the goldens with the `update-goldens` label.
+   and `make config` again for the palette. The palette tests read the export;
+   golden images hold the template palette, so regenerate them with the
+   `update-goldens` label.
 7. `make check`: `check_brand` must pass with no brand word outside `config/`.
    `config/brand/allow_list.json` stays empty unless a name outside this
    repository holds a brand word (a real repository or deployment name); then

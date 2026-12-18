@@ -43,6 +43,12 @@ void main() {
   Map<String, Object?> value(Map<String, Object?> tokens, String name) =>
       _object(_object(schemes(tokens)[name])[r'$value']);
 
+  /// The Dart literal the export holds for the colour [name] of [mode].
+  String literal(String mode, String name) {
+    final hex = '${value(readTokens(mode), name)['hex']}';
+    return 'Color(0xFF${hex.substring(1).toUpperCase()})';
+  }
+
   String generate() {
     final outputs = paletteOutputs(root, const []);
     expect(outputs, hasLength(1));
@@ -74,11 +80,16 @@ void main() {
     final dark = content.substring(content.indexOf('const _darkPalette'));
     expect(RegExp(r'Color\(0x').allMatches(light), hasLength(51));
     expect(RegExp(r'Color\(0x').allMatches(dark), hasLength(51));
-    expect(light, contains('  primary: Color(0xFF181818),'));
-    expect(light, contains('  onPrimaryContainer: Color(0xFF181818),'));
-    expect(light, contains('  brand: Color(0xFF5726D2),'));
-    expect(dark, contains('  brand: Color(0xFFB69DF8),'));
-    expect(dark, contains('  onBrand: Color(0xFF181818),'));
+    expect(light, contains('  primary: ${literal('Light', 'Primary')},'));
+    expect(
+      light,
+      contains(
+        '  onPrimaryContainer: ${literal('Light', 'On Primary Container')},',
+      ),
+    );
+    expect(light, contains('  brand: ${literal('Light', 'Brand')},'));
+    expect(dark, contains('  brand: ${literal('Dark', 'Brand')},'));
+    expect(dark, contains('  onBrand: ${literal('Dark', 'On Brand')},'));
   });
 
   test('turns the components of a token into the literal', () {

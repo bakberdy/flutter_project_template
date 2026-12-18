@@ -11,6 +11,12 @@
 DART ?= fvm dart
 FLUTTER ?= fvm flutter
 
+# `make client-dev DEVICE=<id>` runs on one device; `fvm flutter devices` lists
+# the ids. Without it Flutter picks the only connected device and stops when
+# there are several.
+DEVICE ?=
+DEVICE_FLAG := $(if $(DEVICE),-d $(DEVICE),)
+
 .DEFAULT_GOAL := help
 
 CLIENT_APP := apps/client_app
@@ -42,7 +48,7 @@ help:
 	@echo "                        (release builds run it first)"
 	@echo ""
 	@echo "Client"
-	@echo "  make client-dev       Run client app with development config"
+	@echo "  make client-dev       Run client app with development config (DEVICE=<id> picks the device)"
 	@echo "  make client-prod      Run client app with production config"
 	@echo "  make client-apk-dev   Build debug APK with development config"
 	@echo "  make client-apk-prod  Build release APK with production config"
@@ -72,11 +78,11 @@ check:
 
 client-dev:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(CLIENT_APP) && $(FLUTTER) run --flavor development --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
+	cd $(CLIENT_APP) && $(FLUTTER) run $(DEVICE_FLAG) --flavor development --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
 
 client-prod:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(CLIENT_APP) && $(FLUTTER) run --flavor production --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
+	cd $(CLIENT_APP) && $(FLUTTER) run $(DEVICE_FLAG) --flavor production --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
 
 client-apk-dev:
 	$(WARN_IF_CONFIG_STALE)

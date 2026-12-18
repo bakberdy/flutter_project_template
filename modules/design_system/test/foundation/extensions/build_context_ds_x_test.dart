@@ -2,6 +2,8 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/expected_tokens.dart';
+
 Future<BuildContext> _pump(WidgetTester tester, ThemeData theme) async {
   late BuildContext captured;
   await tester.pumpWidget(
@@ -22,13 +24,13 @@ void main() {
   final modes = <String, (ThemeData, Color, Color)>{
     'light': (
       DsTheme.light(),
-      const Color(0xFF181818),
-      const Color(0xFF1D1D1D),
+      expectedLightColor('primary'),
+      expectedLightColor('onSurface'),
     ),
     'dark': (
       DsTheme.dark(),
-      const Color(0xFFF5F5F5),
-      const Color(0xFFE6E6E6),
+      expectedDarkColor('primary'),
+      expectedDarkColor('onSurface'),
     ),
   };
 

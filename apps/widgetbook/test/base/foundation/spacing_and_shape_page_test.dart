@@ -68,7 +68,7 @@ void main() {
       expect(tester.getSize(bar).width, dp, reason: name);
       expect(
         tester.widget<ColoredBox>(bar).color,
-        const Color(0xFF5726D2),
+        DsPalette.light.brand,
         reason: name,
       );
     }
@@ -101,7 +101,7 @@ void main() {
             : RoundedRectangleBorder(borderRadius: BorderRadius.circular(dp)),
         reason: name,
       );
-      expect(decoration.color, const Color(0xFFE6E6E6), reason: name);
+      expect(decoration.color, DsPalette.light.primaryContainer, reason: name);
     }
   });
 }

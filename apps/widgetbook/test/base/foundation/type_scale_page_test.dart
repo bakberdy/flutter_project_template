@@ -257,8 +257,8 @@ void main() {
   });
 
   for (final (mode, theme, color) in [
-    ('light', DsTheme.light(), const Color(0xFF1D1D1D)),
-    ('dark', DsTheme.dark(), const Color(0xFFE6E6E6)),
+    ('light', DsTheme.light(), DsPalette.light.onSurface),
+    ('dark', DsTheme.dark(), DsPalette.dark.onSurface),
   ]) {
     testWidgets('every row shows its value and renders its own style, $mode', (
       tester,

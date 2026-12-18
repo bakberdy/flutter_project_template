@@ -94,11 +94,11 @@ void main() {
 
     await pumpPage(tester, const ElevationPage(), DsTheme.light());
     expect(ring().width, 2);
-    expect(ring().color, const Color(0xFF181818));
+    expect(ring().color, DsPalette.light.primary);
 
     await pumpPage(tester, const ElevationPage(), DsTheme.dark());
     await tester.pumpAndSettle();
-    expect(ring().color, const Color(0xFFF5F5F5));
+    expect(ring().color, DsPalette.dark.primary);
   });
 
   testWidgets('names the dark effect styles under the dark theme', (
