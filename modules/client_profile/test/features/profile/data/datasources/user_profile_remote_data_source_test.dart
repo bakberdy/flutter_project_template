@@ -1,6 +1,7 @@
 import 'package:client_profile/src/common/data/sample/sample_account_state.dart';
 import 'package:client_profile/src/features/profile/data/datasources/sample_user_profile_remote_data_source.dart';
 import 'package:core/core.dart' show SampleCalls;
+import 'package:core/core.dart' show SampleWorld;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
@@ -10,7 +11,7 @@ void main() {
   late SampleUserProfileRemoteDataSource source;
 
   setUp(() {
-    account = SampleAccountState();
+    account = SampleAccountState(SampleWorld());
     behavior = SampleCalls();
     source = SampleUserProfileRemoteDataSource(account, behavior);
   });

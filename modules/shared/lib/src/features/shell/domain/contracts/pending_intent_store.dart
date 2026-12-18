@@ -2,7 +2,7 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:shared/src/common/navigation/pending_intent.dart';
 
-/// Keeps the one [PendingIntent] of the device (BRQ-01 R4, A5): saving
+/// Keeps the one [PendingIntent] of the device: saving
 /// replaces the old one, and an intent older than 24 hours is gone. Every
 /// operation returns a failure instead of throwing when the device storage
 /// fails.

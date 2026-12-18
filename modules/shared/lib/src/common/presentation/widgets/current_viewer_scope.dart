@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 /// Who is looking at the app: the signed-in user's id, or null for a guest.
 /// The app provides it above its navigators, so every page, also one opened
-/// before the person signed in or out, follows the change (BRQ-01 S2, AC4).
+/// before the person signed in or out, follows the change.
 class CurrentViewerScope extends InheritedWidget {
   const CurrentViewerScope({
     required this.userId,

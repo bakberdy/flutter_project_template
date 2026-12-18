@@ -26,13 +26,11 @@ const _goodCode = SampleOtp.validCode;
 final _matrix = <ShownWhen<ClientViewer>>[
   ShownWhen(
     'the phone field and Get code',
-    brq: 'verified accounts only',
     when: {_unverified},
     finder: () => find.byType(DsPhoneField),
   ),
   ShownWhen(
     'the close button of the flow',
-    brq: 'backing out ends the flow as not verified',
     when: {_unverified},
     finder: () => find.byType(DsAppBar),
   ),
@@ -89,7 +87,7 @@ void main() {
           expect(find.text(l10n.phoneVerificationHeadline), findsOneWidget);
           expect(find.text(l10n.phoneVerificationDescription), findsOneWidget);
           expectShownWhen(_matrix, _unverified);
-          expect(find.text('+7'), findsOneWidget);
+          expect(find.text('+1'), findsOneWidget);
           expect(env.apiRequestsWithoutFake, isEmpty);
         },
       );
@@ -116,7 +114,7 @@ void main() {
     ) async {
       await openFlow(tester);
       final l10n = await l10nOf(const Locale('en'));
-      await typeInto(tester, phoneInput(), '70112');
+      await typeInto(tester, phoneInput(), '20255');
       await tapAndSettle(tester, buttonLabelled(l10n.authGetCode));
       expect(find.text(l10n.authPhoneInvalid), findsOneWidget);
       expect(calls(SamplePhoneVerificationDataSource.requestCodeOp), 0);

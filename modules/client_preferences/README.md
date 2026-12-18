@@ -19,6 +19,8 @@ Two data sources talk to a backend. Each is a Dart interface in `data/datasource
 | `SettingsDataSource` | `SampleSettingsDataSource` | three consents (terms fixed, two optional and off), the chosen interface language |
 | `LegalDocumentsDataSource` | `SampleDocumentsDataSource` | two placeholder documents in ru, kk and en |
 
+When someone is signed in, the consents of `SettingsDataSource` are those of the signed-in `SampleIdentity` (`SampleWorld` in `core`), the same account the profile module shows; otherwise they are held locally. The module lists its interfaces in `clientPreferencesRemoteDataSources`.
+
 A sample has `calls` (a `SampleCalls` of `core`) to delay answers, hold them, and make the next call fail with no connection, a timeout or an error answer.
 
 To connect a backend, write an implementation of the interface, register it in the dependency injection of the app in place of the sample, and leave domain and presentation as they are. Failures are `ApiException`s of `core`; the repositories map them to failures.

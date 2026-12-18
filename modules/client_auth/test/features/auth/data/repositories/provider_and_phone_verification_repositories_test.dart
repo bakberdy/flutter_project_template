@@ -1,11 +1,7 @@
 import 'package:client_auth/src/common/data/models/device_description.dart';
 import 'package:client_auth/src/common/data/models/session_tokens.dart';
-import 'package:client_auth/src/common/data/sample/sample_accounts.dart';
 import 'package:client_auth/src/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:client_auth/src/features/auth/data/datasources/phone_verification_remote_data_source.dart';
-import 'package:client_auth/src/features/auth/data/datasources/sample_auth_data_source.dart';
-import 'package:client_auth/src/features/auth/data/datasources/sample_otp.dart';
-import 'package:client_auth/src/features/auth/data/datasources/sample_phone_verification_data_source.dart';
 import 'package:client_auth/src/features/auth/data/models/linked_account_model.dart';
 import 'package:client_auth/src/features/auth/data/models/phone_verification_result.dart';
 import 'package:client_auth/src/features/auth/data/models/sign_in_result.dart';
@@ -24,6 +20,7 @@ import 'package:client_auth/src/features/auth/domain/failures/link_token_invalid
 import 'package:client_auth/src/features/auth/domain/failures/otp_code_invalid_failure.dart';
 import 'package:client_auth/src/features/auth/domain/failures/phone_already_verified_failure.dart';
 import 'package:client_auth/src/features/auth/domain/failures/provider_sign_in_failure.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
@@ -64,8 +61,8 @@ DioException _dioError(int status, String errorCode) {
         'code': status,
         'details': {
           'type': 'snackbar',
-          'status_code': status,
-          'error_code': errorCode,
+          'statusCode': status,
+          'errorCode': errorCode,
         },
       },
     ),
@@ -78,6 +75,7 @@ Failure? _failureOf<T>(Either<Failure, T> result) =>
 const _tokens = SessionTokens(accessToken: 'access', refreshToken: 'refresh');
 
 void main() {
+  setUp(useSampleApiErrors);
   setUpAll(
     () => registerFallbackValue(
       const DeviceDescription(platform: DevicePlatform.other),
@@ -232,7 +230,7 @@ void main() {
     test(
       'the sample data registers a new identity, then signs it in',
       () async {
-        final accounts = SampleAccounts();
+        final accounts = SampleAccounts(SampleWorld());
         final onSample = AuthRepositoryImpl(
           SampleAuthDataSource(accounts),
           tokens,
@@ -277,7 +275,7 @@ void main() {
       final result = await phone.requestCode(kzPhone);
 
       expect(result.isRight(), isTrue);
-      verify(() => phoneRemote.requestCode('+77011234567')).called(1);
+      verify(() => phoneRemote.requestCode('+12025550143')).called(1);
     });
 
     test('PHONE_ALREADY_VERIFIED maps to its failure', () async {
@@ -416,7 +414,7 @@ void main() {
     late PhoneVerificationRepositoryImpl onSample;
 
     setUp(() {
-      accounts = SampleAccounts()
+      accounts = SampleAccounts(SampleWorld())
         ..signIn(SampleAccount(userId: 'user-me', phoneVerified: false));
       sample = SamplePhoneVerificationDataSource(accounts);
       onSample = PhoneVerificationRepositoryImpl(sample, tokens, deviceInfo);

@@ -137,7 +137,7 @@ void main() {
         tester,
         DsCheckbox(
           selection: DsCheckboxSelection.unchecked,
-          label: 'Получать уведомления о новых встречах рядом со мной',
+          label: 'Получать уведомления о новых записях',
           description: 'Description',
           onChanged: (_) {},
         ),

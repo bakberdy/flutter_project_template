@@ -17,8 +17,7 @@ enum OtpLimitLayout {
 }
 
 /// `Product/Shared/OTPLimitDialog`: the limit state of sign-in by SMS code
-/// (BRQ-01 R8, A8, A11: too many wrong codes or code requests; the exact
-/// retry time is shown).
+/// (too many wrong codes or code requests; the exact retry time is shown).
 ///
 /// Content only (decision C1): the sheet or dialog gives the surface and
 /// handle. Centred column gap 16: the 64 `Error` badge (12 % tint) with the

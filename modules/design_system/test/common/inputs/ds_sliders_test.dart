@@ -147,7 +147,7 @@ class _FieldHostState extends State<_FieldHost> {
 
   @override
   Widget build(BuildContext context) => DsRangeField(
-    label: 'Participant age',
+    label: 'Age',
     startLabel: 'From',
     endLabel: 'To',
     min: widget.min,
@@ -555,7 +555,7 @@ void main() {
       await pumpField(tester, const _FieldHost());
       final scheme = schemeIn(tester);
       expect(
-        tester.widget<Text>(find.text('Participant age')).style?.color,
+        tester.widget<Text>(find.text('Age')).style?.color,
         scheme.onSurfaceVariant,
       );
       expect(find.text('From'), findsOneWidget);
@@ -728,7 +728,7 @@ void main() {
       expect(find.semantics.byFlag(SemanticsFlag.isSlider), findsNothing);
       expect(
         tester.getSemantics(inputs.at(0)).getSemanticsData().label,
-        'Participant age, From',
+        'Age, From',
       );
       handle.dispose();
     });
@@ -1133,7 +1133,7 @@ void main() {
         tester,
         const _FieldHost(availability: DsFieldAvailability.disabled),
       );
-      for (final target in [find.text('Participant age'), _track]) {
+      for (final target in [find.text('Age'), _track]) {
         expect(
           tester
               .widget<Opacity>(

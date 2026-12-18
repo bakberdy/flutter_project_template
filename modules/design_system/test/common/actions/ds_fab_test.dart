@@ -16,14 +16,14 @@ void main() {
     final semantics = tester.ensureSemantics();
     await pumpAction(
       tester,
-      DsFab(icon: DsIcons.add, label: 'Создать встречу', onPressed: noop),
+      DsFab(icon: DsIcons.add, label: 'Создать запись', onPressed: noop),
       width: 1440,
     );
     expect(visualSize(tester), const Size.square(56));
-    expect(find.text('Создать встречу'), findsNothing);
+    expect(find.text('Создать запись'), findsNothing);
     expect(
       tester.getSemantics(semanticsOf(DsFab)),
-      isSemantics(isButton: true, label: 'Создать встречу'),
+      isSemantics(isButton: true, label: 'Создать запись'),
     );
     final style = frameOf(tester).style;
     final scheme = schemeOf(tester);
@@ -44,7 +44,7 @@ void main() {
       tester,
       DsFab(
         icon: DsIcons.add,
-        label: 'Создать встречу',
+        label: 'Создать запись',
         onPressed: noop,
         type: DsFabType.extended,
       ),
@@ -52,7 +52,7 @@ void main() {
     );
     final box = tester.getRect(actionFrame);
     final icon = tester.getRect(find.byType(DsIcon));
-    final label = tester.getRect(find.text('Создать встречу'));
+    final label = tester.getRect(find.text('Создать запись'));
     expect(box.height, 56);
     expect(icon.left - box.left, 16);
     expect(label.left - icon.right, 12);
@@ -66,7 +66,7 @@ void main() {
       tester,
       const DsFab(
         icon: DsIcons.add,
-        label: 'Создать встречу',
+        label: 'Создать запись',
         onPressed: null,
         type: DsFabType.extended,
       ),

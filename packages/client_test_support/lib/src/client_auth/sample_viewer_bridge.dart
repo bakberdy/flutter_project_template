@@ -4,6 +4,7 @@
 import 'package:client_auth/src/common/data/sample/sample_accounts.dart';
 import 'package:client_auth/src/features/auth/domain/entities/identity_provider.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
+import 'package:core/core.dart' show SampleAccountStatus;
 
 /// Keeps the signed-in account of `SampleAccounts` and the viewer of the
 /// environment in step: the viewer is what the environment, the profile data
@@ -60,7 +61,6 @@ class SampleViewerBridge {
     phoneVerified: viewer.phoneVerified,
     restrictionReason: viewer.restrictionReason,
     blockedUntil: viewer.blockedUntil,
-    appealCaseId: viewer.appealCaseId,
     deletionDueOn: viewer.deletionDueOn,
   );
 
@@ -78,7 +78,6 @@ class SampleViewerBridge {
     phoneVerified: account.phoneVerified,
     restrictionReason: account.restrictionReason,
     blockedUntil: account.blockedUntil,
-    appealCaseId: account.appealCaseId,
     deletionDueOn: account.deletionDueOn,
   );
 }

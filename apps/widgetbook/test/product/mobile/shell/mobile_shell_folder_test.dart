@@ -18,8 +18,6 @@ void main() {
     declared: MobileShellFolder.families,
     families: const {
       'BottomNavigation': BottomNavigation,
-      'MobileHeader': MobileHeader,
-      'MobileFooter': MobileFooter,
     },
     path: path,
   );
@@ -30,8 +28,6 @@ void main() {
         component.name: component.useCases.map((useCase) => useCase.name),
     };
     expect(useCases['BottomNavigation'], MobileShellFolder.bottomVariants.keys);
-    expect(useCases['MobileHeader'], MobileShellFolder.headerVariants.keys);
-    expect(useCases['MobileFooter'], MobileShellFolder.footerVariants);
   });
 
   testWidgets('variants map to the component properties', (tester) async {
@@ -40,17 +36,6 @@ void main() {
       await pumpCatalogue(tester, '/?path=${path('BottomNavigation', name)}');
       final bar = first<BottomNavigation>(tester);
       expect(bar.selectedIndex, index, reason: name);
-      expect(bar.createLabel, MobileShellFolder.createLabel, reason: name);
-      await tester.pumpWidget(const SizedBox.shrink());
-    }
-    for (final MapEntry(key: name, value: greeting)
-        in MobileShellFolder.headerVariants.entries) {
-      await pumpCatalogue(tester, '/?path=${path('MobileHeader', name)}');
-      expect(
-        first<MobileHeader>(tester).greeting != null,
-        greeting,
-        reason: name,
-      );
       await tester.pumpWidget(const SizedBox.shrink());
     }
   });
@@ -59,8 +44,8 @@ void main() {
     tester,
   ) async {
     await pumpCatalogue(tester, '/?path=${path('BottomNavigation', 'Home')}');
-    await tester.tap(find.text(MobileShellFolder.mainLabels[3]));
+    await tester.tap(find.text(MobileShellFolder.mainLabels[2]));
     await tester.pump();
-    expect(first<BottomNavigation>(tester).selectedIndex, 3);
+    expect(first<BottomNavigation>(tester).selectedIndex, 2);
   });
 }

@@ -37,7 +37,8 @@ class AccountHeader extends StatelessWidget {
     final l10n = context.l10n;
     final scheme = context.dsColors;
     final text = context.dsText;
-    final phone = phoneNumber;
+    final number = phoneNumber;
+    final phone = number == null ? null : DsCountry.formatE164(number);
     final provider = linkedProvider;
     final contact =
         phone ??

@@ -28,13 +28,11 @@ late ClientFakeEnvironment _env;
 final _matrix = <ShownWhen<_State>>[
   ShownWhen(
     'the account header',
-    brq: 'Own profile',
     when: _State.values.toSet(),
     finder: () => find.byType(AccountHeader),
   ),
   ShownWhen(
     'the display name',
-    brq: 'Own profile',
     when: _State.values.toSet(),
     finder: () => find.text('Aigerim'),
   ),

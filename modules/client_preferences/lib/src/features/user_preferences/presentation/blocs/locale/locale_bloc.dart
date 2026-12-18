@@ -15,7 +15,7 @@ part 'locale_bloc.freezed.dart';
 part 'locale_event.dart';
 part 'locale_state.dart';
 
-/// The interface language (BRQ-14 S1): maps events to states and calls one
+/// The interface language: maps events to states and calls one
 /// use case. A new language is emitted only after it is stored, because the
 /// requests read the stored one; a choice that could not be stored leaves
 /// the language as it was.
@@ -61,7 +61,7 @@ class LocaleBloc extends Bloc<LocaleEvent, LocaleState> {
         emit(state.copyWith(status: StateStatus.error(failure)));
       },
       (language) {
-        // Nothing stored is "system default" (BRQ-02 R11): the app follows
+        // Nothing stored is "system default": the app follows
         // the device language, Russian when it is not supported.
         emit(
           state.copyWith(

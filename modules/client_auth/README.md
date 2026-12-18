@@ -17,7 +17,7 @@ Every remote call is a Dart interface in `data/datasources/`. Each interface doc
 | `LegalDocumentTextRemoteDataSource` | `SampleLegalDocumentTextDataSource` |
 | `AppConfigRemoteDataSource` | `SampleAppConfigDataSource` |
 
-A sample implements `SampleDataSource`, so a production build refuses to start while one is registered.
+A sample implements `SampleDataSource`, so a production build refuses to start while one is registered. The module lists its interfaces in `clientAuthRemoteDataSources`. A signed-in account is the `SampleIdentity` of `SampleWorld` (in `core`), which the profile and settings samples read too. The sample account table is in the root README, "Sample data".
 
 ## What the samples do
 
@@ -47,7 +47,7 @@ Build defines:
 - `SAMPLE_APP_STATE`: `normal` (default), `optionalUpdate`, `requiredUpdate`, `maintenanceSoon` or `maintenanceNow`. Maintenance times show in the device's time zone and language format.
 - `SAMPLE_IDENTITY_PROVIDERS`: `simulated` (default) or `real`.
 
-At run time and in tests, every sample has a `behavior` (`SampleBehavior`): a delay for all calls, and per operation a call count, `hold` / `release`, and `failNext`, `failNextOffline`, `failNextTimeout`. The operation names are constants on the sample (`SampleAuthDataSource.verifySmsCodeOp`). `SampleAppConfigDataSource` also has `state` and `config`, and the Apple provider has `available`, `cancelled` and `sdkFails`.
+At run time and in tests, every sample has a `behavior` (`SampleCalls`, from `core`): a delay for all calls, and per operation a call count, `hold` / `release`, and `failNext`, `failNextOffline`, `failNextTimeout`. The operation names are constants on the sample (`SampleAuthDataSource.verifySmsCodeOp`). `SampleAppConfigDataSource` also has `state` and `config`, and the Apple provider has `available`, `cancelled` and `sdkFails`.
 
 ## Pending intent
 

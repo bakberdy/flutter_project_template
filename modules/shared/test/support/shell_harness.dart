@@ -59,31 +59,23 @@ Future<void> pressKey(WidgetTester tester, LogicalKeyboardKey key) async {
   await tester.pump();
 }
 
-/// Feed · My events · Notifications · Profile (BRQ-01 R18).
-List<DsNavigationDestination> mainDestinations({
-  DsBadge? eventsBadge,
-  DsBadge? notificationsBadge,
-}) => [
-  const DsNavigationDestination(
-    label: 'Лента',
-    icon: DsIcons.feedOutline,
-    selectedIcon: DsIcons.feedFilled,
-  ),
-  DsNavigationDestination(
-    label: 'Мои встречи',
-    icon: DsIcons.plansOutline,
-    selectedIcon: DsIcons.plansFilled,
-    badge: eventsBadge,
-  ),
-  DsNavigationDestination(
-    label: 'Уведомления',
-    icon: DsIcons.bell,
-    selectedIcon: DsIcons.bell,
-    badge: notificationsBadge,
-  ),
-  const DsNavigationDestination(
-    label: 'Профиль',
-    icon: DsIcons.profileOutline,
-    selectedIcon: DsIcons.profileFilled,
-  ),
-];
+/// Home · Notifications · Profile.
+List<DsNavigationDestination> mainDestinations({DsBadge? notificationsBadge}) =>
+    [
+      const DsNavigationDestination(
+        label: 'Home',
+        icon: DsIcons.feedOutline,
+        selectedIcon: DsIcons.feedFilled,
+      ),
+      DsNavigationDestination(
+        label: 'Notifications',
+        icon: DsIcons.bell,
+        selectedIcon: DsIcons.bell,
+        badge: notificationsBadge,
+      ),
+      const DsNavigationDestination(
+        label: 'Profile',
+        icon: DsIcons.profileOutline,
+        selectedIcon: DsIcons.profileFilled,
+      ),
+    ];

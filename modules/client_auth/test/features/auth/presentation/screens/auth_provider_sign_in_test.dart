@@ -173,7 +173,7 @@ void main() {
         of: find.byType(DsPhoneField),
         matching: find.byType(EditableText),
       ),
-      '7011234567',
+      '2025550143',
     );
     await tester.tap(find.widgetWithText(DsButton, 'Get code'));
     await tester.pumpAndSettle();

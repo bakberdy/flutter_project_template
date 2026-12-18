@@ -2,6 +2,7 @@ import 'package:client_profile/src/common/data/models/profile_record.dart';
 import 'package:client_profile/src/features/profile_editor/data/datasources/profile_editor_remote_data_source.dart';
 import 'package:client_profile/src/features/profile_editor/data/repositories/profile_editor_repository_impl.dart';
 import 'package:client_profile/src/features/profile_editor/domain/failures/display_name_failure.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -24,13 +25,14 @@ DioException _backend(int status, String code) {
       data: <String, dynamic>{
         'message': 'x',
         'code': status,
-        'details': <String, dynamic>{'status_code': status, 'error_code': code},
+        'details': <String, dynamic>{'statusCode': status, 'errorCode': code},
       },
     ),
   );
 }
 
 void main() {
+  setUp(useSampleApiErrors);
   late _MockRemote remote;
   late ProfileEditorRepositoryImpl repository;
 

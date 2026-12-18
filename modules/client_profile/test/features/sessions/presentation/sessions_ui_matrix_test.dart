@@ -41,19 +41,16 @@ final _routes = <AutoRoute>[
 final _matrix = <ShownWhen<ClientViewer>>[
   ShownWhen(
     'the list of devices',
-    brq: 'Devices and sessions',
     when: _withSession,
     finder: () => find.byType(SessionListItem),
   ),
   ShownWhen(
     'the sign out of all other devices action',
-    brq: 'Devices and sessions',
     when: _withSession,
     finder: () => find.byType(DsListAction),
   ),
   ShownWhen(
     'the load-failed state with Retry',
-    brq: 'Devices and sessions',
     when: {_guest, _deletionPending, _deleted},
     finder: () => find.byType(DsAnswerPage),
   ),

@@ -484,7 +484,7 @@ void main() {
           overline: overline,
           title: title,
           description: description,
-          primaryActionLabel: 'Найти встречу',
+          primaryActionLabel: 'Найти запись',
           onPrimaryAction: () {},
           secondaryActionLabel: 'Создать',
           onSecondaryAction: () {},

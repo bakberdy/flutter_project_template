@@ -24,7 +24,7 @@ class DsSearchResult {
   final String? meta;
 
   /// The caller's own payload for this row, for example the id of the
-  /// meetup or place it stands for, so that rows with the same [text] stay
+  /// item or place it stands for, so that rows with the same [text] stay
   /// distinct. Not shown. Part of equality, so it should have value
   /// equality itself.
   final Object? value;

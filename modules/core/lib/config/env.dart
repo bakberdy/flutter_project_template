@@ -3,6 +3,12 @@
 abstract final class Env {
   static const flavor = String.fromEnvironment('FLAVOR');
   static const isDevelopment = flavor == 'development';
+  static const isProduction = flavor == 'production';
+
+  /// Lets a production build run on sample data (`ALLOW_SAMPLE_DATA`). Off by
+  /// default: the app refuses to start a production build while a sample data
+  /// source is registered.
+  static const allowSampleData = bool.fromEnvironment('ALLOW_SAMPLE_DATA');
 
   static const api = ApiEnv._();
   static const logging = LoggingEnv._();
@@ -36,9 +42,9 @@ final class CrashlyticsEnv {
   bool get enabled => const bool.fromEnvironment('ENABLE_CRASHLYTICS');
 }
 
-/// The OAuth client ids of "Continue with Google" (Story 101.4, D3). Both
-/// are optional: without the id a platform needs, the Google button is
-/// hidden and SMS sign-in stays.
+/// The OAuth client ids of "Continue with Google". Both are optional: without
+/// the id a platform needs, the Google button is hidden and the other
+/// sign-in methods stay.
 final class GoogleSignInEnv {
   const GoogleSignInEnv._();
 

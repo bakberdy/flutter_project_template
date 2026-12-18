@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:shared/shared.dart';
 
 /// What the app does when the API layer reports the state of the account
-/// (BRQ-01 A19, FR-010, Story 101.6).
+///.
 ///
 /// - A restriction (the `account_restriction` of a refresh, or a refused
 ///   operation of a restricted session) is kept in the
@@ -101,7 +101,6 @@ class AccountStateCoordinator {
       status: report.banned ? UserStatus.banned : UserStatus.suspended,
       reason: report.statusReason,
       blockedUntil: report.blockedUntil,
-      appealCaseId: report.appealCaseId,
     );
     restrictionHolder.hold(restriction);
 

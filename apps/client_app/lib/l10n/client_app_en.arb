@@ -1,8 +1,8 @@
 {
   "@@locale": "en",
   "mainNavigationHome": "Home",
-  "homeTitle": "Nothing here yet",
-  "homeDescription": "This is where your app starts.",
+  "homeTitle": "Your app starts here",
+  "homeDescription": "Add your first feature with the module generator, then show it on this screen. The README explains where to begin.",
   "mainNavigationNotifications": "Notifications",
   "mainNavigationProfile": "Profile",
   "sessionLoadFailureTitle": "Unable to load your session",

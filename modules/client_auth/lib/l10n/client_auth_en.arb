@@ -26,7 +26,7 @@
     "placeholders": {
       "phone": {
         "type": "String",
-        "example": "+7 7011234567"
+        "example": "+1 202 555 0143"
       }
     }
   },

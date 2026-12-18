@@ -13,7 +13,6 @@ class _MockUserBloc extends Mock implements UserBloc {}
 User _user(String id) => User(
   id: id,
   email: 'user@example.com',
-  role: UserRole.user,
   status: UserStatus.active,
   isVerified: true,
   createdAt: DateTime.utc(2026),

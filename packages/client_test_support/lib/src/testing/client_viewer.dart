@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-/// The account states the app tells apart (contract `AccountStatus`, as far
-/// as the clients act on it; story 101.6).
+/// The account states the app tells apart (as far as the app acts on
+/// them).
 ///
 /// "Restricted" is not a state of its own in the code: a restricted account
 /// is [suspended] or [banned] (`ClientViewer.isRestricted`).
@@ -38,7 +38,6 @@ class ClientViewer extends Equatable {
     this.phoneVerified = true,
     this.restrictionReason,
     this.blockedUntil,
-    this.appealCaseId,
     this.deletionDueOn,
   }) : isSignedIn = true;
 
@@ -49,7 +48,6 @@ class ClientViewer extends Equatable {
       phoneVerified = false,
       restrictionReason = null,
       blockedUntil = null,
-      appealCaseId = null,
       deletionDueOn = null;
 
   /// A suspended account: restricted until [blockedUntil], when given.
@@ -57,14 +55,12 @@ class ClientViewer extends Equatable {
     String userId = 'user-1',
     String? reason,
     DateTime? blockedUntil,
-    String? appealCaseId,
     bool phoneVerified = true,
   }) : this.signedIn(
          userId: userId,
          status: ClientAccountStatus.suspended,
          restrictionReason: reason,
          blockedUntil: blockedUntil,
-         appealCaseId: appealCaseId,
          phoneVerified: phoneVerified,
        );
 
@@ -72,13 +68,11 @@ class ClientViewer extends Equatable {
   const ClientViewer.banned({
     String userId = 'user-1',
     String? reason,
-    String? appealCaseId,
     bool phoneVerified = true,
   }) : this.signedIn(
          userId: userId,
          status: ClientAccountStatus.banned,
          restrictionReason: reason,
-         appealCaseId: appealCaseId,
          phoneVerified: phoneVerified,
        );
 
@@ -116,9 +110,6 @@ class ClientViewer extends Equatable {
   /// End of a suspension.
   final DateTime? blockedUntil;
 
-  /// The moderation decision a restricted user can appeal.
-  final String? appealCaseId;
-
   /// When a pending deletion runs out.
   final DateTime? deletionDueOn;
 
@@ -148,7 +139,6 @@ class ClientViewer extends Equatable {
           phoneVerified: phoneVerified ?? this.phoneVerified,
           restrictionReason: restrictionReason,
           blockedUntil: blockedUntil,
-          appealCaseId: appealCaseId,
           deletionDueOn: deletionDueOn,
         )
       : this;
@@ -161,7 +151,6 @@ class ClientViewer extends Equatable {
     phoneVerified,
     restrictionReason,
     blockedUntil,
-    appealCaseId,
     deletionDueOn,
   ];
 

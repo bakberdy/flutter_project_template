@@ -25,7 +25,6 @@ void main() {
 
   const families = {
     'Pagination': DsPagination,
-    'CreateDestination': DsCreateDestination,
   };
 
   T first<T extends Widget>(WidgetTester tester) =>
@@ -49,7 +48,6 @@ void main() {
       useCases['Pagination'],
       MobileNavigationFolder.paginationVariants.keys,
     );
-    expect(useCases['CreateDestination'], ['Default']);
   });
 
   testWidgets('every use case renders its component in a stage', (
@@ -99,19 +97,5 @@ void main() {
     );
     await tester.pump();
     expect(first<DsPagination>(tester).currentIndex, 1);
-  });
-
-  testWidgets('create destination falls back to the default label', (
-    tester,
-  ) async {
-    await pumpCatalogue(
-      tester,
-      '/?path=${path('CreateDestination', 'Default')}&knobs={Label:}',
-    );
-    expect(tester.takeException(), isNull);
-    expect(
-      first<DsCreateDestination>(tester).label,
-      MobileNavigationFolder.createLabel,
-    );
   });
 }

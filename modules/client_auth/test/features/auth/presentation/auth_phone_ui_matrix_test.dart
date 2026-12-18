@@ -32,37 +32,31 @@ enum _Platform {
 final _matrix = <ShownWhen<_Platform>>[
   ShownWhen(
     'the welcome art',
-    brq: 'phone step',
     when: {_Platform.ios, _Platform.android, _Platform.noProviders},
     finder: () => find.byType(AuthHeroAnimation),
   ),
   ShownWhen(
     'the phone field',
-    brq: 'phone step',
     when: {_Platform.ios, _Platform.android, _Platform.noProviders},
     finder: () => find.byType(DsPhoneField),
   ),
   ShownWhen(
     'the Get code button',
-    brq: 'phone step, Get code',
     when: {_Platform.ios, _Platform.android, _Platform.noProviders},
     finder: () => find.byType(DsButton),
   ),
   ShownWhen(
     'the link to the legal documents',
-    brq: 'legal documents link',
     when: {_Platform.ios, _Platform.android, _Platform.noProviders},
     finder: () => find.byType(DsLink),
   ),
   ShownWhen(
     'Continue with Apple',
-    brq: 'Apple on iOS only',
     when: {_Platform.ios},
     finder: () => find.byType(DsAppleButton),
   ),
   ShownWhen(
     'Continue with Google',
-    brq: 'Google on every platform',
     when: {_Platform.ios, _Platform.android},
     finder: () => find.byType(DsGoogleButton),
   ),
@@ -129,14 +123,17 @@ void main() {
       }
     }
 
-    testWidgets('+7 is preselected and nothing is sent on open', (
-      tester,
-    ) async {
-      await pump(tester);
-      expect(find.text('+7'), findsOneWidget);
-      final auth = sl<SampleAuthDataSource>().behavior;
-      expect(auth.calls(SampleAuthDataSource.requestSmsCodeOp), 0);
-    });
+    testWidgets(
+      'the device region country is preselected and nothing is sent on open',
+      (
+        tester,
+      ) async {
+        await pump(tester);
+        expect(find.text('+1'), findsOneWidget);
+        final auth = sl<SampleAuthDataSource>().behavior;
+        expect(auth.calls(SampleAuthDataSource.requestSmsCodeOp), 0);
+      },
+    );
   });
 
   group('the number', () {
@@ -147,7 +144,7 @@ void main() {
         (tester) async {
           final shell = await pump(tester, locale: locale);
           final l10n = await l10nOf(locale);
-          await typeInto(tester, phoneInput(), '70112');
+          await typeInto(tester, phoneInput(), '20255');
           await tapAndSettle(tester, buttonLabelled(l10n.authGetCode));
           expect(find.text(l10n.authPhoneInvalid), findsOneWidget);
           expect(
@@ -158,7 +155,7 @@ void main() {
           );
           expect(shell.pushedPaths, isEmpty);
           // Editing clears the message.
-          await typeInto(tester, phoneInput(), '701123');
+          await typeInto(tester, phoneInput(), '202555');
           expect(find.text(l10n.authPhoneInvalid), findsNothing);
         },
       );
@@ -197,13 +194,13 @@ void main() {
         'changes the dial code', (tester) async {
       await pump(tester);
       final l10n = await l10nOf(const Locale('en'));
-      await tapAndSettle(tester, find.text('+7'));
+      await tapAndSettle(tester, find.text('+1'));
       expect(find.text(l10n.authCountryTitle), findsOneWidget);
       expect(find.text(l10n.authPhoneHeadline), findsOneWidget);
-      await tapAndSettle(tester, find.text('United States'));
+      await tapAndSettle(tester, find.text('Kazakhstan'));
       expect(find.text(l10n.authCountryTitle), findsNothing);
-      expect(find.text('+1'), findsOneWidget);
-      expect(find.text('+7'), findsNothing);
+      expect(find.text('+7'), findsOneWidget);
+      expect(find.text('+1'), findsNothing);
     });
   });
 
@@ -568,12 +565,11 @@ void main() {
       ClientViewer.suspended(
         reason: 'Spam',
         blockedUntil: suspendedUntil,
-        appealCaseId: 'case-1',
       ),
-      const ClientViewer.banned(reason: 'Fraud', appealCaseId: 'case-2'),
+      const ClientViewer.banned(reason: 'Fraud'),
     ]) {
       testWidgets('${viewer.status.name}: the session opens and the reason, '
-          'end date and appeal are held for the restricted state', (
+          'end date are held for the restricted state', (
         tester,
       ) async {
         await pump(tester, platform: _Platform.android);
@@ -586,7 +582,6 @@ void main() {
         expect(held, isNotNull);
         expect(held?.reason, viewer.restrictionReason);
         expect(held?.blockedUntil, viewer.blockedUntil);
-        expect(held?.appealCaseId, viewer.appealCaseId);
       });
     }
   });

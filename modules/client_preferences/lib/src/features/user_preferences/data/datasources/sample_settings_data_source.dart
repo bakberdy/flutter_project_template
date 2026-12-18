@@ -7,11 +7,14 @@ import 'package:injectable/injectable.dart';
 /// it with its own [SettingsDataSource].
 ///
 /// The sample asks for three consents: the terms (a condition of the account,
-/// given and fixed) and two optional ones, off at first. A change is kept
-/// until the app restarts. The switches are in [calls]; the operations are
-/// named by the `...Op` constants.
+/// given and fixed) and two optional ones, off at first. A signed-in person
+/// of the sample data (`SampleWorld`) has the consents they gave when they
+/// registered; a change is kept until the app restarts. The switches are in
+/// [calls]; the operations are named by the `...Op` constants.
 @Singleton(as: SettingsDataSource)
 class SampleSettingsDataSource implements SettingsDataSource, SampleDataSource {
+  SampleSettingsDataSource(this._world);
+
   static const consentsOp = 'settings.consents';
   static const recordConsentOp = 'settings.recordConsent';
   static const updateLanguageOp = 'settings.updateInterfaceLanguage';
@@ -26,6 +29,9 @@ class SampleSettingsDataSource implements SettingsDataSource, SampleDataSource {
   /// The interface language the last [updateInterfaceLanguage] stored.
   String? interfaceLanguage;
 
+  final SampleWorld _world;
+
+  /// Used while nobody is signed in.
   final Map<String, bool> _granted = {
     termsCode: true,
     diagnosticsCode: false,
@@ -79,7 +85,7 @@ class SampleSettingsDataSource implements SettingsDataSource, SampleDataSource {
         errorCode: 'CONSENT_VERSION_MISMATCH',
       );
     }
-    _granted[code] = granted;
+    _setGranted(code, granted: granted);
     _reset.remove(code);
     recorded.add('$code:$granted');
     return _consent(code, languageCode);
@@ -91,6 +97,34 @@ class SampleSettingsDataSource implements SettingsDataSource, SampleDataSource {
     interfaceLanguage = languageCode;
   }
 
+  /// The consents of the world's codes behind one consent of this screen.
+  static const _worldCodes = {
+    termsCode: [SampleWorld.termsConsent, SampleWorld.privacyConsent],
+    diagnosticsCode: [SampleWorld.diagnosticsConsent],
+    updatesCode: [SampleWorld.updatesConsent],
+  };
+
+  bool _isGranted(String code) {
+    final person = _world.current;
+    if (person == null) return _granted[code] ?? false;
+    final codes = _worldCodes[code] ?? const <String>[];
+    return codes.isNotEmpty && codes.every(person.grantedConsents.contains);
+  }
+
+  void _setGranted(String code, {required bool granted}) {
+    final person = _world.current;
+    if (person == null) {
+      _granted[code] = granted;
+      return;
+    }
+    final codes = _worldCodes[code] ?? const <String>[];
+    if (granted) {
+      person.grantedConsents.addAll(codes);
+    } else {
+      person.grantedConsents.removeAll(codes);
+    }
+  }
+
   ConsentModel _consent(String code, String languageCode) {
     final text = _texts[code]?[_languageOf(languageCode)];
     return ConsentModel(
@@ -98,7 +132,7 @@ class SampleSettingsDataSource implements SettingsDataSource, SampleDataSource {
       version: code == updatesCode ? '1.1' : '1.0',
       title: text?.title ?? code,
       description: text?.description ?? '',
-      granted: _granted[code] ?? false,
+      granted: _isGranted(code),
       withdrawable: code != termsCode,
       resetForNewText: _reset.contains(code),
     );

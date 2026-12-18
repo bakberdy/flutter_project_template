@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:shared/shared.dart';
 
-/// Reacts to a deletion request the user just made (BRQ-01 A19): the tokens
+/// Reacts to a deletion request the user just made: the tokens
 /// go, the deletion flow closes and the deletion-pending state shows.
 class AppAccountDeletionHandler implements AccountDeletionHandler {
   AppAccountDeletionHandler({

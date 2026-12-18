@@ -9,8 +9,7 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// What the app does when the session ends (BRQ-01 A18, A19, R13, AC13;
-/// Story 101.5). It is not a user logout: no logout event is dispatched.
+/// What the app does when the session ends. It is not a user logout: no logout event is dispatched.
 ///
 /// - [SessionEndReason.expired]: a "Sign in" dialog over the current
 ///   screen. The stale user stays in the [UserBloc] while it is open, so
@@ -47,15 +46,15 @@ class SessionEndCoordinator {
   /// Forgotten when the session ends, so a later sign-in starts clean.
   final AccountRestrictionHolder? restrictionHolder;
 
-  /// Forgets what the previous account was about to do (Story 101.7, D6): when
+  /// Forgets what the previous account was about to do: when
   /// another account than the one that expired signs in again, and at a
   /// logout.
   final Future<void> Function()? forgetIntent;
 
   /// Closes the pages above the shell (a form of the signed-out user), so the
   /// person lands on the shell: when the session ended for good and the user
-  /// is a guest again (spec 101-5: "guest mode, Feed"), and when another
-  /// account signed in (D4).
+  /// is a guest again (the guest mode), and when another
+  /// account signed in signed in.
   final VoidCallback? closePages;
 
   /// The context of the root navigator, or null before it exists.
@@ -281,7 +280,7 @@ class SessionEndCoordinator {
     if (user?.id == _staleUserId) return;
     // Another account, or a guest, must not land on the previous user's
     // screens and forms: the root stack rebuilds itself when the user
-    // changes, and the pages above it close (D4).
+    // changes, and the pages above it close.
     closePages?.call();
     if (user != null) unawaited(forgetIntent?.call());
   }

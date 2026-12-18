@@ -16,10 +16,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// The digits of the phone [signInThroughTheApp] types, in the country the
 /// field starts with.
-const String clientAppPhoneDigits = '7011234567';
+const String clientAppPhoneDigits = '2025550143';
 
 /// The number as the sample data sees it.
-const String clientAppPhoneE164 = '+7$clientAppPhoneDigits';
+const String clientAppPhoneE164 = '+1$clientAppPhoneDigits';
 
 /// Signs in the way a person does, through the real auth flow of the app
 /// that is already open (a sign-in wall or ⊕ opened it): types the phone,

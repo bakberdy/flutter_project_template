@@ -1,10 +1,7 @@
 import 'package:characters/characters.dart';
 import 'package:client_auth/src/common/data/models/device_description.dart';
 import 'package:client_auth/src/common/data/models/session_tokens.dart';
-import 'package:client_auth/src/common/data/sample/sample_accounts.dart';
 import 'package:client_auth/src/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:client_auth/src/features/auth/data/datasources/sample_auth_data_source.dart';
-import 'package:client_auth/src/features/auth/data/datasources/sample_otp.dart';
 import 'package:client_auth/src/features/auth/data/models/account_restriction_model.dart';
 import 'package:client_auth/src/features/auth/data/models/sign_in_result.dart';
 import 'package:client_auth/src/features/auth/data/models/sms_code_challenge.dart';
@@ -18,6 +15,7 @@ import 'package:client_auth/src/features/auth/domain/failures/otp_code_invalid_f
 import 'package:client_auth/src/features/auth/domain/failures/otp_code_unusable_failure.dart';
 import 'package:client_auth/src/features/auth/domain/failures/otp_delivery_failed_failure.dart';
 import 'package:client_auth/src/features/auth/domain/failures/otp_limit_failure.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
@@ -57,6 +55,7 @@ DioException _dioError(int status, Map<String, dynamic> details) {
 }
 
 void main() {
+  setUp(useSampleApiErrors);
   setUpAll(
     () => registerFallbackValue(
       const DeviceDescription(platform: DevicePlatform.other),
@@ -139,15 +138,15 @@ void main() {
         resendAvailableAt: DateTime.utc(2026, 11, 27, 10, 1),
       ),
     );
-    verify(() => remote.requestSmsCode('+77011234567')).called(1);
+    verify(() => remote.requestSmsCode('+12025550143')).called(1);
   });
 
   test('maps a delivery failure by its error code', () async {
     when(() => remote.requestSmsCode(any())).thenThrow(
       _dioError(503, {
         'type': 'snackbar',
-        'status_code': 503,
-        'error_code': 'OTP_DELIVERY_FAILED',
+        'statusCode': 503,
+        'errorCode': 'OTP_DELIVERY_FAILED',
         'offer': 'sign_in_with_provider',
       }),
     );
@@ -185,7 +184,6 @@ void main() {
           kind: RestrictionKind.suspended,
           reason: 'Spam',
           blockedUntil: DateTime.utc(2026, 12, 12),
-          appealCaseId: 'case-1',
         ),
       ),
     );
@@ -201,14 +199,13 @@ void main() {
           status: UserStatus.suspended,
           reason: 'Spam',
           blockedUntil: DateTime.utc(2026, 12, 12),
-          appealCaseId: 'case-1',
         ),
       ),
     );
     verify(() => tokens.saveRefreshToken('refresh')).called(1);
   });
 
-  test('a ban has no end date and may have no appeal case', () async {
+  test('a ban has no end date', () async {
     stubResult(
       const SignedInResult(
         userId: 'user-1',
@@ -328,9 +325,9 @@ void main() {
     ).thenThrow(
       _dioError(400, {
         'type': 'inline',
-        'status_code': 400,
-        'error_code': 'OTP_CODE_INVALID',
-        'attempts_left': 2,
+        'statusCode': 400,
+        'errorCode': 'OTP_CODE_INVALID',
+        'attemptsLeft': 2,
       }),
     );
 
@@ -352,7 +349,7 @@ void main() {
     late AuthRepositoryImpl onSample;
 
     setUp(() {
-      accounts = SampleAccounts();
+      accounts = SampleAccounts(SampleWorld());
       sample = SampleAuthDataSource(accounts);
       onSample = AuthRepositoryImpl(sample, tokens, deviceInfo);
     });
@@ -542,7 +539,7 @@ void main() {
   test(
     'a failure queued on the sample surfaces as a backend failure',
     () async {
-      final accounts = SampleAccounts();
+      final accounts = SampleAccounts(SampleWorld());
       final sample = SampleAuthDataSource(accounts)
         ..behavior.failNext(
           SampleAuthDataSource.requestSmsCodeOp,

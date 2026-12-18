@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/fake_illustration.dart';
 import '../actions/support/action_harness.dart';
 
-const _title = 'Пока нет встреч';
+const _title = 'Пока нет записей';
 const _description = 'Попробуй изменить дату или выбрать другие категории.';
 const _details = 'Дополнительная информация';
 const _primary = 'Повторить';
@@ -390,6 +390,26 @@ void main() {
         handle.dispose();
       });
     }
+
+    testWidgets('on a wide screen the content and the actions are centred', (
+      tester,
+    ) async {
+      await pumpAction(
+        tester,
+        const DsAnswerPage(
+          status: DsAnswerPageStatus.error,
+          illustration: fakeIllustration,
+          title: _title,
+          description: _description,
+          primaryActionLabel: _primary,
+          onPrimaryAction: _noop,
+        ),
+        width: 900,
+        layout: _FullScreen.new,
+      );
+      expect(tester.getCenter(find.text(_title)).dx, 450);
+      expect(tester.getCenter(find.byType(DsButton)).dx, 450);
+    });
 
     testWidgets('details show in body/small when given', (tester) async {
       await pumpAction(

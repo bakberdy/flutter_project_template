@@ -1,4 +1,3 @@
-import 'package:client_auth/src/common/data/sample/sample_behavior.dart';
 import 'package:client_auth/src/features/app_update/data/datasources/app_config_remote_data_source.dart';
 import 'package:client_auth/src/features/app_update/data/models/app_config_model.dart';
 import 'package:clock/clock.dart';
@@ -40,7 +39,7 @@ class SampleAppConfigDataSource
   static const _storeUrl = 'https://example.com/app';
 
   /// Delays, holds and fails the calls.
-  final SampleBehavior behavior = SampleBehavior();
+  final SampleCalls behavior = SampleCalls();
 
   SampleAppState state;
 

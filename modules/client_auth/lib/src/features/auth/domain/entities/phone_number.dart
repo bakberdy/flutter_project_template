@@ -13,7 +13,7 @@ class PhoneNumber extends Equatable {
   /// With the plus, for example `+1`.
   final String dialCode;
 
-  /// Digits only, for example `7011234567`.
+  /// Digits only, for example `2025550143`.
   final String nationalNumber;
 
   /// Digits of a full national number, for example 10 for the United States.

@@ -290,8 +290,15 @@ form keeps null and does not submit the previous one.
   the models of its module. The template registers one in-memory
   implementation marked `SampleDataSource` (from `core`); an app replaces the
   registration with its own. A production build refuses to start while a
-  marked data source is registered. No OpenAPI file, generated API client or
-  server path belongs in the repository (`check_leftovers.dart`).
+  marked data source is registered (`ensureNoSampleDataInProduction`; a module
+  lists its interfaces in `<module>_data_sources.dart`, and the app gathers the
+  lists in `appRemoteDataSources`). The samples share one world through
+  `SampleWorld` in `core`: modules never import each other. `core` has no
+  server knowledge: error answers, token refresh and request headers come
+  through interfaces the app supplies
+  ([`docs/connect-your-backend.md`](docs/connect-your-backend.md)). No OpenAPI
+  file, generated API client or server path belongs in the repository
+  (`check_leftovers.dart`).
 
 ## Domain-Specific Guidelines
 

@@ -4,6 +4,29 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('ExceptionX.toFailure', () {
+    setUp(() {
+      sl.registerSingleton<ApiErrorInterpreter>(
+        const SampleApiErrorInterpreter(),
+      );
+    });
+    tearDown(sl.reset);
+
+    test('without an interpreter only the status code is used', () async {
+      await sl.reset();
+      const exception = ApiException(
+        type: ApiExceptionType.badResponse,
+        response: ApiResponse<Map<String, dynamic>>(
+          data: {'message': 'Nope', 'code': 409},
+          statusCode: 409,
+        ),
+      );
+
+      final failure = await exception.toFailure(source: 'items.save');
+
+      expect(failure, isA<RequestFailedFailure>());
+      expect(failure.details?.statusCode, 409);
+    });
+
     test('maps non-json bad responses without throwing', () async {
       const exception = ApiException(
         type: ApiExceptionType.badResponse,
@@ -30,10 +53,10 @@ void main() {
             'message': 'Invalid credentials',
             'code': 401,
             'details': {
-              'status_code': 401,
+              'statusCode': 401,
               'type': 'inline',
-              'field_errors': [
-                {'field_name': 'email', 'message': 'Email is invalid'},
+              'fieldErrors': [
+                {'field': 'email', 'message': 'Email is invalid'},
               ],
             },
           },
@@ -67,16 +90,14 @@ void main() {
             'code': 429,
             'details': {
               'type': 'alert',
-              'status_code': 429,
-              'error_code': 'OTP_NUMBER_LIMIT_REACHED',
-              'field_errors': null,
-              'retry_at': '2026-11-27T11:00:00Z',
-              'blocked_until': '2026-11-28T00:00:00Z',
-              'attempts_left': 2,
-              'offer': 'sign_in_with_provider',
-              'deletion_due_on': '2026-12-27',
-              'status_reason': null,
-              'appeal_case_id': null,
+              'statusCode': 429,
+              'errorCode': 'OTP_NUMBER_LIMIT_REACHED',
+              'fieldErrors': null,
+              'retryAt': '2026-11-27T11:00:00Z',
+              'blockedUntil': '2026-11-28T00:00:00Z',
+              'attemptsLeft': 2,
+              'deletionDueOn': '2026-12-27',
+              'statusReason': null,
             },
           },
           statusCode: 429,
@@ -95,13 +116,12 @@ void main() {
           retryAt: DateTime.utc(2026, 11, 27, 11),
           blockedUntil: DateTime.utc(2026, 11, 28),
           attemptsLeft: 2,
-          offer: FailureOffer.signInWithProvider,
           deletionDueOn: DateTime(2026, 12, 27),
         ),
       );
     });
 
-    test('keeps the reason and the appeal case of a restriction', () async {
+    test('keeps the reason of a restriction', () async {
       const exception = ApiException(
         type: ApiExceptionType.badResponse,
         response: ApiResponse<Map<String, dynamic>>(
@@ -109,11 +129,10 @@ void main() {
             'message': 'Suspended',
             'code': 403,
             'details': {
-              'status_code': 403,
-              'error_code': 'ACCOUNT_SUSPENDED',
-              'blocked_until': '2026-12-12T00:00:00Z',
-              'status_reason': 'Spam',
-              'appeal_case_id': 'case-1',
+              'statusCode': 403,
+              'errorCode': 'ACCOUNT_SUSPENDED',
+              'blockedUntil': '2026-12-12T00:00:00Z',
+              'statusReason': 'Spam',
             },
           },
           statusCode: 403,
@@ -123,11 +142,10 @@ void main() {
       final failure = await exception.toFailure(source: 'users.me');
 
       expect(failure.details?.statusReason, 'Spam');
-      expect(failure.details?.appealCaseId, 'case-1');
       expect(failure.details?.blockedUntil, DateTime.utc(2026, 12, 12));
     });
 
-    test('ignores unknown presentation types and offers', () async {
+    test('ignores unknown presentation types', () async {
       const exception = ApiException(
         type: ApiExceptionType.badResponse,
         response: ApiResponse<Map<String, dynamic>>(
@@ -136,9 +154,8 @@ void main() {
             'code': 400,
             'details': {
               'type': 'toast',
-              'status_code': 400,
-              'error_code': 'SOMETHING_NEW',
-              'offer': 'something_new',
+              'statusCode': 400,
+              'errorCode': 'SOMETHING_NEW',
             },
           },
           statusCode: 400,
@@ -149,7 +166,6 @@ void main() {
 
       expect(failure.details?.type, FailureType.snackbar);
       expect(failure.details?.errorCode, 'SOMETHING_NEW');
-      expect(failure.details?.offer, isNull);
     });
 
     test('parses a 503 body before treating it as unavailable', () async {
@@ -161,9 +177,8 @@ void main() {
             'code': 503,
             'details': {
               'type': 'snackbar',
-              'status_code': 503,
-              'error_code': 'OTP_DELIVERY_FAILED',
-              'offer': 'sign_in_with_provider',
+              'statusCode': 503,
+              'errorCode': 'OTP_DELIVERY_FAILED',
             },
           },
           statusCode: 503,
@@ -175,7 +190,6 @@ void main() {
       expect(failure, isA<BackendFailure>());
       expect(failure.details?.statusCode, 503);
       expect(failure.details?.errorCode, 'OTP_DELIVERY_FAILED');
-      expect(failure.details?.offer, FailureOffer.signInWithProvider);
     });
 
     test('maps a 503 envelope without an error code to unavailable', () async {
@@ -185,7 +199,7 @@ void main() {
           data: {
             'message': 'Service unavailable',
             'code': 503,
-            'details': {'type': 'snackbar', 'status_code': 503},
+            'details': {'type': 'snackbar', 'statusCode': 503},
           },
           statusCode: 503,
         ),
@@ -210,9 +224,9 @@ void main() {
             'code': 400,
             'details': {
               'type': 'inline',
-              'status_code': 400,
-              'error_code': 'OTP_CODE_INVALID',
-              'attempts_left': 1,
+              'statusCode': 400,
+              'errorCode': 'OTP_CODE_INVALID',
+              'attemptsLeft': 1,
             },
           },
         ),

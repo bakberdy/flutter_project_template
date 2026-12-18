@@ -6,7 +6,7 @@ import 'package:shared/src/common/presentation/widgets/internal/product_fallback
 enum LogoutScope { thisDevice, allDevices }
 
 /// `Product/Shared/LogoutOptions`: the sign-out choices of Profile → «Выйти»
-/// (PRD FR-010; BRQ-10 N13 "sign-out elsewhere").
+///.
 ///
 /// Content only: the screen puts it into `DsBottomSheet` (title «Выйти
 /// из аккаунта?») or `DsDialog`. Column gap 16: two option rows (gap 4;

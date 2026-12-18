@@ -1,6 +1,5 @@
 import 'package:core/domain/failures/field_failure.dart';
 import 'package:equatable/equatable.dart';
-import 'package:freezed_annotation/freezed_annotation.dart';
 
 abstract class Failure extends Equatable {
   const Failure({
@@ -96,10 +95,10 @@ final class UnknownFailure extends Failure {
   });
 }
 
-/// What the backend error envelope (`details`) says about a failure,
-/// besides its message: how to present it, the stable [errorCode] clients
-/// branch on (never on message text) and the context values some errors
-/// carry (BRQ-01 A8, A10, A11, A19).
+/// What a backend error says about a failure, besides its message: how to
+/// present it, the stable [errorCode] clients branch on (never on message
+/// text) and the context values some errors carry. The app's
+/// `ApiErrorInterpreter` fills it from the answer.
 class FailureDetails extends Equatable {
   const FailureDetails({
     required this.statusCode,
@@ -109,18 +108,15 @@ class FailureDetails extends Equatable {
     this.retryAt,
     this.blockedUntil,
     this.attemptsLeft,
-    this.offer,
     this.deletionDueOn,
     this.statusReason,
-    this.appealCaseId,
   });
 
   final int statusCode;
   final List<FieldFailure>? fieldErrors;
   final FailureType type;
 
-  /// Stable domain error code (`details.error_code`), for example
-  /// `OTP_CODE_INVALID`.
+  /// Stable domain error code, for example `OTP_CODE_INVALID`.
   final String? errorCode;
 
   /// When the action may be retried (OTP limits, rate limits, cooldowns).
@@ -132,17 +128,11 @@ class FailureDetails extends Equatable {
   /// Attempts left after a wrong code.
   final int? attemptsLeft;
 
-  /// Alternative the client should offer; null when none or unknown.
-  final FailureOffer? offer;
-
   /// Date the account will be deleted (a calendar date, no time).
   final DateTime? deletionDueOn;
 
-  /// The localized reason of a suspension or ban (`status_reason`).
+  /// The localized reason of a suspension or ban.
   final String? statusReason;
-
-  /// The moderation decision a restricted user can appeal.
-  final String? appealCaseId;
 
   @override
   List<Object?> get props => [
@@ -153,43 +143,23 @@ class FailureDetails extends Equatable {
     retryAt,
     blockedUntil,
     attemptsLeft,
-    offer,
     deletionDueOn,
     statusReason,
-    appealCaseId,
   ];
-}
-
-/// `details.offer` of the backend error envelope.
-enum FailureOffer {
-  @JsonValue('join_waitlist')
-  joinWaitlist,
-  @JsonValue('sign_in_with_provider')
-  signInWithProvider,
-  @JsonValue('open_settings')
-  openSettings,
-  @JsonValue('update_app')
-  updateApp,
 }
 
 enum FailureType {
   //info
-  @JsonValue('snackbar')
   snackbar,
 
   //warning
-  @JsonValue('banner')
   banner,
-  @JsonValue('inline')
   inline,
 
   //critical
-  @JsonValue('alert')
   alert,
-  @JsonValue('full_screen')
   fullScreen,
 
   //no need to show
-  @JsonValue('silent')
   silent,
 }

@@ -45,11 +45,33 @@ void main() {
       when(() => harness.repository.requestSmsCode(any()))
           .thenAnswer((_) async => answer());
 
-  testWidgets('shows the hero and +7 preselected', (tester) async {
+  testWidgets('starts with the country of the device region', (tester) async {
+    tester.platformDispatcher.localeTestValue = const Locale('en', 'KZ');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+
+    await harness.pump(tester);
+
+    expect(find.text('+7'), findsOneWidget);
+  });
+
+  testWidgets('falls back when the region is not offered', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localeTestValue = const Locale('en', 'FR');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+
+    await harness.pump(tester);
+
+    expect(find.text(DsCountry.fallback.dialCode), findsOneWidget);
+  });
+
+  testWidgets('shows the hero and the device region preselected', (
+    tester,
+  ) async {
     await harness.pump(tester);
 
     expect(find.byType(AuthHeroAnimation), findsOneWidget);
-    expect(find.text('+7'), findsOneWidget);
+    expect(find.text('+1'), findsOneWidget);
     expect(find.text('Enter your phone number'), findsOneWidget);
   });
 
@@ -58,7 +80,7 @@ void main() {
   ) async {
     await harness.pump(tester);
 
-    await enterNumber(tester, '70112');
+    await enterNumber(tester, '20255');
     await tapGetCode(tester);
 
     expect(find.text('Enter the full phone number'), findsOneWidget);
@@ -66,7 +88,7 @@ void main() {
     verifyNever(() => harness.repository.requestSmsCode(any()));
 
     // Editing the number clears the error.
-    await enterNumber(tester, '701123');
+    await enterNumber(tester, '202555');
     expect(find.text('Enter the full phone number'), findsNothing);
   });
 
@@ -89,7 +111,7 @@ void main() {
     answerRequest(() => Right(smsCodeRequest(clock.now())));
     await harness.pump(tester);
 
-    await enterNumber(tester, '701 123 45 67');
+    await enterNumber(tester, '202 555 0143');
     expect(tester.testTextInput.isVisible, isTrue);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
@@ -103,7 +125,7 @@ void main() {
     answerRequest(() => Right(smsCodeRequest(clock.now())));
     await harness.pump(tester);
 
-    await enterNumber(tester, '701 123 45 67');
+    await enterNumber(tester, '202 555 0143');
     await tapGetCode(tester);
 
     final phone =
@@ -111,10 +133,10 @@ void main() {
                 .captured
                 .single
             as PhoneNumber;
-    expect(phone.e164, '+77011234567');
+    expect(phone.e164, '+12025550143');
     expect(find.byType(AuthCodeScreen), findsOneWidget);
     expect(
-      find.text('We sent a 6-digit code to +7 701 123 45 67'),
+      find.text('We sent a 6-digit code to +1 202 555 0143'),
       findsOneWidget,
     );
   });
@@ -122,10 +144,10 @@ void main() {
   testWidgets('back from the code step allows a new Get code', (tester) async {
     answerRequest(() => Right(smsCodeRequest(clock.now())));
     await harness.pump(tester);
-    await enterNumber(tester, '7011234567');
+    await enterNumber(tester, '2025550143');
     await tapGetCode(tester);
     expect(find.byType(AuthCodeScreen), findsOneWidget);
-    expect(find.text('We sent a 6-digit code to +7 701 123 45 67'), findsOne);
+    expect(find.text('We sent a 6-digit code to +1 202 555 0143'), findsOne);
 
     await harness.router.maybePopTop();
     await tester.pumpAndSettle();
@@ -145,7 +167,7 @@ void main() {
           Left(OtpNumberLimitReachedFailure(retryAt: retryAt, source: 'test')),
     );
     await harness.pump(tester);
-    await enterNumber(tester, '7011234567');
+    await enterNumber(tester, '2025550143');
     await tapGetCode(tester);
 
     expect(find.byType(AuthOtpLimitSheet), findsOneWidget);
@@ -171,7 +193,7 @@ void main() {
     await tester.tap(find.text('Back to the phone number'));
     await tester.pumpAndSettle();
     expect(find.byType(AuthOtpLimitSheet), findsNothing);
-    expect(find.text('701 123 45 67'), findsOneWidget);
+    expect(find.text('202 555 0143'), findsOneWidget);
   });
 
   testWidgets('Retry on the limit sheet requests a code again', (tester) async {
@@ -184,7 +206,7 @@ void main() {
           : Right(smsCodeRequest(clock.now()));
     });
     await harness.pump(tester);
-    await enterNumber(tester, '7011234567');
+    await enterNumber(tester, '2025550143');
     await tapGetCode(tester);
 
     expect(
@@ -204,7 +226,7 @@ void main() {
   ) async {
     answerRequest(() => const Left(OtpDeliveryFailedFailure(source: 'test')));
     await harness.pump(tester);
-    await enterNumber(tester, '7011234567');
+    await enterNumber(tester, '2025550143');
     await tapGetCode(tester);
 
     expect(
@@ -217,7 +239,7 @@ void main() {
   testWidgets('an unknown error code shows the generic error', (tester) async {
     answerRequest(() => Left(backendFailure('SOMETHING_NEW')));
     await harness.pump(tester);
-    await enterNumber(tester, '7011234567');
+    await enterNumber(tester, '2025550143');
     await tapGetCode(tester);
 
     expect(find.text('Something went wrong. Try again.'), findsOneWidget);

@@ -8,6 +8,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../support/posting_session_refresher.dart';
+
 void main() {
   setUpAll(() {
     registerFallbackValue(RequestOptions(path: '/'));
@@ -27,8 +29,13 @@ void main() {
       ..interceptors.add(
         AuthInterceptor(
           dio,
-          AuthTokenRefresher(refreshDio, tokenStorage),
+          AuthTokenRefresher(
+            refreshDio,
+            tokenStorage,
+            const PostingSessionRefresher(),
+          ),
           tokenStorage,
+          const SampleApiErrorInterpreter(),
           onUnauthorized: (_) async => unauthorizedNotifications++,
         ),
       );
@@ -48,7 +55,7 @@ void main() {
   });
 
   test(
-    'refreshes with POST /v1/auth/refresh and saves nested tokens',
+    'rotates the tokens through the refresher and saves them',
     () async {
       final tokenStorage = _MockTokenStorage();
       final tokenState = _TokenState(
@@ -68,8 +75,13 @@ void main() {
         ..interceptors.add(
           AuthInterceptor(
             dio,
-            AuthTokenRefresher(refreshDio, tokenStorage),
+            AuthTokenRefresher(
+              refreshDio,
+              tokenStorage,
+              const PostingSessionRefresher(),
+            ),
             tokenStorage,
+            const SampleApiErrorInterpreter(),
           ),
         );
       refreshDio.httpClientAdapter = refreshAdapter;
@@ -77,9 +89,9 @@ void main() {
       final response = await dio.patch<void>('/users/me/profile');
 
       expect(response.statusCode, 200);
-      expect(refreshState.path, '/v1/auth/refresh');
+      expect(refreshState.path, '/session/refresh');
       expect(refreshState.method, 'POST');
-      expect(refreshState.body, {'refresh_token': 'valid-refresh'});
+      expect(refreshState.body, {'refreshToken': 'valid-refresh'});
       // The refresh token travels in the body only (contract security: []).
       expect(refreshState.authorization, isNull);
       expect(tokenState.accessToken, 'new-access');
@@ -113,8 +125,13 @@ void main() {
       ..interceptors.add(
         AuthInterceptor(
           dio,
-          AuthTokenRefresher(refreshDio, tokenStorage),
+          AuthTokenRefresher(
+            refreshDio,
+            tokenStorage,
+            const PostingSessionRefresher(),
+          ),
           tokenStorage,
+          const SampleApiErrorInterpreter(),
           onUnauthorized: (_) async => unauthorizedNotifications++,
         ),
       );
@@ -125,7 +142,7 @@ void main() {
       throwsA(isA<DioException>()),
     );
 
-    expect(refreshState.body, {'refresh_token': 'expired-refresh'});
+    expect(refreshState.body, {'refreshToken': 'expired-refresh'});
     verify(tokenStorage.clearTokens).called(1);
     expect(unauthorizedNotifications, 1);
   });
@@ -152,8 +169,13 @@ void main() {
       ..interceptors.add(
         AuthInterceptor(
           dio,
-          AuthTokenRefresher(refreshDio, tokenStorage),
+          AuthTokenRefresher(
+            refreshDio,
+            tokenStorage,
+            const PostingSessionRefresher(),
+          ),
           tokenStorage,
+          const SampleApiErrorInterpreter(),
           onUnauthorized: (_) async {
             unauthorizedNotifications++;
             await notificationCompleter.future;
@@ -197,7 +219,7 @@ void main() {
 
     await expectLater(
       harness.dio.post<void>(
-        '/v1/auth/sign-out',
+        '/session/end',
         options: Options(extra: {ApiConstants.silentSessionEndExtra: true}),
       ),
       throwsA(isA<DioException>()),
@@ -288,7 +310,7 @@ void main() {
       final harness = _Harness(
         refreshStatus: 403,
         errorCode: 'ACCOUNT_DELETION_PENDING',
-        errorDetails: {'deletion_due_on': '2026-12-27'},
+        errorDetails: {'deletionDueOn': '2026-12-27'},
       );
 
       await expectLater(
@@ -309,9 +331,8 @@ void main() {
       refreshStatus: 200,
       restriction: {
         'status': 'suspended',
-        'blocked_until': '2026-12-12T00:00:00Z',
-        'status_reason': 'Spam',
-        'appeal_case_id': 'case-1',
+        'blockedUntil': '2026-12-12T00:00:00Z',
+        'statusReason': 'Spam',
       },
     );
 
@@ -322,7 +343,6 @@ void main() {
         banned: false,
         blockedUntil: DateTime.utc(2026, 12, 12),
         statusReason: 'Spam',
-        appealCaseId: 'case-1',
       ),
     ]);
     expect(harness.reasons, isEmpty);
@@ -341,7 +361,7 @@ void main() {
       refreshStatus: 200,
       protectedStatus: 403,
       protectedErrorCode: 'ACCOUNT_BANNED',
-      protectedDetails: {'status_reason': 'Fraud', 'appeal_case_id': 'case-2'},
+      protectedDetails: {'statusReason': 'Fraud'},
     );
 
     await expectLater(
@@ -359,28 +379,12 @@ void main() {
       const AccountRestrictionReport(
         banned: true,
         statusReason: 'Fraud',
-        appealCaseId: 'case-2',
         blockedOperation: true,
       ),
     ]);
     // The session stays: no sign-in is asked for.
     expect(harness.reasons, isEmpty);
     verifyNever(harness.tokenStorage.clearTokens);
-  });
-
-  test('a 403 on the current-user request is not reported', () async {
-    final harness = _Harness(
-      refreshStatus: 200,
-      protectedStatus: 403,
-      protectedErrorCode: 'ACCOUNT_SUSPENDED',
-    );
-
-    await expectLater(
-      harness.dio.get<void>('/v1/users/me'),
-      throwsA(isA<DioException>()),
-    );
-
-    expect(harness.reports, isEmpty);
   });
 
   test('other 403 answers are not reported', () async {
@@ -517,15 +521,15 @@ class _Harness {
             ? jsonEncode({
                 'message': 'Unauthorized',
                 'code': 401,
-                'details': {'status_code': 401, 'error_code': retryErrorCode},
+                'details': {'statusCode': 401, 'errorCode': retryErrorCode},
               })
             : !fresh && protectedErrorCode != null
             ? jsonEncode({
                 'message': 'Forbidden',
                 'code': protectedStatus,
                 'details': {
-                  'status_code': protectedStatus,
-                  'error_code': protectedErrorCode,
+                  'statusCode': protectedStatus,
+                  'errorCode': protectedErrorCode,
                   ...protectedDetails,
                 },
               })
@@ -544,9 +548,11 @@ class _Harness {
         AuthTokenRefresher(
           refreshDio,
           tokenStorage,
+          const PostingSessionRefresher(),
           onAccountState: (report) async => reports.add(report),
         ),
         tokenStorage,
+        const SampleApiErrorInterpreter(),
         onUnauthorized: (reason) async => reasons.add(reason),
         onAccountState: (report) async => reports.add(report),
       ),
@@ -609,29 +615,20 @@ _RefreshState _stubRefreshAdapter(
     return ResponseBody.fromString(
       jsonEncode(
         malformed
-            ? {'tokens': 'not-a-map'}
+            ? {'accessToken': 1}
             : statusCode == 200
             ? {
-                'tokens': {
-                  'access_token': 'new-access',
-                  'refresh_token': 'new-refresh',
-                  'token_type': 'bearer',
-                  'access_expires_at': '2026-11-27T10:15:00Z',
-                  'refresh_expires_at': '2026-12-27T10:00:00Z',
-                },
-                'consent_required': false,
-                'session_scope': restriction == null
-                    ? 'full'
-                    : 'account_restricted',
-                'account_restriction': restriction,
+                'accessToken': 'new-access',
+                'refreshToken': 'new-refresh',
+                'accountRestriction': restriction,
               }
             : {
                 'message': 'Unauthorized',
                 'code': 401,
                 'details': {
                   'type': 'silent',
-                  'status_code': 401,
-                  'error_code': errorCode,
+                  'statusCode': 401,
+                  'errorCode': errorCode,
                   ...errorDetails,
                 },
               },

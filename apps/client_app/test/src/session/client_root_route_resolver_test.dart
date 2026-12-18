@@ -136,7 +136,6 @@ User _user({
 }) => User(
   id: 'user-1',
   email: 'user@example.com',
-  role: UserRole.user,
   status: status,
   isVerified: true,
   createdAt: DateTime.utc(2026),

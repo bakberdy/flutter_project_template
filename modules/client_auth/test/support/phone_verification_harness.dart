@@ -29,7 +29,6 @@ class MockPhoneVerificationRepository extends Mock
 final unverifiedUser = User(
   id: 'user-b',
   email: '',
-  role: UserRole.user,
   status: UserStatus.active,
   isVerified: false,
   createdAt: DateTime.utc(2026, 11),

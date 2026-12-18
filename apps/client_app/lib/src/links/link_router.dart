@@ -36,10 +36,6 @@ class LinkRouter {
     : hosts = Set.unmodifiable(hosts.map((host) => host.toLowerCase())),
       _patterns = List.of(patterns);
 
-  /// The links the client app opens: `/e/{event_id}` and
-  /// `/u/{user_id}` (Q-INVITATIONS-2; the profile path is Story 103.8 D1),
-  /// and `/i/{token}`, the private link of Story 106.3. The hosts are the
-  /// brand's deep-link hosts.
   /// The links the app opens: the brand's deep-link hosts and no patterns
   /// yet. A feature adds its patterns here.
   factory LinkRouter.brand() =>

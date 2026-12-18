@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
 /// One consent of the sample data, with its title in every language.
@@ -21,9 +22,9 @@ class SampleConsent {
 /// optional. Replace [consents] to play an app with other consents, or none.
 @lazySingleton
 class SampleConsentCatalog {
-  static const terms = 'terms_of_service';
-  static const privacy = 'privacy_policy';
-  static const news = 'news_and_offers';
+  static const terms = SampleWorld.termsConsent;
+  static const privacy = SampleWorld.privacyConsent;
+  static const news = SampleWorld.updatesConsent;
 
   /// The version every consent document has; a registration that sends
   /// another one is refused (`DOCUMENT_VERSION_NOT_CURRENT`).

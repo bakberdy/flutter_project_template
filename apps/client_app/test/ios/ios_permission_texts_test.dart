@@ -2,8 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// The iOS permission texts exist in every language of the app (BRQ-06,
-/// BRQ-14): each `NS*UsageDescription` key of `Info.plist` is translated in
+/// The iOS permission texts exist in every language of the app: each `NS*UsageDescription` key of `Info.plist` is translated in
 /// `<lang>.lproj/InfoPlist.strings`, and the languages are declared.
 void main() {
   final ios = _iosRunner();

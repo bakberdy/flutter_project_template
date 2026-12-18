@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 /// Calls [onChanged] with the new language code each time the interface
 /// language changes while [child] is mounted, also when it is off screen
-/// (BRQ-14 S1, AC2). The language at mount is not reported.
+///. The language at mount is not reported.
 ///
 /// The app stores the chosen language before it changes the locale, so a
 /// request made from [onChanged] already asks the server for the new one.

@@ -5,8 +5,7 @@ import 'package:client_profile/client_profile.dart';
 import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:shared/shared.dart';
 
-/// What the app does once the user signed in or registered (BRQ-01 S2, S5.5,
-/// S11, R4, A18, AC4): the one sequence after
+/// What the app does once the user signed in or registered: the one sequence after
 /// `CoreNavigationEvent.authenticated()`.
 ///
 /// - After an expired session the `SessionEndCoordinator` ends the re-sign-in

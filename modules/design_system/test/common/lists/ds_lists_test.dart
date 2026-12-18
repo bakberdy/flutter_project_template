@@ -718,7 +718,7 @@ void main() {
 
       await pumpAction(
         tester,
-        const DsListFooter.end(text: 'Ты посмотрел все встречи'),
+        const DsListFooter.end(text: 'Ты посмотрел все записи'),
         layout: _stretched,
       );
       expect(find.byType(DsButton), findsNothing);

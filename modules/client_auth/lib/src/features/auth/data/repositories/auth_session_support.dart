@@ -35,7 +35,7 @@ class AuthSessionSupport {
     final info = await _deviceInfoService.getDeviceInfo();
     final model = info.model.trim();
     return DeviceDescription(
-      platform: switch (ClientHeadersProvider.clientPlatform) {
+      platform: switch (ClientPlatform.name) {
         'ios' => DevicePlatform.ios,
         'android' => DevicePlatform.android,
         _ => DevicePlatform.other,

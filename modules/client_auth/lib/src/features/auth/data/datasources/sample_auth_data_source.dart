@@ -1,8 +1,6 @@
 import 'package:client_auth/src/common/data/models/device_description.dart';
 import 'package:client_auth/src/common/data/models/session_tokens.dart';
 import 'package:client_auth/src/common/data/sample/sample_accounts.dart';
-import 'package:client_auth/src/common/data/sample/sample_api_error.dart';
-import 'package:client_auth/src/common/data/sample/sample_behavior.dart';
 import 'package:client_auth/src/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:client_auth/src/features/auth/data/datasources/sample_otp.dart';
 import 'package:client_auth/src/features/auth/data/models/account_restriction_model.dart';
@@ -34,7 +32,7 @@ class SampleAuthDataSource implements AuthRemoteDataSource, SampleDataSource {
   static const signInWithGoogleOp = 'auth.sign_in_with_google';
 
   final SampleAccounts accounts;
-  final SampleBehavior behavior = SampleBehavior();
+  final SampleCalls behavior = SampleCalls();
 
   /// The codes sent by this data source.
   final SampleOtpDesk codes = SampleOtpDesk(idPrefix: 'otp');
@@ -42,7 +40,7 @@ class SampleAuthDataSource implements AuthRemoteDataSource, SampleDataSource {
   @override
   Future<SmsCodeChallenge> requestSmsCode(String phone) async {
     await behavior.enter(requestSmsCodeOp);
-    return codes.request(phone, path: '/sample/auth/sms-codes');
+    return codes.request(phone);
   }
 
   @override
@@ -52,15 +50,12 @@ class SampleAuthDataSource implements AuthRemoteDataSource, SampleDataSource {
     required DeviceDescription device,
   }) async {
     await behavior.enter(verifySmsCodeOp);
-    const path = '/sample/auth/sms-codes/verify';
     final phone = codes.check(
       otpRequestId: otpRequestId,
       code: code,
-      path: path,
     );
     return _outcome(
       accounts.accountOfPhone(phone),
-      path: path,
       newIdentity: () => accounts.issueToken(phone: phone),
     );
   }
@@ -72,7 +67,7 @@ class SampleAuthDataSource implements AuthRemoteDataSource, SampleDataSource {
     required DeviceDescription device,
   }) async {
     await behavior.enter(signInWithAppleOp);
-    return _providerOutcome(SampleProvider.apple, '/sample/auth/apple');
+    return _providerOutcome(SampleProvider.apple);
   }
 
   @override
@@ -81,19 +76,16 @@ class SampleAuthDataSource implements AuthRemoteDataSource, SampleDataSource {
     required DeviceDescription device,
   }) async {
     await behavior.enter(signInWithGoogleOp);
-    return _providerOutcome(SampleProvider.google, '/sample/auth/google');
+    return _providerOutcome(SampleProvider.google);
   }
 
-  SignInResult _providerOutcome(SampleProvider provider, String path) =>
-      _outcome(
-        accounts.accountOfProvider(provider),
-        path: path,
-        newIdentity: () => accounts.issueToken(provider: provider),
-      );
+  SignInResult _providerOutcome(SampleProvider provider) => _outcome(
+    accounts.accountOfProvider(provider),
+    newIdentity: () => accounts.issueToken(provider: provider),
+  );
 
   SignInResult _outcome(
     SampleAccount? account, {
-    required String path,
     required String Function() newIdentity,
   }) {
     final now = clock.now();
@@ -104,8 +96,7 @@ class SampleAuthDataSource implements AuthRemoteDataSource, SampleDataSource {
       );
     }
     if (account.status == SampleAccountStatus.deletionPending) {
-      throw sampleApiError(
-        path: path,
+      throw SampleCalls.backendError(
         statusCode: 403,
         errorCode: 'ACCOUNT_DELETION_PENDING',
         deletionDueOn: account.deletionDueOn,
@@ -129,7 +120,6 @@ class SampleAuthDataSource implements AuthRemoteDataSource, SampleDataSource {
                   : RestrictionKind.suspended,
               reason: account.restrictionReason,
               blockedUntil: account.blockedUntil,
-              appealCaseId: account.appealCaseId,
             )
           : null,
     );

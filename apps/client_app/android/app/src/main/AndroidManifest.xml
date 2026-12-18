@@ -1,7 +1,4 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Approximate location only, asked at the first use of "near you"
-         (Story 103.9); the precise permission is deliberately not declared. -->
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
         android:label="${appName}"
         android:name="${applicationName}"
@@ -61,7 +58,7 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <!-- The system crop editor of the profile photos (Story 102.4). -->
+        <!-- The system crop editor of the profile photos. -->
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"
             android:screenOrientation="portrait"
@@ -76,11 +73,6 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
-        </intent>
-        <!-- "Add to calendar" opens the calendar app (BRQ-08 S3). -->
-        <intent>
-            <action android:name="android.intent.action.INSERT"/>
-            <data android:mimeType="vnd.android.cursor.item/event"/>
         </intent>
     </queries>
 </manifest>

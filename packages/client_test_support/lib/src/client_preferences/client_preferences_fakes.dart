@@ -8,6 +8,7 @@ import 'package:client_preferences/src/features/user_preferences/data/datasource
 import 'package:client_preferences/src/features/user_preferences/data/datasources/system_app_language_data_source.dart';
 import 'package:client_test_support/src/client_preferences/fake_system_app_language_data_source.dart';
 import 'package:client_test_support/src/testing/fake_aware_get_it_helper.dart';
+import 'package:core/core.dart' show SampleWorld;
 import 'package:get_it/get_it.dart';
 
 export 'package:client_preferences/src/features/legal_documents/data/datasources/sample_documents_data_source.dart';
@@ -33,7 +34,7 @@ export 'package:client_test_support/src/client_preferences/fake_system_app_langu
 /// instance is registered as the implementation of its contract and under its
 /// own type. Do not resolve module classes here.
 Future<void> registerClientPreferencesFakes(GetIt sl) async {
-  final settings = SampleSettingsDataSource();
+  final settings = SampleSettingsDataSource(sl<SampleWorld>());
   sl.registerSingleton<SampleSettingsDataSource>(settings);
   await registerFake<SettingsDataSource>(sl, settings);
 

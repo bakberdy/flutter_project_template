@@ -74,7 +74,7 @@ class RegistrationRepositoryImpl implements RegistrationRepository {
       model = '';
     }
     return DeviceDescription(
-      platform: switch (ClientHeadersProvider.clientPlatform) {
+      platform: switch (ClientPlatform.name) {
         'ios' => DevicePlatform.ios,
         'android' => DevicePlatform.android,
         _ => DevicePlatform.other,

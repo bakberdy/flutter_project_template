@@ -10,9 +10,9 @@ import '../../../../../support/product_harness.dart';
 /// Figma `Context=Profile` copy.
 RegistrationWall _wall({
   List<String> benefits = const [
-    'Профили и статистика организаторов',
-    'Запись на встречи и лист ожидания',
-    'Чаты встреч и напоминания',
+    'Личный профиль и настройки',
+    'Уведомления о важном',
+    'Доступ с любого устройства',
   ],
   VoidCallback? onRegister,
   VoidCallback? onSignIn,

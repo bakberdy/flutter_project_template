@@ -53,7 +53,9 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
   );
 
   final TextEditingController _controller = TextEditingController();
-  DsCountry _country = DsCountry.fallback;
+  DsCountry _country = DsCountry.forRegion(
+    WidgetsBinding.instance.platformDispatcher.locale.countryCode,
+  );
 
   @override
   void dispose() {

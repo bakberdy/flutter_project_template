@@ -1,12 +1,12 @@
 import 'package:shared/src/common/navigation/paths/client_path_builder.dart';
 
-/// Pages of the auth flows that other modules and the app open (BRQ-01).
+/// Pages of the auth flows that other modules and the app open.
 abstract final class ClientAuthPaths {
   /// A root path: the phone verification, pushed over the whole app (Story
   /// 101.4). It pops with `true` once the phone is verified.
   static const String phoneVerification = '/verify-phone';
 
-  /// A root path: the risk acknowledgment (Story 104.1). It pops with `true`
+  /// A root path: the risk acknowledgment. It pops with `true`
   /// once accepted.
   static const String riskAcknowledgment = '/risk-acknowledgment/:kind';
 

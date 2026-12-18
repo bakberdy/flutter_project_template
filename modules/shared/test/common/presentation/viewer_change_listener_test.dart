@@ -20,7 +20,7 @@ void main() {
     ),
   );
 
-  group('ViewerChangeListener (BRQ-01 S2, AC4)', () {
+  group('ViewerChangeListener', () {
     testWidgets('does not report the viewer it is mounted with', (
       tester,
     ) async {

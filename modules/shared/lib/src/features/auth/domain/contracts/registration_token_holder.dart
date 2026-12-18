@@ -1,8 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// The short-lived token of a verified number or provider identity that
-/// has no account yet (`registration_required`, BRQ-01 S3.4, S4.2), which
-/// the registration (S5) redeems.
+/// has no account yet (`registration_required`), which the registration redeems.
 class RegistrationToken extends Equatable {
   const RegistrationToken({required this.value, required this.expiresAt});
 

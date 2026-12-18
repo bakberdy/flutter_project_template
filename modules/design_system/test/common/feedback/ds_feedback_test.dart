@@ -392,7 +392,7 @@ void main() {
 
   group('DsBanner', () {
     const title = 'Подтвердите телефон';
-    const message = 'Чтобы создавать встречи, подтвердите номер телефона.';
+    const message = 'Чтобы продолжить, подтвердите номер телефона.';
 
     testWidgets('a running primary action loads on its button, same size, '
         'and ignores taps', (tester) async {

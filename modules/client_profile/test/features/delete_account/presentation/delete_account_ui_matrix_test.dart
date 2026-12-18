@@ -41,19 +41,16 @@ Finder _consequences() => find.byType(DsListGroup);
 final _matrix = <ShownWhen<ClientViewer>>[
   ShownWhen(
     'the consequences before anything is sent',
-    brq: 'Delete account',
     when: _withSession,
     finder: _consequences,
   ),
   ShownWhen(
     'the Delete account button',
-    brq: 'Delete account',
     when: _withSession,
     finder: _deleteButton,
   ),
   ShownWhen(
     'the load-failed state with Retry',
-    brq: 'Delete account',
     when: {_guest, _deletionPending, _deleted},
     finder: () => find.byType(DsAnswerPage),
   ),

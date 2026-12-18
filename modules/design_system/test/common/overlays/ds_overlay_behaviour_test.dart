@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/package_assets.dart';
 import 'overlay_harness.dart';
 
-const _title = 'Удалить встречу?';
+const _title = 'Удалить запись?';
 
 void main() {
   usePackageAssets();

@@ -15,10 +15,11 @@ class ClientAppLocalizationsEn extends ClientAppLocalizations {
   String get mainNavigationHome => 'Home';
 
   @override
-  String get homeTitle => 'Nothing here yet';
+  String get homeTitle => 'Your app starts here';
 
   @override
-  String get homeDescription => 'This is where your app starts.';
+  String get homeDescription =>
+      'Add your first feature with the module generator, then show it on this screen. The README explains where to begin.';
 
   @override
   String get mainNavigationNotifications => 'Notifications';

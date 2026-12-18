@@ -36,7 +36,6 @@ abstract final class AccountFolder {
   };
 
   static const String notificationTitle = 'Order shipped';
-  static const String notificationItem = 'Order 1024';
   static const String notificationMessage =
       'Your order is on its way and arrives tomorrow.';
   static const String notificationTime = '5 minutes ago';
@@ -123,11 +122,6 @@ abstract final class AccountFolder {
               options: NotificationType.values,
               labelBuilder: (value) => value.name,
             );
-            final showItem = context.knobs.boolean(
-              // Widgetbook knob name. hardcoded-ui-text: allow
-              label: 'Show item title',
-              initialValue: true,
-            );
             return ActionStage(
               width: ActionKnobs.width(context),
               child: SelectionValueHost<bool>(
@@ -135,7 +129,6 @@ abstract final class AccountFolder {
                 builder: (context, value, onChanged) => NotificationItem(
                   type: type,
                   title: notificationTitle,
-                  eventTitle: showItem ? notificationItem : null,
                   message: notificationMessage,
                   time: notificationTime,
                   read: value,

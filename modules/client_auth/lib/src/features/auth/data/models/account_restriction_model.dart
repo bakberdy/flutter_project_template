@@ -8,7 +8,6 @@ class AccountRestrictionModel extends Equatable {
     required this.kind,
     this.reason,
     this.blockedUntil,
-    this.appealCaseId,
   });
 
   final RestrictionKind kind;
@@ -18,8 +17,7 @@ class AccountRestrictionModel extends Equatable {
 
   /// Null for a restriction without an end.
   final DateTime? blockedUntil;
-  final String? appealCaseId;
 
   @override
-  List<Object?> get props => [kind, reason, blockedUntil, appealCaseId];
+  List<Object?> get props => [kind, reason, blockedUntil];
 }

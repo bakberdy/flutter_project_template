@@ -28,7 +28,7 @@ enum NotificationType {
 ///
 /// Row padding 16, gap 12, Corner/Medium: the glyph of [type], a column
 /// (gap 4) of [title] (`title/medium` while unread, `label/large` once
-/// read), [eventTitle] (`title/medium`), [message] (`body/medium`) and
+/// read), [message] (`body/medium`) and
 /// [time] (`body/small`, both `On Surface Variant`). Unread items sit on
 /// `Surface Container` with an 8 `Primary` dot at the end and are
 /// announced as unread; read items sit on `Surface`.
@@ -41,7 +41,6 @@ class NotificationItem extends StatelessWidget {
     required this.title,
     required this.message,
     required this.time,
-    this.eventTitle,
     this.read = false,
     this.onTap,
     super.key,
@@ -51,9 +50,6 @@ class NotificationItem extends StatelessWidget {
 
   /// The headline of the notification.
   final String title;
-
-  /// Figma `Event`; empty or null hides the line.
-  final String? eventTitle;
 
   /// Figma `Message`.
   final String message;
@@ -70,7 +66,6 @@ class NotificationItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.dsColors;
     final text = context.dsText;
-    final eventTitle = this.eventTitle;
     final onTap = this.onTap;
     const shape = DsShape.shapeMedium;
     final body = Ink(
@@ -93,13 +88,6 @@ class NotificationItem extends StatelessWidget {
                     style: (read ? text.labelLarge : text.titleMedium)
                         ?.copyWith(color: scheme.onSurface),
                   ),
-                  if (eventTitle != null && eventTitle.isNotEmpty)
-                    Text(
-                      eventTitle,
-                      style: text.titleMedium?.copyWith(
-                        color: scheme.onSurface,
-                      ),
-                    ),
                   Text(
                     message,
                     style: text.bodyMedium?.copyWith(

@@ -16,6 +16,7 @@ import 'package:client_profile/client_profile.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -25,6 +26,21 @@ import 'package:shared/shared.dart';
 
 import '../../../../../modules/design_system/test/support/package_assets.dart';
 import '../../support/route_stack.dart';
+
+/// Asks the test server, which refuses everything: the refresh fails and the
+/// session ends.
+class _ServerSessionRefresher implements SessionRefresher {
+  const _ServerSessionRefresher();
+
+  @override
+  Future<RefreshedSession> refresh({
+    required Dio dio,
+    required String refreshToken,
+  }) async {
+    await dio.post<void>('/session/refresh');
+    throw StateError('The test server refuses every request');
+  }
+}
 
 class _MockUserBloc extends Mock implements UserBloc {}
 
@@ -48,7 +64,6 @@ UserState _signedInAs(String id) => UserState(
   user: User(
     id: id,
     email: 'user@example.com',
-    role: UserRole.user,
     status: UserStatus.active,
     isVerified: true,
     createdAt: DateTime.utc(2026),
@@ -166,7 +181,12 @@ void main() {
     addTearDown(router.dispose);
     final pendingTabs = PendingTabSelection();
     addTearDown(pendingTabs.dispose);
-    factory = ApiClientFactory(tokenStorage: tokenStorage, talker: Talker());
+    factory = ApiClientFactory(
+      tokenStorage: tokenStorage,
+      talker: Talker(),
+      refresher: const _ServerSessionRefresher(),
+      errors: const SampleApiErrorInterpreter(),
+    );
     coordinator = SessionEndCoordinator(
       userBloc: userBloc,
       router: router,
@@ -206,13 +226,13 @@ void main() {
 
   /// A form pushed over the Home tab, the way a feature screen is.
   Future<void> openForm(WidgetTester tester) async {
-    Navigator.of(tester.element(find.text('Nothing here yet'))).push(
+    Navigator.of(tester.element(find.text('Your app starts here'))).push(
       MaterialPageRoute<void>(
         builder: (_) => const Scaffold(body: TextField(key: Key('form'))),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('form')), 'My meetup');
+    await tester.enterText(find.byKey(const Key('form')), 'My draft');
   }
 
   testWidgets('a forced sign-out forgets a held restriction', (tester) async {
@@ -236,7 +256,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Your session has expired'), findsOneWidget);
-    expect(find.text('My meetup'), findsOneWidget);
+    expect(find.text('My draft'), findsOneWidget);
 
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
@@ -253,7 +273,7 @@ void main() {
 
     expectRouteGone(router, AuthWrapperRoute.name);
     expect(find.widgetWithText(DsAppBar, 'Sign in'), findsNothing);
-    expect(find.text('My meetup'), findsOneWidget);
+    expect(find.text('My draft'), findsOneWidget);
     expect(
       tester.state(find.byType(MainNavigationScreen, skipOffstage: false)),
       same(shell),
@@ -364,8 +384,8 @@ void main() {
     userStates.add(_otherUser);
     await tester.pumpAndSettle();
 
-    expect(find.text('My meetup'), findsNothing);
-    expect(find.text('Nothing here yet'), findsOneWidget);
+    expect(find.text('My draft'), findsNothing);
+    expect(find.text('Your app starts here'), findsOneWidget);
     // The pending intent of the previous account is forgotten and the pages
     // above the shell close.
     expect(otherAccountSignIns, 1);
@@ -582,7 +602,7 @@ void main() {
             jsonEncode({
               'message': 'Unauthorized',
               'code': 401,
-              'details': {'status_code': 401, 'error_code': 'SESSION_REVOKED'},
+              'details': {'statusCode': 401, 'errorCode': 'SESSION_REVOKED'},
             }),
           );
         await request.response.close();

@@ -1,14 +1,17 @@
+import 'package:core/api/errors/api_error_interpreter.dart';
+import 'package:core/api/errors/status_api_error_interpreter.dart';
 import 'package:core/api/internal/extensions.dart';
 import 'package:core/api/models/api_exception.dart';
+import 'package:core/di/injection.dart';
 import 'package:core/domain/failures/failure.dart';
-import 'package:core/shared/mappers/http_error_mapper.dart';
-import 'package:core/shared/models/http_error_model.dart';
-import 'package:core/utils/typedef.dart';
 import 'package:dio/dio.dart';
 
 extension ExceptionX on Exception {
+  /// The failure this exception stands for. An error answer is read by the
+  /// [ApiErrorInterpreter] the app registered; without one only the status
+  /// code is used.
   Future<Failure> toFailure({required String source}) async {
-    // Generated `/v1` clients call Dio directly.
+    // A data source may call Dio directly.
     final e = switch (this) {
       final DioException dio => dio.toApiException(),
       final other => other,
@@ -19,14 +22,12 @@ extension ExceptionX on Exception {
         return clientFailure;
       }
 
-      // The body goes first: a 503 with a domain error code (for example
-      // OTP_DELIVERY_FAILED) keeps it; any other 503 is unavailability.
-      final error = _errorModel(e);
-      final statusCode = e.response?.statusCode ?? 0;
-      if (error != null &&
-          (statusCode != 503 || error.details?.errorCode != null)) {
-        return error.toFailure(source);
+      final response = e.response;
+      if (response != null) {
+        final answered = _interpreter.failureOf(response, source: source);
+        if (answered != null) return answered;
       }
+      final statusCode = response?.statusCode ?? 0;
       if (statusCode == 503) {
         return ServiceUnavailableFailure(
           source: source,
@@ -44,17 +45,9 @@ extension ExceptionX on Exception {
     return UnknownFailure(source: source);
   }
 
-  HttpErrorModel? _errorModel(ApiException e) {
-    final responseData = e.response?.data;
-    if (responseData is! DataMap) {
-      return null;
-    }
-    try {
-      return HttpErrorModel.fromJson(responseData);
-    } on Object catch (_) {
-      return null;
-    }
-  }
+  ApiErrorInterpreter get _interpreter => sl.isRegistered<ApiErrorInterpreter>()
+      ? sl<ApiErrorInterpreter>()
+      : const StatusApiErrorInterpreter();
 
   Failure? _clientApiFailure(ApiException e, String source) {
     return switch (e.type) {

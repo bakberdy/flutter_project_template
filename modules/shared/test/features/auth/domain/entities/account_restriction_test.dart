@@ -5,7 +5,6 @@ void main() {
   final user = User(
     id: 'user-1',
     email: '',
-    role: UserRole.user,
     status: UserStatus.suspended,
     isVerified: true,
     createdAt: DateTime.utc(2026),

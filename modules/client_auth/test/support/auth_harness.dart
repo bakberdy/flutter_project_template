@@ -52,8 +52,8 @@ const Map<String, Object?> signedInJson = {
 };
 
 const kzPhone = PhoneNumber(
-  dialCode: '+7',
-  nationalNumber: '7011234567',
+  dialCode: '+1',
+  nationalNumber: '2025550143',
   nationalLength: 10,
 );
 

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 /// Work other modules run while the session is still valid, just before
-/// this device signs out (for example removing the device's push token,
-/// BRQ-10 4.7, Story 110.2). The profile module runs them; each hook is
+/// this device signs out (for example removing the device's push token).
+/// The profile module runs them; each hook is
 /// best effort: a failure or a hook slower than [timeout] never blocks the
 /// sign-out.
 class SignOutHooks {

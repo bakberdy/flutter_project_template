@@ -242,6 +242,10 @@ abstract final class DsSize {
   static const double answerPageStatusSymbol = 64;
   static const double answerPageStatusIcon = 56;
 
+  /// Maximum width of the app's pages: on a wider screen (a tablet) the pages
+  /// stay this wide and centered instead of stretching.
+  static const double pageMaxWidth = 640;
+
   /// `Mobile/BottomSheet` maximum width.
   static const double bottomSheetMaxWidth = 640;
 
@@ -357,64 +361,20 @@ abstract final class DsSize {
   /// an unbounded row (Figma 408: the 440 reference width minus 16 sides).
   static const double scaffoldDefaultWidth = 408;
 
-  /// Bottom navigation frame height with the raised ⊕.
-  static const double bottomNavigationHeight = 108;
-
-  /// Height of the bottom navigation bar (without the bump); its corners are
-  /// Corner/ExtraLarge.
-  static const double bottomNavigationBarHeight = 80;
-
   /// Smallest and largest width of the bottom navigation.
   static const double bottomNavigationMinWidth = 288;
   static const double bottomNavigationMaxWidth = 480;
 
-  /// Width of the bump of the bottom navigation.
-  static const double bottomNavigationBumpWidth = 136;
-
   /// Height of the row of destinations of the bottom navigation.
   static const double bottomNavigationItemsHeight = 64;
-
-  /// Width kept free for ⊕ between the destinations.
-  static const double bottomNavigationCreateSlot = 72;
-
-  /// Diameter of the raised ⊕ of the bottom navigation.
-  static const double bottomNavigationCreateButton = 64;
-
-  /// `Add` glyph inside the raised ⊕.
-  static const double bottomNavigationCreateIcon = 28;
-
-  /// Top of the raised ⊕ in the 108 high frame.
-  static const double bottomNavigationCreateTop = 4;
-
-  /// Top of the ⊕ label in the 108 high frame.
-  static const double bottomNavigationCreateLabelTop = 78;
 
   /// Largest text scale of the bottom navigation, whose slots share the
   /// screen width; system tab bars stop growing too.
   static const double bottomNavigationMaxTextScale = 1.3;
 
-  /// Place glyph of a header.
-  static const double headerCityIcon = 20;
-
   /// Width of product rows and blocks; used only when the parent gives no
   /// width.
   static const double productListWidth = 408;
-
-  /// Width ÷ height of the cover of a profile header: 3 : 1.
-  static const double profileCoverAspect = 3;
-
-  /// `Surface` ring around the Extra Large avatar of a profile header.
-  static const double profileAvatarRing = 88;
-
-  /// How far the avatar ring reaches up into the cover, as a share of the
-  /// cover height.
-  static const double profileAvatarOverlapShare = 0.2;
-
-  /// Camera badge on the avatar of a profile header (own view).
-  static const double profileCameraBadge = 28;
-
-  /// Frame size of the default cover art.
-  static const Size coverArt = Size(440, 200);
 
   /// Fallback width of wide product panels.
   static const double productPanelWidth = 560;

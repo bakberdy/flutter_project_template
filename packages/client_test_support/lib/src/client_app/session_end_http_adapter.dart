@@ -7,7 +7,7 @@ import 'package:dio/dio.dart';
 /// and the backend error
 /// envelope of [errorCode] (`SESSION_EXPIRED`, `SESSION_REVOKED`,
 /// `REFRESH_TOKEN_INVALID`), so the real `AuthInterceptor` of the app ends the
-/// session the way a server does (BRQ-01 A18, A19; Story 101.5).
+/// session the way a server does.
 class SessionEndHttpAdapter implements HttpClientAdapter {
   SessionEndHttpAdapter(this.errorCode, {this.status = 401});
 
@@ -30,8 +30,8 @@ class SessionEndHttpAdapter implements HttpClientAdapter {
       'message': errorCode,
       'code': status,
       'details': {
-        'status_code': status,
-        'error_code': errorCode,
+        'statusCode': status,
+        'errorCode': errorCode,
         'type': 'none',
       },
     });

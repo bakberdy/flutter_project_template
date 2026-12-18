@@ -1,20 +1,23 @@
 import 'package:core/api/models/account_state_report.dart';
+import 'package:core/api/session/session_refresher.dart';
 import 'package:core/api/storage/token_storage.dart';
 import 'package:dio/dio.dart';
 
-/// Rotates the token pair with `POST /v1/auth/refresh` (contract
-/// `auth_refresh_token`): the refresh token goes in the body, the new pair
-/// comes back in `tokens` (`AuthRefreshResponse`).
+/// Rotates the token pair with the app's [SessionRefresher] and keeps the
+/// storage consistent.
 class AuthTokenRefresher {
-  AuthTokenRefresher(this._dio, this._tokenStorage, {this.onAccountState});
-
-  static const refreshPath = '/v1/auth/refresh';
+  AuthTokenRefresher(
+    this._dio,
+    this._tokenStorage,
+    this._refresher, {
+    this.onAccountState,
+  });
 
   final Dio _dio;
   final TokenStorage _tokenStorage;
+  final SessionRefresher _refresher;
 
-  /// Told about the `account_restriction` of a successful refresh (a
-  /// suspended or banned account keeps a restricted session, BRQ-01 A19).
+  /// Told about the account state a successful refresh reported.
   final Future<void> Function(AccountStateReport report)? onAccountState;
 
   Future<void> refresh() async {
@@ -23,39 +26,26 @@ class AuthTokenRefresher {
       throw StateError('No refresh token');
     }
 
-    final response = await _dio.post<Map<String, dynamic>>(
-      refreshPath,
-      data: {'refresh_token': refreshToken},
+    final session = await _refresher.refresh(
+      dio: _dio,
+      refreshToken: refreshToken,
     );
-
-    final tokens = response.data?['tokens'];
-    if (response.statusCode != 200 || tokens is! Map<String, dynamic>) {
-      throw StateError('Token refresh failed');
-    }
-
-    final newAccessToken = tokens['access_token'];
-    final newRefreshToken = tokens['refresh_token'];
-    if (newAccessToken is! String || newRefreshToken is! String) {
-      throw StateError('Missing tokens in the refresh response');
-    }
 
     // The refresh token is single use and rotated: the new one is written
     // first, and a failed write clears both instead of keeping the
     // consumed one.
     try {
-      await _tokenStorage.saveRefreshToken(newRefreshToken);
-      await _tokenStorage.saveAccessToken(newAccessToken);
+      await _tokenStorage.saveRefreshToken(session.refreshToken);
+      await _tokenStorage.saveAccessToken(session.accessToken);
     } on Object {
       await _tokenStorage.clearTokens();
       rethrow;
     }
 
-    final restriction = AccountRestrictionReport.fromRestriction(
-      response.data?['account_restriction'],
-    );
-    if (restriction != null) {
+    final state = session.accountState;
+    if (state != null) {
       try {
-        await onAccountState?.call(restriction);
+        await onAccountState?.call(state);
       } on Object {
         // A failing listener must not fail a refresh that succeeded.
       }

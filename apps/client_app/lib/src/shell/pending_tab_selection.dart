@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared/shared.dart';
 
 /// The main tab a resumed pending destination asks the shell to select
-/// (BRQ-01 S2, S11; Story 101.7, D4). The request stays until the shell
+///. The request stays until the shell
 /// takes it, so it also works when the shell is rebuilt first.
 class PendingTabSelection {
   final ValueNotifier<ClientMainTab?> _requested = ValueNotifier(null);

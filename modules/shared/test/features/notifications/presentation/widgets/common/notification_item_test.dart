@@ -6,12 +6,9 @@ import 'package:shared/shared.dart';
 import '../../../../../../../design_system/test/support/package_assets.dart';
 import '../../../../../support/product_harness.dart';
 
-const _event = 'Профиль';
-
 NotificationItem _item(
   NotificationType type, {
   bool read = false,
-  String? event = _event,
   VoidCallback? onTap,
 }) => NotificationItem(
   type: type,
@@ -21,7 +18,6 @@ NotificationItem _item(
     NotificationType.account => 'Профиль изменён',
     NotificationType.general => 'Новое сообщение',
   },
-  eventTitle: event,
   message: 'Мы обновили приложение. Подробности в настройках.',
   time: '5 минут назад',
   read: read,
@@ -90,16 +86,15 @@ void main() {
     );
   });
 
-  testWidgets('tap opens; unread is announced; no event hides the line', (
+  testWidgets('tap opens and unread is announced', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
     var taps = 0;
     await pumpProduct(
       tester,
-      _item(NotificationType.account, event: '', onTap: () => taps++),
+      _item(NotificationType.account, onTap: () => taps++),
     );
-    expect(find.text(_event), findsNothing);
     await tester.tap(item);
     expect(taps, 1);
     // One button that reads the texts and the unread state.
@@ -138,7 +133,6 @@ void main() {
       const NotificationItem(
         type: NotificationType.system,
         title: 'Қолданба жаңартылды',
-        eventTitle: 'Профиль',
         message: 'Қолданбаны жаңарттық. Толығырақ параметрлерде.',
         time: '5 минут бұрын',
       ),

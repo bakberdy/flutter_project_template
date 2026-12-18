@@ -53,7 +53,7 @@ Future<void> _pumpInline(
   double width = 440,
   double textScale = 1,
   int initialIndex = 0,
-  String? title = 'Фотографии встречи',
+  String? title = 'Фотографии',
 }) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
@@ -121,7 +121,7 @@ void main() {
         onClose: () => closed = true,
         onPageChanged: pages.add,
       );
-      expect(find.text('Фотографии встречи'), findsOneWidget);
+      expect(find.text('Фотографии'), findsOneWidget);
       expect(find.text('1 of 3'), findsOneWidget);
       expect(find.text('Подпись'), findsOneWidget);
       final viewport = tester.getRect(find.byType(PageView));

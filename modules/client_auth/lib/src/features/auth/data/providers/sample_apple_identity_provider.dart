@@ -1,4 +1,3 @@
-import 'package:client_auth/src/common/data/sample/sample_behavior.dart';
 import 'package:client_auth/src/features/auth/domain/entities/apple_credential.dart';
 import 'package:client_auth/src/features/auth/domain/entities/identity_provider.dart';
 import 'package:client_auth/src/features/auth/domain/failures/provider_sign_in_failure.dart';
@@ -14,7 +13,7 @@ class SampleAppleIdentityProvider
     implements AppleIdentityProvider, SampleDataSource {
   static const requestCredentialOp = 'apple_identity.request_credential';
 
-  final SampleBehavior behavior = SampleBehavior();
+  final SampleCalls behavior = SampleCalls();
 
   /// Whether the button is offered; null follows the platform.
   bool? available;

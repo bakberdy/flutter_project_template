@@ -1,8 +1,6 @@
 import 'package:client_auth/src/common/data/models/device_description.dart';
 import 'package:client_auth/src/common/data/models/session_tokens.dart';
 import 'package:client_auth/src/common/data/sample/sample_accounts.dart';
-import 'package:client_auth/src/common/data/sample/sample_api_error.dart';
-import 'package:client_auth/src/common/data/sample/sample_behavior.dart';
 import 'package:client_auth/src/common/data/sample/sample_consent_catalog.dart';
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart';
 import 'package:client_auth/src/features/registration/data/models/consent_grant_model.dart';
@@ -31,7 +29,7 @@ class SampleRegistrationDataSource
 
   final SampleAccounts accounts;
   final SampleConsentCatalog _catalog;
-  final SampleBehavior behavior = SampleBehavior();
+  final SampleCalls behavior = SampleCalls();
 
   /// Names (lower case) the sample refuses.
   final Set<String> refusedNames = {'admin'};
@@ -49,12 +47,11 @@ class SampleRegistrationDataSource
     required DeviceDescription device,
   }) async {
     await behavior.enter(registerOp);
-    const path = '/sample/users';
-    Never refuse(String errorCode, int statusCode) => throw sampleApiError(
-      path: path,
-      statusCode: statusCode,
-      errorCode: errorCode,
-    );
+    Never refuse(String errorCode, int statusCode) =>
+        throw SampleCalls.backendError(
+          statusCode: statusCode,
+          errorCode: errorCode,
+        );
 
     if (!accounts.isUsable(registrationToken)) {
       refuse('REGISTRATION_TOKEN_INVALID', 401);
@@ -76,6 +73,9 @@ class SampleRegistrationDataSource
       refuse('DISPLAY_NAME_NOT_ALLOWED', 422);
     }
     final account = accounts.register(registrationToken, name);
+    account.identity.grantedConsents
+      ..clear()
+      ..addAll(granted);
     accounts.signIn(account);
     registrations.add((displayName: name, consents: consents));
     return RegistrationResultModel(

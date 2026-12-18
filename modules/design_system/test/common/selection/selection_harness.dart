@@ -6,8 +6,8 @@ export '../actions/support/action_harness.dart' show isEllipsized, pumpAction;
 
 /// A label that wraps at every tested width.
 const longText =
-    'Получать уведомления о новых встречах рядом со мной, о заявках на '
-    'участие и об изменениях в расписании встреч, на которые я записан';
+    'Получать уведомления о новых записях, об ответах на мои заявки и об '
+    'изменениях в записях, на которые я подписан';
 
 /// A stretched column, the way a form gives a control its width.
 Widget stretched(Widget child) => Column(
