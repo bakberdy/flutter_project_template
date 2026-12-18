@@ -11,10 +11,12 @@ class HomeTabScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MainTabTickerMode(
-    child: DsStateView(
-      title: context.l10n.homeTitle,
-      description: context.l10n.homeDescription,
-      illustration: StatusIllustration.empty,
+    child: SafeArea(
+      child: DsStateView(
+        title: context.l10n.homeTitle,
+        description: context.l10n.homeDescription,
+        illustration: StatusIllustration.empty,
+      ),
     ),
   );
 }
