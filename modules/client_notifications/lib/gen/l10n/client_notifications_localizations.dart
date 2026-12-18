@@ -137,7 +137,7 @@ abstract class ClientNotificationsLocalizations {
   /// No description provided for @notificationsEmptyDescription.
   ///
   /// In en, this message translates to:
-  /// **'Changes to your events and requests will show up here.'**
+  /// **'Messages about the app and your account will show up here.'**
   String get notificationsEmptyDescription;
 
   /// No description provided for @notificationsOfflineBanner.
@@ -164,251 +164,161 @@ abstract class ClientNotificationsLocalizations {
   /// **'Try again'**
   String get notificationsRetry;
 
-  /// Snackbar when Mark all as read fails (BRQ-10 S3 step 2).
+  /// No description provided for @notificationsLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get notificationsLoadMore;
+
+  /// No description provided for @notificationsMarkAllFailed.
   ///
   /// In en, this message translates to:
   /// **'Couldn\'t mark the notifications as read. Try again.'**
   String get notificationsMarkAllFailed;
 
-  /// Story 110.2 push explanation (BRQ-10 S1 step 3, A1).
+  /// No description provided for @pushExplainTitle.
   ///
   /// In en, this message translates to:
   /// **'Turn on notifications'**
   String get pushExplainTitle;
 
-  /// Story 110.2 push explanation (BRQ-10 S1 step 3, A1).
+  /// Explains push before the OS permission dialog; {appName} is the app name.
   ///
   /// In en, this message translates to:
-  /// **'We\'ll let you know about your requests, changes to your events and remind you before they start.'**
-  String get pushExplainMessage;
+  /// **'{appName} will let you know about important changes, even when the app is closed.'**
+  String pushExplainMessage(String appName);
 
-  /// Story 110.2 push explanation (BRQ-10 S1 step 3, A1).
+  /// No description provided for @pushExplainEnable.
   ///
   /// In en, this message translates to:
   /// **'Turn on'**
   String get pushExplainEnable;
 
-  /// Story 110.2 push explanation (BRQ-10 S1 step 3, A1).
+  /// No description provided for @pushExplainLater.
   ///
   /// In en, this message translates to:
   /// **'Not now'**
   String get pushExplainLater;
 
-  /// Story 110.2 push denied banner (BRQ-10 S1 step 3, A1).
+  /// No description provided for @pushDeniedTitle.
   ///
   /// In en, this message translates to:
   /// **'Notifications are off'**
   String get pushDeniedTitle;
 
-  /// Story 110.2 push denied banner (BRQ-10 S1 step 3, A1).
+  /// No description provided for @pushDeniedMessage.
   ///
   /// In en, this message translates to:
   /// **'You\'ll still find everything here. To get notifications on your phone, turn them on in the system settings.'**
   String get pushDeniedMessage;
 
-  /// Story 110.2 push denied banner (BRQ-10 S1 step 3, A1).
+  /// No description provided for @pushDeniedOpenSettings.
   ///
   /// In en, this message translates to:
   /// **'Open settings'**
   String get pushDeniedOpenSettings;
 
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
+  /// No description provided for @notificationSettingsTitle.
   ///
   /// In en, this message translates to:
   /// **'Notification settings'**
   String get notificationSettingsTitle;
 
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
+  /// No description provided for @notificationSettingsOpen.
   ///
   /// In en, this message translates to:
   /// **'Notification settings'**
   String get notificationSettingsOpen;
 
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
+  /// No description provided for @notificationSettingsSaveFailed.
   ///
   /// In en, this message translates to:
   /// **'Couldn\'t save the change. Try again.'**
   String get notificationSettingsSaveFailed;
 
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
+  /// No description provided for @notificationSettingsOptionalHeader.
   ///
   /// In en, this message translates to:
   /// **'You choose'**
   String get notificationSettingsOptionalHeader;
 
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
+  /// No description provided for @notificationSettingsOptionalFooter.
   ///
   /// In en, this message translates to:
-  /// **'A type that is off sends no push and adds nothing to Notifications.'**
+  /// **'A kind that is off sends no push and adds nothing to Notifications.'**
   String get notificationSettingsOptionalFooter;
 
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
+  /// No description provided for @notificationSettingsLockedHeader.
   ///
   /// In en, this message translates to:
   /// **'Always on'**
   String get notificationSettingsLockedHeader;
 
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
+  /// No description provided for @notificationSettingsLockedFooter.
   ///
   /// In en, this message translates to:
-  /// **'These are about your account, your requests and changes to your events, so they stay on.'**
+  /// **'These are about the app and access to your account, so they stay on.'**
   String get notificationSettingsLockedFooter;
 
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
+  /// No description provided for @notificationSettingsAlwaysOn.
   ///
   /// In en, this message translates to:
   /// **'On'**
   String get notificationSettingsAlwaysOn;
 
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
+  /// No description provided for @notificationKindSystem.
   ///
   /// In en, this message translates to:
-  /// **'Recommendations and news'**
-  String get notificationSettingsMarketingLabel;
+  /// **'App messages'**
+  String get notificationKindSystem;
 
-  /// Consent C5 description; {count} is the 7-day limit (BRQ-10 R3).
+  /// No description provided for @notificationKindSecurity.
   ///
   /// In en, this message translates to:
-  /// **'Event picks and news from the app, at most {count} in 7 days.'**
-  String notificationSettingsMarketingDescription(int count);
+  /// **'Account access'**
+  String get notificationKindSecurity;
 
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
+  /// No description provided for @notificationKindAccount.
   ///
   /// In en, this message translates to:
-  /// **'We\'ve updated this consent'**
-  String get notificationSettingsMarketingResetTitle;
+  /// **'Account'**
+  String get notificationKindAccount;
 
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'Its text changed, so it was turned off. Tick the box again if you still want recommendations and news.'**
-  String get notificationSettingsMarketingResetMessage;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'Join requests to my events'**
-  String get notificationTypeJoinRequests;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'Answers to my requests'**
-  String get notificationTypeRequestAnswers;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'A place from the waitlist'**
-  String get notificationTypeWaitlist;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'Changes to my events'**
-  String get notificationTypeEventChanged;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'Cancelled events'**
-  String get notificationTypeEventCancelled;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'Reminder a day before'**
-  String get notificationTypeReminder24h;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'Reminder 2 hours before'**
-  String get notificationTypeReminder2h;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'Publication of my events'**
-  String get notificationTypeEventReview;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'Chat messages'**
-  String get notificationTypeChat;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'My complaints'**
-  String get notificationTypeCases;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'Moderation decisions'**
-  String get notificationTypeDecisions;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'Invitations to events'**
-  String get notificationTypeInvitations;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'Sign-ins and account'**
-  String get notificationTypeAccount;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'Download of my data'**
-  String get notificationTypeDataExport;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
-  ///
-  /// In en, this message translates to:
-  /// **'Reminder to mark who came'**
-  String get notificationTypeCheckOff;
-
-  /// Story 110.4 notification settings (BRQ-10 R1, S2).
+  /// No description provided for @notificationKindGeneral.
   ///
   /// In en, this message translates to:
   /// **'Other'**
-  String get notificationTypeOther;
+  String get notificationKindGeneral;
 
-  /// Title of the guest wall of the notifications tab.
+  /// No description provided for @notificationsWallTitle.
   ///
   /// In en, this message translates to:
   /// **'Your notifications will be here'**
   String get notificationsWallTitle;
 
-  /// Description under the title of the guest wall of the notifications tab.
+  /// No description provided for @notificationsWallDescription.
   ///
   /// In en, this message translates to:
-  /// **'After you register, changes to your meetups and replies to your requests and appeals will arrive here.'**
+  /// **'After you sign in, messages about the app and your account will arrive here.'**
   String get notificationsWallDescription;
 
-  /// What an account unlocks: a benefit row of the guest wall of the notifications tab.
+  /// No description provided for @notificationsWallBenefitSystem.
   ///
   /// In en, this message translates to:
-  /// **'Rescheduled and cancelled meetups'**
-  String get notificationsWallBenefitChanges;
+  /// **'News about the app'**
+  String get notificationsWallBenefitSystem;
 
-  /// What an account unlocks: a benefit row of the guest wall of the notifications tab.
+  /// No description provided for @notificationsWallBenefitSecurity.
   ///
   /// In en, this message translates to:
-  /// **'Replies to requests and appeals'**
-  String get notificationsWallBenefitReplies;
+  /// **'Alerts about sign-ins'**
+  String get notificationsWallBenefitSecurity;
 
-  /// What an account unlocks: a benefit row of the guest wall of the notifications tab.
+  /// No description provided for @notificationsWallBenefitAccount.
   ///
   /// In en, this message translates to:
-  /// **'Meetup invitations'**
-  String get notificationsWallBenefitInvitations;
+  /// **'Changes to your account'**
+  String get notificationsWallBenefitAccount;
 }
 
 class _ClientNotificationsLocalizationsDelegate

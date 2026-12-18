@@ -12,7 +12,7 @@ class ClientPreferencesLocalizationsEn extends ClientPreferencesLocalizations {
   ClientPreferencesLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get notificationsTitle => 'Notifications and sounds';
+  String get notificationsTitle => 'Notifications';
 
   @override
   String get appearanceTitle => 'Appearance';
@@ -54,32 +54,17 @@ class ClientPreferencesLocalizationsEn extends ClientPreferencesLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get settingsFeedTitle => 'Non-personalized feed';
-
-  @override
-  String get settingsFeedDescription =>
-      'Show events without using your interests to order them.';
-
-  @override
   String get settingsConsentsTitle => 'Your consents';
 
   @override
-  String get settingsConsentLocationLabel => 'Precise location';
-
-  @override
-  String get settingsConsentLocationDescription =>
-      'Use my precise location to show events near me.';
-
-  @override
-  String get settingsConsentMarketingLabel => 'Marketing messages';
-
-  @override
-  String settingsConsentMarketingDescription(int count) {
-    return 'Offers and news from the app, at most $count a week.';
-  }
+  String get settingsConsentReset =>
+      'The text of this consent changed, so it was switched off. Tick it again if you agree with the new text.';
 
   @override
   String get settingsLoadingTitle => 'Loading settings';
+
+  @override
+  String get settingsLoadingDescription => 'Just a moment.';
 
   @override
   String get settingsOfflineTitle => 'No connection';
@@ -91,68 +76,13 @@ class ClientPreferencesLocalizationsEn extends ClientPreferencesLocalizations {
   String get settingsRetry => 'Try again';
 
   @override
-  String get settingsLoadingDescription => 'Just a moment.';
-
-  @override
-  String get settingsConsentPersonalDataLabel => 'Personal data processing';
-
-  @override
-  String get settingsConsentPersonalDataDescription =>
-      'Needed to have an account. Withdrawing it deletes your account.';
-
-  @override
-  String get settingsWithdrawTitle => 'Withdraw this consent?';
-
-  @override
-  String get settingsWithdrawMessage =>
-      'Without it the app cannot keep your account. Continuing starts the deletion of your account; you will see what happens and confirm before anything is deleted.';
-
-  @override
-  String get settingsWithdrawContinue => 'Continue';
-
-  @override
-  String get settingsDeleteAccount => 'Delete account';
-
-  @override
-  String get dismiss => 'Cancel';
-
-  @override
-  String get settingsDownloadData => 'Download my data';
-
-  @override
-  String get settingsGuestTitle => 'Sign in to open settings';
-
-  @override
-  String get settingsGuestDescription => 'Settings belong to your account.';
-
-  @override
-  String get settingsGuestAction => 'Sign in';
-
-  @override
-  String get settingsConsentMarketingReset =>
-      'The text of this consent changed, so it was switched off. Tick it again if you agree with the new text.';
-
-  @override
-  String get settingsSignOut => 'Log out';
-
-  @override
-  String get settingsSignOutDialogTitle => 'Log out?';
-
-  @override
-  String get settingsSignOutDialogMessage =>
-      'You will need to sign in again to access your account.';
-
-  @override
-  String get settingsDevices => 'Devices';
+  String get settingsDocuments => 'Documents and rules';
 
   @override
   String get legalDocumentsTitle => 'Documents';
 
   @override
   String get legalDocumentTitle => 'Document';
-
-  @override
-  String get settingsDocuments => 'Documents and rules';
 
   @override
   String legalRowVersion(String version, String date) {
@@ -171,10 +101,6 @@ class ClientPreferencesLocalizationsEn extends ClientPreferencesLocalizations {
   String get legalSummaryTitle => 'What you need to know';
 
   @override
-  String get legalKazakhPrevails =>
-      'If the texts in different languages differ, the Kazakh text prevails.';
-
-  @override
   String get legalOfflineTitle => 'No network';
 
   @override
@@ -184,26 +110,6 @@ class ClientPreferencesLocalizationsEn extends ClientPreferencesLocalizations {
   String legalDocumentSaved(String version) {
     return 'Saved version $version is shown.';
   }
-
-  @override
-  String legalUpcomingTitle(String title) {
-    return 'New version: $title';
-  }
-
-  @override
-  String legalUpcomingMessage(int days, String date) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Effective from $date, in $days days.',
-      one: 'Effective from $date, in 1 day.',
-      zero: 'Effective from $date, today.',
-    );
-    return '$_temp0 See what changes.';
-  }
-
-  @override
-  String get legalUpcomingOpen => 'View';
 
   @override
   String get legalLoadingTitle => 'Loading documents';

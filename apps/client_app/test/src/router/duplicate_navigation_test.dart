@@ -8,12 +8,10 @@ import '../../support/path_navigation_harness.dart';
 
 void main() {
   final documentD1 = ClientPreferencesPaths.legalDocumentOf(
-    documentType: 'privacy_policy',
-    documentId: 'd1',
+    code: 'terms',
   );
   final documentD2 = ClientPreferencesPaths.legalDocumentOf(
-    documentType: 'privacy_policy',
-    documentId: 'd2',
+    code: 'privacy',
   );
 
   test('the page on top is not opened again', () async {

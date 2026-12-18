@@ -3,22 +3,23 @@ import 'dart:convert';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
-/// The last downloaded answers of the legal documents API, per language
-/// (BRQ-14 A4). They are public texts: nothing personal is stored.
+/// The last downloaded answers of the legal documents data source, per
+/// language, for reading without a connection. They are public texts: nothing
+/// personal is stored.
 abstract interface class LegalDocumentsLocalDataSource {
   Future<DataMap?> readList({required String languageCode});
 
   Future<void> writeList(DataMap json, {required String languageCode});
 
   Future<DataMap?> readDocument({
-    required String documentType,
+    required String code,
     required String languageCode,
   });
 
-  /// Replaces the saved version of [documentType].
+  /// Replaces the saved version of [code].
   Future<void> writeDocument(
     DataMap json, {
-    required String documentType,
+    required String code,
     required String languageCode,
   });
 }
@@ -33,8 +34,8 @@ class LegalDocumentsLocalDataSourceImpl
   static String _listKey(String languageCode) =>
       'legal_documents.list.$languageCode';
 
-  static String _documentKey(String documentType, String languageCode) =>
-      'legal_documents.document.$documentType.$languageCode';
+  static String _documentKey(String code, String languageCode) =>
+      'legal_documents.document.$code.$languageCode';
 
   @override
   Future<DataMap?> readList({required String languageCode}) =>
@@ -46,17 +47,17 @@ class LegalDocumentsLocalDataSourceImpl
 
   @override
   Future<DataMap?> readDocument({
-    required String documentType,
+    required String code,
     required String languageCode,
-  }) => _read(_documentKey(documentType, languageCode));
+  }) => _read(_documentKey(code, languageCode));
 
   @override
   Future<void> writeDocument(
     DataMap json, {
-    required String documentType,
+    required String code,
     required String languageCode,
   }) => _storage.write(
-    key: _documentKey(documentType, languageCode),
+    key: _documentKey(code, languageCode),
     value: jsonEncode(json),
   );
 

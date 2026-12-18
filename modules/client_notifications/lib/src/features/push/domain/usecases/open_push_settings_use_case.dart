@@ -3,7 +3,7 @@ import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
 /// "Open settings" on the denied banner: the OS notification settings of
-/// the app (BRQ-10 A1).
+/// the app.
 @lazySingleton
 class OpenPushSettingsUseCase extends UseCase<void, NoParams> {
   OpenPushSettingsUseCase(this._gateway);

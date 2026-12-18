@@ -1,3 +1,4 @@
+import 'package:brand/brand_config.dart';
 import 'package:client_notifications/src/common/presentation/extensions/client_notifications_context_x.dart';
 import 'package:client_notifications/src/features/push/domain/entities/push_prompt.dart';
 import 'package:client_notifications/src/features/push/presentation/blocs/push_prompt_bloc.dart';
@@ -7,7 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// Above the notification list (BRQ-10 S1 step 3, A1): the explanation shown
+/// Above the notification list: the explanation shown
 /// before the OS permission dialog, or one banner on how to turn push on
 /// when it is off in the OS. Checked again when the app returns from the
 /// system settings. Shows nothing without its bloc in the container (a test
@@ -70,7 +71,7 @@ class _PromptBodyState extends State<_PromptBody> with WidgetsBindingObserver {
               padding: padding,
               child: DsBanner(
                 title: l10n.pushExplainTitle,
-                message: l10n.pushExplainMessage,
+                message: l10n.pushExplainMessage(BrandConfig.appName),
                 icon: DsIcons.bell,
                 primaryActionLabel: l10n.pushExplainEnable,
                 primaryActionLoading: state.busy,

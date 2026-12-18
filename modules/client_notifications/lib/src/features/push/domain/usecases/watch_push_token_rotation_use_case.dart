@@ -7,8 +7,8 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-/// Registers the new token each time FCM rotates it, while a user is signed
-/// in (contract: "when FCM rotates the token"). Emits whether it was stored.
+/// Registers the new token each time the provider rotates it, while a user is
+/// signed in. Emits whether it was stored.
 @lazySingleton
 class WatchPushTokenRotationUseCase
     implements StreamUseCase<bool, PushWatchParams> {

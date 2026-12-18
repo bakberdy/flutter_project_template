@@ -1,6 +1,6 @@
-import 'package:client_notifications/src/features/notification_center/data/datasources/notification_remote_data_source.dart';
+import 'package:client_notifications/src/features/notification_center/data/datasources/notification_data_source.dart';
 import 'package:client_notifications/src/features/notification_center/data/mappers/notification_mapper.dart';
-import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
+import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
 import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -8,41 +8,40 @@ import 'package:injectable/injectable.dart';
 
 @Singleton(as: NotificationRepository)
 class NotificationRepositoryImpl implements NotificationRepository {
-  NotificationRepositoryImpl(this._remote);
+  NotificationRepositoryImpl(this._dataSource);
 
-  static const _pageSize = 50;
+  /// The number of items in a page.
+  static const pageSize = 20;
 
-  /// The center keeps 30 days; a runaway server answer stops here.
-  static const _maxPages = 10;
-
-  final NotificationRemoteDataSource _remote;
+  final NotificationDataSource _dataSource;
 
   @override
-  FutureEither<List<AppNotification>> list() => _call('list', () async {
-    final items = <AppNotification>[];
-    for (var page = 1; page <= _maxPages; page++) {
-      final json = await _remote.list(page: page, limit: _pageSize);
-      items.addAll(NotificationMapper.page(json));
-      if (!NotificationMapper.hasNext(json)) break;
-    }
-    return items;
+  FutureEither<NotificationList> page({
+    required String languageCode,
+    String? cursor,
+  }) => _call('page', () async {
+    final page = await _dataSource.list(
+      languageCode: languageCode,
+      limit: pageSize,
+      cursor: cursor,
+    );
+    return NotificationList(
+      items: [for (final model in page.items) model.toEntity()],
+      nextCursor: page.nextCursor,
+    );
   });
 
   @override
-  FutureEither<int> markRead(String notificationId) => _call(
-    'markRead',
-    () async => _count(await _remote.markRead(notificationId)),
-  );
+  FutureEither<int> markRead(String notificationId) =>
+      _call('markRead', () => _dataSource.markRead(notificationId));
 
   @override
   FutureEither<int> markAllRead() =>
-      _call('markAllRead', () async => _count(await _remote.markAllRead()));
+      _call('markAllRead', _dataSource.markAllRead);
 
   @override
   FutureEither<int> unreadCount() =>
-      _call('unreadCount', () async => _count(await _remote.unreadCount()));
-
-  int _count(DataMap json) => json['unread_count'] as int? ?? 0;
+      _call('unreadCount', _dataSource.unreadCount);
 
   Future<Either<Failure, T>> _call<T>(
     String operation,

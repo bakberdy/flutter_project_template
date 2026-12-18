@@ -62,8 +62,7 @@ void main() {
 
   group('the legal documents', () {
     final documentPath = ClientPreferencesPaths.legalDocumentOf(
-      documentType: 'privacy_policy',
-      documentId: 'd-1',
+      code: 'privacy',
     );
 
     test('the list resolves and is open to a guest', () async {
@@ -82,8 +81,7 @@ void main() {
       final match = harness.match(documentPath);
 
       expect(match.name, LegalDocumentRoute.name);
-      expect(match.params.getString('documentType'), 'privacy_policy');
-      expect(match.params.getString('documentId'), 'd-1');
+      expect(match.params.getString('code'), 'privacy');
       expect(await harness.navigate(documentPath), isTrue);
       verifyNever(() => harness.stack.pushPath<Object?>(any()));
     });

@@ -12,8 +12,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The legal documents (BRQ-14 S2, A4, AC5): opened from Settings, and by a
-/// guest from the registration wall and the sign-in screen without signing in.
+/// The legal documents: opened from Settings, and without signing in from the
+/// sign-in and registration screens.
 @RoutePage()
 class LegalDocumentsScreen extends StatelessWidget implements AutoRouteWrapper {
   const LegalDocumentsScreen({super.key});
@@ -59,10 +59,7 @@ class LegalDocumentsScreen extends StatelessWidget implements AutoRouteWrapper {
               list: list,
               onOpen: (document) => unawaited(
                 context.router.pushPath(
-                  ClientPreferencesPaths.legalDocumentOf(
-                    documentType: document.documentType,
-                    documentId: document.documentId,
-                  ),
+                  ClientPreferencesPaths.legalDocumentOf(code: document.code),
                 ),
               ),
             );

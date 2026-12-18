@@ -8,10 +8,9 @@ import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-/// Pushes received while the app is open (Story 110.2): no system banner;
-/// each one re-reads the unread count for the Notifications badge and fires
-/// the [PushReceivedSignal], so an open center reloads. Chat pushes are
-/// counted on My events, not here (BRQ-10 R6).
+/// Pushes received while the app is open: no system banner; each one
+/// re-reads the unread count for the Notifications badge and fires the
+/// [PushReceivedSignal], so an open center reloads.
 @lazySingleton
 class WatchForegroundPushUseCase
     implements StreamUseCase<PushMessage, NoParams> {

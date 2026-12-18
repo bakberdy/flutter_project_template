@@ -2,48 +2,46 @@ import 'package:client_notifications/src/common/domain/entities/notification_kin
 import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:equatable/equatable.dart';
 
-/// One item of the notification center (contract `NotificationItem`).
+/// One item of the notification center.
 class AppNotification extends Equatable {
   const AppNotification({
     required this.id,
-    required this.type,
+    required this.kind,
     required this.title,
     required this.message,
-    required this.target,
     required this.createdAt,
     required this.isRead,
-    this.eventTitle,
+    this.target,
   });
 
   final String id;
-  final NotificationKind type;
+  final NotificationKind kind;
   final String title;
   final String message;
-  final String? eventTitle;
-  final NotificationTarget target;
   final DateTime createdAt;
   final bool isRead;
 
+  /// Where the notification leads; null when it leads nowhere.
+  final NotificationTarget? target;
+
   AppNotification asRead() => AppNotification(
     id: id,
-    type: type,
+    kind: kind,
     title: title,
     message: message,
-    eventTitle: eventTitle,
-    target: target,
     createdAt: createdAt,
     isRead: true,
+    target: target,
   );
 
   @override
   List<Object?> get props => [
     id,
-    type,
+    kind,
     title,
     message,
-    eventTitle,
-    target,
     createdAt,
     isRead,
+    target,
   ];
 }

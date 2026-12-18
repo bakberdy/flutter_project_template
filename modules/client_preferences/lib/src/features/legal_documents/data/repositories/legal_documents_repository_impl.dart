@@ -1,8 +1,10 @@
+import 'package:client_preferences/src/features/legal_documents/data/datasources/legal_documents_data_source.dart';
 import 'package:client_preferences/src/features/legal_documents/data/datasources/legal_documents_local_data_source.dart';
-import 'package:client_preferences/src/features/legal_documents/data/datasources/published_legal_documents_remote_data_source.dart';
-import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_model/legal_document_model.dart';
-import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_summary_model/legal_document_summary_model.dart';
+import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_model.dart';
+import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_summary_model.dart';
+import 'package:client_preferences/src/features/legal_documents/domain/entities/legal_document.dart';
 import 'package:client_preferences/src/features/legal_documents/domain/entities/legal_document_details.dart';
+import 'package:client_preferences/src/features/legal_documents/domain/entities/legal_document_summary.dart';
 import 'package:client_preferences/src/features/legal_documents/domain/entities/legal_documents_list.dart';
 import 'package:client_preferences/src/features/legal_documents/domain/repositories/legal_documents_repository.dart';
 import 'package:core/core.dart';
@@ -13,81 +15,91 @@ import 'package:injectable/injectable.dart';
 class LegalDocumentsRepositoryImpl implements LegalDocumentsRepository {
   LegalDocumentsRepositoryImpl(this._remote, this._local);
 
-  final PublishedLegalDocumentsRemoteDataSource _remote;
+  final LegalDocumentsDataSource _remote;
   final LegalDocumentsLocalDataSource _local;
 
   @override
   FutureEither<LegalDocumentsList> list({required String languageCode}) =>
       _load(
         'list',
-        fetch: () => _remote.listCurrent(languageCode: languageCode),
-        decode: _decodeList,
-        save: (json, _) => _local.writeList(json, languageCode: languageCode),
+        fetch: () async {
+          final models = await _remote.list(languageCode: languageCode);
+          return {
+            'items': [for (final model in models) model.toJson()],
+          };
+        },
+        decode: (json, {required isSaved}) => LegalDocumentsList(
+          documents: [
+            for (final item in json['items'] as List<dynamic>)
+              _summary(
+                LegalDocumentSummaryModel.fromJson(
+                  item as Map<String, dynamic>,
+                ),
+              ),
+          ],
+          isSaved: isSaved,
+        ),
+        save: (json) => _local.writeList(json, languageCode: languageCode),
         readSaved: () => _local.readList(languageCode: languageCode),
       );
 
   @override
   FutureEither<LegalDocumentDetails> document({
-    required String documentType,
-    required String documentId,
+    required String code,
     required String languageCode,
   }) => _load(
     'document',
-    fetch: () =>
-        _remote.get(documentId: documentId, languageCode: languageCode),
-    decode: _decodeDocument,
-    save: (json, details) async {
-      // An announced version is read ahead of its date: it must not replace
-      // the saved version in force.
-      if (!details.document.isEffective) return;
-      await _local.writeDocument(
-        json,
-        documentType: documentType,
-        languageCode: languageCode,
-      );
-    },
-    readSaved: () => _local.readDocument(
-      documentType: documentType,
-      languageCode: languageCode,
+    fetch: () async =>
+        (await _remote.get(code: code, languageCode: languageCode)).toJson(),
+    decode: (json, {required isSaved}) => LegalDocumentDetails(
+      document: _document(LegalDocumentModel.fromJson(json), languageCode),
+      isSaved: isSaved,
     ),
+    save: (json) =>
+        _local.writeDocument(json, code: code, languageCode: languageCode),
+    readSaved: () =>
+        _local.readDocument(code: code, languageCode: languageCode),
   );
 
-  static LegalDocumentsList _decodeList(
-    DataMap json, {
-    required bool isSaved,
-  }) => LegalDocumentsList(
-    documents: [
-      for (final item in json['items'] as List<dynamic>)
-        LegalDocumentSummaryModel.fromJson(item as DataMap),
-    ],
-    isSaved: isSaved,
-  );
+  static LegalDocumentSummary _summary(LegalDocumentSummaryModel model) =>
+      LegalDocumentSummary(
+        code: model.code,
+        version: model.version,
+        title: model.title,
+        effectiveAt: model.effectiveAt,
+      );
 
-  static LegalDocumentDetails _decodeDocument(
-    DataMap json, {
-    required bool isSaved,
-  }) => LegalDocumentDetails(
-    document: LegalDocumentModel.fromJson(json),
-    isSaved: isSaved,
-  );
+  static LegalDocument _document(LegalDocumentModel model, String language) =>
+      LegalDocument(
+        code: model.code,
+        language: language,
+        version: model.version,
+        title: model.title,
+        summary: model.summary,
+        body: model.body,
+        effectiveAt: model.effectiveAt,
+      );
 
   /// Downloads and saves; without a connection answers with what was saved.
   FutureEither<T> _load<T>(
     String operation, {
     required Future<DataMap> Function() fetch,
     required T Function(DataMap json, {required bool isSaved}) decode,
-    required Future<void> Function(DataMap json, T value) save,
+    required Future<void> Function(DataMap json) save,
     required Future<DataMap?> Function() readSaved,
   }) async {
     final source = '$runtimeType.$operation';
     try {
       final json = await fetch();
       final value = decode(json, isSaved: false);
-      await _ignoringErrors(() => save(json, value));
+      await _ignoringErrors(() async {
+        await save(json);
+        return null;
+      });
       return Right(value);
     } on Object catch (error) {
-      // A response that does not match the contract makes the decoders throw
-      // errors, not exceptions.
+      // A data source that returns a malformed model throws errors, not
+      // exceptions.
       final failure = error is Exception
           ? await error.toFailure(source: source)
           : InvalidResponseFailure(source: source);

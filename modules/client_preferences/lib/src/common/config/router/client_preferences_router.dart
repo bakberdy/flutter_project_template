@@ -18,8 +18,8 @@ class ClientPreferencesRouter extends RootStackRouter {
   ];
 }
 
-/// Over the whole app, opened by path: the legal documents, for a guest as
-/// well (BRQ-14 S2.4).
+/// Over the whole app, opened by path: the legal documents, also without a
+/// signed-in user.
 final List<AutoRoute> clientPreferencesLegalRoutes = [
   AutoRoute(
     page: LegalDocumentsRoute.page,

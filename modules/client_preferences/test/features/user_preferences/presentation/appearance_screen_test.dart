@@ -1,5 +1,4 @@
-// The appearance screen (spec-102-5, row "Appearance"): the theme is a device
-// setting (decision D3: the contract has no theme), so nothing is sent.
+// The appearance screen: the theme is a device setting, so nothing is sent.
 import 'package:client_preferences/client_preferences.dart';
 import 'package:client_preferences/src/common/config/constants/client_preferences_constants.dart';
 import 'package:client_preferences/src/features/user_preferences/data/datasources/user_preferences_local_data_source.dart';
@@ -77,9 +76,7 @@ void main() {
       expect(_selected(tester, _row(title(l10n))), isTrue);
       expect(_selected(tester, _row(l10n.themeSystem)), isFalse);
       expect(await _stored(), theme.name);
-      final calls = FakeCallControl.instance;
-      expect(calls.calls(FakeSettingsRemoteDataSource.updateSettingsOp), 0);
-      expect(calls.calls(FakeSettingsRemoteDataSource.recordConsentOp), 0);
+      expect(sl<SampleSettingsDataSource>().calls.totalCalls, 0);
       expect(find.byType(SnackBar), findsNothing);
     });
   }

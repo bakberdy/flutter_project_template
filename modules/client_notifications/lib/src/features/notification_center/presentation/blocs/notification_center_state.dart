@@ -6,6 +6,9 @@ class NotificationCenterState extends Equatable {
   const NotificationCenterState({
     this.status = NotificationCenterStatus.loading,
     this.items = const [],
+    this.nextCursor,
+    this.loadingMore = false,
+    this.loadMoreFailed = false,
     this.fromCache = false,
     this.failure,
     this.opening,
@@ -15,25 +18,38 @@ class NotificationCenterState extends Equatable {
 
   final NotificationCenterStatus status;
 
-  /// Newest first.
+  /// Newest first, every page read so far.
   final List<AppNotification> items;
 
-  /// The list is the copy kept on the device (BRQ-10 A9).
+  /// The cursor of the next page; null when every page was read.
+  final String? nextCursor;
+
+  /// The next page is on its way.
+  final bool loadingMore;
+
+  /// The last read of the next page failed; the list stays as it was.
+  final bool loadMoreFailed;
+
+  /// The list is the copy kept on the device.
   final bool fromCache;
   final Failure? failure;
 
   /// The screen a tap opens, once.
   final String? opening;
 
-  /// "Mark all as read" is on its way.
+  /// "Read all" is on its way.
   final bool markingAll;
 
-  /// "Mark all as read" failed; shown once.
+  /// "Read all" failed; shown once.
   final bool markAllFailed;
 
   NotificationCenterState copyWith({
     NotificationCenterStatus? status,
     List<AppNotification>? items,
+    String? nextCursor,
+    bool clearNextCursor = false,
+    bool? loadingMore,
+    bool? loadMoreFailed,
     bool? fromCache,
     Failure? failure,
     String? opening,
@@ -43,6 +59,9 @@ class NotificationCenterState extends Equatable {
   }) => NotificationCenterState(
     status: status ?? this.status,
     items: items ?? this.items,
+    nextCursor: clearNextCursor ? null : nextCursor ?? this.nextCursor,
+    loadingMore: loadingMore ?? this.loadingMore,
+    loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
     fromCache: fromCache ?? this.fromCache,
     failure: status == NotificationCenterStatus.ready
         ? null
@@ -56,6 +75,9 @@ class NotificationCenterState extends Equatable {
   List<Object?> get props => [
     status,
     items,
+    nextCursor,
+    loadingMore,
+    loadMoreFailed,
     fromCache,
     failure,
     opening,

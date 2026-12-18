@@ -14,12 +14,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The Notifications tab of a signed-in user (BRQ-10 S3): the last 30 days,
-/// newest first, grouped Today / Earlier, unread highlighted. A tap marks the
-/// item read and opens its target through the route contracts. [banner]
-/// (the push explanation or denied banner, Story 110.2) sits above the
-/// list. A push received while the center is open reloads it, and so does a
-/// new interface language: the server writes the texts (BRQ-14 AC2).
+/// The Notifications tab of a signed-in user: newest first, grouped Today /
+/// Earlier, unread highlighted, read page by page as the list is scrolled. A
+/// tap marks the item read and opens its target. [banner] (the push
+/// explanation or denied banner) sits above the list. A push received while
+/// the center is open reloads it, and so does a new interface language: the
+/// data source writes the texts.
 class NotificationCenterView extends StatelessWidget {
   const NotificationCenterView({required this.userId, this.banner, super.key});
 
@@ -27,28 +27,34 @@ class NotificationCenterView extends StatelessWidget {
   final Widget? banner;
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    key: ValueKey(userId),
-    create: (context) =>
-        context.di<NotificationCenterBloc>(param1: userId)
-          ..add(const NotificationCenterStarted()),
-    child: InterfaceLanguageListener(
-      onChanged: (context, _) => context.read<NotificationCenterBloc>().add(
-        const NotificationCenterStarted(),
-      ),
-      // Opened again: the list and the tab badge are read anew (BRQ-10 S1,
-      // AC9).
-      child: ScreenReturnListener(
-        onReturn: (context) => context.read<NotificationCenterBloc>().add(
-          const NotificationCenterStarted(silent: true),
+  Widget build(BuildContext context) {
+    final languageCode = context.l10n.localeName;
+    return BlocProvider(
+      key: ValueKey(userId),
+      create: (context) =>
+          context.di<NotificationCenterBloc>(param1: userId)
+            ..add(NotificationCenterStarted(languageCode: languageCode)),
+      child: InterfaceLanguageListener(
+        onChanged: (context, languageCode) =>
+            context.read<NotificationCenterBloc>().add(
+              NotificationCenterStarted(languageCode: languageCode),
+            ),
+        // Opened again: the list and the tab badge are read anew.
+        child: ScreenReturnListener(
+          onReturn: (context) => context.read<NotificationCenterBloc>().add(
+            NotificationCenterStarted(
+              languageCode: context.l10n.localeName,
+              silent: true,
+            ),
+          ),
+          child: _ReloadOnPush(child: _CenterBody(banner: banner)),
         ),
-        child: _ReloadOnPush(child: _CenterBody(banner: banner)),
       ),
-    ),
-  );
+    );
+  }
 }
 
-/// Reloads the list when a push arrives while the app is open (Story 110.2).
+/// Reloads the list when a push arrives while the app is open.
 class _ReloadOnPush extends StatefulWidget {
   const _ReloadOnPush({required this.child});
 
@@ -78,7 +84,7 @@ class _ReloadOnPushState extends State<_ReloadOnPush> {
   void _reload() {
     if (!mounted) return;
     context.read<NotificationCenterBloc>().add(
-      const NotificationCenterStarted(),
+      NotificationCenterStarted(languageCode: context.l10n.localeName),
     );
   }
 
@@ -181,7 +187,7 @@ class _Header extends StatelessWidget {
         builder: (context, constraints) =>
             _stacks(context, constraints.maxWidth, canMarkAll || markingAll)
             // The actions move under the title, at the end edge, at large
-            // text (200 % on a phone width, NFR-06) and when the title and
+            // text (200 % on a phone width) and when the title and
             // the whole mark-all label do not fit on one line (Kazakh).
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -314,7 +320,7 @@ class _Content extends StatelessWidget {
             description: context.l10n.notificationsLoadFailedDescription,
             actionLabel: context.l10n.notificationsRetry,
             onAction: () => context.read<NotificationCenterBloc>().add(
-              const NotificationCenterStarted(),
+              NotificationCenterStarted(languageCode: context.l10n.localeName),
             ),
             actionLoading: state.status == NotificationCenterStatus.loading,
           ),
@@ -339,18 +345,19 @@ class _Content extends StatelessWidget {
             ),
           );
         }
-        return _Groups(items: state.items);
+        return _Groups(state: state);
     }
   }
 }
 
 class _Groups extends StatelessWidget {
-  const _Groups({required this.items});
+  const _Groups({required this.state});
 
-  final List<AppNotification> items;
+  final NotificationCenterState state;
 
   @override
   Widget build(BuildContext context) {
+    final items = state.items;
     final now = clock.now();
     final today = items.where((i) => isToday(i.createdAt, now)).toList();
     final earlier = items.where((i) => !isToday(i.createdAt, now)).toList();
@@ -366,18 +373,59 @@ class _Groups extends StatelessWidget {
       ],
     ];
     return _PullToRefresh(
-      builder: (physics) => ListView(
-        physics: physics,
-        // The list runs under the floating main navigation; the inset lets
-        // its end scroll above the bar.
-        padding: EdgeInsets.only(
-          bottom: DsSpacing.spacing24 + MediaQuery.paddingOf(context).bottom,
+      builder: (physics) => NotificationListener<ScrollNotification>(
+        // The next page is read a little before the end of the list.
+        onNotification: (notification) {
+          final metrics = notification.metrics;
+          if (state.nextCursor != null &&
+              !state.loadingMore &&
+              !state.loadMoreFailed &&
+              metrics.extentAfter < _nextPageDistance) {
+            context.read<NotificationCenterBloc>().add(
+              NotificationNextPageRequested(
+                languageCode: context.l10n.localeName,
+              ),
+            );
+          }
+          return false;
+        },
+        child: ListView(
+          physics: physics,
+          // The list runs under the floating main navigation; the inset lets
+          // its end scroll above the bar.
+          padding: EdgeInsets.only(
+            bottom: DsSpacing.spacing24 + MediaQuery.paddingOf(context).bottom,
+          ),
+          children: [
+            ...rows,
+            if (state.loadingMore)
+              const Padding(
+                padding: EdgeInsets.all(DsSpacing.spacing16),
+                child: Center(child: DsProgress(type: DsProgressType.circular)),
+              ),
+            if (state.loadMoreFailed)
+              Padding(
+                padding: const EdgeInsets.all(DsSpacing.spacing16),
+                child: DsButton(
+                  label: context.l10n.notificationsLoadMore,
+                  type: DsButtonType.text,
+                  expand: false,
+                  onPressed: () => context.read<NotificationCenterBloc>().add(
+                    NotificationNextPageRequested(
+                      languageCode: context.l10n.localeName,
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
-        children: rows,
       ),
     );
   }
 }
+
+/// How far from the end of the list the next page is read, in pixels.
+const double _nextPageDistance = 400;
 
 /// Pull to refresh of the list; the spinner opens below the header. The
 /// reload has no loading flag, so the spinner ends with the next state, or
@@ -391,7 +439,7 @@ class _PullToRefresh extends StatelessWidget {
   Widget build(BuildContext context) => DsRefreshIndicator(
     onRefresh: () async {
       final bloc = context.read<NotificationCenterBloc>()
-        ..add(const NotificationCenterStarted());
+        ..add(NotificationCenterStarted(languageCode: context.l10n.localeName));
       await bloc.stream.first.timeout(
         _refreshTimeout,
         onTimeout: () => bloc.state,
@@ -446,9 +494,8 @@ class _Row extends StatelessWidget {
       vertical: DsSpacing.spacing4,
     ),
     child: NotificationItem(
-      type: item.type.glyph,
+      type: item.kind.glyph,
       title: item.title,
-      eventTitle: item.eventTitle,
       message: item.message,
       time: notificationTimeLabel(item.createdAt, now, locale),
       read: item.isRead,

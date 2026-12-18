@@ -104,55 +104,55 @@ abstract class ClientPreferencesLocalizations {
     Locale('ru'),
   ];
 
-  /// No description provided for @notificationsTitle.
+  /// Row that opens the notification settings.
   ///
   /// In en, this message translates to:
-  /// **'Notifications and sounds'**
+  /// **'Notifications'**
   String get notificationsTitle;
 
-  /// No description provided for @appearanceTitle.
+  /// Row and title of the theme screen.
   ///
   /// In en, this message translates to:
   /// **'Appearance'**
   String get appearanceTitle;
 
-  /// No description provided for @themeSystem.
+  /// Theme option that follows the device.
   ///
   /// In en, this message translates to:
   /// **'System'**
   String get themeSystem;
 
-  /// No description provided for @themeLight.
+  /// Light theme option.
   ///
   /// In en, this message translates to:
   /// **'Light'**
   String get themeLight;
 
-  /// No description provided for @themeDark.
+  /// Dark theme option.
   ///
   /// In en, this message translates to:
   /// **'Dark'**
   String get themeDark;
 
-  /// No description provided for @languageTitle.
+  /// Row and title of the language screen.
   ///
   /// In en, this message translates to:
   /// **'Language'**
   String get languageTitle;
 
-  /// No description provided for @languageKazakh.
+  /// Name of Kazakh in the interface language.
   ///
   /// In en, this message translates to:
   /// **'Kazakh'**
   String get languageKazakh;
 
-  /// No description provided for @languageRussian.
+  /// Name of Russian in the interface language.
   ///
   /// In en, this message translates to:
   /// **'Russian'**
   String get languageRussian;
 
-  /// No description provided for @languageEnglish.
+  /// Name of English in the interface language.
   ///
   /// In en, this message translates to:
   /// **'English'**
@@ -176,7 +176,7 @@ abstract class ClientPreferencesLocalizations {
   /// **'Қазақша'**
   String get languageKazakhNative;
 
-  /// Interface language option that follows the device language; Russian when it is not supported (BRQ-02 R11).
+  /// Interface language option that follows the device language.
   ///
   /// In en, this message translates to:
   /// **'System default'**
@@ -188,53 +188,29 @@ abstract class ClientPreferencesLocalizations {
   /// **'Settings'**
   String get settingsTitle;
 
-  /// Switch that turns feed personalization off (BRQ-02 S4 step 2).
-  ///
-  /// In en, this message translates to:
-  /// **'Non-personalized feed'**
-  String get settingsFeedTitle;
-
-  /// Description of the non-personalized feed switch.
-  ///
-  /// In en, this message translates to:
-  /// **'Show events without using your interests to order them.'**
-  String get settingsFeedDescription;
-
   /// Title of the consents section.
   ///
   /// In en, this message translates to:
   /// **'Your consents'**
   String get settingsConsentsTitle;
 
-  /// Consent C2 checkbox label.
+  /// Explanation under a consent that was reset because its text changed.
   ///
   /// In en, this message translates to:
-  /// **'Precise location'**
-  String get settingsConsentLocationLabel;
-
-  /// Consent C2 checkbox description.
-  ///
-  /// In en, this message translates to:
-  /// **'Use my precise location to show events near me.'**
-  String get settingsConsentLocationDescription;
-
-  /// Consent C5 checkbox label.
-  ///
-  /// In en, this message translates to:
-  /// **'Marketing messages'**
-  String get settingsConsentMarketingLabel;
-
-  /// Consent C5 checkbox description; {count} is the weekly limit (BRQ-10 R3).
-  ///
-  /// In en, this message translates to:
-  /// **'Offers and news from the app, at most {count} a week.'**
-  String settingsConsentMarketingDescription(int count);
+  /// **'The text of this consent changed, so it was switched off. Tick it again if you agree with the new text.'**
+  String get settingsConsentReset;
 
   /// Title while the settings load.
   ///
   /// In en, this message translates to:
   /// **'Loading settings'**
   String get settingsLoadingTitle;
+
+  /// Description while the settings load.
+  ///
+  /// In en, this message translates to:
+  /// **'Just a moment.'**
+  String get settingsLoadingDescription;
 
   /// Title of the offline state of Settings.
   ///
@@ -248,115 +224,19 @@ abstract class ClientPreferencesLocalizations {
   /// **'Could not load settings'**
   String get settingsErrorTitle;
 
-  /// Retry action of the Settings load state.
+  /// Retry action of the load states.
   ///
   /// In en, this message translates to:
   /// **'Try again'**
   String get settingsRetry;
 
-  /// Description while the settings load.
+  /// Settings row that opens the legal documents.
   ///
   /// In en, this message translates to:
-  /// **'Just a moment.'**
-  String get settingsLoadingDescription;
+  /// **'Documents and rules'**
+  String get settingsDocuments;
 
-  /// Consent C1 checkbox label (given at registration).
-  ///
-  /// In en, this message translates to:
-  /// **'Personal data processing'**
-  String get settingsConsentPersonalDataLabel;
-
-  /// Consent C1 checkbox description (BRQ-02 A7).
-  ///
-  /// In en, this message translates to:
-  /// **'Needed to have an account. Withdrawing it deletes your account.'**
-  String get settingsConsentPersonalDataDescription;
-
-  /// Title of the Dialog shown when C1 is unticked.
-  ///
-  /// In en, this message translates to:
-  /// **'Withdraw this consent?'**
-  String get settingsWithdrawTitle;
-
-  /// Message of the Dialog shown when C1 is unticked.
-  ///
-  /// In en, this message translates to:
-  /// **'Without it the app cannot keep your account. Continuing starts the deletion of your account; you will see what happens and confirm before anything is deleted.'**
-  String get settingsWithdrawMessage;
-
-  /// Continues into the account deletion flow.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get settingsWithdrawContinue;
-
-  /// Destructive row that opens the account deletion flow.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete account'**
-  String get settingsDeleteAccount;
-
-  /// Closes a Dialog without doing anything.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get dismiss;
-
-  /// Row that opens the data export (BRQ-02 S6).
-  ///
-  /// In en, this message translates to:
-  /// **'Download my data'**
-  String get settingsDownloadData;
-
-  /// Title of Settings for a guest (BRQ-14: a guest does not open settings).
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in to open settings'**
-  String get settingsGuestTitle;
-
-  /// Description of Settings for a guest.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings belong to your account.'**
-  String get settingsGuestDescription;
-
-  /// Action of Settings for a guest: opens sign-in.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in'**
-  String get settingsGuestAction;
-
-  /// Explanation under the marketing checkbox when the consent was reset because its text changed (BRQ-10 A8).
-  ///
-  /// In en, this message translates to:
-  /// **'The text of this consent changed, so it was switched off. Tick it again if you agree with the new text.'**
-  String get settingsConsentMarketingReset;
-
-  /// No description provided for @settingsSignOut.
-  ///
-  /// In en, this message translates to:
-  /// **'Log out'**
-  String get settingsSignOut;
-
-  /// No description provided for @settingsSignOutDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Log out?'**
-  String get settingsSignOutDialogTitle;
-
-  /// No description provided for @settingsSignOutDialogMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'You will need to sign in again to access your account.'**
-  String get settingsSignOutDialogMessage;
-
-  /// No description provided for @settingsDevices.
-  ///
-  /// In en, this message translates to:
-  /// **'Devices'**
-  String get settingsDevices;
-
-  /// App bar title of the list of legal documents (BRQ-14 S2).
+  /// App bar title of the list of legal documents.
   ///
   /// In en, this message translates to:
   /// **'Documents'**
@@ -367,12 +247,6 @@ abstract class ClientPreferencesLocalizations {
   /// In en, this message translates to:
   /// **'Document'**
   String get legalDocumentTitle;
-
-  /// Settings row that opens the legal documents (BRQ-14 S2.4).
-  ///
-  /// In en, this message translates to:
-  /// **'Documents and rules'**
-  String get settingsDocuments;
 
   /// Version and effective date under the title of a document in the list.
   ///
@@ -386,7 +260,7 @@ abstract class ClientPreferencesLocalizations {
   /// **'Version {version} · effective from {date}'**
   String legalDocumentVersion(String version, String date);
 
-  /// Overline of the short summary of a document (BRQ-14 S2.2).
+  /// Overline of the short summary of a document.
   ///
   /// In en, this message translates to:
   /// **'In short'**
@@ -398,13 +272,7 @@ abstract class ClientPreferencesLocalizations {
   /// **'What you need to know'**
   String get legalSummaryTitle;
 
-  /// Note under the full text (BRQ-14 R4).
-  ///
-  /// In en, this message translates to:
-  /// **'If the texts in different languages differ, the Kazakh text prevails.'**
-  String get legalKazakhPrevails;
-
-  /// Banner title when saved documents are shown (BRQ-14 A4).
+  /// Banner title when saved documents are shown.
   ///
   /// In en, this message translates to:
   /// **'No network'**
@@ -416,29 +284,11 @@ abstract class ClientPreferencesLocalizations {
   /// **'The saved list is shown.'**
   String get legalListSaved;
 
-  /// Banner message on a saved document (BRQ-14 A4).
+  /// Banner message on a saved document.
   ///
   /// In en, this message translates to:
   /// **'Saved version {version} is shown.'**
   String legalDocumentSaved(String version);
-
-  /// Title of the notice of an announced version (BRQ-14 A3).
-  ///
-  /// In en, this message translates to:
-  /// **'New version: {title}'**
-  String legalUpcomingTitle(String title);
-
-  /// When the announced version takes effect (BRQ-14 A3).
-  ///
-  /// In en, this message translates to:
-  /// **'{days, plural, =0{Effective from {date}, today.} =1{Effective from {date}, in 1 day.} other{Effective from {date}, in {days} days.}} See what changes.'**
-  String legalUpcomingMessage(int days, String date);
-
-  /// Opens the announced version.
-  ///
-  /// In en, this message translates to:
-  /// **'View'**
-  String get legalUpcomingOpen;
 
   /// Title while legal documents load.
   ///
@@ -452,13 +302,13 @@ abstract class ClientPreferencesLocalizations {
   /// **'Could not load the documents'**
   String get legalErrorTitle;
 
-  /// Title when the server has no published documents.
+  /// Title when no document is published.
   ///
   /// In en, this message translates to:
   /// **'No documents yet'**
   String get legalEmptyTitle;
 
-  /// Description when the server has no published documents.
+  /// Description when no document is published.
   ///
   /// In en, this message translates to:
   /// **'Check back later.'**

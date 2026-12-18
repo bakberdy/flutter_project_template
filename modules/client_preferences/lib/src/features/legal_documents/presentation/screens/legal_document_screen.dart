@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:client_preferences/src/common/presentation/extensions/client_preferences_context_x.dart';
 import 'package:client_preferences/src/features/legal_documents/presentation/blocs/legal_document/legal_document_bloc.dart';
@@ -12,22 +10,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// One version of a legal document (BRQ-14 S2.1, S2.2, A3, A4, R4).
+/// One legal document, in the interface language or another supported one.
 @RoutePage()
 class LegalDocumentScreen extends StatelessWidget implements AutoRouteWrapper {
   const LegalDocumentScreen({
-    @PathParam() required this.documentType,
-    @PathParam() required this.documentId,
+    @PathParam() required this.code,
     super.key,
   });
 
-  /// Wire value of the contract's `LegalDocumentType`.
-  final String documentType;
-  final String documentId;
+  /// The code of the document in the data source.
+  final String code;
 
   LegalDocumentEvent _load(BuildContext context) => LegalDocumentEvent.started(
-    documentType: documentType,
-    documentId: documentId,
+    code: code,
     languageCode: context.l10n.localeName,
   );
 
@@ -70,16 +65,8 @@ class LegalDocumentScreen extends StatelessWidget implements AutoRouteWrapper {
             return LegalDocumentContent(
               details: details,
               loadingLanguage: state.loadingLanguage,
-              onLanguage: (translation) =>
-                  bloc.add(LegalDocumentEvent.languageSelected(translation)),
-              onUpcoming: (upcoming) => unawaited(
-                context.router.pushPath(
-                  ClientPreferencesPaths.legalDocumentOf(
-                    documentType: details.document.documentType,
-                    documentId: upcoming.documentId,
-                  ),
-                ),
-              ),
+              onLanguage: (languageCode) =>
+                  bloc.add(LegalDocumentEvent.languageSelected(languageCode)),
             );
           },
         ),

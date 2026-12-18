@@ -1,22 +1,17 @@
-import 'package:client_preferences/src/features/user_preferences/domain/entities/consent_kind.dart';
-import 'package:client_preferences/src/features/user_preferences/domain/entities/consent_state.dart';
-import 'package:client_preferences/src/features/user_preferences/domain/entities/settings_data.dart';
+import 'package:client_preferences/src/features/user_preferences/domain/entities/consent.dart';
 import 'package:core/core.dart';
-import 'package:dartz/dartz.dart';
 
-/// Reads and changes the settings and consents (`users_get_settings`,
-/// `users_update_settings`, `users_get_consents`, `users_record_consent`).
+/// Reads and changes the consents the app asks for.
 abstract interface class SettingsRepository {
-  FutureEither<SettingsData> load();
+  /// Every consent in the order the data source gives them, with titles and
+  /// descriptions in [languageCode].
+  FutureEither<List<Consent>> consents({required String languageCode});
 
-  /// Saves the feed mode; false is the non-personalized feed.
-  FutureEither<Unit> setFeedPersonalized({required bool personalized});
-
-  /// Records a consent change with the document versions in force and
-  /// returns the consent as the server stored it.
-  FutureEither<ConsentState> recordConsent({
-    required ConsentKind kind,
+  /// Records a consent change for the text version in [consent] and returns
+  /// the consent as stored.
+  FutureEither<Consent> recordConsent({
+    required Consent consent,
     required bool granted,
-    required ConsentState current,
+    required String languageCode,
   });
 }

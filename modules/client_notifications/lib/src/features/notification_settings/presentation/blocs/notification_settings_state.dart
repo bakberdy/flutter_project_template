@@ -5,46 +5,37 @@ enum NotificationSettingsStatus { loading, ready, failed }
 class NotificationSettingsState extends Equatable {
   const NotificationSettingsState({
     this.status = NotificationSettingsStatus.loading,
-    this.data,
+    this.settings,
     this.saving = const {},
-    this.savingMarketing = false,
     this.loadFailure,
     this.failure,
   });
 
   final NotificationSettingsStatus status;
-  final NotificationSettingsData? data;
 
-  /// Keys of the types being saved.
-  final Set<String> saving;
-  final bool savingMarketing;
+  /// The switch of every kind; null until loaded.
+  final List<NotificationSetting>? settings;
+
+  /// The kinds being saved.
+  final Set<NotificationKind> saving;
   final Failure? loadFailure;
 
   /// A failed change, shown once.
   final Failure? failure;
 
   NotificationSettingsState copyWith({
-    NotificationSettingsData? data,
-    Set<String>? saving,
-    bool? savingMarketing,
+    List<NotificationSetting>? settings,
+    Set<NotificationKind>? saving,
     Failure? failure,
     bool clearFailure = false,
   }) => NotificationSettingsState(
     status: status,
-    data: data ?? this.data,
+    settings: settings ?? this.settings,
     saving: saving ?? this.saving,
-    savingMarketing: savingMarketing ?? this.savingMarketing,
     loadFailure: loadFailure,
     failure: clearFailure ? null : failure ?? this.failure,
   );
 
   @override
-  List<Object?> get props => [
-    status,
-    data,
-    saving,
-    savingMarketing,
-    loadFailure,
-    failure,
-  ];
+  List<Object?> get props => [status, settings, saving, loadFailure, failure];
 }

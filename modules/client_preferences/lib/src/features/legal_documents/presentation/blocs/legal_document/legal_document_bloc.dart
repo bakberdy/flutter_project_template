@@ -1,6 +1,5 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_preferences/src/features/legal_documents/domain/entities/legal_document_details.dart';
-import 'package:client_preferences/src/features/legal_documents/domain/entities/legal_document_translation.dart';
 import 'package:client_preferences/src/features/legal_documents/domain/usecases/load_legal_document_use_case.dart';
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,7 +10,7 @@ part 'legal_document_bloc.freezed.dart';
 part 'legal_document_event.dart';
 part 'legal_document_state.dart';
 
-/// One legal document and its languages (BRQ-14 S2.1, S2.2, A4).
+/// One legal document and the language it is read in.
 @injectable
 class LegalDocumentBloc extends Bloc<LegalDocumentEvent, LegalDocumentState> {
   LegalDocumentBloc(this._load) : super(const LegalDocumentState()) {
@@ -28,8 +27,7 @@ class LegalDocumentBloc extends Bloc<LegalDocumentEvent, LegalDocumentState> {
     emit(state.copyWith(status: const StateStatus.loading()));
     final result = await _load(
       LoadLegalDocumentParams(
-        documentType: event.documentType,
-        documentId: event.documentId,
+        code: event.code,
         languageCode: event.languageCode,
       ),
     );
@@ -54,18 +52,16 @@ class LegalDocumentBloc extends Bloc<LegalDocumentEvent, LegalDocumentState> {
   ) async {
     final document = state.details?.document;
     if (document == null) return;
-    final language = event.translation.language;
-    if (language == document.language) {
+    if (event.languageCode == document.language) {
       // Back to the document shown: the load of the other one is dropped.
       emit(state.copyWith(loadingLanguage: null));
       return;
     }
-    emit(state.copyWith(loadingLanguage: language));
+    emit(state.copyWith(loadingLanguage: event.languageCode));
     final result = await _load(
       LoadLegalDocumentParams(
-        documentType: document.documentType,
-        documentId: event.translation.documentId,
-        languageCode: language,
+        code: document.code,
+        languageCode: event.languageCode,
       ),
     );
     if (emit.isDone) return;

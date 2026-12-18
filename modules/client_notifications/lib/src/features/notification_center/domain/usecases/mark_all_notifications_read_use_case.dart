@@ -3,8 +3,8 @@ import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-/// "Mark all as read" (BRQ-10 S3 step 2, R6): clears the badge. There is no
-/// delete (Q-NOTIFICATIONS-8).
+/// "Read all": marks every item read and clears the badge. There is no
+/// delete.
 @lazySingleton
 class MarkAllNotificationsReadUseCase extends UseCase<int, NoParams> {
   MarkAllNotificationsReadUseCase(this._repository, this._unread);

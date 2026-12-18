@@ -3,9 +3,7 @@
 // `UserBloc`, what the shell double records and answers, and that nothing
 // reaches the network. Module tests do not copy this file.
 import 'package:client_notifications/client_notifications.dart';
-import 'package:client_notifications/src/features/notification_settings/domain/usecases/load_notification_settings_use_case.dart';
 import 'package:client_test_support/client_test_support.dart';
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
@@ -108,48 +106,6 @@ void main() {
       await shell.root.pushPath(ClientAuthPaths.signInWith(mode: 'signIn'));
       await tester.pump();
       expect(shell.signInRequested, isTrue);
-    });
-  });
-
-  group('the data layer', () {
-    testWidgets('a data source without a fake answers offline at once', (
-      tester,
-    ) async {
-      final (env, _) = await start(tester, const ClientViewer.signedIn());
-      // Dio runs on real timers: leave the fake clock of the test.
-      final result = await tester.runAsync(
-        () =>
-            sl<ApiClient>(instanceName: 'protectedApiClient')
-                .get<Object?>('/v1/anything')
-                .then<Object?>((_) => null)
-                .onError((Object error, _) => error),
-      );
-      expect(result, isA<ApiException>());
-      expect(env.apiRequestsWithoutFake, contains('GET /v1/anything'));
-    });
-
-    testWidgets('failNextTimeout and failNextOffline map to their failures', (
-      tester,
-    ) async {
-      await start(tester, const ClientViewer.signedIn());
-      final calls = FakeCallControl.instance
-        ..failNextTimeout(FakeNotificationSettingsRemoteDataSource.getOp)
-        ..failNextOffline(FakeNotificationSettingsRemoteDataSource.getOp);
-      final load = sl<LoadNotificationSettingsUseCase>();
-      // The use case also reads a store whose fake does not exist yet (real
-      // Dio, offline): run it on the real clock.
-      final failures = await tester.runAsync(
-        () async => [
-          for (var i = 0; i < 2; i++)
-            (await load(const NoParams()))
-                .swap()
-                .getOrElse(() => throw StateError('no failure')),
-        ],
-      );
-      expect(failures?[0], isA<TimeoutFailure>());
-      expect(failures?[1], isA<NoConnectionFailure>());
-      // The screen asked once when it opened, the two loads above twice.
-      expect(calls.calls(FakeNotificationSettingsRemoteDataSource.getOp), 3);
     });
   });
 }

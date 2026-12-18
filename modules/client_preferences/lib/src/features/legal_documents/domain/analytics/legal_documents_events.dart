@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 
 /// Failures only, with type and source: never which document was read
-/// (BRQ-14 anonymous analytics).
+/// (analytics stay anonymous).
 final class LegalDocumentsUseCaseEvent extends AnalyticsEvent {
   const LegalDocumentsUseCaseEvent({required super.name, super.properties});
 
