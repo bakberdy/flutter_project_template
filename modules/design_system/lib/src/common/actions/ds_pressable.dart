@@ -6,13 +6,13 @@ import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Makes plain content (for example the city of `Product/Mobile/Header`)
+/// Makes plain content (for example a place name in a header)
 /// an action with the standard layers: `On Surface` state layer (hover 8 %,
 /// press 10 %), 2 dp `Primary` focus ring, Corner/Small, at least 48 high,
 /// padding 4 at the sides. Screen readers get a button named by the
 /// content's text, with [semanticHint] telling what it opens.
 ///
-/// Product cards and rows (for example `Product/Shared/ParticipantRow`)
+/// Product cards and rows (for example a row of a person)
 /// pass their own [shape] and [padding]; the layers and the ring follow
 /// the shape.
 class DsPressable extends StatelessWidget {

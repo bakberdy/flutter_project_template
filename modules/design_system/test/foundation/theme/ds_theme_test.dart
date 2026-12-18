@@ -312,8 +312,6 @@ void main() {
       expect(theme.dividerTheme.thickness, 1);
       expect(theme.listTileTheme.minTileHeight, 56);
       expect(theme.progressIndicatorTheme.linearMinHeight, 8);
-      expect(theme.dataTableTheme.headingRowHeight, 56);
-      expect(theme.dataTableTheme.dataRowMinHeight, 64);
     });
 
     test('selection controls follow the Figma states', () {
@@ -475,22 +473,7 @@ void main() {
       );
     });
 
-    test('data rows leave the selected color to Material', () {
-      final rowColor = theme.dataTableTheme.dataRowColor;
-
-      expect(rowColor?.resolve({WidgetState.selected}), isNull);
-      expect(
-        rowColor?.resolve({WidgetState.selected, WidgetState.hovered}),
-        isNull,
-      );
-      expect(rowColor?.resolve({}), const Color(0xFFFAFAFA));
-      expect(
-        rowColor?.resolve({WidgetState.hovered}),
-        const Color(0xFFECECEC),
-      );
-    });
-
-    test('icon button, menus, navigation and tooltip take Figma values', () {
+    test('icon button, navigation bar and tooltip take Figma values', () {
       const selected = {WidgetState.selected};
       final icon = theme.iconButtonTheme.style;
 
@@ -501,31 +484,6 @@ void main() {
       expect(icon?.foregroundColor, isNull);
       expect(icon?.backgroundColor, isNull);
       expect(icon?.overlayColor, isNull);
-
-      final menu = theme.menuTheme.style;
-      expect(
-        menu?.shape?.resolve({}),
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      );
-      expect(menu?.padding?.resolve({}), const EdgeInsets.all(8));
-      expect(menu?.surfaceTintColor?.resolve({}), const Color(0x00000000));
-
-      final popup = theme.popupMenuTheme;
-      expect(
-        popup.shape,
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      );
-      expect(popup.menuPadding, const EdgeInsets.all(8));
-      expect(popup.textStyle?.fontSize, 14);
-      expect(popup.textStyle?.color, const Color(0xFF4A4A4A));
-      expect(
-        popup.labelTextStyle?.resolve({})?.color,
-        const Color(0xFF4A4A4A),
-      );
-      expect(
-        popup.labelTextStyle?.resolve({WidgetState.disabled})?.color,
-        const Color(0xFF1D1D1D).withValues(alpha: 0.38),
-      );
 
       final bar = theme.navigationBarTheme;
       expect(bar.backgroundColor, const Color(0xFFFAFAFA));
@@ -544,17 +502,6 @@ void main() {
         bar.labelTextStyle?.resolve(selected)?.color,
         const Color(0xFF1D1D1D),
       );
-
-      final rail = theme.navigationRailTheme;
-      expect(rail.backgroundColor, const Color(0xFFFAFAFA));
-      expect(rail.minWidth, 80);
-      expect(rail.elevation, 0);
-      expect(rail.indicatorColor, const Color(0x00000000));
-      expect(rail.selectedIconTheme?.color, const Color(0xFF232323));
-      expect(rail.unselectedIconTheme?.color, const Color(0xFF4A4A4A));
-      expect(rail.selectedLabelTextStyle?.color, const Color(0xFF1D1D1D));
-      expect(rail.unselectedLabelTextStyle?.color, const Color(0xFF4A4A4A));
-      expect(rail.selectedLabelTextStyle?.fontSize, 12);
 
       final tooltip = theme.tooltipTheme;
       expect(

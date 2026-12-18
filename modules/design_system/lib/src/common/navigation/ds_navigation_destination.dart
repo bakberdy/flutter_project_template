@@ -2,9 +2,8 @@ import 'package:design_system/src/common/display/ds_badge.dart';
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
 import 'package:flutter/foundation.dart';
 
-/// One destination of a navigation shell (`Desktop/NavigationRail`,
-/// `Product/Mobile/BottomNavigation`, `Product/Desktop/Sidebar`): the data
-/// of one `Shared/NavigationItem`.
+/// One destination of a navigation shell: the data of one
+/// `DsNavigationItem`.
 ///
 /// A shell shows only the destinations it is given, so a caller hides a
 /// section by leaving it out.

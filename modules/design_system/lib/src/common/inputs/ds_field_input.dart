@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// [required].
 ///
 /// Public only as the bare input of product components that draw their own
-/// Figma frame around it (`Product/Shared/MessageComposer`). Screens and
+/// own frame around it (a message composer). Screens and
 /// other product code use the composed fields (`DsTextField`,
 /// `DsTextArea`, …), which add the label, supporting text and states.
 class DsFieldInput extends StatelessWidget {

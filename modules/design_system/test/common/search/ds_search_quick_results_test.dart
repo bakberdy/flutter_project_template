@@ -10,7 +10,7 @@ import '../../support/package_assets.dart';
 import '../inputs/support/input_harness.dart';
 
 const _suggestions = [
-  DsSearchResult(text: 'Hike to Kok-Zhailau', meta: 'Meetups'),
+  DsSearchResult(text: 'Hike to Kok-Zhailau', meta: 'Events'),
   DsSearchResult(
     text: 'Medeu trail',
     icon: DsIcons.mapPin,
@@ -59,7 +59,7 @@ void main() {
       expect(icon.left - first.left, 16);
       final text = tester.getRect(find.text('Hike to Kok-Zhailau'));
       expect(text.left - icon.right, 12);
-      expect(first.right - tester.getRect(find.text('Meetups')).right, 16);
+      expect(first.right - tester.getRect(find.text('Events')).right, 16);
 
       final button = tester.getRect(find.byType(DsButton));
       expect(button.width, first.width);
@@ -157,7 +157,7 @@ void main() {
         {DsIcons.clock, DsIcons.close},
       );
       // Meta labels belong to suggestions only.
-      expect(find.text('Meetups'), findsNothing);
+      expect(find.text('Events'), findsNothing);
       // The remove button keeps the row at 48.
       expect(tester.getSize(_rows.first).height, 48);
 

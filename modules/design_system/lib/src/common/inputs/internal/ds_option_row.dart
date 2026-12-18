@@ -8,7 +8,7 @@ import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:design_system/src/foundation/tokens/ds_state.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A row of a selection list (`Shared/Menu` Type=Selection without an
+/// A row of a selection list (a menu row of type Selection without an
 /// icon): at least 48 high, padding 8 · 12, Corner/Medium; the label in
 /// `label/large`, `Primary` with a trailing `Check` while [selected]; an
 /// optional `body/small` description.

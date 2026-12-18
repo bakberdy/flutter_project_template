@@ -6,7 +6,7 @@ import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The container shared by `Shared/Chip/*` (Global Rules 10.11.2026): min
+/// The container shared by `Shared/Chip/*`: min
 /// height 32, hugs its one-line label, padding 4 · 12 (8 on an icon side),
 /// gap 4, Corner/Full. The touch target is 48 × 48 around the visual chip
 /// without growing it.

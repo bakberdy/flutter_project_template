@@ -2,37 +2,37 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// Figma property `Validation` of the input use cases.
+/// The validation state shown by the input use cases.
 enum InputValidation { none, error, success }
 
 /// The knobs and sample texts shared by the input use cases. Sample texts
 /// are catalogue content, not app text.
 abstract final class InputKnobs {
-  static const String shortLabel = 'Имя';
+  static const String shortLabel = 'Name';
   static const String longLabel =
-      'Как к вам обращаться участникам встречи и организатору';
-  static const String placeholder = 'Введите имя';
-  static const String helper = 'Так вас увидят другие участники';
-  static const String error = 'Проверьте значение';
-  static const String success = 'Номер подтверждён';
-  static const String phoneLabel = 'Телефон';
+      'How other people should address you in messages and in the app';
+  static const String placeholder = 'Enter a name';
+  static const String helper = 'This is how others will see you';
+  static const String error = 'Check the value';
+  static const String success = 'Number confirmed';
+  static const String phoneLabel = 'Phone';
   static const String phonePlaceholder = '777 000 00 00';
-  static const String passwordLabel = 'Пароль';
-  static const String passwordHelper = 'Минимум 8 символов';
-  static const String numberLabel = 'Участники';
-  static const String numberHelper = 'От 2 до 50 человек';
-  static const String areaLabel = 'Описание встречи';
-  static const String areaPlaceholder = 'Расскажи, что вы будете делать';
-  static const String otpLabel = 'Код подтверждения';
-  static const String otpHelper = 'Введите код из сообщения.';
-  static const String resendLabel = 'Отправить повторно';
-  static const String resendCooldown = 'Повторить через 00:30';
-  static const String resendError = 'Не удалось отправить код.';
-  static const String groupTitle = 'Данные формы';
-  static const String groupDescription = 'Заполните обязательные поля.';
-  static const String groupError = 'Исправьте ошибки перед продолжением.';
+  static const String passwordLabel = 'Password';
+  static const String passwordHelper = 'At least 8 characters';
+  static const String numberLabel = 'Quantity';
+  static const String numberHelper = 'From 2 to 50';
+  static const String areaLabel = 'Description';
+  static const String areaPlaceholder = 'Describe the item';
+  static const String otpLabel = 'Verification code';
+  static const String otpHelper = 'Enter the code from the message.';
+  static const String resendLabel = 'Send again';
+  static const String resendCooldown = 'Resend in 00:30';
+  static const String resendError = 'Could not send the code.';
+  static const String groupTitle = 'Form details';
+  static const String groupDescription = 'Fill in the required fields.';
+  static const String groupError = 'Fix the errors before continuing.';
 
-  /// The Figma `Label`, short or long.
+  /// The label, short or long.
   static String label(BuildContext context, [String short = shortLabel]) =>
       context.knobs.object.segmented(
         // Widgetbook knob name. hardcoded-ui-text: allow

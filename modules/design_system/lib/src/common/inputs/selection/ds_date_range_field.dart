@@ -7,7 +7,7 @@ import 'package:design_system/src/common/pickers/internal/ds_calendar_text.dart'
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Shared/DateRangeField` of page `01 — Base · Shared`: a period of whole
+/// `Shared/DateRangeField`: a period of whole
 /// days as a `DateTimeRange` (start and end dates, both included). The
 /// only period field of the apps.
 ///
@@ -18,9 +18,8 @@ import 'package:material_ui/material_ui.dart';
 /// period, an end before the start, a day outside [firstDate]…[lastDate]
 /// or a day in the period rejected by [selectableDayPredicate] shows an
 /// error and keeps the text; it, an unfinished text and an emptied field
-/// report null. The calendar icon opens `DsDateRangePicker` (bottom
-/// sheet with one month below 840 dp, dialog with two months from 840)
-/// with [applyLabel] and [cancelLabel].
+/// report null. The calendar icon opens `DsDateRangePicker` (a bottom
+/// sheet with one month) with [applyLabel] and [cancelLabel].
 class DsDateRangeField extends StatefulWidget {
   DsDateRangeField({
     required this.label,

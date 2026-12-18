@@ -2,7 +2,7 @@ import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart'
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Mobile/PageHeader` of page `03 — Base · Mobile`: an app bar with a
+/// `Mobile/PageHeader`: an app bar with a
 /// persistent search under it, on `Surface`.
 ///
 /// [appBar] is Figma's `AppBar` instance swap — `DsLargeAppBar` (the

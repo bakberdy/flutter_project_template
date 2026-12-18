@@ -14,8 +14,7 @@ typedef _Style = ({
   double spacing,
 });
 
-/// Figma name -> displayed value and style numbers, typed from
-/// `token-mapping.md`.
+/// Token name -> displayed value and style numbers.
 const _expected = <String, _Style>{
   'M3/display/large': (
     text: '57/64 · 400',
@@ -234,7 +233,7 @@ void main() {
       .widget<Text>(
         find.descendant(
           of: tileOf(figmaName),
-          matching: find.text('Meet people offline in Almaty'),
+          matching: find.text('The quick brown fox jumps over the lazy dog'),
         ),
       )
       .style;

@@ -14,19 +14,15 @@ import 'package:material_ui/material_ui.dart';
 /// `Month navigation` of the date pickers: Text IconButtons for the
 /// previous and next month at the ends and the month label (`title/medium`
 /// `On Surface`) centred between them, 48 high. A null callback disables
-/// its arrow (the bound of the calendar). [showPrevious] / [showNext] false
-/// leave an empty 48 slot instead (the inner sides of Two Months).
+/// its arrow (the bound of the calendar).
 ///
 /// With [announcement] the label is a live region that reads it (the
-/// visible month or months); without, the label is not announced on
-/// change.
+/// visible month); without, the label is not announced on change.
 class DsMonthNavigation extends StatelessWidget {
   const DsMonthNavigation({
     required this.month,
     required this.onPrevious,
     required this.onNext,
-    this.showPrevious = true,
-    this.showNext = true,
     this.announcement,
     this.onLabelTap,
     this.labelExpanded = false,
@@ -43,8 +39,6 @@ class DsMonthNavigation extends StatelessWidget {
   final DateTime month;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
-  final bool showPrevious;
-  final bool showNext;
   final String? announcement;
 
   @override
@@ -56,15 +50,12 @@ class DsMonthNavigation extends StatelessWidget {
     return Row(
       spacing: DsSpacing.spacing8,
       children: [
-        if (showPrevious)
-          DsIconButton(
-            icon: rtl ? DsIcons.arrowForward : DsIcons.arrowBack,
-            semanticLabel: l10n.pickerPreviousMonth,
-            type: DsButtonType.text,
-            onPressed: onPrevious,
-          )
-        else
-          const SizedBox(width: DsSize.touchTargetMobile),
+        DsIconButton(
+          icon: rtl ? DsIcons.arrowForward : DsIcons.arrowBack,
+          semanticLabel: l10n.pickerPreviousMonth,
+          type: DsButtonType.text,
+          onPressed: onPrevious,
+        ),
         Expanded(
           child: onLabelTap == null
               ? Semantics(
@@ -86,15 +77,12 @@ class DsMonthNavigation extends StatelessWidget {
                   ),
                 ),
         ),
-        if (showNext)
-          DsIconButton(
-            icon: rtl ? DsIcons.arrowBack : DsIcons.arrowForward,
-            semanticLabel: l10n.pickerNextMonth,
-            type: DsButtonType.text,
-            onPressed: onNext,
-          )
-        else
-          const SizedBox(width: DsSize.touchTargetMobile),
+        DsIconButton(
+          icon: rtl ? DsIcons.arrowBack : DsIcons.arrowForward,
+          semanticLabel: l10n.pickerNextMonth,
+          type: DsButtonType.text,
+          onPressed: onNext,
+        ),
       ],
     );
   }

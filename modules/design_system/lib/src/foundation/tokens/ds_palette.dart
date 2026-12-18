@@ -126,6 +126,6 @@ final class DsPalette {
 
   /// The dark palette, generated from `config/design/Dark.tokens.json`. Its
   /// brand color is lighter than the light one: it is also text on dark
-  /// surfaces (NFR-06).
+  /// surfaces.
   static const DsPalette dark = _darkPalette;
 }

@@ -22,7 +22,7 @@ enum DsTabsAppearance {
 /// Figma property `Layout` of `Shared/Tabs`.
 enum DsTabsLayout {
   /// Tabs share the width equally. With enlarged text, a row whose labels
-  /// no longer fit their shares becomes [scrollable] instead of ellipsizing.
+  /// do not fit their shares becomes [scrollable] instead of ellipsizing.
   fixed,
 
   /// Tabs hug their labels and the row scrolls horizontally.

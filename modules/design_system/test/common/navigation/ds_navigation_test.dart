@@ -383,7 +383,6 @@ void main() {
   group('DsNavigationItem', () {
     Future<List<String>> pumpItem(
       WidgetTester tester, {
-      required DsNavigationItemLayout layout,
       bool selected = false,
       bool enabled = true,
       DsBadge? badge,
@@ -396,7 +395,6 @@ void main() {
           icon: DsIcons.feedOutline,
           selectedIcon: DsIcons.feedFilled,
           selected: selected,
-          layout: layout,
           badge: badge,
           onPressed: enabled ? () => taps.add('tap') : null,
         ),
@@ -409,52 +407,11 @@ void main() {
     DsIcons shownIcon(WidgetTester tester) =>
         tester.widget<DsIcon>(find.byType(DsIcon)).icon;
 
-    testWidgets('horizontal selected: Secondary Container, filled icon', (
+    testWidgets('indicator, label below, dot badge on the icon', (
       tester,
     ) async {
       final taps = await pumpItem(
         tester,
-        layout: DsNavigationItemLayout.horizontal,
-        selected: true,
-        badge: const DsBadge.count(3),
-      );
-      final scheme = _scheme(tester);
-      final style = frameOf(tester).style;
-      expect(style.background, scheme.secondaryContainer);
-      expect(style.content, scheme.onSecondaryContainer);
-      expect(style.stateLayer, scheme.primary);
-      expect(shownIcon(tester), DsIcons.feedFilled);
-      expect(tester.getSize(find.byType(DsNavigationItem)).height, 48);
-      final badge = tester.getRect(find.byType(DsBadge));
-      expect(232 - badge.right, 12);
-      await tester.tap(find.text('Лента'));
-      expect(taps, ['tap']);
-    });
-
-    testWidgets('horizontal unselected and disabled', (tester) async {
-      final taps = await pumpItem(
-        tester,
-        layout: DsNavigationItemLayout.horizontal,
-        enabled: false,
-      );
-      final scheme = _scheme(tester);
-      final style = frameOf(tester).style;
-      expect(style.background, isNull);
-      expect(
-        style.content,
-        scheme.onSurfaceVariant.withValues(alpha: DsState.disabledContent),
-      );
-      expect(shownIcon(tester), DsIcons.feedOutline);
-      await tester.tap(find.text('Лента'), warnIfMissed: false);
-      expect(taps, isEmpty);
-    });
-
-    testWidgets('vertical: indicator, label below, dot badge on the icon', (
-      tester,
-    ) async {
-      final taps = await pumpItem(
-        tester,
-        layout: DsNavigationItemLayout.vertical,
         selected: true,
         badge: const DsBadge.dot(
           size: DsBadgeSize.small,
@@ -479,13 +436,10 @@ void main() {
       expect(taps, ['tap']);
     });
 
-    testWidgets('vertical: Enter activates, keyboard focus rings', (
+    testWidgets('Enter activates, keyboard focus rings', (
       tester,
     ) async {
-      final taps = await pumpItem(
-        tester,
-        layout: DsNavigationItemLayout.vertical,
-      );
+      final taps = await pumpItem(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       final rings = tester
@@ -502,12 +456,8 @@ void main() {
       expect(taps, ['tap']);
     });
 
-    testWidgets('vertical disabled: no taps, 38 %', (tester) async {
-      final taps = await pumpItem(
-        tester,
-        layout: DsNavigationItemLayout.vertical,
-        enabled: false,
-      );
+    testWidgets('disabled: no taps, 38 %', (tester) async {
+      final taps = await pumpItem(tester, enabled: false);
       await tester.tap(find.text('Лента'), warnIfMissed: false);
       expect(taps, isEmpty);
       final scheme = _scheme(tester);
@@ -521,113 +471,23 @@ void main() {
       tester,
     ) async {
       final handle = tester.ensureSemantics();
-      for (final layout in DsNavigationItemLayout.values) {
-        await pumpItem(
-          tester,
-          layout: layout,
-          selected: true,
-          badge: const DsBadge.dot(semanticLabel: 'новое'),
-        );
-        expect(
-          tester.getSemantics(find.text('Лента')),
-          isSemantics(
-            label: 'Лента\nновое',
-            isButton: true,
-            isSelected: true,
-            isEnabled: true,
-            hasTapAction: true,
-            isFocusable: true,
-          ),
-          reason: layout.name,
-        );
-      }
-      handle.dispose();
-    });
-  });
-
-  group('DsBreadcrumbs', () {
-    testWidgets('full: links call back, current is plain text', (
-      tester,
-    ) async {
-      final taps = <String>[];
-      await pumpAction(
+      await pumpItem(
         tester,
-        DsBreadcrumbs(
-          items: [
-            DsBreadcrumb(label: 'Главная', onPressed: () => taps.add('1')),
-            DsBreadcrumb(label: 'Встречи', onPressed: () => taps.add('2')),
-          ],
-          current: 'Походы',
-        ),
-        layout: _stretched,
+        selected: true,
+        badge: const DsBadge.dot(semanticLabel: 'новое'),
       );
-      expect(find.byType(DsLink), findsNWidgets(2));
-      expect(find.byType(DsIcon), findsNWidgets(2));
-      await tester.tap(find.text('Встречи'));
-      await tester.tap(find.text('Главная'));
-      expect(taps, ['2', '1']);
       expect(
-        find.ancestor(
-          of: find.text('Походы'),
-          matching: find.byType(DsLink),
+        tester.getSemantics(find.text('Лента')),
+        isSemantics(
+          label: 'Лента\nновое',
+          isButton: true,
+          isSelected: true,
+          isEnabled: true,
+          hasTapAction: true,
+          isFocusable: true,
         ),
-        findsNothing,
       );
-    });
-
-    testWidgets('collapsed: "…", parent link, current', (tester) async {
-      final handle = tester.ensureSemantics();
-      await pumpAction(
-        tester,
-        DsBreadcrumbs(
-          items: [
-            DsBreadcrumb(label: 'Главная', onPressed: () {}),
-            DsBreadcrumb(label: 'Встречи', onPressed: () {}),
-          ],
-          current: 'Походы',
-          layout: DsBreadcrumbsLayout.collapsed,
-        ),
-        layout: _stretched,
-      );
-      expect(find.text('…'), findsOneWidget);
-      expect(find.text('Главная'), findsNothing);
-      expect(find.byType(DsLink), findsOneWidget);
-      expect(find.bySemanticsLabel('Breadcrumbs'), findsOneWidget);
-      expect(find.bySemanticsLabel('1 more'), findsOneWidget);
       handle.dispose();
-    });
-
-    testWidgets('long paths wrap; separators point left in RTL', (
-      tester,
-    ) async {
-      await pumpAction(
-        tester,
-        DsBreadcrumbs(
-          items: [
-            for (final label in ['Главная', 'Встречи', 'Алматы', 'Горы'])
-              DsBreadcrumb(label: label, onPressed: () {}),
-          ],
-          current: 'Поход на Кок-Жайляу в субботу',
-        ),
-        width: 320,
-        textScale: 2,
-        layout: _rtl,
-      );
-      expect(tester.takeException(), isNull);
-      final flip = tester.widget<Transform>(
-        find
-            .ancestor(
-              of: find.byType(DsIcon).first,
-              matching: find.byType(Transform),
-            )
-            .first,
-      );
-      expect(flip.transform.entry(0, 0), -1);
-      final first = tester.getRect(find.text('Главная'));
-      final current = tester.getRect(
-        find.text('Поход на Кок-Жайляу в субботу'),
-      );
-      expect(current.top, greaterThan(first.top));
     });
   });
 
@@ -1008,7 +868,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('fixed with enlarged text: labels that no longer fit make '
+    testWidgets('fixed with enlarged text: labels that do not fit make '
         'the row scroll instead of cutting them', (tester) async {
       Future<void> pumpTabs(double textScale) => pumpAction(
         tester,
@@ -1079,7 +939,6 @@ void main() {
 
   group('DsNavigationItem (review)', () {
     Widget item({
-      DsNavigationItemLayout layout = DsNavigationItemLayout.vertical,
       bool selected = false,
       bool enabled = true,
     }) => DsNavigationItem(
@@ -1087,30 +946,10 @@ void main() {
       icon: DsIcons.feedOutline,
       selectedIcon: DsIcons.feedFilled,
       selected: selected,
-      layout: layout,
       onPressed: enabled ? () {} : null,
     );
 
-    testWidgets('horizontal: keyboard focus ring; unbounded width 232', (
-      tester,
-    ) async {
-      await pumpAction(
-        tester,
-        item(layout: DsNavigationItemLayout.horizontal),
-        layout: (child) => SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: child,
-        ),
-      );
-      expect(tester.takeException(), isNull);
-      expect(tester.getSize(find.byType(DsNavigationItem)).width, 232);
-      expect(focusRingOf(tester), isNull);
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-      expect(focusRingOf(tester), isNotNull);
-    });
-
-    testWidgets('vertical: selected label On Surface; disabled at 38 %', (
+    testWidgets('selected label On Surface; disabled at 38 %', (
       tester,
     ) async {
       await pumpAction(tester, item(selected: true), layout: _stretched);
@@ -1135,7 +974,7 @@ void main() {
       );
     });
 
-    testWidgets('vertical: the ring comes back after re-enabling', (
+    testWidgets('the ring comes back after re-enabling', (
       tester,
     ) async {
       bool ringShown() => tester
@@ -1157,74 +996,6 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       expect(ringShown(), isTrue);
-    });
-  });
-
-  group('DsBreadcrumbs (review)', () {
-    testWidgets('no line ends with a separator; unbounded width', (
-      tester,
-    ) async {
-      await pumpAction(
-        tester,
-        DsBreadcrumbs(
-          items: [
-            for (final label in ['Главная', 'Встречи', 'Алматы', 'Горы'])
-              DsBreadcrumb(label: label, onPressed: () {}),
-          ],
-          current: 'Поход на Кок-Жайляу',
-        ),
-        width: 200,
-        layout: _stretched,
-      );
-      final texts = [
-        for (final element in find.byType(Text).evaluate())
-          tester.getRect(find.byWidget(element.widget)),
-      ];
-      for (final element in find.byType(DsIcon).evaluate()) {
-        final icon = tester.getRect(find.byWidget(element.widget));
-        expect(
-          texts.any(
-            (text) =>
-                text.left > icon.right &&
-                (text.center.dy - icon.center.dy).abs() < 12,
-          ),
-          isTrue,
-          reason: 'separator at $icon has a part after it on its line',
-        );
-      }
-      await pumpAction(
-        tester,
-        DsBreadcrumbs(
-          items: [DsBreadcrumb(label: 'Главная', onPressed: () {})],
-          current: 'Походы',
-        ),
-        layout: (child) => SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: child,
-        ),
-      );
-      expect(tester.takeException(), isNull);
-      // Hugs its path, at most the Figma 560.
-      expect(
-        tester.getSize(find.byType(DsBreadcrumbs)).width,
-        lessThanOrEqualTo(560),
-      );
-    });
-
-    testWidgets('collapsed with one earlier page shows the full path', (
-      tester,
-    ) async {
-      await pumpAction(
-        tester,
-        DsBreadcrumbs(
-          items: [DsBreadcrumb(label: 'Встречи', onPressed: () {})],
-          current: 'Походы',
-          layout: DsBreadcrumbsLayout.collapsed,
-        ),
-        layout: _stretched,
-      );
-      expect(find.text('…'), findsNothing);
-      expect(find.text('Встречи'), findsOneWidget);
     });
   });
 

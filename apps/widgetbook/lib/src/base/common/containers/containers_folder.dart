@@ -5,14 +5,13 @@ import 'package:design_system_widgetbook/src/base/common/data_display/data_displ
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Base / Common / Containers`: container, card, divider and callout of page
-/// `01 — Base · Shared`, one use case per Figma variant (`Interaction` is
-/// runtime state), with a container-width and a text-length knob. Sample
-/// texts are catalogue content, not app text.
+/// `Base / Common / Containers`: container, card, divider and callout, one
+/// use case per variant, with a container-width and a text-length knob.
+/// Sample texts are catalogue content, not app text.
 abstract final class ContainersFolder {
   static const String name = 'Containers';
 
-  /// Families in the order of `component-catalog.md`.
+  /// Families in catalogue order.
   static const List<String> families = [
     'Container',
     'Card',
@@ -21,39 +20,38 @@ abstract final class ContainersFolder {
     'SectionHeader',
   ];
 
-  static const String title = 'Заголовок';
+  static const String title = 'Title';
   static const String body =
-      'Краткое описание содержимого. Текст переносится по ширине карточки.';
+      'A short description of the content. The text wraps to the card width.';
   static const String longBody =
-      'Походы, настолки и кофе с новыми людьми: найди встречу в ленте, '
-      'запишись и приходи в назначенное время и место. Описание переносится '
-      'по ширине карточки и не обрезается.';
-  static const String action = 'Подробнее';
-  static const String overline = 'АЛМАТЫ · ВСТРЕЧАЕМСЯ ВЖИВУЮ';
-  static const String calloutTitle = 'Твои люди. Твои планы.';
-  static const String calloutDescription =
-      'Походы, настолки и кофе с новыми людьми.';
-  static const String sectionTitle = 'Сегодня вечером';
-  static const String sectionDescription = 'По вашим интересам: бег, походы';
-  static const String sectionAction = 'Все';
-  static const String primaryAction = 'Найти встречу';
-  static const String secondaryAction = 'Создать встречу';
+      'A longer description of the content: it explains what the card is '
+      'about, what to do next and where to find more details. The text wraps '
+      'to the card width and is not cut off.';
+  static const String action = 'Learn more';
+  static const String overline = 'SPRINGFIELD · OPEN DAILY';
+  static const String calloutTitle = 'Your items. Your plans.';
+  static const String calloutDescription = 'Everything you need in one place.';
+  static const String sectionTitle = 'This week';
+  static const String sectionDescription = 'Based on your choices';
+  static const String sectionAction = 'All';
+  static const String primaryAction = 'Find an item';
+  static const String secondaryAction = 'Create an item';
 
-  /// Figma `Appearance` of `Shared/Container` and `Shared/Card`.
+  /// The appearance of container and card.
   static const Map<String, DsContainerAppearance> appearanceVariants = {
     'Filled': DsContainerAppearance.filled,
     'Outlined': DsContainerAppearance.outlined,
     'Elevated': DsContainerAppearance.elevated,
   };
 
-  /// Figma `Inset` of `Shared/Divider`.
+  /// The inset of the divider.
   static const Map<String, DsDividerInset> dividerVariants = {
     'None': DsDividerInset.none,
     'Start': DsDividerInset.start,
     'Both': DsDividerInset.both,
   };
 
-  /// Figma `Size` × `Appearance` of `Shared/Callout`.
+  /// The size × appearance of the callout.
   static const Map<String, (DsCalloutSize, DsCalloutAppearance)>
   calloutVariants = {
     'Compact Filled': (DsCalloutSize.compact, DsCalloutAppearance.filled),

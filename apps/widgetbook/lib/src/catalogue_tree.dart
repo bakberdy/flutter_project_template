@@ -13,6 +13,7 @@ import 'package:design_system_widgetbook/src/base/mobile/navigation/mobile_navig
 import 'package:design_system_widgetbook/src/base/mobile/overlays/mobile_overlays_folder.dart';
 import 'package:design_system_widgetbook/src/base/mobile/scaffolds/scaffolds_folder.dart';
 import 'package:design_system_widgetbook/src/base/mobile/upload/mobile_upload_folder.dart';
+import 'package:design_system_widgetbook/src/product/common/account/account_folder.dart';
 import 'package:design_system_widgetbook/src/product/mobile/shell/mobile_shell_folder.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -165,6 +166,13 @@ abstract final class CatalogueTree {
     MobileUploadFolder.families,
   );
 
+  static const CatalogueSection account = CatalogueSection(
+    product,
+    common,
+    AccountFolder.name,
+    AccountFolder.families,
+  );
+
   static const CatalogueSection mobileShell = CatalogueSection(
     product,
     mobile,
@@ -189,6 +197,7 @@ abstract final class CatalogueTree {
     mobileNavigation,
     mobileOverlays,
     mobileUpload,
+    account,
     mobileShell,
   ];
 
@@ -214,6 +223,9 @@ abstract final class CatalogueTree {
         ...MobileNavigationFolder.components(),
         ...MobileOverlaysFolder.components(),
         ...MobileUploadFolder.components(),
+      ],
+      (product, common): [
+        ...AccountFolder.components(),
       ],
       (product, mobile): [
         ...MobileShellFolder.components(),

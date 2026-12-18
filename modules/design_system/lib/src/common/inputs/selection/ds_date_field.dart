@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// The day and month typed into a [DsDateField] without a year.
 typedef DsDayMonth = ({int day, int month});
 
-/// `Shared/DateField` of page `01 — Base · Shared`: one day, as a
+/// `Shared/DateField`: one day, as a
 /// date-only `DateTime`. The only date field of the apps.
 ///
 /// `Shared/TextField/Filled/Compact` with the calendar icon at the end:
@@ -20,7 +20,7 @@ typedef DsDayMonth = ({int day, int month});
 /// that is not a date, or a day outside [firstDate]…[lastDate] or rejected
 /// by [selectableDayPredicate], shows an error and keeps the text; it, an
 /// unfinished text and an emptied field report null. The calendar icon
-/// opens `DsDatePicker` (popover from 840 dp, bottom sheet below) with
+/// opens `DsDatePicker` in a bottom sheet with
 /// [confirmLabel].
 ///
 /// With [withYear] false the date is typed as `ДД.ММ`. The field shows the

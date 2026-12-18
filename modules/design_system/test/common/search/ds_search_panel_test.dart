@@ -12,7 +12,7 @@ import '../../support/package_assets.dart';
 import '../inputs/support/input_harness.dart';
 
 const _rows = [
-  DsSearchResult(text: 'Hike to Kok-Zhailau', meta: 'Meetups'),
+  DsSearchResult(text: 'Hike to Kok-Zhailau', meta: 'Events'),
   DsSearchResult(text: 'Medeu trail', meta: 'Places'),
   DsSearchResult(text: 'Hikes', meta: 'Category'),
 ];
@@ -453,7 +453,7 @@ void main() {
       await tester.pump();
       expect(
         tester.takeAnnouncements().map((a) => a.message),
-        ['Hike to Kok-Zhailau, Meetups', 'Medeu trail, Places'],
+        ['Hike to Kok-Zhailau, Events', 'Medeu trail, Places'],
       );
 
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);

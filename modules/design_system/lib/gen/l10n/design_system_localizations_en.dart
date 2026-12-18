@@ -12,11 +12,6 @@ class DesignSystemLocalizationsEn extends DesignSystemLocalizations {
   DesignSystemLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String countryDialCodeOption(String dialCode, String countryCode) {
-    return '$dialCode ($countryCode)';
-  }
-
-  @override
   String get appleButtonSignIn => 'Sign in with Apple';
 
   @override
@@ -222,9 +217,6 @@ class DesignSystemLocalizationsEn extends DesignSystemLocalizations {
   String get rangeFieldInvalid => 'Enter a whole number';
 
   @override
-  String get breadcrumbsLabel => 'Breadcrumbs';
-
-  @override
   String stepPosition(int index, int count) {
     return 'Step $index of $count';
   }
@@ -250,11 +242,6 @@ class DesignSystemLocalizationsEn extends DesignSystemLocalizations {
   String get stepLater => 'Upcoming';
 
   @override
-  String breadcrumbsCollapsed(int count) {
-    return '$count more';
-  }
-
-  @override
   String get appBarBack => 'Back';
 
   @override
@@ -273,46 +260,6 @@ class DesignSystemLocalizationsEn extends DesignSystemLocalizations {
 
   @override
   String get appBarMenu => 'Open menu';
-
-  @override
-  String get tableSelectAll => 'Select all rows';
-
-  @override
-  String get tableSelectRow => 'Select row';
-
-  @override
-  String get tableSortedAscending => 'Sorted ascending';
-
-  @override
-  String get tableSortedDescending => 'Sorted descending';
-
-  @override
-  String get tableClearSelection => 'Clear selection';
-
-  @override
-  String get tableLoading => 'Loading table';
-
-  @override
-  String paginationPage(int page) {
-    return 'Page $page';
-  }
-
-  @override
-  String get pageLayoutSkipToContent => 'Skip to main content';
-
-  @override
-  String get splitPaneResize => 'Resize panes';
-
-  @override
-  String resizablePanelResize(String title) {
-    return 'Resize $title';
-  }
-
-  @override
-  String get navigationRailMenu => 'Open menu';
-
-  @override
-  String get navigationLabel => 'Navigation';
 
   @override
   String get fieldDatePlaceholder => 'DD.MM.YYYY';

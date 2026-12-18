@@ -5,30 +5,30 @@ import 'package:design_system_widgetbook/src/base/common/data_display/data_displ
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Base / Common / Upload`: `Shared/AttachmentCard` of page
-/// `01 — Base · Shared`, one use case per `Type` and `Status` (`Interaction`
-/// is runtime state). Sample texts are catalogue content, not app text.
+/// `Base / Common / Upload`: the attachment card, one use case per type
+/// (file, image) and status (ready, uploading, error). Sample texts are
+/// catalogue content, not app text.
 abstract final class UploadFolder {
   static const String name = 'Upload';
 
   /// Families in catalogue order.
   static const List<String> families = ['AttachmentCard'];
 
-  static const String fileName = 'Маршрут_Кок-Жайлау.pdf';
+  static const String fileName = 'Invoice_2026.pdf';
 
-  static const String imageName = 'Встреча_в_горах.jpg';
+  static const String imageName = 'Sample_photo.jpg';
 
-  static const String size = '1,8 МБ';
+  static const String size = '1.8 MB';
 
-  static const String uploadingText = 'Загружаем…';
+  static const String uploadingText = 'Uploading…';
 
-  static const String errorMessage = 'Не удалось загрузить вложение';
+  static const String errorMessage = 'Could not upload the attachment';
 
-  static const String retryLabel = 'Повторить';
+  static const String retryLabel = 'Retry';
 
-  static const String removeLabel = 'Удалить вложение';
+  static const String removeLabel = 'Remove attachment';
 
-  /// Figma `Type` and `Status` variants, by use case name.
+  /// Type and status variants, by use case name.
   static const Map<String, (DsAttachmentType, DsAttachmentStatus)>
   attachmentVariants = {
     'File Ready': (DsAttachmentType.file, DsAttachmentStatus.ready),

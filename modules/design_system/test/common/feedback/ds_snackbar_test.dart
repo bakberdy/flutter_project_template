@@ -1,6 +1,5 @@
 import 'package:design_system/design_system.dart';
 import 'package:design_system/src/common/feedback/internal/ds_snackbar_view.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,7 +65,7 @@ final _surface = find.descendant(
 Rect _surfaceRect(WidgetTester tester) => tester.getRect(_surface.first);
 
 void main() {
-  testWidgets('mobile: fills the width with 16 margins, no close', (
+  testWidgets('fills the width with 16 margins, no close', (
     tester,
   ) async {
     await _pumpHost(
@@ -92,7 +91,7 @@ void main() {
     );
   });
 
-  testWidgets('mobile is at most 720 wide, centred', (tester) async {
+  testWidgets('is at most as wide as the maximum, centred', (tester) async {
     await _pumpHost(
       tester,
       (context) => DsSnackbar.show(context, message: _message),
@@ -100,44 +99,8 @@ void main() {
     );
     await _show(tester);
     final rect = _surfaceRect(tester);
-    expect(rect.width, DsSize.snackbarMaxWidthMobile);
+    expect(rect.width, DsSize.snackbarMaxWidth);
     expect(rect.center.dx, 410);
-  });
-
-  testWidgets('desktop: 560 wide at the bottom start, 24 from the edges', (
-    tester,
-  ) async {
-    await _pumpHost(
-      tester,
-      (context) => DsSnackbar.show(context, message: _message),
-      width: 1280,
-    );
-    await _show(tester);
-    final rect = _surfaceRect(tester);
-    expect(rect.left, 24);
-    expect(rect.width, DsSize.snackbarMaxWidthDesktop);
-    expect(800 - rect.bottom, 24);
-    expect(find.bySemanticsLabel('Close'), findsOneWidget);
-
-    await tester.tap(find.bySemanticsLabel('Close'));
-    await tester.pumpAndSettle();
-    expect(find.byType(DsSnackbarView), findsNothing);
-  });
-
-  testWidgets('desktop shows no close with an action', (tester) async {
-    await _pumpHost(
-      tester,
-      (context) => DsSnackbar.show(
-        context,
-        message: _message,
-        actionLabel: _undo,
-        onAction: () {},
-      ),
-      width: 1280,
-    );
-    await _show(tester);
-    expect(find.bySemanticsLabel('Close'), findsNothing);
-    expect(find.text(_undo), findsOneWidget);
   });
 
   for (final tone in DsSnackbarTone.values) {
@@ -187,7 +150,7 @@ void main() {
     await _show(tester);
     // Two `body/medium` lines of 20.
     expect(tester.getSize(find.text(twoLines)).height, 40);
-    // Figma `Mobile/Snackbar` two-line height.
+    // Two-line height.
     expect(_surfaceRect(tester).height, 64);
 
     await _pumpHost(
@@ -211,7 +174,6 @@ void main() {
         actionLabel: 'Да',
         onAction: () {},
       ),
-      width: 1280,
     );
     await _show(tester);
     expect(
@@ -304,7 +266,7 @@ void main() {
     await _show(tester);
     await tester.pump(const Duration(seconds: 30));
     expect(find.byType(DsSnackbarView), findsOneWidget);
-    // Persistent: Close is offered on mobile too.
+    // Persistent: Close is offered.
     await tester.tap(find.bySemanticsLabel('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(DsSnackbarView), findsNothing);
@@ -373,46 +335,6 @@ void main() {
     expect(find.byType(DsSnackbarView), findsNothing);
   });
 
-  testWidgets('the layout follows a resize across 840', (tester) async {
-    await _pumpHost(
-      tester,
-      (context) => DsSnackbar.show(context, message: _message),
-    );
-    await _show(tester);
-    expect(_surfaceRect(tester).width, 390 - 32);
-    tester.view.physicalSize = const Size(1280, 800);
-    await tester.pump();
-    expect(_surfaceRect(tester).left, 24);
-    expect(_surfaceRect(tester).width, DsSize.snackbarMaxWidthDesktop);
-    expect(find.bySemanticsLabel('Close'), findsOneWidget);
-  });
-
-  testWidgets('taps beside the desktop snackbar reach the screen', (
-    tester,
-  ) async {
-    await _pumpHost(
-      tester,
-      (context) => DsSnackbar.show(context, message: _message),
-      width: 1280,
-    );
-    await _show(tester);
-    final material = tester.renderObject(
-      find
-          .descendant(
-            of: find.byType(SnackBar),
-            matching: find.byType(Material),
-          )
-          .first,
-    );
-    bool hits(Offset position) => tester
-        .hitTestOnBinding(position)
-        .path
-        .any((entry) => entry.target == material);
-    final surface = _surfaceRect(tester);
-    expect(hits(surface.center), isTrue);
-    expect(hits(Offset(1000, surface.center.dy)), isFalse);
-  });
-
   testWidgets('no ScaffoldMessenger: show and hide do nothing', (
     tester,
   ) async {
@@ -431,41 +353,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('desktop RTL sits at the bottom right', (tester) async {
-    tester.view.physicalSize = const Size(1280, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: DsTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          DesignSystemLocalizations.delegate,
-        ],
-        supportedLocales: DesignSystemLocalizations.supportedLocales,
-        locale: const Locale('ru'),
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Scaffold(
-            body: Builder(
-              builder: (context) => Center(
-                child: GestureDetector(
-                  onTap: () => DsSnackbar.show(context, message: _message),
-                  child: const Text('show'),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await _show(tester);
-    final rect = _surfaceRect(tester);
-    expect(rect.right, 1280 - 24);
-    expect(rect.width, DsSize.snackbarMaxWidthDesktop);
-    expect(800 - rect.bottom, 24);
-  });
-
   testWidgets('a replaced snackbar exits and its action does nothing', (
     tester,
   ) async {
@@ -479,7 +366,6 @@ void main() {
         actionLabel: '$_undo $count',
         onAction: () => undone++,
       ),
-      width: 1280,
     );
     await _show(tester);
     await tester.tap(find.text('show'));
@@ -494,7 +380,7 @@ void main() {
     expect(find.text('Сообщение 2'), findsOneWidget);
   });
 
-  testWidgets('the timer counts down and pauses on hover on desktop', (
+  testWidgets('the timer counts down', (
     tester,
   ) async {
     await _pumpHost(
@@ -506,7 +392,6 @@ void main() {
         onAction: () {},
         showTimer: true,
       ),
-      width: 1280,
     );
     await _show(tester);
     final bar = find.descendant(
@@ -527,18 +412,6 @@ void main() {
       DsSize.snackbarTimer,
     );
 
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    addTearDown(mouse.removePointer);
-    await mouse.addPointer(location: Offset.zero);
-    await mouse.moveTo(_surfaceRect(tester).center);
-    await tester.pump();
-    final paused = _factor(tester, bar);
-    await tester.pump(const Duration(seconds: 10));
-    expect(_factor(tester, bar), paused);
-    expect(find.byType(DsSnackbarView), findsOneWidget);
-
-    await mouse.moveTo(Offset.zero);
-    await tester.pump();
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
     expect(find.byType(DsSnackbarView), findsNothing);
@@ -598,7 +471,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final width in [320.0, 1440.0]) {
+  for (final width in [320.0, 390.0]) {
     testWidgets('no overflow at $width wide with text scale 2', (
       tester,
     ) async {

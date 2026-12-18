@@ -6,14 +6,13 @@ import 'package:design_system_widgetbook/src/base/common/selection/selection_val
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Base / Common / Selection`: the selection controls of page
-/// `01 — Base · Shared`, one use case per Figma variant (`Interaction` is
-/// runtime state), with a container-width and a label-length knob on every
+/// `Base / Common / Selection`: the selection controls, one use case per
+/// variant, with a container-width and a label-length knob on every
 /// use case. Each use case starts at its variant and reacts to taps.
 abstract final class SelectionFolder {
   static const String name = 'Selection';
 
-  /// Families in the order of `component-catalog.md`.
+  /// Families in catalogue order.
   static const List<String> families = [
     'Checkbox',
     'Radio',
@@ -26,14 +25,14 @@ abstract final class SelectionFolder {
     'FilterGroup',
   ];
 
-  /// Figma `Selection` of `Shared/Checkbox`.
+  /// The checkbox states, by use case name.
   static const Map<String, DsCheckboxSelection> checkboxVariants = {
     'Unchecked': DsCheckboxSelection.unchecked,
     'Checked': DsCheckboxSelection.checked,
     'Indeterminate': DsCheckboxSelection.indeterminate,
   };
 
-  /// Figma `Selection` of Radio, Switch and the selectable chips.
+  /// The states of Radio, Switch and the selectable chips.
   static const Map<String, bool> selectionVariants = {
     'Unselected': false,
     'Selected': true,
@@ -41,13 +40,13 @@ abstract final class SelectionFolder {
 
   static const Map<String, bool> switchVariants = {'Off': false, 'On': true};
 
-  /// Figma `Availability` of Assist and Input chips.
+  /// The availability of Assist and Input chips.
   static const Map<String, bool> availabilityVariants = {
     'Enabled': true,
     'Disabled': false,
   };
 
-  /// Figma `Active` of `Shared/SegmentedControl`.
+  /// The active segment of the segmented control.
   static const Map<String, int> segmentedVariants = {
     'First': 0,
     'Second': 1,

@@ -17,19 +17,17 @@ import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:design_system/src/foundation/tokens/ds_state.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Shared/MultiSelect` and `Shared/MultiSelect/Picker` of page
-/// `01 — Base · Shared` (anatomy of 10.11.2026, no field frame): the label
-/// (`label/medium`, `On Surface Variant`), the chosen [values] as
+/// `Shared/MultiSelect` and `Shared/MultiSelect/Picker` (no field
+/// frame): the label (`label/medium`, `On Surface Variant`), the chosen [values] as
 /// `Shared/Chip/Input` chips that wrap, 8 apart, followed by the
 /// `Shared/Chip/Assist` [addLabel] chip; [placeholder] (`body/medium`)
 /// before it while nothing is chosen; the helper or error under them.
 ///
-/// "Add" opens the options as checkboxes: from 840 dp in a popover under
-/// the chip, below 840 in a bottom sheet titled with the label and closed
-/// with [doneLabel]. Every checkbox change and every chip removal calls
-/// [onChanged] with the chosen values in option order. Editable adds a
-/// search bar ([searchPlaceholder]) above the checkboxes that filters
-/// them ([emptyText] when nothing matches); Picker lists them all.
+/// "Add" opens the options as checkboxes in a bottom sheet titled with the
+/// label and closed with [doneLabel]. Every checkbox change and every chip
+/// removal calls [onChanged] with the chosen values in option order.
+/// Editable adds a search bar ([searchPlaceholder]) above the checkboxes that
+/// filters them ([emptyText] when nothing matches); Picker lists them all.
 /// Read-only (or no [onChanged]) shows the chips without removal and
 /// without "Add"; Disabled draws everything at 38 %. A value that is not
 /// among [options] is kept in every change and shown as a chip labelled with

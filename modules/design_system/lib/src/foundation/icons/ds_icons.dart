@@ -1,7 +1,7 @@
 import 'package:design_system/gen/assets.gen.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// The icons of the Figma file, page `00 — Foundations`: one value per
+/// The icons of the design file: one value per
 /// `Shared/Icon/*` component, named after it in lowerCamelCase. Outline and
 /// filled glyphs are separate values because Figma models them as separate
 /// components.
@@ -32,10 +32,8 @@ enum DsIcons {
   plansOutline('Shared/Icon/Plans/Outline'),
   plansFilled('Shared/Icon/Plans/Filled'),
   chatsOutline('Shared/Icon/Chats/Outline'),
-  chatsFilled('Shared/Icon/Chats/Filled'),
   profileOutline('Shared/Icon/Profile/Outline'),
   profileFilled('Shared/Icon/Profile/Filled'),
-  venus('Shared/Icon/Venus'),
   openInNew('Shared/Icon/Open In New'),
   clock('Shared/Icon/Clock'),
   mapPin('Shared/Icon/MapPin'),
@@ -45,8 +43,6 @@ enum DsIcons {
   image('Shared/Icon/Image'),
   statusSuccess('Shared/Icon/Status/Success'),
   statusError('Shared/Icon/Status/Error'),
-  statusEmpty('Shared/Icon/Status/Empty'),
-  statusOffline('Shared/Icon/Status/Offline'),
   statusLoading('Shared/Icon/Status/Loading'),
   info('Shared/Icon/Info'),
   warning('Shared/Icon/Warning'),
@@ -56,8 +52,7 @@ enum DsIcons {
   settings('Shared/Icon/Settings'),
   pencil('Shared/Icon/Pencil'),
   trash('Shared/Icon/Trash'),
-  text('Shared/Icon/Text'),
-  filter('Shared/Icon/Filter');
+  text('Shared/Icon/Text');
 
   const DsIcons(this.figmaName);
 
@@ -107,10 +102,8 @@ enum DsIcons {
     DsIcons.plansOutline => _assets.plansOutline,
     DsIcons.plansFilled => _assets.plansFilled,
     DsIcons.chatsOutline => _assets.chatsOutline,
-    DsIcons.chatsFilled => _assets.chatsFilled,
     DsIcons.profileOutline => _assets.profileOutline,
     DsIcons.profileFilled => _assets.profileFilled,
-    DsIcons.venus => _assets.venus,
     DsIcons.openInNew => _assets.openInNew,
     DsIcons.clock => _assets.clock,
     DsIcons.mapPin => _assets.mapPin,
@@ -120,8 +113,6 @@ enum DsIcons {
     DsIcons.image => _assets.image,
     DsIcons.statusSuccess => _assets.statusSuccess,
     DsIcons.statusError => _assets.statusError,
-    DsIcons.statusEmpty => _assets.statusEmpty,
-    DsIcons.statusOffline => _assets.statusOffline,
     DsIcons.statusLoading => _assets.statusLoading,
     DsIcons.info => _assets.info,
     DsIcons.warning => _assets.warning,
@@ -132,7 +123,6 @@ enum DsIcons {
     DsIcons.pencil => _assets.pencil,
     DsIcons.trash => _assets.trash,
     DsIcons.text => _assets.text,
-    DsIcons.filter => _assets.filter,
   };
 
   /// Path of the SVG file inside the [package].

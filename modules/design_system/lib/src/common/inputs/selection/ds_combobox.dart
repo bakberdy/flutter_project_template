@@ -25,7 +25,7 @@ enum DsComboboxStatus {
 }
 
 /// `Shared/Combobox` (`Input Mode=Editable`) and `Shared/Combobox/Picker`
-/// of page `01 — Base · Shared`: a searchable single choice.
+///: a searchable single choice.
 ///
 /// Editable (the default): a field with the `Search` icon; focus or typing
 /// opens the results under it. The caller searches: [onQueryChanged]
@@ -36,8 +36,8 @@ enum DsComboboxStatus {
 /// is announced when it changes; leaving the field restores the chosen
 /// label ([valueLabel] when the value is not among the current options).
 ///
-/// Picker: the picker row; its list (popover from 840 dp, bottom sheet
-/// below) has a search bar ([searchPlaceholder]). With [onQueryChanged]
+/// Picker: the picker row; its list (a bottom sheet) has a search bar
+/// ([searchPlaceholder]). With [onQueryChanged]
 /// the caller searches as in Editable (the open list follows [options]
 /// and [status]); without it the list filters [options] by label.
 /// [emptyText] says that nothing matches (and lets a row without options

@@ -61,7 +61,7 @@ class _DsAccordionListState extends State<DsAccordionList> {
   static Object _idOf(List<DsAccordionItem> items, int index) =>
       items[index].id ?? index;
 
-  /// [open] without ids that are no longer in [items], and at most one
+  /// [open] without ids that are not in [items], and at most one
   /// (the first in list order) in single mode.
   static Set<Object> _prune(
     List<DsAccordionItem> items,

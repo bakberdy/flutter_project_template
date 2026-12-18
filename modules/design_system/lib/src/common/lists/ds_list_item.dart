@@ -8,7 +8,7 @@ import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Shared/ListItem`: the desktop row of admin menus and lists.
+/// `Shared/ListItem`: a compact row of a list.
 ///
 /// At least 48 high, padding 8 · 12, gap 12, Corner/Medium; a 24 leading
 /// icon, the label (wrapping) with an optional one-line description, an

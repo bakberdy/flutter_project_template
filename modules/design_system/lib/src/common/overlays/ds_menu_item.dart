@@ -1,15 +1,13 @@
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
 import 'package:flutter/foundation.dart';
 
-/// One row of `Shared/Menu`: a `Shared/ListItem` in the Actions and
-/// Selection types, a `Shared/ListItem/Settings` in the Sheet type.
+/// One row of a menu.
 @immutable
 class DsMenuItem {
   const DsMenuItem({
     required this.label,
     required this.onSelected,
     this.icon,
-    this.selectedIcon,
     this.description,
     this.selected = false,
     this.enabled = true,
@@ -17,30 +15,26 @@ class DsMenuItem {
     this.separated = false,
   }) : assert(label != '', 'A menu item needs a label');
 
-  /// Figma `Label` (`Title` in the Sheet type).
+  /// Text of the row.
   final String label;
 
-  /// Figma `Outline Icon` (`Leading Icon` in the Sheet type); null shows
-  /// none, for example in a list of plain choices.
+  /// Leading icon; null shows none, for example in a list of plain choices.
   final DsIcons? icon;
 
-  /// Figma `Filled Icon`, shown while [selected].
-  final DsIcons? selectedIcon;
-
-  /// Figma `Description`; null is `Show Description=false`.
+  /// Second line under the label; null shows none.
   final String? description;
 
-  /// The current choice in a Selection menu.
+  /// The current choice of a selection menu.
   final bool selected;
 
-  /// Figma `Availability`.
+  /// Whether the row reacts.
   final bool enabled;
 
-  /// Label and icon in `Error` (Figma `Tone=Destructive`). No confirmation
+  /// Label and icon in `Error` . No confirmation
   /// is added: the caller asks for one when the action is irreversible.
   final bool destructive;
 
-  /// Figma `Show Divider`: a divider separates this row from the rows
+  /// A divider separates this row from the rows
   /// above it.
   final bool separated;
 

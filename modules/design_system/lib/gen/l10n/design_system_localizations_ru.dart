@@ -12,11 +12,6 @@ class DesignSystemLocalizationsRu extends DesignSystemLocalizations {
   DesignSystemLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String countryDialCodeOption(String dialCode, String countryCode) {
-    return '$dialCode ($countryCode)';
-  }
-
-  @override
   String get appleButtonSignIn => 'Вход с Apple';
 
   @override
@@ -223,9 +218,6 @@ class DesignSystemLocalizationsRu extends DesignSystemLocalizations {
   String get rangeFieldInvalid => 'Введите целое число';
 
   @override
-  String get breadcrumbsLabel => 'Навигационная цепочка';
-
-  @override
   String stepPosition(int index, int count) {
     return 'Шаг $index из $count';
   }
@@ -251,11 +243,6 @@ class DesignSystemLocalizationsRu extends DesignSystemLocalizations {
   String get stepLater => 'Предстоит';
 
   @override
-  String breadcrumbsCollapsed(int count) {
-    return 'ещё $count';
-  }
-
-  @override
   String get appBarBack => 'Назад';
 
   @override
@@ -274,46 +261,6 @@ class DesignSystemLocalizationsRu extends DesignSystemLocalizations {
 
   @override
   String get appBarMenu => 'Открыть меню';
-
-  @override
-  String get tableSelectAll => 'Выбрать все строки';
-
-  @override
-  String get tableSelectRow => 'Выбрать строку';
-
-  @override
-  String get tableSortedAscending => 'Сортировка по возрастанию';
-
-  @override
-  String get tableSortedDescending => 'Сортировка по убыванию';
-
-  @override
-  String get tableClearSelection => 'Снять выделение';
-
-  @override
-  String get tableLoading => 'Загрузка таблицы';
-
-  @override
-  String paginationPage(int page) {
-    return 'Страница $page';
-  }
-
-  @override
-  String get pageLayoutSkipToContent => 'Перейти к основному содержимому';
-
-  @override
-  String get splitPaneResize => 'Изменить размер панелей';
-
-  @override
-  String resizablePanelResize(String title) {
-    return 'Изменить ширину: $title';
-  }
-
-  @override
-  String get navigationRailMenu => 'Открыть меню';
-
-  @override
-  String get navigationLabel => 'Навигация';
 
   @override
   String get fieldDatePlaceholder => 'ДД.ММ.ГГГГ';

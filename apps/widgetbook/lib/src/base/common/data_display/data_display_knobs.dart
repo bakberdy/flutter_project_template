@@ -8,42 +8,42 @@ import 'package:widgetbook/widgetbook.dart';
 /// The knobs and sample content shared by the data-display use cases.
 /// Sample texts are catalogue content, not app text.
 abstract final class DataDisplayKnobs {
-  static const String name = 'Бакберди Есентай';
-  static const String alt = 'Фото профиля';
-  static const String shortTitle = 'Мой профиль';
+  static const String name = 'Alex Morgan';
+  static const String alt = 'Profile photo';
+  static const String shortTitle = 'My profile';
   static const String longTitle =
-      'Уведомления о новых встречах рядом со мной и об изменениях в '
-      'расписании встреч, на которые я записан';
-  static const String description = 'Дополнительное пояснение';
-  static const String value = 'Русский';
-  static const String statusLabel = 'Ожидает';
+      'Notifications about new orders near me and about changes to the '
+      'orders I have placed';
+  static const String description = 'Additional explanation';
+  static const String value = 'English';
+  static const String statusLabel = 'Pending';
   static const String longStatusLabel =
-      'Ожидает подтверждения организатора встречи и проверки заявки';
-  static const String groupHeader = 'Настройки';
-  static const String groupFooter = 'Пояснение к группе настроек.';
-  static const String loadMore = 'Показать ещё';
-  static const String loading = 'Загружаем ещё…';
-  static const String error = 'Не удалось загрузить следующую страницу';
-  static const String retry = 'Попробовать снова';
-  static const String end = 'Ты посмотрел все встречи';
-  static const String stackLabel = 'Айгерим, Санжар и ещё 3';
+      'Waiting for the seller to confirm the order and review the request';
+  static const String groupHeader = 'Settings';
+  static const String groupFooter = 'An explanation of the settings group.';
+  static const String loadMore = 'Show more';
+  static const String loading = 'Loading more…';
+  static const String error = 'Could not load the next page';
+  static const String retry = 'Try again';
+  static const String end = 'You have seen all items';
+  static const String stackLabel = 'Sam, Taylor and 3 more';
   static const List<String> people = [
-    'Айгерим Касымова',
-    'Санжар Абенов',
-    'Жанна Маратова',
-    'Тимур Ахметов',
-    'Бакберди Есентай',
-    'Дана Серикова',
-    'Ерлан Нурланов',
+    'Sam Rivera',
+    'Taylor Brooks',
+    'Jordan Lee',
+    'Casey Kim',
+    'Alex Morgan',
+    'Dana Cole',
+    'Erin Walsh',
   ];
 
-  /// Figma `Shared/ListGroup` rows: title and leading icon.
+  /// List group rows: title and leading icon.
   static const List<(String, DsIcons)> rows = [
-    ('Мой профиль', DsIcons.person),
-    ('Мои планы', DsIcons.plansOutline),
-    ('Сообщения', DsIcons.chatsOutline),
-    ('Категории', DsIcons.menu),
-    ('Настройки', DsIcons.settings),
+    ('My profile', DsIcons.person),
+    ('My orders', DsIcons.plansOutline),
+    ('Messages', DsIcons.chatsOutline),
+    ('Categories', DsIcons.menu),
+    ('Settings', DsIcons.settings),
   ];
 
   /// A 16 × 16 gradient PNG standing in for a profile photo.
@@ -69,25 +69,25 @@ abstract final class DataDisplayKnobs {
     Uint8List.fromList(const [0, 1, 2, 3]),
   );
 
-  static const String imageAlt = 'Обложка встречи';
-  static const String imageError = 'Не удалось загрузить';
-  static const String galleryEmpty = 'Пока нет фотографий';
-  static const String galleryError = 'Не удалось загрузить фотографии';
-  static const String accordionTitle = 'Как работает этот сервис?';
+  static const String imageAlt = 'Cover image';
+  static const String imageError = 'Could not load';
+  static const String galleryEmpty = 'No photos yet';
+  static const String galleryError = 'Could not load photos';
+  static const String accordionTitle = 'How does this service work?';
   static const String accordionAnswer =
-      'Ты находишь встречу в ленте, записываешься и приходишь в назначенное '
-      'время и место.';
+      'You find an item in the feed, place an order and receive it at the '
+      'agreed time and place.';
 
-  /// Figma `Shared/AccordionList` questions.
+  /// Accordion list questions.
   static const List<String> questions = [
-    'Как работает этот сервис?',
-    'Можно ли изменить настройки?',
-    'Где найти сохранённые данные?',
-    'Как отменить действие?',
-    'Как связаться с поддержкой?',
+    'How does this service work?',
+    'Can I change the settings?',
+    'Where are my saved items?',
+    'How do I undo an action?',
+    'How do I contact support?',
   ];
 
-  /// Figma `Ratio` of `Shared/Image`.
+  /// The image ratio.
   static DsImageRatio imageRatio(BuildContext context) =>
       context.knobs.object.segmented(
         // Widgetbook knob name. hardcoded-ui-text: allow
@@ -125,7 +125,7 @@ abstract final class DataDisplayKnobs {
     bool initialValue = false,
   }) => context.knobs.boolean(label: label, initialValue: initialValue);
 
-  /// Figma `Size` of `Shared/Avatar`.
+  /// The avatar size.
   static DsAvatarSize avatarSize(BuildContext context) =>
       context.knobs.object.segmented(
         // Widgetbook knob name. hardcoded-ui-text: allow
@@ -135,7 +135,7 @@ abstract final class DataDisplayKnobs {
         labelBuilder: (value) => value.name,
       );
 
-  /// Figma `Size` of `Shared/Badge`.
+  /// The badge size.
   static DsBadgeSize badgeSize(BuildContext context) =>
       context.knobs.object.segmented(
         // Widgetbook knob name. hardcoded-ui-text: allow
@@ -145,7 +145,7 @@ abstract final class DataDisplayKnobs {
         labelBuilder: (value) => value.name,
       );
 
-  /// Figma `Tone` of `Shared/Badge`.
+  /// The badge tone.
   static DsBadgeTone badgeTone(BuildContext context) =>
       context.knobs.object.segmented(
         // Widgetbook knob name. hardcoded-ui-text: allow
@@ -155,7 +155,7 @@ abstract final class DataDisplayKnobs {
         labelBuilder: (value) => value.name,
       );
 
-  /// Figma `Count` of `Shared/Badge`, including a capped one.
+  /// The badge count, including a capped one.
   static int badgeCount(BuildContext context) => context.knobs.object.segmented(
     // Widgetbook knob name. hardcoded-ui-text: allow
     label: 'Count',
@@ -163,7 +163,7 @@ abstract final class DataDisplayKnobs {
     labelBuilder: (value) => '$value',
   );
 
-  /// Figma `Tone` of `Shared/ListItem/Settings` and `Shared/ListAction`.
+  /// The tone of a settings row and of a list action.
   static DsActionTone tone(BuildContext context) =>
       context.knobs.object.segmented(
         // Widgetbook knob name. hardcoded-ui-text: allow

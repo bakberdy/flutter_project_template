@@ -5,7 +5,6 @@ import 'package:design_system/src/common/actions/ds_button.dart';
 import 'package:design_system/src/common/actions/ds_icon_button.dart';
 import 'package:design_system/src/common/inputs/ds_field_availability.dart';
 import 'package:design_system/src/common/inputs/internal/ds_field_root.dart';
-import 'package:design_system/src/common/inputs/internal/ds_filter_scope.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/icons/ds_icon.dart';
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
@@ -15,8 +14,8 @@ import 'package:design_system/src/foundation/tokens/ds_state.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The picker row of the `…/Picker` fields (Figma rule "Строка-выбор и
-/// счётчик", 11.11.2026): the label column at the start (`title/medium`,
+/// The picker row of the `…/Picker` fields: the label column at the start
+/// (`title/medium`,
 /// required asterisk, helper or error `body/small` 4 below) and the value
 /// "pill" at the end, 16 apart.
 ///
@@ -32,8 +31,7 @@ import 'package:material_ui/material_ui.dart';
 /// The whole row (at least 48 high) is the target: a tap, Enter or Space
 /// calls [onOpen] with the pill's context, the anchor of the overlay.
 /// Below the width where the pill would get less than 80, the pill goes
-/// under the label. In a `DsFilterScope` the label is above, `label/large` `On
-/// Surface Variant`. [onClear] adds a clear button after the pill.
+/// under the label. [onClear] adds a clear button after the pill.
 /// Semantics: one button named by the label, valued by the value (or the
 /// placeholder), hinted by the helper or error, `expanded` while [open].
 class DsPickerRow extends StatefulWidget {
@@ -115,11 +113,7 @@ class _DsPickerRowState extends State<DsPickerRow> {
     final shown = value ?? widget.placeholder;
     final interactive = _interactive;
     final leadingIcon = widget.leadingIcon;
-    final filter = DsFilterScope.of(context);
-    final above = filter;
-    final labelStyle = filter
-        ? text.labelLarge?.copyWith(color: scheme.onSurfaceVariant)
-        : text.titleMedium?.copyWith(color: scheme.onSurface);
+    final labelStyle = text.titleMedium?.copyWith(color: scheme.onSurface);
 
     final Color fill;
     if (readOnly) {
@@ -151,8 +145,8 @@ class _DsPickerRowState extends State<DsPickerRow> {
         shape: StadiumBorder(side: stroke),
       ),
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: above ? DsSize.buttonMedium : DsSize.pickerRowPill,
+        constraints: const BoxConstraints(
+          minHeight: DsSize.pickerRowPill,
         ),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
@@ -171,17 +165,11 @@ class _DsPickerRowState extends State<DsPickerRow> {
                   size: DsSize.pickerRowIcon,
                   color: scheme.onSurfaceVariant,
                 ),
-              if (above && shown == null) const Spacer(),
               if (shown != null)
                 Flexible(
-                  // Under its label the value takes the pill's width, so the
-                  // chevron sits at its end.
-                  fit: above ? FlexFit.tight : FlexFit.loose,
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: above
-                          ? double.infinity
-                          : DsSize.pickerRowValueMaxWidth,
+                    constraints: const BoxConstraints(
+                      maxWidth: DsSize.pickerRowValueMaxWidth,
                     ),
                     child: Text(
                       shown,
@@ -259,24 +247,6 @@ class _DsPickerRowState extends State<DsPickerRow> {
       ],
     );
 
-    final fieldBelowLabel = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: DsSpacing.spacing8,
-      children: [
-        // A filter keeps its helper over the pill, so the pills of the row
-        // stay on one line; a form field has it below, like a text field.
-        if (filter) labelColumn else labelRow,
-        Row(
-          children: [
-            Expanded(child: ExcludeSemantics(child: pill)),
-            ?clear,
-          ],
-        ),
-        if (!filter) ?supportingText,
-      ],
-    );
-
     final row = LayoutBuilder(
       builder: (context, constraints) {
         // The label column keeps at least 120 and the pill gets the rest;
@@ -344,7 +314,7 @@ class _DsPickerRowState extends State<DsPickerRow> {
         onTapDown: interactive ? (_) => _setPressed(true) : null,
         onTapUp: interactive ? (_) => _setPressed(false) : null,
         onTapCancel: interactive ? () => _setPressed(false) : null,
-        child: above ? fieldBelowLabel : row,
+        child: row,
       ),
     );
 

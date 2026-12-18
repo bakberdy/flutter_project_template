@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Owns the text controller of a search use case, so the query survives
-/// knob changes and starts as [initialQuery] (Figma `Value=Filled`).
+/// knob changes and starts as [initialQuery] (the filled variant).
 class SearchQueryHost extends StatefulWidget {
   const SearchQueryHost({
     required this.initialQuery,

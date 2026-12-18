@@ -3,7 +3,6 @@ import 'dart:ui' show SemanticsValidationResult, Tristate;
 import 'package:design_system/design_system.dart';
 import 'package:design_system/src/common/inputs/internal/ds_options_panel.dart';
 import 'package:design_system/src/common/inputs/internal/ds_picker_row.dart';
-import 'package:design_system/src/common/overlays/internal/ds_popover_layout.dart';
 import 'package:design_system/ui_mobile.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -463,85 +462,6 @@ void main() {
           .getSemanticsData();
       expect(data.validationResult, SemanticsValidationResult.invalid);
       handle.dispose();
-    });
-  });
-
-  group('DsPopoverLayout.alignEnd', () {
-    const surfaceKey = Key('surface');
-
-    Future<Offset> place(
-      WidgetTester tester, {
-      required Rect anchor,
-      bool alignEnd = true,
-      TextDirection direction = TextDirection.ltr,
-      DsPopoverPlacement placement = DsPopoverPlacement.bottom,
-    }) async {
-      await tester.pumpWidget(
-        Directionality(
-          textDirection: direction,
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: 1000,
-              height: 600,
-              child: CustomMultiChildLayout(
-                delegate: DsPopoverLayout(
-                  anchor: anchor,
-                  bounds: const Rect.fromLTWH(8, 8, 984, 584),
-                  placement: placement,
-                  textDirection: direction,
-                  arrow: false,
-                  gap: 4,
-                  alignEnd: alignEnd,
-                ),
-                children: [
-                  LayoutId(
-                    id: DsPopoverSlot.surface,
-                    child: const SizedBox(
-                      key: surfaceKey,
-                      width: 280,
-                      height: 100,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-      return tester.getTopLeft(find.byKey(surfaceKey));
-    }
-
-    const anchor = Rect.fromLTWH(500, 100, 100, 40);
-
-    testWidgets('LTR: end edges meet; RTL: start edges', (tester) async {
-      expect(await place(tester, anchor: anchor), const Offset(320, 144));
-      expect(
-        await place(tester, anchor: anchor, direction: TextDirection.rtl),
-        const Offset(500, 144),
-      );
-    });
-
-    testWidgets('clamped to the bounds near an edge', (tester) async {
-      expect(
-        await place(tester, anchor: const Rect.fromLTWH(20, 100, 100, 40)),
-        const Offset(8, 144),
-      );
-    });
-
-    testWidgets('ignored for start / end placements', (tester) async {
-      final aligned = await place(
-        tester,
-        anchor: anchor,
-        placement: DsPopoverPlacement.end,
-      );
-      final centred = await place(
-        tester,
-        anchor: anchor,
-        alignEnd: false,
-        placement: DsPopoverPlacement.end,
-      );
-      expect(aligned, centred);
     });
   });
 }
