@@ -6,8 +6,10 @@
 	client-ios-deploy-dev client-ios-deploy-prod \
 	widgetbook
 
-# The Dart runner; CI runs `make DART=dart ...` because it has no fvm.
+# The Dart and Flutter runners; CI runs `make DART=dart FLUTTER=flutter ...`
+# because it has no fvm.
 DART ?= fvm dart
+FLUTTER ?= fvm flutter
 
 .DEFAULT_GOAL := help
 
@@ -35,8 +37,8 @@ help:
 	@echo ""
 	@echo "Config and quality"
 	@echo "  make config           Write the native files that hold a brand value from config/brand/brand.<flavor>.json"
-	@echo "  make check            Run every validator: config freshness, ARB completeness and banned"
-	@echo "                        words, hardcoded UI strings, design tokens, brand words"
+	@echo "  make check            Run every validator: config freshness, ARB completeness,"
+	@echo "                        hardcoded UI strings, design tokens, brand words"
 	@echo "                        (release builds run it first)"
 	@echo ""
 	@echo "Client"
@@ -69,32 +71,32 @@ check:
 
 client-dev:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(CLIENT_APP) && flutter run --flavor development --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
+	cd $(CLIENT_APP) && $(FLUTTER) run --flavor development --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
 
 client-prod:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(CLIENT_APP) && flutter run --flavor production --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
+	cd $(CLIENT_APP) && $(FLUTTER) run --flavor production --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
 
 client-apk-dev:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(CLIENT_APP) && flutter build apk --debug --flavor development --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
+	cd $(CLIENT_APP) && $(FLUTTER) build apk --debug --flavor development --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
 
 client-apk-prod: check
-	cd $(CLIENT_APP) && flutter build apk --release --flavor production --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
+	cd $(CLIENT_APP) && $(FLUTTER) build apk --release --flavor production --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
 
 client-ios-dev:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(CLIENT_APP) && flutter build ios --no-codesign --flavor development --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
+	cd $(CLIENT_APP) && $(FLUTTER) build ios --no-codesign --flavor development --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
 
 client-ios-prod: check
-	cd $(CLIENT_APP) && flutter build ios --no-codesign --flavor production --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
+	cd $(CLIENT_APP) && $(FLUTTER) build ios --no-codesign --flavor production --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
 
 client-xcode-dev:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(CLIENT_APP) && flutter build ios --config-only --flavor development --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
+	cd $(CLIENT_APP) && $(FLUTTER) build ios --config-only --flavor development --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
 
 client-xcode-prod: check
-	cd $(CLIENT_APP) && flutter build ios --config-only --flavor production --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
+	cd $(CLIENT_APP) && $(FLUTTER) build ios --config-only --flavor production --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
 
 client-identity: client-icons client-splash
 
@@ -132,4 +134,4 @@ client-ios-deploy-prod: check
 
 widgetbook:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(WIDGETBOOK_APP) && flutter run --dart-define-from-file=$(BRAND_DEVELOPMENT)
+	cd $(WIDGETBOOK_APP) && $(FLUTTER) run --dart-define-from-file=$(BRAND_DEVELOPMENT)

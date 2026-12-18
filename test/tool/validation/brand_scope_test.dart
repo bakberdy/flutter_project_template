@@ -7,7 +7,7 @@ import 'package:yaml/yaml.dart';
 /// The `brand` package (`config/brand`) is readable from `shared`, the feature
 /// modules and the apps, and never from `core` or `design_system`:
 /// - `architecture.yaml` has the `brand` group and module, the module allows
-///   no group, and `core`, `design_system` and `admin_api` do not allow the
+///   no group, and `core` and `design_system` do not allow the
 ///   group while `shared` and every feature module do;
 /// - no pubspec of `core` or `design_system` depends on `brand`;
 /// - the root pubspec lists `config/brand` in the workspace.

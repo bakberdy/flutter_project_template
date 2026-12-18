@@ -77,6 +77,33 @@ bool usesFlutterTest(YamlMap pubspec) {
 /// changes (its tests live in the root `test/`).
 const rootTestPackage = '.';
 
+/// Root-level files and folders the root tests cover.
+const _rootTestFiles = {
+  '.fvmrc',
+  'Makefile',
+  'analysis_options.yaml',
+  'architecture.yaml',
+  'pubspec.yaml',
+};
+
+/// Packages the module generator builds a module on; the root tests make a
+/// module on a copy of them and check it.
+const _generatorBase = {
+  'modules/core',
+  'modules/design_system',
+  'modules/shared',
+  'packages/project_lints',
+};
+
+/// Whether the root tests (`test/`) run for a change to [segments].
+bool _affectsRootTests(List<String> segments) {
+  if (segments.length == 1) return _rootTestFiles.contains(segments.first);
+  if (const {'tool', 'test'}.contains(segments.first)) return true;
+  if (segments.length < 2) return false;
+  return _generatorBase.contains('${segments[0]}/${segments[1]}') ||
+      (segments[0] == 'config' && segments[1] == 'brand');
+}
+
 /// Changes in these packages also run the Widgetbook tests, which hold the
 /// catalogue coverage test of their public widgets.
 const _catalogueSources = {'modules/design_system', 'modules/shared'};
@@ -100,10 +127,12 @@ List<String> testPackagePathsForChangedFiles(
 
   for (final changedFile in changedFiles) {
     final segments = changedFile.replaceAll(r'\', '/').split('/');
-    if (segments.length >= 2 &&
-        const {'tool', 'test'}.contains(segments.first)) {
+    if (_affectsRootTests(segments)) {
       if (hasTests(rootTestPackage)) packagePaths.add(rootTestPackage);
-      continue;
+      if (segments.length == 1 ||
+          const {'tool', 'test'}.contains(segments.first)) {
+        continue;
+      }
     }
     final isBrandPackage =
         segments.length >= 3 &&

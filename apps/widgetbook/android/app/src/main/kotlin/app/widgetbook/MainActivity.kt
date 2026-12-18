@@ -1,4 +1,4 @@
-package com.acme.widgetbook
+package app.widgetbook
 
 import io.flutter.embedding.android.FlutterActivity
 

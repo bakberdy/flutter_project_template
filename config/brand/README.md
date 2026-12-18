@@ -1,13 +1,15 @@
 # Brand configuration
 
-Everything that identifies the apps lives here: the brand files, the
+Everything that identifies the app lives here: the brand files, the
 `BrandConfig` class that reads them, and the per-flavor icon and splash sources
-of the client app. The files are committed and hold no secrets.
+of the client app. The files are committed and hold no secrets. The template
+brand is the placeholder `Acme`.
 
 ```text
 config/brand/
 ├── brand.development.json           # hand-edited brand values, one file
 ├── brand.production.json            # per flavor (flat KEY: value pairs)
+├── allow_list.json                  # brand words allowed outside config/ (empty)
 ├── lib/brand_config.dart            # BrandConfig, hand-written
 ├── test/brand_config_test.dart
 └── client/
@@ -24,47 +26,41 @@ config/brand/
 
 ## Brand files
 
-`brand.<flavor>.json` holds the values that differ between two different apps
-and are the same in every build of one app. Defines carry flat strings only, so
-each value is a string, and there is one file per flavor; a value common to
-both flavors is repeated in both. Every key starts with `BRAND_`, so it cannot
-collide with an `Env` key (`config/env/<app>/config.*.json`): both files are
-passed to one command and the later file wins on a shared name, so
-`apply_config.dart` fails when the two share one.
+`brand.<flavor>.json` holds the values that differ between two apps and are the
+same in every build of one app. Defines carry flat strings only, so each value
+is a string, and there is one file per flavor; a value common to both flavors is
+repeated in both. Every key starts with `BRAND_`, so it cannot collide with an
+`Env` key (`config/env/<app>/config.*.json`): both files are passed to one
+command and the later file wins on a shared name, so `apply_config.dart` fails
+when the two share one.
 
 | Key | Holds |
 | --- | --- |
-| `BRAND_APP_NAME` | The name under the app icon of the client app (`Acme`, `Acme Dev`). One name for all languages. |
+| `BRAND_APP_NAME` | The name under the app icon (`Acme`, `Acme Dev`). One name for all languages. |
 | `BRAND_ORGANIZATION` | The reverse-domain prefix of the identifiers (`com.acme`); also the prefix of the Google URL scheme placeholder. |
 | `BRAND_BUNDLE_ID` | The iOS bundle id and the Android application id. It cannot change after the first App Store or Google Play upload. |
 | `BRAND_IOS_TEAM_ID` | The Apple developer team id, a placeholder (`ABCDE12345`) until you set yours (Fastlane signing; the `IOS_TEAM_ID` secret overrides it). |
 | `BRAND_LOGO_ICON`, `BRAND_LOGO_ICON_FOREGROUND`, `BRAND_LOGO_ICON_MONOCHROME` | Repository-relative paths of the app icon sources of the flavor. |
 | `BRAND_DEEP_LINK_HOSTS` | The hosts the app is verified for, comma separated (iOS associated domains, Android app links). |
 
-The API base URL and the Google client ids stay in the env files (`Env`). The
-complaint address is the only contact address in the code today (a placeholder
-until the owner provides the real one). The support, legal and store addresses
-(D20) have no value in the code yet; they are added, with a `BrandConfig`
-constant, when an owner provides them.
+The API base URL and the Google client ids stay in the env files (`Env`).
 
 The files must hold the same keys, every required key and existing logo paths;
 `apply_config.dart` fails otherwise. To add a key, add it to both files and to
 `BrandConfig`, and to `requiredBrandKeys` in
-`tool/generation/src/brand_files.dart`; `brand_config_test.dart` fails when
-the key sets differ.
+`tool/generation/src/brand_files.dart`; `brand_config_test.dart` fails when the
+key sets differ.
 
-The dummy brand is `test/fixtures/brand/config/brand/` (both flavors, neutral
-logos of its own; it mirrors this folder) and
-`test/fixtures/brand/brand.ci.json` for the CI flavor `ci`, which equals its
-production file. The dummy-brand CI job copies it over this folder and builds
-both apps (see "Use another brand" and `tool/README.md`).
+The Android namespace and Kotlin package (`app.client`) and the catalogue ids
+(`app.widgetbook`) are neutral names that never change: the application id of
+the app comes from `BRAND_BUNDLE_ID`.
 
 ## BrandConfig
 
 `BrandConfig` (`package:brand/brand.dart`) is a hand-written constants class in
-the style of `Env`: each constant is a `String.fromEnvironment('BRAND_...')`.
-It is readable from `shared`, the feature modules and the apps, never from
-`core` or `design_system` (they get what they need as a parameter).
+the style of `Env`: each constant is a `String.fromEnvironment('BRAND_...')`. It
+is readable from `shared`, the feature modules and the apps, never from `core`
+or `design_system` (they get what they need as a parameter).
 
 Every entry point that builds, runs or tests passes the brand file, next to the
 env file, or `BrandConfig` is an empty string:
@@ -77,8 +73,8 @@ env file, or `BrandConfig` is an empty string:
 The `Makefile` targets, `tool/scripts/run_all_tests.sh`,
 `tool/validation/run_changed_tests.dart` and `.vscode/launch.json` do it for
 local work. Fastlane (both `helpers.rb`) and the CI workflows pass each key as
-its own `--dart-define`, read from the committed brand file (brand values are
-not secrets). A test of one package passes it by hand:
+its own `--dart-define`, read from the committed brand file. A test of one
+package passes it by hand:
 
 ```sh
 flutter test modules/shared --dart-define-from-file=config/brand/brand.production.json
@@ -87,8 +83,8 @@ flutter test modules/shared --dart-define-from-file=config/brand/brand.productio
 ## Generated native files
 
 Native builds do not see defines. `make config` runs
-`tool/generation/apply_config.dart`, which writes every native file that holds
-a brand value. These files are generated; never edit them by hand, change the
+`tool/generation/apply_config.dart`, which writes every native file that holds a
+brand value. These files are generated; never edit them by hand, change the
 brand file and run `make config`, then commit the result.
 
 | File | Written from |
@@ -96,12 +92,14 @@ brand file and run `make config`, then commit the result.
 | `config/brand/client/<flavor>/app_identity.xcconfig` | the brand file of the flavor (name, bundle id), and `GOOGLE_IOS_CLIENT_ID` of the env file |
 | `apps/client_app/ios/Runner/Info.plist` (the permission texts) and `{en,kk,ru}.lproj/InfoPlist.strings` | `BRAND_APP_NAME` of the production file |
 | `apps/client_app/android/app/src/main/AndroidManifest.xml` (the `android:host` lines), `apps/client_app/ios/Runner/Runner.entitlements` (the `applinks:` lines) | `BRAND_DEEP_LINK_HOSTS` of the production file |
+| `modules/design_system/lib/src/foundation/tokens/ds_palette.g.dart` | the colour export in `config/design/` |
+| `modules/design_system/assets/fonts/` | the font files in `config/design/fonts/` |
 
 The files that exist once for all flavors (`Info.plist`, the manifest, the
-entitlements) come from the production file. A file that
-holds more than the brand value (the manifest, `Info.plist`) is patched in
-place: the generator replaces only its own lines and fails with the file name
-when it no longer finds them.
+entitlements) come from the production file. A file that holds more than the
+brand value (the manifest, `Info.plist`) is patched in place: the generator
+replaces only its own lines and fails with the file name when it cannot find
+them.
 
 `make config` twice changes nothing. `dart run tool/generation/apply_config.dart
 --check` writes nothing and exits 1 when a generated file is stale; CI runs it,
@@ -127,32 +125,27 @@ The name is the same in every app language (ru, kk, en).
 | Android | `android/app/build.gradle.kts` loads it with `java.util.Properties` (UTF-8) and sets `applicationId` and the `appName` manifest placeholder (`android:label`) per flavor. |
 | Fastlane | `ios/fastlane` and `android/fastlane` (`helpers.rb`, `Appfile`) read `PRODUCT_BUNDLE_IDENTIFIER`. |
 
-The icon set and storyboard names follow the flavor name
-(`AppIcon-<flavor>`, `LaunchScreen<Flavor>`).
-
-Dart code reads the name from `BrandConfig.appName`; `package_info_plus`
-reports what the installed app was built with.
+The icon set and storyboard names follow the flavor name (`AppIcon-<flavor>`,
+`LaunchScreen<Flavor>`). Dart code reads the name from `BrandConfig.appName`;
+`package_info_plus` reports what the installed app was built with.
 
 Format rules, because Xcode, Gradle and Fastlane all parse the file (the
-generator refuses a value that breaks them):
-
-- only `KEY = value` lines;
-- no comments, no quotes, no `$(...)` references, no backslashes;
-- UTF-8.
+generator refuses a value that breaks them): only `KEY = value` lines; no
+comments, no quotes, no `$(...)` references, no backslashes; UTF-8.
 
 ## Sign in with Apple and Google
 
-The same file carries two iOS-only keys (Story 101.4):
+The same file carries two iOS-only keys:
 
 | Key | Value |
 | --- | --- |
 | `CODE_SIGN_ENTITLEMENTS` | `Runner/Runner.entitlements`, which enables Sign in with Apple. |
-| `GOOGLE_REVERSED_CLIENT_ID` | The reversed iOS OAuth client id of the flavor (`com.googleusercontent.apps.…`), registered as a URL scheme in `ios/Runner/Info.plist` for the Google sign-in callback. It is derived from `GOOGLE_IOS_CLIENT_ID` (below). Without the id (no env file, or an empty id) it is the placeholder `<BRAND_ORGANIZATION>.google.unconfigured`, because an empty URL scheme fails App Store validation. |
+| `GOOGLE_REVERSED_CLIENT_ID` | The reversed iOS OAuth client id of the flavor (`com.googleusercontent.apps.…`), registered as a URL scheme in `ios/Runner/Info.plist` for the Google sign-in callback. It is derived from `GOOGLE_IOS_CLIENT_ID`. Without the id (no env file, or an empty id) it is the placeholder `<BRAND_ORGANIZATION>.google.unconfigured`, because an empty URL scheme fails App Store validation. |
 
 The client ids themselves are the optional `GOOGLE_IOS_CLIENT_ID` and
-`GOOGLE_SERVER_CLIENT_ID` of `config/env/client/config.<flavor>.json`. Without the id a
-platform needs (iOS: the iOS client id, Android: the server client id), the
-"Continue with Google" button is hidden and SMS sign-in stays.
+`GOOGLE_SERVER_CLIENT_ID` of `config/env/client/config.<flavor>.json`. Without
+the id a platform needs (iOS: the iOS client id, Android: the server client id),
+the "Continue with Google" button is hidden and phone sign-in stays.
 
 The reversed id and the iOS client id are two forms of one value. Edit
 `GOOGLE_IOS_CLIENT_ID` only; `make config` writes the reversed form into the
@@ -162,121 +155,68 @@ against the placeholder.
 
 ### Setup steps
 
-1. Sign in with Apple: in the Apple developer account enable the Sign in
-   with Apple capability on **both** App IDs, `com.acme.app` and
-   `com.acme.app.development`. The entitlements file is already wired
-   through `CODE_SIGN_ENTITLEMENTS`.
+1. Sign in with Apple: in the Apple developer account enable the Sign in with
+   Apple capability on **both** App IDs (the bundle ids of the two flavors). The
+   entitlements file is already wired through `CODE_SIGN_ENTITLEMENTS`.
 2. Google Cloud Console, one project, OAuth consent screen configured, then
    create these OAuth clients:
    - **iOS** per flavor (bundle ids above). Its client id goes to
      `GOOGLE_IOS_CLIENT_ID` of `config/env/client/config.<flavor>.json`; run
-     `make config` to write its reversed form
-     (`com.googleusercontent.apps.<id>`) into
+     `make config` to write its reversed form into
      `config/brand/client/<flavor>/app_identity.xcconfig`.
-   - **Android** per flavor: package name from the app identity and the
-     SHA-1 fingerprint of the signing key (debug keystore for local runs,
-     the upload and Play app-signing keys for releases, once per flavor).
-     Android clients have no key in the app; Google matches package and
-     SHA-1.
-   - **Web (server)**: its client id goes to `GOOGLE_SERVER_CLIENT_ID` of
-     the config. Android requires it, and the backend verifies the ID
-     token against the client ids it is configured with.
-3. Give the backend the same client ids (`GOOGLE_IOS_CLIENT_ID`,
-   `GOOGLE_ANDROID_CLIENT_ID`, `GOOGLE_WEB_CLIENT_ID`) and `APPLE_BUNDLE_ID`
-   of the flavor; without them it answers `PROVIDER_UNAVAILABLE`.
+   - **Android** per flavor: package name from the app identity and the SHA-1
+     fingerprint of the signing key (debug keystore for local runs, the upload
+     and Play app-signing keys for releases). Android clients have no key in the
+     app; Google matches package and SHA-1.
+   - **Web (server)**: its client id goes to `GOOGLE_SERVER_CLIENT_ID` of the
+     config. Android requires it, and your backend verifies the ID token
+     against the client ids it is configured with.
 
 ## Launcher icon
 
-`images/icon.png` and `images/icon_foreground.png` come from the Figma
-component set `Brand/AppIcon` (file `7l2e5xOni22SaMrFMbhnQ5`, page
-`00 — Foundations`, section `07 · App Icon`, node `61982:65`). Never retouch
-the artwork here: change the component in Figma and export again.
+Three images per flavor, all 1024 x 1024 PNG, in
+`config/brand/client/<flavor>/images/`:
 
-| File | Figma variant (node) | Format |
+| File | Used for | Format |
 | --- | --- | --- |
-| `production/images/icon.png` | `Client / Production` (`61982:44`) | 1024 x 1024, opaque, no alpha channel |
-| `development/images/icon.png` | `Client / Development` (`61982:49`) | 1024 x 1024, opaque, no alpha channel |
-| `production/images/icon_foreground.png` | `Client / Production` without the tile background | 1024 x 1024, transparent |
-| `development/images/icon_foreground.png` | `Client / Development` without the tile background | 1024 x 1024, transparent |
-| `production/images/icon_monochrome.png`, `development/images/icon_monochrome.png` | `Pin body` minus `Hole` of `Client / Production` (`61990:157`, `61990:158`), white, no tile | 1024 x 1024, transparent |
+| `icon.png` | the iOS icons and the older Android icons | opaque, no alpha channel |
+| `icon_foreground.png` | the foreground layer of the Android adaptive icon, and the dark iOS icon | transparent |
+| `icon_monochrome.png` | the monochrome layer of the Android adaptive icon (Android 13 and later tint it; only its alpha is used) and the tinted iOS icon | transparent |
 
-Export from Figma at 1024 x 1024 in the `Light` mode of the `M3` variable
-collection:
-
-- `icon.png`: export of the variant. Figma always writes RGBA and iOS sources
-  must have no alpha channel, so re-encode the file from RGBA to RGB. This
-  drops the alpha channel only (every alpha value is 255); no pixel changes.
-- `icon_foreground.png`: export of a temporary copy of the variant with the
-  tile background hidden. Delete the copy after the export; the component set
-  itself is not changed. Store the file exactly as exported.
-
-- `icon_monochrome.png`: export of a temporary frame holding copies of the
-  `Pin body` and `Hole` layers, combined with a Subtract boolean and filled
-  white, with no tile. Delete the frame after the export. The pin shape is
-  the same in both flavors, so both folders hold the same file.
-
-`icon.png` is the source of the iOS icons and of the legacy Android icons.
-`icon_foreground.png` is the foreground layer of the Android adaptive icon. Its
-background layer is a plain color: `#5726D2` (Figma variable `Schemes/Brand`)
-for production, `#FFFFFF` (`Schemes/On Brand`) for development. The
-development icon is the production icon inverted: white tile, purple pin,
-white hole.
-
-`icon_monochrome.png` is the monochrome layer of the Android adaptive icon,
-which Android 13 and later tint for themed icons; only its alpha is used. On
-iOS 18 and later it is also the tinted icon (`image_path_ios_tinted_grayscale`),
-and `icon_foreground.png` is the dark icon (`image_path_ios_dark_transparent`):
-the pin on the system dark background, its hole keeping the tile color of the
-flavor. With dark and tinted variants, `flutter_launcher_icons` writes the
-single-size `universal` icon set (Xcode 14 and later) instead of the legacy
-per-size set.
-
-The foreground is the full tile, not a pre-padded adaptive canvas:
-`flutter_launcher_icons` 0.14.4 wraps the adaptive foreground in a 16 % inset.
-Do not add padding to the foreground image. The pin stays inside the central
-66 % of the canvas, so Android launcher masks do not crop it.
-
-The tile color lives in two places that must change together, because the
-hole of the pin is baked into the foreground image:
-
-| Flavor | `adaptive_icon_background` in `flutter_launcher_icons.yaml` | Hole fill in `icon_foreground.png` |
-| --- | --- | --- |
-| production | `#5726D2` (`Schemes/Brand`) | `#5726D2` |
-| development | `#FFFFFF` (`Schemes/On Brand`) | `#FFFFFF` |
+The foreground is the full artwork, not a pre-padded adaptive canvas:
+`flutter_launcher_icons` wraps the adaptive foreground in a 16 % inset. Keep the
+artwork inside the central 66 % of the canvas so Android launcher masks do not
+crop it. The background of the adaptive icon is the plain colour
+`adaptive_icon_background` of `flutter_launcher_icons.yaml`; if the foreground
+image bakes in a tile colour (the hole of a shape), change both together.
 
 ## Splash screen
 
 `<flavor>/flutter_native_splash.yaml` configures `flutter_native_splash`. It
-currently shows the icon foreground on the tile color of the flavor, for both
-the classic splash and the Android 12+ splash.
-
-iOS picks the storyboard through `LAUNCH_SCREEN_STORYBOARD`
+shows the icon foreground on a plain colour, for both the classic splash and the
+Android 12+ splash. iOS picks the storyboard through `LAUNCH_SCREEN_STORYBOARD`
 (`UILaunchStoryboardName` in `Info.plist`). `LaunchScreenDevelopment` and
-`LaunchScreenProduction` are already part of the Runner target; a new flavor
-needs its storyboard added to the target in Xcode once.
+`LaunchScreenProduction` are part of the Runner target; a new flavor needs its
+storyboard added to the target in Xcode once.
 
 ## Commands
 
-Run from the `app/` folder:
+Run from the repository root:
 
 | Command | What it does |
 | --- | --- |
-| `make config` | Writes the native files that hold a brand value from the brand files (see above). |
+| `make config` | Writes the generated files that hold a brand or design value (see above). |
 | `make check` | Every validator, including `apply_config.dart --check`. |
 | `make client-identity` | `client-icons` and `client-splash` |
-| `make client-icons` | Runs `flutter_launcher_icons` through fvm for every flavor. The package only finds configs named `flutter_launcher_icons-<flavor>.yaml` in the app folder, so they are copied there for the run and removed afterwards. The package also rewrites `ios/Runner.xcodeproj/project.pbxproj`; the icon set name already comes from `app_identity.xcconfig`, so the target restores the project file after the run. |
-| `make client-splash` | Runs, through fvm, `flutter_native_splash:create --path=../../config/brand/client/<flavor>/flutter_native_splash.yaml --flavor=<flavor>` for every flavor. |
+| `make client-icons` | Runs `flutter_launcher_icons` for every flavor. The package only finds configs named `flutter_launcher_icons-<flavor>.yaml` in the app folder, so they are copied there for the run and removed afterwards. The package also rewrites `ios/Runner.xcodeproj/project.pbxproj`; the icon set name already comes from `app_identity.xcconfig`, so the target restores the project file after the run. |
+| `make client-splash` | Runs `flutter_native_splash:create --path=../../config/brand/client/<flavor>/flutter_native_splash.yaml --flavor=<flavor>` for every flavor. |
 | `make client-xcode-dev`, `make client-xcode-prod` | `flutter build ios --config-only` for the flavor, so a build started from Xcode gets the matching Dart defines (env and brand file). Run it again after switching the flavor in Xcode. |
 
 Changing the name, bundle id or any other brand value needs `make config`;
 changing an icon or splash image or config needs `make client-identity`. Commit
-the generated files.
-
-There are no fallback icons: every build has a flavor, and the plain iOS
-Debug, Release and Profile configurations include the production identity
-(`ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-production`), so the icons and
-launch screens exist per flavor only and are all written by
-`make client-identity`.
+the generated files. There are no fallback icons: every build has a flavor, and
+the plain iOS Debug, Release and Profile configurations include the production
+identity, so the icons and launch screens exist per flavor only.
 
 ## Adding a flavor
 
@@ -286,52 +226,41 @@ launch screens exist per flavor only and are all written by
 3. Add the Xcode build configurations and scheme with
    `ios/Flutter/{Debug,Release,Profile}-<flavor>.xcconfig` including the new
    identity file.
-4. Add the flavor to `CLIENT_FLAVORS` in the `Makefile` and to `FLAVORS` in
-   both Fastlane `helpers.rb` files, then run `make client-identity`.
+4. Add the flavor to `CLIENT_FLAVORS` in the `Makefile` and to `FLAVORS` in both
+   Fastlane `helpers.rb` files, then run `make client-identity`.
 
 ## Use another brand
 
 What a new app changes, in order. Everything is in `config/` except the stated
-exceptions at the end. The dummy brand job does exactly steps 1 to 4 on every
-relevant pull request and proves that nothing else holds the old brand.
+exceptions at the end. The dummy-brand job does steps 1 to 4 on every relevant
+pull request and proves that nothing else holds the template brand.
 
 1. `config/brand/brand.<flavor>.json`, one file per flavor, with every key (the
-   app names, the organization, the bundle id, the iOS team id, the logo
-   paths and the deep-link hosts). The old brand's words must disappear from every value.
-2. The images those files point to: `config/brand/client/<flavor>/images/`
-   (`icon.png`, `icon_foreground.png`, `icon_monochrome.png`, 1024 px); the colors in
+   app names, the organization, the bundle id, the iOS team id, the logo paths
+   and the deep-link hosts). No word of the template brand may stay in a value.
+2. The images those files point to (`icon.png`, `icon_foreground.png`,
+   `icon_monochrome.png`, 1024 px) and the colours in
    `config/brand/client/<flavor>/flutter_launcher_icons.yaml` and
    `flutter_native_splash.yaml`.
-3. `make config`: writes the identity xcconfig, deep-link hosts, entitlements,
-   permission strings from steps 1 and 2.
+3. `make config`: writes the identity xcconfig, deep-link hosts, entitlements
+   and permission strings from steps 1 and 2.
 4. `make client-identity`: regenerates the launcher icons and splash screens of
    both flavors from the images.
 5. `config/env/<app>/config.<flavor>.json`: the API URL and other environment
    values (not brand values).
-6. `config/design/{Light,Dark}.tokens.json` (the Figma export) and run
-   `make config` again for the palette. Palette tests and goldens still hold
-   the old brand's values; the template extraction gives a new client its own
-   baseline (D28, O15), and the dummy brand job does not run them.
-7. `config/brand/allow_list.json`: delete the entries for names that no longer
-   exist (an unused entry fails `check_brand`) and add one, with a reason, only
-   for a name an outside system dictates.
-8. `make check`: `check_brand` must pass with no brand word outside `config/`.
+6. `config/design/{Light,Dark}.tokens.json` (the colour export of your design)
+   and `make config` again for the palette. Palette tests and golden images hold
+   the template palette; regenerate the goldens with the `update-goldens` label.
+7. `make check`: `check_brand` must pass with no brand word outside `config/`.
+   `config/brand/allow_list.json` stays empty unless a name outside this
+   repository holds a brand word (a real repository or deployment name); then
+   add one narrow entry with its reason, and delete it when the name goes.
 
-Stated exceptions, changed by hand outside `config/` (decisions D16, D31, D1):
+Stated exceptions, changed by hand outside `config/`:
 
 - Illustrations and animations live in the feature module that shows them (or
   in `shared`); replace the SVG files and their hand-written role maps there.
 - The font family: change the `fonts:` block of the design-system pubspec and
   the type scale; the font files go to `config/design/fonts/`.
-- The backend contract: `modules/*/openapi/` and the Dart clients generated
-  from it still carry the old backend's names until the neutral contract
-  replaces them; they are the allow-list entries.
 - Signing and store accounts (Fastlane, keystores, Apple team) are CI secrets,
   not files in the repository.
-
-Found while building the dummy brand: the old brand's launcher and launch
-images were also left in unused fallback copies (`AppIcon.appiconset`,
-`LaunchImage.imageset`, `LaunchScreen.storyboard`, `src/main/res/mipmap-*`);
-they were deleted, and the dummy-brand job now fails when an image of the built
-apps is identical to an image of the real brand. Nothing else outside `config/`
-needed a change beyond the exceptions above.

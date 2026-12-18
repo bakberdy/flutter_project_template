@@ -3,8 +3,7 @@ import 'dart:io';
 import 'package:yaml/yaml.dart';
 
 /// Fails when a `lib/` file of a workspace package holds a visual literal, a
-/// direct theme lookup outside the design system's token and theme files, or
-/// a retired design-system name.
+/// direct theme lookup outside the design system's token and theme files.
 ///
 /// Run from the workspace root (or below it):
 /// `dart run tool/validation/check_design_tokens.dart`. With no option it
@@ -251,14 +250,6 @@ final designTokenRules = <DesignTokenRule>[
   // Material icons: use `DsIcons` (not `DsIcons.`, `CupertinoIcons.`).
   DesignTokenRule('Icons.', RegExp(r'(?<![A-Za-z0-9_])Icons\.'), const []),
   DesignTokenRule('fromSeed', RegExp(r'\bfromSeed\b'), const []),
-  DesignTokenRule(
-    'retired design-system name',
-    RegExp(
-      r'\b(?:DesignSpacingTokens|DesignRadiusTokens|designColors|'
-      r'designTextTheme)\b',
-    ),
-    const [],
-  ),
 ];
 
 /// The workspace members that have a `lib/` directory, sorted.

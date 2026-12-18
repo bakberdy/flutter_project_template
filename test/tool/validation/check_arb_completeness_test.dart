@@ -65,30 +65,7 @@ void main() {
     expect(arbViolations(workspace), isEmpty);
   });
 
-  test('a banned word in a message is reported in every language', () {
-    complete('modules/client_x');
-    arb('modules/client_x', 'en', {'a': 'Checked'});
-    arb('modules/client_x', 'ru', {'a': 'Проверено'});
-    arb('modules/client_x', 'kk', {'a': 'Қауіпсіз'});
-    expect(bannedWordViolations(workspace), hasLength(3));
-  });
-
-  test('a banned word form is reported', () {
-    complete('modules/client_x');
-    arb('modules/client_x', 'ru', {'a': 'Это безопасное место'});
-    expect(bannedWordViolations(workspace), hasLength(1));
-  });
-
-  test('a banned word in a description is allowed', () {
-    complete('modules/client_x');
-    arb('modules/client_x', 'en', {
-      'a': 'Save',
-      '@a': {'description': 'Must not say safe, verified or checked.'},
-    });
-    expect(arbViolations(workspace), isEmpty);
-  });
-
-  test('the repository ARB files are complete and compliant', () {
+  test('the repository ARB files are complete', () {
     var root = Directory.current.absolute;
     while (!File('${root.path}/tool/validation/check_arb_completeness.dart')
         .existsSync()) {
