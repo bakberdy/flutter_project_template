@@ -159,11 +159,11 @@ void main() {
     );
     expect(
       read('apps/client_app/ios/Runner/ru.lproj/InfoPlist.strings'),
-      startsWith('"NSCalendarsUsageDescription" = "Приложение добавляет'),
+      startsWith('"NSCameraUsageDescription" = "Приложение использует камеру'),
     );
     expect(
       read('apps/client_app/ios/Runner/en.lproj/InfoPlist.strings'),
-      contains(r'only when you tap \"Add to calendar\"'),
+      contains('only to take a photo for your profile'),
     );
     final manifest = read(
       'apps/client_app/android/app/src/main/AndroidManifest.xml',
