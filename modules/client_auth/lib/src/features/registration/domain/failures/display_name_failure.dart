@@ -1,6 +1,6 @@
 import 'package:core/core.dart';
 
-/// The display name cannot be used (BRQ-01 R11, A16); shown under the
+/// The display name cannot be used; shown under the
 /// name field.
 sealed class DisplayNameFailure extends Failure {
   const DisplayNameFailure({required super.source, super.details});

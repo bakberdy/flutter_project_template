@@ -7,7 +7,7 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// `Shared/OTP/Resend` with its countdown: disabled until [availableAt]
-/// (resend after 60 s, BRQ-01 R7, AC6), then ready.
+///, then ready.
 class AuthResendCountdown extends StatefulWidget {
   const AuthResendCountdown({
     required this.availableAt,
@@ -27,7 +27,7 @@ class AuthResendCountdown extends StatefulWidget {
   final bool sending;
 
   /// Ready regardless of the countdown, for example once the code can no
-  /// longer be used (A8, A9).
+  /// longer be used.
   final bool ready;
 
   /// The last send failed.

@@ -1,26 +1,24 @@
 import 'package:client_auth/src/common/domain/entities/legal_document_text.dart';
 import 'package:client_auth/src/common/domain/repositories/legal_document_text_repository.dart';
 import 'package:core/core.dart';
-import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:injectable/injectable.dart';
 
 class LoadLegalDocumentTextParams extends Equatable {
   const LoadLegalDocumentTextParams({
-    required this.type,
+    required this.documentId,
     required this.languageCode,
   });
 
-  /// Wire value of the contract's `LegalDocumentType`.
-  final String type;
+  /// The id of the consent the document belongs to.
+  final String documentId;
   final String languageCode;
 
   @override
-  List<Object?> get props => [type, languageCode];
+  List<Object?> get props => [documentId, languageCode];
 }
 
-/// Loads the text of the current version of a legal document (BRQ-14 S2.1):
-/// finds the current id of the type, then reads that document.
+/// Loads the text of the current version of a consent document.
 @lazySingleton
 class LoadLegalDocumentTextUseCase
     extends UseCase<LegalDocumentText, LoadLegalDocumentTextParams> {
@@ -29,19 +27,9 @@ class LoadLegalDocumentTextUseCase
   final LegalDocumentTextRepository _repository;
 
   @override
-  FutureEither<LegalDocumentText> call(
-    LoadLegalDocumentTextParams params,
-  ) async {
-    final id = await _repository.currentDocumentId(
-      type: params.type,
-      languageCode: params.languageCode,
-    );
-    return id.fold(
-      (failure) => Future.value(Left<Failure, LegalDocumentText>(failure)),
-      (documentId) => _repository.document(
-        documentId: documentId,
+  FutureEither<LegalDocumentText> call(LoadLegalDocumentTextParams params) =>
+      _repository.document(
+        documentId: params.documentId,
         languageCode: params.languageCode,
-      ),
-    );
-  }
+      );
 }

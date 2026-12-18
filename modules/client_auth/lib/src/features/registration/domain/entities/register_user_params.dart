@@ -1,27 +1,23 @@
-import 'package:client_auth/src/features/registration/domain/entities/legal_document.dart';
+import 'package:client_auth/src/features/registration/domain/entities/consent_document.dart';
 import 'package:equatable/equatable.dart';
 
-/// What the user entered in the registration: the consents and the name.
+/// What the person entered in the registration: the consents and the name.
 class RegisterUserParams extends Equatable {
   const RegisterUserParams({
-    required this.c1Granted,
-    required this.c5Granted,
-    required this.documents,
+    required this.consents,
+    required this.grantedIds,
     required this.displayName,
   });
 
-  /// The mandatory consent C1.
-  final bool c1Granted;
+  /// The consents the registration showed.
+  final List<ConsentDocument> consents;
 
-  /// The optional marketing consent C5.
-  final bool c5Granted;
-
-  /// The current documents the consents were shown with.
-  final List<LegalDocument> documents;
+  /// The ids of the consents that were ticked.
+  final Set<String> grantedIds;
 
   /// As typed, before trimming.
   final String displayName;
 
   @override
-  List<Object?> get props => [c1Granted, c5Granted, documents, displayName];
+  List<Object?> get props => [consents, grantedIds, displayName];
 }

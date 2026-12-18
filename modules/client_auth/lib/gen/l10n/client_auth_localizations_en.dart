@@ -24,7 +24,7 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
   String get authPhoneLabel => 'Phone number';
 
   @override
-  String get authPhonePlaceholder => '777 000 00 00';
+  String get authPhonePlaceholder => '000 000 00 00';
 
   @override
   String get authPhoneInvalid => 'Enter the full phone number';
@@ -137,38 +137,16 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
 
   @override
   String get registrationConsentsSummary =>
-      'This is a free app for offline meetups in Almaty. To create an account, read the Terms of Service and the Privacy Policy and accept them below.';
+      'To create an account, read the documents below and accept them.';
 
   @override
-  String get registrationTermsLink => 'Terms of Service';
+  String get registrationConsentRequired => 'Required';
 
   @override
-  String get registrationPrivacyLink => 'Privacy Policy';
+  String get registrationConsentOptional => 'Optional';
 
   @override
-  String registrationTermsSummary(String appName) {
-    return 'The Terms of Service set out how the app works: who may use it, how events are published and joined, what content is not allowed and what happens when the rules are broken. $appName does not organize events; the organizer of each event is responsible for it.';
-  }
-
-  @override
-  String registrationPrivacySummary(String appName) {
-    return 'The Privacy Policy explains which personal data $appName processes (your phone number and name), why it is needed, how long it is kept and how you can download or delete it. Your phone number is never shown to other people. Product analytics is anonymous.';
-  }
-
-  @override
-  String get registrationC1Label =>
-      'I accept the Terms of Service and the Privacy Policy and consent to the processing of my personal data';
-
-  @override
-  String get registrationC1Description => 'Required to create an account';
-
-  @override
-  String registrationC5Label(String appName) {
-    return 'I agree to receive news and offers from $appName';
-  }
-
-  @override
-  String get registrationC5Description => 'Optional';
+  String get registrationReadDocument => 'Read the document';
 
   @override
   String get registrationContinue => 'Continue';
@@ -205,14 +183,14 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
 
   @override
   String get registrationNameNotAllowed =>
-      'This name is not allowed by the Community Rules. Choose another one.';
+      'This name cannot be used. Choose another one.';
 
   @override
   String get registrationSubmit => 'Create account';
 
   @override
   String get registrationErrorConsentRequired =>
-      'Accept the Terms of Service and the Privacy Policy to continue.';
+      'Accept the required documents to continue.';
 
   @override
   String get registrationErrorTokenInvalid =>
@@ -234,23 +212,6 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
   @override
   String get registrationErrorRateLimitedNoTime =>
       'Too many attempts. Try again later.';
-
-  @override
-  String get registrationPersonalDataLink =>
-      'Consent to the processing of personal data';
-
-  @override
-  String registrationPersonalDataSummary(String appName) {
-    return 'By giving this consent you allow $appName to process your phone number and name to create and run your account. You can withdraw it by deleting your account.';
-  }
-
-  @override
-  String get registrationMarketingLink => 'Consent to receive news and offers';
-
-  @override
-  String registrationMarketingSummary(String appName) {
-    return 'With this consent $appName may send you news about the app and offers. It is optional, does not affect your account and can be withdrawn at any time.';
-  }
 
   @override
   String registrationErrorRateLimitedOn(String date, String time) {
@@ -324,7 +285,7 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
 
   @override
   String get phoneVerificationDescription =>
-      'To join or publish events, confirm your phone number. We will send you a code by SMS.';
+      'Confirm your phone number to continue. We will send you a code by SMS.';
 
   @override
   String get phoneVerificationDone => 'Your phone number is confirmed';
@@ -416,5 +377,5 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
   String get pendingActionFailed => 'Could not complete the action. Try again.';
 
   @override
-  String get authDocuments => 'Documents and rules';
+  String get authDocuments => 'Legal documents';
 }

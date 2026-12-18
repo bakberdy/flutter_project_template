@@ -1,4 +1,4 @@
-/// Display name length (BRQ-01 R11): 2–40 characters after trimming,
+/// Display name length: 2–40 characters after trimming,
 /// counted as the backend counts them (Unicode code points).
 abstract final class DisplayNameRule {
   static const minLength = 2;

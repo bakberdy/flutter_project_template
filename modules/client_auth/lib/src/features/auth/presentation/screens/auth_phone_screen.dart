@@ -23,11 +23,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// Sign-in, step 1: the phone number, +7 preselected (BRQ-01 S3.1, A7,
-/// A10, A11), or "Continue with Apple / Google" (S4): a provider sign-in
-/// is routed like the SMS one; a cancel or failure stays here with a
-/// Snackbar. The legal documents open from here without signing in
-/// (BRQ-14 S2.4, AC5).
+/// Sign-in, step 1: the phone number, with the default country preselected, or
+/// "Continue with Apple / Google": a provider sign-in is routed like the SMS
+/// one; a cancel or failure stays here with a Snackbar. The legal documents
+/// open from here without signing in
 @RoutePage()
 class AuthPhoneScreen extends StatefulWidget implements AutoRouteWrapper {
   const AuthPhoneScreen({super.key});
@@ -154,7 +153,7 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
     final l10n = context.l10n;
     final scheme = context.dsColors;
     final text = context.dsText;
-    // The flow opens over the guest shell (BRQ-01 R18, AC22): closing its
+    // The flow opens over the signed-out shell: closing its
     // first screen pops the whole flow from the root router.
     final flowRouter = context.router.parent<StackRouter>();
     final close = flowRouter != null && flowRouter.canPop()

@@ -1,6 +1,6 @@
 // The phone verification the `PhoneVerificationGate` opens before a first
-// join or publication (BRQ-01 R6, S4 step 3, A8-A12, AC8; Story 101.4 D5,
-// D6) on the real screens, blocs, use cases and repositories. The flow is
+// join or publication on the real screens, blocs, use cases and
+// repositories. The flow is
 // pushed over a host page, as the app pushes it over the shell, and pops
 // with true once verified and false when closed.
 import 'package:client_auth/client_auth.dart';
@@ -18,21 +18,21 @@ import '../../../support/auth_ui_support.dart';
 
 const _unverified = ClientViewer.signedIn(phoneVerified: false);
 const _verified = ClientViewer.signedIn();
-const _goodCode = FakePhoneVerificationRemoteDataSource.validCode;
+const _goodCode = SampleOtp.validCode;
 
 /// What the phone step shows for each viewer that can reach it. Only a
-/// signed-in account with an unverified phone is offered the flow (the
-/// gate returns at once for a verified one, R6); a guest never is.
+/// signed-in account with an unverified phone is offered the flow; a
+/// signed-out person never is.
 final _matrix = <ShownWhen<ClientViewer>>[
   ShownWhen(
     'the phone field and Get code',
-    brq: 'BRQ-01 R6',
+    brq: 'verified accounts only',
     when: {_unverified},
     finder: () => find.byType(DsPhoneField),
   ),
   ShownWhen(
     'the close button of the flow',
-    brq: 'BRQ-01 A12 (backing out ends the flow as not verified)',
+    brq: 'backing out ends the flow as not verified',
     when: {_unverified},
     finder: () => find.byType(DsAppBar),
   ),
@@ -65,7 +65,7 @@ void main() {
 
   Future<void> sendNumber(WidgetTester tester, Locale locale) async {
     final l10n = await l10nOf(locale);
-    await typeInto(tester, phoneInput(), kzDigits);
+    await typeInto(tester, phoneInput(), phoneDigits);
     await tapAndSettle(tester, buttonLabelled(l10n.authGetCode));
   }
 
@@ -74,10 +74,10 @@ void main() {
     await settleClient(tester);
   }
 
-  FakePhoneVerificationRemoteDataSource server() =>
-      sl<FakePhoneVerificationRemoteDataSource>();
+  SamplePhoneVerificationDataSource server() =>
+      sl<SamplePhoneVerificationDataSource>();
 
-  int calls(String op) => FakeCallControl.instance.calls(op);
+  int calls(String op) => server().behavior.calls(op);
 
   group('who reaches the phone step', () {
     for (final locale in const [Locale('en'), Locale('ru')]) {
@@ -95,16 +95,19 @@ void main() {
       );
     }
 
-    testWidgets('the flow shows nothing a guest could use: a guest who gets '
-        'here is refused by the server and no code step opens', (
-      tester,
-    ) async {
-      await openFlow(tester, viewer: ClientViewer.guest);
-      await sendNumber(tester, const Locale('en'));
-      expect(find.byType(DsOtpInput), findsNothing);
-      expect(server().requestedPhones, isEmpty);
-      expect(find.byType(DsPhoneField), findsOneWidget);
-    });
+    testWidgets(
+      'the flow shows nothing a signed-out person could use: one who gets '
+      'here is refused by the server and no code step opens',
+      (
+        tester,
+      ) async {
+        await openFlow(tester, viewer: ClientViewer.guest);
+        await sendNumber(tester, const Locale('en'));
+        expect(find.byType(DsOtpInput), findsNothing);
+        expect(server().codes.requestedPhones, isEmpty);
+        expect(find.byType(DsPhoneField), findsOneWidget);
+      },
+    );
   });
 
   group('the phone step', () {
@@ -116,7 +119,7 @@ void main() {
       await typeInto(tester, phoneInput(), '70112');
       await tapAndSettle(tester, buttonLabelled(l10n.authGetCode));
       expect(find.text(l10n.authPhoneInvalid), findsOneWidget);
-      expect(calls(FakePhoneVerificationRemoteDataSource.requestCodeOp), 0);
+      expect(calls(SamplePhoneVerificationDataSource.requestCodeOp), 0);
     });
 
     testWidgets('a full number sends one code and opens the code step', (
@@ -124,29 +127,31 @@ void main() {
     ) async {
       await openFlow(tester);
       await sendNumber(tester, const Locale('en'));
-      expect(server().requestedPhones, [kzE164]);
+      expect(server().codes.requestedPhones, [phoneE164]);
       expect(find.byType(DsOtpInput), findsOneWidget);
     });
 
     testWidgets('Get code loads on its own button: success', (tester) async {
       await openFlow(tester);
       final l10n = await l10nOf(const Locale('en'));
-      await typeInto(tester, phoneInput(), kzDigits);
+      await typeInto(tester, phoneInput(), phoneDigits);
       await expectActionLoadsOnItsButton(
         tester,
         button: buttonLabelled(l10n.authGetCode),
-        operation: FakePhoneVerificationRemoteDataSource.requestCodeOp,
+        operation: SamplePhoneVerificationDataSource.requestCodeOp,
+        sample: sl<SamplePhoneVerificationDataSource>().behavior,
       );
     });
 
     testWidgets('Get code loads on its own button: failure', (tester) async {
       await openFlow(tester);
       final l10n = await l10nOf(const Locale('en'));
-      await typeInto(tester, phoneInput(), kzDigits);
+      await typeInto(tester, phoneInput(), phoneDigits);
       await expectActionLoadsOnItsButton(
         tester,
         button: buttonLabelled(l10n.authGetCode),
-        operation: FakePhoneVerificationRemoteDataSource.requestCodeOp,
+        operation: SamplePhoneVerificationDataSource.requestCodeOp,
+        sample: sl<SamplePhoneVerificationDataSource>().behavior,
         failWith: (statusCode: 500, errorCode: 'INTERNAL_ERROR'),
       );
       expect(find.byType(DsOtpInput), findsNothing);
@@ -155,12 +160,12 @@ void main() {
     });
 
     testWidgets('a limit opens the sheet with the exact retry time; Back '
-        'keeps the number on screen (A11)', (tester) async {
+        'keeps the number on screen', (tester) async {
       await openFlow(tester);
       final l10n = await l10nOf(const Locale('en'));
-      await typeInto(tester, phoneInput(), kzDigits);
-      FakeCallControl.instance.failNext(
-        FakePhoneVerificationRemoteDataSource.requestCodeOp,
+      await typeInto(tester, phoneInput(), phoneDigits);
+      sl<SamplePhoneVerificationDataSource>().behavior.failNext(
+        SamplePhoneVerificationDataSource.requestCodeOp,
         statusCode: 429,
         errorCode: 'OTP_NUMBER_LIMIT_REACHED',
         retryAt: clock.now().add(const Duration(minutes: 45)),
@@ -174,16 +179,16 @@ void main() {
       await tapAndSettle(tester, buttonLabelled(l10n.authLimitBack));
       expect(find.byType(AuthOtpLimitSheet), findsNothing);
       expect(find.byType(DsPhoneField), findsOneWidget);
-      expect(calls(FakePhoneVerificationRemoteDataSource.requestCodeOp), 1);
+      expect(calls(SamplePhoneVerificationDataSource.requestCodeOp), 1);
     });
 
     testWidgets('closing the flow ends it as not verified and sends '
-        'nothing (R6, A12)', (tester) async {
+        'nothing', (tester) async {
       final flow = await openFlow(tester);
       await tapAndSettle(tester, await appBarBackButton(const Locale('en')));
       expect(await flow.result, isFalse);
       expect(find.byType(DsPhoneField), findsNothing);
-      expect(calls(FakePhoneVerificationRemoteDataSource.requestCodeOp), 0);
+      expect(calls(SamplePhoneVerificationDataSource.requestCodeOp), 0);
       expect(sl<ClientViewerSession>().viewer.phoneVerified, isFalse);
     });
   });
@@ -202,7 +207,7 @@ void main() {
     });
 
     testWidgets('a wrong code: attempts left, field cleared; the third '
-        'invalidates it and resend is ready (R8, A8, AC7)', (tester) async {
+        'invalidates it and resend is ready', (tester) async {
       final flow = await openFlow(tester);
       await sendNumber(tester, const Locale('en'));
       final l10n = await l10nOf(const Locale('en'));
@@ -220,7 +225,7 @@ void main() {
       expect(refreshUserCommands(flow.shell), 0);
     });
 
-    testWidgets('an expired code asks for a new one (A9)', (tester) async {
+    testWidgets('an expired code asks for a new one', (tester) async {
       await openFlow(tester);
       await sendNumber(tester, const Locale('en'));
       final l10n = await l10nOf(const Locale('en'));
@@ -230,7 +235,7 @@ void main() {
     });
 
     testWidgets('a number the account has verified already ends the flow '
-        'as verified without a message (D5)', (tester) async {
+        'as verified without a message', (tester) async {
       final flow = await openFlow(tester);
       await sendNumber(tester, const Locale('en'));
       // The account's phone was verified elsewhere meanwhile.
@@ -252,13 +257,15 @@ void main() {
       await expectActionLoadsOnItsButton(
         tester,
         button: resend,
-        operation: FakePhoneVerificationRemoteDataSource.requestCodeOp,
+        operation: SamplePhoneVerificationDataSource.requestCodeOp,
+        sample: sl<SamplePhoneVerificationDataSource>().behavior,
       );
       await tester.pump(const Duration(seconds: 61));
       await expectActionLoadsOnItsButton(
         tester,
         button: resend,
-        operation: FakePhoneVerificationRemoteDataSource.requestCodeOp,
+        operation: SamplePhoneVerificationDataSource.requestCodeOp,
+        sample: sl<SamplePhoneVerificationDataSource>().behavior,
         failWith: (statusCode: 500, errorCode: 'INTERNAL_ERROR'),
       );
     });
@@ -269,25 +276,27 @@ void main() {
       await openFlow(tester);
       await sendNumber(tester, const Locale('en'));
       final l10n = await l10nOf(const Locale('en'));
-      FakeCallControl.instance.failNext(
-        FakePhoneVerificationRemoteDataSource.verifyOp,
+      sl<SamplePhoneVerificationDataSource>().behavior.failNext(
+        SamplePhoneVerificationDataSource.verifyOp,
       );
       await enterCode(tester, _goodCode);
       await expectActionLoadsOnItsButton(
         tester,
         button: buttonLabelled(l10n.authCodeSubmit),
-        operation: FakePhoneVerificationRemoteDataSource.verifyOp,
+        operation: SamplePhoneVerificationDataSource.verifyOp,
+        sample: sl<SamplePhoneVerificationDataSource>().behavior,
         failWith: (statusCode: 500, errorCode: 'INTERNAL_ERROR'),
       );
       await expectActionLoadsOnItsButton(
         tester,
         button: buttonLabelled(l10n.authCodeSubmit),
-        operation: FakePhoneVerificationRemoteDataSource.verifyOp,
+        operation: SamplePhoneVerificationDataSource.verifyOp,
+        sample: sl<SamplePhoneVerificationDataSource>().behavior,
       );
     });
   });
 
-  group('a number of another account (A12, AC8, D6)', () {
+  group('a number of another account', () {
     const ownerName = 'Aigerim';
 
     Future<({ClientTestRouter shell, Future<Object?> result})> reachLink(
@@ -304,7 +313,11 @@ void main() {
         size: size,
         textScale: textScale,
       );
-      server().seedOwnedPhone(kzE164, displayName: name, isDeleted: isDeleted);
+      sl<SampleAccounts>().seedOwnedPhone(
+        phoneE164,
+        displayName: name,
+        isDeleted: isDeleted,
+      );
       await sendNumber(tester, locale);
       await enterCode(tester, _goodCode);
       return flow;
@@ -330,7 +343,7 @@ void main() {
         expect(cancelButton(l10n), findsOneWidget);
         // Nothing changes until the person confirms.
         expect(sl<ClientViewerSession>().viewer.phoneVerified, isFalse);
-        expect(calls(FakePhoneVerificationRemoteDataSource.confirmLinkOp), 0);
+        expect(calls(SamplePhoneVerificationDataSource.confirmLinkOp), 0);
       });
     }
 
@@ -347,7 +360,7 @@ void main() {
     });
 
     testWidgets('Confirm signs in to that account, the flow pops true and '
-        'the user is read again (AC8)', (tester) async {
+        'the user is read again', (tester) async {
       final flow = await reachLink(tester);
       final l10n = await l10nOf(const Locale('en'));
       await tapAndSettle(tester, confirmButton(l10n));
@@ -365,7 +378,7 @@ void main() {
       await tapAndSettle(tester, cancelButton(l10n));
       expect(await flow.result, isFalse);
       expect(server().confirmedLinks, isEmpty);
-      expect(calls(FakePhoneVerificationRemoteDataSource.confirmLinkOp), 0);
+      expect(calls(SamplePhoneVerificationDataSource.confirmLinkOp), 0);
       expect(refreshUserCommands(flow.shell), 0);
       expect(sl<ClientViewerSession>().viewer.phoneVerified, isFalse);
     });
@@ -376,7 +389,8 @@ void main() {
       await expectActionLoadsOnItsButton(
         tester,
         button: confirmButton(l10n),
-        operation: FakePhoneVerificationRemoteDataSource.confirmLinkOp,
+        operation: SamplePhoneVerificationDataSource.confirmLinkOp,
+        sample: sl<SamplePhoneVerificationDataSource>().behavior,
       );
     });
 
@@ -384,17 +398,17 @@ void main() {
         'disabled meanwhile and Confirm works again', (tester) async {
       await reachLink(tester);
       final l10n = await l10nOf(const Locale('en'));
-      FakeCallControl.instance.hold(
-        FakePhoneVerificationRemoteDataSource.confirmLinkOp,
+      sl<SamplePhoneVerificationDataSource>().behavior.hold(
+        SamplePhoneVerificationDataSource.confirmLinkOp,
       );
       await tester.tap(confirmButton(l10n));
       await tester.pump(const Duration(milliseconds: 50));
       expect(tester.widget<DsButton>(cancelButton(l10n)).onPressed, isNull);
-      FakeCallControl.instance
+      server().behavior
         ..failNext(
-          FakePhoneVerificationRemoteDataSource.confirmLinkOp,
+          SamplePhoneVerificationDataSource.confirmLinkOp,
         )
-        ..release(FakePhoneVerificationRemoteDataSource.confirmLinkOp);
+        ..release(SamplePhoneVerificationDataSource.confirmLinkOp);
       await settleClient(tester);
       expect(
         tester.widget<DsButton>(confirmButton(l10n)).onPressed,
@@ -407,11 +421,11 @@ void main() {
     });
 
     testWidgets('LINK_TOKEN_INVALID: the message and the verification '
-        'starts again from the number (D6)', (tester) async {
+        'starts again from the number', (tester) async {
       await reachLink(tester);
       final l10n = await l10nOf(const Locale('en'));
-      FakeCallControl.instance.failNext(
-        FakePhoneVerificationRemoteDataSource.confirmLinkOp,
+      sl<SamplePhoneVerificationDataSource>().behavior.failNext(
+        SamplePhoneVerificationDataSource.confirmLinkOp,
         statusCode: 422,
         errorCode: 'LINK_TOKEN_INVALID',
       );
@@ -422,11 +436,11 @@ void main() {
     });
 
     testWidgets('ACCOUNT_LINK_NOT_ALLOWED: the message and the flow ends '
-        'as not verified (D6)', (tester) async {
+        'as not verified', (tester) async {
       final flow = await reachLink(tester);
       final l10n = await l10nOf(const Locale('en'));
-      FakeCallControl.instance.failNext(
-        FakePhoneVerificationRemoteDataSource.confirmLinkOp,
+      sl<SamplePhoneVerificationDataSource>().behavior.failNext(
+        SamplePhoneVerificationDataSource.confirmLinkOp,
         statusCode: 409,
         errorCode: 'ACCOUNT_LINK_NOT_ALLOWED',
       );
@@ -435,13 +449,13 @@ void main() {
       expect(find.text(l10n.phoneVerificationLinkNotAllowed), findsOneWidget);
     });
 
-    testWidgets('PHONE_ALREADY_VERIFIED on confirm counts as verified (D5)', (
+    testWidgets('PHONE_ALREADY_VERIFIED on confirm counts as verified', (
       tester,
     ) async {
       final flow = await reachLink(tester);
       final l10n = await l10nOf(const Locale('en'));
-      FakeCallControl.instance.failNext(
-        FakePhoneVerificationRemoteDataSource.confirmLinkOp,
+      sl<SamplePhoneVerificationDataSource>().behavior.failNext(
+        SamplePhoneVerificationDataSource.confirmLinkOp,
         statusCode: 409,
         errorCode: 'PHONE_ALREADY_VERIFIED',
       );
@@ -491,7 +505,7 @@ void main() {
       );
       unawaitedPush(shell);
       await settleClient(tester);
-      server().seedOwnedPhone(kzE164, displayName: name);
+      sl<SampleAccounts>().seedOwnedPhone(phoneE164, displayName: name);
       await sendNumber(tester, layout.locale);
       await enterCode(tester, _goodCode);
       expect(find.text(l10n.phoneVerificationLinkHeadline), findsOneWidget);

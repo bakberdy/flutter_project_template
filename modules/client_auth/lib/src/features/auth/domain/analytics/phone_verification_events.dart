@@ -1,7 +1,7 @@
 import 'package:client_auth/src/features/auth/domain/analytics/authorization_events.dart';
 import 'package:core/core.dart';
 
-/// A step of the phone verification (BRQ-01 R6, A12); never the number,
+/// A step of the phone verification; never the number,
 /// the code or a token.
 final class PhoneVerificationUseCaseEvent extends AnalyticsEvent {
   const PhoneVerificationUseCaseEvent({required super.name, super.properties});

@@ -1,6 +1,6 @@
 import 'package:core/core.dart';
 
-/// No code is sent until [retryAt] (BRQ-01 R7, R8, A11, AC7).
+/// No code is sent until [retryAt].
 sealed class OtpLimitFailure extends Failure {
   const OtpLimitFailure({
     required this.retryAt,

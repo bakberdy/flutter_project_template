@@ -23,9 +23,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// Phone verification, step 2: the 6-digit code (BRQ-01 R6, R7, A8, A9).
+/// Phone verification, step 2: the 6-digit code.
 /// A free number ends the flow as verified; a number of another account
-/// opens the link confirmation (A12, AC8).
+/// opens the link confirmation.
 @RoutePage()
 class PhoneVerificationCodeScreen extends StatefulWidget
     implements AutoRouteWrapper {

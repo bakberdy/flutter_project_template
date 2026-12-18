@@ -9,9 +9,9 @@ import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-/// Verifies the SMS code (BRQ-01 S3.3–S3.4). An existing account is signed
+/// Verifies the SMS code. An existing account is signed
 /// in (its tokens stored); a new number keeps its registration token in
-/// the [RegistrationTokenHolder] for the registration (S5, D5).
+/// the [RegistrationTokenHolder] for the registration.
 @lazySingleton
 class VerifySmsCodeUseCase extends UseCase<SignInOutcome, VerifySmsCodeParams> {
   VerifySmsCodeUseCase(

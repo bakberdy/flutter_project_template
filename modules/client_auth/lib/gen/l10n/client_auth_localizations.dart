@@ -104,7 +104,7 @@ abstract class ClientAuthLocalizations {
     Locale('ru'),
   ];
 
-  /// App bar title of the phone sign-in screen (BRQ-01 S3).
+  /// App bar title of the phone sign-in screen.
   ///
   /// In en, this message translates to:
   /// **'Sign in'**
@@ -131,10 +131,10 @@ abstract class ClientAuthLocalizations {
   /// Placeholder of the national number in the phone field; digits only, the same in every language.
   ///
   /// In en, this message translates to:
-  /// **'777 000 00 00'**
+  /// **'000 000 00 00'**
   String get authPhonePlaceholder;
 
-  /// Inline error of an incomplete or invalid number (BRQ-01 A7).
+  /// Inline error of an incomplete or invalid number.
   ///
   /// In en, this message translates to:
   /// **'Enter the full phone number'**
@@ -176,7 +176,7 @@ abstract class ClientAuthLocalizations {
   /// **'Continue'**
   String get authCodeSubmit;
 
-  /// Inline error of a wrong code with the attempts left (BRQ-01 A8).
+  /// Inline error of a wrong code with the attempts left.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =0{Wrong code. No attempts left.} =1{Wrong code. 1 attempt left.} other{Wrong code. {count} attempts left.}}'**
@@ -188,13 +188,13 @@ abstract class ClientAuthLocalizations {
   /// **'Wrong code.'**
   String get authCodeWrongNoCount;
 
-  /// The code is no longer valid (BRQ-01 A9).
+  /// The code is no longer valid.
   ///
   /// In en, this message translates to:
   /// **'The code has expired. Request a new one.'**
   String get authCodeExpired;
 
-  /// The third wrong code invalidated it (BRQ-01 A8).
+  /// The third wrong code invalidated it.
   ///
   /// In en, this message translates to:
   /// **'Too many wrong attempts. Request a new code.'**
@@ -212,7 +212,7 @@ abstract class ClientAuthLocalizations {
   /// **'Send again in {time}'**
   String authResendIn(String time);
 
-  /// The SMS provider failed (BRQ-01 A10).
+  /// The SMS provider failed.
   ///
   /// In en, this message translates to:
   /// **'We could not send the code. Try again later.'**
@@ -266,7 +266,7 @@ abstract class ClientAuthLocalizations {
   /// **'Back to the phone number'**
   String get authLimitBack;
 
-  /// App bar title of the registration steps (BRQ-01 S5).
+  /// App bar title of the registration steps.
   ///
   /// In en, this message translates to:
   /// **'Registration'**
@@ -302,59 +302,29 @@ abstract class ClientAuthLocalizations {
   /// **'Welcome to {appName}'**
   String registrationConsentsHeadline(String appName);
 
-  /// The user agreement summary of the consents step (BRQ-01 S5.1).
+  /// Summary of the consents step.
   ///
   /// In en, this message translates to:
-  /// **'This is a free app for offline meetups in Almaty. To create an account, read the Terms of Service and the Privacy Policy and accept them below.'**
+  /// **'To create an account, read the documents below and accept them.'**
   String get registrationConsentsSummary;
 
-  /// Opens the Terms of Service (BRQ-01 S5.1).
+  /// Under a consent checkbox that must be ticked to create an account.
   ///
   /// In en, this message translates to:
-  /// **'Terms of Service'**
-  String get registrationTermsLink;
+  /// **'Required'**
+  String get registrationConsentRequired;
 
-  /// Opens the Privacy Policy (BRQ-01 S5.1).
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy Policy'**
-  String get registrationPrivacyLink;
-
-  /// Summary of the Terms of Service shown in the document sheet until the full text is available (Story 101.3, D3).
-  ///
-  /// In en, this message translates to:
-  /// **'The Terms of Service set out how the app works: who may use it, how events are published and joined, what content is not allowed and what happens when the rules are broken. {appName} does not organize events; the organizer of each event is responsible for it.'**
-  String registrationTermsSummary(String appName);
-
-  /// Summary of the Privacy Policy shown in the document sheet until the full text is available (Story 101.3, D3).
-  ///
-  /// In en, this message translates to:
-  /// **'The Privacy Policy explains which personal data {appName} processes (your phone number and name), why it is needed, how long it is kept and how you can download or delete it. Your phone number is never shown to other people. Product analytics is anonymous.'**
-  String registrationPrivacySummary(String appName);
-
-  /// Mandatory consent C1; a checkbox, unticked by default (BRQ-01 S5.2, R9).
-  ///
-  /// In en, this message translates to:
-  /// **'I accept the Terms of Service and the Privacy Policy and consent to the processing of my personal data'**
-  String get registrationC1Label;
-
-  /// No description provided for @registrationC1Description.
-  ///
-  /// In en, this message translates to:
-  /// **'Required to create an account'**
-  String get registrationC1Description;
-
-  /// Optional marketing consent C5; a checkbox, unticked by default (BRQ-01 R9).
-  ///
-  /// In en, this message translates to:
-  /// **'I agree to receive news and offers from {appName}'**
-  String registrationC5Label(String appName);
-
-  /// No description provided for @registrationC5Description.
+  /// Under a consent checkbox that may stay unticked.
   ///
   /// In en, this message translates to:
   /// **'Optional'**
-  String get registrationC5Description;
+  String get registrationConsentOptional;
+
+  /// Opens the document of a consent in a sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the document'**
+  String get registrationReadDocument;
 
   /// No description provided for @registrationContinue.
   ///
@@ -386,13 +356,13 @@ abstract class ClientAuthLocalizations {
   /// **'From {min} to {max} characters'**
   String registrationNameHelper(int min, int max);
 
-  /// Inline error of a display name that is too short or blank (BRQ-01 A16, R11).
+  /// Inline error of a display name that is too short or blank.
   ///
   /// In en, this message translates to:
   /// **'Enter at least {count} characters'**
   String registrationNameTooShort(int count);
 
-  /// Inline error of a display name that is too long (BRQ-01 A16, R11).
+  /// Inline error of a display name that is too long.
   ///
   /// In en, this message translates to:
   /// **'Use at most {count} characters'**
@@ -407,7 +377,7 @@ abstract class ClientAuthLocalizations {
   /// DISPLAY_NAME_NOT_ALLOWED from the backend.
   ///
   /// In en, this message translates to:
-  /// **'This name is not allowed by the Community Rules. Choose another one.'**
+  /// **'This name cannot be used. Choose another one.'**
   String get registrationNameNotAllowed;
 
   /// No description provided for @registrationSubmit.
@@ -416,13 +386,13 @@ abstract class ClientAuthLocalizations {
   /// **'Create account'**
   String get registrationSubmit;
 
-  /// CONSENT_REQUIRED (BRQ-01 A13).
+  /// CONSENT_REQUIRED.
   ///
   /// In en, this message translates to:
-  /// **'Accept the Terms of Service and the Privacy Policy to continue.'**
+  /// **'Accept the required documents to continue.'**
   String get registrationErrorConsentRequired;
 
-  /// REGISTRATION_TOKEN_INVALID; the flow returns to the phone step (D6).
+  /// REGISTRATION_TOKEN_INVALID; the flow returns to the phone step.
   ///
   /// In en, this message translates to:
   /// **'Your sign-in has expired. Enter your phone number again.'**
@@ -452,30 +422,6 @@ abstract class ClientAuthLocalizations {
   /// **'Too many attempts. Try again later.'**
   String get registrationErrorRateLimitedNoTime;
 
-  /// Opens the personal-data consent given with C1 (BRQ-01 S5.2, D4).
-  ///
-  /// In en, this message translates to:
-  /// **'Consent to the processing of personal data'**
-  String get registrationPersonalDataLink;
-
-  /// Summary of the personal-data consent shown in the document sheet (Story 101.3, D3).
-  ///
-  /// In en, this message translates to:
-  /// **'By giving this consent you allow {appName} to process your phone number and name to create and run your account. You can withdraw it by deleting your account.'**
-  String registrationPersonalDataSummary(String appName);
-
-  /// Opens the marketing consent given with C5 (BRQ-01 R9, D4).
-  ///
-  /// In en, this message translates to:
-  /// **'Consent to receive news and offers'**
-  String get registrationMarketingLink;
-
-  /// Summary of the marketing consent shown in the document sheet (Story 101.3, D3).
-  ///
-  /// In en, this message translates to:
-  /// **'With this consent {appName} may send you news about the app and offers. It is optional, does not affect your account and can be withdrawn at any time.'**
-  String registrationMarketingSummary(String appName);
-
   /// RATE_LIMITED with a retry time on another day.
   ///
   /// In en, this message translates to:
@@ -488,25 +434,25 @@ abstract class ClientAuthLocalizations {
   /// **'Your account has been created. Sign in to continue.'**
   String get registrationErrorSessionNotSaved;
 
-  /// Separates the phone sign-in from the Apple / Google buttons (BRQ-01 S4).
+  /// Separates the phone sign-in from the Apple / Google buttons.
   ///
   /// In en, this message translates to:
   /// **'or'**
   String get authOr;
 
-  /// The person closed the Apple / Google sheet (Story 101.4, D4).
+  /// The person closed the Apple / Google sheet.
   ///
   /// In en, this message translates to:
   /// **'Sign-in with {provider, select, apple{Apple} google{Google} other{this service}} was cancelled. You can sign in with your phone number.'**
   String authProviderCancelled(String provider);
 
-  /// The Apple / Google SDK failed on the device (Story 101.4, D4).
+  /// The Apple / Google SDK failed on the device.
   ///
   /// In en, this message translates to:
   /// **'Could not sign in with {provider, select, apple{Apple} google{Google} other{this service}}. Try again or sign in with your phone number.'**
   String authProviderFailed(String provider);
 
-  /// PROVIDER_UNAVAILABLE: the backend cannot use this provider now (Story 101.4, D3).
+  /// PROVIDER_UNAVAILABLE: the backend cannot use this provider now.
   ///
   /// In en, this message translates to:
   /// **'Sign-in with {provider, select, apple{Apple} google{Google} other{this service}} is unavailable right now. Sign in with your phone number.'**
@@ -518,7 +464,7 @@ abstract class ClientAuthLocalizations {
   /// **'Could not confirm your {provider, select, apple{Apple account} google{Google account} other{account}}. Try again or sign in with your phone number.'**
   String authProviderTokenInvalid(String provider);
 
-  /// App bar title of the phone verification before the first join or publication (BRQ-01 R6).
+  /// App bar title of the phone verification before the first join or publication.
   ///
   /// In en, this message translates to:
   /// **'Phone number'**
@@ -533,10 +479,10 @@ abstract class ClientAuthLocalizations {
   /// No description provided for @phoneVerificationDescription.
   ///
   /// In en, this message translates to:
-  /// **'To join or publish events, confirm your phone number. We will send you a code by SMS.'**
+  /// **'Confirm your phone number to continue. We will send you a code by SMS.'**
   String get phoneVerificationDescription;
 
-  /// Snackbar after the phone was verified (BRQ-01 R6).
+  /// Snackbar after the phone was verified.
   ///
   /// In en, this message translates to:
   /// **'Your phone number is confirmed'**
@@ -560,7 +506,7 @@ abstract class ClientAuthLocalizations {
   /// **'This number already has an account'**
   String get phoneVerificationLinkHeadline;
 
-  /// Link confirmation naming the existing account (BRQ-01 A12, AC8).
+  /// Link confirmation naming the existing account.
   ///
   /// In en, this message translates to:
   /// **'This number belongs to the account of {name}. If you confirm, you will be signed in to that account, and this sign-in will be joined to it.'**
@@ -584,19 +530,19 @@ abstract class ClientAuthLocalizations {
   /// **'Deleted user'**
   String get phoneVerificationLinkDeletedAccount;
 
-  /// LINK_TOKEN_INVALID: the link token expired or was used; the verification starts again (Story 101.4, D6).
+  /// LINK_TOKEN_INVALID: the link token expired or was used; the verification starts again.
   ///
   /// In en, this message translates to:
   /// **'The confirmation has expired. Enter your phone number again.'**
   String get phoneVerificationLinkExpired;
 
-  /// ACCOUNT_LINK_NOT_ALLOWED (Story 101.4, D6).
+  /// ACCOUNT_LINK_NOT_ALLOWED.
   ///
   /// In en, this message translates to:
   /// **'These accounts cannot be linked.'**
   String get phoneVerificationLinkNotAllowed;
 
-  /// Title of the dismissible banner shown when a newer app version exists (BRQ-01 S9.2).
+  /// Title of the dismissible banner shown when a newer app version exists.
   ///
   /// In en, this message translates to:
   /// **'A new version is available'**
@@ -608,7 +554,7 @@ abstract class ClientAuthLocalizations {
   /// **'Update'**
   String get appUpdateAction;
 
-  /// Title of the blocking full-screen state shown when the installed version is below the minimum supported one (BRQ-01 S9.3).
+  /// Title of the blocking full-screen state shown when the installed version is below the minimum supported one.
   ///
   /// In en, this message translates to:
   /// **'Update the app'**
@@ -620,13 +566,13 @@ abstract class ClientAuthLocalizations {
   /// **'This version of the app is no longer supported. Update the app to keep using it.'**
   String get appUpdateRequiredDescription;
 
-  /// Shown on the blocking update screen when the store page could not be opened (BRQ-01 A24); the action then reads Try again.
+  /// Shown on the blocking update screen when the store page could not be opened; the action then reads Try again.
   ///
   /// In en, this message translates to:
   /// **'We couldn\'t open the store. Try again, or find the app in your app store.'**
   String get appUpdateStoreFailedDescription;
 
-  /// Banner while a maintenance window is near or running, within one day (BRQ-01 S9 step 5, R19). Times are Asia/Almaty.
+  /// Banner while a maintenance window is near or running, within one day. Times are in the time zone of the device.
   ///
   /// In en, this message translates to:
   /// **'Planned maintenance {date} {start}–{end}'**
@@ -638,7 +584,7 @@ abstract class ClientAuthLocalizations {
   /// **'Planned maintenance {start} – {end}'**
   String maintenanceBannerTitleMultiDay(String start, String end);
 
-  /// Title of the blocking state shown while the service is down inside the window; {end} is a date and time in Asia/Almaty.
+  /// Title of the blocking state shown while the service is down inside the window; {end} is a date and time in the time zone of the device.
   ///
   /// In en, this message translates to:
   /// **'The app is under maintenance until {end}'**
@@ -656,7 +602,7 @@ abstract class ClientAuthLocalizations {
   /// **'Try again'**
   String get updateAndMaintenanceRetry;
 
-  /// Title of the prompt that offers the action a guest started before signing in; the action is a bare noun phrase from the action handler.
+  /// Title of the prompt that offers the action a signed-out person started before signing in; the action is a bare noun phrase from the action handler.
   ///
   /// In en, this message translates to:
   /// **'Continue with {action}?'**
@@ -680,10 +626,10 @@ abstract class ClientAuthLocalizations {
   /// **'Could not complete the action. Try again.'**
   String get pendingActionFailed;
 
-  /// Link of the sign-in screen that opens the legal documents without sign-in (BRQ-14 S2.4, AC5).
+  /// Link of the sign-in screen that opens the legal documents without sign-in.
   ///
   /// In en, this message translates to:
-  /// **'Documents and rules'**
+  /// **'Legal documents'**
   String get authDocuments;
 }
 

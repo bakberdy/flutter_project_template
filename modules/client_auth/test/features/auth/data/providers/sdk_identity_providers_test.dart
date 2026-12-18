@@ -28,7 +28,7 @@ void main() {
     });
   });
 
-  test('Apple is offered on iOS only (BRQ-01 1.5)', () {
+  test('Apple is offered on iOS only', () {
     final provider = SignInWithAppleIdentityProvider();
 
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
@@ -37,7 +37,7 @@ void main() {
     expect(provider.isAvailable, const Right<Failure, bool>(false));
   });
 
-  test('Google is hidden without its client id (D3)', () {
+  test('Google is hidden without its client id', () {
     final provider = GoogleSignInIdentityProvider(
       const GoogleClientIds(ios: '', server: ''),
     );
@@ -48,7 +48,7 @@ void main() {
     }
   });
 
-  test('Google is offered with the client id of the platform (D3)', () {
+  test('Google is offered with the client id of the platform', () {
     const ids = GoogleClientIds(ios: 'ios-id', server: '');
     final provider = GoogleSignInIdentityProvider(ids);
 

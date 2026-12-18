@@ -73,7 +73,7 @@ void main() {
   String codeText(WidgetTester tester) =>
       tester.widget<EditableText>(codeInput).controller.text;
 
-  testWidgets('resend is disabled for 60 s with a countdown (R7, AC6)', (
+  testWidgets('resend is disabled for 60 s with a countdown', (
     tester,
   ) async {
     answerRequest(() => Right(smsCodeRequest(clock.now(), id: 'otp-2')));
@@ -139,7 +139,7 @@ void main() {
     expect(harness.navigation.state.nextCommand, isNull);
   });
 
-  testWidgets('a wrong code shows the attempts left and is cleared (A8)', (
+  testWidgets('a wrong code shows the attempts left and is cleared', (
     tester,
   ) async {
     answerVerify(
@@ -198,7 +198,7 @@ void main() {
     );
   });
 
-  testWidgets('an expired code says so (A9)', (tester) async {
+  testWidgets('an expired code says so', (tester) async {
     answerVerify(const Left(OtpCodeExpiredFailure(source: 'test')));
     await pumpCode(tester);
 
@@ -211,7 +211,7 @@ void main() {
     expect(resend(tester).status, DsOtpResendStatus.ready);
   });
 
-  testWidgets('an existing account signs in (D6)', (tester) async {
+  testWidgets('an existing account signs in', (tester) async {
     answerVerify(
       const Right(SignedIn(userId: 'user-1', consentRequired: false)),
     );
@@ -226,7 +226,7 @@ void main() {
     expect(harness.openedPaths, isEmpty);
   });
 
-  testWidgets('a new number keeps the token and opens registration (D5)', (
+  testWidgets('a new number keeps the token and opens registration', (
     tester,
   ) async {
     final token = RegistrationToken(
@@ -270,7 +270,7 @@ void main() {
     expect(find.byType(AuthPhoneScreen), findsOneWidget);
   });
 
-  testWidgets('a failed resend shows the delivery error (A10)', (tester) async {
+  testWidgets('a failed resend shows the delivery error', (tester) async {
     answerRequest(() => const Left(OtpDeliveryFailedFailure(source: 'test')));
     await pumpCode(
       tester,

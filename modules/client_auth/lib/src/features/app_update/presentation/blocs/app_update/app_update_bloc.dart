@@ -12,7 +12,7 @@ part 'app_update_bloc.freezed.dart';
 part 'app_update_event.dart';
 part 'app_update_state.dart';
 
-/// The app-update notice (BRQ-01 S9): `none`, an optional banner or the
+/// The app-update notice: `none`, an optional banner or the
 /// mandatory blocking state. Each event calls one use case.
 @injectable
 class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
@@ -33,14 +33,14 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
 
   /// Runs checks and dismissals one after another across event types, so a
   /// check that started before a dismissal cannot show the banner again
-  /// (A23). (`sequential()` only queues events of one type.)
+  /// (`sequential()` only queues events of one type.)
   Future<void> _serial(Future<void> Function() body) {
     final run = _tail.then((_) => body());
     _tail = run.catchError((Object _) {});
     return run;
   }
 
-  /// A failed check changes nothing: no banner and no error (S9, AC16).
+  /// A failed check changes nothing: no banner and no error.
   Future<void> _check(Emitter<AppUpdateState> emit) async {
     final result = await _load(const NoParams());
     result.fold((_) {}, (update) {

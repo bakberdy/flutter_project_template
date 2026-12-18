@@ -1,11 +1,21 @@
-import 'package:client_auth/src/features/registration/data/api/registration_api.dart';
+import 'package:client_auth/src/common/data/models/device_description.dart';
+import 'package:client_auth/src/common/data/models/session_tokens.dart';
+import 'package:client_auth/src/common/data/sample/sample_accounts.dart';
+import 'package:client_auth/src/common/data/sample/sample_consent_catalog.dart';
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart';
+import 'package:client_auth/src/features/registration/data/datasources/sample_registration_data_source.dart';
+import 'package:client_auth/src/features/registration/data/models/consent_grant_model.dart';
+import 'package:client_auth/src/features/registration/data/models/registration_result_model.dart';
 import 'package:client_auth/src/features/registration/data/repositories/registration_repository_impl.dart';
+import 'package:client_auth/src/features/registration/domain/entities/consent_document.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_submission.dart';
+import 'package:client_auth/src/features/registration/domain/failures/consent_required_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/display_name_failure.dart';
+import 'package:client_auth/src/features/registration/domain/failures/document_version_not_current_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_session_not_saved_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_token_invalid_failure.dart';
 import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +39,7 @@ const _appInfo = AppInfo(
 );
 
 DioException _dioError(int status, Map<String, dynamic> details) {
-  final request = RequestOptions(path: '/v1/users/registration');
+  final request = RequestOptions(path: '/users');
   return DioException(
     requestOptions: request,
     type: DioExceptionType.badResponse,
@@ -41,32 +51,17 @@ DioException _dioError(int status, Map<String, dynamic> details) {
   );
 }
 
-final _response = UserRegistrationResponse.fromJson(const {
-  'user_id': '0b8c2c1e-0d1f-4f6e-9a39-2a1d1c3e4f50',
-  'tokens': {
-    'access_token': 'access',
-    'refresh_token': 'refresh',
-    'token_type': 'bearer',
-    'access_expires_at': '2026-11-27T10:15:00Z',
-    'refresh_expires_at': '2026-12-27T10:00:00Z',
-  },
-});
+const _userId = '0b8c2c1e-0d1f-4f6e-9a39-2a1d1c3e4f50';
+
+const _response = RegistrationResultModel(
+  userId: _userId,
+  tokens: SessionTokens(accessToken: 'access', refreshToken: 'refresh'),
+);
 
 void main() {
   setUpAll(() {
     registerFallbackValue(
-      UserRegistrationRequest.fromJson({
-        'registration_token': 'r' * 32,
-        'consents': {
-          'c1_granted': true,
-          'c5_granted': false,
-          'documents': [
-            {'document_type': 'terms_of_service', 'version': '1.0'},
-          ],
-        },
-        'display_name': 'Name',
-        'device': {'platform': 'ios', 'device_label': null},
-      }),
+      const DeviceDescription(platform: DevicePlatform.ios),
     );
   });
 
@@ -100,59 +95,68 @@ void main() {
     );
   });
 
-  RegistrationSubmission submission({bool c5Granted = false}) =>
+  RegistrationSubmission submission({bool withNews = false}) =>
       RegistrationSubmission(
         registrationToken: 'r' * 32,
-        c5Granted: c5Granted,
-        documents: currentDocuments.take(c5Granted ? 4 : 3).toList(),
+        consents: currentConsents.take(withNews ? 3 : 2).toList(),
         displayName: 'Aigerim',
       );
 
-  test('sends the contract request', () async {
-    when(() => remote.register(any())).thenAnswer((_) async => _response);
+  void stubRegister(Future<RegistrationResultModel> Function() answer) => when(
+    () => remote.register(
+      registrationToken: any(named: 'registrationToken'),
+      displayName: any(named: 'displayName'),
+      consents: any(named: 'consents'),
+      device: any(named: 'device'),
+    ),
+  ).thenAnswer((_) => answer());
 
-    await repository.register(submission(c5Granted: true));
+  void stubFails(Object error) => when(
+    () => remote.register(
+      registrationToken: any(named: 'registrationToken'),
+      displayName: any(named: 'displayName'),
+      consents: any(named: 'consents'),
+      device: any(named: 'device'),
+    ),
+  ).thenThrow(error);
 
-    final body =
-        verify(() => remote.register(captureAny())).captured.single
-            as UserRegistrationRequest;
-    final json = body.toJson();
-    expect(json['registration_token'], 'r' * 32);
-    expect(json['display_name'], 'Aigerim');
-    expect(json.containsKey('date_of_birth'), isFalse);
-    expect(json.containsKey('interest_ids'), isFalse);
-    expect(json.containsKey('city_id'), isFalse);
-    expect(body.consents.toJson(), {
-      'c1_granted': true,
-      'c5_granted': true,
-      'documents': [
-        {'document_type': 'terms_of_service', 'version': '1.0'},
-        {'document_type': 'privacy_policy', 'version': '1.0'},
-        {'document_type': 'personal_data_consent', 'version': '1.0'},
-        {'document_type': 'consent_c5_marketing', 'version': '1.0'},
-      ],
-    });
+  test('sends the name, the token and a grant per consent', () async {
+    stubRegister(() async => _response);
+
+    await repository.register(submission(withNews: true));
+
+    final captured = verify(
+      () => remote.register(
+        registrationToken: 'r' * 32,
+        displayName: 'Aigerim',
+        consents: captureAny(named: 'consents'),
+        device: captureAny(named: 'device'),
+      ),
+    ).captured;
+    expect(captured[0], const [
+      ConsentGrantModel(id: 'terms', version: '1.0'),
+      ConsentGrantModel(id: 'privacy', version: '1.0'),
+      ConsentGrantModel(id: 'news', version: '1.0'),
+    ]);
     // The model only; never the hardware id.
-    expect(body.device.deviceLabel, 'iPhone 15');
-    expect(body.device.toJson().values, isNot(contains('hardware-id')));
+    final device = captured[1] as DeviceDescription;
+    expect(device.label, 'iPhone 15');
+    expect(device.props, isNot(contains('hardware-id')));
   });
 
   test('stores the tokens, refresh first, and returns the user', () async {
-    when(() => remote.register(any())).thenAnswer((_) async => _response);
+    stubRegister(() async => _response);
 
     final result = await repository.register(submission());
 
-    expect(
-      result.getOrElse(() => throw StateError('failed')),
-      '0b8c2c1e-0d1f-4f6e-9a39-2a1d1c3e4f50',
-    );
+    expect(result.getOrElse(() => throw StateError('failed')), _userId);
     expect(calls, ['refresh', 'access']);
     verify(() => tokens.saveRefreshToken('refresh')).called(1);
     verify(() => tokens.saveAccessToken('access')).called(1);
   });
 
   test('a failed token write clears both and fails', () async {
-    when(() => remote.register(any())).thenAnswer((_) async => _response);
+    stubRegister(() async => _response);
     when(() => tokens.saveAccessToken(any())).thenThrow(Exception('disk'));
 
     final result = await repository.register(submission());
@@ -178,13 +182,19 @@ void main() {
       ),
     );
 
-    Future<UserRegistrationDevice> sentDevice() async {
-      when(() => remote.register(any())).thenAnswer((_) async => _response);
+    Future<DeviceDescription> sentDevice() async {
+      stubRegister(() async => _response);
       final result = await repository.register(submission());
       expect(result.isRight(), isTrue);
-      return (verify(() => remote.register(captureAny())).captured.single
-              as UserRegistrationRequest)
-          .device;
+      return verify(
+            () => remote.register(
+              registrationToken: any(named: 'registrationToken'),
+              displayName: any(named: 'displayName'),
+              consents: any(named: 'consents'),
+              device: captureAny(named: 'device'),
+            ),
+          ).captured.single
+          as DeviceDescription;
     }
 
     test('sends the exact platform value', () async {
@@ -192,17 +202,20 @@ void main() {
 
       final device = await sentDevice();
 
-      expect(device.toJson(), {
-        'platform': 'android',
-        'device_label': 'Pixel 9',
-      });
+      expect(
+        device,
+        const DeviceDescription(
+          platform: DevicePlatform.android,
+          label: 'Pixel 9',
+        ),
+      );
     });
 
     test('truncates a long model by characters to 128', () async {
       // 130 emoji: each a surrogate pair, never split.
       model('😀' * 130);
 
-      final label = (await sentDevice()).deviceLabel;
+      final label = (await sentDevice()).label;
 
       expect(label, '😀' * 128);
     });
@@ -210,7 +223,7 @@ void main() {
     test('a blank model sends no label', () async {
       model('   ');
 
-      expect((await sentDevice()).deviceLabel, isNull);
+      expect((await sentDevice()).label, isNull);
     });
 
     test('a failing device lookup still registers, without a label', () async {
@@ -218,8 +231,8 @@ void main() {
 
       final device = await sentDevice();
 
-      expect(device.platform, ClientPlatform.android);
-      expect(device.deviceLabel, isNull);
+      expect(device.platform, DevicePlatform.android);
+      expect(device.label, isNull);
     });
   });
 
@@ -229,7 +242,7 @@ void main() {
   };
   for (final MapEntry(key: code, value: (status, matcher)) in errors.entries) {
     test('maps $code by its error code', () async {
-      when(() => remote.register(any())).thenThrow(
+      stubFails(
         _dioError(status, {
           'type': 'snackbar',
           'status_code': status,
@@ -246,7 +259,7 @@ void main() {
   }
 
   test('a response outside the contract is an invalid response', () async {
-    when(() => remote.register(any())).thenThrow(TypeError());
+    stubFails(TypeError());
 
     final result = await repository.register(submission());
 
@@ -254,5 +267,102 @@ void main() {
       result.fold((failure) => failure, (_) => null),
       isA<InvalidResponseFailure>(),
     );
+  });
+
+  group('on the sample data source', () {
+    late SampleAccounts accounts;
+    late SampleConsentCatalog catalog;
+    late SampleRegistrationDataSource sample;
+    late RegistrationRepositoryImpl onSample;
+
+    setUp(() {
+      accounts = SampleAccounts();
+      catalog = SampleConsentCatalog();
+      sample = SampleRegistrationDataSource(accounts, catalog);
+      onSample = RegistrationRepositoryImpl(sample, tokens, deviceInfo);
+    });
+
+    List<ConsentDocument> consentsOf({
+      String? version,
+      bool required = true,
+      bool news = false,
+    }) => [
+      for (final consent in catalog.consents)
+        if (consent.isRequired ? required : news)
+          ConsentDocument(
+            id: consent.id,
+            title: consent.titles['en'] ?? consent.id,
+            version: version ?? catalog.currentVersion,
+            isRequired: consent.isRequired,
+          ),
+    ];
+
+    RegistrationSubmission sampleSubmission({
+      String? token,
+      String name = 'Aigerim',
+      List<ConsentDocument>? consents,
+    }) => RegistrationSubmission(
+      registrationToken: token ?? accounts.issueToken(phone: '+15551234567'),
+      consents: consents ?? consentsOf(),
+      displayName: name,
+    );
+
+    Failure? failureOf(Either<Failure, String> result) =>
+        result.fold((failure) => failure, (_) => null);
+
+    test('creates the account, signs it in and stores the tokens', () async {
+      final result = await onSample.register(sampleSubmission());
+
+      expect(result.isRight(), isTrue);
+      expect(accounts.current?.displayName, 'Aigerim');
+      expect(sample.registrations.single.consents.map((g) => g.id), [
+        SampleConsentCatalog.terms,
+        SampleConsentCatalog.privacy,
+      ]);
+      verify(() => tokens.saveRefreshToken('sample-refresh-token')).called(1);
+    });
+
+    test('a token is used once', () async {
+      final submission = sampleSubmission();
+      await onSample.register(submission);
+
+      final again = await onSample.register(submission);
+
+      expect(failureOf(again), isA<RegistrationTokenInvalidFailure>());
+    });
+
+    test('a missing required consent is refused', () async {
+      final result = await onSample.register(
+        sampleSubmission(consents: consentsOf().take(1).toList()),
+      );
+
+      expect(failureOf(result), isA<ConsentRequiredFailure>());
+    });
+
+    test('an outdated consent version is refused', () async {
+      final result = await onSample.register(
+        sampleSubmission(consents: consentsOf(version: '0.9')),
+      );
+
+      expect(failureOf(result), isA<DocumentVersionNotCurrentFailure>());
+    });
+
+    test('a too short or a refused name is refused', () async {
+      final short = await onSample.register(sampleSubmission(name: 'A'));
+      final refused = await onSample.register(sampleSubmission(name: 'Admin'));
+
+      expect(failureOf(short), isA<DisplayNameInvalidFailure>());
+      expect(failureOf(refused), isA<DisplayNameNotAllowedFailure>());
+    });
+
+    test('a catalog without required consents asks for none', () async {
+      catalog.consents = const [];
+
+      final result = await onSample.register(
+        sampleSubmission(consents: const []),
+      );
+
+      expect(result.isRight(), isTrue);
+    });
   });
 }

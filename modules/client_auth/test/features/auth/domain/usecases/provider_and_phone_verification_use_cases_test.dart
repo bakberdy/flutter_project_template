@@ -62,7 +62,7 @@ void main() {
       verifyNever(() => repository.signInWithApple(any()));
     });
 
-    test('a new identity holds its registration token (S4.2)', () async {
+    test('a new identity holds its registration token', () async {
       final token = RegistrationToken(
         value: 'r' * 40,
         expiresAt: clock.now().add(const Duration(minutes: 30)),
@@ -123,7 +123,7 @@ void main() {
     });
   });
 
-  group('restriction of a provider sign-in (A19)', () {
+  group('restriction of a provider sign-in', () {
     const restriction = AccountRestriction(
       status: UserStatus.banned,
       reason: 'Fraud',
@@ -179,7 +179,7 @@ void main() {
   });
 
   group('RequestPhoneVerificationCodeUseCase', () {
-    test('an incomplete number sends nothing (A7)', () async {
+    test('an incomplete number sends nothing', () async {
       final phoneRepository = MockPhoneVerificationRepository();
 
       final result = await RequestPhoneVerificationCodeUseCase(phoneRepository)(
@@ -209,7 +209,7 @@ void main() {
       expect(result.isRight(), isTrue);
     });
 
-    test('PHONE_ALREADY_VERIFIED is an outcome, not an error (D5)', () async {
+    test('PHONE_ALREADY_VERIFIED is an outcome, not an error', () async {
       final phoneRepository = MockPhoneVerificationRepository();
       when(() => phoneRepository.requestCode(kzPhone)).thenAnswer(
         (_) async => const Left(PhoneAlreadyVerifiedFailure(source: 'test')),
@@ -229,7 +229,7 @@ void main() {
   });
 
   group('VerifyPhoneUseCase', () {
-    test('PHONE_ALREADY_VERIFIED is an outcome, not an error (D5)', () async {
+    test('PHONE_ALREADY_VERIFIED is an outcome, not an error', () async {
       final phoneRepository = MockPhoneVerificationRepository();
       when(() => phoneRepository.verify(any())).thenAnswer(
         (_) async => const Left(PhoneAlreadyVerifiedFailure(source: 'test')),

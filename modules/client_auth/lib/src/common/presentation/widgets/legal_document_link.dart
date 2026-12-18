@@ -7,51 +7,39 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// A link to a legal document (BRQ-01 S5.1, S6.1; `Shared/Link` with the
-/// external icon): opens the document in a
-/// `DsBottomSheet`. The sheet shows [title] and the local [summary]
-/// first and swaps in the server text (`legal_documents_get_document`,
-/// summary then full text, in the interface language) once it is loaded;
-/// if it cannot be loaded the local summary stays.
+/// A link to a consent document: opens it in a `DsBottomSheet` that shows
+/// [title] while the text of the document loads, and the summary and the full
+/// text in the interface language once it has.
 class LegalDocumentLink extends StatelessWidget {
   const LegalDocumentLink({
     required this.label,
     required this.title,
-    required this.summary,
-    required this.documentType,
+    required this.documentId,
     super.key,
   });
 
   final String label;
   final String title;
-  final String summary;
 
-  /// Wire value of the contract's `LegalDocumentType`, for example
-  /// `terms_of_service`.
-  final String documentType;
+  /// The id of the consent the document belongs to.
+  final String documentId;
 
   @override
   Widget build(BuildContext context) => DsLink(
     label: label,
     showExternalIcon: true,
     onPressed: () => unawaited(
-      showLegalDocumentSheet(
-        context,
-        title: title,
-        summary: summary,
-        documentType: documentType,
-      ),
+      showLegalDocumentSheet(context, title: title, documentId: documentId),
     ),
   );
 }
 
-/// Opens the legal document [documentType] in a `DsBottomSheet` (see
+/// Opens the document [documentId] in a `DsBottomSheet` (see
 /// [LegalDocumentLink]).
 Future<void> showLegalDocumentSheet(
   BuildContext context, {
   required String title,
-  required String summary,
-  required String documentType,
+  required String documentId,
 }) {
   final languageCode = Localizations.localeOf(context).languageCode;
   return DsBottomSheet.show<void>(
@@ -61,20 +49,19 @@ Future<void> showLegalDocumentSheet(
       create: (context) {
         final cubit = context.di<LegalDocumentTextCubit>();
         unawaited(
-          cubit.load(type: documentType, languageCode: languageCode),
+          cubit.load(documentId: documentId, languageCode: languageCode),
         );
         return cubit;
       },
-      child: _LegalDocumentSheet(title: title, summary: summary),
+      child: _LegalDocumentSheet(title: title),
     ),
   );
 }
 
 class _LegalDocumentSheet extends StatelessWidget {
-  const _LegalDocumentSheet({required this.title, required this.summary});
+  const _LegalDocumentSheet({required this.title});
 
   final String title;
-  final String summary;
 
   @override
   Widget build(BuildContext context) =>
@@ -85,7 +72,7 @@ class _LegalDocumentSheet extends StatelessWidget {
           return DsBottomSheet<void>(
             title: loadedTitle.isEmpty ? title : loadedTitle,
             content: text == null
-                ? summary
+                ? ''
                 : [
                     text.summary,
                     text.body,

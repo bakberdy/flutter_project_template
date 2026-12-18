@@ -1,4 +1,8 @@
-import 'package:client_test_support/src/testing/fake_call_control.dart';
+// The sample switches live in the module's src/.
+// ignore_for_file: implementation_imports
+
+import 'package:client_auth/src/common/data/sample/sample_behavior.dart';
+import 'package:client_test_support/src/testing/operation_calls.dart';
 import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,7 +65,8 @@ Future<void> settleClient(WidgetTester tester) async {
 /// Pins the project rule "the progress of an action shows as the loading
 /// state of the button that started it, and nowhere else".
 ///
-/// Holds [operation] of the fake, taps [button] and checks, while the
+/// Holds [operation] of the fake (or of [sample], a sample data source's
+/// switches), taps [button] and checks, while the
 /// request is in flight, that:
 /// - one request was sent;
 /// - [button], and no other action, shows the loading state: the label is
@@ -81,9 +86,10 @@ Future<void> expectActionLoadsOnItsButton(
   required Finder button,
   required String operation,
   ({int statusCode, String errorCode})? failWith,
+  SampleBehavior? sample,
   Future<void> Function(WidgetTester tester) settle = settleClient,
 }) async {
-  final calls = FakeCallControl.instance;
+  final calls = OperationCalls(sample);
   expect(button, findsOneWidget, reason: 'the action button of $operation');
   expect(
     isLoadingAction(tester.widget(button)),

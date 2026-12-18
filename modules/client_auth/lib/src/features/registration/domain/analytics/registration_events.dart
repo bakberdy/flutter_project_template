@@ -23,11 +23,11 @@ final class LoadRegistrationDataUseCaseEvent extends AnalyticsEvent {
 final class RegisterUserUseCaseEvent extends AnalyticsEvent {
   const RegisterUserUseCaseEvent({required super.name, super.properties});
 
-  /// [c5Granted] only: no identifier of the user.
-  factory RegisterUserUseCaseEvent.success({required bool c5Granted}) =>
+  /// The number of consents granted only: no identifier of the user.
+  factory RegisterUserUseCaseEvent.success({required int grantedCount}) =>
       RegisterUserUseCaseEvent(
         name: 'registration_register_user_usecase_success',
-        properties: {'c5_granted': c5Granted},
+        properties: {'granted_count': grantedCount},
       );
 
   factory RegisterUserUseCaseEvent.failure(Failure failure) =>

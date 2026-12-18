@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// The account that already owns a verified phone number (contract
-/// `PersonRef`, BRQ-01 A12).
+/// The account that already owns a verified phone number.
 class LinkedAccount extends Equatable {
   const LinkedAccount({
     required this.userId,

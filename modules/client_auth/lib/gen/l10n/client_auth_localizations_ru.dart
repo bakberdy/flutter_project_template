@@ -24,7 +24,7 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
   String get authPhoneLabel => 'Номер телефона';
 
   @override
-  String get authPhonePlaceholder => '777 000 00 00';
+  String get authPhonePlaceholder => '000 000 00 00';
 
   @override
   String get authPhoneInvalid => 'Введите номер полностью';
@@ -138,38 +138,16 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
 
   @override
   String get registrationConsentsSummary =>
-      'Это бесплатное приложение для офлайн-встреч в Алматы. Чтобы создать аккаунт, прочитайте Пользовательское соглашение и Политику конфиденциальности и примите их ниже.';
+      'Чтобы создать аккаунт, прочитайте документы ниже и примите их.';
 
   @override
-  String get registrationTermsLink => 'Пользовательское соглашение';
+  String get registrationConsentRequired => 'Обязательно';
 
   @override
-  String get registrationPrivacyLink => 'Политика конфиденциальности';
+  String get registrationConsentOptional => 'Необязательно';
 
   @override
-  String registrationTermsSummary(String appName) {
-    return 'Пользовательское соглашение описывает, как работает приложение: кто может им пользоваться, как публикуются события и как к ним присоединиться, какой контент запрещён и что происходит при нарушении правил. $appName не организует события: за каждое событие отвечает его организатор.';
-  }
-
-  @override
-  String registrationPrivacySummary(String appName) {
-    return 'Политика конфиденциальности объясняет, какие персональные данные обрабатывает $appName (номер телефона и имя), зачем они нужны, сколько хранятся и как их выгрузить или удалить. Номер телефона никогда не показывается другим людям. Продуктовая аналитика анонимна.';
-  }
-
-  @override
-  String get registrationC1Label =>
-      'Я принимаю Пользовательское соглашение и Политику конфиденциальности и даю согласие на обработку моих персональных данных';
-
-  @override
-  String get registrationC1Description => 'Обязательно для создания аккаунта';
-
-  @override
-  String registrationC5Label(String appName) {
-    return 'Хочу получать новости и предложения от приложения $appName';
-  }
-
-  @override
-  String get registrationC5Description => 'Необязательно';
+  String get registrationReadDocument => 'Прочитать документ';
 
   @override
   String get registrationContinue => 'Продолжить';
@@ -221,14 +199,14 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
 
   @override
   String get registrationNameNotAllowed =>
-      'Это имя нарушает Правила сообщества. Выберите другое.';
+      'Это имя использовать нельзя. Выберите другое.';
 
   @override
   String get registrationSubmit => 'Создать аккаунт';
 
   @override
   String get registrationErrorConsentRequired =>
-      'Чтобы продолжить, примите Пользовательское соглашение и Политику конфиденциальности.';
+      'Чтобы продолжить, примите обязательные документы.';
 
   @override
   String get registrationErrorTokenInvalid =>
@@ -250,24 +228,6 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
   @override
   String get registrationErrorRateLimitedNoTime =>
       'Слишком много попыток. Повторите позже.';
-
-  @override
-  String get registrationPersonalDataLink =>
-      'Согласие на обработку персональных данных';
-
-  @override
-  String registrationPersonalDataSummary(String appName) {
-    return 'Давая это согласие, вы разрешаете приложению $appName обрабатывать номер телефона и имя, чтобы создать и вести ваш аккаунт. Отозвать согласие можно, удалив аккаунт.';
-  }
-
-  @override
-  String get registrationMarketingLink =>
-      'Согласие на получение новостей и предложений';
-
-  @override
-  String registrationMarketingSummary(String appName) {
-    return 'С этим согласием $appName может присылать вам новости о приложении и предложения. Оно необязательно, не влияет на аккаунт и отзывается в любой момент.';
-  }
 
   @override
   String registrationErrorRateLimitedOn(String date, String time) {
@@ -341,7 +301,7 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
 
   @override
   String get phoneVerificationDescription =>
-      'Чтобы участвовать в событиях и публиковать их, подтвердите номер телефона. Мы отправим код в SMS.';
+      'Подтвердите номер телефона, чтобы продолжить. Мы отправим код в SMS.';
 
   @override
   String get phoneVerificationDone => 'Номер телефона подтверждён';
@@ -431,5 +391,5 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
       'Не удалось выполнить действие. Попробуйте ещё раз.';
 
   @override
-  String get authDocuments => 'Документы и правила';
+  String get authDocuments => 'Правовые документы';
 }

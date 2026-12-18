@@ -53,10 +53,8 @@ void main() {
 
   const intents = <PendingIntent>[
     PendingDestination.tab(ClientMainTab.notifications),
-    PendingDestination.profile('user-9'),
-    PendingDestination.request('request-5'),
-    PendingAction(type: 'join_event', eventId: 'event-1'),
-    PendingAction(type: 'create_event'),
+    PendingAction(type: 'open_item', argument: 'item-1'),
+    PendingAction(type: 'compose'),
   ];
 
   for (final intent in intents) {
@@ -77,13 +75,13 @@ void main() {
     expect(values, isEmpty);
   });
 
-  test('a new intent replaces the old one (R4)', () async {
+  test('a new intent replaces the old one', () async {
     await save(const PendingDestination.tab(ClientMainTab.home));
-    await save(const PendingAction(type: 'create_event'));
+    await save(const PendingAction(type: 'compose'));
 
     expect(
       await at(savedAt, take),
-      const PendingAction(type: 'create_event'),
+      const PendingAction(type: 'compose'),
     );
     expect(await at(savedAt, take), isNull);
   });
@@ -97,7 +95,7 @@ void main() {
     );
   });
 
-  test('older than 24 hours is discarded on read (A5)', () async {
+  test('older than 24 hours is discarded on read', () async {
     await save(const PendingDestination.tab(ClientMainTab.profile));
 
     final late = savedAt.add(const Duration(hours: 24, seconds: 1));
@@ -114,7 +112,7 @@ void main() {
     expect(values, isEmpty);
   });
 
-  test('an intent of an abandoned sign-in is kept up to 24 h (A5)', () async {
+  test('an intent of an abandoned sign-in is kept up to 24 h', () async {
     await save(const PendingDestination.tab(ClientMainTab.home));
 
     // Peeking again and again, as abandoned sign-ins do, keeps it.
@@ -128,7 +126,7 @@ void main() {
   });
 
   test('25 hours old is discarded', () async {
-    await save(const PendingAction(type: 'create_event'));
+    await save(const PendingAction(type: 'compose'));
 
     expect(
       await at(savedAt.add(const Duration(hours: 25)), take),

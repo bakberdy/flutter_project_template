@@ -6,13 +6,11 @@ import 'package:client_auth/src/features/auth/domain/providers/apple_identity_pr
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
-import 'package:injectable/injectable.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 /// [AppleIdentityProvider] on `sign_in_with_apple`: no name or e-mail
 /// scope (the registration asks for the name), the SHA-256 of a fresh
 /// nonce in each request.
-@Singleton(as: AppleIdentityProvider)
 class SignInWithAppleIdentityProvider implements AppleIdentityProvider {
   @override
   Either<Failure, bool> get isAvailable =>

@@ -3,11 +3,11 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// "Continue with Apple" and "Continue with Google" under the phone
-/// sign-in (BRQ-01 S4): only the buttons the platform offers, disabled
+/// sign-in: only the buttons the platform offers, disabled
 /// while a sign-in runs.
 ///
 /// The Apple button on iOS is the system button of `sign_in_with_apple`
-/// (Apple HIG, Story 101.4 D1); this widget only gives it the enabled
+///; this widget only gives it the enabled
 /// state and the screen-reader state.
 class AuthProviderButtons extends StatelessWidget {
   const AuthProviderButtons({

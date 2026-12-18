@@ -8,12 +8,12 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 
 /// Opens the store page, in place of the `url_launcher` plugin (not mocked
-/// here): the module's own `StoreOpener` contract is faked (BRQ-01 S9, A24).
+/// here): the module's own `StoreOpener` contract is faked.
 class FakeStoreOpener implements StoreOpener {
   /// The operation a test holds, counts or fails with `FakeCallControl`.
   static const openOp = 'store_opener.open';
 
-  /// Whether the store can be reached; false plays A24.
+  /// Whether the store can be reached; false plays an unreachable store.
   bool reachable = true;
 
   /// The store pages opened, oldest first.

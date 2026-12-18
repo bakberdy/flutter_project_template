@@ -59,7 +59,7 @@ extension AuthFailureTextX on Failure {
 }
 
 /// [time] as the local clock time of the current locale, for example
-/// `14:05` (the exact retry time, BRQ-01 A11).
+/// `14:05`.
 String authClockTime(BuildContext context, DateTime time) =>
     MaterialLocalizations.of(context).formatTimeOfDay(
       TimeOfDay.fromDateTime(time.toLocal()),

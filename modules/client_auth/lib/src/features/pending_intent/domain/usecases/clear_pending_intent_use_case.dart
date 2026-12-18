@@ -4,7 +4,7 @@ import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
 /// Forgets the pending intent: on sign-out and when another account signs
-/// in than the one whose session ended (Story 101.7, D6).
+/// in than the one whose session ended.
 @lazySingleton
 class ClearPendingIntentUseCase extends UseCase<Unit, NoParams> {
   ClearPendingIntentUseCase(this._store);

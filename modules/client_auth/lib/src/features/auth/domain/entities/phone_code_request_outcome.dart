@@ -1,7 +1,7 @@
 import 'package:client_auth/src/features/auth/domain/entities/sms_code_request.dart';
 import 'package:equatable/equatable.dart';
 
-/// What asking for a phone-verification code led to (BRQ-01 R6).
+/// What asking for a phone-verification code led to.
 sealed class PhoneCodeRequestOutcome extends Equatable {
   const PhoneCodeRequestOutcome();
 }

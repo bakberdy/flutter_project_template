@@ -24,27 +24,27 @@ Future<ClientAuthLocalizations> _l10n([
 
 FakeStoreOpener get _opener => sl<FakeStoreOpener>();
 
-/// Almaty is UTC+5 all year.
-DateTime _almaty(DateTime utc) => utc.toUtc().add(const Duration(hours: 5));
+/// The instant on the clock of the device.
+DateTime _local(DateTime utc) => utc.toLocal();
 
-/// "10 Dec 20:00" in [tag].
-String _dateTime(DateTime almaty, String tag) =>
-    '${DateFormat.MMMd(tag).format(almaty)} '
-    '${DateFormat.Hm(tag).format(almaty)}';
+/// "Dec 10 8:00 PM" in [tag], on the clock of the device.
+String _dateTime(DateTime local, String tag) =>
+    '${DateFormat.MMMd(tag).format(local)} '
+    '${DateFormat.jm(tag).format(local)}';
 
 Finder _banner() => find.byType(DsBanner);
 
 Finder _button(String label) => find.widgetWithText(DsButton, label);
 
 /// A window that starts in [startsIn] and lasts [lasts].
-AppConfigMaintenance _window(Duration startsIn, Duration lasts) {
+MaintenanceModel _window(Duration startsIn, Duration lasts) {
   final start = DateTime.now().toUtc().add(startsIn);
   return maintenanceWindow(startsAt: start, endsAt: start.add(lasts));
 }
 
 Future<ClientAppHandle> _pump(
   WidgetTester tester,
-  AppConfigResponse config, {
+  AppConfigModel config, {
   Locale locale = const Locale('en'),
   ClientViewer viewer = ClientViewer.guest,
 }) => pumpClientApp(
@@ -248,20 +248,20 @@ void main() {
         );
 
         final tag = locale.toLanguageTag();
-        final start = _almaty(window.startsAt);
-        final end = _almaty(window.endsAt);
+        final start = _local(window.startsAt);
+        final end = _local(window.endsAt);
         final sameDay = start.day == end.day;
         final title = sameDay
             ? l10n.maintenanceBannerTitle(
                 DateFormat.MMMd(tag).format(start),
-                DateFormat.Hm(tag).format(start),
-                DateFormat.Hm(tag).format(end),
+                DateFormat.jm(tag).format(start),
+                DateFormat.jm(tag).format(end),
               )
             : l10n.maintenanceBannerTitleMultiDay(
                 '${DateFormat.MMMd(tag).format(start)} '
-                    '${DateFormat.Hm(tag).format(start)}',
+                    '${DateFormat.jm(tag).format(start)}',
                 '${DateFormat.MMMd(tag).format(end)} '
-                    '${DateFormat.Hm(tag).format(end)}',
+                    '${DateFormat.jm(tag).format(end)}',
               );
         expect(find.text(title), findsOneWidget);
         expect(app.shows('HomeTabRoute'), isTrue, reason: 'the app is usable');
@@ -277,8 +277,8 @@ void main() {
       );
       await _pump(tester, appConfig(maintenance: window));
 
-      final start = _almaty(window.startsAt);
-      final end = _almaty(window.endsAt);
+      final start = _local(window.startsAt);
+      final end = _local(window.endsAt);
       expect(start.day == end.day, isFalse);
       final title = l10n.maintenanceBannerTitleMultiDay(
         _dateTime(start, 'en'),
@@ -340,7 +340,7 @@ void main() {
 
         await answerServiceUnavailableThroughTheApp(tester);
 
-        final end = _almaty(running.endsAt);
+        final end = _local(running.endsAt);
         final tag = locale.toLanguageTag();
         expect(
           find.text(
@@ -380,8 +380,8 @@ void main() {
       final l10n = await _l10n();
       await _pump(tester, appConfig(maintenance: running));
       await answerServiceUnavailableThroughTheApp(tester);
-      FakeCallControl.instance.failNextOffline(
-        FakeAppConfigRemoteDataSource.getConfigOp,
+      sl<SampleAppConfigDataSource>().behavior.failNextOffline(
+        SampleAppConfigDataSource.getConfigOp,
       );
 
       await tapClearOfDock(tester, _button(l10n.updateAndMaintenanceRetry));
@@ -412,7 +412,8 @@ void main() {
       await expectAppActionLoadsOnItsButton(
         tester,
         button: _button(l10n.updateAndMaintenanceRetry),
-        operation: FakeAppConfigRemoteDataSource.getConfigOp,
+        operation: SampleAppConfigDataSource.getConfigOp,
+        sample: sl<SampleAppConfigDataSource>().behavior,
       );
       // The service is up now, so the state is gone: the outage again.
       setAppConfig(appConfig(maintenance: running));
@@ -420,7 +421,8 @@ void main() {
       await expectAppActionLoadsOnItsButton(
         tester,
         button: _button(l10n.updateAndMaintenanceRetry),
-        operation: FakeAppConfigRemoteDataSource.getConfigOp,
+        operation: SampleAppConfigDataSource.getConfigOp,
+        sample: sl<SampleAppConfigDataSource>().behavior,
         failWith: (statusCode: 500, errorCode: 'INTERNAL_ERROR'),
       );
     });

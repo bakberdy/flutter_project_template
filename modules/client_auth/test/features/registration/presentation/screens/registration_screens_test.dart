@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:brand/brand_config.dart';
 import 'package:client_auth/src/features/registration/data/mappers/registration_failure_mapper.dart';
-import 'package:client_auth/src/features/registration/domain/entities/legal_document.dart';
+import 'package:client_auth/src/features/registration/domain/entities/consent_document.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_session_not_saved_failure.dart';
 import 'package:client_auth/src/features/registration/presentation/screens/registration_consents_screen.dart';
 import 'package:client_auth/src/features/registration/presentation/screens/registration_profile_screen.dart';
@@ -36,15 +35,9 @@ void main() {
       .widgetWithText(DsButton, 'Continue')
       .hitTestable();
   final createButton = find.widgetWithText(DsButton, 'Create account');
-  final c1 = find.widgetWithText(
-    DsCheckbox,
-    'I accept the Terms of Service and the Privacy Policy and consent to '
-    'the processing of my personal data',
-  );
-  final c5 = find.widgetWithText(
-    DsCheckbox,
-    'I agree to receive news and offers from ${BrandConfig.appName}',
-  );
+  final terms = find.widgetWithText(DsCheckbox, 'Terms of use');
+  final privacy = find.widgetWithText(DsCheckbox, 'Privacy policy');
+  final news = find.widgetWithText(DsCheckbox, 'News and offers');
   final nameInput = find.descendant(
     of: find.byType(DsTextField),
     matching: find.byType(EditableText),
@@ -59,9 +52,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  /// Ticks C1 and continues to the profile step.
+  /// Ticks the required consents and continues to the profile step.
   Future<void> toProfile(WidgetTester tester) async {
-    await tester.tap(c1);
+    await tester.tap(terms);
+    await tester.pump();
+    await tester.tap(privacy);
     await tester.pump();
     await tester.tap(continueButton);
     await tester.pumpAndSettle();
@@ -87,33 +82,49 @@ void main() {
   });
 
   group('consents', () {
-    testWidgets('Continue waits for C1; C5 alone is not enough', (
-      tester,
-    ) async {
+    testWidgets('Continue waits for the required consents', (tester) async {
       await harness.pump(tester);
 
       expect(find.byType(RegistrationConsentsScreen), findsOneWidget);
-      expect(
-        tester.widget<DsCheckbox>(c1).selection,
-        DsCheckboxSelection.unchecked,
-      );
-      expect(
-        tester.widget<DsCheckbox>(c5).selection,
-        DsCheckboxSelection.unchecked,
-      );
+      for (final checkbox in [terms, privacy, news]) {
+        expect(
+          tester.widget<DsCheckbox>(checkbox).selection,
+          DsCheckboxSelection.unchecked,
+        );
+      }
       expect(enabled(tester, continueButton), isFalse);
 
-      await tester.tap(c5);
+      // The optional consent alone is not enough.
+      await tester.tap(news);
       await tester.pump();
       expect(enabled(tester, continueButton), isFalse);
 
-      await tester.tap(c1);
+      await tester.tap(terms);
+      await tester.pump();
+      expect(enabled(tester, continueButton), isFalse);
+
+      await tester.tap(privacy);
       await tester.pump();
       expect(enabled(tester, continueButton), isTrue);
 
       await tester.tap(continueButton);
       await tester.pumpAndSettle();
       expect(find.byType(RegistrationProfileScreen), findsOneWidget);
+    });
+
+    testWidgets('an optional consent can be left unticked', (tester) async {
+      await harness.pump(tester);
+
+      await tester.tap(terms);
+      await tester.pump();
+      await tester.tap(privacy);
+      await tester.pump();
+
+      expect(
+        tester.widget<DsCheckbox>(news).selection,
+        DsCheckboxSelection.unchecked,
+      );
+      expect(enabled(tester, continueButton), isTrue);
     });
 
     testWidgets('shows the step indicator at step 1 of 2', (tester) async {
@@ -126,46 +137,30 @@ void main() {
       expect(indicator.currentIndex, 0);
     });
 
-    testWidgets('the Terms link opens its title and summary', (tester) async {
+    testWidgets('every consent has a link that opens its sheet', (
+      tester,
+    ) async {
       await harness.pump(tester);
 
-      await tester.tap(find.widgetWithText(DsLink, 'Terms of Service'));
-      await tester.pumpAndSettle();
+      final links = find.widgetWithText(DsLink, 'Read the document');
+      expect(links, findsNWidgets(currentConsents.length));
 
-      expect(find.byType(DsBottomSheet<void>), findsOneWidget);
-      expect(find.text('Title termsOfService'), findsOneWidget);
-      expect(
-        find.textContaining('The Terms of Service set out how the app works'),
-        findsOneWidget,
-      );
-    });
+      for (var i = 0; i < currentConsents.length; i++) {
+        await tester.ensureVisible(links.at(i));
+        await tester.tap(links.at(i));
+        await tester.pumpAndSettle();
 
-    testWidgets('the consent documents open their sheets', (tester) async {
-      await harness.pump(tester);
-
-      await tester.tap(
-        find.widgetWithText(
-          DsLink,
-          'Consent to the processing of personal data',
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Title personalDataConsent'), findsOneWidget);
-      expect(
-        find.textContaining(
-          'By giving this consent you allow ${BrandConfig.appName}',
-        ),
-        findsOneWidget,
-      );
-      Navigator.of(tester.element(find.text('Title personalDataConsent')))
-          .pop();
-      await tester.pumpAndSettle();
-
-      await tester.tap(
-        find.widgetWithText(DsLink, 'Consent to receive news and offers'),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Title consentC5Marketing'), findsOneWidget);
+        expect(find.byType(DsBottomSheet<void>), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(DsBottomSheet<void>),
+            matching: find.text(currentConsents[i].title),
+          ),
+          findsOneWidget,
+        );
+        Navigator.of(tester.element(find.byType(DsBottomSheet<void>))).pop();
+        await tester.pumpAndSettle();
+      }
     });
 
     testWidgets('back closes the registration', (tester) async {
@@ -184,33 +179,33 @@ void main() {
 
     testWidgets('a failed load offers a retry', (tester) async {
       when(
-        () => harness.legalDocuments.currentDocuments(languageCode: 'en'),
+        () => harness.legalDocuments.currentConsents(languageCode: 'en'),
       ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
       await harness.pump(tester);
 
       expect(find.text('Could not open the registration'), findsOneWidget);
-      expect(c1, findsNothing);
+      expect(terms, findsNothing);
 
       harness.stubData();
       await tester.tap(find.widgetWithText(DsButton, 'Retry'));
       await tester.pumpAndSettle();
 
-      expect(c1, findsOneWidget);
+      expect(terms, findsOneWidget);
     });
 
     testWidgets('Retry keeps the error and shows its loading state', (
       tester,
     ) async {
       when(
-        () => harness.legalDocuments.currentDocuments(languageCode: 'en'),
+        () => harness.legalDocuments.currentConsents(languageCode: 'en'),
       ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
       await harness.pump(tester);
 
       harness.stubData();
-      final documents = Completer<Either<Failure, List<LegalDocument>>>();
+      final consents = Completer<Either<Failure, List<ConsentDocument>>>();
       when(
-        () => harness.legalDocuments.currentDocuments(languageCode: 'en'),
-      ).thenAnswer((_) => documents.future);
+        () => harness.legalDocuments.currentConsents(languageCode: 'en'),
+      ).thenAnswer((_) => consents.future);
       await tester.tap(find.widgetWithText(DsButton, 'Retry'));
       await tester.pump();
 
@@ -220,9 +215,9 @@ void main() {
         isTrue,
       );
 
-      documents.complete(Right(currentDocuments));
+      consents.complete(const Right(currentConsents));
       await tester.pumpAndSettle();
-      expect(c1, findsOneWidget);
+      expect(terms, findsOneWidget);
     });
   });
 
@@ -287,8 +282,7 @@ void main() {
         find.descendant(
           of: find.byType(DsTextField),
           matching: find.text(
-            'This name is not allowed by the Community Rules. '
-            'Choose another one.',
+            'This name cannot be used. Choose another one.',
           ),
         ),
         findsOneWidget,
@@ -323,8 +317,7 @@ void main() {
     });
 
     final messages = <String, String>{
-      'CONSENT_REQUIRED':
-          'Accept the Terms of Service and the Privacy Policy to continue.',
+      'CONSENT_REQUIRED': 'Accept the required documents to continue.',
       'RATE_LIMITED': 'Too many attempts. Try again later.',
       'SOMETHING_NEW': 'Something went wrong',
     };
@@ -388,7 +381,7 @@ void main() {
       });
     }
 
-    testWidgets('new document versions reload and ask for consent again', (
+    testWidgets('new consent versions reload and ask for consent again', (
       tester,
     ) async {
       await submitWith(
@@ -404,12 +397,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      verify(() => harness.legalDocuments.currentDocuments(languageCode: 'en'))
+      verify(() => harness.legalDocuments.currentConsents(languageCode: 'en'))
           .called(2);
       expect(find.byType(RegistrationConsentsScreen), findsOneWidget);
       expect(find.byType(RegistrationProfileScreen), findsNothing);
       expect(
-        tester.widget<DsCheckbox>(c1).selection,
+        tester.widget<DsCheckbox>(terms).selection,
         DsCheckboxSelection.unchecked,
       );
       expect(enabled(tester, continueButton), isFalse);

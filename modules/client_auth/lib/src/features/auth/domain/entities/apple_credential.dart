@@ -1,8 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// What Sign in with Apple returned: the identity token and the raw nonce
-/// whose SHA-256 went into the Apple request (contract
-/// `AuthAppleSignInRequest`).
+/// whose SHA-256 went into the Apple request.
 class AppleCredential extends Equatable {
   const AppleCredential({required this.identityToken, required this.nonce});
 

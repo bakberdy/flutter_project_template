@@ -2,7 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-/// Holds the registration token in memory only (Story 101.2, D5).
+/// Holds the registration token in memory only.
 @Singleton(as: RegistrationTokenHolder)
 class InMemoryRegistrationTokenHolder implements RegistrationTokenHolder {
   RegistrationToken? _token;

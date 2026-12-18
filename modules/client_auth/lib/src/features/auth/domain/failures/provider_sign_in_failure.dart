@@ -2,7 +2,6 @@ import 'package:client_auth/src/features/auth/domain/entities/identity_provider.
 import 'package:core/core.dart';
 
 /// Sign-in with [provider] did not complete; SMS sign-in stays available
-/// (BRQ-01 S4, Story 101.4 D3, D4).
 sealed class ProviderSignInFailure extends Failure {
   const ProviderSignInFailure({
     required this.provider,

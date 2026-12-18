@@ -7,7 +7,7 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
 /// Links this Apple / Google identity to the account that owns the
-/// verified number and signs in to it (BRQ-01 A12, AC8): the tokens of
+/// verified number and signs in to it: the tokens of
 /// that account are stored before it returns.
 @lazySingleton
 class ConfirmAccountLinkUseCase extends UseCase<Unit, String> {
