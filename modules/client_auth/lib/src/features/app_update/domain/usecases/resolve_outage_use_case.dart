@@ -5,7 +5,7 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
 /// Decides whether the service being unavailable is the announced
-/// maintenance (BRQ-01 S9 step 5, R19): true only while a known window is
+/// maintenance: true only while a known window is
 /// active. An outage without a window is not called maintenance.
 @lazySingleton
 class ResolveOutageUseCase extends UseCase<bool, NoParams> {

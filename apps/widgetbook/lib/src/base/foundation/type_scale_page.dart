@@ -11,7 +11,7 @@ class TypeScalePage extends StatelessWidget {
   static const String name = 'Type scale';
   static const String _source =
       'Figma text styles M3/* · size / line height · weight';
-  static const String _sample = 'Meet people offline in Almaty';
+  static const String _sample = 'The quick brown fox jumps over the lazy dog';
 
   // The fallbacks only satisfy the nullable `TextTheme` slots; `DsTheme`
   // fills every slot.

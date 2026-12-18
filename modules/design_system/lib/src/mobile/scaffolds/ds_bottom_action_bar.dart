@@ -5,7 +5,7 @@ import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:design_system/src/mobile/scaffolds/ds_bottom_action.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Mobile/BottomActionBar` of page `03 — Base · Mobile`: the sticky
+/// `Mobile/BottomActionBar`: the sticky
 /// actions at the bottom of a screen, for `Scaffold.bottomNavigationBar`.
 ///
 /// `Surface` with a 1 dp `Outline Variant` line on top; actions padding

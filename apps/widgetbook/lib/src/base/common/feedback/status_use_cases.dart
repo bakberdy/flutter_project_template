@@ -1,5 +1,3 @@
-import 'package:client_auth/client_auth.dart';
-import 'package:client_profile/client_profile.dart';
 import 'package:design_system/design_system.dart';
 import 'package:design_system_widgetbook/src/base/common/actions/action_knobs.dart';
 import 'package:design_system_widgetbook/src/base/common/actions/action_stage.dart';
@@ -8,29 +6,28 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// The status components of `Base / Common / Feedback`: `Shared/StateView`,
-/// `Shared/AnswerPage` and `Shared/Illustration/Status` of page
-/// `01 — Base · Shared`, one use case per Figma variant. Sample texts are
-/// the Figma defaults, catalogue content, not app text.
+/// The status components of `Base / Common / Feedback`: the state view, the
+/// answer page and the status illustrations, one use case per variant.
+/// Sample texts are catalogue content, not app text.
 abstract final class StatusUseCases {
-  static const String stateViewTitle = 'Пока нет встреч';
+  static const String stateViewTitle = 'No orders yet';
   static const String stateViewDescription =
-      'Попробуй изменить дату или выбрать другие категории.';
-  static const String stateViewAction = 'Изменить фильтры';
-  static const String answerTitle = 'Результат операции';
+      'Try another date or other categories.';
+  static const String stateViewAction = 'Change filters';
+  static const String answerTitle = 'Operation result';
   static const String answerDescription =
-      'Подробности результата и дальнейшие действия.';
-  static const String answerDetails = 'Дополнительная информация';
-  static const String answerPrimary = 'Продолжить';
-  static const String answerSecondary = 'На главную';
+      'Details of the result and the next steps.';
+  static const String answerDetails = 'Additional information';
+  static const String answerPrimary = 'Continue';
+  static const String answerSecondary = 'Back to home';
   static const String longText =
-      'Не удалось загрузить данные профиля, потому что соединение с '
-      'сервером прервалось во время отправки запроса';
+      'The profile data could not be loaded because the connection to the '
+      'server was lost while the request was being sent';
 
-  /// Height of the AnswerPage stage: the Figma default frame (390 × 844).
+  /// Height of the AnswerPage stage: a phone screen (390 × 844).
   static const double answerPageStageHeight = 844;
 
-  /// Figma `Type` of `Shared/StateView`.
+  /// The state view's illustration, by use case name.
   static const Map<String, StatusIllustration> stateViewVariants = {
     'Empty': StatusIllustration.empty,
     'Error': StatusIllustration.serverError,
@@ -38,7 +35,7 @@ abstract final class StatusUseCases {
     'No Permission': StatusIllustration.locationOff,
   };
 
-  /// Figma `Status` of `Shared/AnswerPage`.
+  /// The answer page's status, by use case name.
   static const Map<String, DsAnswerPageStatus> answerPageVariants = {
     'Success': DsAnswerPageStatus.success,
     'Error': DsAnswerPageStatus.error,
@@ -57,9 +54,7 @@ abstract final class StatusUseCases {
     DsAnswerPageStatus.offline: StatusIllustration.offline,
   };
 
-  /// Every scene of `Shared/Illustration/Status`, in the Figma order, with
-  /// its Figma `Type`: 16 generic scenes of `shared` and the three that one
-  /// feature module owns.
+  /// Every generic scene of `shared`, with its name.
   static const List<(String, DsIllustrationArt)> scenes = [
     ('Success', StatusIllustration.success),
     ('Warning', StatusIllustration.warning),
@@ -72,17 +67,14 @@ abstract final class StatusUseCases {
     ('Not Found', StatusIllustration.notFound),
     ('Celebrate', StatusIllustration.celebrate),
     ('Age Restricted', StatusIllustration.ageRestricted),
-    ('Blocked', AccountStatusIllustration.blocked),
-    ('Update Required', AppUpdateIllustration.updateRequired),
     ('Invite Invalid', StatusIllustration.inviteInvalid),
     ('Rate Limited', StatusIllustration.rateLimited),
-    ('Deleting', AccountStatusIllustration.deleting),
     ('Location Off', StatusIllustration.locationOff),
     ('Camera Off', StatusIllustration.cameraOff),
     ('Photos Off', StatusIllustration.photosOff),
   ];
 
-  /// Illustration widths: the Figma component and the StateView size.
+  /// Illustration widths: the standalone illustration and the StateView size.
   static const List<double> illustrationWidths = [
     DsSize.illustrationWidth,
     DsSize.stateViewIllustrationWidth,

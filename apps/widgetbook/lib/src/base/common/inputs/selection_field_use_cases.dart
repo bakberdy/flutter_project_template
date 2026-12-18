@@ -6,10 +6,10 @@ import 'package:design_system_widgetbook/src/base/common/selection/selection_val
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// The selection fields of `Base / Common / Inputs` (story 7): SelectField,
-/// Combobox and MultiSelect, one use case per Figma `Input Mode` ×
-/// `Value` (Empty / Filled; `Default` looks like Filled), and the masked
-/// DateField, DateRangeField and TimeField, one per `Value`. Availability,
+/// The selection fields of `Base / Common / Inputs`: SelectField,
+/// Combobox and MultiSelect, one use case per input mode ×
+/// value (Empty / Filled; `Default` looks like Filled), and the masked
+/// DateField, DateRangeField and TimeField, one per value. Availability,
 /// validation, required and helper are knobs; every use case holds its
 /// value, so the overlays can be tried.
 abstract final class SelectionFieldUseCases {
@@ -22,7 +22,7 @@ abstract final class SelectionFieldUseCases {
     'TimeField',
   ];
 
-  /// Use-case names: Figma `Input Mode` and whether a value is set.
+  /// Use-case names: the input mode and whether a value is set.
   static const Map<String, (DsFieldInputMode, bool)> variants = {
     'Picker Empty': (DsFieldInputMode.picker, false),
     'Picker Filled': (DsFieldInputMode.picker, true),
@@ -36,38 +36,38 @@ abstract final class SelectionFieldUseCases {
     'Filled': true,
   };
 
-  // Catalogue sample texts (Figma samples), not app text.
-  static const String categoryLabel = 'Категория';
-  static const String interestsLabel = 'Интересы';
-  static const String dateLabel = 'Дата';
-  static const String periodLabel = 'Период';
-  static const String timeLabel = 'Время начала';
-  static const String notSelected = 'Не выбрано';
-  static const String findCategory = 'Найти категорию';
-  static const String search = 'Поиск';
-  static const String loading = 'Ищем категории…';
-  static const String empty = 'Ничего не найдено';
-  static const String failure = 'Не удалось загрузить. Попробуйте ещё раз.';
-  static const String add = 'Добавить';
-  static const String done = 'Готово';
-  static const String apply = 'Применить';
-  static const String cancel = 'Отмена';
-  static const String timezone = 'Алматы (UTC+5)';
+  // Catalogue sample texts, not app text.
+  static const String categoryLabel = 'Category';
+  static const String interestsLabel = 'Interests';
+  static const String dateLabel = 'Date';
+  static const String periodLabel = 'Period';
+  static const String timeLabel = 'Start time';
+  static const String notSelected = 'Not selected';
+  static const String findCategory = 'Find a category';
+  static const String search = 'Search';
+  static const String loading = 'Searching categories…';
+  static const String empty = 'No results';
+  static const String failure = 'Could not load. Try again.';
+  static const String add = 'Add';
+  static const String done = 'Done';
+  static const String apply = 'Apply';
+  static const String cancel = 'Cancel';
+  static const String timezone = 'Springfield (UTC-6)';
 
-  static const String hiking = 'Походы';
-  static const String boardGames = 'Настольные игры';
-  static const String running = 'Бег';
-  static const String cinema = 'Кино';
-  static const String languageExchange = 'Языковой обмен';
-  static const String photoWalks = 'Фотопрогулки';
+  static const String books = 'Books';
+  static const String games = 'Games';
+  static const String sports = 'Sports';
+  static const String movies = 'Movies';
+  static const String music = 'Music';
+  static const String travel = 'Travel';
 
   static const List<DsSelectOption<String>> options = [
-    DsSelectOption(value: 'hike', label: hiking),
-    DsSelectOption(value: 'board', label: boardGames),
-    DsSelectOption(value: 'run', label: running),
-    DsSelectOption(value: 'cinema', label: cinema),
-    DsSelectOption(value: 'lang', label: languageExchange),
-    DsSelectOption(value: 'photo', label: photoWalks),
+    DsSelectOption(value: 'books', label: books),
+    DsSelectOption(value: 'games', label: games),
+    DsSelectOption(value: 'sports', label: sports),
+    DsSelectOption(value: 'movies', label: movies),
+    DsSelectOption(value: 'music', label: music),
+    DsSelectOption(value: 'travel', label: travel),
   ];
 
   static final DateTime first = DateTime(2026);
@@ -128,7 +128,7 @@ abstract final class SelectionFieldUseCases {
       InputKnobs.flag(context, 'Show helper') ? InputKnobs.helper : null;
 }
 
-/// Builds the use case of a selection field for its Figma variant.
+/// Builds the use case of a selection field for its variant.
 typedef SelectionFieldUseCaseBuilder = Widget Function(
   DsFieldInputMode mode,
   bool filled,
@@ -144,7 +144,7 @@ class _SelectUseCase extends StatelessWidget {
   Widget build(BuildContext context) {
     final validation = InputKnobs.validation(context);
     return SelectionValueHost<String?>(
-      initialValue: filled ? 'hike' : null,
+      initialValue: filled ? 'books' : null,
       builder: (context, value, onChanged) => DsSelectField<String>(
         label: InputKnobs.label(context, SelectionFieldUseCases.categoryLabel),
         options: SelectionFieldUseCases.options,
@@ -182,7 +182,7 @@ class _ComboboxUseCase extends StatelessWidget {
     return SelectionValueHost<String>(
       initialValue: '',
       builder: (context, query, onQuery) => SelectionValueHost<String?>(
-        initialValue: filled ? 'hike' : null,
+        initialValue: filled ? 'books' : null,
         builder: (context, value, onChanged) => DsCombobox<String>(
           label: InputKnobs.label(
             context,
@@ -231,7 +231,7 @@ class _MultiSelectUseCase extends StatelessWidget {
   Widget build(BuildContext context) {
     final validation = InputKnobs.validation(context);
     return SelectionValueHost<List<String>>(
-      initialValue: filled ? const ['hike', 'board'] : const [],
+      initialValue: filled ? const ['books', 'games'] : const [],
       builder: (context, value, onChanged) => DsMultiSelect<String>(
         label: InputKnobs.label(context, SelectionFieldUseCases.interestsLabel),
         options: SelectionFieldUseCases.options,
@@ -271,7 +271,7 @@ class _DateUseCase extends StatelessWidget {
         value: value,
         onChanged: onChanged,
         withYear: withYear,
-        // Typed as ДД.ММ the field has no year of its own: the sample keeps
+        // Typed as DD.MM the field has no year of its own: the sample keeps
         // the year of the value it shows.
         onDayMonthChanged: withYear
             ? null

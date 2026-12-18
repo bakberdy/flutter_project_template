@@ -1,5 +1,6 @@
-import 'package:client_auth/src/features/auth/data/api/auth_api.dart';
 import 'package:client_auth/src/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:client_auth/src/features/auth/data/models/account_restriction_model.dart';
+import 'package:client_auth/src/features/auth/data/models/sign_in_result.dart';
 import 'package:client_auth/src/features/auth/data/repositories/auth_session_support.dart';
 import 'package:client_auth/src/features/auth/domain/entities/apple_credential.dart';
 import 'package:client_auth/src/features/auth/domain/entities/identity_provider.dart';
@@ -27,13 +28,11 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   FutureEither<SmsCodeRequest> requestSmsCode(PhoneNumber phone) async {
     try {
-      final response = await _remoteDataSource.requestSmsCode(
-        AuthSmsCodeRequest(phone: phone.e164),
-      );
+      final response = await _remoteDataSource.requestSmsCode(phone.e164);
       return Right(
         SmsCodeRequest(
           otpRequestId: response.otpRequestId,
-          codeLength: response.codeLength.value,
+          codeLength: response.codeLength,
           expiresAt: response.expiresAt,
           resendAvailableAt: response.resendAvailableAt,
         ),
@@ -49,11 +48,9 @@ class AuthRepositoryImpl implements AuthRepository {
   FutureEither<SignInOutcome> verifySmsCode(VerifySmsCodeParams params) async {
     try {
       final response = await _remoteDataSource.verifySmsCode(
-        AuthSmsCodeVerifyRequest(
-          otpRequestId: params.otpRequestId,
-          code: params.code,
-          device: await _session.device(),
-        ),
+        otpRequestId: params.otpRequestId,
+        code: params.code,
+        device: await _session.device(),
       );
       return await _outcome(response);
     } on Object catch (error) {
@@ -69,11 +66,9 @@ class AuthRepositoryImpl implements AuthRepository {
   ) async {
     try {
       final response = await _remoteDataSource.signInWithApple(
-        AuthAppleSignInRequest(
-          identityToken: credential.identityToken,
-          nonce: credential.nonce,
-          device: await _session.device(),
-        ),
+        identityToken: credential.identityToken,
+        nonce: credential.nonce,
+        device: await _session.device(),
       );
       return await _outcome(response);
     } on Object catch (error) {
@@ -91,10 +86,8 @@ class AuthRepositoryImpl implements AuthRepository {
   FutureEither<SignInOutcome> signInWithGoogle(String idToken) async {
     try {
       final response = await _remoteDataSource.signInWithGoogle(
-        AuthGoogleSignInRequest(
-          idToken: idToken,
-          device: await _session.device(),
-        ),
+        idToken: idToken,
+        device: await _session.device(),
       );
       return await _outcome(response);
     } on Object catch (error) {
@@ -111,14 +104,14 @@ class AuthRepositoryImpl implements AuthRepository {
   /// A sign-in stores the tokens before it returns; a new identity keeps
   /// its registration token.
   Future<Either<Failure, SignInOutcome>> _outcome(
-    AuthSignInResponse response,
+    SignInResult response,
   ) async {
     switch (response) {
-      case AuthSignedIn(
+      case SignedInResult(
         :final userId,
         :final tokens,
         :final consentRequired,
-        :final accountRestriction,
+        :final restriction,
       ):
         if (!await _session.saveTokens(tokens)) {
           return Left(UnknownFailure(source: '$runtimeType.saveTokens'));
@@ -127,29 +120,28 @@ class AuthRepositoryImpl implements AuthRepository {
           SignedIn(
             userId: userId,
             consentRequired: consentRequired,
-            restriction: accountRestriction == null
+            restriction: restriction == null
                 ? null
                 : AccountRestriction(
-                    status: switch (accountRestriction.status) {
-                      AuthAccountRestrictionStatus.suspended =>
-                        UserStatus.suspended,
-                      AuthAccountRestrictionStatus.banned => UserStatus.banned,
+                    status: switch (restriction.kind) {
+                      RestrictionKind.suspended => UserStatus.suspended,
+                      RestrictionKind.banned => UserStatus.banned,
                     },
-                    reason: accountRestriction.statusReason,
-                    blockedUntil: accountRestriction.blockedUntil,
-                    appealCaseId: accountRestriction.appealCaseId,
+                    reason: restriction.reason,
+                    blockedUntil: restriction.blockedUntil,
+                    appealCaseId: restriction.appealCaseId,
                   ),
           ),
         );
-      case AuthRegistrationRequired(
+      case RegistrationRequiredResult(
         :final registrationToken,
-        :final registrationExpiresAt,
+        :final expiresAt,
       ):
         return Right(
           RegistrationRequired(
             token: RegistrationToken(
               value: registrationToken,
-              expiresAt: registrationExpiresAt,
+              expiresAt: expiresAt,
             ),
           ),
         );

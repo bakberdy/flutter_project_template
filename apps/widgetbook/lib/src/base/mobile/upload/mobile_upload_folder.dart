@@ -5,8 +5,8 @@ import 'package:design_system_widgetbook/src/base/common/actions/action_stage.da
 import 'package:design_system_widgetbook/src/base/common/data_display/data_display_knobs.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Base / Mobile / Upload`: `Mobile/PhotoUpload` of page
-/// `03 — Base · Mobile`, one use case per upload status plus a preview.
+/// `Base / Mobile / Upload`: the photo upload, one use case per upload
+/// status plus a preview.
 /// Sample texts are catalogue content, not app text.
 abstract final class MobileUploadFolder {
   static const String name = 'Upload';
@@ -16,27 +16,27 @@ abstract final class MobileUploadFolder {
     'PhotoUpload',
   ];
 
-  static const String photoLabel = 'Фотография';
+  static const String photoLabel = 'Photo';
 
-  static const String photoHint = 'Добавьте фотографию';
+  static const String photoHint = 'Upload a photo';
 
-  static const String chooseLabel = 'Выбрать файл';
+  static const String chooseLabel = 'Choose a file';
 
-  static const String requirements = 'JPG, PNG · до 10 МБ';
+  static const String requirements = 'JPG, PNG · up to 10 MB';
 
   static const String filename = 'photo.jpg';
 
-  static const String uploadLabel = 'Загрузить';
+  static const String uploadLabel = 'Upload';
 
-  static const String removeLabel = 'Удалить';
+  static const String removeLabel = 'Remove';
 
-  static const String cancelUploadLabel = 'Отменить';
+  static const String cancelUploadLabel = 'Cancel upload';
 
   static const Map<DsPhotoUploadStatus, String> statusTexts = {
-    DsPhotoUploadStatus.selected: 'Готово к загрузке',
-    DsPhotoUploadStatus.uploading: 'Загружаем фото…',
-    DsPhotoUploadStatus.uploaded: 'Фото загружено',
-    DsPhotoUploadStatus.error: 'Не удалось загрузить фото.',
+    DsPhotoUploadStatus.selected: 'Ready to upload',
+    DsPhotoUploadStatus.uploading: 'Uploading photo…',
+    DsPhotoUploadStatus.uploaded: 'Photo uploaded',
+    DsPhotoUploadStatus.error: 'Could not upload the photo.',
   };
 
   /// The PhotoUpload use case with a preview image.

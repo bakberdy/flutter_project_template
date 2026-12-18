@@ -5,7 +5,7 @@ import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:design_system/src/mobile/scaffolds/internal/ds_system_bar_style.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Mobile/AppBar/Modal` of page `03 — Base · Mobile`, for
+/// `Mobile/AppBar/Modal`, for
 /// `Scaffold.appBar` of a modal form.
 ///
 /// 56 high under the top safe area on `Surface` (constant), padding 4,

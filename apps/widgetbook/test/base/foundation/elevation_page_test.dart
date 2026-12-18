@@ -22,7 +22,7 @@ void main() {
 
     expect(find.byType(TokenTile), findsNWidgets(7));
     expect(
-      find.textContaining(RegExp(r'Elevation( Light| Dark)?/')),
+      find.textContaining(RegExp('Elevation( Light| Dark)?/')),
       findsNWidgets(6),
     );
     expectToken('Elevation/0', 'none');
@@ -50,7 +50,7 @@ void main() {
   });
 
   testWidgets('paints the shadows of every level', (tester) async {
-    // (y, blur, spread, opacity) of the two shadows, from token-mapping.md.
+    // (y, blur, spread, opacity) of the two shadows.
     const expected = <String, List<(double, double, double, double)>>{
       'M3/Elevation Light/1': [(1, 2, 0, 0.30), (1, 3, 1, 0.15)],
       'M3/Elevation Light/2': [(1, 2, 0, 0.30), (2, 6, 2, 0.15)],

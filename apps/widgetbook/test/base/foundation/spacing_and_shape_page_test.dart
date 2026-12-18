@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/pump_page.dart';
 
-/// Figma name -> dp, typed from `token-mapping.md`.
+/// Token name -> dp.
 const _spacings = <String, double>{
   'spacing/0': 0,
   'spacing/2': 2,

@@ -1,7 +1,6 @@
 import 'package:design_system/src/common/actions/ds_button.dart';
 import 'package:design_system/src/common/actions/ds_icon_button.dart';
 import 'package:design_system/src/common/display/ds_gallery_image.dart';
-import 'package:design_system/src/common/overlays/internal/ds_dialog_frame.dart';
 import 'package:design_system/src/common/overlays/internal/ds_general_route.dart';
 import 'package:design_system/src/common/overlays/internal/ds_image_viewer_page.dart';
 import 'package:design_system/src/common/overlays/internal/ds_overlay_close_button.dart';
@@ -17,22 +16,10 @@ import 'package:design_system/src/foundation/tokens/ds_motion.dart';
 import 'package:design_system/src/foundation/tokens/ds_shape.dart';
 import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
-import 'package:design_system/src/foundation/tokens/ds_state.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The family of the image viewer: `Mobile/ImageViewer` or
-/// `Desktop/ImageViewer`.
-enum DsImageViewerType {
-  /// Full screen on `Surface`, padding 16, title `title/large`.
-  mobile,
-
-  /// A `Surface` panel, Corner/Extra-large, padding 24, title
-  /// `headline/small`, at most 1040 wide over a scrim.
-  desktop,
-}
-
-/// `Mobile/ImageViewer` / `Desktop/ImageViewer`: photos one at a time,
+/// Photos one at a time, full screen on `Surface`, padding 16,
 /// gap 16 — the header (optional [title] and Close), the viewport
 /// (`Surface Container`, Corner/Medium; the photo contained), the optional
 /// caption of the photo and, with more than one photo, the controls (back
@@ -54,7 +41,6 @@ class DsImageViewer extends StatefulWidget {
     required this.errorIllustration,
     this.title,
     this.initialIndex = 0,
-    this.type = DsImageViewerType.mobile,
     this.onPageChanged,
     this.onClose,
     this.moreLabel,
@@ -69,12 +55,11 @@ class DsImageViewer extends StatefulWidget {
   /// it.
   final DsIllustrationArt errorIllustration;
 
-  /// Figma `Title`; null keeps only Close in the header.
+  /// Heading in `title/large`; null keeps only Close in the header.
   final String? title;
 
   /// The photo shown first (clamped to the list); read once.
   final int initialIndex;
-  final DsImageViewerType type;
   final ValueChanged<int>? onPageChanged;
 
   /// Null closes the route the viewer is in; with neither a route nor a
@@ -88,10 +73,8 @@ class DsImageViewer extends StatefulWidget {
   final void Function(BuildContext context, int index)? onMore;
 
   /// Opens the viewer at [initialIndex] and completes when it is closed
-  /// (Close, Escape or back); an empty [images] list opens nothing. Below
-  /// 840 dp window width it is full screen, from 840 a panel over a scrim
-  /// (a tap on the scrim closes it); the layout follows the window when it
-  /// is resized. Focus moves into the viewer and returns to the opener.
+  /// (Close, Escape or back); an empty [images] list opens nothing. Focus
+  /// moves into the viewer and returns to the opener.
   /// It opens on the root navigator by default: a full-screen viewer
   /// covers the app's navigation bar too.
   static Future<void> show(
@@ -112,8 +95,7 @@ class DsImageViewer extends StatefulWidget {
     );
     return navigator.push<void>(
       DsGeneralRoute<void>(
-        // Dismissible (the default): Escape and back close it. The page
-        // covers the barrier and draws its own scrim when wide.
+        // Dismissible (the default): Escape and back close it.
         barrierLabel: MaterialLocalizations.of(
           context,
         ).modalBarrierDismissLabel,
@@ -125,7 +107,7 @@ class DsImageViewer extends StatefulWidget {
         pageBuilder: (_, _, _) => DsOverlayInherit(
           opener: context,
           themes: themes,
-          child: _AdaptiveViewerPage(
+          child: DsImageViewer(
             images: images,
             errorIllustration: errorIllustration,
             title: title,
@@ -211,7 +193,6 @@ class _DsImageViewerState extends State<DsImageViewer> {
   Widget build(BuildContext context) {
     final scheme = context.dsColors;
     final text = context.dsText;
-    final desktop = widget.type == DsImageViewerType.desktop;
     final images = widget.images;
     if (images.isEmpty) return const SizedBox.shrink();
     final l10n = context.designL10n;
@@ -243,8 +224,9 @@ class _DsImageViewerState extends State<DsImageViewer> {
                       header: true,
                       child: Text(
                         title,
-                        style: (desktop ? text.headlineSmall : text.titleLarge)
-                            ?.copyWith(color: scheme.onSurface),
+                        style: text.titleLarge?.copyWith(
+                          color: scheme.onSurface,
+                        ),
                       ),
                     ),
             ),
@@ -314,23 +296,11 @@ class _DsImageViewerState extends State<DsImageViewer> {
           namesRoute: true,
           explicitChildNodes: true,
           label: name,
-          // The same widgets in both families, so switching keeps the
-          // page view and its position.
           child: Material(
             color: scheme.surface,
-            shape: desktop
-                ? DsShape.shapeExtraLarge
-                : const RoundedRectangleBorder(),
-            clipBehavior: Clip.antiAlias,
             child: SafeArea(
-              left: !desktop,
-              top: !desktop,
-              right: !desktop,
-              bottom: !desktop,
               child: Padding(
-                padding: EdgeInsets.all(
-                  desktop ? DsSpacing.spacing24 : DsSpacing.spacing16,
-                ),
+                padding: const EdgeInsets.all(DsSpacing.spacing16),
                 child: content,
               ),
             ),
@@ -386,74 +356,6 @@ class _Controls extends StatelessWidget {
           semanticLabel: l10n.galleryNext,
           type: DsButtonType.text,
           onPressed: onNext,
-        ),
-      ],
-    );
-  }
-}
-
-/// The page of [DsImageViewer.show]: picks the family from the current
-/// window width (resizing across 840 dp switches it, keeping the viewer's
-/// state) and, when wide, draws the scrim that closes the viewer on a tap.
-class _AdaptiveViewerPage extends StatefulWidget {
-  const _AdaptiveViewerPage({
-    required this.images,
-    required this.errorIllustration,
-    required this.title,
-    required this.initialIndex,
-    this.moreLabel,
-    this.onMore,
-  });
-
-  final List<DsGalleryImage> images;
-  final DsIllustrationArt errorIllustration;
-  final String? title;
-  final int initialIndex;
-  final String? moreLabel;
-  final void Function(BuildContext context, int index)? onMore;
-
-  @override
-  State<_AdaptiveViewerPage> createState() => _AdaptiveViewerPageState();
-}
-
-class _AdaptiveViewerPageState extends State<_AdaptiveViewerPage> {
-  final GlobalKey _viewer = GlobalKey();
-
-  @override
-  Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= DsSize.breakpointExpanded;
-    final viewer = DsImageViewer(
-      key: _viewer,
-      images: widget.images,
-      errorIllustration: widget.errorIllustration,
-      title: widget.title,
-      initialIndex: widget.initialIndex,
-      moreLabel: widget.moreLabel,
-      onMore: widget.onMore,
-      type: wide ? DsImageViewerType.desktop : DsImageViewerType.mobile,
-    );
-    if (!wide) return viewer;
-    void close() => DsOverlayRoute.closeRoute<void>(ModalRoute.of(context));
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: Semantics(
-            label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-            onTap: close,
-            child: GestureDetector(
-              onTap: close,
-              child: ColoredBox(
-                color: context.dsColors.scrim.withValues(
-                  alpha: DsState.overlayScrim,
-                ),
-              ),
-            ),
-          ),
-        ),
-        DsDialogFrame(
-          minWidth: DsSize.dialogMinWidth,
-          maxWidth: DsSize.imageViewerMaxWidth,
-          child: viewer,
         ),
       ],
     );

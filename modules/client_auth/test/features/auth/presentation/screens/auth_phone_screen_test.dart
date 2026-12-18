@@ -45,7 +45,7 @@ void main() {
       when(() => harness.repository.requestSmsCode(any()))
           .thenAnswer((_) async => answer());
 
-  testWidgets('shows the hero and +7 preselected (S3.1)', (tester) async {
+  testWidgets('shows the hero and +7 preselected', (tester) async {
     await harness.pump(tester);
 
     expect(find.byType(AuthHeroAnimation), findsOneWidget);
@@ -53,7 +53,7 @@ void main() {
     expect(find.text('Enter your phone number'), findsOneWidget);
   });
 
-  testWidgets('an incomplete number: inline error, no request (A7)', (
+  testWidgets('an incomplete number: inline error, no request', (
     tester,
   ) async {
     await harness.pump(tester);
@@ -136,7 +136,7 @@ void main() {
     verify(() => harness.repository.requestSmsCode(any())).called(2);
   });
 
-  testWidgets('the limit sheet shows the exact retry time and ticks (A11)', (
+  testWidgets('the limit sheet shows the exact retry time and ticks', (
     tester,
   ) async {
     final retryAt = clock.now().add(const Duration(minutes: 59, seconds: 12));
@@ -199,7 +199,7 @@ void main() {
     expect(find.byType(AuthCodeScreen), findsOneWidget);
   });
 
-  testWidgets('a provider failure says the code was not sent (A10)', (
+  testWidgets('a provider failure says the code was not sent', (
     tester,
   ) async {
     answerRequest(() => const Left(OtpDeliveryFailedFailure(source: 'test')));

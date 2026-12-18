@@ -11,7 +11,7 @@ part 'auth_provider_bloc.freezed.dart';
 part 'auth_provider_event.dart';
 part 'auth_provider_state.dart';
 
-/// "Continue with Apple / Google" on the phone screen (BRQ-01 S4): which
+/// "Continue with Apple / Google" on the phone screen: which
 /// buttons the platform offers, and one provider sign-in at a time.
 @injectable
 class AuthProviderBloc extends Bloc<AuthProviderEvent, AuthProviderState> {

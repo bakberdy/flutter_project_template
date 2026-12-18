@@ -10,13 +10,12 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-/// Decides what to show about the app version (BRQ-01 S9, R15, A23).
+/// Decides what to show about the app version.
 ///
-/// The server's `update` is trusted. An answer is reused for [freshness]
-/// (the 5 minute cache of `app_configs_get_config`, D6), and calls made
-/// while one request runs share it. An optional update the user dismissed
-/// for this very `latest_version` reads as [AppUpdate.none]; a newer
-/// version shows again (A23). A failed request is a failure: the caller
+/// The server's `update` is trusted. An answer is reused for [freshness], and
+/// calls made while one request runs share it. An optional update the user
+/// dismissed for this very `latest_version` reads as [AppUpdate.none]; a newer
+/// version shows again. A failed request is a failure: the caller
 /// keeps what it shows. After a failure the endpoint is not called again
 /// for [failureBackoff] (a missing module, no connection or a rate limit
 /// is not retried on every resume), and the failure is tracked once.

@@ -1,28 +1,15 @@
-import 'package:client_auth/src/features/registration/data/api/registration_api.dart';
-import 'package:dio/dio.dart';
-import 'package:injectable/injectable.dart';
+import 'package:client_auth/src/features/registration/data/models/consent_model.dart';
 
-/// `legal_documents_list_current` of the generated `/v1` client.
+/// The consents the registration asks for.
+///
+/// Which consents exist and which are required is decided here, not in the
+/// app: an app with a single consent, or with none, answers a shorter list.
+/// A real implementation needs no session.
+///
+/// A failed request throws an `Exception` (an `ApiException` or a
+/// `DioException`).
 abstract interface class LegalDocumentsRemoteDataSource {
-  Future<LegalDocumentPageResponse> listCurrent({required String languageCode});
-}
-
-@Singleton(as: LegalDocumentsRemoteDataSource)
-class LegalDocumentsRemoteDataSourceImpl
-    implements LegalDocumentsRemoteDataSource {
-  LegalDocumentsRemoteDataSourceImpl(this._api);
-
-  /// One row per document type; eight types fit one page.
-  static const pageSize = 100;
-
-  final RegistrationApi _api;
-
-  @override
-  Future<LegalDocumentPageResponse> listCurrent({
-    required String languageCode,
-  }) => _api.legalDocuments.legalDocumentsListCurrent(
-    pageNumber: 1,
-    limit: pageSize,
-    options: Options(headers: {'Accept-Language': languageCode}),
-  );
+  /// The current consents with titles in [languageCode] (`ru`, `kk` or
+  /// `en`).
+  Future<List<ConsentModel>> listConsents({required String languageCode});
 }

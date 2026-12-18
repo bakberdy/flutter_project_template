@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// short, and, when [framed], the Figma
 /// surface — `Surface Container Low`, Corner/Extra-large and, when
 /// [elevated], `Elevation/3`. Unframed it draws nothing and takes the
-/// surface of the sheet, popover or dialog around it. Its own claim on the
+/// surface of the sheet or dialog around it. Its own claim on the
 /// overlay route stays with the overlay panel around it.
 class DsPickerSurface extends StatelessWidget {
   const DsPickerSurface({

@@ -13,10 +13,8 @@ abstract final class DsSpacing {
   static const double spacing48 = 48;
   static const double spacing64 = 64;
 
-  /// Off the Figma spacing scale (not in [values]): the 10 inset product
-  /// cards use at the bottom of the `Product/Shared/EventCard` stub, the
-  /// top of the `Product/Shared/LocationCard` body and the bottom of its
-  /// footer.
+  /// Off the spacing scale (not in [values]): the 10 inset that product
+  /// cards use inside their body.
   static const double spacing10 = 10;
 
   static const List<double> values = [

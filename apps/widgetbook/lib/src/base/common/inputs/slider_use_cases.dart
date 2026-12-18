@@ -6,11 +6,11 @@ import 'package:design_system_widgetbook/src/base/common/selection/selection_val
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// The sliders of `Base / Common / Inputs` (story 7b): Slider and RangeSlider
+/// The sliders of `Base / Common / Inputs`: Slider and RangeSlider
 /// continuous and stepped; RangeField valid, in error (minimum above
-/// maximum) and over a negative domain (signed input). Figma `Interaction`
-/// is runtime; availability, label length, helper and (RangeField) the
-/// caller's error message are knobs; every use case holds its value.
+/// maximum) and over a negative domain (signed input). Availability, label
+/// length, helper and (RangeField) the caller's error message are knobs;
+/// every use case holds its value.
 abstract final class SliderUseCases {
   static const List<String> families = ['Slider', 'RangeSlider', 'RangeField'];
 
@@ -20,7 +20,7 @@ abstract final class SliderUseCases {
     'Stepped': 10,
   };
 
-  /// RangeField use cases: the starting value (Figma `Validation`) and
+  /// RangeField use cases: the starting value (valid or error) and
   /// the domain.
   static const Map<String, (DsNumberRange, int, int)> fieldVariants = {
     'Default': (DsNumberRange(start: 18, end: 35), ageMin, ageMax),
@@ -32,17 +32,17 @@ abstract final class SliderUseCases {
     ),
   };
 
-  // Catalogue sample texts (Figma samples), not app text.
-  static const String valueLabel = 'Значение';
-  static const String rangeLabel = 'Диапазон';
-  static const String limits = 'Минимум 0 · максимум 100';
-  static const String ageLabel = 'Возраст участников';
-  static const String from = 'От';
-  static const String to = 'До';
-  static const String ageHelper = 'От 18 до 99 лет, включительно';
-  static const String temperatureLabel = 'Температура, °C';
-  static const String temperatureHelper = 'От −30 до 40 °C';
-  static const String fieldError = 'Проверьте диапазон';
+  // Catalogue sample texts, not app text.
+  static const String valueLabel = 'Value';
+  static const String rangeLabel = 'Range';
+  static const String limits = 'Minimum 0 · maximum 100';
+  static const String ageLabel = 'Age';
+  static const String from = 'From';
+  static const String to = 'To';
+  static const String ageHelper = 'From 18 to 99 years, inclusive';
+  static const String temperatureLabel = 'Temperature, °C';
+  static const String temperatureHelper = 'From −30 to 40 °C';
+  static const String fieldError = 'Check the range';
 
   static const double min = 0;
   static const double max = 100;

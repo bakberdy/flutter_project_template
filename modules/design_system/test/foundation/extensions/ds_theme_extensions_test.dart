@@ -51,7 +51,7 @@ void main() {
       expect(DsBrandColors.dark.onBrand, const Color(0xFF181818));
     });
 
-    test('brand text and its content reach 4.5:1 in both modes (NFR-06)', () {
+    test('brand text and its content reach 4.5:1 in both modes', () {
       double contrast(Color a, Color b) {
         final [low, high] = [a.computeLuminance(), b.computeLuminance()]
           ..sort();

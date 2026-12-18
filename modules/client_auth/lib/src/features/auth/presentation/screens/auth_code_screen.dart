@@ -19,8 +19,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// Sign-in, step 2: the 6-digit SMS code (BRQ-01 S3.3–S3.4, R7, A8, A9,
-/// A11). A sign-in closes the flow; a new number opens the registration.
+/// Sign-in, step 2: the 6-digit SMS code. A sign-in closes the flow; a new
+/// number opens the registration.
 @RoutePage()
 class AuthCodeScreen extends StatefulWidget implements AutoRouteWrapper {
   const AuthCodeScreen({required this.phone, required this.request, super.key});

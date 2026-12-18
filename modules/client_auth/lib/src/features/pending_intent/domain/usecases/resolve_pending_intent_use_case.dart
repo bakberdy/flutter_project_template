@@ -19,7 +19,7 @@ class ResolvePendingIntentParams extends Equatable {
 }
 
 /// Takes the pending intent after sign-in or registration and decides what
-/// happens (BRQ-01 S2, A5, AC4; Story 101.7, D4): a destination opens, an
+/// happens: a destination opens, an
 /// action with a registered handler is offered behind a prompt, anything
 /// else (nothing, expired, unreadable, no handler) is dropped. The intent
 /// is removed when taken, so it is resolved once; cancelling the prompt

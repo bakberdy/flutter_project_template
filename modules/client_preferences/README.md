@@ -17,7 +17,7 @@ Two data sources talk to a backend. Each is a Dart interface in `data/datasource
 | Interface | Sample | What it answers |
 | --- | --- | --- |
 | `SettingsDataSource` | `SampleSettingsDataSource` | three consents (terms fixed, two optional and off), the chosen interface language |
-| `LegalDocumentsDataSource` | `SampleLegalDocumentsDataSource` | two placeholder documents in ru, kk and en |
+| `LegalDocumentsDataSource` | `SampleDocumentsDataSource` | two placeholder documents in ru, kk and en |
 
 A sample has `calls` (a `SampleCalls` of `core`) to delay answers, hold them, and make the next call fail with no connection, a timeout or an error answer.
 

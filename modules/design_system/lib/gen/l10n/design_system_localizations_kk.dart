@@ -12,11 +12,6 @@ class DesignSystemLocalizationsKk extends DesignSystemLocalizations {
   DesignSystemLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
-  String countryDialCodeOption(String dialCode, String countryCode) {
-    return '$dialCode ($countryCode)';
-  }
-
-  @override
   String get appleButtonSignIn => 'Apple арқылы кіру';
 
   @override
@@ -220,9 +215,6 @@ class DesignSystemLocalizationsKk extends DesignSystemLocalizations {
   String get rangeFieldInvalid => 'Бүтін сан енгізіңіз';
 
   @override
-  String get breadcrumbsLabel => 'Навигация жолы';
-
-  @override
   String stepPosition(int index, int count) {
     return '$count қадамның $index-қадамы';
   }
@@ -248,11 +240,6 @@ class DesignSystemLocalizationsKk extends DesignSystemLocalizations {
   String get stepLater => 'Алда';
 
   @override
-  String breadcrumbsCollapsed(int count) {
-    return 'тағы $count';
-  }
-
-  @override
   String get appBarBack => 'Артқа';
 
   @override
@@ -271,46 +258,6 @@ class DesignSystemLocalizationsKk extends DesignSystemLocalizations {
 
   @override
   String get appBarMenu => 'Мәзірді ашу';
-
-  @override
-  String get tableSelectAll => 'Барлық жолды таңдау';
-
-  @override
-  String get tableSelectRow => 'Жолды таңдау';
-
-  @override
-  String get tableSortedAscending => 'Өсу ретімен сұрыпталған';
-
-  @override
-  String get tableSortedDescending => 'Кему ретімен сұрыпталған';
-
-  @override
-  String get tableClearSelection => 'Таңдауды алып тастау';
-
-  @override
-  String get tableLoading => 'Кесте жүктелуде';
-
-  @override
-  String paginationPage(int page) {
-    return '$page-бет';
-  }
-
-  @override
-  String get pageLayoutSkipToContent => 'Негізгі мазмұнға өту';
-
-  @override
-  String get splitPaneResize => 'Панельдердің өлшемін өзгерту';
-
-  @override
-  String resizablePanelResize(String title) {
-    return 'Енін өзгерту: $title';
-  }
-
-  @override
-  String get navigationRailMenu => 'Мәзірді ашу';
-
-  @override
-  String get navigationLabel => 'Навигация';
 
   @override
   String get fieldDatePlaceholder => 'КК.АА.ЖЖЖЖ';

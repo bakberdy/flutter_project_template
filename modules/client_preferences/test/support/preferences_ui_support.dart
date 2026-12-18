@@ -43,12 +43,12 @@ Future<ClientTestRouter> pumpPreferences(
   Size size = tallPhone,
   double textScale = 1,
   void Function(SampleSettingsDataSource settings)? seed,
-  void Function(SampleLegalDocumentsDataSource documents)? seedLegal,
+  void Function(SampleDocumentsDataSource documents)? seedLegal,
 }) async {
   final env = await ClientFakeEnvironment.create(viewer: viewer);
   addTearDown(env.dispose);
   seed?.call(sl<SampleSettingsDataSource>());
-  seedLegal?.call(sl<SampleLegalDocumentsDataSource>());
+  seedLegal?.call(sl<SampleDocumentsDataSource>());
   return pumpClientRoutes(
     tester,
     routes: preferencesTestRoutes,

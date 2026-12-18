@@ -1,5 +1,4 @@
 import 'package:design_system/design_system.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -96,24 +95,5 @@ void main() {
     expect(text.overflow, isNull);
     expect(tester.getSize(actionFrame).height, greaterThan(24));
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('the touch target is 24 × 24 on a pointer platform', (
-    tester,
-  ) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    var taps = 0;
-    await pumpAction(
-      tester,
-      DsLink(label: 'Ок', onPressed: () => taps++),
-    );
-    final box = tester.getRect(actionFrame);
-    // The box is already 24 high: no widening above or below it.
-    await tester.tapAt(box.center - const Offset(0, 11));
-    expect(taps, 1);
-    await tester.tapAt(box.center - const Offset(0, 14));
-    expect(taps, 1);
-    debugDefaultTargetPlatformOverride = null;
   });
 }

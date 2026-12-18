@@ -12,9 +12,9 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-/// "Continue with Apple" (BRQ-01 S4, iOS only): Apple's sheet, then the
+/// "Continue with Apple": Apple's sheet, then the
 /// token exchange. A linked identity signs in; a new one keeps its
-/// registration token for the registration (S4.2 → S5).
+/// registration token for the registration.
 @lazySingleton
 class SignInWithAppleUseCase extends UseCase<SignInOutcome, NoParams> {
   SignInWithAppleUseCase(

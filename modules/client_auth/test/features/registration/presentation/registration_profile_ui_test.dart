@@ -13,9 +13,8 @@ import '../../../support/auth_ui_support.dart';
 import '../../../support/registration_ui_support.dart';
 
 void main() {
-  FakeRegistrationRemoteDataSource server() =>
-      sl<FakeRegistrationRemoteDataSource>();
-  int calls(String op) => FakeCallControl.instance.calls(op);
+  SampleRegistrationDataSource server() => sl<SampleRegistrationDataSource>();
+  int calls(String op) => server().behavior.calls(op);
 
   late ClientTestRouter shell;
 
@@ -59,7 +58,7 @@ void main() {
         await typeName(tester, name);
         await tapAndSettle(tester, registrationCreate(l10n));
         expect(find.text(l10n.registrationNameTooShort(2)), findsOneWidget);
-        expect(calls(FakeRegistrationRemoteDataSource.registerOp), 0);
+        expect(calls(SampleRegistrationDataSource.registerOp), 0);
       }
       // Typing again clears the message.
       await typeName(tester, 'Ai');
@@ -91,26 +90,26 @@ void main() {
   });
 
   group('creating the account', () {
-    testWidgets('C1 only: the account is created without the marketing '
-        'consent, the session opens and the flow is closed by the shell', (
-      tester,
-    ) async {
+    testWidgets('required consents only: the account is created without the '
+        'optional consent, the session opens and the flow is closed by the '
+        'shell', (tester) async {
       final l10n = await reachProfile(tester);
       await typeName(tester, '  Aigerim  ');
       await tapAndSettle(tester, registrationCreate(l10n));
       final request = server().registrations.single;
       expect(request.displayName, 'Aigerim');
-      expect(request.consents.c5Granted, isFalse);
       expect(
-        [
-          for (final document in request.consents.documents)
-            document.documentType.value,
-        ],
+        [for (final grant in request.consents) grant.id],
         unorderedEquals([
-          'terms_of_service',
-          'privacy_policy',
-          'personal_data_consent',
+          SampleConsentCatalog.terms,
+          SampleConsentCatalog.privacy,
         ]),
+      );
+      expect(
+        request.consents.every(
+          (grant) => grant.version == sl<SampleConsentCatalog>().currentVersion,
+        ),
+        isTrue,
       );
       expect(authenticatedCommands(shell), 1);
       expect(sl<ClientViewerSession>().viewer.isSignedIn, isTrue);
@@ -119,22 +118,18 @@ void main() {
       expect(sl<RegistrationTokenHolder>().current, isNull);
     });
 
-    testWidgets('C1 and C5: the marketing consent travels with the request '
-        'travels', (tester) async {
+    testWidgets('with the optional consent ticked it travels with the '
+        'request', (tester) async {
       await openRegistration(tester);
       final l10n = await l10nOf(const Locale('en'));
-      await tapAndSettle(tester, consentC5());
+      await tapAndSettle(tester, consentNews());
       await goToProfile(tester, l10n);
       await typeName(tester, 'Aigerim');
       await tapAndSettle(tester, registrationCreate(l10n));
       final request = server().registrations.single;
-      expect(request.consents.c5Granted, isTrue);
       expect(
-        [
-          for (final document in request.consents.documents)
-            document.documentType.value,
-        ],
-        contains('consent_c5_marketing'),
+        [for (final grant in request.consents) grant.id],
+        contains(SampleConsentCatalog.news),
       );
     });
 
@@ -146,7 +141,8 @@ void main() {
       await expectActionLoadsOnItsButton(
         tester,
         button: registrationCreate(l10n),
-        operation: FakeRegistrationRemoteDataSource.registerOp,
+        operation: SampleRegistrationDataSource.registerOp,
+        sample: sl<SampleRegistrationDataSource>().behavior,
       );
       expect(authenticatedCommands(shell), 1);
     });
@@ -159,7 +155,8 @@ void main() {
       await expectActionLoadsOnItsButton(
         tester,
         button: registrationCreate(l10n),
-        operation: FakeRegistrationRemoteDataSource.registerOp,
+        operation: SampleRegistrationDataSource.registerOp,
+        sample: sl<SampleRegistrationDataSource>().behavior,
         failWith: (statusCode: 500, errorCode: 'INTERNAL_ERROR'),
       );
       expect(authenticatedCommands(shell), 0);
@@ -170,8 +167,8 @@ void main() {
         'try', (tester) async {
       final l10n = await reachProfile(tester);
       await typeName(tester, 'Aigerim');
-      FakeCallControl.instance.failNextOffline(
-        FakeRegistrationRemoteDataSource.registerOp,
+      sl<SampleRegistrationDataSource>().behavior.failNextOffline(
+        SampleRegistrationDataSource.registerOp,
       );
       await tapAndSettle(tester, registrationCreate(l10n));
       expect(authenticatedCommands(shell), 0);
@@ -189,8 +186,8 @@ void main() {
         'sign-in', (tester) async {
       final l10n = await reachProfile(tester);
       await typeName(tester, 'Aigerim');
-      FakeCallControl.instance.failNext(
-        FakeRegistrationRemoteDataSource.registerOp,
+      sl<SampleRegistrationDataSource>().behavior.failNext(
+        SampleRegistrationDataSource.registerOp,
         statusCode: 401,
         errorCode: 'REGISTRATION_TOKEN_INVALID',
       );
@@ -205,8 +202,8 @@ void main() {
         'again', (tester) async {
       final l10n = await reachProfile(tester);
       await typeName(tester, 'Aigerim');
-      FakeCallControl.instance.failNext(
-        FakeRegistrationRemoteDataSource.registerOp,
+      sl<SampleRegistrationDataSource>().behavior.failNext(
+        SampleRegistrationDataSource.registerOp,
         statusCode: 409,
         errorCode: 'IDENTITY_ALREADY_REGISTERED',
       );
@@ -223,7 +220,7 @@ void main() {
         'loaded', (tester) async {
       final l10n = await reachProfile(tester);
       await typeName(tester, 'Aigerim');
-      sl<FakeLegalDocumentsRemoteDataSource>().currentVersion = '2.0';
+      sl<SampleConsentCatalog>().currentVersion = '2.0';
       // The consent was given to 1.0, which the server no longer accepts.
       await tapAndSettle(tester, registrationCreate(l10n));
       expect(find.text(l10n.registrationErrorDocumentsChanged), findsOneWidget);
@@ -232,7 +229,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        selectionOf(tester, consentC1()),
+        selectionOf(tester, consentTerms()),
         DsCheckboxSelection.unchecked,
       );
       expect(authenticatedCommands(shell), 0);
@@ -241,8 +238,8 @@ void main() {
     testWidgets('RATE_LIMITED: the retry message', (tester) async {
       final l10n = await reachProfile(tester);
       await typeName(tester, 'Aigerim');
-      FakeCallControl.instance.failNext(
-        FakeRegistrationRemoteDataSource.registerOp,
+      sl<SampleRegistrationDataSource>().behavior.failNext(
+        SampleRegistrationDataSource.registerOp,
         statusCode: 429,
         errorCode: 'RATE_LIMITED',
       );
@@ -258,8 +255,8 @@ void main() {
     ) async {
       final l10n = await reachProfile(tester);
       await typeName(tester, 'Aigerim');
-      FakeCallControl.instance.failNext(
-        FakeRegistrationRemoteDataSource.registerOp,
+      sl<SampleRegistrationDataSource>().behavior.failNext(
+        SampleRegistrationDataSource.registerOp,
         statusCode: 418,
         errorCode: 'SOMETHING_NEW',
       );

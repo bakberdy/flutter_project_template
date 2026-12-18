@@ -99,7 +99,7 @@ void main() {
     ]);
   });
 
-  /// Checks that each use case renders its Figma variant.
+  /// Checks that each use case renders its variant.
   final variants = <String, void Function(WidgetTester, String)>{
     'Avatar/Image': (tester, reason) =>
         expect(first<DsAvatar>(tester).image, isNotNull, reason: reason),

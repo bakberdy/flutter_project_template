@@ -28,7 +28,7 @@ void main() {
   group('SavePendingIntentUseCase', () {
     test('stores the intent', () async {
       when(() => store.save(any())).thenAnswer((_) async => const Right(unit));
-      const intent = PendingAction(type: 'create_event');
+      const intent = PendingAction(type: 'compose');
 
       final result = await SavePendingIntentUseCase(store)(intent);
 
@@ -130,33 +130,22 @@ void main() {
       );
     });
 
-    test('a profile destination opens without a prompt', () async {
-      when(() => store.take()).thenAnswer(
-        (_) async => const Right(PendingDestination.profile('user-9')),
-      );
-
-      expect(
-        await resolve(),
-        const OpenPendingDestination(PendingDestination.profile('user-9')),
-      );
-    });
-
     test('an action with a handler needs a confirmation', () async {
-      handlers.register('create_event', _handler());
+      handlers.register('compose', _handler());
       when(() => store.take()).thenAnswer(
-        (_) async => const Right(PendingAction(type: 'create_event')),
+        (_) async => const Right(PendingAction(type: 'compose')),
       );
 
       expect(
         await resolve(),
-        const ConfirmPendingAction(PendingAction(type: 'create_event')),
+        const ConfirmPendingAction(PendingAction(type: 'compose')),
       );
     });
 
     test('an action without a handler is dropped', () async {
       when(() => store.take()).thenAnswer(
         (_) async =>
-            const Right(PendingAction(type: 'join_event', eventId: 'e-1')),
+            const Right(PendingAction(type: 'open_item', argument: 'i-1')),
       );
 
       expect(await resolve(), const NoPendingResolution());

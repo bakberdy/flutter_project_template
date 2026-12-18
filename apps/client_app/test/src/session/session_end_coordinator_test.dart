@@ -119,12 +119,16 @@ void main() {
     // step.
     final registrationBloc = _MockRegistrationBloc();
     when(() => registrationBloc.state).thenReturn(
-      RegistrationState(
-        loadStatus: const StateStatus.success(),
+      const RegistrationState(
+        loadStatus: StateStatus.success(),
         data: RegistrationData(
-          documents: [
-            for (final type in LegalDocumentType.values)
-              LegalDocument(type: type, version: '1.0', title: type.name),
+          consents: [
+            ConsentDocument(
+              id: 'terms',
+              title: 'Terms',
+              version: '1.0',
+              isRequired: true,
+            ),
           ],
         ),
       ),

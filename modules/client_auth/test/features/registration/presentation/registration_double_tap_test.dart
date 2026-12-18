@@ -3,6 +3,7 @@
 // the step still enters. The app holds input until the step is in place, so
 // the account form is never submitted by that tap.
 import 'package:client_test_support/client_test_support.dart';
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,7 +16,8 @@ void main() {
   ) async {
     await openRegistration(tester);
     final l10n = await l10nOf(const Locale('en'));
-    await tapAndSettle(tester, consentC1());
+    await tapAndSettle(tester, consentTerms());
+    await tapAndSettle(tester, consentPrivacy());
 
     await tester.tap(registrationContinue(l10n));
     await pumpBetweenTaps(tester);
@@ -28,8 +30,8 @@ void main() {
     // Create account was not pressed: no inline error, no request.
     expect(find.text(l10n.registrationNameTooShort(2)), findsNothing);
     expect(
-      FakeCallControl.instance.calls(
-        FakeRegistrationRemoteDataSource.registerOp,
+      sl<SampleRegistrationDataSource>().behavior.calls(
+        SampleRegistrationDataSource.registerOp,
       ),
       0,
     );

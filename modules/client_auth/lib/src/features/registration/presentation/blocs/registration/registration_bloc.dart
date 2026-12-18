@@ -19,8 +19,7 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
   RegistrationBloc(this._loadData, this._registerUser)
     : super(const RegistrationState()) {
     on<_Started>(_onStarted);
-    on<_C1Changed>(_onC1Changed);
-    on<_C5Changed>(_onC5Changed);
+    on<_ConsentChanged>(_onConsentChanged);
     on<_DisplayNameChanged>(_onDisplayNameChanged);
     on<_Submitted>(_onSubmitted);
   }
@@ -43,8 +42,7 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
         loadStatus: retrying ? state.loadStatus : const StateStatus.loading(),
         retrying: retrying,
         // New document versions need a new consent.
-        c1Granted: !event.resetConsents && state.c1Granted,
-        c5Granted: !event.resetConsents && state.c5Granted,
+        grantedIds: event.resetConsents ? const {} : state.grantedIds,
       ),
     );
     final result = await _loadData(languageCode);
@@ -63,11 +61,16 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
     );
   }
 
-  void _onC1Changed(_C1Changed event, Emitter<RegistrationState> emit) =>
-      emit(state.copyWith(c1Granted: event.granted));
-
-  void _onC5Changed(_C5Changed event, Emitter<RegistrationState> emit) =>
-      emit(state.copyWith(c5Granted: event.granted));
+  void _onConsentChanged(
+    _ConsentChanged event,
+    Emitter<RegistrationState> emit,
+  ) => emit(
+    state.copyWith(
+      grantedIds: event.granted
+          ? {...state.grantedIds, event.id}
+          : ({...state.grantedIds}..remove(event.id)),
+    ),
+  );
 
   void _onDisplayNameChanged(
     _DisplayNameChanged event,
@@ -98,9 +101,8 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
     emit(state.copyWith(submitStatus: const StateStatus.loading()));
     final result = await _registerUser(
       RegisterUserParams(
-        c1Granted: state.c1Granted,
-        c5Granted: state.c5Granted,
-        documents: data.documents,
+        consents: data.consents,
+        grantedIds: state.grantedIds,
         displayName: state.displayName,
       ),
     );

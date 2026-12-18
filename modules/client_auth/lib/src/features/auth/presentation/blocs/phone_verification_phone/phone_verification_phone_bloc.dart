@@ -11,7 +11,7 @@ part 'phone_verification_phone_bloc.freezed.dart';
 part 'phone_verification_phone_event.dart';
 part 'phone_verification_phone_state.dart';
 
-/// The phone step of the phone verification (BRQ-01 R6).
+/// The phone step of the phone verification.
 @injectable
 class PhoneVerificationPhoneBloc
     extends Bloc<PhoneVerificationPhoneEvent, PhoneVerificationPhoneState> {

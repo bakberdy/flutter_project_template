@@ -8,12 +8,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Wraps the navigator of the app. Below the minimum supported version
-/// (BRQ-01 S9.3, R15, AC17) it covers everything the navigator shows
-/// (routes, dialogs, sheets, guests included) with the blocking full-screen
-/// state: only "Update", no Back. The content beneath takes no touch, focus
-/// or screen-reader input, and Back is consumed here (a binding observer
-/// registered before the router's own, so it also beats nested routers).
-/// When the store cannot be opened the action reads "Try again" (A24).
+/// it covers everything the navigator shows (routes, dialogs and sheets) with
+/// the blocking full-screen state: only "Update", no Back. The content
+/// beneath takes no touch, focus or screen-reader input, and Back is
+/// consumed here (a binding observer registered before the router's own, so
+/// it also beats nested routers).
+/// When the store cannot be opened the action reads "Try again".
 ///
 /// Meant for `MaterialApp.builder`, above the navigator; [child] stays
 /// mounted whether the state shows or not.

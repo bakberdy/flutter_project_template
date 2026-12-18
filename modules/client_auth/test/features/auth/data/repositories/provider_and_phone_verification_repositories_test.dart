@@ -1,16 +1,27 @@
-import 'package:client_auth/src/features/auth/data/api/auth_api.dart';
+import 'package:client_auth/src/common/data/models/device_description.dart';
+import 'package:client_auth/src/common/data/models/session_tokens.dart';
+import 'package:client_auth/src/common/data/sample/sample_accounts.dart';
 import 'package:client_auth/src/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:client_auth/src/features/auth/data/datasources/phone_verification_remote_data_source.dart';
+import 'package:client_auth/src/features/auth/data/datasources/sample_auth_data_source.dart';
+import 'package:client_auth/src/features/auth/data/datasources/sample_otp.dart';
+import 'package:client_auth/src/features/auth/data/datasources/sample_phone_verification_data_source.dart';
+import 'package:client_auth/src/features/auth/data/models/linked_account_model.dart';
+import 'package:client_auth/src/features/auth/data/models/phone_verification_result.dart';
+import 'package:client_auth/src/features/auth/data/models/sign_in_result.dart';
+import 'package:client_auth/src/features/auth/data/models/sms_code_challenge.dart';
 import 'package:client_auth/src/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:client_auth/src/features/auth/data/repositories/phone_verification_repository_impl.dart';
 import 'package:client_auth/src/features/auth/domain/entities/apple_credential.dart';
 import 'package:client_auth/src/features/auth/domain/entities/identity_provider.dart';
 import 'package:client_auth/src/features/auth/domain/entities/linked_account.dart';
+import 'package:client_auth/src/features/auth/domain/entities/phone_number.dart';
 import 'package:client_auth/src/features/auth/domain/entities/phone_verification_outcome.dart';
 import 'package:client_auth/src/features/auth/domain/entities/sign_in_outcome.dart';
 import 'package:client_auth/src/features/auth/domain/entities/verify_sms_code_params.dart';
 import 'package:client_auth/src/features/auth/domain/failures/account_link_not_allowed_failure.dart';
 import 'package:client_auth/src/features/auth/domain/failures/link_token_invalid_failure.dart';
+import 'package:client_auth/src/features/auth/domain/failures/otp_code_invalid_failure.dart';
 import 'package:client_auth/src/features/auth/domain/failures/phone_already_verified_failure.dart';
 import 'package:client_auth/src/features/auth/domain/failures/provider_sign_in_failure.dart';
 import 'package:core/core.dart';
@@ -40,10 +51,8 @@ const _appInfo = AppInfo(
   installerStore: null,
 );
 
-const _device = AuthDeviceInfo(platform: ClientPlatform.ios, deviceLabel: null);
-
 DioException _dioError(int status, String errorCode) {
-  final request = RequestOptions(path: '/v1/auth');
+  final request = RequestOptions(path: '/auth');
   return DioException(
     requestOptions: request,
     type: DioExceptionType.badResponse,
@@ -66,33 +75,21 @@ DioException _dioError(int status, String errorCode) {
 Failure? _failureOf<T>(Either<Failure, T> result) =>
     result.fold((failure) => failure, (_) => null);
 
+const _tokens = SessionTokens(accessToken: 'access', refreshToken: 'refresh');
+
 void main() {
+  setUpAll(
+    () => registerFallbackValue(
+      const DeviceDescription(platform: DevicePlatform.other),
+    ),
+  );
+
   late _MockRemote remote;
   late _MockPhoneRemote phoneRemote;
   late _MockTokenStorage tokens;
   late _MockDeviceInfo deviceInfo;
   late AuthRepositoryImpl auth;
   late PhoneVerificationRepositoryImpl phone;
-
-  setUpAll(() {
-    registerFallbackValue(
-      const AuthAppleSignInRequest(
-        identityToken: 'token',
-        nonce: 'nonce',
-        device: _device,
-      ),
-    );
-    registerFallbackValue(
-      const AuthGoogleSignInRequest(idToken: 'token', device: _device),
-    );
-    registerFallbackValue(const AuthSmsCodeRequest(phone: '+77011234567'));
-    registerFallbackValue(
-      const AuthPhoneVerifyRequest(otpRequestId: 'otp', code: '000000'),
-    );
-    registerFallbackValue(
-      const AuthConfirmLinkRequest(linkToken: 'link', device: _device),
-    );
-  });
 
   setUp(() {
     remote = _MockRemote();
@@ -121,10 +118,17 @@ void main() {
       nonce: 'raw-nonce',
     );
 
-    test('Apple sends the token and the raw nonce; signed_in stores the '
-        'tokens', () async {
-      when(() => remote.signInWithApple(any()))
-          .thenAnswer((_) async => AuthSignInResponse.fromJson(signedInJson));
+    test('Apple sends the token and the raw nonce; a signed-in answer stores '
+        'the tokens', () async {
+      when(
+        () => remote.signInWithApple(
+          identityToken: any(named: 'identityToken'),
+          nonce: any(named: 'nonce'),
+          device: any(named: 'device'),
+        ),
+      ).thenAnswer(
+        (_) async => const SignedInResult(userId: 'user-1', tokens: _tokens),
+      );
 
       final result = await auth.signInWithApple(credential);
 
@@ -132,12 +136,16 @@ void main() {
         result.getOrElse(() => throw StateError('failed')),
         const SignedIn(userId: 'user-1', consentRequired: false),
       );
-      final body =
-          verify(() => remote.signInWithApple(captureAny())).captured.single
-              as AuthAppleSignInRequest;
-      expect(body.identityToken, 'apple-token');
-      expect(body.nonce, 'raw-nonce');
-      expect(body.device.deviceLabel, 'iPhone 15');
+      final captured =
+          verify(
+                () => remote.signInWithApple(
+                  identityToken: 'apple-token',
+                  nonce: 'raw-nonce',
+                  device: captureAny(named: 'device'),
+                ),
+              ).captured.single
+              as DeviceDescription;
+      expect(captured.label, 'iPhone 15');
       verifyInOrder([
         () => tokens.saveRefreshToken('refresh'),
         () => tokens.saveAccessToken('access'),
@@ -145,15 +153,18 @@ void main() {
     });
 
     test(
-      'Google registration_required returns the token, stores none',
+      'Google registration answer returns the token, stores none',
       () async {
-        when(() => remote.signInWithGoogle(any())).thenAnswer(
-          (_) async => AuthSignInResponse.fromJson(const {
-            'outcome': 'registration_required',
-            'registration_token': 'registration',
-            'registration_expires_at': '2026-11-27T10:30:00Z',
-            'identity_kind': 'google',
-          }),
+        when(
+          () => remote.signInWithGoogle(
+            idToken: any(named: 'idToken'),
+            device: any(named: 'device'),
+          ),
+        ).thenAnswer(
+          (_) async => RegistrationRequiredResult(
+            registrationToken: 'registration',
+            expiresAt: DateTime.utc(2026, 11, 27, 10, 30),
+          ),
         );
 
         final result = await auth.signInWithGoogle('google-token');
@@ -167,17 +178,23 @@ void main() {
             ),
           ),
         );
-        final body =
-            verify(() => remote.signInWithGoogle(captureAny())).captured.single
-                as AuthGoogleSignInRequest;
-        expect(body.idToken, 'google-token');
+        verify(
+          () => remote.signInWithGoogle(
+            idToken: 'google-token',
+            device: any(named: 'device'),
+          ),
+        ).called(1);
         verifyNever(() => tokens.saveAccessToken(any()));
       },
     );
 
     test('PROVIDER_UNAVAILABLE (503) maps to the provider failure', () async {
-      when(() => remote.signInWithGoogle(any()))
-          .thenThrow(_dioError(503, 'PROVIDER_UNAVAILABLE'));
+      when(
+        () => remote.signInWithGoogle(
+          idToken: any(named: 'idToken'),
+          device: any(named: 'device'),
+        ),
+      ).thenThrow(_dioError(503, 'PROVIDER_UNAVAILABLE'));
 
       final result = await auth.signInWithGoogle('google-token');
 
@@ -192,8 +209,13 @@ void main() {
     });
 
     test('PROVIDER_TOKEN_INVALID maps to the provider failure', () async {
-      when(() => remote.signInWithApple(any()))
-          .thenThrow(_dioError(400, 'PROVIDER_TOKEN_INVALID'));
+      when(
+        () => remote.signInWithApple(
+          identityToken: any(named: 'identityToken'),
+          nonce: any(named: 'nonce'),
+          device: any(named: 'device'),
+        ),
+      ).thenThrow(_dioError(400, 'PROVIDER_TOKEN_INVALID'));
 
       final result = await auth.signInWithApple(credential);
 
@@ -206,28 +228,56 @@ void main() {
         ),
       );
     });
+
+    test(
+      'the sample data registers a new identity, then signs it in',
+      () async {
+        final accounts = SampleAccounts();
+        final onSample = AuthRepositoryImpl(
+          SampleAuthDataSource(accounts),
+          tokens,
+          deviceInfo,
+        );
+
+        final first = await onSample.signInWithApple(credential);
+        accounts.seedProvider(
+          SampleProvider.apple,
+          SampleAccount(userId: 'user-apple'),
+        );
+        final second = await onSample.signInWithApple(credential);
+
+        expect(
+          first.getOrElse(() => throw StateError('failed')),
+          isA<RegistrationRequired>(),
+        );
+        expect(
+          second.getOrElse(() => throw StateError('failed')),
+          const SignedIn(userId: 'user-apple', consentRequired: false),
+        );
+      },
+    );
   });
 
   group('phone verification', () {
-    const params = VerifySmsCodeParams(otpRequestId: 'otp-1', code: '000000');
+    const params = VerifySmsCodeParams(
+      otpRequestId: 'otp-1',
+      code: SampleOtp.validCode,
+    );
 
     test('requests a code for the E.164 number', () async {
       when(() => phoneRemote.requestCode(any())).thenAnswer(
-        (_) async => AuthSmsCodeResponse.fromJson(const {
-          'otp_request_id': 'otp-1',
-          'code_length': 6,
-          'expires_at': '2026-11-27T10:05:00Z',
-          'resend_available_at': '2026-11-27T10:01:00Z',
-        }),
+        (_) async => SmsCodeChallenge(
+          otpRequestId: 'otp-1',
+          codeLength: 6,
+          expiresAt: DateTime.utc(2026, 11, 27, 10, 5),
+          resendAvailableAt: DateTime.utc(2026, 11, 27, 10, 1),
+        ),
       );
 
       final result = await phone.requestCode(kzPhone);
 
       expect(result.isRight(), isTrue);
-      final body =
-          verify(() => phoneRemote.requestCode(captureAny())).captured.single
-              as AuthSmsCodeRequest;
-      expect(body.phone, '+77011234567');
+      verify(() => phoneRemote.requestCode('+77011234567')).called(1);
     });
 
     test('PHONE_ALREADY_VERIFIED maps to its failure', () async {
@@ -240,12 +290,12 @@ void main() {
     });
 
     test('verified', () async {
-      when(() => phoneRemote.verify(any())).thenAnswer(
-        (_) async => AuthPhoneVerificationResponse.fromJson(const {
-          'outcome': 'verified',
-          'phone_verified_at': '2026-11-27T10:02:00Z',
-        }),
-      );
+      when(
+        () => phoneRemote.verify(
+          otpRequestId: any(named: 'otpRequestId'),
+          code: any(named: 'code'),
+        ),
+      ).thenAnswer((_) async => const PhoneVerifiedResult());
 
       final result = await phone.verify(params);
 
@@ -253,32 +303,30 @@ void main() {
         result.getOrElse(() => throw StateError('failed')),
         const PhoneVerified(),
       );
-      final body =
-          verify(() => phoneRemote.verify(captureAny())).captured.single
-              as AuthPhoneVerifyRequest;
-      expect(body.otpRequestId, 'otp-1');
-      expect(body.code, '000000');
+      verify(
+        () => phoneRemote.verify(
+          otpRequestId: 'otp-1',
+          code: SampleOtp.validCode,
+        ),
+      ).called(1);
     });
 
-    test('link_confirmation_required names the existing account', () async {
-      when(() => phoneRemote.verify(any())).thenAnswer(
-        (_) async => AuthPhoneVerificationResponse.fromJson(const {
-          'outcome': 'link_confirmation_required',
-          'link_token': 'link',
-          'link_expires_at': '2026-11-27T10:12:00Z',
-          'existing_account': {
-            'user_id': 'user-a',
-            'display_name': 'Aigerim',
-            'avatar': {
-              'media_id': 'media-1',
-              'url': '/media/avatar.jpg',
-              'alt_text': null,
-              'width': 256,
-              'height': 256,
-            },
-            'is_deleted': false,
-          },
-        }),
+    test('a link answer names the existing account', () async {
+      when(
+        () => phoneRemote.verify(
+          otpRequestId: any(named: 'otpRequestId'),
+          code: any(named: 'code'),
+        ),
+      ).thenAnswer(
+        (_) async => PhoneLinkRequiredResult(
+          linkToken: 'link',
+          linkExpiresAt: DateTime.utc(2026, 11, 27, 10, 12),
+          existingAccount: const LinkedAccountModel(
+            userId: 'user-a',
+            displayName: 'Aigerim',
+            avatarUrl: '/media/avatar.jpg',
+          ),
+        ),
       );
 
       final result = await phone.verify(params);
@@ -298,20 +346,23 @@ void main() {
       );
     });
 
-    test('a confirmed link stores the tokens of account A (AC8)', () async {
-      when(() => phoneRemote.confirmLink(any())).thenAnswer(
-        (_) async => AuthTokensResponse.fromJson(
-          Map.of(signedInJson)..remove('outcome'),
+    test('a confirmed link stores the tokens of the other account', () async {
+      when(
+        () => phoneRemote.confirmLink(
+          linkToken: any(named: 'linkToken'),
+          device: any(named: 'device'),
         ),
-      );
+      ).thenAnswer((_) async => _tokens);
 
       final result = await phone.confirmLink('link');
 
       expect(result, const Right<Failure, Unit>(unit));
-      final body =
-          verify(() => phoneRemote.confirmLink(captureAny())).captured.single
-              as AuthConfirmLinkRequest;
-      expect(body.linkToken, 'link');
+      verify(
+        () => phoneRemote.confirmLink(
+          linkToken: 'link',
+          device: any(named: 'device'),
+        ),
+      ).called(1);
       verifyInOrder([
         () => tokens.saveRefreshToken('refresh'),
         () => tokens.saveAccessToken('access'),
@@ -319,11 +370,12 @@ void main() {
     });
 
     test('a failed token write after the link clears the tokens', () async {
-      when(() => phoneRemote.confirmLink(any())).thenAnswer(
-        (_) async => AuthTokensResponse.fromJson(
-          Map.of(signedInJson)..remove('outcome'),
+      when(
+        () => phoneRemote.confirmLink(
+          linkToken: any(named: 'linkToken'),
+          device: any(named: 'device'),
         ),
-      );
+      ).thenAnswer((_) async => _tokens);
       when(() => tokens.saveAccessToken(any()))
           .thenThrow(Exception('keychain'));
 
@@ -334,19 +386,123 @@ void main() {
     });
 
     test('LINK_TOKEN_INVALID and ACCOUNT_LINK_NOT_ALLOWED map', () async {
-      when(() => phoneRemote.confirmLink(any()))
-          .thenThrow(_dioError(410, 'LINK_TOKEN_INVALID'));
+      when(
+        () => phoneRemote.confirmLink(
+          linkToken: any(named: 'linkToken'),
+          device: any(named: 'device'),
+        ),
+      ).thenThrow(_dioError(410, 'LINK_TOKEN_INVALID'));
       expect(
         _failureOf(await phone.confirmLink('link')),
         isA<LinkTokenInvalidFailure>(),
       );
 
-      when(() => phoneRemote.confirmLink(any()))
-          .thenThrow(_dioError(409, 'ACCOUNT_LINK_NOT_ALLOWED'));
+      when(
+        () => phoneRemote.confirmLink(
+          linkToken: any(named: 'linkToken'),
+          device: any(named: 'device'),
+        ),
+      ).thenThrow(_dioError(409, 'ACCOUNT_LINK_NOT_ALLOWED'));
       expect(
         _failureOf(await phone.confirmLink('link')),
         isA<AccountLinkNotAllowedFailure>(),
       );
+    });
+  });
+
+  group('phone verification on the sample data source', () {
+    late SampleAccounts accounts;
+    late SamplePhoneVerificationDataSource sample;
+    late PhoneVerificationRepositoryImpl onSample;
+
+    setUp(() {
+      accounts = SampleAccounts()
+        ..signIn(SampleAccount(userId: 'user-me', phoneVerified: false));
+      sample = SamplePhoneVerificationDataSource(accounts);
+      onSample = PhoneVerificationRepositoryImpl(sample, tokens, deviceInfo);
+    });
+
+    PhoneNumber numberOf(String e164) => PhoneNumber(
+      dialCode: '+1',
+      nationalNumber: e164.substring(2),
+      nationalLength: e164.length - 2,
+    );
+
+    Future<VerifySmsCodeParams> sendCode(String e164, String code) async {
+      final sent = (await onSample.requestCode(
+        numberOf(e164),
+      )).getOrElse(() => throw StateError('failed'));
+      return VerifySmsCodeParams(otpRequestId: sent.otpRequestId, code: code);
+    }
+
+    test('a free number is verified for the signed-in account', () async {
+      final result = await onSample.verify(
+        await sendCode('+15551234567', SampleOtp.validCode),
+      );
+
+      expect(
+        result.getOrElse(() => throw StateError('failed')),
+        const PhoneVerified(),
+      );
+      expect(accounts.current?.phoneVerified, isTrue);
+    });
+
+    test('a number of another account offers the link', () async {
+      final result = await onSample.verify(
+        await sendCode(SampleAccounts.ownedPhone, SampleOtp.validCode),
+      );
+
+      expect(
+        result.getOrElse(() => throw StateError('failed')),
+        isA<PhoneLinkRequired>().having(
+          (o) => o.existingAccount.displayName,
+          'name',
+          'Alex',
+        ),
+      );
+    });
+
+    test('confirming the link signs in the other account', () async {
+      final link = (await onSample.verify(
+        await sendCode(SampleAccounts.ownedPhone, SampleOtp.validCode),
+      )).getOrElse(() => throw StateError('failed')) as PhoneLinkRequired;
+
+      final result = await onSample.confirmLink(link.linkToken);
+
+      expect(result, const Right<Failure, Unit>(unit));
+      expect(accounts.current?.userId, 'user-owner');
+      verify(() => tokens.saveAccessToken(any())).called(1);
+    });
+
+    test('a link token nobody issued is invalid', () async {
+      final result = await onSample.confirmLink('made-up');
+
+      expect(_failureOf(result), isA<LinkTokenInvalidFailure>());
+    });
+
+    test('a wrong code keeps the attempts left', () async {
+      final result = await onSample.verify(
+        await sendCode('+15551234567', '000000'),
+      );
+
+      expect(
+        _failureOf(result),
+        isA<OtpCodeInvalidFailure>().having(
+          (f) => f.attemptsLeft,
+          'attemptsLeft',
+          2,
+        ),
+      );
+    });
+
+    test('an account whose phone is verified cannot verify again', () async {
+      accounts.signIn(SampleAccount(userId: 'user-me'));
+
+      final result = await onSample.verify(
+        await sendCode('+15551234567', SampleOtp.validCode),
+      );
+
+      expect(_failureOf(result), isA<PhoneAlreadyVerifiedFailure>());
     });
   });
 }

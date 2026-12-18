@@ -76,13 +76,14 @@ void main() {
   testWidgets('navigation lists Base → Common → Actions', (tester) async {
     await pumpCatalogue(tester);
     expect(find.text(CatalogueTree.base), findsOneWidget);
-    expect(find.text(ActionsFolder.name), findsOneWidget);
+    // The folder and the `Actions` use case of the overlay menu share a name.
+    expect(find.text(ActionsFolder.name), findsWidgets);
   });
 
   T first<T extends Widget>(WidgetTester tester) =>
       tester.widget<T>(find.byType(T).first);
 
-  /// Checks that each use case renders its Figma variant.
+  /// Checks that each use case renders its variant.
   final variants = <String, void Function(WidgetTester, String)>{
     for (final type in DsButtonType.values) ...{
       'Button/${title(type.name)}': (tester, reason) {

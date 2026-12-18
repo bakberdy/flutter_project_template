@@ -3,7 +3,7 @@ import 'package:client_auth/src/features/auth/domain/entities/identity_provider.
 import 'package:core/core.dart';
 
 /// A sign-in with Apple or Google: the provider and the outcome only,
-/// never a token or a name (BRQ-14 anonymous analytics).
+/// never a token or a name.
 final class ProviderSignInUseCaseEvent extends AnalyticsEvent {
   const ProviderSignInUseCaseEvent({required super.name, super.properties});
 

@@ -6,14 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 /// `Base / Mobile / Scaffolds`: the app bars, page header and bottom action
-/// bar of page `03 — Base · Mobile`, one use case per Figma variant, each
-/// in a stage with a container-width knob. App bars sit in a 360 high page
-/// so scroll states can be tried. Sample texts are catalogue content, not
-/// app text.
+/// bar, one use case per variant, each in a stage with a container-width
+/// knob. App bars sit in a 360 high page so scroll states can be tried.
+/// Sample texts are catalogue content, not app text.
 abstract final class ScaffoldsFolder {
   static const String name = 'Scaffolds';
 
-  /// Families in the order of `component-catalog.md` (mobile list).
+  /// Families in catalogue order.
   static const List<String> families = [
     'AppBar Compact',
     'AppBar Large',
@@ -22,38 +21,38 @@ abstract final class ScaffoldsFolder {
     'BottomActionBar',
   ];
 
-  static const String compactTitle = 'Активности';
+  static const String compactTitle = 'Activity';
 
-  static const String largeTitle = 'Главная';
+  static const String largeTitle = 'Home';
 
-  static const String modalTitle = 'Редактирование';
+  static const String modalTitle = 'Edit profile';
 
-  static const String cancelLabel = 'Отмена';
+  static const String cancelLabel = 'Cancel';
 
-  static const String confirmLabel = 'Готово';
+  static const String confirmLabel = 'Done';
 
-  static const String addLabel = 'Добавить';
+  static const String addLabel = 'Add';
 
-  static const String moreLabel = 'Ещё действия';
+  static const String moreLabel = 'More actions';
 
-  static const String searchPlaceholder = 'Поиск встреч';
+  static const String searchPlaceholder = 'Search items';
 
-  static const String rowLabel = 'Строка';
+  static const String rowLabel = 'Row';
 
-  static const String primaryLabel = 'Продолжить';
+  static const String primaryLabel = 'Continue';
 
-  static const String secondaryLabel = 'Назад';
+  static const String secondaryLabel = 'Back';
 
-  static const String stackedSecondaryLabel = 'Позже';
+  static const String stackedSecondaryLabel = 'Later';
 
-  static const String longPrimaryLabel = 'Записаться и отметиться сейчас';
+  static const String longPrimaryLabel = 'Place the order and pay now';
 
-  static const String longSecondaryLabel = 'Вернуться к описанию встречи';
+  static const String longSecondaryLabel = 'Go back to the item description';
 
   /// Height of the page that holds an app bar.
   static const double pageHeight = 360;
 
-  /// Figma `Layout` of `Mobile/BottomActionBar`: (secondary, stacked).
+  /// The bottom action bar's layout: (secondary, stacked).
   static const Map<String, (bool, bool)> bottomBarVariants = {
     'Single': (false, false),
     'Row': (true, false),
@@ -71,7 +70,7 @@ abstract final class ScaffoldsFolder {
     ],
   );
 
-  /// Figma `Action 1` (Add) and `Action 2` (More).
+  /// The two trailing actions: Add and More.
   static final List<Widget> _allActions = [
     DsIconButton(
       icon: DsIcons.add,

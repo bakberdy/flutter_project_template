@@ -135,7 +135,7 @@ void main() {
 
   testWidgets('unbounded 320; RTL; 320 × 2 Kazakh fits', (tester) async {
     await pumpProduct(tester, _signedIn(), width: null);
-    expect(tester.getSize(menu).width, DsSize.popoverMaxWidth);
+    expect(tester.getSize(menu).width, 320);
     await pumpProduct(tester, _signedIn(), direction: TextDirection.rtl);
     expect(
       tester.getTopRight(menu).dx -

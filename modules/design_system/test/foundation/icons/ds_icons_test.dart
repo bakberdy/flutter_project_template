@@ -26,10 +26,8 @@ const _catalog = <String, String>{
   'Shared/Icon/Plans/Outline': 'plansOutline',
   'Shared/Icon/Plans/Filled': 'plansFilled',
   'Shared/Icon/Chats/Outline': 'chatsOutline',
-  'Shared/Icon/Chats/Filled': 'chatsFilled',
   'Shared/Icon/Profile/Outline': 'profileOutline',
   'Shared/Icon/Profile/Filled': 'profileFilled',
-  'Shared/Icon/Venus': 'venus',
   'Shared/Icon/Open In New': 'openInNew',
   'Shared/Icon/Clock': 'clock',
   'Shared/Icon/MapPin': 'mapPin',
@@ -39,8 +37,6 @@ const _catalog = <String, String>{
   'Shared/Icon/Image': 'image',
   'Shared/Icon/Status/Success': 'statusSuccess',
   'Shared/Icon/Status/Error': 'statusError',
-  'Shared/Icon/Status/Empty': 'statusEmpty',
-  'Shared/Icon/Status/Offline': 'statusOffline',
   'Shared/Icon/Status/Loading': 'statusLoading',
   'Shared/Icon/Info': 'info',
   'Shared/Icon/Warning': 'warning',
@@ -51,17 +47,16 @@ const _catalog = <String, String>{
   'Shared/Icon/Pencil': 'pencil',
   'Shared/Icon/Trash': 'trash',
   'Shared/Icon/Text': 'text',
-  'Shared/Icon/Filter': 'filter',
 };
 
 void main() {
-  test('each of the 46 catalog icons is exactly one value, none extra', () {
-    expect(_catalog, hasLength(46));
+  test('each of the 41 catalog icons is exactly one value, none extra', () {
+    expect(_catalog, hasLength(41));
     expect(
       {for (final icon in DsIcons.values) icon.figmaName: icon.name},
       _catalog,
     );
-    expect(DsIcons.values, hasLength(46));
+    expect(DsIcons.values, hasLength(41));
   });
 
   test('each asset path is the snake_case of the value name', () {
@@ -74,7 +69,7 @@ void main() {
     }
   });
 
-  test('the asset folder holds the 46 files of the enum and nothing else', () {
+  test('the asset folder holds the 41 files of the enum and nothing else', () {
     final files = [
       for (final file in packageDirectory('assets/icons/ds').listSync())
         if (!file.uri.pathSegments.last.startsWith('.'))
@@ -104,7 +99,6 @@ void main() {
     const pairs = [
       (DsIcons.feedOutline, DsIcons.feedFilled),
       (DsIcons.plansOutline, DsIcons.plansFilled),
-      (DsIcons.chatsOutline, DsIcons.chatsFilled),
       (DsIcons.profileOutline, DsIcons.profileFilled),
       (DsIcons.bookmark, DsIcons.bookmarkFilled),
     ];

@@ -12,8 +12,8 @@ import 'package:client_preferences/src/features/legal_documents/data/datasources
     as _i986;
 import 'package:client_preferences/src/features/legal_documents/data/datasources/legal_documents_local_data_source.dart'
     as _i1065;
-import 'package:client_preferences/src/features/legal_documents/data/datasources/sample_legal_documents_data_source.dart'
-    as _i41;
+import 'package:client_preferences/src/features/legal_documents/data/datasources/sample_documents_data_source.dart'
+    as _i1018;
 import 'package:client_preferences/src/features/legal_documents/data/repositories/legal_documents_repository_impl.dart'
     as _i959;
 import 'package:client_preferences/src/features/legal_documents/domain/repositories/legal_documents_repository.dart'
@@ -78,14 +78,14 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
         localStorage: gh<_i494.LocalStorage>(),
       ),
     );
+    gh.singleton<_i986.LegalDocumentsDataSource>(
+      () => _i1018.SampleDocumentsDataSource(),
+    );
     gh.singleton<_i915.SystemAppLanguageDataSource>(
       () => _i915.SystemAppLanguageDataSourceImpl(),
     );
     gh.singleton<_i945.SettingsDataSource>(
       () => _i810.SampleSettingsDataSource(),
-    );
-    gh.singleton<_i986.LegalDocumentsDataSource>(
-      () => _i41.SampleLegalDocumentsDataSource(),
     );
     gh.singleton<_i1065.LegalDocumentsLocalDataSource>(
       () => _i1065.LegalDocumentsLocalDataSourceImpl(gh<_i494.LocalStorage>()),

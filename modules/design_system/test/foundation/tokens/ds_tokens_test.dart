@@ -207,12 +207,10 @@ void main() {
       'snackbar': DsSize.snackbar,
       'navigationIndicatorWidth': DsSize.navigationIndicatorWidth,
       'navigationIndicatorHeight': DsSize.navigationIndicatorHeight,
-      'navigationRail': DsSize.navigationRail,
+      'navigationItemMinWidth': DsSize.navigationItemMinWidth,
       'dragHandleWidth': DsSize.dragHandleWidth,
       'dragHandleHeight': DsSize.dragHandleHeight,
       'progressLinear': DsSize.progressLinear,
-      'tableHeaderRow': DsSize.tableHeaderRow,
-      'tableRow': DsSize.tableRow,
       'strokeDefault': DsSize.strokeDefault,
       'strokeEmphasized': DsSize.strokeEmphasized,
       'buttonMinWidth': DsSize.buttonMinWidth,
@@ -243,14 +241,13 @@ void main() {
 
   test('DsSize matches the Figma size rules', () {
     expect(DsSize.touchTargetMobile, 48);
-    expect(DsSize.touchTargetWeb, 24);
     expect(
       [DsSize.buttonSmall, DsSize.buttonMedium, DsSize.buttonLarge],
       [40, 48, 64],
     );
     expect(
-      [DsSize.listItem56, DsSize.listItem72, DsSize.listItem88],
-      [56, 72, 88],
+      [DsSize.listItem56],
+      [56],
     );
     expect(
       [
@@ -263,7 +260,6 @@ void main() {
     );
     expect(DsSize.icon, 24);
     expect(DsSize.referenceWidthMobile, 440);
-    expect(DsSize.referenceWidthDesktop, 1440);
   });
 
   group('DsTypeScale', () {

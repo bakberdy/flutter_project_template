@@ -1,8 +1,7 @@
 import 'package:core/core.dart';
 
 /// `ACCOUNT_DELETION_PENDING`: the account is pending deletion, so the
-/// sign-in is refused and the deletion state shows the date (BRQ-01 A19,
-/// Story 101.6, D4).
+/// sign-in is refused and the deletion state shows the date.
 final class AccountDeletionPendingFailure extends Failure {
   const AccountDeletionPendingFailure({
     required this.dueOn,

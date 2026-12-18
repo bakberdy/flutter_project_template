@@ -8,14 +8,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 /// `Base / Common / Data display`: avatars, badges, status labels, the list
-/// family, images, galleries and accordions of page `01 — Base · Shared`,
-/// one use case per Figma variant (`Interaction` is runtime state), with a
-/// container-width and a text-length knob. Rows and accordions react to
+/// family, images, galleries and accordions, one use case per variant, with
+/// a container-width and a text-length knob. Rows and accordions react to
 /// taps.
 abstract final class DataDisplayFolder {
   static const String name = 'Data display';
 
-  /// Families in the order of `component-catalog.md`.
+  /// Families in catalogue order.
   static const List<String> families = [
     'Avatar',
     'AvatarStack',
@@ -33,26 +32,26 @@ abstract final class DataDisplayFolder {
     'AccordionList',
   ];
 
-  /// Figma `Content` of `Shared/Avatar`.
+  /// The content of the avatar.
   static const List<String> avatarVariants = [
     'Image',
     'Initials',
     'Placeholder',
   ];
 
-  /// Figma `Visible` of `Shared/AvatarStack`.
+  /// How many avatars the stack shows.
   static const Map<String, DsAvatarStackVisible> stackVariants = {
     'Three': DsAvatarStackVisible.three,
     'Five': DsAvatarStackVisible.five,
   };
 
-  /// Figma `Type` of `Shared/Badge`.
+  /// The badge type.
   static const Map<String, DsBadgeType> badgeVariants = {
     'Dot': DsBadgeType.dot,
     'Count': DsBadgeType.count,
   };
 
-  /// Figma `Tone` of `Shared/StatusLabel` with its default icon.
+  /// The status label tone with its default icon.
   static const Map<String, (DsStatusTone, DsIcons)> statusVariants = {
     'Neutral': (DsStatusTone.neutral, DsIcons.info),
     'Info': (DsStatusTone.info, DsIcons.info),
@@ -61,13 +60,13 @@ abstract final class DataDisplayFolder {
     'Error': (DsStatusTone.error, DsIcons.error),
   };
 
-  /// Figma `Selection` of `Shared/ListItem`.
+  /// The selection of a list item.
   static const Map<String, bool> selectionVariants = {
     'Unselected': false,
     'Selected': true,
   };
 
-  /// Figma `Accessory` of `Shared/ListItem/Settings`.
+  /// The accessory of a settings row.
   static const Map<String, DsSettingsAccessory> accessoryVariants = {
     'Chevron': DsSettingsAccessory.chevron,
     'Switch': DsSettingsAccessory.toggle,
@@ -75,13 +74,13 @@ abstract final class DataDisplayFolder {
     'None': DsSettingsAccessory.none,
   };
 
-  /// Figma `Tone` of `Shared/ListAction`.
+  /// The tone of a list action.
   static const Map<String, DsActionTone> actionVariants = {
     'Primary': DsActionTone.normal,
     'Destructive': DsActionTone.destructive,
   };
 
-  /// Figma `Status` of `Shared/ListFooter`.
+  /// The status of the list footer.
   static const Map<String, DsListFooterStatus> footerVariants = {
     'Load More': DsListFooterStatus.loadMore,
     'Loading': DsListFooterStatus.loading,
@@ -89,7 +88,7 @@ abstract final class DataDisplayFolder {
     'End': DsListFooterStatus.end,
   };
 
-  /// Figma `Status` of `Shared/Image`.
+  /// The status of the image.
   static const List<String> imageVariants = [
     'Loaded',
     'Loading',
@@ -97,7 +96,7 @@ abstract final class DataDisplayFolder {
     'Empty',
   ];
 
-  /// Figma `Layout` × `Status` of `Shared/Gallery`.
+  /// The layout × status of the gallery.
   static const Map<String, (DsGalleryLayout, DsGalleryStatus)> galleryVariants =
       {
         'Grid': (DsGalleryLayout.grid, DsGalleryStatus.loaded),
@@ -107,14 +106,14 @@ abstract final class DataDisplayFolder {
         'Error': (DsGalleryLayout.grid, DsGalleryStatus.error),
       };
 
-  /// Figma `Expansion` × `Availability` of `Shared/Accordion`.
+  /// The expansion × availability of the accordion.
   static const Map<String, (bool, bool)> accordionVariants = {
     'Collapsed': (false, true),
     'Expanded': (true, true),
     'Disabled': (false, false),
   };
 
-  /// Figma `Expansion` × `Availability` of `Shared/AccordionList`: mode,
+  /// The accordion list: mode,
   /// open items, availability.
   static const Map<String, (DsAccordionListMode, Set<int>, bool)>
   accordionListVariants = {
@@ -386,7 +385,7 @@ abstract final class DataDisplayFolder {
                   title: DataDisplayKnobs.text(
                     context,
                     // Sample action title. hardcoded-ui-text: allow
-                    'Изменить фото профиля',
+                    'Change profile photo',
                     DataDisplayKnobs.longTitle,
                   ),
                   icon: DsIcons.camera,
@@ -436,7 +435,7 @@ abstract final class DataDisplayFolder {
           );
         },
       ),
-      // The lazy form of the same Figma group, for long lists inside a
+      // The lazy form of the same group, for long lists inside a
       // `CustomScrollView`.
       WidgetbookUseCase(
         name: 'Sliver',
@@ -485,7 +484,7 @@ abstract final class DataDisplayFolder {
                   children: [
                     DsListAction(
                       // Sample action title. hardcoded-ui-text: allow
-                      title: 'Изменить фото профиля',
+                      title: 'Change profile photo',
                       icon: DsIcons.camera,
                       onPressed: () {},
                     ),
@@ -514,7 +513,7 @@ abstract final class DataDisplayFolder {
                     ),
                     DsSettingsRow(
                       // Sample row title. hardcoded-ui-text: allow
-                      title: 'Язык',
+                      title: 'Language',
                       leadingIcon: DsIcons.text,
                       value: DataDisplayKnobs.value,
                       onTap: () {},
@@ -607,7 +606,7 @@ abstract final class DataDisplayFolder {
                     alt: DataDisplayKnobs.imageAlt,
                   ),
               ],
-              // Stands in for story 10's StateView.
+              // A plain text stands in for a state view.
               emptyState: const Text(DataDisplayKnobs.galleryEmpty),
               errorState: const Text(DataDisplayKnobs.galleryError),
               onImageTap: (_) {},

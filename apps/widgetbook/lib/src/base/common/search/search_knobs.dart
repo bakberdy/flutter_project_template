@@ -2,28 +2,27 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// The sample texts and knobs of the search use cases, from the Figma
-/// defaults of `Shared/SearchBar`, `Shared/SearchQuickResults` and
-/// `Shared/SearchPanel`. Sample texts are catalogue content, not app text.
+/// The sample texts and knobs of the search use cases. Sample texts are
+/// catalogue content, not app text.
 abstract final class SearchKnobs {
-  static const String placeholder = 'Найти встречу или место';
-  static const String query = 'поход';
+  static const String placeholder = 'Search items';
+  static const String query = 'order';
   static const String longText =
-      'Поход на Кок-Жайлау с ночёвкой в палатках и костром у озера';
-  static const String recentHeader = 'Недавние';
-  static const String suggestionsHeader = 'Подсказки';
-  static const String clearHistory = 'Очистить историю';
-  static const String showAll = 'Показать все результаты';
-  static const String retry = 'Повторить поиск';
-  static const String loadingText = 'Ищем результаты…';
-  static const String emptyTitle = 'Ничего не нашли';
-  static const String emptyDescription = 'Попробуйте другое слово или место.';
-  static const String errorTitle = 'Не удалось загрузить результаты';
-  static const String errorDescription = 'Проверьте соединение и повторите.';
+      'Order number 1024 with a long description that wraps onto a second line';
+  static const String recentHeader = 'Recent';
+  static const String suggestionsHeader = 'Suggestions';
+  static const String clearHistory = 'Clear history';
+  static const String showAll = 'Show all results';
+  static const String retry = 'Retry search';
+  static const String loadingText = 'Searching…';
+  static const String emptyTitle = 'No results';
+  static const String emptyDescription = 'Try another word.';
+  static const String errorTitle = 'Could not load results';
+  static const String errorDescription = 'Check the connection and try again.';
   static const String keyboardHint =
-      '↑ ↓  Выбор     Enter  Открыть     Esc  Закрыть';
+      '↑ ↓  Select     Enter  Open     Esc  Close';
 
-  /// The Figma `Content` names of the results, as use-case names.
+  /// The content states of the results, as use-case names.
   static const Map<String, DsSearchResultsContent> contents = {
     'Recent': DsSearchResultsContent.recent,
     'Suggestions': DsSearchResultsContent.suggestions,
@@ -40,30 +39,30 @@ abstract final class SearchKnobs {
     labelBuilder: (value) => value ? 'Long' : 'Short',
   );
 
-  /// The Figma `Result 1–3` and `Result N Meta`, short or long.
+  /// The three sample results with their meta text, short or long.
   static List<DsSearchResult> rows({required bool long}) => [
     DsSearchResult(
-      text: long ? longText : 'Поход на Кок-Жайлау',
-      meta: 'Встречи',
+      text: long ? longText : 'Order 1024',
+      meta: 'Orders',
     ),
     const DsSearchResult(
-      text: 'Походная тропа Медеу',
+      text: 'Delivery address',
       icon: DsIcons.mapPin,
-      meta: 'Места',
+      meta: 'Places',
     ),
     const DsSearchResult(
-      text: 'Походы',
+      text: 'Orders list',
       icon: DsIcons.plansOutline,
-      meta: 'Категория',
+      meta: 'Category',
     ),
   ];
 
-  /// Figma `Show Keyboard Hints`.
+  /// Whether the keyboard hints show.
   static bool keyboardHints(BuildContext context) =>
       // Widgetbook knob name. hardcoded-ui-text: allow
       context.knobs.boolean(label: 'Show keyboard hints');
 
-  /// Figma `Interaction=Focused`: the row highlighted by the keyboard.
+  /// The row highlighted by the keyboard.
   static int? highlighted(BuildContext context) {
     final row = context.knobs.object.segmented(
       // Widgetbook knob name. hardcoded-ui-text: allow
@@ -84,7 +83,7 @@ abstract final class SearchKnobs {
         labelBuilder: (value) => value.name,
       );
 
-  /// The results of one Figma `Content`, with every text filled in.
+  /// The results of one content state, with every text filled in.
   static DsSearchQuickResults results(
     DsSearchResultsContent content, {
     required bool longRows,

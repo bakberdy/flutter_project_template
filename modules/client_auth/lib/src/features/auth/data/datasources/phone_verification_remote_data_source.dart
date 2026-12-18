@@ -1,35 +1,34 @@
-import 'package:client_auth/src/features/auth/data/api/auth_api.dart';
-import 'package:injectable/injectable.dart';
+import 'package:client_auth/src/common/data/models/device_description.dart';
+import 'package:client_auth/src/common/data/models/session_tokens.dart';
+import 'package:client_auth/src/features/auth/data/models/phone_verification_result.dart';
+import 'package:client_auth/src/features/auth/data/models/sms_code_challenge.dart';
 
-/// The bearer `auth` operations of the phone verification (BRQ-01 R6,
-/// A12), on the signed-in API client.
+/// The operations of verifying the phone number of a signed-in person. A
+/// real implementation sends the person's session with each request; without
+/// one it throws a failure with status 401.
+///
+/// A refused request throws an `Exception` (an `ApiException` or a
+/// `DioException`) that carries the error code in the error envelope read by
+/// `core` (`details.error_code`). The codes are those of
+/// `AuthRemoteDataSource.requestSmsCode` and
+/// `AuthRemoteDataSource.verifySmsCode`, plus `PHONE_ALREADY_VERIFIED` for
+/// [verify] and `LINK_TOKEN_INVALID` or `ACCOUNT_LINK_NOT_ALLOWED` for
+/// [confirmLink].
 abstract interface class PhoneVerificationRemoteDataSource {
-  /// `auth_request_phone_verification_code`.
-  Future<AuthSmsCodeResponse> requestCode(AuthSmsCodeRequest body);
+  /// Sends a code by SMS to [phone] (E.164).
+  Future<SmsCodeChallenge> requestCode(String phone);
 
-  /// `auth_verify_phone`.
-  Future<AuthPhoneVerificationResponse> verify(AuthPhoneVerifyRequest body);
+  /// Checks the code. A number that belongs to another account is not
+  /// verified; the answer offers to link that account instead.
+  Future<PhoneVerificationResult> verify({
+    required String otpRequestId,
+    required String code,
+  });
 
-  /// `auth_confirm_account_link`.
-  Future<AuthTokensResponse> confirmLink(AuthConfirmLinkRequest body);
-}
-
-@Singleton(as: PhoneVerificationRemoteDataSource)
-class PhoneVerificationRemoteDataSourceImpl
-    implements PhoneVerificationRemoteDataSource {
-  PhoneVerificationRemoteDataSourceImpl(@Named('protectedAuthApi') this._api);
-
-  final AuthApi _api;
-
-  @override
-  Future<AuthSmsCodeResponse> requestCode(AuthSmsCodeRequest body) =>
-      _api.auth.authRequestPhoneVerificationCode(body: body);
-
-  @override
-  Future<AuthPhoneVerificationResponse> verify(AuthPhoneVerifyRequest body) =>
-      _api.auth.authVerifyPhone(body: body);
-
-  @override
-  Future<AuthTokensResponse> confirmLink(AuthConfirmLinkRequest body) =>
-      _api.auth.authConfirmAccountLink(body: body);
+  /// Joins the current sign-in to the account that owns the number and
+  /// returns the session of that account.
+  Future<SessionTokens> confirmLink({
+    required String linkToken,
+    required DeviceDescription device,
+  });
 }

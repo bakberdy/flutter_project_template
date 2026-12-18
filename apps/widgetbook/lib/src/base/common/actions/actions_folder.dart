@@ -3,14 +3,13 @@ import 'package:design_system_widgetbook/src/base/common/actions/action_knobs.da
 import 'package:design_system_widgetbook/src/base/common/actions/action_stage.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Base / Common / Actions`: one component per action family of page
-/// `01 — Base · Shared`, one use case per Figma variant. Other Figma
-/// properties are knobs, with a label-length and a container-width knob on
-/// every use case.
+/// `Base / Common / Actions`: one component per action family, one use case
+/// per variant. Other properties are knobs, with a label-length and a
+/// container-width knob on every use case.
 abstract final class ActionsFolder {
   static const String name = 'Actions';
 
-  /// Families in the order of `component-catalog.md`.
+  /// Families in catalogue order.
   static const List<String> families = [
     'Button',
     'IconButton',
@@ -87,8 +86,8 @@ abstract final class ActionsFolder {
 
   /// Sample rows of the SplitButton menu (catalogue content).
   static const List<(String, DsIcons)> splitMenuItems = [
-    ('Сохранить как черновик', DsIcons.pencil),
-    ('Запланировать', DsIcons.clock),
+    ('Save as draft', DsIcons.pencil),
+    ('Schedule', DsIcons.clock),
   ];
 
   static WidgetbookComponent _splitButton() => WidgetbookComponent(
@@ -191,8 +190,8 @@ abstract final class ActionsFolder {
   );
 
   /// Sample paragraph around an inline link (catalogue content).
-  static const String inlineBefore = 'Продолжая, вы принимаете ';
-  static const String inlineAfter = ' и подтверждаете, что вам есть 18 лет.';
+  static const String inlineBefore = 'By continuing, you accept the ';
+  static const String inlineAfter = ' and confirm your details are correct.';
 
   static WidgetbookComponent _toggleIconButton() => WidgetbookComponent(
     name: 'ToggleIconButton',

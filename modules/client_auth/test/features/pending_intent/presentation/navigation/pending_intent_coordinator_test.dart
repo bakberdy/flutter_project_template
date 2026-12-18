@@ -28,7 +28,7 @@ User _user({UserStatus status = UserStatus.active}) => User(
   createdAt: DateTime.utc(2026),
 );
 
-const _createEvent = PendingAction(type: PendingAction.createEventType);
+const _compose = PendingAction(type: 'compose');
 
 void main() {
   usePackageAssets();
@@ -99,17 +99,6 @@ void main() {
       expect(requestedTab, ClientMainTab.notifications);
     });
 
-    test('a profile without a screen is dropped', () async {
-      requestedTab = ClientMainTab.profile;
-      resolveTo(
-        const OpenPendingDestination(PendingDestination.profile('user-9')),
-      );
-
-      await coordinator.resume(_user());
-
-      expect(requestedTab, isNull);
-    });
-
     test('nothing pending does nothing', () async {
       resolveTo(const NoPendingResolution());
 
@@ -156,9 +145,9 @@ void main() {
     void registerHandler({bool throws = false}) {
       runs = [];
       handlers.register(
-        PendingAction.createEventType,
+        'compose',
         PendingActionHandler(
-          label: (_) => 'creating an event',
+          label: (_) => 'writing a message',
           run: (_, action) async {
             runs.add(action);
             if (throws) throw StateError('failed');
@@ -172,25 +161,25 @@ void main() {
     ) async {
       await pumpHost(tester);
       registerHandler();
-      resolveTo(const ConfirmPendingAction(_createEvent));
+      resolveTo(const ConfirmPendingAction(_compose));
 
       unawaited(coordinator.resume(_user()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Continue with creating an event?'), findsOneWidget);
+      expect(find.text('Continue with writing a message?'), findsOneWidget);
       expect(runs, isEmpty);
 
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
-      expect(runs, [_createEvent]);
-      expect(find.text('Continue with creating an event?'), findsNothing);
+      expect(runs, [_compose]);
+      expect(find.text('Continue with writing a message?'), findsNothing);
     });
 
     testWidgets('Cancel runs nothing', (tester) async {
       await pumpHost(tester);
       registerHandler();
-      resolveTo(const ConfirmPendingAction(_createEvent));
+      resolveTo(const ConfirmPendingAction(_compose));
 
       unawaited(coordinator.resume(_user()));
       await tester.pumpAndSettle();
@@ -198,7 +187,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(runs, isEmpty);
-      expect(find.text('Continue with creating an event?'), findsNothing);
+      expect(find.text('Continue with writing a message?'), findsNothing);
     });
 
     testWidgets('a handler that throws shows an error Snackbar', (
@@ -206,7 +195,7 @@ void main() {
     ) async {
       await pumpHost(tester);
       registerHandler(throws: true);
-      resolveTo(const ConfirmPendingAction(_createEvent));
+      resolveTo(const ConfirmPendingAction(_compose));
 
       unawaited(coordinator.resume(_user()));
       await tester.pumpAndSettle();
@@ -215,7 +204,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
 
-      expect(runs, [_createEvent]);
+      expect(runs, [_compose]);
       expect(
         find.text('Could not complete the action. Try again.'),
         findsOneWidget,
@@ -226,7 +215,7 @@ void main() {
       tester,
     ) async {
       await pumpHost(tester);
-      resolveTo(const ConfirmPendingAction(_createEvent));
+      resolveTo(const ConfirmPendingAction(_compose));
 
       await coordinator.resume(_user());
       await tester.pumpAndSettle();

@@ -1,22 +1,17 @@
-import 'package:client_auth/src/features/registration/domain/entities/legal_document.dart';
-import 'package:client_auth/src/features/registration/domain/entities/legal_document_type.dart';
+import 'package:client_auth/src/features/registration/domain/entities/consent_document.dart';
 import 'package:equatable/equatable.dart';
 
-/// What the registration shows: the current legal documents.
+/// What the registration shows: the consents it asks for.
 class RegistrationData extends Equatable {
-  const RegistrationData({required this.documents});
+  const RegistrationData({required this.consents});
 
-  /// One per [LegalDocumentType], each required type present.
-  final List<LegalDocument> documents;
+  final List<ConsentDocument> consents;
 
-  /// The current version of [type].
-  LegalDocument? document(LegalDocumentType type) {
-    for (final document in documents) {
-      if (document.type == type) return document;
-    }
-    return null;
-  }
+  /// Whether every required consent is among [grantedIds].
+  bool requiredGranted(Set<String> grantedIds) => consents.every(
+    (consent) => !consent.isRequired || grantedIds.contains(consent.id),
+  );
 
   @override
-  List<Object?> get props => [documents];
+  List<Object?> get props => [consents];
 }

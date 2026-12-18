@@ -15,7 +15,7 @@ typedef DsParseResult<V> = ({V? value, String? error});
 /// [onChanged] and calls [onCompleted] (the owner moves the focus on). A
 /// text that is not complete yet, or that [parse] cannot read, has no
 /// value: the value is reported as null, so a form never submits a date
-/// its field no longer shows. The error of an unreadable text shows when
+/// that its field does not show. The error of an unreadable text shows when
 /// the text is complete or the field loses focus, and the text stays (the
 /// caller's [errorText] wins). When the owner keeps a value the user
 /// emptied, the field shows it again on blur.

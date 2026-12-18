@@ -56,7 +56,7 @@ void main() {
   T first<T extends Widget>(WidgetTester tester) =>
       tester.widget<T>(find.byType(T).first);
 
-  test('every input family has its Figma variants as use cases', () {
+  test('every input family has its variants as use cases', () {
     final all = components();
     expect(all.map((component) => component.name), families.keys);
     expect(InputsFolder.families, families.keys);
@@ -90,7 +90,7 @@ void main() {
     expect(useCases['RangeField'], SliderUseCases.fieldVariants.keys);
   });
 
-  /// Checks that each use case renders its Figma variant.
+  /// Checks that each use case renders its variant.
   final variants = <String, void Function(WidgetTester, String)>{
     for (final MapEntry(key: name, value: (appearance, size))
         in InputsFolder.textFieldVariants.entries)
@@ -187,19 +187,19 @@ void main() {
       tester,
       '/?path=${CatalogueTree.route('SelectField', 'Picker Filled')}',
     );
-    await tester.tap(find.text('Походы'));
+    await tester.tap(find.text('Books'));
     await tester.pumpAndSettle();
     expect(
       find.byWidgetPredicate((widget) => widget is DsBottomSheet),
       findsOneWidget,
     );
-    await tester.tap(find.text('Бег'));
+    await tester.tap(find.text('Sports'));
     await tester.pumpAndSettle();
     expect(
       find.byWidgetPredicate((widget) => widget is DsBottomSheet),
       findsNothing,
     );
-    expect(find.text('Бег'), findsOneWidget);
+    expect(find.text('Sports'), findsOneWidget);
   });
 
   testWidgets('the Combobox use case filters and can show "no results"', (
@@ -217,11 +217,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(input, 'zzz');
     await tester.pumpAndSettle();
-    expect(find.text('Ничего не найдено'), findsOneWidget);
-    await tester.enterText(input, 'бе');
+    expect(find.text('No results'), findsOneWidget);
+    await tester.enterText(input, 'spo');
     await tester.pumpAndSettle();
-    expect(find.text('Бег'), findsOneWidget);
-    expect(find.text('Кино'), findsNothing);
+    expect(find.text('Sports'), findsOneWidget);
+    expect(find.text('Movies'), findsNothing);
   });
 
   testWidgets('every use case renders its input in a sized stage', (

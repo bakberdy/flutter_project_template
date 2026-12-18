@@ -2,7 +2,7 @@
 // ignore_for_file: implementation_imports
 
 import 'package:client_preferences/src/features/legal_documents/data/datasources/legal_documents_data_source.dart';
-import 'package:client_preferences/src/features/legal_documents/data/datasources/sample_legal_documents_data_source.dart';
+import 'package:client_preferences/src/features/legal_documents/data/datasources/sample_documents_data_source.dart';
 import 'package:client_preferences/src/features/user_preferences/data/datasources/sample_settings_data_source.dart';
 import 'package:client_preferences/src/features/user_preferences/data/datasources/settings_data_source.dart';
 import 'package:client_preferences/src/features/user_preferences/data/datasources/system_app_language_data_source.dart';
@@ -10,7 +10,7 @@ import 'package:client_test_support/src/client_preferences/fake_system_app_langu
 import 'package:client_test_support/src/testing/fake_aware_get_it_helper.dart';
 import 'package:get_it/get_it.dart';
 
-export 'package:client_preferences/src/features/legal_documents/data/datasources/sample_legal_documents_data_source.dart';
+export 'package:client_preferences/src/features/legal_documents/data/datasources/sample_documents_data_source.dart';
 export 'package:client_preferences/src/features/user_preferences/data/datasources/sample_settings_data_source.dart';
 export 'package:client_test_support/src/client_preferences/fake_system_app_language_data_source.dart';
 
@@ -18,7 +18,7 @@ export 'package:client_test_support/src/client_preferences/fake_system_app_langu
 ///
 /// - `SettingsDataSource` (consents, interface language) as a fresh
 ///   `SampleSettingsDataSource`;
-/// - `LegalDocumentsDataSource` as a fresh `SampleLegalDocumentsDataSource`;
+/// - `LegalDocumentsDataSource` as a fresh `SampleDocumentsDataSource`;
 /// - `SystemAppLanguageDataSource` (the per-app language of the operating
 ///   system, a platform channel) as `FakeSystemAppLanguageDataSource`.
 ///
@@ -41,7 +41,7 @@ Future<void> registerClientPreferencesFakes(GetIt sl) async {
   sl.registerSingleton<FakeSystemAppLanguageDataSource>(systemLanguage);
   await registerFake<SystemAppLanguageDataSource>(sl, systemLanguage);
 
-  final legalDocuments = SampleLegalDocumentsDataSource();
-  sl.registerSingleton<SampleLegalDocumentsDataSource>(legalDocuments);
+  final legalDocuments = SampleDocumentsDataSource();
+  sl.registerSingleton<SampleDocumentsDataSource>(legalDocuments);
   await registerFake<LegalDocumentsDataSource>(sl, legalDocuments);
 }

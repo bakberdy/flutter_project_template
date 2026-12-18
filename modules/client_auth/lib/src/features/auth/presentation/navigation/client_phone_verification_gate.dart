@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:shared/shared.dart';
 
-/// [PhoneVerificationGate] of the client app (Story 101.4, D5): reads the
+/// [PhoneVerificationGate] of the client app: reads the
 /// current user, and opens the phone verification by path
 /// (`ClientAuthPaths.phoneVerification`) when its phone is not verified yet.
 /// Calls made while the flow is open share its result. A failing push
@@ -26,7 +26,7 @@ class ClientPhoneVerificationGate implements PhoneVerificationGate {
     final pending = _pending;
     if (pending != null) return pending.future;
     final user = await _currentUser();
-    // A guest meets the auth wall first (Story 101.7), not this gate.
+    // A signed-out person meets the sign-in wall first, not this gate.
     if (user == null) return false;
     if (user.isVerified) return true;
     // Another call may have opened the flow while the user loaded.

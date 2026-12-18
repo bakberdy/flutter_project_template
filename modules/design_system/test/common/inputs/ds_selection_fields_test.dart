@@ -239,7 +239,7 @@ void main() {
   });
 
   group('SelectField Picker', () {
-    testWidgets('below 840: bottom sheet, current value selected, choose', (
+    testWidgets('opens a bottom sheet, current value selected, choose', (
       tester,
     ) async {
       final changes = <String?>[];
@@ -274,7 +274,6 @@ void main() {
       expect(changes, isEmpty);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
-      expect(find.byType(DsPopover), findsNothing);
       expect(changes, isEmpty);
     });
 

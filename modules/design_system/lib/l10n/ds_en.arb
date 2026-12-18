@@ -1,16 +1,5 @@
 {
   "@@locale": "en",
-  "countryDialCodeOption": "{dialCode} ({countryCode})",
-  "@countryDialCodeOption": {
-    "placeholders": {
-      "dialCode": {
-        "type": "String"
-      },
-      "countryCode": {
-        "type": "String"
-      }
-    }
-  },
   "appleButtonSignIn": "Sign in with Apple",
   "@appleButtonSignIn": {
     "description": "Title of Shared/Button/Apple, purpose sign in. Wording fixed by Apple HIG."
@@ -138,7 +127,7 @@
   },
   "feedbackClose": "Close",
   "@feedbackClose": {
-    "description": "Accessible name of the Close button of Shared/Banner, Desktop/Snackbar, Shared/Popover, Mobile/BottomSheet, Desktop/Dialog and Desktop/Drawer."
+    "description": "Accessible name of the Close button of Shared/Banner, Snackbar, Mobile/BottomSheet and Dialog."
   },
   "pickerPreviousMonth": "Previous month",
   "@pickerPreviousMonth": {
@@ -323,10 +312,6 @@
   "@rangeFieldInvalid": {
     "description": "Error under a Shared/RangeField when a limit text is not a whole number, for example a lone minus sign."
   },
-  "breadcrumbsLabel": "Breadcrumbs",
-  "@breadcrumbsLabel": {
-    "description": "Accessible name of a Shared/Breadcrumbs path."
-  },
   "stepPosition": "Step {index} of {count}",
   "@stepPosition": {
     "description": "Accessible position of one step of a Shared/Stepper.",
@@ -371,15 +356,6 @@
   "@stepLater": {
     "description": "Status line under a step of a Shared/Stepper that comes after the next step."
   },
-  "breadcrumbsCollapsed": "{count} more",
-  "@breadcrumbsCollapsed": {
-    "description": "Accessible name of the '…' in collapsed Shared/Breadcrumbs: how many earlier pages are hidden.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "appBarBack": "Back",
   "@appBarBack": {
     "description": "Accessible name of the back button of Mobile/AppBar/Compact."
@@ -411,64 +387,6 @@
   "appBarMenu": "Open menu",
   "@appBarMenu": {
     "description": "Accessible name of the menu button of Mobile/AppBar/Compact that opens the drawer."
-  },
-  "tableSelectAll": "Select all rows",
-  "@tableSelectAll": {
-    "description": "Accessible name of the select-all checkbox in the Desktop/Table header row."
-  },
-  "tableSelectRow": "Select row",
-  "@tableSelectRow": {
-    "description": "Accessible name of the row checkbox of Desktop/Table."
-  },
-  "tableSortedAscending": "Sorted ascending",
-  "@tableSortedAscending": {
-    "description": "Announced state of the sorted Desktop/Table column header (ascending)."
-  },
-  "tableSortedDescending": "Sorted descending",
-  "@tableSortedDescending": {
-    "description": "Announced state of the sorted Desktop/Table column header (descending)."
-  },
-  "tableClearSelection": "Clear selection",
-  "@tableClearSelection": {
-    "description": "Accessible name of the close button of the Desktop/Table bulk bar that clears the selected rows."
-  },
-  "tableLoading": "Loading table",
-  "@tableLoading": {
-    "description": "Announcement while Desktop/Table shows its skeleton rows."
-  },
-  "paginationPage": "Page {page}",
-  "@paginationPage": {
-    "description": "Accessible name of a page-number button of Desktop/Pagination.",
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "pageLayoutSkipToContent": "Skip to main content",
-  "@pageLayoutSkipToContent": {
-    "description": "Desktop/PageLayout skip link, shown while focused; moves keyboard focus to the main content."
-  },
-  "splitPaneResize": "Resize panes",
-  "@splitPaneResize": {
-    "description": "Accessible name of the Desktop/SplitPane resize handle between the two panes."
-  },
-  "resizablePanelResize": "Resize {title}",
-  "@resizablePanelResize": {
-    "description": "Accessible name of the resize handle of a Desktop/ResizablePanel.",
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "navigationRailMenu": "Open menu",
-  "@navigationRailMenu": {
-    "description": "Desktop/NavigationRail menu button (icon only): opens a drawer with the full section labels."
-  },
-  "navigationLabel": "Navigation",
-  "@navigationLabel": {
-    "description": "Default accessible name of a navigation group (Desktop/NavigationRail) when the caller gives none."
   },
   "fieldDatePlaceholder": "DD.MM.YYYY",
   "@fieldDatePlaceholder": {

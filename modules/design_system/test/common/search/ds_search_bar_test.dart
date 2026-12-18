@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/package_assets.dart';
 import '../inputs/support/input_harness.dart';
 
-const _placeholder = 'Find a meetup or place';
+const _placeholder = 'Find a event or place';
 
 final Finder _control = find.byType(DsSearchControl);
 final Finder _clear = find.byType(DsIconButton);

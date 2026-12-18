@@ -2,7 +2,7 @@ import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/mobile/scaffolds/internal/ds_large_app_bar_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Mobile/AppBar/Large` of page `03 — Base · Mobile`, for
+/// `Mobile/AppBar/Large`, for
 /// `Scaffold.appBar`: the bar of the main sections.
 ///
 /// 72 high under the top safe area on `Surface` (the background does not

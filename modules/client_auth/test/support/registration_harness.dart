@@ -4,8 +4,7 @@ import 'package:client_auth/src/common/domain/repositories/legal_document_text_r
 import 'package:client_auth/src/common/domain/usecases/load_legal_document_text_use_case.dart';
 import 'package:client_auth/src/common/presentation/blocs/legal_document_text_cubit.dart';
 import 'package:client_auth/src/features/auth/data/storage/in_memory_registration_token_holder.dart';
-import 'package:client_auth/src/features/registration/domain/entities/legal_document.dart';
-import 'package:client_auth/src/features/registration/domain/entities/legal_document_type.dart';
+import 'package:client_auth/src/features/registration/domain/entities/consent_document.dart';
 import 'package:client_auth/src/features/registration/domain/entities/register_user_params.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_data.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_submission.dart';
@@ -35,14 +34,30 @@ class MockLegalDocumentsRepository extends Mock
 class MockLegalDocumentTextRepository extends Mock
     implements LegalDocumentTextRepository {}
 
-/// The current documents of the backend's static reader.
-final List<LegalDocument> currentDocuments = [
-  for (final type in LegalDocumentType.values)
-    LegalDocument(type: type, version: '1.0', title: 'Title ${type.name}'),
+/// The consents of the sample data: two required, one optional.
+const List<ConsentDocument> currentConsents = [
+  ConsentDocument(
+    id: 'terms',
+    title: 'Terms of use',
+    version: '1.0',
+    isRequired: true,
+  ),
+  ConsentDocument(
+    id: 'privacy',
+    title: 'Privacy policy',
+    version: '1.0',
+    isRequired: true,
+  ),
+  ConsentDocument(
+    id: 'news',
+    title: 'News and offers',
+    version: '1.0',
+    isRequired: false,
+  ),
 ];
 
 RegistrationData registrationData() =>
-    RegistrationData(documents: currentDocuments);
+    const RegistrationData(consents: currentConsents);
 
 /// A held token, valid for 30 minutes from [now].
 RegistrationToken registrationToken(DateTime now) => RegistrationToken(
@@ -72,11 +87,11 @@ BackendFailure registrationBackendFailure(
 /// repositories.
 class RegistrationHarness {
   RegistrationHarness() {
-    // The document sheets read the text from the server; here it fails, so
-    // they keep the local summary.
+    // The document sheets read the text from the data source; here it fails,
+    // so they show the failure state.
     when(
-      () => legalDocumentTexts.currentDocumentId(
-        type: any(named: 'type'),
+      () => legalDocumentTexts.document(
+        documentId: any(named: 'documentId'),
         languageCode: any(named: 'languageCode'),
       ),
     ).thenAnswer((_) async => const Left(InvalidResponseFailure(source: 't')));
@@ -109,16 +124,14 @@ class RegistrationHarness {
     registerFallbackValue(
       const RegistrationSubmission(
         registrationToken: 'token',
-        c5Granted: false,
-        documents: [],
+        consents: <ConsentDocument>[],
         displayName: 'Name',
       ),
     );
     registerFallbackValue(
       const RegisterUserParams(
-        c1Granted: true,
-        c5Granted: false,
-        documents: [],
+        consents: <ConsentDocument>[],
+        grantedIds: <String>{},
         displayName: 'Name',
       ),
     );
@@ -127,10 +140,10 @@ class RegistrationHarness {
   /// The repository answers with the current documents.
   void stubData() {
     when(
-      () => legalDocuments.currentDocuments(
+      () => legalDocuments.currentConsents(
         languageCode: any(named: 'languageCode'),
       ),
-    ).thenAnswer((_) async => Right(currentDocuments));
+    ).thenAnswer((_) async => const Right(currentConsents));
   }
 
   void answerRegister(RegisterResult result) =>

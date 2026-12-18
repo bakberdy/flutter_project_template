@@ -5,8 +5,8 @@ import 'package:client_auth/src/features/auth/domain/entities/sms_code_request.d
 import 'package:client_auth/src/features/auth/domain/entities/verify_sms_code_params.dart';
 import 'package:core/core.dart';
 
-/// Sign-in by phone number and SMS code (BRQ-01 S3) or by an Apple /
-/// Google identity (S4). A sign-in stores the tokens before it returns.
+/// Sign-in by phone number and SMS code or by an Apple /
+/// Google identity. A sign-in stores the tokens before it returns.
 abstract interface class AuthRepository {
   /// Sends a sign-in code to [phone] (`auth_request_sms_code`).
   FutureEither<SmsCodeRequest> requestSmsCode(PhoneNumber phone);

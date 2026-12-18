@@ -20,7 +20,7 @@ abstract final class DsMotion {
   static const Cubic easingExit = Cubic(0.3, 0, 1, 1);
 
   /// Time a snackbar stays without an action and with one
-  /// (`Mobile/Snackbar`, `Desktop/Snackbar`).
+  /// (`Snackbar`).
   static const Duration snackbarDuration = Duration(seconds: 4);
   static const Duration snackbarDurationWithAction = Duration(seconds: 6);
 
@@ -28,8 +28,8 @@ abstract final class DsMotion {
   /// shimmer. Figma has no value (the motion is runtime only).
   static const Duration durationLoop = Duration(milliseconds: 1500);
 
-  /// `Desktop/Tooltip`: delay before it shows on hover, and how long it
-  /// stays after a long press. Figma has no value (runtime only).
+  /// `Tooltip`: delay before it shows, and how long it stays after a long
+  /// press. Figma has no value (runtime only).
   static const Duration tooltipWait = durationLong;
   static const Duration tooltipDisplay = Duration(milliseconds: 1500);
 }

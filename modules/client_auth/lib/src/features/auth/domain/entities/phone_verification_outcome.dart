@@ -1,8 +1,7 @@
 import 'package:client_auth/src/features/auth/domain/entities/linked_account.dart';
 import 'package:equatable/equatable.dart';
 
-/// What a verified phone code led to (contract
-/// `AuthPhoneVerificationResponse`, BRQ-01 R6, A12).
+/// What a verified phone code led to.
 sealed class PhoneVerificationOutcome extends Equatable {
   const PhoneVerificationOutcome();
 }
@@ -25,7 +24,7 @@ final class PhoneAlreadyVerified extends PhoneVerificationOutcome {
 }
 
 /// The number belongs to [existingAccount]: nothing changes until the
-/// person confirms the link with [linkToken] (BRQ-01 A12, AC8).
+/// person confirms the link with [linkToken].
 final class PhoneLinkRequired extends PhoneVerificationOutcome {
   const PhoneLinkRequired({
     required this.linkToken,

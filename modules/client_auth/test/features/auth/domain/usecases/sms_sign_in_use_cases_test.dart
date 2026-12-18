@@ -44,7 +44,7 @@ void main() {
       ),
     };
     for (final MapEntry(key: name, value: phone) in invalid.entries) {
-      test('rejects an $name number without a request (A7)', () async {
+      test('rejects an $name number without a request', () async {
         final result = await RequestSmsCodeUseCase(repository)(phone);
 
         expect(
@@ -69,7 +69,7 @@ void main() {
   group('VerifySmsCodeUseCase', () {
     const params = VerifySmsCodeParams(otpRequestId: 'otp-1', code: '000000');
 
-    test('holds the registration token of a new number (D5)', () async {
+    test('holds the registration token of a new number', () async {
       final holder = InMemoryRegistrationTokenHolder();
       final token = RegistrationToken(
         value: 'r' * 40,
@@ -102,7 +102,7 @@ void main() {
       verify(restrictionHolder.clear).called(1);
     });
 
-    test('holds the restriction of a restricted session (A19)', () async {
+    test('holds the restriction of a restricted session', () async {
       final holder = InMemoryRegistrationTokenHolder();
       const restriction = AccountRestriction(
         status: UserStatus.suspended,

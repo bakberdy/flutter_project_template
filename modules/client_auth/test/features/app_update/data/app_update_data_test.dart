@@ -1,5 +1,6 @@
-import 'package:client_auth/src/features/app_update/data/api/app_config_api.dart';
 import 'package:client_auth/src/features/app_update/data/datasources/app_config_remote_data_source.dart';
+import 'package:client_auth/src/features/app_update/data/datasources/sample_app_config_data_source.dart';
+import 'package:client_auth/src/features/app_update/data/models/app_config_model.dart';
 import 'package:client_auth/src/features/app_update/data/repositories/app_config_repository_impl.dart';
 import 'package:client_auth/src/features/app_update/data/storage/local_app_update_dismissal_store.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/app_version_gate.dart';
@@ -16,20 +17,16 @@ class _MockStorage extends Mock implements LocalStorage {}
 
 const _storeUrl = 'https://store.example/app';
 
-Map<String, Object?> _gate(String update, {String? storeUrl}) => {
-  'platform': 'ios',
-  'latest_version': '1.4.0',
-  'minimum_version': '1.2.0',
-  'update': update,
-  'store_url': storeUrl,
-};
-
-AppConfigResponse _response(String update) => AppConfigResponse.fromJson({
-  'version_gate': _gate(update, storeUrl: _storeUrl),
-});
+AppConfigModel _config(UpdatePolicy update) => AppConfigModel(
+  versionGate: VersionGateModel(
+    update: update,
+    latestVersion: '1.4.0',
+    storeUrl: _storeUrl,
+  ),
+);
 
 DioException _dioError(int status) {
-  final request = RequestOptions(path: '/v1/app-config');
+  final request = RequestOptions(path: '/app-config');
   return DioException(
     requestOptions: request,
     type: DioExceptionType.badResponse,
@@ -56,15 +53,12 @@ void main() {
     });
 
     for (final (update, kind) in [
-      ('none', AppUpdateKind.none),
-      ('optional', AppUpdateKind.optional),
-      ('mandatory', AppUpdateKind.mandatory),
-      // Never block on a value this client does not know.
-      ('required_soon', AppUpdateKind.none),
+      (UpdatePolicy.none, AppUpdateKind.none),
+      (UpdatePolicy.optional, AppUpdateKind.optional),
+      (UpdatePolicy.required, AppUpdateKind.mandatory),
     ]) {
-      test('maps update "$update" to $kind', () async {
-        when(() => remote.getConfig())
-            .thenAnswer((_) async => _response(update));
+      test('maps update "${update.name}" to $kind', () async {
+        when(() => remote.getConfig()).thenAnswer((_) async => _config(update));
 
         final result = await repository.versionGate();
 
@@ -79,21 +73,9 @@ void main() {
       });
     }
 
-    test('the full contract response decodes, extra keys included', () {
-      final response = AppConfigResponse.fromJson({
-        'version_gate': {..._gate('optional'), 'added_later': true},
-        'limits': {'otp_code_length': 6, 'added_later': 1},
-        'fetched_at': '2026-11-28T10:00:00Z',
-        'added_later': {'x': 1},
-      });
-
-      expect(response.versionGate?.update, 'optional');
-      expect(response.versionGate?.storeUrl, isNull);
-    });
-
     test('no version gate maps to null', () async {
       when(() => remote.getConfig())
-          .thenAnswer((_) async => const AppConfigResponse(versionGate: null));
+          .thenAnswer((_) async => const AppConfigModel());
 
       final result = await repository.versionGate();
 
@@ -134,6 +116,60 @@ void main() {
           isA<InvalidResponseFailure>(),
         );
       }
+    });
+  });
+
+  group('SampleAppConfigDataSource', () {
+    final source = SampleAppConfigDataSource();
+
+    for (final (state, kind) in [
+      (SampleAppState.normal, null),
+      (SampleAppState.optionalUpdate, UpdatePolicy.optional),
+      (SampleAppState.requiredUpdate, UpdatePolicy.required),
+    ]) {
+      test('${state.name} answers the matching version gate', () async {
+        source.state = state;
+
+        final config = await source.getConfig();
+
+        expect(config.versionGate?.update, kind);
+        expect(config.maintenance, isNull);
+      });
+    }
+
+    test('the repository reads the required update as mandatory', () async {
+      source.state = SampleAppState.requiredUpdate;
+
+      final gate = (await AppConfigRepositoryImpl(
+        source,
+      ).versionGate()).getOrElse(() => null);
+
+      expect(gate?.kind, AppUpdateKind.mandatory);
+    });
+
+    test('a configured answer wins over the state', () async {
+      source
+        ..state = SampleAppState.requiredUpdate
+        ..config = const AppConfigModel();
+
+      expect((await source.getConfig()).versionGate, isNull);
+    });
+
+    test('a queued failure reaches the repository', () async {
+      source
+        ..config = null
+        ..behavior.failNext(
+          SampleAppConfigDataSource.getConfigOp,
+          statusCode: 503,
+          errorCode: 'SERVICE_UNAVAILABLE',
+        );
+
+      final failure = (await AppConfigRepositoryImpl(
+        source,
+      ).versionGate()).swap().getOrElse(() => throw StateError('right'));
+
+      expect(failure, isA<BackendFailure>());
+      expect(failure.details?.statusCode, 503);
     });
   });
 

@@ -345,7 +345,7 @@ final class DsComponentThemes {
     );
   }
 
-  /// `Desktop/Dialog`.
+  /// `Dialog`.
   DialogThemeData get dialog => DialogThemeData(
     backgroundColor: scheme.surface,
     surfaceTintColor: Colors.transparent,
@@ -384,7 +384,7 @@ final class DsComponentThemes {
     clipBehavior: Clip.antiAlias,
   );
 
-  /// `Mobile/Snackbar`, `Desktop/Snackbar`.
+  /// `Snackbar`.
   SnackBarThemeData get snackBar => SnackBarThemeData(
     behavior: SnackBarBehavior.floating,
     backgroundColor: scheme.inverseSurface,
@@ -447,30 +447,6 @@ final class DsComponentThemes {
     ),
   );
 
-  /// `Desktop/NavigationRail` with `Shared/NavigationItem`, layout Vertical.
-  NavigationRailThemeData get navigationRail => NavigationRailThemeData(
-    backgroundColor: scheme.surface,
-    elevation: DsElevation.materialLevel0,
-    minWidth: DsSize.navigationRail,
-    useIndicator: true,
-    indicatorColor: Colors.transparent,
-    indicatorShape: DsShape.shapeFull,
-    selectedIconTheme: IconThemeData(
-      size: DsSize.icon,
-      color: scheme.onSecondaryContainer,
-    ),
-    unselectedIconTheme: IconThemeData(
-      size: DsSize.icon,
-      color: scheme.onSurfaceVariant,
-    ),
-    selectedLabelTextStyle: text.labelMedium?.copyWith(
-      color: scheme.onSurface,
-    ),
-    unselectedLabelTextStyle: text.labelMedium?.copyWith(
-      color: scheme.onSurfaceVariant,
-    ),
-  );
-
   Color _navigationIconColor(Set<WidgetState> states) {
     if (states.contains(WidgetState.disabled)) return _disabledContent;
     return states.contains(WidgetState.selected)
@@ -485,29 +461,6 @@ final class DsComponentThemes {
         : scheme.onSurfaceVariant;
   }
 
-  /// `Shared/Menu`, types Actions and Selection.
-  PopupMenuThemeData get popupMenu => PopupMenuThemeData(
-    surfaceTintColor: Colors.transparent,
-    shape: DsShape.shapeLarge,
-    textStyle: text.labelLarge?.copyWith(color: scheme.onSurfaceVariant),
-    labelTextStyle: WidgetStateProperty.resolveWith(
-      (states) => text.labelLarge?.copyWith(
-        color: states.contains(WidgetState.disabled)
-            ? _disabledContent
-            : scheme.onSurfaceVariant,
-      ),
-    ),
-    menuPadding: const EdgeInsets.all(DsSpacing.spacing8),
-  );
-
-  MenuThemeData get menu => const MenuThemeData(
-    style: MenuStyle(
-      surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
-      shape: WidgetStatePropertyAll(DsShape.shapeLarge),
-      padding: WidgetStatePropertyAll(EdgeInsets.all(DsSpacing.spacing8)),
-    ),
-  );
-
   /// `Shared/Progress`.
   ProgressIndicatorThemeData get progressIndicator =>
       ProgressIndicatorThemeData(
@@ -518,7 +471,7 @@ final class DsComponentThemes {
         borderRadius: DsShape.radiusFull,
       );
 
-  /// `Desktop/Tooltip`.
+  /// `Tooltip`.
   TooltipThemeData get tooltip => TooltipThemeData(
     decoration: BoxDecoration(
       color: scheme.inverseSurface,
@@ -530,25 +483,5 @@ final class DsComponentThemes {
       vertical: DsSpacing.spacing8,
     ),
     waitDuration: DsMotion.durationLong,
-  );
-
-  /// `Desktop/Table`.
-  DataTableThemeData get dataTable => DataTableThemeData(
-    headingRowColor: WidgetStatePropertyAll(scheme.surfaceContainerLow),
-    dataRowColor: WidgetStateProperty.resolveWith((states) {
-      // Null leaves the selected row to Material's default.
-      if (states.contains(WidgetState.selected)) return null;
-      return states.contains(WidgetState.hovered)
-          ? scheme.surfaceContainerHigh
-          : scheme.surface;
-    }),
-    headingTextStyle: text.labelLarge,
-    dataTextStyle: text.bodyMedium,
-    headingRowHeight: DsSize.tableHeaderRow,
-    dataRowMinHeight: DsSize.tableRow,
-    dataRowMaxHeight: DsSize.tableRow,
-    horizontalMargin: DsSpacing.spacing16,
-    columnSpacing: DsSpacing.spacing32,
-    dividerThickness: DsSize.strokeDefault,
   );
 }

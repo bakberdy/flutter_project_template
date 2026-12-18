@@ -8,8 +8,7 @@ import 'package:shared/shared.dart';
 
 import '../../../support/preferences_ui_support.dart';
 
-SampleLegalDocumentsDataSource get _server =>
-    sl<SampleLegalDocumentsDataSource>();
+SampleDocumentsDataSource get _server => sl<SampleDocumentsDataSource>();
 
 void main() {
   testWidgets('the list shows each document with its version', (tester) async {
@@ -41,11 +40,11 @@ void main() {
       ClientViewer.guest,
       path: ClientPreferencesPaths.legalDocumentOf(code: 'terms'),
     );
-    final before = _server.calls.calls(SampleLegalDocumentsDataSource.getOp);
+    final before = _server.calls.calls(SampleDocumentsDataSource.getOp);
     await tester.tap(find.text('Русский').first);
     await settleClient(tester);
     expect(
-      _server.calls.calls(SampleLegalDocumentsDataSource.getOp),
+      _server.calls.calls(SampleDocumentsDataSource.getOp),
       before + 1,
     );
     expect(find.text('Условия использования'), findsWidgets);
@@ -65,7 +64,7 @@ void main() {
   testWidgets('a failed load can be retried', (tester) async {
     final env = await ClientFakeEnvironment.create();
     addTearDown(env.dispose);
-    _server.calls.failNextOffline(SampleLegalDocumentsDataSource.listOp);
+    _server.calls.failNextOffline(SampleDocumentsDataSource.listOp);
     await pumpClientRoutes(
       tester,
       routes: preferencesTestRoutes,

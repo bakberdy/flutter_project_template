@@ -9,9 +9,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shows the dismissible "Planned maintenance `date` `start`–`end`" banner
-/// above [child] from 24 h before the window and during it (BRQ-01 S9
-/// step 5, R19, AC23); times are Asia/Almaty. The app stays usable. The
-/// banner takes the top inset; [child] loses it.
+/// above [child] from 24 h before the window and during it; times are in the
+/// time zone of the device. The app stays usable. The banner takes the top
+/// inset; [child] loses it.
 class MaintenanceBannerHost extends StatelessWidget {
   const MaintenanceBannerHost({required this.child, super.key});
 

@@ -2,9 +2,8 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A window of [width] with its own `Scaffold`, so a snackbar shows the
-/// layout of that width (mobile below 840, desktop from 840). [onShow]
-/// runs once the stage is on screen, whenever [inputs] change, and on the
-/// "show" button.
+/// layout of that width. [onShow] runs once the stage is on screen, whenever
+/// [inputs] change, and on the "show" button.
 class SnackbarStage extends StatefulWidget {
   const SnackbarStage({
     required this.width,

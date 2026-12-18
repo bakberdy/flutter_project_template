@@ -7,46 +7,36 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Base / Common / Overlays`: menu and popover of page
-/// `01 — Base · Shared`, the adaptive alert, and the adaptive image viewer
-/// (`Mobile/ImageViewer` / `Desktop/ImageViewer`), one use case per Figma
-/// variant. Overlays open from a button in the stage. Sample texts are
-/// catalogue content, not app text.
+/// `Base / Common / Overlays`: the menu, the alert and the image viewer, one
+/// use case per variant. Overlays open from a button in the stage. Sample
+/// texts are catalogue content, not app text.
 abstract final class OverlaysFolder {
   static const String name = 'Overlays';
 
   /// Families in catalogue order.
-  static const List<String> families = [
-    'Menu',
-    'Popover',
-    'Alert',
-    'ImageViewer',
-  ];
+  static const List<String> families = ['Menu', 'Alert', 'ImageViewer'];
 
-  static const String open = 'Открыть';
+  static const String open = 'Open';
 
-  static const String menuTitle = 'Действия';
+  static const String menuTitle = 'Actions';
 
-  static const String title = 'Управление встречей';
+  static const String title = 'Manage item';
 
   static const String text =
-      'Здесь можно разместить форму, подробности встречи или другую '
-      'информацию.';
+      'A form, details or any other content can go here.';
 
-  static const String alertTitle = 'Удалить встречу?';
+  static const String alertTitle = 'Delete this item?';
 
   static const String alertText =
-      'Участники получат уведомление об отмене. Это действие нельзя отменить.';
+      'The item and its data are removed. This cannot be undone.';
 
-  static const String destructive = 'Удалить';
+  static const String destructive = 'Delete';
 
-  static const String secondary = 'Отмена';
+  static const String secondary = 'Cancel';
 
-  static const String edit = 'Изменить';
+  static const String edit = 'Edit';
 
-  static const String share = 'Поделиться';
-
-  static const String showArrowKnob = 'Show Arrow';
+  static const String share = 'Share';
 
   /// Sample menu rows: two actions and a separated destructive one.
   static List<DsMenuItem> menuItems({bool selection = false}) => [
@@ -70,26 +60,8 @@ abstract final class OverlaysFolder {
     ),
   ];
 
-  /// Figma `Type` of `Shared/Menu`.
-  /// Named `Type …` so the use cases do not repeat the folder name
-  /// `Actions` in the navigation tree.
-  static const Map<String, DsMenuType> menuVariants = {
-    'Type Actions': DsMenuType.actions,
-    'Type Selection': DsMenuType.selection,
-    'Type Sheet': DsMenuType.sheet,
-  };
-
-  /// Figma `Placement` of `Shared/Popover`.
-  static const Map<String, DsPopoverPlacement> popoverVariants = {
-    'Top': DsPopoverPlacement.top,
-    'Bottom': DsPopoverPlacement.bottom,
-    'Start': DsPopoverPlacement.start,
-    'End': DsPopoverPlacement.end,
-  };
-
   static List<WidgetbookComponent> components() => [
     _menu(),
-    _popover(),
     _alert(),
     _imageViewer(),
   ];
@@ -100,65 +72,35 @@ abstract final class OverlaysFolder {
   static WidgetbookComponent _menu() => WidgetbookComponent(
     name: 'Menu',
     useCases: [
-      for (final MapEntry(key: variant, value: type) in menuVariants.entries)
-        WidgetbookUseCase(
-          name: variant,
-          builder: (context) => ActionStage(
-            width: DsSize.referenceWidthMobile,
-            child: type == DsMenuType.sheet
-                ? DsMenu(
-                    type: type,
-                    items: menuItems(),
-                  )
-                // The desktop menu sits in a popover surface.
-                : DsPopover(
-                    padded: false,
-                    child: DsMenu(
-                      type: type,
-                      title: menuTitle,
-                      items: menuItems(
-                        selection: type == DsMenuType.selection,
-                      ),
-                    ),
-                  ),
-          ),
-        ),
       WidgetbookUseCase(
-        name: 'Adaptive',
-        builder: (context) => OverlayLauncher(
-          label: open,
-          onOpen: (anchor) =>
-              DsMenu.show(anchor, title: menuTitle, items: menuItems()),
+        name: 'Actions',
+        builder: (context) => ActionStage(
+          width: DsSize.referenceWidthMobile,
+          child: DsMenu(title: menuTitle, items: menuItems()),
         ),
       ),
-    ],
-  );
-
-  static WidgetbookComponent _popover() => WidgetbookComponent(
-    name: 'Popover',
-    useCases: [
-      for (final MapEntry(key: variant, value: placement)
-          in popoverVariants.entries)
-        WidgetbookUseCase(
-          name: variant,
-          builder: (context) {
-            // Knobs are read while building the use case.
-            final showArrow = context.knobs.boolean(
-              label: showArrowKnob,
-              initialValue: true,
-            );
-            return OverlayLauncher(
-              label: open,
-              onOpen: (anchor) => DsPopover.show<void>(
-                anchor,
-                title: title,
-                placement: placement,
-                showArrow: showArrow,
-                builder: (_) => const Text(text),
-              ),
-            );
-          },
+      WidgetbookUseCase(
+        name: 'Choices',
+        builder: (context) => ActionStage(
+          width: DsSize.referenceWidthMobile,
+          child: DsMenu(
+            title: menuTitle,
+            selection: true,
+            items: menuItems(selection: true),
+          ),
         ),
+      ),
+      WidgetbookUseCase(
+        name: 'In a sheet',
+        builder: (context) => OverlayLauncher(
+          label: open,
+          onOpen: (anchor) => DsMenu.show(
+            anchor,
+            title: menuTitle,
+            items: menuItems(),
+          ),
+        ),
+      ),
     ],
   );
 
@@ -166,7 +108,7 @@ abstract final class OverlaysFolder {
     name: 'Alert',
     useCases: [
       WidgetbookUseCase(
-        name: 'Adaptive',
+        name: 'Alert',
         builder: (context) => OverlayLauncher(
           label: open,
           onOpen: (anchor) => DsAlert.show<bool>(
@@ -191,20 +133,16 @@ abstract final class OverlaysFolder {
     ],
   );
 
-  static const String viewerTitle = 'Фотографии встречи';
+  static const String viewerTitle = 'Photos';
 
-  static const String caption = 'Встреча у фонтана, 18:30';
+  static const String caption = 'A photo with a caption';
 
-  /// Figma families × `Status` of the image viewer, and whether it has a
-  /// title.
-  static const Map<String, (DsImageViewerType, String, bool)> viewerVariants = {
-    'Mobile Loaded': (DsImageViewerType.mobile, 'loaded', true),
-    'Mobile Loading': (DsImageViewerType.mobile, 'loading', true),
-    'Mobile Error': (DsImageViewerType.mobile, 'error', true),
-    'Mobile No Title': (DsImageViewerType.mobile, 'loaded', false),
-    'Desktop Loaded': (DsImageViewerType.desktop, 'loaded', true),
-    'Desktop Loading': (DsImageViewerType.desktop, 'loading', true),
-    'Desktop Error': (DsImageViewerType.desktop, 'error', true),
+  /// The viewer's `Status` and whether it has a title.
+  static const Map<String, (String, bool)> viewerVariants = {
+    'Loaded': ('loaded', true),
+    'Loading': ('loading', true),
+    'Error': ('error', true),
+    'No Title': ('loaded', false),
   };
 
   static List<DsGalleryImage> photos(String status) => [
@@ -223,18 +161,15 @@ abstract final class OverlaysFolder {
   static WidgetbookComponent _imageViewer() => WidgetbookComponent(
     name: 'ImageViewer',
     useCases: [
-      for (final MapEntry(key: variant, value: (type, status, titled))
+      for (final MapEntry(key: variant, value: (status, titled))
           in viewerVariants.entries)
         WidgetbookUseCase(
           name: variant,
           builder: (context) => SizedBox(
-            width: type == DsImageViewerType.desktop
-                ? DsSize.imageViewerMaxWidth
-                : DsSize.referenceWidthMobile,
+            width: DsSize.referenceWidthMobile,
             height: DsSize.referenceWidthMobile * 2,
             child: DsImageViewer(
               title: titled ? viewerTitle : null,
-              type: type,
               images: photos(status),
               errorIllustration: StatusIllustration.serverError,
               onClose: () {},
@@ -242,7 +177,7 @@ abstract final class OverlaysFolder {
           ),
         ),
       WidgetbookUseCase(
-        name: 'Adaptive',
+        name: 'Opened from a button',
         builder: (context) => OverlayLauncher(
           label: open,
           onOpen: (anchor) => DsImageViewer.show(

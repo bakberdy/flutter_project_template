@@ -5,7 +5,7 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Opens the store page in the store app or the browser (Story 101.8, D5).
+/// Opens the store page in the store app or the browser.
 /// `launchUrl` alone answers whether anything could open the URL, so no
 /// separate `canLaunchUrl` query (which needs per-platform declarations)
 /// is made.

@@ -2,61 +2,35 @@ import 'package:design_system/src/common/actions/ds_button.dart';
 import 'package:design_system/src/common/containers/ds_divider.dart';
 import 'package:design_system/src/common/lists/ds_settings_row.dart';
 import 'package:design_system/src/common/overlays/ds_menu_item.dart';
-import 'package:design_system/src/common/overlays/internal/ds_menu_row.dart';
 import 'package:design_system/src/common/overlays/internal/ds_overlay_route.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
-import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:design_system/src/mobile/overlays/ds_bottom_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Figma property `Type` of `Shared/Menu`.
-enum DsMenuType {
-  /// Commands: `Shared/ListItem` rows (48 dp), padding 8, gap 4.
-  actions,
-
-  /// One choice: like [actions], the selected row in `Primary` with a
-  /// check.
-  selection,
-
-  /// The mobile list of a `Mobile/BottomSheet` slot: `Shared/ListItem/
-  /// Settings` rows (56 dp, leading icon), no padding; in a selection
-  /// the selected row shows the check.
-  sheet,
-}
-
-/// `Shared/Menu`: a list of actions or of choices. It has no surface of
-/// its own — [DsMenu.show] places it in a `Shared/Popover` from 840 dp
-/// window width and in a `Mobile/BottomSheet` below it.
+/// A list of commands or of choices for a bottom sheet. It has no surface of
+/// its own: [DsMenu.show] places it in a [DsBottomSheet].
 ///
-/// Actions and Selection are 256–480 wide and hug the longest row; Sheet
-/// fills the width. Arrow keys move between rows. Destructive rows are in
-/// `Error`; no confirmation is added.
+/// Rows are `DsSettingsRow`s. Arrow keys of a hardware keyboard move between
+/// rows. Destructive rows are in `Error`; no confirmation is added.
 class DsMenu extends StatelessWidget {
   const DsMenu({
     required this.items,
-    this.type = DsMenuType.actions,
     this.selection = false,
     this.title,
     super.key,
-  }) : assert(items.length > 0, 'A menu needs items'),
-       assert(
-         !selection || type == DsMenuType.sheet,
-         'selection applies to the Sheet type; use DsMenuType.selection',
-       );
+  }) : assert(items.length > 0, 'A menu needs items');
 
   final List<DsMenuItem> items;
-  final DsMenuType type;
 
-  /// In the Sheet type: rows are choices and the selected one is checked
-  /// (the Actions / Selection types carry this in [type]).
+  /// Rows are choices and the selected one is checked.
   final bool selection;
 
-  /// Figma `Title`; null is `Show Title=false`.
+  /// Heading above the rows; null shows none.
   final String? title;
 
-  /// Opens a menu of [items] in a bottom sheet (a Sheet menu under [title];
+  /// Opens a menu of [items] in a bottom sheet under [title];
   /// [useRootNavigator] lifts it above a nested navigator). Choosing a row
   /// closes the menu, then runs the row's callback. Completes when the menu is
   /// closed.
@@ -73,7 +47,6 @@ class DsMenu extends StatelessWidget {
         DsMenuItem(
           label: item.label,
           icon: item.icon,
-          selectedIcon: item.selectedIcon,
           description: item.description,
           selected: item.selected,
           enabled: item.enabled,
@@ -91,11 +64,7 @@ class DsMenu extends StatelessWidget {
       useRootNavigator: useRootNavigator,
       builder: (context) => DsBottomSheet<void>(
         title: title,
-        child: DsMenu(
-          items: closing(context),
-          type: DsMenuType.sheet,
-          selection: selection,
-        ),
+        child: DsMenu(items: closing(context), selection: selection),
       ),
     );
     chosen?.call();
@@ -104,50 +73,7 @@ class DsMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = this.title;
-    final sheet = type == DsMenuType.sheet;
-    final rows = <Widget>[
-      if (title != null)
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: sheet ? DsSpacing.spacing16 : DsSpacing.spacing0,
-          ),
-          child: Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: context.dsText.titleSmall?.copyWith(
-                color: context.dsColors.onSurface,
-              ),
-            ),
-          ),
-        ),
-      for (final item in items) ...[
-        if (item.separated) const DsDivider(),
-        if (sheet)
-          DsSettingsRow(
-            title: item.label,
-            description: item.description,
-            leadingIcon: item.icon,
-            accessory: selection
-                ? DsSettingsAccessory.check
-                : DsSettingsAccessory.none,
-            selected: selection && item.selected,
-            tone: item.destructive
-                ? DsActionTone.destructive
-                : DsActionTone.normal,
-            enabled: item.enabled,
-            onTap: item.onSelected,
-          )
-        else
-          DsMenuRow(
-            item: item,
-            selection: type == DsMenuType.selection,
-            onTap: item.onSelected,
-          ),
-      ],
-    ];
-
-    final list = Shortcuts(
+    return Shortcuts(
       shortcuts: const {
         SingleActivator(LogicalKeyboardKey.arrowDown): NextFocusIntent(),
         SingleActivator(LogicalKeyboardKey.arrowUp): PreviousFocusIntent(),
@@ -156,22 +82,40 @@ class DsMenu extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: sheet ? DsSpacing.spacing0 : DsSpacing.spacing4,
-          children: rows,
-        ),
-      ),
-    );
-    if (sheet) return list;
-
-    return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minWidth: DsSize.menuMinWidth,
-        maxWidth: DsSize.menuMaxWidth,
-      ),
-      child: IntrinsicWidth(
-        child: Padding(
-          padding: const EdgeInsets.all(DsSpacing.spacing8),
-          child: list,
+          children: [
+            if (title != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: DsSpacing.spacing16,
+                ),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: context.dsText.titleSmall?.copyWith(
+                      color: context.dsColors.onSurface,
+                    ),
+                  ),
+                ),
+              ),
+            for (final item in items) ...[
+              if (item.separated) const DsDivider(),
+              DsSettingsRow(
+                title: item.label,
+                description: item.description,
+                leadingIcon: item.icon,
+                accessory: selection
+                    ? DsSettingsAccessory.check
+                    : DsSettingsAccessory.none,
+                selected: selection && item.selected,
+                tone: item.destructive
+                    ? DsActionTone.destructive
+                    : DsActionTone.normal,
+                enabled: item.enabled,
+                onTap: item.onSelected,
+              ),
+            ],
+          ],
         ),
       ),
     );

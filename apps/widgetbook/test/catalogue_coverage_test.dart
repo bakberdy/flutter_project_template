@@ -2,24 +2,15 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Public widgets of the six barrels that have no use case of their own,
-/// with the reason. Every other public widget (see [_unprefixedWidgets]) must
-/// be named in a `.dart` file under `apps/widgetbook/lib` (CAP-14).
+/// Public widgets of the `design_system` and `shared` barrels that have no
+/// use case of their own, with the reason. Every other public widget (see
+/// [_unprefixedWidgets]) must be named in a `.dart` file under
+/// `apps/widgetbook/lib`.
 const _notInCatalogue = <String, String>{
   'AccountMenu':
-      'Product page removed with the cut; add one back with the shared story.',
-  'AuthHero':
-      'Product page removed with the cut; add one back with the shared story.',
-  'LogoutOptions':
-      'Product page removed with the cut; add one back with the shared story.',
-  'NotificationItem':
-      'Product page removed with the cut; add one back with the shared story.',
-  'OtpLimitDialog':
-      'Product page removed with the cut; add one back with the shared story.',
-  'ProfileHeader':
-      'Product page removed with the cut; add one back with the shared story.',
+      'Unused by any feature module; removed with the shared clean-up.',
   'RegistrationWall':
-      'Product page removed with the cut; add one back with the shared story.',
+      'Unused by any feature module; removed with the shared clean-up.',
   'DsArrowFocusGroup':
       'Keyboard-focus helper without a look of its own; shown through the '
       'shell use cases.',
@@ -48,12 +39,12 @@ const _notInCatalogue = <String, String>{
       'Animation scope of the skeletons; shown in the Skeleton use case.',
 };
 
-/// Public widgets of the six barrels that were never part of the catalogue
-/// check: the infrastructure widgets (listeners, scopes, guards, route
-/// blockers). They never carried the design-system
-/// or product prefix, so the former prefix filter skipped them. The check
+/// Public widgets of the `design_system` and `shared` barrels outside the
+/// catalogue check: the infrastructure widgets (listeners, scopes, guards,
+/// route blockers). They carry neither the design-system nor the product
+/// prefix. The check
 /// selects widgets by the package that declares them, so they are excluded
-/// here by name, with no catalogue page. A name that is no longer a public
+/// here by name, with no catalogue page. A name that is not a public
 /// widget of the barrels fails the test.
 const _unprefixedWidgets = <String, String>{
   'CoreNavigationListener': 'Listener without a look of its own.',
@@ -71,7 +62,7 @@ const _unprefixedWidgets = <String, String>{
 };
 
 void main() {
-  test('every public widget of the six barrels is in the catalogue', () {
+  test('every public widget of the barrels is in the catalogue', () {
     final workspace = _workspaceRoot();
     final allPublic = {
       for (final MapEntry(key: package, value: barrels) in _barrels.entries)
@@ -112,14 +103,14 @@ void main() {
     expect(
       stale,
       isEmpty,
-      reason: 'These _unprefixedWidgets entries are no longer public widgets.',
+      reason: 'These _unprefixedWidgets entries are not public widgets.',
     );
     expect(
       staleAllowed,
       isEmpty,
       reason:
           'These _notInCatalogue entries are now referenced in the '
-          'catalogue or no longer exist; remove them.',
+          'catalogue or do not exist; remove them.',
     );
   });
 }

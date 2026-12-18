@@ -12,9 +12,9 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
 /// Sends a phone-verification code to the number of a signed-in Apple /
-/// Google account (BRQ-01 R6); an incomplete or malformed number fails
-/// with [InvalidPhoneNumberFailure] and sends nothing (A7). A phone that
-/// is verified already is an outcome, not an error (Story 101.4, D5).
+/// Google account; an incomplete or malformed number fails
+/// with [InvalidPhoneNumberFailure] and sends nothing. A phone that
+/// is verified already is an outcome, not an error.
 @lazySingleton
 class RequestPhoneVerificationCodeUseCase
     extends UseCase<PhoneCodeRequestOutcome, PhoneNumber> {

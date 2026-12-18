@@ -69,7 +69,7 @@ void main() {
     expect(useCases['FilterGroup'], ['Default']);
   });
 
-  /// Checks that each use case renders its Figma variant.
+  /// Checks that each use case renders its variant.
   final variants = <String, void Function(WidgetTester, String)>{
     for (final MapEntry(key: name, value: selection)
         in SelectionFolder.checkboxVariants.entries)

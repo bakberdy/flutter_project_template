@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// A sent sign-in code (contract `AuthSmsCodeResponse`, BRQ-01 R7).
+/// A sent sign-in code.
 class SmsCodeRequest extends Equatable {
   const SmsCodeRequest({
     required this.otpRequestId,

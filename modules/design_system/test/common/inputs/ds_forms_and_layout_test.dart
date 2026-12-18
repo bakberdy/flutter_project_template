@@ -230,7 +230,7 @@ void main() {
           if (name != 'OtpResend' &&
               name != 'CountryList' &&
               name != 'FormGroup') {
-            // Fill to the parent within the Figma 280–840.
+            // Fill to the parent within the minimum and maximum field width.
             expect(size.width, width.clamp(280, 840));
           }
         });

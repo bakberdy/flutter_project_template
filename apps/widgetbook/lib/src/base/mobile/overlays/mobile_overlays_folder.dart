@@ -3,10 +3,9 @@ import 'package:design_system/ui_mobile.dart';
 import 'package:design_system_widgetbook/src/base/common/overlays/overlay_launcher.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Base / Mobile / Overlays`: `Mobile/BottomSheet` and
-/// `Mobile/PermissionDialog` of page `03 — Base · Mobile`, one use case per
-/// Figma variant; each opens from a button in the stage. Sample texts are
-/// catalogue content, not app text.
+/// `Base / Mobile / Overlays`: the bottom sheet and the permission dialog,
+/// one use case per variant; each opens from a button in the stage. Sample
+/// texts are catalogue content, not app text.
 abstract final class MobileOverlaysFolder {
   static const String name = 'Overlays';
 
@@ -16,33 +15,32 @@ abstract final class MobileOverlaysFolder {
     'PermissionDialog',
   ];
 
-  static const String open = 'Открыть';
+  static const String open = 'Open';
 
-  static const String title = 'Управление встречей';
+  static const String title = 'Manage item';
 
   static const String text =
-      'Здесь можно разместить форму, подробности встречи или другую '
-      'информацию.';
+      'A form, details or any other content can go here.';
 
-  static const String alertTitle = 'Удалить встречу?';
+  static const String alertTitle = 'Delete this item?';
 
   static const String alertText =
-      'Участники получат уведомление об отмене. Это действие нельзя отменить.';
+      'The item and its data are removed. This cannot be undone.';
 
-  static const String primary = 'Подтвердить';
+  static const String primary = 'Confirm';
 
-  static const String secondary = 'Отмена';
+  static const String secondary = 'Cancel';
 
-  static const String permissionTitle = 'Разрешить Example доступ к камере?';
+  static const String permissionTitle = 'Allow camera access?';
 
   static const String permissionText =
-      'Камера нужна, чтобы отсканировать QR встречи.';
+      'The camera is needed to scan a QR code.';
 
-  static const String allow = 'Разрешить';
+  static const String allow = 'Allow';
 
-  static const String notNow = 'Не сейчас';
+  static const String notNow = 'Not now';
 
-  /// Figma `Size` × `Type` × `Tone` of `Mobile/BottomSheet`.
+  /// The bottom sheet's size × type × tone.
   static const Map<
     String,
     (DsBottomSheetSize, DsBottomSheetType, DsOverlayTone)

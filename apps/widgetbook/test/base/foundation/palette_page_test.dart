@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/pump_page.dart';
 
-/// Figma name -> (light hex, dark hex), typed from `token-mapping.md`.
+/// Token name -> (light hex, dark hex).
 const _expected = <String, (String, String)>{
   'Schemes/Primary': ('#181818', '#F5F5F5'),
   'Schemes/On Primary': ('#FFFFFF', '#181818'),

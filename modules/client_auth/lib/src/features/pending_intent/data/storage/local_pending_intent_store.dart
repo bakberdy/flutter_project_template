@@ -8,7 +8,7 @@ import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
 /// Keeps the pending intent in the [LocalStorage] of the device as one JSON
-/// value with its saving time (BRQ-01 R4, A5; Story 101.7, D1, D2).
+/// value with its saving time.
 ///
 /// An intent older than [lifetime] or unreadable is removed when read and
 /// reads as empty.
@@ -18,7 +18,7 @@ class LocalPendingIntentStore implements PendingIntentStore {
 
   static const key = 'pending_intent';
 
-  /// How long an intent stays valid (A5).
+  /// How long an intent stays valid.
   static const lifetime = Duration(hours: 24);
 
   final LocalStorage _storage;
@@ -71,19 +71,10 @@ class LocalPendingIntentStore implements PendingIntentStore {
 
   static Map<String, Object?> _encode(PendingIntent intent) => switch (intent) {
     PendingTabDestination(:final tab) => {'kind': 'tab', 'tab': tab.name},
-    PendingProfileDestination(:final userId) => {
-      'kind': 'profile',
-      'user_id': userId,
-    },
-    PendingRequestDestination(:final requestId) => {
-      'kind': 'request',
-      'request_id': requestId,
-    },
-    PendingAction(:final type, :final eventId, :final token) => {
+    PendingAction(:final type, :final argument) => {
       'kind': 'action',
       'type': type,
-      'event_id': eventId,
-      'token': token,
+      'argument': argument,
     },
   };
 
@@ -99,12 +90,9 @@ class LocalPendingIntentStore implements PendingIntentStore {
         'tab' => PendingDestination.tab(
           ClientMainTab.values.byName(json['tab'] as String),
         ),
-        'profile' => PendingDestination.profile(json['user_id'] as String),
-        'request' => PendingDestination.request(json['request_id'] as String),
         'action' => PendingAction(
           type: json['type'] as String,
-          eventId: json['event_id'] as String?,
-          token: json['token'] as String?,
+          argument: json['argument'] as String?,
         ),
         _ => null,
       };

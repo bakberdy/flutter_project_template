@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
 /// The number belongs to another account: confirm linking this sign-in
-/// to it (BRQ-01 A12, AC8, Story 101.4 D6). Confirm signs in to that
+/// to it. Confirm signs in to that
 /// account and ends the flow as verified; Cancel ends it unverified. An
 /// expired link starts the verification again; a refused link ends it.
 @RoutePage()
