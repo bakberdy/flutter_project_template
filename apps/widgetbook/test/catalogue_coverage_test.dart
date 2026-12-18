@@ -15,8 +15,7 @@ const _notInCatalogue = <String, String>{
       'Keyboard-focus helper without a look of its own; shown through the '
       'shell use cases.',
   'DsAuthHeroArt': 'Art of the AuthHero; shown in the AuthHero use case.',
-  'DsCoverArt':
-      'Default profile cover art; shown in the ProfileHeader use case.',
+  'DsCoverArt': 'Default cover art; no feature module uses it.',
   'DsRecoloredSvg':
       'Recolouring picture inside DsIllustration, DsAuthHeroArt and '
       'DsCoverArt; shown through them.',

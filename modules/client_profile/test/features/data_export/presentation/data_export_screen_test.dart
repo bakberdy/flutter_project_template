@@ -79,7 +79,7 @@ void main() {
   testWidgets('with no export: explains and offers a request', (tester) async {
     await pump(tester, loaded());
 
-    expect(find.textContaining('15 working days'), findsOneWidget);
+    expect(find.textContaining('prepared as a file'), findsOneWidget);
     await tester.tap(button('Request a copy'));
     await tester.pump();
 

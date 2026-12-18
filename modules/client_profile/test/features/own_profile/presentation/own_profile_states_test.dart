@@ -1,14 +1,14 @@
 // The own profile screen states: first load, offline, error with Retry, a
-// refresh that fails, the guest, the entries to Edit and Settings, words and
-// layout, in the Profile tab composition (`OwnProfileHost`).
+// refresh that fails, words and layout, in the Profile tab composition
+// (`OwnProfileHost`).
 import 'package:client_profile/client_profile.dart';
+import 'package:client_profile/src/features/own_profile/presentation/widgets/account_header.dart';
 import 'package:client_profile/src/features/own_profile/presentation/widgets/own_profile_skeleton.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart' show sl;
 import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared/shared.dart';
 
 import '../support/own_profile_host.dart';
 import '../support/profile_ui_finders.dart';
@@ -21,7 +21,7 @@ Future<ClientTestRouter> _pump(
   WidgetTester tester, {
   Locale locale = const Locale('en'),
   ClientViewer viewer = _owner,
-  void Function(FakeProfileServer server)? seed,
+  void Function(SampleAccountState account)? seed,
   void Function(FakeCallControl calls)? before,
   Size size = const Size(360, 1600),
   double textScale = 1,
@@ -29,13 +29,11 @@ Future<ClientTestRouter> _pump(
   final env = await ClientFakeEnvironment.create(viewer: viewer);
   addTearDown(env.dispose);
   _l10n = await ClientProfileLocalizations.delegate.load(locale);
-  (seed ?? (server) => server.seedOwn())(
-    sl<FakeProfileServer>(),
-  );
+  seed?.call(sl<SampleAccountState>());
   before?.call(FakeCallControl.instance);
   return pumpClientRoutes(
     tester,
-    routes: [ownProfileHostRoute, profileEditorHostRoute],
+    routes: [ownProfileHostRoute],
     path: OwnProfileTestPaths.host,
     locale: locale,
     size: size,
@@ -46,52 +44,19 @@ Future<ClientTestRouter> _pump(
 Finder _retry() => find.widgetWithText(DsButton, _l10n.ownProfileRetry);
 
 void main() {
-  group('who opens the own profile', () {
-    testWidgets('a guest gets no profile field: the 401 is an error state', (
-      tester,
-    ) async {
-      await _pump(tester, viewer: ClientViewer.guest);
-      // The Profile tab shows the registration wall to a guest before this
-      // screen exists (apps/client_app); the module itself must still never
-      // show a profile without a session.
-      expect(find.byType(ProfileHeader), findsNothing);
-      expect(find.byType(DsAnswerPage), findsOneWidget);
-    });
-  });
-
-  group('entries on the profile', () {
-    testWidgets('Edit opens the profile editor', (tester) async {
-      await _pump(tester);
-      await tester.tap(find.widgetWithText(DsButton, _l10n.ownProfileEdit));
-      await settleClient(tester);
-      expect(find.text(_l10n.profileEditTitle), findsOneWidget);
-    });
-
-    testWidgets('Settings is an icon button of the header', (tester) async {
-      final shell = await _pump(tester);
-      await tester.tap(
-        find.byWidgetPredicate(
-          (widget) => widget is DsIconButton && widget.icon == DsIcons.settings,
-        ),
-      );
-      await settleClient(tester);
-      expect(shell.pushedPaths, [OwnProfileTestPaths.settings]);
-    });
-  });
-
   group('load states', () {
     testWidgets('the first load shows the skeleton and no profile', (
       tester,
     ) async {
       await _pump(
         tester,
-        before: (calls) => calls.hold(FakeOwnProfileRemoteDataSource.getOp),
+        before: (calls) => calls.hold(SampleOwnProfileRemoteDataSource.getOp),
       );
       expect(find.byType(OwnProfileSkeleton), findsOneWidget);
-      expect(find.byType(ProfileHeader), findsNothing);
-      FakeCallControl.instance.release(FakeOwnProfileRemoteDataSource.getOp);
+      expect(find.byType(AccountHeader), findsNothing);
+      FakeCallControl.instance.release(SampleOwnProfileRemoteDataSource.getOp);
       await settleClient(tester);
-      expect(find.byType(ProfileHeader), findsOneWidget);
+      expect(find.byType(AccountHeader), findsOneWidget);
       expect(find.byType(OwnProfileSkeleton), findsNothing);
     });
 
@@ -101,11 +66,11 @@ void main() {
       await _pump(
         tester,
         before: (calls) =>
-            calls.failNextOffline(FakeOwnProfileRemoteDataSource.getOp),
+            calls.failNextOffline(SampleOwnProfileRemoteDataSource.getOp),
       );
       expect(find.text(_l10n.ownProfileOfflineTitle), findsOneWidget);
       expect(_retry(), findsOneWidget);
-      expect(find.byType(ProfileHeader), findsNothing);
+      expect(find.byType(AccountHeader), findsNothing);
     });
 
     testWidgets('a server error shows the error state with Retry', (
@@ -113,7 +78,8 @@ void main() {
     ) async {
       await _pump(
         tester,
-        before: (calls) => calls.failNext(FakeOwnProfileRemoteDataSource.getOp),
+        before: (calls) =>
+            calls.failNext(SampleOwnProfileRemoteDataSource.getOp),
       );
       expect(find.text(_l10n.ownProfileErrorTitle), findsOneWidget);
       expect(_retry(), findsOneWidget);
@@ -123,7 +89,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester);
-      FakeCallControl.instance.failNext(FakeOwnProfileRemoteDataSource.getOp);
+      FakeCallControl.instance.failNext(SampleOwnProfileRemoteDataSource.getOp);
       await tester.fling(
         find.byType(CustomScrollView),
         const Offset(0, 500),
@@ -131,10 +97,10 @@ void main() {
       );
       await settleClient(tester);
       expect(
-        FakeCallControl.instance.calls(FakeOwnProfileRemoteDataSource.getOp),
+        FakeCallControl.instance.calls(SampleOwnProfileRemoteDataSource.getOp),
         2,
       );
-      expect(find.byType(ProfileHeader), findsOneWidget);
+      expect(find.byType(AccountHeader), findsOneWidget);
       expect(find.byType(DsAnswerPage), findsNothing);
       expect(findSnackbar(), findsOneWidget);
     });
@@ -143,7 +109,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester);
-      sl<FakeProfileServer>().own.displayName = 'Dana Ospan';
+      sl<SampleAccountState>().displayName = 'Dana Ospan';
       await tester.fling(
         find.byType(CustomScrollView),
         const Offset(0, 500),
@@ -159,29 +125,29 @@ void main() {
       await _pump(
         tester,
         before: (calls) =>
-            calls.failNextOffline(FakeOwnProfileRemoteDataSource.getOp),
+            calls.failNextOffline(SampleOwnProfileRemoteDataSource.getOp),
       );
       await expectActionLoadsOnItsButton(
         tester,
         button: _retry(),
-        operation: FakeOwnProfileRemoteDataSource.getOp,
+        operation: SampleOwnProfileRemoteDataSource.getOp,
       );
-      expect(find.byType(ProfileHeader), findsOneWidget);
+      expect(find.byType(AccountHeader), findsOneWidget);
     });
 
     testWidgets('a retry that fails again', (tester) async {
       await _pump(
         tester,
         before: (calls) =>
-            calls.failNextOffline(FakeOwnProfileRemoteDataSource.getOp),
+            calls.failNextOffline(SampleOwnProfileRemoteDataSource.getOp),
       );
       await expectActionLoadsOnItsButton(
         tester,
         button: _retry(),
-        operation: FakeOwnProfileRemoteDataSource.getOp,
+        operation: SampleOwnProfileRemoteDataSource.getOp,
         failWith: (statusCode: 500, errorCode: 'INTERNAL_ERROR'),
       );
-      expect(find.byType(ProfileHeader), findsNothing);
+      expect(find.byType(AccountHeader), findsNothing);
     });
   });
 
@@ -192,15 +158,14 @@ void main() {
     ) async {
       final env = await ClientFakeEnvironment.create(viewer: _owner);
       addTearDown(env.dispose);
-      sl<FakeProfileServer>().seedOwn(
-        displayName: 'Aliya-Gulnara Zhaksylykova-Bekmuratkyzy',
-      );
+      sl<SampleAccountState>().displayName =
+          'Aliya-Gulnara Zhaksylykova-Bekmuratkyzy';
       await layout.pump(
         tester,
-        routes: [ownProfileHostRoute, profileEditorHostRoute],
+        routes: [ownProfileHostRoute],
         path: OwnProfileTestPaths.host,
       );
-      expect(find.byType(ProfileHeader), findsOneWidget);
+      expect(find.byType(AccountHeader), findsOneWidget);
     });
   });
 }

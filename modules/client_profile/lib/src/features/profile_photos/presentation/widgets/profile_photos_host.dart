@@ -1,79 +1,63 @@
 import 'dart:async';
 
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
-import 'package:client_profile/src/common/presentation/helpers/profile_media.dart';
 import 'package:client_profile/src/common/presentation/models/own_profile_photos.dart';
-import 'package:client_profile/src/features/profile_photos/domain/entities/profile_photo.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
+import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/widgets/photo_access_denied_screen.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/widgets/photo_action_sheet.dart';
-import 'package:client_profile/src/features/profile_photos/presentation/widgets/photo_description_sheet.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The avatar actions of the own profile: a tap on the avatar opens the
-/// action sheet, or the device picker straight away
-/// when there is no photo. The new photo shows at once with upload progress;
-/// results are told in Snackbars ("Photo updated", "Photo removed" with
-/// "Undo"); a denied library opens a full-screen state. Needs a
-/// [ProfilePhotosBloc] above it. It does not know the profile screen:
-/// [photoOf] tells the photo now shown and [builder] draws the profile with
-/// the `OwnProfilePhotos` to wire in.
+/// The avatar actions of the own profile: the change button opens the action
+/// sheet. The new photo shows at once; the button that started the upload
+/// shows its loading state, and results are told in Snackbars ("Photo
+/// updated", "Photo removed"). A denied library or camera opens a full-screen
+/// state. Needs a [ProfilePhotosBloc] above it. It does not know the account
+/// page: [hasPhoto] tells whether a photo is shown and [builder] draws the
+/// page with the `OwnProfilePhotos` to wire in.
 class ProfilePhotosHost extends StatelessWidget {
   const ProfilePhotosHost({
-    required this.photoOf,
+    required this.hasPhoto,
     required this.builder,
     super.key,
   });
 
-  /// The photo now on the profile; null when there is none.
-  final ProfilePhoto? Function() photoOf;
+  /// Whether the profile has a photo now.
+  final bool Function() hasPhoto;
 
   final Widget Function(BuildContext context, OwnProfilePhotos photos) builder;
 
-  void _change(BuildContext context) => context.read<ProfilePhotosBloc>().add(
-    ProfilePhotosEvent.changeRequested(
-      editorTitle: context.l10n.photoEditorTitle,
-    ),
-  );
+  void _change(BuildContext context, PhotoSource source) =>
+      context.read<ProfilePhotosBloc>().add(
+        ProfilePhotosEvent.changeRequested(
+          source: source,
+          editorTitle: context.l10n.photoEditorTitle,
+        ),
+      );
 
   Future<void> _onTap(BuildContext context) async {
     final bloc = context.read<ProfilePhotosBloc>();
     // One action at a time.
     if (bloc.state.uploading) return;
-    final photo = bloc.state.hidden ? null : photoOf();
-    if (photo == null) {
-      _change(context);
-      return;
-    }
-    final action = await PhotoActionSheet.show(context);
+    final action = await PhotoActionSheet.show(
+      context,
+      hasPhoto: !bloc.state.hidden && hasPhoto(),
+    );
     if (action == null || !context.mounted) return;
     switch (action) {
-      case PhotoAction.change:
-        _change(context);
-      case PhotoAction.describe:
-        await _describe(context, photo);
+      case PhotoAction.library:
+        _change(context, PhotoSource.library);
+      case PhotoAction.camera:
+        _change(context, PhotoSource.camera);
       case PhotoAction.remove:
-        bloc.add(ProfilePhotosEvent.removeRequested(mediaId: photo.mediaId));
+        bloc.add(const ProfilePhotosEvent.removeRequested());
     }
-  }
-
-  Future<void> _describe(BuildContext context, ProfilePhoto photo) async {
-    final mediaId = photo.mediaId;
-    if (mediaId == null) return;
-    final l10n = context.l10n;
-    await PhotoDescriptionSheet.show(
-      context,
-      bloc: context.read<ProfilePhotosBloc>(),
-      mediaId: mediaId,
-      current: photo.altText,
-      title: l10n.photoDescribe,
-    );
   }
 
   void _onOutcome(BuildContext context, ProfilePhotosState state) {
@@ -81,37 +65,13 @@ class ProfilePhotosHost extends StatelessWidget {
     final bloc = context.read<ProfilePhotosBloc>();
     switch (state.outcome) {
       case PhotoUpdated():
-        final old = photoOf();
-        if (old != null) {
-          profileImageProvider(
-            context,
-            old.url,
-            logicalWidth: 128,
-          )?.evict().ignore();
-        }
         DsSnackbar.show(
           context,
           message: l10n.photoUpdated,
           tone: DsSnackbarTone.success,
         );
-      case PhotoRemoved(:final mediaId):
-        DsSnackbar.show(
-          context,
-          message: l10n.photoRemoved,
-          actionLabel: mediaId == null ? null : l10n.photoUndo,
-          showTimer: true,
-          onAction: mediaId == null
-              ? null
-              : () => bloc.add(
-                  ProfilePhotosEvent.undoRequested(mediaId: mediaId),
-                ),
-        );
-      case PhotoDescribed():
-        DsSnackbar.show(
-          context,
-          message: l10n.photoDescriptionSaved,
-          tone: DsSnackbarTone.success,
-        );
+      case PhotoRemoved():
+        DsSnackbar.show(context, message: l10n.photoRemoved);
       case PhotoAccessDenied():
         Navigator.of(context, rootNavigator: true).push<void>(
           MaterialPageRoute<void>(
@@ -152,10 +112,10 @@ class ProfilePhotosHost extends StatelessWidget {
         return builder(
           context,
           OwnProfilePhotos(
-            upload: state.uploading ? ProfileUpload.avatar : ProfileUpload.none,
+            uploading: state.uploading,
             uploadProgress: state.progress,
             hideAvatar: state.hidden,
-            onAvatarTap: () => unawaited(_onTap(context)),
+            onChangeTap: () => unawaited(_onTap(context)),
           ),
         );
       },

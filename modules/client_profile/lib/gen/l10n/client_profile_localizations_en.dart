@@ -12,9 +12,6 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   ClientProfileLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get logout => 'Log out';
-
-  @override
   String get dismiss => 'Dismiss';
 
   @override
@@ -28,20 +25,17 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   String get profileEditDiscardChangesTitle => 'Leave without saving?';
 
   @override
-  String get profileEditLogout => 'Log out';
-
-  @override
   String get profileEditTitle => 'Edit Profile';
 
   @override
-  String get revokeSession => 'Revoke';
+  String get revokeSession => 'End session';
 
   @override
   String get revokeSessionDialogMessage =>
-      'This device will need to sign in again.';
+      'That device will need to sign in again.';
 
   @override
-  String get revokeSessionDialogTitle => 'Revoke this session?';
+  String get revokeSessionDialogTitle => 'End this session?';
 
   @override
   String get sessionsRetry => 'Try again';
@@ -58,11 +52,7 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   String get accountRestrictedSuspendedTitle => 'Your account is suspended';
 
   @override
-  String get accountRestrictedBannedTitle => 'Your account is banned';
-
-  @override
-  String get accountRestrictedGenericReason =>
-      'A moderator restricted your account.';
+  String get accountRestrictedBannedTitle => 'Your account is blocked';
 
   @override
   String accountRestrictedUntil(DateTime date) {
@@ -126,9 +116,6 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   String get ownProfileRetry => 'Try again';
 
   @override
-  String get ownProfileEdit => 'Edit';
-
-  @override
   String get profileEditorSaved => 'Saved';
 
   @override
@@ -156,16 +143,13 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
 
   @override
   String get profileEditorNameNotAllowed =>
-      'This name is not allowed by the community rules. Choose another one.';
+      'This name cannot be used. Choose another one.';
 
   @override
   String get photoSheetAvatarTitle => 'Profile photo';
 
   @override
   String get photoChange => 'Change photo';
-
-  @override
-  String get photoDescribe => 'Photo description';
 
   @override
   String get photoRemove => 'Remove photo';
@@ -180,23 +164,6 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   String get photoRemoved => 'Photo removed';
 
   @override
-  String get photoUndo => 'Undo';
-
-  @override
-  String get photoDescriptionLabel => 'Description';
-
-  @override
-  String photoDescriptionHelper(int max) {
-    return 'Up to $max characters. Screen readers read it aloud.';
-  }
-
-  @override
-  String get photoDescriptionSave => 'Save';
-
-  @override
-  String get photoDescriptionSaved => 'Description saved';
-
-  @override
   String get photoErrorTooLarge =>
       'The photo is larger than 10 MB. Choose a smaller one.';
 
@@ -204,11 +171,11 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   String get photoErrorFormat => 'Use a JPEG, PNG or HEIC photo.';
 
   @override
-  String get photoAccessTitle => 'Allow access to your photos';
+  String get photoAccessTitle => 'Allow access';
 
   @override
   String get photoAccessDescription =>
-      'The app needs access to your photo library to set a photo. Your profile has not changed.';
+      'The app needs access to your photos or camera to set a profile photo. Your profile has not changed.';
 
   @override
   String get photoAccessOpenSettings => 'Open settings';
@@ -221,9 +188,6 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
 
   @override
   String get sessionsPlatformAndroid => 'Android';
-
-  @override
-  String get sessionsPlatformWeb => 'Web';
 
   @override
   String get sessionsOthersEmptyTitle => 'No other devices';
@@ -267,12 +231,18 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
 
   @override
   String deleteAccountErasure(int days) {
-    return 'Your personal data is erased within $days working days at the latest. You are signed out at once and cannot sign in again.';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Your personal data is erased within $_temp0 at the latest. You are signed out at once and cannot sign in again.';
   }
 
   @override
   String get deleteAccountDeletedUser =>
-      'Other people will see your profile as \"Deleted user\".';
+      'Your profile, photo and device list are deleted.';
 
   @override
   String get deleteAccountAction => 'Delete account';
@@ -297,7 +267,7 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
 
   @override
   String get dataExportIntro =>
-      'You can get a copy of your data: your profile and consents. It is prepared as a file, usually within a day and at the latest in 15 working days.';
+      'You can get a copy of your data. It is prepared as a file, which can take a while.';
 
   @override
   String dataExportPreparing(String requested, String due) {
@@ -306,7 +276,7 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
 
   @override
   String dataExportReady(String expires) {
-    return 'Ready. The link in the app works until $expires.';
+    return 'Ready. You can download it until $expires.';
   }
 
   @override
@@ -346,7 +316,7 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   String get dataExportContentsHeader => 'What will be in the file';
 
   @override
-  String get dataExportContentProfile => 'Profile and consents';
+  String get dataExportContentProfile => 'Profile and account details';
 
   @override
   String get dataExportContentsFooter =>
@@ -387,4 +357,48 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
 
   @override
   String get profileSettings => 'Settings';
+
+  @override
+  String get accountSignedInWithApple => 'Signed in with Apple';
+
+  @override
+  String get accountSignedInWithGoogle => 'Signed in with Google';
+
+  @override
+  String get accountEditProfile => 'Edit profile';
+
+  @override
+  String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountSignOutDialogTitle => 'Sign out?';
+
+  @override
+  String get accountSignOutDialogMessage =>
+      'You will need to sign in again to use your account.';
+
+  @override
+  String get photoFromLibrary => 'Choose from library';
+
+  @override
+  String get photoFromCamera => 'Take a photo';
+
+  @override
+  String photoUploading(int percent) {
+    return 'Uploading photo, $percent%';
+  }
+
+  @override
+  String get accountRestrictedMessage =>
+      'Access to this account is limited for now.';
+
+  @override
+  String get accountRestrictedContactSupport => 'Contact support';
+
+  @override
+  String get accountRestrictedContactFailed =>
+      'Could not open the contact. Try again later.';
+
+  @override
+  String get sessionsPlatformOther => 'Other device';
 }

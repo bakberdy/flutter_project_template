@@ -68,6 +68,7 @@ check:
 	$(DART) run tool/validation/check_hardcoded_ui_strings.dart
 	$(DART) run tool/validation/check_design_tokens.dart
 	$(DART) run tool/validation/check_brand.dart
+	$(DART) run tool/validation/check_leftovers.dart
 
 client-dev:
 	$(WARN_IF_CONFIG_STALE)

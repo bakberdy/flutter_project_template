@@ -1,3 +1,4 @@
+import 'package:client_profile/src/common/domain/local_account_data.dart';
 import 'package:client_profile/src/features/delete_account/domain/entities/deletion_reason.dart';
 import 'package:client_profile/src/features/delete_account/domain/repositories/account_deletion_repository.dart';
 import 'package:client_profile/src/features/delete_account/domain/usecases/load_deletion_preview_use_case.dart';
@@ -6,15 +7,19 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared/shared.dart';
 
 import '../support/deletion_fixtures.dart';
 
 class _MockRepo extends Mock implements AccountDeletionRepository {}
 
+class _MockLocalData extends Mock implements LocalAccountData {}
+
 class _MockAnalyticsProvider extends Mock implements AnalyticsProvider {}
 
 void main() {
   late _MockRepo repo;
+  late _MockLocalData localData;
   late _MockAnalyticsProvider analytics;
 
   setUpAll(() {
@@ -24,6 +29,8 @@ void main() {
 
   setUp(() {
     repo = _MockRepo();
+    localData = _MockLocalData();
+    when(localData.clear).thenAnswer((_) async => const Right(unit));
     analytics = _MockAnalyticsProvider();
     when(() => analytics.track(any())).thenAnswer((_) async {});
     Analytics.initialize([analytics]);
@@ -56,7 +63,11 @@ void main() {
         () => repo.request(any()),
       ).thenAnswer((_) async => Right(requested));
 
-      final result = await SubmitAccountDeletionUseCase(repo)(reason);
+      final result = await SubmitAccountDeletionUseCase(
+        repo,
+        localData,
+        SignOutHooks(),
+      )(reason);
 
       expect(result.toOption().toNullable(), requested);
       verify(() => repo.request(reason)).called(1);
@@ -68,11 +79,45 @@ void main() {
       () => repo.request(any()),
     ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
 
-    final result = await SubmitAccountDeletionUseCase(repo)(
-      DeletionReason.userRequest,
-    );
+    final result =
+        await SubmitAccountDeletionUseCase(repo, localData, SignOutHooks())(
+          DeletionReason.userRequest,
+        );
 
     expect(result.isLeft(), isTrue);
     verify(() => analytics.track(any())).called(1);
+    verifyNever(localData.clear);
   });
+
+  test('a deletion that went through clears the data on the device', () async {
+    when(
+      () => repo.request(any()),
+    ).thenAnswer((_) async => Right(requested));
+
+    await SubmitAccountDeletionUseCase(repo, localData, SignOutHooks())(
+      DeletionReason.userRequest,
+    );
+
+    verify(localData.clear).called(1);
+  });
+
+  test(
+    'a device that cannot clear itself does not fail the deletion',
+    () async {
+      when(
+        () => repo.request(any()),
+      ).thenAnswer((_) async => Right(requested));
+      when(localData.clear).thenAnswer(
+        (_) async => const Left(UnknownFailure(source: 't')),
+      );
+
+      final result = await SubmitAccountDeletionUseCase(
+        repo,
+        localData,
+        SignOutHooks(),
+      )(DeletionReason.userRequest);
+
+      expect(result.isRight(), isTrue);
+    },
+  );
 }

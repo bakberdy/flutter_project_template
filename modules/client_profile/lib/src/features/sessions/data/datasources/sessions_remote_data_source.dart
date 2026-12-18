@@ -1,28 +1,19 @@
-import 'package:client_profile/src/features/sessions/data/api/sessions_api.dart';
-import 'package:injectable/injectable.dart';
+import 'package:client_profile/src/common/data/models/session_record.dart';
 
-/// The sessions operations of the generated `/v1` client.
+/// Where the account is signed in.
+///
+/// Both operations need a signed-in session. A failure is an exception the
+/// repository maps with `toFailure`: an `ApiException` for a refused or lost
+/// request.
 abstract interface class SessionsRemoteDataSource {
-  Future<AuthSessionPageResponse> list();
+  /// Every active session of the account, the one of this device marked with
+  /// `isCurrent`. Most accounts have a handful, so one page is enough; the
+  /// repository sorts them. Throws when the request fails.
+  Future<List<SessionRecord>> list();
 
+  /// Ends the session [sessionId]; that device is signed out. Throws an
+  /// `ApiException` carrying the error code `SESSION_NOT_FOUND` when the
+  /// session is already gone (the use case treats that as done) and any other
+  /// `ApiException` when the request fails.
   Future<void> revoke(String sessionId);
-}
-
-@Singleton(as: SessionsRemoteDataSource)
-class SessionsRemoteDataSourceImpl implements SessionsRemoteDataSource {
-  SessionsRemoteDataSourceImpl(this._api);
-
-  /// Most people have a handful of devices; one page of this size holds them.
-  static const pageSize = 100;
-
-  final SessionsApi _api;
-
-  @override
-  Future<AuthSessionPageResponse> list() =>
-      _api.auth.authListSessions(pageNumber: 1, limit: pageSize);
-
-  @override
-  Future<void> revoke(String sessionId) async {
-    await _api.auth.authRevokeSession(sessionId: sessionId);
-  }
 }

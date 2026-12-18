@@ -20,10 +20,8 @@ import 'package:client_auth/src/features/registration/data/datasources/legal_doc
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart';
 import 'package:client_auth/src/features/registration/data/datasources/sample_legal_documents_data_source.dart';
 import 'package:client_auth/src/features/registration/data/datasources/sample_registration_data_source.dart';
-import 'package:client_profile/src/features/profile/data/datasources/user_profile_remote_data_source.dart';
 import 'package:client_test_support/src/client_auth/fake_device_info_service.dart';
 import 'package:client_test_support/src/client_auth/fake_store_opener.dart';
-import 'package:client_test_support/src/client_auth/fake_user_profile_remote_data_source.dart';
 import 'package:client_test_support/src/client_auth/sample_viewer_bridge.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_aware_get_it_helper.dart';
@@ -43,7 +41,6 @@ export 'package:client_auth/src/features/registration/data/datasources/sample_le
 export 'package:client_auth/src/features/registration/data/datasources/sample_registration_data_source.dart';
 export 'package:client_test_support/src/client_auth/fake_device_info_service.dart';
 export 'package:client_test_support/src/client_auth/fake_store_opener.dart';
-export 'package:client_test_support/src/client_auth/fake_user_profile_remote_data_source.dart';
 export 'package:client_test_support/src/client_auth/sample_viewer_bridge.dart';
 
 /// Registers what `client_auth` needs in an environment: the module's own
@@ -54,7 +51,6 @@ export 'package:client_test_support/src/client_auth/sample_viewer_bridge.dart';
 ///
 /// Besides the samples:
 ///
-/// - `UserProfileRemoteDataSource` (the current user, sign-out): the viewer;
 /// - the device-side seams, since the plugins are not mocked:
 ///   `AppleIdentityProvider`, `GoogleIdentityProvider` (Apple is not offered
 ///   until a test sets `available`), `StoreOpener` and the `DeviceInfoService`
@@ -63,11 +59,6 @@ export 'package:client_test_support/src/client_auth/sample_viewer_bridge.dart';
 /// Called by `ClientFakeEnvironment.create` BEFORE the modules start.
 Future<void> registerClientAuthFakes(GetIt sl) async {
   final session = sl<ClientViewerSession>();
-  await registerFake<UserProfileRemoteDataSource>(
-    sl,
-    FakeUserProfileRemoteDataSource(session),
-  );
-
   // The plugins behind the device label answer nothing in a test.
   await registerFake<DeviceInfoService>(sl, FakeDeviceInfoService());
 

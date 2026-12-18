@@ -41,8 +41,15 @@ class FakePhotoSelector implements PhotoSelector {
   /// How many times the picker was opened.
   int openedCount = 0;
 
+  /// The sources the picker was opened with, oldest first.
+  final List<PhotoSource> sources = [];
+
   @override
-  FutureEither<AppPickedFile?> select({required String editorTitle}) async {
+  FutureEither<AppPickedFile?> select({
+    required PhotoSource source,
+    required String editorTitle,
+  }) async {
+    sources.add(source);
     await FakeCallControl.instance.enter(selectOp);
     openedCount++;
     return switch (next) {

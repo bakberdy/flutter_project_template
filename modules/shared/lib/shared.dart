@@ -53,7 +53,6 @@ export 'src/features/auth/presentation/widgets/common/otp_limit_dialog.dart';
 export 'src/features/notifications/domain/contracts/notification_unread_tracker.dart';
 export 'src/features/notifications/presentation/widgets/common/notification_item.dart';
 export 'src/features/preferences/domain/entities/user_preferences.dart';
-export 'src/features/profile/presentation/widgets/common/profile_header.dart';
 export 'src/features/shell/domain/contracts/main_tab_reselection.dart';
 export 'src/features/shell/domain/contracts/pending_action_registry.dart';
 export 'src/features/shell/domain/contracts/pending_intent_store.dart';

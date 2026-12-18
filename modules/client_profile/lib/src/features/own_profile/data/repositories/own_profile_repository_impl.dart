@@ -22,8 +22,8 @@ class OwnProfileRepositoryImpl implements OwnProfileRepository {
           await error.toFailure(source: '$runtimeType.getOwnProfile'),
         );
       }
-      // A response that does not match the contract (generated decoders
-      // throw errors, not exceptions).
+      // An answer the data source could not read is an error, not an
+      // exception.
       return Left(
         InvalidResponseFailure(source: '$runtimeType.getOwnProfile'),
       );

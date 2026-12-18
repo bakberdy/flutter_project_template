@@ -34,9 +34,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// The viewer is set through the same paths the app learns it from: the
 /// token storage (a signed-in viewer has a refresh token, a guest none), the
-/// fake `/v1/users/me` (`UserProfileRemoteDataSource`, read by the real
-/// `UserBloc`), and the real
-/// `AccountRestrictionHolder`. Nothing is mocked.
+/// sample account (`SampleAccountState`, read by the real `UserBloc`), and
+/// the real `AccountRestrictionHolder`. Nothing is mocked.
 class ClientFakeEnvironment {
   ClientFakeEnvironment._(this.session, this._offline);
 
@@ -103,15 +102,18 @@ class ClientFakeEnvironment {
     return environment;
   }
 
-  /// Makes [viewer] the viewer: writes or clears the session tokens, sets
-  /// what the fake `/v1/users/me`
-  /// answer, and the restriction details the app holds for a restricted
-  /// account.
+  /// Makes [viewer] the viewer: writes or clears the session tokens, makes
+  /// the sample account follow it, and the restriction details the app
+  /// holds for a restricted account.
   ///
   /// A screen that is already pumped keeps the user it loaded; refresh it
   /// with `ClientTestRouter.refreshViewer`.
   Future<void> setViewer(ClientViewer viewer) async {
     session.viewer = viewer;
+    if (sl.isRegistered<SampleCalls>()) {
+      final behavior = sl<SampleCalls>();
+      if (behavior is TestSampleCalls) behavior.forgetViewer();
+    }
     final tokens = sl<TokenStorage>();
     final holder = sl<AccountRestrictionHolder>()..clear();
     if (!viewer.isSignedIn) {

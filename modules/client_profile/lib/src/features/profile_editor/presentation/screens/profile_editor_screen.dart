@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:client_profile/src/features/profile_editor/presentation/blocs/profile_editor/profile_editor_bloc.dart';
@@ -55,7 +53,9 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
           message: l10n.profileEditorSaved,
           tone: DsSnackbarTone.success,
         );
-        unawaited(context.router.maybePop(true));
+        // A plain pop: this frame's `PopScope` still holds the dirty state
+        // the save just cleared, and would ask to discard the saved name.
+        context.router.pop(true);
       case ErrorStateStatus(:final failure):
         // A name problem shows under the field, nothing else to say.
         if (failure.displayNameMessage(context) != null) return;

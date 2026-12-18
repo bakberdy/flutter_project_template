@@ -1,6 +1,7 @@
 import 'dart:io';
 
-import 'package:client_profile/src/features/own_profile/data/api/own_profile_api.dart';
+import 'package:client_profile/src/common/data/models/profile_record.dart';
+import 'package:client_profile/src/common/domain/linked_provider.dart';
 import 'package:client_profile/src/features/own_profile/data/datasources/own_profile_remote_data_source.dart';
 import 'package:client_profile/src/features/own_profile/data/mappers/own_profile_mapper.dart';
 import 'package:client_profile/src/features/own_profile/data/repositories/own_profile_repository_impl.dart';
@@ -13,39 +14,32 @@ import '../support/own_profile_fixtures.dart';
 
 class _MockRemote extends Mock implements OwnProfileRemoteDataSource {}
 
-UserOwnProfileResponse _decode(Map<String, Object?> json) =>
-    UserOwnProfileResponse.fromJson(json);
+const _record = ProfileRecord(
+  displayName: 'Aida Nur',
+  phoneNumber: '+1 202 555 0143',
+);
 
 void main() {
   group('mapper', () {
-    test('maps a new user: the name and no avatar', () {
-      final profile = _decode(newUserJson()).toEntity();
+    test('maps a new account: the name and no avatar', () {
+      final profile = _record.toEntity();
 
       expect(profile.displayName, 'Aida Nur');
-      expect(profile.avatar, isNull);
+      expect(profile.avatarUrl, isNull);
+      expect(profile.linkedProvider, isNull);
     });
 
-    test('accepts unknown keys', () {
-      final json = newUserJson()..['a_later_field'] = {'x': 1};
+    test('maps the avatar and the linked sign-in method', () {
+      const record = ProfileRecord(
+        displayName: 'Aida Nur',
+        avatarUrl: 'https://cdn.example.test/a.jpg',
+        linkedProvider: LinkedProvider.apple,
+      );
 
-      expect(_decode(json).toEntity().displayName, 'Aida Nur');
-    });
+      final profile = record.toEntity();
 
-    test('maps the avatar', () {
-      final json = newUserJson()
-        ..['avatar'] = {
-          'media_id': 'm-1',
-          'url': 'https://cdn.example.test/a.jpg',
-          'alt_text': 'Me',
-          'width': 10,
-          'height': 10,
-        };
-
-      final profile = _decode(json).toEntity();
-
-      expect(profile.avatar?.url, 'https://cdn.example.test/a.jpg');
-      expect(profile.avatar?.altText, 'Me');
-      expect(profile.avatar?.mediaId, 'm-1');
+      expect(profile.avatarUrl, 'https://cdn.example.test/a.jpg');
+      expect(profile.linkedProvider, LinkedProvider.apple);
     });
   });
 
@@ -59,8 +53,7 @@ void main() {
     });
 
     test('returns the mapped profile', () async {
-      when(remote.getOwnProfile)
-          .thenAnswer((_) async => _decode(newUserJson()));
+      when(remote.getOwnProfile).thenAnswer((_) async => _record);
 
       final result = await repository.getOwnProfile();
 
@@ -70,7 +63,7 @@ void main() {
     test('maps a lost connection to NoConnectionFailure', () async {
       when(remote.getOwnProfile).thenThrow(
         DioException(
-          requestOptions: RequestOptions(path: '/v1/users/me/profile'),
+          requestOptions: RequestOptions(path: '/profile'),
           type: DioExceptionType.connectionError,
           error: const SocketException('Network is unreachable'),
         ),
@@ -84,10 +77,8 @@ void main() {
       );
     });
 
-    test('turns a response that breaks the contract into a failure', () async {
-      when(remote.getOwnProfile).thenAnswer(
-        (_) async => _decode(newUserJson()..['display_name'] = 5),
-      );
+    test('turns an answer that cannot be read into a failure', () async {
+      when(remote.getOwnProfile).thenThrow(StateError('unreadable'));
 
       final result = await repository.getOwnProfile();
 

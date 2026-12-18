@@ -3,10 +3,10 @@ import 'package:client_profile/src/features/delete_account/domain/entities/delet
 import 'package:client_profile/src/features/delete_account/domain/entities/deletion_requested.dart';
 import 'package:core/core.dart';
 
-/// `users_preview_account_deletion` and `users_request_account_deletion`.
+/// Deleting the account: its consequences and the request.
 abstract interface class AccountDeletionRepository {
   FutureEither<DeletionPreview> preview();
 
-  /// Requests the deletion; every session is revoked at once on the server.
+  /// Requests the deletion; every session is ended at once.
   FutureEither<DeletionRequested> request(DeletionReason reason);
 }

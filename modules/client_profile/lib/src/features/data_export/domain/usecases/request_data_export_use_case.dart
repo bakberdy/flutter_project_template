@@ -6,8 +6,8 @@ import 'package:client_profile/src/features/data_export/domain/repositories/data
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
-/// Requests a copy of the personal data. Within
-/// 24 h of the previous request the server answers with that export, which
+/// Requests a copy of the personal data. While the
+/// previous request is cooling down the server answers with that export, which
 /// is then shown instead of a new one. A failure is tracked once.
 @lazySingleton
 class RequestDataExportUseCase extends UseCase<DataExport, NoParams> {

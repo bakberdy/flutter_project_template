@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// The part of the own profile the editor changes: the display name. The
-/// avatar is changed from the own profile only.
+/// The part of the own profile the editor changes: the display name.
 class EditableProfile extends Equatable {
   const EditableProfile({required this.displayName});
 

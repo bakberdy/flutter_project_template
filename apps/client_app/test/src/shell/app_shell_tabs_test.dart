@@ -21,8 +21,8 @@ Future<ClientAppLocalizations> _l10n(Locale locale) =>
 /// What the protected tabs load from; none runs for a guest.
 Map<String, int> _counts() => {
   'notifications': sl<SampleNotificationDataSource>().calls.totalCalls,
-  FakeOwnProfileRemoteDataSource.getOp: FakeCallControl.instance.calls(
-    FakeOwnProfileRemoteDataSource.getOp,
+  SampleOwnProfileRemoteDataSource.getOp: FakeCallControl.instance.calls(
+    SampleOwnProfileRemoteDataSource.getOp,
   ),
 };
 

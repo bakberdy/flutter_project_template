@@ -1,15 +1,14 @@
 import 'package:design_system_widgetbook/src/base/common/actions/action_knobs.dart';
 import 'package:design_system_widgetbook/src/base/common/actions/action_stage.dart';
-import 'package:design_system_widgetbook/src/base/common/data_display/data_display_knobs.dart';
 import 'package:design_system_widgetbook/src/base/common/selection/selection_value_host.dart';
 import 'package:shared/shared.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Product / Common / Account`: the account, profile and notification
-/// components of `shared` that feature modules use: the welcome art, the
-/// sign-out choices, the code-limit sheet, a notification row and the
-/// profile header. Each use case sits in a stage with a container-width
-/// knob. Sample texts are catalogue content, not app text.
+/// `Product / Common / Account`: the account and notification components of
+/// `shared` that feature modules use: the welcome art, the sign-out choices,
+/// the code-limit sheet and a notification row. Each use case sits in a stage
+/// with a container-width knob. Sample texts are catalogue content, not app
+/// text.
 abstract final class AccountFolder {
   static const String name = 'Account';
 
@@ -19,7 +18,6 @@ abstract final class AccountFolder {
     'LogoutOptions',
     'NotificationItem',
     'OtpLimitDialog',
-    'ProfileHeader',
   ];
 
   static const String thisDeviceLabel = 'This device only';
@@ -63,29 +61,11 @@ abstract final class AccountFolder {
     'Ready': true,
   };
 
-  static const String profileName = 'Alex Morgan';
-  static const String profileMeta = 'Springfield · English, Spanish';
-  static const String profileBadge = 'Partner';
-  static const String coverAction = 'Change cover';
-  static const String editLabel = 'Edit';
-
-  /// The profile header: the view, whether it has a photo cover, and the
-  /// upload state, by use case name.
-  static const Map<String, (ProfileView, bool, ProfileUpload)> profileVariants =
-      {
-        'Other': (ProfileView.other, false, ProfileUpload.none),
-        'Own': (ProfileView.own, false, ProfileUpload.none),
-        'Own With Cover': (ProfileView.own, true, ProfileUpload.none),
-        'Own Uploading Avatar': (ProfileView.own, false, ProfileUpload.avatar),
-        'Own Uploading Cover': (ProfileView.own, true, ProfileUpload.cover),
-      };
-
   static List<WidgetbookComponent> components() => [
     _authHero(),
     _logoutOptions(),
     _notificationItem(),
     _otpLimitDialog(),
-    _profileHeader(),
   ];
 
   static WidgetbookFolder folder() =>
@@ -187,46 +167,6 @@ abstract final class AccountFolder {
               onBack: () {},
             ),
           ),
-        ),
-    ],
-  );
-
-  static WidgetbookComponent _profileHeader() => WidgetbookComponent(
-    name: 'ProfileHeader',
-    useCases: [
-      for (final MapEntry(key: variant, value: (view, photoCover, upload))
-          in profileVariants.entries)
-        WidgetbookUseCase(
-          name: variant,
-          builder: (context) {
-            final own = view == ProfileView.own;
-            final badge = context.knobs.boolean(
-              // Widgetbook knob name. hardcoded-ui-text: allow
-              label: 'Show badge',
-              initialValue: true,
-            );
-            return ActionStage(
-              width: ActionKnobs.width(context),
-              child: ProfileHeader(
-                view: view,
-                name: profileName,
-                meta: profileMeta,
-                commercialLabel: badge ? profileBadge : null,
-                avatar: DataDisplayKnobs.photo,
-                cover: photoCover ? DataDisplayKnobs.photo : null,
-                coverAlt: photoCover ? DataDisplayKnobs.imageAlt : null,
-                upload: upload,
-                coverActionLabel: own ? coverAction : null,
-                onCoverTap: own ? () {} : null,
-                onAvatarTap: () {},
-                editLabel: own ? editLabel : null,
-                onEdit: own ? () {} : null,
-                onSettings: own ? () {} : null,
-                onBack: own ? null : () {},
-                onMore: own ? null : () {},
-              ),
-            );
-          },
         ),
     ],
   );

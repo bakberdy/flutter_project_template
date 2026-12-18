@@ -25,7 +25,6 @@ void main() {
       'LogoutOptions': LogoutOptions,
       'NotificationItem': NotificationItem,
       'OtpLimitDialog': OtpLimitDialog,
-      'ProfileHeader': ProfileHeader,
     },
     path: path,
   );
@@ -42,7 +41,6 @@ void main() {
       AccountFolder.notificationVariants.keys,
     );
     expect(useCases['OtpLimitDialog'], AccountFolder.otpVariants.keys);
-    expect(useCases['ProfileHeader'], AccountFolder.profileVariants.keys);
   });
 
   testWidgets('variants map to the component properties', (tester) async {
@@ -66,15 +64,6 @@ void main() {
         in AccountFolder.otpVariants.entries) {
       await pumpCatalogue(tester, '/?path=${path('OtpLimitDialog', name)}');
       expect(first<OtpLimitDialog>(tester).ready, ready, reason: name);
-      await tester.pumpWidget(const SizedBox.shrink());
-    }
-    for (final MapEntry(key: name, value: (view, photoCover, upload))
-        in AccountFolder.profileVariants.entries) {
-      await pumpCatalogue(tester, '/?path=${path('ProfileHeader', name)}');
-      final header = first<ProfileHeader>(tester);
-      expect(header.view, view, reason: name);
-      expect(header.cover != null, photoCover, reason: name);
-      expect(header.upload, upload, reason: name);
       await tester.pumpWidget(const SizedBox.shrink());
     }
   });

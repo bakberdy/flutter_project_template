@@ -1237,14 +1237,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.5.4"
-  protobuf:
-    dependency: transitive
-    description:
-      name: protobuf
-      sha256: "13b6717366aa7ec3792dd62c19c7d33a785708224365f2db23c5ca01f1c1a0f2"
-      url: "https://pub.dev"
-    source: hosted
-    version: "6.1.0"
   provider:
     dependency: transitive
     description:
@@ -1301,22 +1293,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.5"
-  retrofit:
-    dependency: transitive
-    description:
-      name: retrofit
-      sha256: d700c1e7599bc6327cbe19ec7a2c87b595f6063ce888e8015f30cab655972331
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.10.0"
-  retrofit_generator:
-    dependency: transitive
-    description:
-      name: retrofit_generator
-      sha256: "756d252a6089e18209e5cf515f18784b80819b1a09abcc2ba3dcdafeb0246004"
-      url: "https://pub.dev"
-    source: hosted
-    version: "10.3.3"
   rxdart:
     dependency: transitive
     description:
@@ -1570,22 +1546,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
-  swagger_parser:
-    dependency: transitive
-    description:
-      name: swagger_parser
-      sha256: "7041a4c9051d54319dd1f820b0918296462b3df2456da6347d78ae0ba67126bf"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.4.0"
-  swagger_parser_core:
-    dependency: transitive
-    description:
-      name: swagger_parser_core
-      sha256: "62dcff2e4fe0ab1d7d847fab8f80a93dd35424ba035aa266e3a54393c88496ef"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.1.0"
   synchronized:
     dependency: transitive
     description:

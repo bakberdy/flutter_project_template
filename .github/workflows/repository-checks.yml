@@ -74,6 +74,9 @@ jobs:
       - name: Check design tokens
         run: dart run tool/validation/check_design_tokens.dart
 
+      - name: Check no API description or generated client is kept
+        run: dart run tool/validation/check_leftovers.dart
+
       - name: Check design_system barrels are current
         working-directory: modules/design_system
         run: |

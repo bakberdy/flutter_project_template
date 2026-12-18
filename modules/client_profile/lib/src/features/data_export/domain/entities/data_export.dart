@@ -29,7 +29,7 @@ class DataExport extends Equatable {
   /// The in-app link works until then (ready + 7 days).
   final DateTime? linkExpiresAt;
 
-  /// A new copy can be requested: the last one expired and 24 h passed.
+  /// A new copy can be requested: the last one expired and its cooldown passed.
   bool canRequestAgain(DateTime now) =>
       status == DataExportStatus.expired &&
       !now.isBefore(nextRequestAvailableAt);

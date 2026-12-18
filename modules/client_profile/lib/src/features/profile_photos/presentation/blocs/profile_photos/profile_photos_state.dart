@@ -6,13 +6,11 @@ sealed class PhotoOutcome with _$PhotoOutcome {
   /// A new photo is attached ("Photo updated").
   const factory PhotoOutcome.updated() = PhotoUpdated;
 
-  /// The photo was removed ("Photo removed", with "Undo" for [mediaId]).
-  const factory PhotoOutcome.removed(String? mediaId) = PhotoRemoved;
+  /// The photo was removed ("Photo removed").
+  const factory PhotoOutcome.removed() = PhotoRemoved;
 
-  /// The description was saved.
-  const factory PhotoOutcome.described() = PhotoDescribed;
-
-  /// Library access is denied (full-screen state with "Open settings").
+  /// Access to the library or the camera is denied (full-screen state with
+  /// "Open settings").
   const factory PhotoOutcome.accessDenied() = PhotoAccessDenied;
 
   /// The action failed; the previous photo stays.
@@ -22,15 +20,11 @@ sealed class PhotoOutcome with _$PhotoOutcome {
 @freezed
 sealed class ProfilePhotosState with _$ProfilePhotosState {
   const factory ProfilePhotosState({
-    /// The photo is being uploaded; its progress shows over it.
+    /// The photo is being uploaded; the change button shows its loading state.
     @Default(false) bool uploading,
 
     /// Share (0..1) of the bytes sent, null before the first byte.
     double? progress,
-
-    /// The description is being saved: Save of the description sheet shows
-    /// its loading state.
-    @Default(false) bool describing,
 
     /// The photo was removed, shown as missing at once (initials).
     @Default(false) bool hidden,

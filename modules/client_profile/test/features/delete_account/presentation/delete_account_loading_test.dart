@@ -41,7 +41,7 @@ void main() {
           of: find.byWidgetPredicate((widget) => widget is DsBottomSheet),
           matching: find.widgetWithText(DsButton, l10n.deleteAccountConfirm),
         ),
-        operation: FakeAccountDeletionRemoteDataSource.requestOp,
+        operation: SampleAccountDeletionRemoteDataSource.requestOp,
         failWith: failWith,
       );
     });
@@ -58,7 +58,7 @@ void main() {
       );
       addTearDown(env.dispose);
       FakeCallControl.instance.failNext(
-        FakeAccountDeletionRemoteDataSource.previewOp,
+        SampleAccountDeletionRemoteDataSource.previewOp,
       );
       await pumpClientRoutes(
         tester,
@@ -69,7 +69,7 @@ void main() {
       await expectActionLoadsOnItsButton(
         tester,
         button: find.widgetWithText(DsButton, l10n.sessionsRetry),
-        operation: FakeAccountDeletionRemoteDataSource.previewOp,
+        operation: SampleAccountDeletionRemoteDataSource.previewOp,
         failWith: failWith,
       );
     });

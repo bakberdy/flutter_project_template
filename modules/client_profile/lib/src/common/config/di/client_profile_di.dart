@@ -4,11 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 
 @InjectableInit.microPackage(
-  ignoreUnregisteredTypes: [
-    ApiClient,
-    GetAppInfoUseCase,
-    TokenStorage,
-  ],
+  ignoreUnregisteredTypes: [GetAppInfoUseCase, LocalStorage, TokenStorage],
 )
 Future<void> configureClientProfileDependencies() async =>
     ClientProfilePackageModule().init(GetItHelper(GetIt.instance));

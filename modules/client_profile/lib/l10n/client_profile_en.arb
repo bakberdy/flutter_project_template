@@ -1,15 +1,13 @@
 {
   "@@locale": "en",
-  "logout": "Log out",
   "dismiss": "Dismiss",
   "profileEditDiscardChanges": "Discard changes",
   "profileEditDiscardChangesMessage": "Your profile changes have not been saved.",
   "profileEditDiscardChangesTitle": "Leave without saving?",
-  "profileEditLogout": "Log out",
   "profileEditTitle": "Edit Profile",
-  "revokeSession": "Revoke",
-  "revokeSessionDialogMessage": "This device will need to sign in again.",
-  "revokeSessionDialogTitle": "Revoke this session?",
+  "revokeSession": "End session",
+  "revokeSessionDialogMessage": "That device will need to sign in again.",
+  "revokeSessionDialogTitle": "End this session?",
   "sessionsRetry": "Try again",
   "sessionsSessionLastActive": "Last active: {formatted}",
   "@sessionsSessionLastActive": {
@@ -21,8 +19,7 @@
   },
   "sessionsTitle": "Devices",
   "accountRestrictedSuspendedTitle": "Your account is suspended",
-  "accountRestrictedBannedTitle": "Your account is banned",
-  "accountRestrictedGenericReason": "A moderator restricted your account.",
+  "accountRestrictedBannedTitle": "Your account is blocked",
   "accountRestrictedUntil": "Suspended until {date}",
   "@accountRestrictedUntil": {
     "placeholders": {
@@ -72,10 +69,6 @@
   "ownProfileRetry": "Try again",
   "@ownProfileRetry": {
     "description": "Retry action of the error and offline states of the own profile."
-  },
-  "ownProfileEdit": "Edit",
-  "@ownProfileEdit": {
-    "description": "Edit action of the own profile header; opens the profile editor."
   },
   "profileEditorSaved": "Saved",
   "@profileEditorSaved": {
@@ -133,7 +126,7 @@
       }
     }
   },
-  "profileEditorNameNotAllowed": "This name is not allowed by the community rules. Choose another one.",
+  "profileEditorNameNotAllowed": "This name cannot be used. Choose another one.",
   "@profileEditorNameNotAllowed": {
     "description": "Inline error when the name breaks the Community Rules."
   },
@@ -144,10 +137,6 @@
   "photoChange": "Change photo",
   "@photoChange": {
     "description": "Avatar action: pick a new photo."
-  },
-  "photoDescribe": "Photo description",
-  "@photoDescribe": {
-    "description": "Avatar action: edit the description read by screen readers."
   },
   "photoRemove": "Remove photo",
   "@photoRemove": {
@@ -165,32 +154,6 @@
   "@photoRemoved": {
     "description": "Snackbar after a photo was removed."
   },
-  "photoUndo": "Undo",
-  "@photoUndo": {
-    "description": "Action of the removal Snackbar."
-  },
-  "photoDescriptionLabel": "Description",
-  "@photoDescriptionLabel": {
-    "description": "Label of the description field."
-  },
-  "photoDescriptionHelper": "Up to {max} characters. Screen readers read it aloud.",
-  "@photoDescriptionHelper": {
-    "description": "Helper of the description field; {max} is the limit.",
-    "placeholders": {
-      "max": {
-        "type": "int",
-        "example": "120"
-      }
-    }
-  },
-  "photoDescriptionSave": "Save",
-  "@photoDescriptionSave": {
-    "description": "Saves the description."
-  },
-  "photoDescriptionSaved": "Description saved",
-  "@photoDescriptionSaved": {
-    "description": "Snackbar after the description was saved."
-  },
   "photoErrorTooLarge": "The photo is larger than 10 MB. Choose a smaller one.",
   "@photoErrorTooLarge": {
     "description": "Reason shown when the photo is over 10 MB."
@@ -199,11 +162,11 @@
   "@photoErrorFormat": {
     "description": "Reason shown for another format."
   },
-  "photoAccessTitle": "Allow access to your photos",
+  "photoAccessTitle": "Allow access",
   "@photoAccessTitle": {
     "description": "Title of the state shown when library access is denied."
   },
-  "photoAccessDescription": "The app needs access to your photo library to set a photo. Your profile has not changed.",
+  "photoAccessDescription": "The app needs access to your photos or camera to set a profile photo. Your profile has not changed.",
   "@photoAccessDescription": {
     "description": "Explanation of the denied-access state."
   },
@@ -221,10 +184,6 @@
   },
   "sessionsPlatformAndroid": "Android",
   "@sessionsPlatformAndroid": {
-    "description": "Platform name in the devices list."
-  },
-  "sessionsPlatformWeb": "Web",
-  "@sessionsPlatformWeb": {
     "description": "Platform name in the devices list."
   },
   "sessionsOthersEmptyTitle": "No other devices",
@@ -275,17 +234,17 @@
   "@deleteAccountIntro": {
     "description": "Introduction to the consequences list."
   },
-  "deleteAccountErasure": "Your personal data is erased within {days} working days at the latest. You are signed out at once and cannot sign in again.",
+  "deleteAccountErasure": "Your personal data is erased within {days, plural, =1{1 day} other{{days} days}} at the latest. You are signed out at once and cannot sign in again.",
   "@deleteAccountErasure": {
-    "description": "Consequence: erasure within 15 working days; {days} is the number of working days.",
+    "description": "Consequence: the personal data is erased within {days} days at the latest.",
     "placeholders": {
       "days": {
         "type": "int",
-        "example": "2"
+        "example": "14"
       }
     }
   },
-  "deleteAccountDeletedUser": "Other people will see your profile as \"Deleted user\".",
+  "deleteAccountDeletedUser": "Your profile, photo and device list are deleted.",
   "@deleteAccountDeletedUser": {
     "description": "Consequence: the profile shows as Deleted user."
   },
@@ -317,7 +276,7 @@
   "@dataExportTitle": {
     "description": "Title of the data export screen."
   },
-  "dataExportIntro": "You can get a copy of your data: your profile and consents. It is prepared as a file, usually within a day and at the latest in 15 working days.",
+  "dataExportIntro": "You can get a copy of your data. It is prepared as a file, which can take a while.",
   "@dataExportIntro": {
     "description": "Introduction of the data export screen."
   },
@@ -333,7 +292,7 @@
       }
     }
   },
-  "dataExportReady": "Ready. The link in the app works until {expires}.",
+  "dataExportReady": "Ready. You can download it until {expires}.",
   "@dataExportReady": {
     "description": "Status Ready; {expires} is a date and time.",
     "placeholders": {
@@ -391,7 +350,7 @@
   "@dataExportContentsHeader": {
     "description": "Header of the list of the export contents."
   },
-  "dataExportContentProfile": "Profile and consents",
+  "dataExportContentProfile": "Profile and account details",
   "@dataExportContentProfile": {
     "description": "Export contents row."
   },
@@ -450,5 +409,39 @@
       }
     }
   },
-  "profileSettings": "Settings"
+  "profileSettings": "Settings",
+  "accountSignedInWithApple": "Signed in with Apple",
+  "@accountSignedInWithApple": {
+    "description": "How the account signs in when it has no phone number."
+  },
+  "accountSignedInWithGoogle": "Signed in with Google",
+  "@accountSignedInWithGoogle": {
+    "description": "How the account signs in when it has no phone number."
+  },
+  "accountEditProfile": "Edit profile",
+  "accountSignOut": "Sign out",
+  "accountSignOutDialogTitle": "Sign out?",
+  "accountSignOutDialogMessage": "You will need to sign in again to use your account.",
+  "photoFromLibrary": "Choose from library",
+  "photoFromCamera": "Take a photo",
+  "photoUploading": "Uploading photo, {percent}%",
+  "@photoUploading": {
+    "description": "Read aloud by screen readers while a photo uploads.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "40"
+      }
+    }
+  },
+  "accountRestrictedMessage": "Access to this account is limited for now.",
+  "@accountRestrictedMessage": {
+    "description": "The neutral message of a blocked or restricted account."
+  },
+  "accountRestrictedContactSupport": "Contact support",
+  "@accountRestrictedContactSupport": {
+    "description": "Shown only when the app has a support contact."
+  },
+  "accountRestrictedContactFailed": "Could not open the contact. Try again later.",
+  "sessionsPlatformOther": "Other device"
 }

@@ -9,18 +9,29 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
 
-/// The device photo picker and the system crop editor: a circle crop. The
-/// editor writes a JPEG.
+/// The device photo library, the camera and the system crop editor: a circle
+/// crop. The editor writes a JPEG.
 @Singleton(as: PhotoSelector)
 class ImagePickerPhotoSelector implements PhotoSelector {
   const ImagePickerPhotoSelector();
 
-  static const _accessDeniedCodes = {'photo_access_denied'};
+  static const _accessDeniedCodes = {
+    'photo_access_denied',
+    'camera_access_denied',
+  };
 
   @override
-  FutureEither<AppPickedFile?> select({required String editorTitle}) async {
+  FutureEither<AppPickedFile?> select({
+    required PhotoSource source,
+    required String editorTitle,
+  }) async {
     try {
-      final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+      final picked = await ImagePicker().pickImage(
+        source: switch (source) {
+          PhotoSource.library => ImageSource.gallery,
+          PhotoSource.camera => ImageSource.camera,
+        },
+      );
       if (picked == null) return const Right(null);
       final cropped = await ImageCropper().cropImage(
         sourcePath: picked.path,

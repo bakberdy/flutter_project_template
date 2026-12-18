@@ -144,7 +144,7 @@ class _Consequences extends StatelessWidget {
     final text = context.dsText;
     final scheme = context.dsColors;
     final lines = [
-      l10n.deleteAccountErasure(preview.erasureWorkingDays),
+      l10n.deleteAccountErasure(preview.erasureDays),
       l10n.deleteAccountDeletedUser,
     ];
     return ListView(

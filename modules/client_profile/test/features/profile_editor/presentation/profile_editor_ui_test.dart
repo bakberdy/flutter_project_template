@@ -1,6 +1,6 @@
 // The profile editor: the field, validation, save, leaving with unsaved
 // changes and the loading state of Done, on the real route, bloc, use cases
-// and repositories with the profile server faked.
+// and repositories with the sample data sources.
 import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart' show sl;
@@ -30,7 +30,7 @@ Future<ClientTestRouter> _pump(
   final env = await ClientFakeEnvironment.create(viewer: viewer);
   addTearDown(env.dispose);
   _l10n = await ClientProfileLocalizations.delegate.load(locale);
-  sl<FakeProfileServer>().seedOwn();
+  sl<SampleAccountState>().displayName = 'Aigerim';
   before?.call(FakeCallControl.instance);
   return pumpClientRoutes(
     tester,
@@ -128,12 +128,12 @@ void main() {
       await settleClient(tester);
       expect(
         FakeCallControl.instance.calls(
-          FakeProfileEditorRemoteDataSource.updateOp,
+          SampleProfileEditorRemoteDataSource.updateOp,
         ),
         0,
       );
       expect(find.text(_l10n.profileEditorNameTooShort(2)), findsOneWidget);
-      expect(sl<FakeProfileServer>().own.displayName, 'Aigerim');
+      expect(sl<SampleAccountState>().displayName, 'Aigerim');
     });
 
     testWidgets('a blank name sends nothing and tells the rule', (
@@ -145,7 +145,7 @@ void main() {
       await settleClient(tester);
       expect(
         FakeCallControl.instance.calls(
-          FakeProfileEditorRemoteDataSource.updateOp,
+          SampleProfileEditorRemoteDataSource.updateOp,
         ),
         0,
       );
@@ -169,7 +169,7 @@ void main() {
       await settleClient(tester);
       expect(find.text(_l10n.profileEditorNameNotAllowed), findsOneWidget);
       expect(findSnackbar(), findsNothing);
-      expect(sl<FakeProfileServer>().own.displayName, 'Aigerim');
+      expect(sl<SampleAccountState>().displayName, 'Aigerim');
     });
 
     testWidgets('an error clears when the name changes again', (tester) async {
@@ -187,19 +187,19 @@ void main() {
     testWidgets('sends the trimmed name, says Saved and the own profile '
         'reloads with it', (tester) async {
       await _pump(tester, path: OwnProfileTestPaths.host);
-      await tester.tap(find.widgetWithText(DsButton, _l10n.ownProfileEdit));
+      await tester.tap(find.widgetWithText(DsButton, _l10n.accountEditProfile));
       await settleClient(tester);
       await _enterName(tester, '  Aigerim Nurlankyzy  ');
       // The request takes a frame, as on the network: the editor then closes
       // by itself.
-      const op = FakeProfileEditorRemoteDataSource.updateOp;
+      const op = SampleProfileEditorRemoteDataSource.updateOp;
       FakeCallControl.instance.hold(op);
       await tester.tap(_done());
       await tester.pump(const Duration(milliseconds: 50));
       FakeCallControl.instance.release(op);
       await settleClient(tester);
       expect(
-        sl<FakeProfileServer>().own.displayName,
+        sl<SampleAccountState>().displayName,
         'Aigerim Nurlankyzy',
         reason: 'the name is saved trimmed',
       );
@@ -208,9 +208,24 @@ void main() {
       expect(find.byType(DsModalAppBar), findsNothing);
       expect(find.text('Aigerim Nurlankyzy'), findsOneWidget);
       expect(
-        FakeCallControl.instance.calls(FakeOwnProfileRemoteDataSource.getOp),
+        FakeCallControl.instance.calls(SampleOwnProfileRemoteDataSource.getOp),
         2,
       );
+    });
+
+    testWidgets('a save that answers at once closes the editor without '
+        'asking to discard it', (tester) async {
+      await _pump(tester, path: OwnProfileTestPaths.host);
+      await tester.tap(find.widgetWithText(DsButton, _l10n.accountEditProfile));
+      await settleClient(tester);
+      await _enterName(tester, 'Aigerim N');
+
+      await tester.tap(_done());
+      await settleClient(tester);
+
+      expect(find.byType(DsModalAppBar), findsNothing);
+      expect(find.text(_l10n.profileEditDiscardChangesTitle), findsNothing);
+      expect(find.text('Aigerim N'), findsOneWidget);
     });
 
     testWidgets('a failed save tells the failure and keeps the draft', (
@@ -219,13 +234,13 @@ void main() {
       await _pump(tester);
       await _enterName(tester, 'Aigerim K');
       FakeCallControl.instance.failNext(
-        FakeProfileEditorRemoteDataSource.updateOp,
+        SampleProfileEditorRemoteDataSource.updateOp,
       );
       await tester.tap(_done());
       await settleClient(tester);
       expect(findSnackbar(), findsOneWidget);
       expect(find.text(_l10n.profileEditorSaved), findsNothing);
-      expect(sl<FakeProfileServer>().own.displayName, 'Aigerim');
+      expect(sl<SampleAccountState>().displayName, 'Aigerim');
       expect(
         tester.widget<EditableText>(_nameInput()).controller.text,
         'Aigerim K',
@@ -237,7 +252,7 @@ void main() {
   group('leaving with unsaved changes', () {
     Future<ClientTestRouter> pumpEditorOnProfile(WidgetTester tester) async {
       final shell = await _pump(tester, path: OwnProfileTestPaths.host);
-      await tester.tap(find.widgetWithText(DsButton, _l10n.ownProfileEdit));
+      await tester.tap(find.widgetWithText(DsButton, _l10n.accountEditProfile));
       await settleClient(tester);
       return shell;
     }
@@ -275,11 +290,11 @@ void main() {
       expect(find.byType(DsModalAppBar), findsNothing);
       expect(
         FakeCallControl.instance.calls(
-          FakeProfileEditorRemoteDataSource.updateOp,
+          SampleProfileEditorRemoteDataSource.updateOp,
         ),
         0,
       );
-      expect(sl<FakeProfileServer>().own.displayName, 'Aigerim');
+      expect(sl<SampleAccountState>().displayName, 'Aigerim');
       expect(find.text('Aigerim'), findsOneWidget);
     });
   });
@@ -291,7 +306,7 @@ void main() {
       await _pump(
         tester,
         before: (calls) =>
-            calls.failNextOffline(FakeProfileEditorRemoteDataSource.getOp),
+            calls.failNextOffline(SampleProfileEditorRemoteDataSource.getOp),
       );
       expect(find.text(_l10n.ownProfileOfflineTitle), findsOneWidget);
       expect(find.byType(DsTextField), findsNothing);
@@ -301,11 +316,14 @@ void main() {
     testWidgets('the first load shows the loading state', (tester) async {
       await _pump(
         tester,
-        before: (calls) => calls.hold(FakeProfileEditorRemoteDataSource.getOp),
+        before: (calls) =>
+            calls.hold(SampleProfileEditorRemoteDataSource.getOp),
       );
       expect(find.text(_l10n.ownProfileLoadingTitle), findsOneWidget);
       expect(find.byType(DsTextField), findsNothing);
-      FakeCallControl.instance.release(FakeProfileEditorRemoteDataSource.getOp);
+      FakeCallControl.instance.release(
+        SampleProfileEditorRemoteDataSource.getOp,
+      );
       await settleClient(tester);
       expect(find.byType(DsTextField), findsOneWidget);
     });
@@ -318,7 +336,7 @@ void main() {
       await expectActionLoadsOnItsButton(
         tester,
         button: _done(),
-        operation: FakeProfileEditorRemoteDataSource.updateOp,
+        operation: SampleProfileEditorRemoteDataSource.updateOp,
       );
     });
 
@@ -328,7 +346,7 @@ void main() {
       await expectActionLoadsOnItsButton(
         tester,
         button: _done(),
-        operation: FakeProfileEditorRemoteDataSource.updateOp,
+        operation: SampleProfileEditorRemoteDataSource.updateOp,
         failWith: (statusCode: 500, errorCode: 'INTERNAL_ERROR'),
       );
     });
@@ -337,12 +355,12 @@ void main() {
       await _pump(
         tester,
         before: (calls) =>
-            calls.failNextOffline(FakeProfileEditorRemoteDataSource.getOp),
+            calls.failNextOffline(SampleProfileEditorRemoteDataSource.getOp),
       );
       await expectActionLoadsOnItsButton(
         tester,
         button: find.widgetWithText(DsButton, _l10n.ownProfileRetry),
-        operation: FakeProfileEditorRemoteDataSource.getOp,
+        operation: SampleProfileEditorRemoteDataSource.getOp,
       );
       expect(find.byType(DsTextField), findsOneWidget);
     });
@@ -351,12 +369,12 @@ void main() {
       await _pump(
         tester,
         before: (calls) =>
-            calls.failNextOffline(FakeProfileEditorRemoteDataSource.getOp),
+            calls.failNextOffline(SampleProfileEditorRemoteDataSource.getOp),
       );
       await expectActionLoadsOnItsButton(
         tester,
         button: find.widgetWithText(DsButton, _l10n.ownProfileRetry),
-        operation: FakeProfileEditorRemoteDataSource.getOp,
+        operation: SampleProfileEditorRemoteDataSource.getOp,
         failWith: (statusCode: 500, errorCode: 'INTERNAL_ERROR'),
       );
       expect(find.byType(DsTextField), findsNothing);
@@ -370,9 +388,8 @@ void main() {
     ) async {
       final env = await ClientFakeEnvironment.create(viewer: _member);
       addTearDown(env.dispose);
-      sl<FakeProfileServer>().seedOwn(
-        displayName: 'Aliya-Gulnara Zhaksylykova-Bekmuratkyz',
-      );
+      sl<SampleAccountState>().displayName =
+          'Aliya-Gulnara Zhaksylykova-Bekmuratkyz';
       await layout.pump(
         tester,
         routes: _routes,

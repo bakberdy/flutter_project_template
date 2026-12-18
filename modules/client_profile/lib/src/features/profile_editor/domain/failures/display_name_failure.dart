@@ -33,7 +33,7 @@ final class DisplayNameTooLongFailure extends DisplayNameFailure {
   List<Object?> get props => [...super.props, maxLength];
 }
 
-/// `INVALID_DISPLAY_NAME`: the backend refused the name's form.
+/// `INVALID_DISPLAY_NAME`: the data source refused the name's form.
 final class DisplayNameInvalidFailure extends DisplayNameFailure {
   const DisplayNameInvalidFailure({required super.source, super.details});
 }

@@ -87,12 +87,12 @@ void main() {
     );
     expect(
       CatalogueTree.route(
-        'ProfileHeader',
-        'Own',
+        'NotificationItem',
+        'Unread',
         root: CatalogueTree.product,
         platforms: const [CatalogueTree.common],
       ),
-      'product/common/account/profileheader/own',
+      'product/common/account/notificationitem/unread',
     );
   });
 

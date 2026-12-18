@@ -2,8 +2,7 @@ import 'package:client_profile/src/features/sessions/domain/entities/device_sess
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 
-/// The signed-in devices of the user (`auth_list_sessions`,
-/// `auth_revoke_session`).
+/// The signed-in devices of the user.
 abstract interface class SessionsRepository {
   /// The active sessions, the current one marked.
   FutureEither<List<DeviceSession>> list();

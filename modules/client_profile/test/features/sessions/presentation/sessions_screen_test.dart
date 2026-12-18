@@ -77,7 +77,7 @@ void main() {
     expect(find.text('iPhone 17 · iOS'), findsOneWidget);
     expect(find.textContaining('This device'), findsOneWidget);
     expect(find.text('Pixel Tablet · Android'), findsOneWidget);
-    expect(find.text('Web'), findsOneWidget);
+    expect(find.text('Other device'), findsOneWidget);
     expect(find.text('No other devices'), findsNothing);
   });
 

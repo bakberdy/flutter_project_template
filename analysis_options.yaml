@@ -28,9 +28,6 @@ analyzer:
     - .vscode/**
     - .github/**
     - .git/**
-    # Generated API clients are never analyzed or edited by hand.
-    - modules/*/lib/src/features/*/data/api/**
-    - modules/*/lib/src/common/*/data/api/**
     - .dart_tool/**
 
 linter:

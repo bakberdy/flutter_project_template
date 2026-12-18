@@ -1,26 +1,16 @@
-import 'package:client_profile/src/features/profile_editor/data/api/profile_editor_api.dart';
-import 'package:injectable/injectable.dart';
+import 'package:client_profile/src/common/data/models/profile_record.dart';
 
-/// The `users_get_own_profile` and `users_update_own_profile` operations of
-/// the generated `/v1` client.
+/// Reads and changes the editable part of the own profile.
+///
+/// Both operations need a signed-in session and throw an `ApiException` when
+/// the request fails.
 abstract interface class ProfileEditorRemoteDataSource {
-  Future<UserOwnProfileResponse> getOwnProfile();
+  /// The own profile as it is now.
+  Future<ProfileRecord> getOwnProfile();
 
-  Future<UserOwnProfileResponse> update(UserProfileUpdateRequest request);
-}
-
-@Singleton(as: ProfileEditorRemoteDataSource)
-class ProfileEditorRemoteDataSourceImpl
-    implements ProfileEditorRemoteDataSource {
-  ProfileEditorRemoteDataSourceImpl(this._api);
-
-  final ProfileEditorApi _api;
-
-  @override
-  Future<UserOwnProfileResponse> getOwnProfile() =>
-      _api.users.usersGetOwnProfile();
-
-  @override
-  Future<UserOwnProfileResponse> update(UserProfileUpdateRequest request) =>
-      _api.users.usersUpdateOwnProfile(body: request);
+  /// Saves [displayName], already trimmed, and returns the profile as saved.
+  /// Throws a bad response with the error code `INVALID_DISPLAY_NAME` when the
+  /// name breaks the length rule and `DISPLAY_NAME_NOT_ALLOWED` when the
+  /// service refuses the name itself.
+  Future<ProfileRecord> updateDisplayName(String displayName);
 }

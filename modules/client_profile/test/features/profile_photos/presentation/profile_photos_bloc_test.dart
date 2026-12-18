@@ -1,10 +1,9 @@
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
+import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/change_photo_use_case.dart';
-import 'package:client_profile/src/features/profile_photos/domain/usecases/describe_photo_use_case.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/open_app_settings_use_case.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/remove_photo_use_case.dart';
-import 'package:client_profile/src/features/profile_photos/domain/usecases/restore_photo_use_case.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -13,45 +12,41 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockChange extends Mock implements ChangePhotoUseCase {}
 
-class _MockDescribe extends Mock implements DescribePhotoUseCase {}
-
 class _MockRemove extends Mock implements RemovePhotoUseCase {}
-
-class _MockRestore extends Mock implements RestorePhotoUseCase {}
 
 class _MockSettings extends Mock implements OpenAppSettingsUseCase {}
 
 void main() {
   late _MockChange change;
-  late _MockDescribe describe;
   late _MockRemove remove;
-  late _MockRestore restore;
   late _MockSettings settings;
   late ProfilePhotosBloc bloc;
 
   setUpAll(() {
     registerFallbackValue(
-      ChangePhotoParams(editorTitle: 'x', onProgress: (_) {}),
+      ChangePhotoParams(
+        source: PhotoSource.library,
+        editorTitle: 'x',
+        onProgress: (_) {},
+      ),
     );
-    registerFallbackValue(const DescribePhotoParams(mediaId: 'x', text: 'x'));
     registerFallbackValue(const NoParams());
   });
 
   setUp(() {
     change = _MockChange();
-    describe = _MockDescribe();
     remove = _MockRemove();
-    restore = _MockRestore();
     settings = _MockSettings();
-    bloc = ProfilePhotosBloc(change, describe, remove, restore, settings);
+    bloc = ProfilePhotosBloc(change, remove, settings);
   });
 
   tearDown(() => bloc.close());
 
   Future<void> settle() => Future<void>.delayed(Duration.zero);
 
-  void changeRequested() =>
-      bloc.add(const ProfilePhotosEvent.changeRequested(editorTitle: 'Crop'));
+  void changeRequested({PhotoSource source = PhotoSource.library}) => bloc.add(
+    ProfilePhotosEvent.changeRequested(source: source, editorTitle: 'Crop'),
+  );
 
   test(
     'a change shows progress over the avatar, then "Photo updated"',
@@ -76,6 +71,19 @@ void main() {
       expect(bloc.state.outcome, const PhotoOutcome.updated());
     },
   );
+
+  test('the camera is asked for when the user chose it', () async {
+    when(() => change(any())).thenAnswer(
+      (_) async => const Right(PhotoChangeOutcome.cancelled),
+    );
+
+    changeRequested(source: PhotoSource.camera);
+    await settle();
+
+    final params =
+        verify(() => change(captureAny())).captured.single as ChangePhotoParams;
+    expect(params.source, PhotoSource.camera);
+  });
 
   test('cancelling the picker leaves no message', () async {
     when(() => change(any())).thenAnswer(
@@ -120,21 +128,14 @@ void main() {
     verify(() => change(any())).called(1);
   });
 
-  test('a removal hides the photo at once and offers Undo', () async {
+  test('a removal hides the photo at once and says so', () async {
     when(() => remove(any())).thenAnswer((_) async => const Right(unit));
 
-    bloc.add(
-      const ProfilePhotosEvent.removeRequested(
-        mediaId: 'm-1',
-      ),
-    );
+    bloc.add(const ProfilePhotosEvent.removeRequested());
     await settle();
 
     expect(bloc.state.hidden, isTrue);
-    expect(
-      bloc.state.outcome,
-      const PhotoOutcome.removed('m-1'),
-    );
+    expect(bloc.state.outcome, const PhotoOutcome.removed());
   });
 
   test('a failed removal brings the photo back', () async {
@@ -142,47 +143,11 @@ void main() {
       (_) async => const Left(NoConnectionFailure(source: 't')),
     );
 
-    bloc.add(
-      const ProfilePhotosEvent.removeRequested(
-        mediaId: 'm-2',
-      ),
-    );
+    bloc.add(const ProfilePhotosEvent.removeRequested());
     await settle();
 
     expect(bloc.state.hidden, isFalse);
     expect(bloc.state.outcome, isA<PhotoFailed>());
-  });
-
-  test('Undo restores the photo and shows it again', () async {
-    when(() => remove(any())).thenAnswer((_) async => const Right(unit));
-    when(() => restore(any())).thenAnswer((_) async => const Right(unit));
-    bloc.add(
-      const ProfilePhotosEvent.removeRequested(
-        mediaId: 'm-1',
-      ),
-    );
-    await settle();
-
-    bloc.add(
-      const ProfilePhotosEvent.undoRequested(
-        mediaId: 'm-1',
-      ),
-    );
-    await settle();
-
-    expect(bloc.state.hidden, isFalse);
-    verify(() => restore('m-1')).called(1);
-  });
-
-  test('describing saves the text and says so', () async {
-    when(() => describe(any())).thenAnswer((_) async => const Right(unit));
-
-    bloc.add(
-      const ProfilePhotosEvent.describeRequested(mediaId: 'm-1', text: 'Me'),
-    );
-    await settle();
-
-    expect(bloc.state.outcome, const PhotoOutcome.described());
   });
 
   test('Open settings calls its use case', () async {

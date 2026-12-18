@@ -34,7 +34,11 @@ Future<void> _pump(
         ),
         child: app ?? const SizedBox.shrink(),
       ),
-      home: Scaffold(body: SingleChildScrollView(child: child)),
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: SizedBox(width: double.infinity, child: child),
+        ),
+      ),
     ),
   );
   await tester.pump();
@@ -47,7 +51,7 @@ void main() {
     testWidgets('has the loaded height at x$scale', (tester) async {
       await _pump(
         tester,
-        OwnProfileContent(profile: profile(), onEdit: () {}),
+        OwnProfileContent(profile: profile()),
         width: 1200,
         textScale: scale,
       );

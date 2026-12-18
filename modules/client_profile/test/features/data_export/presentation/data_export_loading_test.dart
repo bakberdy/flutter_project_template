@@ -2,7 +2,7 @@
 // that started the request alone shows the loading state, a second tap sends
 // nothing, nothing else spins.
 import 'package:client_profile/client_profile.dart';
-import 'package:client_profile/src/features/data_export/data/api/exports.dart';
+import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -13,9 +13,7 @@ const _fail = (statusCode: 500, errorCode: 'INTERNAL_ERROR');
 
 Future<ClientProfileLocalizations> _pump(
   WidgetTester tester, {
-  UserDataExportStatus? export,
-  Duration requestedAgo = const Duration(hours: 2),
-  Duration readyAgo = const Duration(hours: 1),
+  DataExportStatus? export,
 }) async {
   final env = await ClientFakeEnvironment.create(
     viewer: const ClientViewer.signedIn(),
@@ -23,11 +21,7 @@ Future<ClientProfileLocalizations> _pump(
   addTearDown(env.dispose);
   if (export != null) {
     await tester.runAsync(
-      () => seedDataExport(
-        export,
-        requestedAgo: requestedAgo,
-        readyAgo: readyAgo,
-      ),
+      () => seedDataExport(export),
     );
   }
   await pumpClientRoutes(
@@ -49,7 +43,7 @@ void main() {
       await expectActionLoadsOnItsButton(
         tester,
         button: _button(l10n.dataExportRequest),
-        operation: FakeDataExportRemoteDataSource.requestOp,
+        operation: SampleDataExportRemoteDataSource.requestOp,
         failWith: failWith,
       );
     });
@@ -57,34 +51,32 @@ void main() {
     testWidgets('Request a new copy, a request that $outcome', (tester) async {
       final l10n = await _pump(
         tester,
-        export: UserDataExportStatus.expired,
-        requestedAgo: const Duration(days: 9),
-        readyAgo: const Duration(days: 8),
+        export: DataExportStatus.expired,
       );
       await expectActionLoadsOnItsButton(
         tester,
         button: _button(l10n.dataExportRequestNew),
-        operation: FakeDataExportRemoteDataSource.requestOp,
+        operation: SampleDataExportRemoteDataSource.requestOp,
         failWith: failWith,
       );
     });
 
     testWidgets('Download, a download that $outcome', (tester) async {
-      final l10n = await _pump(tester, export: UserDataExportStatus.ready);
+      final l10n = await _pump(tester, export: DataExportStatus.ready);
       await expectActionLoadsOnItsButton(
         tester,
         button: _button(l10n.dataExportDownload),
-        operation: FakeDataExportRemoteDataSource.downloadOp,
+        operation: SampleDataExportRemoteDataSource.downloadOp,
         failWith: failWith,
       );
     });
 
     testWidgets('Refresh status, a reload that $outcome', (tester) async {
-      final l10n = await _pump(tester, export: UserDataExportStatus.preparing);
+      final l10n = await _pump(tester, export: DataExportStatus.preparing);
       await expectActionLoadsOnItsButton(
         tester,
         button: _button(l10n.dataExportRefresh),
-        operation: FakeDataExportRemoteDataSource.getOp,
+        operation: SampleDataExportRemoteDataSource.getOp,
         failWith: failWith,
       );
     });
@@ -96,8 +88,8 @@ void main() {
         viewer: const ClientViewer.signedIn(),
       );
       addTearDown(env.dispose);
-      await tester.runAsync(() => seedDataExport(UserDataExportStatus.ready));
-      FakeCallControl.instance.failNext(FakeDataExportRemoteDataSource.getOp);
+      await tester.runAsync(() => seedDataExport(DataExportStatus.ready));
+      FakeCallControl.instance.failNext(SampleDataExportRemoteDataSource.getOp);
       await pumpClientRoutes(
         tester,
         routes: clientProfilePublicRoutes,
@@ -107,7 +99,7 @@ void main() {
       await expectActionLoadsOnItsButton(
         tester,
         button: _button(l10n.sessionsRetry),
-        operation: FakeDataExportRemoteDataSource.getOp,
+        operation: SampleDataExportRemoteDataSource.getOp,
         failWith: failWith,
       );
     });

@@ -1,8 +1,8 @@
 import 'package:client_profile/src/features/profile_editor/domain/failures/display_name_failure.dart';
 import 'package:core/core.dart';
 
-/// Maps the backend failures of the profile editor to typed failures by
-/// `details.error_code` (never by message text). Any other code, and every
+/// Maps the failures of the profile editor to typed failures by the error
+/// code (never by message text). Any other code, and every
 /// transport failure, stays as it is.
 extension ProfileEditorFailureMapper on Failure {
   Failure toProfileEditorFailure() {

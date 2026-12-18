@@ -1,5 +1,6 @@
+import 'package:client_profile/src/common/domain/external_link_launcher.dart';
+import 'package:client_profile/src/common/domain/link_not_opened_failure.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
-import 'package:client_profile/src/features/data_export/domain/failures/export_link_not_opened_failure.dart';
 import 'package:client_profile/src/features/data_export/domain/repositories/data_export_repository.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/load_data_export_use_case.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/open_data_export_use_case.dart';
@@ -13,7 +14,7 @@ import '../support/export_fixtures.dart';
 
 class _MockRepo extends Mock implements DataExportRepository {}
 
-class _MockLauncher extends Mock implements DataExportLauncher {}
+class _MockLauncher extends Mock implements ExternalLinkLauncher {}
 
 class _MockAnalyticsProvider extends Mock implements AnalyticsProvider {}
 
@@ -103,7 +104,7 @@ void main() {
     test('a link the system cannot open is a failure', () async {
       when(() => repo.downloadLink(any())).thenAnswer((_) async => Right(link));
       when(() => launcher.open(any())).thenAnswer(
-        (_) async => const Left(ExportLinkNotOpenedFailure(source: 'launcher')),
+        (_) async => const Left(LinkNotOpenedFailure(source: 'launcher')),
       );
 
       final failure = (await OpenDataExportUseCase(repo, launcher)('e-1'))
@@ -111,7 +112,7 @@ void main() {
           .toOption()
           .toNullable();
 
-      expect(failure, isA<ExportLinkNotOpenedFailure>());
+      expect(failure, isA<LinkNotOpenedFailure>());
     });
 
     test('an expired export fails without opening anything', () async {

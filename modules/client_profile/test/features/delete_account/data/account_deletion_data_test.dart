@@ -1,5 +1,6 @@
-import 'package:client_profile/src/features/delete_account/data/api/account_deletion_api.dart';
 import 'package:client_profile/src/features/delete_account/data/datasources/account_deletion_remote_data_source.dart';
+import 'package:client_profile/src/features/delete_account/data/models/deletion_preview_record.dart';
+import 'package:client_profile/src/features/delete_account/data/models/deletion_record.dart';
 import 'package:client_profile/src/features/delete_account/data/repositories/account_deletion_repository_impl.dart';
 import 'package:client_profile/src/features/delete_account/domain/entities/deletion_reason.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,23 +22,17 @@ void main() {
   });
 
   test('the preview maps the erasure period', () async {
-    when(() => remote.preview()).thenAnswer(
-      (_) async => UserDeletionPreviewResponse.fromJson({
-        'erasure_working_days': 15,
-      }),
-    );
+    when(
+      () => remote.preview(),
+    ).thenAnswer((_) async => const DeletionPreviewRecord(erasureDays: 14));
 
     expect((await repository.preview()).toOption().toNullable(), preview);
   });
 
   test('the request maps the latest date of erasure', () async {
-    when(() => remote.request(any())).thenAnswer(
-      (_) async => UserDeletionResponse.fromJson({
-        'status': 'deletion_requested',
-        'requested_at': '2026-11-30T10:00:00Z',
-        'deletion_due_on': '2026-12-21',
-      }),
-    );
+    when(
+      () => remote.request(any()),
+    ).thenAnswer((_) async => DeletionRecord(dueOn: DateTime(2026, 12, 21)));
 
     final result = await repository.request(DeletionReason.consentWithdrawn);
 
@@ -45,25 +40,8 @@ void main() {
     verify(() => remote.request(DeletionReason.consentWithdrawn)).called(1);
   });
 
-  test('a date that cannot be read is a failure', () async {
-    when(() => remote.request(any())).thenAnswer(
-      (_) async => UserDeletionResponse.fromJson({
-        'status': 'deletion_requested',
-        'requested_at': '2026-11-30T10:00:00Z',
-        'deletion_due_on': 'soon',
-      }),
-    );
-
-    expect(
-      (await repository.request(DeletionReason.userRequest)).isLeft(),
-      isTrue,
-    );
-  });
-
-  test('a malformed answer is a failure', () async {
-    when(() => remote.preview()).thenAnswer(
-      (_) async => UserDeletionPreviewResponse.fromJson(<String, Object?>{}),
-    );
+  test('an error of the data source is a failure', () async {
+    when(() => remote.preview()).thenThrow(StateError('unreadable'));
 
     expect((await repository.preview()).isLeft(), isTrue);
   });
