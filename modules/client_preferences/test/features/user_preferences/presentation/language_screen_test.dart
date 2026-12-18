@@ -71,7 +71,7 @@ void main() {
       );
     }
 
-    testWidgets('system default is the choice until the user makes one (R11)', (
+    testWidgets('system default is the choice until the user makes one', (
       tester,
     ) async {
       await pumpPreferences(tester, _member, path: localePath);

@@ -2,11 +2,10 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/src/common/presentation/widgets/internal/product_fallback_width.dart';
 
-/// Which sign-out of `Product/Shared/LogoutOptions` is running.
+/// Which sign-out is running.
 enum LogoutScope { thisDevice, allDevices }
 
-/// `Product/Shared/LogoutOptions`: the sign-out choices of Profile → «Выйти»
-///.
+/// The sign-out choices of the Profile tab.
 ///
 /// Content only: the screen puts it into `DsBottomSheet` (title «Выйти
 /// из аккаунта?») or `DsDialog`. Column gap 16: two option rows (gap 4;

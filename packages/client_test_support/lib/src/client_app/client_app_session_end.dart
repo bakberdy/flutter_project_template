@@ -18,7 +18,7 @@ Future<void> endSessionThroughTheApp(
   String errorCode = 'SESSION_EXPIRED',
   int requests = 1,
 }) async {
-  // The server no longer knows the session: its `/v1/users/me` answers 401
+  // The server no longer knows the session: its requests answer 401
   // from now on (the app keeps the stale user until it asks again).
   sl<ClientViewerSession>().viewer = ClientViewer.guest;
   final adapter = SessionEndHttpAdapter(errorCode);

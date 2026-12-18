@@ -101,7 +101,7 @@ class ClientViewer extends Equatable {
 
   final ClientAccountStatus status;
 
-  /// Whether the phone is verified (`phone_verified` of `/v1/users/me`).
+  /// Whether the phone is verified.
   final bool phoneVerified;
 
   /// The localized reason of a suspension or ban the holder keeps.

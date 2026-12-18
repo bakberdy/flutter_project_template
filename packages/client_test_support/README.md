@@ -37,7 +37,7 @@ final env = await ClientFakeEnvironment.create(viewer: ClientViewer.guest);
 addTearDown(env.dispose);
 await env.setViewer(const ClientViewer.signedIn(phoneVerified: false));
 env.viewer;                  // the viewer now
-env.apiRequestsWithoutFake;  // 'GET /v1/...' of every request no fake answered
+env.apiRequestsWithoutFake;  // 'GET /path' of every request no fake or sample answered
 ```
 
 `create` resets the global container (`sl`) and `FakeCallControl`: call it in
@@ -60,8 +60,8 @@ default).
   suspended or banned (`viewer.isRestricted`).
 - `UserStatus.deletionRequested` is the deletion-pending state; its due date
   travels in route arguments (`AccountDeletionRoute.dueOn`) and in the fake of
-  the delete-account flow, not in `/v1/users/me`: `viewer.deletionDueOn` holds it
-  for fakes.
+  the delete-account flow, not in the current-user answer: `viewer.deletionDueOn`
+  holds it for fakes.
 - The `User` entity has no age field: the 18+ check happens at registration.
 - Viewers compare by value but are not `const`-comparable: write the `when:`
   set of a `ShownWhen` without `const`.
@@ -159,7 +159,6 @@ calls.totalCalls;                  // all operations together: "nothing was sent
 calls.failNext(op, statusCode: 409, errorCode: 'NAME_TAKEN', times: 1);
 calls.failNextOffline(op);         // Dio connection error → NoConnectionFailure
 calls.failNextTimeout(op);         // Dio receive timeout → TimeoutFailure
-calls.failNextWith(op, dioException);
 ```
 
 `failNext` also takes `type` (`FailureType`), `retryAt`, `blockedUntil`,
@@ -255,7 +254,7 @@ class FakeSomeRemoteDataSource implements SomeRemoteDataSource {
   Future<...> list() async {
     await FakeCallControl.instance.enter(listOp);   // FIRST, in every method
     if (!_session.viewer.isSignedIn) {
-      throw fakeClientApiError(path: '/v1/...', statusCode: 401, errorCode: 'UNAUTHORIZED');
+      throw fakeClientApiError(path: '/items', statusCode: 401, errorCode: 'UNAUTHORIZED');
     }
     return ...;
   }
@@ -267,7 +266,7 @@ class FakeSomeRemoteDataSource implements SomeRemoteDataSource {
   `static const <method>Op = '<feature>.<method>'`.
 - **`enter(op)` first thing in each method**, before any rule, so hold, count and
   failure injection work for every operation.
-- **Play the server's rules** from the rules of your backend (statuses,
+- **Play the server's rules** you want the screens to meet (statuses,
   error codes, who is let in), and throw `fakeClientApiError` for them: the
   real failure mapping and the screen branch on `errorCode`.
 - **Seeding:** a method or constructor argument per state the UI tells apart
@@ -287,36 +286,14 @@ class FakeSomeRemoteDataSource implements SomeRemoteDataSource {
   resolve lazily when it answers.
 - **No timers in a fake** (`Future.delayed`): widget tests run on a fake clock.
   Use `FakeCallControl.hold` to look at a loading state.
-- A generated `/v1` client wraps `ApiClient` in a data source; fake the data
-  source contract, not the Dio.
-
-## File ownership
-
-Each module worker edits only:
-
-- its tests under `modules/<module>/test/**` and the module's own `lib/`;
-- `packages/client_test_support/lib/src/<its module>/**`.
-
-| Module | Registration file(s) (`lib/src/<module>/`) |
-|---|---|
-| client_auth | `client_auth_fakes.dart` (already fakes the viewer: current user, app config) |
-| client_notifications | `client_notifications_fakes.dart` (notification settings done; center and push are not) |
-| client_preferences | `client_preferences_fakes.dart` |
-| client_profile | `profile_fakes.dart` (own_profile, profile, profile_editor, profile_photos) and `account_fakes.dart` (account_status, data_export, delete_account, sessions) |
-
-Nobody but the coordinator touches `lib/src/testing/**`, `lib/src/shared/**`,
-`lib/client_test_support.dart`, the pubspec or the lockfile. If a helper is
-missing, keep the test as a named `skip:` and report it.
+- Fake the data source contract, not the Dio.
 
 ## Facts about the app that tests meet
 
-- **Unfaked data sources answer offline at once** (a connection error:
-  `NoConnectionFailure`), so a screen whose data source has no fake yet shows its
+- **Data sources without a fake or a sample answer offline at once** (a
+  connection error: `NoConnectionFailure`), so a screen that reads one shows its
   offline state. `env.apiRequestsWithoutFake` lists them; expect it to be empty
-  in a finished test. Known now: the marketing-consent / user-settings store
-  (`GET /v1/users/me/settings`, `/v1/users/me/consents`, `client_preferences`),
-  which `LoadNotificationSettingsUseCase` also reads: it degrades to "no
-  marketing block".
+  in a finished test.
 - **Never `pumpAndSettle`:** snackbars, spinners and the retry loops never
   settle. Use timed pumps (`settleClient`).
 - **Real Dio needs the real clock:** a test body that awaits a use case which
@@ -329,7 +306,7 @@ missing, keep the test as a named `skip:` and report it.
   `add_2_calendar`, `mobile_scanner`, `screen_brightness`, `app_settings`,
   `google_sign_in`, `sign_in_with_apple`, `image_cropper`)
   are not mocked here; a screen that calls one in a test needs a platform
-  channel mock or a seam in the module (tell the coordinator).
+  channel mock or a seam in the module (add one in the module).
 - **Network images** load over the network; widget tests get HTTP 400 for
   them. Expect image error placeholders.
 - **Routes needing app-level providers** the pump does not give:

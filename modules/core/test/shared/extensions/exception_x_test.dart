@@ -212,7 +212,7 @@ void main() {
     });
 
     test('maps Dio errors of generated clients', () async {
-      final request = RequestOptions(path: '/v1/auth/sms-code/verify');
+      final request = RequestOptions(path: '/auth/code/verify');
       final exception = DioException(
         requestOptions: request,
         type: DioExceptionType.badResponse,
@@ -241,7 +241,7 @@ void main() {
 
     test('maps Dio connection timeouts to timeout failures', () async {
       final exception = DioException(
-        requestOptions: RequestOptions(path: '/v1/auth/sms-code'),
+        requestOptions: RequestOptions(path: '/auth/code'),
         type: DioExceptionType.connectionTimeout,
       );
 

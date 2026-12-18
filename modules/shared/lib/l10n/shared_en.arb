@@ -18,15 +18,15 @@
   },
   "shellMainNavigation": "Main navigation",
   "@shellMainNavigation": {
-    "description": "Accessible name of the main navigation (Product/Mobile/BottomNavigation)."
+    "description": "Accessible name of the main navigation."
   },
   "profileSettings": "Settings",
   "@profileSettings": {
-    "description": "Accessible name of the Settings icon button on the cover of the own Product/Shared/ProfileHeader."
+    "description": "Accessible name of the Settings icon button on the cover of the own profile."
   },
   "notificationUnread": "Unread",
   "@notificationUnread": {
-    "description": "Announced by Product/Shared/NotificationItem while unread, so unread is not shown by colour alone."
+    "description": "Announced on a notification while it is unread, so unread is not shown by colour alone."
   },
   "debugTalkerOpen": "Open Talker",
   "@debugTalkerOpen": {

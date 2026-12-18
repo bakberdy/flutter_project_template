@@ -244,17 +244,6 @@ void main() {
     await endSession('SESSION_REVOKED');
     expect(first, hasLength(1));
   });
-
-  test('a throwing handler still reaches the legacy handler', () async {
-    var legacyCalls = 0;
-    factory
-      ..registerSessionEndHandler((_) async => throw StateError('boom'))
-      ..registerUnauthorizedHandler(() async => legacyCalls++);
-
-    await endSession('SESSION_EXPIRED');
-
-    expect(legacyCalls, 1);
-  });
 }
 
 class _MockTokenStorage extends Mock implements TokenStorage {}

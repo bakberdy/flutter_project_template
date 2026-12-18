@@ -22,9 +22,9 @@ enum DsSupportingKind { helper, error, success }
 /// `On Surface Variant`, `Error` on error; Corner/Full.
 ///
 /// Both: a text area cannot be a stadium, so its corners have the radius of
-/// the rounded ends of a single-line field, half of its 48 dp height
-/// (founder's decision, 2026-12-05); the focus indicator is a 2 dp inner
-/// stroke in `Primary`, `Error` with an error; the hover layer is `On Surface` at `state/hover`; disabled
+/// the rounded ends of a single-line field, half of its 48 dp height; the
+/// focus indicator is a 2 dp inner stroke in `Primary`, `Error` with an
+/// error; the hover layer is `On Surface` at `state/hover`; disabled
 /// content is at the disabled opacity with a 12 % `On Surface` outline.
 @immutable
 class DsFieldStyle {

@@ -13,7 +13,6 @@ dependencies:
     sdk: flutter
 
   bloc: ^9.2.1
-  flutter_bloc: ^9.1.1
   auto_route: ^11.1.0
   dartz: ^0.10.1
   device_info_plus: ^13.1.0
@@ -24,10 +23,8 @@ dependencies:
   get_it: ^9.2.0
   image_picker: ^1.2.1
   injectable: ^3.0.0
-  intl: ^0.20.2
   json_annotation: ^4.12.0
   package_info_plus: ^10.1.0
-  path_provider: ^2.1.5
   shared_preferences: ^2.5.4
 
   #logging

@@ -611,7 +611,7 @@ void main() {
         config: ApiConfig(baseUrl: 'http://127.0.0.1:${server.port}'),
       );
       try {
-        await client.get<void>('/v1/users/me');
+        await client.get<void>('/profile');
       } on Object {
         // The failure itself is not under test.
       }

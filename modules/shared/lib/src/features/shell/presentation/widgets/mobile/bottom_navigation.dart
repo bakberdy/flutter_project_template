@@ -5,7 +5,7 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/src/common/localization/shared_localization_context_x.dart';
 
-/// `Product/Mobile/BottomNavigation`: the main navigation of the mobile app.
+/// The main navigation of the mobile app.
 ///
 /// A floating bar on `Surface Container Lowest` (Elevation 2), 16 from the
 /// screen edges and 16 above the bottom safe-area padding, 288 to 480 wide

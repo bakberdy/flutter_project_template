@@ -6,7 +6,7 @@ import 'package:shared/src/common/presentation/widgets/internal/product_fallback
 /// One thing an account unlocks, with the glyph that stands for it.
 typedef WallBenefit = ({DsIcons icon, String label});
 
-/// `Product/Shared/RegistrationWall`: the full-screen "Register first"
+/// The full-screen "Register first"
 /// state a guest sees on the Notifications and Profile tabs.
 ///
 /// Centred column gap 24: the `Celebrate` illustration (240), [title]

@@ -16,7 +16,7 @@ import 'package:shared/shared.dart';
 /// and of the phone verification.
 extension AuthFailureTextX on Failure {
   /// The message of this failure; a backend error code this flow does not
-  /// know shows the generic error (AD-7), transport failures their shared
+  /// know shows the generic error, transport failures their shared
   /// message.
   String authMessage(BuildContext context) {
     final l10n = context.l10n;

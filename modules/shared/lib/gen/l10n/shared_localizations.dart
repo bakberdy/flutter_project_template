@@ -179,19 +179,19 @@ abstract class SharedLocalizations {
   /// **'Something went wrong'**
   String get failureTitle;
 
-  /// Accessible name of the main navigation (Product/Mobile/BottomNavigation).
+  /// Accessible name of the main navigation.
   ///
   /// In en, this message translates to:
   /// **'Main navigation'**
   String get shellMainNavigation;
 
-  /// Accessible name of the Settings icon button on the cover of the own Product/Shared/ProfileHeader.
+  /// Accessible name of the Settings icon button on the cover of the own profile.
   ///
   /// In en, this message translates to:
   /// **'Settings'**
   String get profileSettings;
 
-  /// Announced by Product/Shared/NotificationItem while unread, so unread is not shown by colour alone (BRQ-10 S3).
+  /// Announced on a notification while it is unread, so unread is not shown by colour alone.
   ///
   /// In en, this message translates to:
   /// **'Unread'**
@@ -215,7 +215,7 @@ abstract class SharedLocalizations {
   /// **'Already have an account? Sign in'**
   String get registrationWallSignIn;
 
-  /// Link of the guest wall that opens the legal documents without sign-in (BRQ-14 S2.4, AC5).
+  /// Link of the guest wall that opens the legal documents without sign-in.
   ///
   /// In en, this message translates to:
   /// **'Documents and rules'**
