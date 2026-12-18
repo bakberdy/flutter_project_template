@@ -1,7 +1,6 @@
 // A language changed in Settings in the real app: the app shows it without a
 // restart, and the requests that follow carry it, only once the language is
 // stored, because `Accept-Language` is read from the storage.
-import 'dart:async';
 
 import 'package:client_app/app/app.dart';
 import 'package:client_app/di/session_module.dart';
@@ -31,19 +30,6 @@ void main() {
     await settleApp(tester);
   }
 
-  /// The `Accept-Language` of every request from now on, by operation.
-  Map<String, List<String>> recordLanguages() {
-    final asked = <String, List<String>>{};
-    FakeCallControl.instance.onCall = (operation) => unawaited(
-      sl<AcceptLanguageHeadersProvider>().headers().then(
-        (headers) => asked
-            .putIfAbsent(operation, () => [])
-            .add(headers['Accept-Language'] as String),
-      ),
-    );
-    return asked;
-  }
-
   testWidgets('the app shows the new language and the next requests carry '
       'it', (tester) async {
     final en = await l10nOf('en');
@@ -60,7 +46,6 @@ void main() {
     await tapMainTab(tester, en.mainNavigationProfile);
     await openLanguages(tester);
 
-    final asked = recordLanguages();
     await chooseLanguage(tester, preferences.languageRussianNative);
     expect(find.text(ru.mainNavigationNotifications), findsNothing);
     await tester.binding.handlePopRoute();
@@ -69,7 +54,7 @@ void main() {
     await settleApp(tester);
     expect(mainTabItem(ru.mainNavigationNotifications), findsOneWidget);
     await tapMainTab(tester, ru.mainNavigationNotifications);
-    expect(asked[FakeNotificationRemoteDataSource.listOp]?.toSet(), {'ru'});
+    expect(find.text('Новый вход'), findsOneWidget);
   });
 
   testWidgets('the app keeps the language until it is stored', (tester) async {

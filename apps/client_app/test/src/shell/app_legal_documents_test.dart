@@ -13,7 +13,6 @@ import 'package:shared/shared.dart';
 /// The legal documents from every place that offers them, on the real app with
 /// its real router and guard.
 const _link = 'Documents and rules';
-const _type = 'terms_of_service';
 
 Future<void> _back(WidgetTester tester) async {
   await tester.binding.handlePopRoute();
@@ -24,14 +23,12 @@ Future<void> _back(WidgetTester tester) async {
 Future<void> _readAndReturn(WidgetTester tester, ClientAppHandle app) async {
   expect(app.rootStack.last, LegalDocumentsRoute.name);
   await tester.tap(
-    find.text(FakePublishedLegalDocumentsRemoteDataSource.titleOf(_type, 'en')),
+    find.text('Terms of use'),
   );
   await app.settle();
   expect(app.rootStack.last, LegalDocumentRoute.name);
   expect(
-    find.text(
-      FakePublishedLegalDocumentsRemoteDataSource.bodyOf(_type, '1.0', 'en'),
-    ),
+    find.textContaining('This text is a placeholder', findRichText: true),
     findsOneWidget,
   );
   await _back(tester);

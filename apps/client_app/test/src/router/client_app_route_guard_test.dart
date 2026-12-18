@@ -168,17 +168,15 @@ void main() {
   });
 
   group('primitive arguments arrive intact', () {
-    test('the document type and id reach the legal document route', () {
+    test('the document code reaches the legal document route', () {
       final match = matchOf(
         ClientPreferencesPaths.legalDocumentOf(
-          documentType: 'privacy_policy',
-          documentId: 'd-1_x',
+          code: 'privacy',
         ),
       );
 
       expect(match.name, LegalDocumentRoute.name);
-      expect(match.params.getString('documentType'), 'privacy_policy');
-      expect(match.params.getString('documentId'), 'd-1_x');
+      expect(match.params.getString('code'), 'privacy');
     });
 
     test('query values reach the delete-account route', () {
@@ -340,8 +338,7 @@ void main() {
       for (final path in [
         ClientPreferencesPaths.legalDocuments,
         ClientPreferencesPaths.legalDocumentOf(
-          documentType: 'privacy_policy',
-          documentId: 'd1',
+          code: 'privacy',
         ),
       ]) {
         expect(await navigate(path), isTrue, reason: path);

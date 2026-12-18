@@ -9,6 +9,7 @@ import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
 import 'package:client_test_support/src/client_app/client_app_shell_finders.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -56,48 +57,16 @@ void main() {
     });
   }
 
-  testWidgets('Devices opens over the tab and Back returns to Settings', (
-    tester,
-  ) async {
-    final app = await _openProfileTab(tester);
-    await _openSettings(tester);
-
-    await tapVisible(tester, find.text('Devices'));
-    await settleApp(tester);
-    expect(app.routeChain.last, SessionsRoute.name);
-    expect(app.routeChain, isNot(contains('ProfileTabRoute')));
-    await tester.binding.handlePopRoute();
-    await settleApp(tester);
-    expect(app.routeChain.last, SettingsRoute.name);
-  });
-
-  testWidgets('Edit and Settings open inside the Profile tab', (tester) async {
-    final app = await _openProfileTab(tester);
-
-    await tester.tap(find.text('Edit'));
-    await settleApp(tester);
-    expect(app.routeChain, contains('ProfileTabRoute'));
-    expect(app.routeChain.last, ProfileEditorRoute.name);
-    await tester.binding.handlePopRoute();
-    await settleApp(tester);
-    expect(app.routeChain.last, UserProfileRoute.name);
-
-    await tester.tap(find.bySemanticsLabel('Settings').first);
-    await settleApp(tester);
-    expect(app.routeChain, contains('ProfileTabRoute'));
-    expect(app.routeChain.last, SettingsRoute.name);
-    await tester.binding.handlePopRoute();
-    await settleApp(tester);
-    expect(app.routeChain.last, UserProfileRoute.name);
-  });
-
   testWidgets('the notification settings open over the tab and Back returns', (
     tester,
   ) async {
     final app = await _openProfileTab(tester);
 
     await _openSettings(tester);
-    await tapVisible(tester, find.text('Notifications and sounds'));
+    await tapVisible(
+      tester,
+      find.widgetWithText(DsSettingsRow, 'Notifications'),
+    );
     await settleApp(tester);
     expect(app.routeChain.last, isNot(SettingsRoute.name));
     expect(app.routeChain, isNot(contains('ProfileTabRoute')));

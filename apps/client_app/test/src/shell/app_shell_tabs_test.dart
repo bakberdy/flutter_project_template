@@ -7,6 +7,7 @@ import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
 import 'package:client_test_support/src/client_app/client_app_shell_finders.dart';
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,15 +18,12 @@ const _locales = [Locale('en'), Locale('ru'), Locale('kk')];
 Future<ClientAppLocalizations> _l10n(Locale locale) =>
     ClientAppLocalizations.delegate.load(locale);
 
-/// The operations a protected tab loads from; none runs for a guest.
-const _tabOps = <String>[
-  FakeNotificationRemoteDataSource.listOp,
-  FakeNotificationRemoteDataSource.unreadCountOp,
-  FakeOwnProfileRemoteDataSource.getOp,
-];
-
+/// What the protected tabs load from; none runs for a guest.
 Map<String, int> _counts() => {
-  for (final op in _tabOps) op: FakeCallControl.instance.calls(op),
+  'notifications': sl<SampleNotificationDataSource>().calls.totalCalls,
+  FakeOwnProfileRemoteDataSource.getOp: FakeCallControl.instance.calls(
+    FakeOwnProfileRemoteDataSource.getOp,
+  ),
 };
 
 /// A protected tab: the route the shell shows, the wall copy for a guest and
