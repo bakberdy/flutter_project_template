@@ -2,7 +2,7 @@ import 'package:client_notifications/src/common/domain/repositories/notification
 import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_repository.dart';
 import 'package:injectable/injectable.dart';
 
-/// Push reads and marks items through the center's repository (Story 110.2).
+/// Push reads and marks items through the center's repository.
 @module
 abstract class NotificationReadStateModule {
   @lazySingleton

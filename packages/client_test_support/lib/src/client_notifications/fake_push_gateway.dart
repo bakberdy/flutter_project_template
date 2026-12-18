@@ -3,7 +3,6 @@
 
 import 'dart:async';
 
-import 'package:client_notifications/src/features/push/domain/entities/push_action_tap.dart';
 import 'package:client_notifications/src/features/push/domain/entities/push_message.dart';
 import 'package:client_notifications/src/features/push/domain/entities/push_permission.dart';
 import 'package:client_notifications/src/features/push/domain/failures/push_unavailable_failure.dart';
@@ -12,7 +11,7 @@ import 'package:client_test_support/src/testing/fake_call_control.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 
-/// The device side of push (APNs / FCM, the OS permission and the OS
+/// The device side of push (the provider, the OS permission and the OS
 /// notification settings), faked at the module's `PushGateway` contract: the
 /// plugins (`firebase_messaging`, `app_settings`) are not mocked.
 ///
@@ -27,7 +26,7 @@ import 'package:dartz/dartz.dart';
 ///   ([PushUnavailableFailure]), the state of the interim gateway.
 ///
 /// Pushes and taps arrive when a test calls [receiveInForeground],
-/// [tapPush], [tapAction] or sets [launchPush]. No timers: the streams are
+/// [tapPush] or sets [launchPush]. No timers: the streams are
 /// plain controllers.
 class FakePushGateway implements PushGateway {
   /// The operations a test holds, counts or fails with `FakeCallControl`.
@@ -46,8 +45,8 @@ class FakePushGateway implements PushGateway {
   /// False: the build has no push service.
   bool available = true;
 
-  /// This device's FCM token; null when none can be made.
-  String? tokenValue = 'fcm-token-1';
+  /// This device's token; null when none can be made.
+  String? tokenValue = 'token-1';
 
   /// The push whose tap started the app, handed out once.
   PushMessage? launchPush;
@@ -65,7 +64,6 @@ class FakePushGateway implements PushGateway {
   final _foreground =
       StreamController<Either<Failure, PushMessage>>.broadcast();
   final _opened = StreamController<Either<Failure, PushMessage>>.broadcast();
-  final _actions = StreamController<Either<Failure, PushActionTap>>.broadcast();
 
   /// A push arrives while the app is open (no system banner).
   void receiveInForeground(PushMessage message) =>
@@ -74,11 +72,7 @@ class FakePushGateway implements PushGateway {
   /// The user taps a push while the app runs or is in the background.
   void tapPush(PushMessage message) => _opened.add(Right(message));
 
-  /// The user taps an inline action of a push.
-  void tapAction(PushAction action, PushMessage message) =>
-      _actions.add(Right(PushActionTap(action: action, message: message)));
-
-  /// FCM rotates the token.
+  /// The provider rotates the token.
   void rotateToken(String token) {
     tokenValue = token;
     _tokenRefreshes.add(Right(token));
@@ -89,7 +83,6 @@ class FakePushGateway implements PushGateway {
     await _tokenRefreshes.close();
     await _foreground.close();
     await _opened.close();
-    await _actions.close();
   }
 
   static const _source = 'FakePushGateway';
@@ -148,9 +141,6 @@ class FakePushGateway implements PushGateway {
 
   @override
   StreamEither<PushMessage> get openedMessages => _opened.stream;
-
-  @override
-  StreamEither<PushActionTap> get actionTaps => _actions.stream;
 
   @override
   FutureEither<PushMessage?> initialMessage() async {

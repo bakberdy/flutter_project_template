@@ -12,8 +12,8 @@ import 'package:injectable/injectable.dart';
 part 'push_prompt_event.dart';
 part 'push_prompt_state.dart';
 
-/// The push explanation and the denied banner of the notification center
-/// (BRQ-10 S1 step 3, A1). Each event calls one use case.
+/// The push explanation and the denied banner of the notification center.
+/// Each event calls one use case.
 @injectable
 class PushPromptBloc extends Bloc<PushPromptEvent, PushPromptState> {
   PushPromptBloc(this._get, this._enable, this._dismiss, this._openSettings)

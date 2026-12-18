@@ -9,18 +9,17 @@ import 'package:injectable/injectable.dart';
 class SyncPushTokenParams extends Equatable {
   const SyncPushTokenParams({this.token});
 
-  /// A token FCM just rotated to; null reads the current one.
+  /// A token the provider just rotated to; null reads the current one.
   final String? token;
 
   @override
   List<Object?> get props => [token];
 }
 
-/// Registers this device's token with the current OS permission
-/// (`notifications_register_push_token`, BRQ-10 S1 step 3, A1): at sign-in,
-/// at every launch, after the permission answer and when FCM rotates the
-/// token. A device whose user was never asked is not registered yet. Returns
-/// whether the token was stored.
+/// Registers this device's token with the current OS permission at sign-in,
+/// at every launch, after the permission answer and when the provider rotates
+/// the token. A device whose user was never asked is not registered yet.
+/// Returns whether the token was stored.
 @lazySingleton
 class SyncPushTokenUseCase extends UseCase<bool, SyncPushTokenParams> {
   SyncPushTokenUseCase(this._gateway, this._tokens);

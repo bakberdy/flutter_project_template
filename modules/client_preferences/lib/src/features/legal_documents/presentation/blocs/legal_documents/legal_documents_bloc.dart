@@ -10,7 +10,7 @@ part 'legal_documents_bloc.freezed.dart';
 part 'legal_documents_event.dart';
 part 'legal_documents_state.dart';
 
-/// The list of legal documents (BRQ-14 S2, AC5).
+/// The list of legal documents.
 @injectable
 class LegalDocumentsBloc
     extends Bloc<LegalDocumentsEvent, LegalDocumentsState> {

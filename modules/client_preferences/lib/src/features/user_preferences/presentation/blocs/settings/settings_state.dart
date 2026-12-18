@@ -9,17 +9,14 @@ sealed class SettingsState with _$SettingsState {
     /// on screen with Retry loading; cleared by a successful load.
     Failure? loadFailure,
 
-    /// The values shown; null until loaded.
-    SettingsData? data,
+    /// The consents shown; null until loaded.
+    List<Consent>? consents,
 
-    /// The change being saved (the control is inert meanwhile).
-    @Default(<SettingsChange>{}) Set<SettingsChange> saving,
+    /// The codes of the consents being saved (their checkboxes are inert).
+    @Default(<String>{}) Set<String> saving,
 
     /// The last failed save; [failureSerial] tells a new one from the same.
     Failure? saveFailure,
     @Default(0) int failureSerial,
   }) = _SettingsState;
 }
-
-/// What is being saved.
-enum SettingsChange { feed, location, marketing }

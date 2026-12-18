@@ -1,9 +1,8 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/entities/notification_setting.dart';
-import 'package:client_notifications/src/features/notification_settings/domain/entities/notification_settings_data.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/usecases/load_notification_settings_use_case.dart';
-import 'package:client_notifications/src/features/notification_settings/domain/usecases/set_marketing_consent_use_case.dart';
-import 'package:client_notifications/src/features/notification_settings/domain/usecases/set_notification_type_use_case.dart';
+import 'package:client_notifications/src/features/notification_settings/domain/usecases/set_notification_kind_use_case.dart';
 import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,25 +11,22 @@ import 'package:injectable/injectable.dart';
 part 'notification_settings_event.dart';
 part 'notification_settings_state.dart';
 
-/// The notification settings (BRQ-10 R1, S2; Story 110.4). Each event calls
-/// one use case; a failed change keeps the previous value and shows a
-/// snackbar.
+/// The notification settings. Each event calls one use case; a failed change
+/// keeps the previous value and shows a snackbar.
 @injectable
 class NotificationSettingsBloc
     extends Bloc<NotificationSettingsEvent, NotificationSettingsState> {
-  NotificationSettingsBloc(this._load, this._setType, this._setMarketing)
+  NotificationSettingsBloc(this._load, this._setKind)
     : super(const NotificationSettingsState()) {
     on<NotificationSettingsStarted>(_onStarted, transformer: restartable());
-    on<NotificationTypeToggled>(_onTypeToggled, transformer: sequential());
-    on<MarketingConsentToggled>(_onMarketing, transformer: droppable());
+    on<NotificationKindToggled>(_onKindToggled, transformer: sequential());
     on<NotificationSettingsNoticeShown>(
       (event, emit) => emit(state.copyWith(clearFailure: true)),
     );
   }
 
   final LoadNotificationSettingsUseCase _load;
-  final SetNotificationTypeUseCase _setType;
-  final SetMarketingConsentUseCase _setMarketing;
+  final SetNotificationKindUseCase _setKind;
 
   Future<void> _onStarted(
     NotificationSettingsStarted event,
@@ -47,64 +43,32 @@ class NotificationSettingsBloc
           loadFailure: failure,
         ),
       ),
-      (data) => emit(
+      (settings) => emit(
         NotificationSettingsState(
           status: NotificationSettingsStatus.ready,
-          data: data,
+          settings: settings,
         ),
       ),
     );
   }
 
-  Future<void> _onTypeToggled(
-    NotificationTypeToggled event,
+  Future<void> _onKindToggled(
+    NotificationKindToggled event,
     Emitter<NotificationSettingsState> emit,
   ) async {
-    final data = state.data;
-    if (data == null) return;
-    emit(state.copyWith(saving: {...state.saving, event.setting.key}));
-    final result = await _setType(
-      SetNotificationTypeParams(setting: event.setting, enabled: event.enabled),
+    if (state.settings == null) return;
+    final kind = event.setting.kind;
+    emit(state.copyWith(saving: {...state.saving, kind}));
+    final result = await _setKind(
+      SetNotificationKindParams(
+        setting: event.setting,
+        enabled: event.enabled,
+      ),
     );
-    final saving = {...state.saving}..remove(event.setting.key);
-    final current = state.data ?? data;
+    final saving = {...state.saving}..remove(kind);
     result.fold(
       (failure) => emit(state.copyWith(saving: saving, failure: failure)),
-      (settings) => emit(
-        state.copyWith(
-          saving: saving,
-          data: settings == null
-              ? current
-              : NotificationSettingsData(
-                  settings: settings,
-                  marketing: current.marketing,
-                ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _onMarketing(
-    MarketingConsentToggled event,
-    Emitter<NotificationSettingsState> emit,
-  ) async {
-    final data = state.data;
-    if (data == null) return;
-    emit(state.copyWith(savingMarketing: true));
-    final result = await _setMarketing(event.granted);
-    final current = state.data ?? data;
-    result.fold(
-      (failure) =>
-          emit(state.copyWith(savingMarketing: false, failure: failure)),
-      (consent) => emit(
-        state.copyWith(
-          savingMarketing: false,
-          data: NotificationSettingsData(
-            settings: current.settings,
-            marketing: consent,
-          ),
-        ),
-      ),
+      (settings) => emit(state.copyWith(saving: saving, settings: settings)),
     );
   }
 }

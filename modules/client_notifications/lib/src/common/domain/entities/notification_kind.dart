@@ -1,62 +1,47 @@
 import 'package:shared/shared.dart';
 
-/// The contract's `NotificationKind` (BRQ-10 R1), read from a plain string so
-/// an unknown value never fails the list.
+/// The kinds of notification the app sends.
+///
+/// To add a kind of the app's own:
+/// 1. add a value here with its [key], the code the data source sends, and its
+///    [glyph];
+/// 2. add its label to `notificationKindLabel`, which the compiler asks for
+///    because it switches over this enum, and its texts to the three `.arb`
+///    files;
+/// 3. return the kind from the notification data sources, and in the
+///    notification settings data source when the user may switch it off.
+///
+/// A key this app does not know is read as [general], so an older app never
+/// drops a notification it cannot name.
 enum NotificationKind {
-  joinRequestReceived,
-  joinRequestDecided,
-  waitlistPromoted,
-  eventChanged,
-  eventCancelled,
-  reminder24h,
-  reminder2h,
-  eventReviewStatus,
-  chatMessage,
-  caseUpdate,
-  decisionApplied,
-  eventInvitation,
-  accountSecurity,
-  dataExport,
-  checkOffReminder,
-  marketingRecommendation,
-  marketingNews,
-  incidentNotice,
-  unknown;
+  /// News about the service itself: maintenance, new features.
+  system('system', NotificationType.system),
 
-  static NotificationKind fromKey(String? key) => switch (key) {
-    'join_request_received' => joinRequestReceived,
-    'join_request_decided' => joinRequestDecided,
-    'waitlist_promoted' => waitlistPromoted,
-    'event_changed' => eventChanged,
-    'event_cancelled' => eventCancelled,
-    'reminder_24h' => reminder24h,
-    'reminder_2h' => reminder2h,
-    'event_review_status' => eventReviewStatus,
-    'chat_message' => chatMessage,
-    'case_update' => caseUpdate,
-    'decision_applied' => decisionApplied,
-    'event_invitation' => eventInvitation,
-    'account_security' => accountSecurity,
-    'data_export' => dataExport,
-    'check_off_reminder' => checkOffReminder,
-    'marketing_recommendation' => marketingRecommendation,
-    'marketing_news' => marketingNews,
-    'incident_notice' => incidentNotice,
-    _ => unknown,
-  };
+  /// Sign-ins, changed passwords and other events that protect the account.
+  security('security', NotificationType.security),
 
-  /// The glyph group of the `NotificationItem` (contract description of
-  /// `NotificationKind`).
-  NotificationType get glyph => switch (this) {
-    reminder24h || reminder2h || checkOffReminder => NotificationType.reminder,
-    eventInvitation => NotificationType.invitation,
-    joinRequestReceived ||
-    joinRequestDecided ||
-    caseUpdate ||
-    decisionApplied ||
-    dataExport => NotificationType.request,
-    chatMessage => NotificationType.chat,
-    accountSecurity || incidentNotice => NotificationType.account,
-    _ => NotificationType.update,
-  };
+  /// Changes to the account and the profile.
+  account('account', NotificationType.account),
+
+  /// The app's own content, for example messages about its products.
+  general('general', NotificationType.general);
+
+  const NotificationKind(this.key, this.glyph);
+
+  /// The code a data source uses for the kind.
+  final String key;
+
+  /// The leading glyph of the notification row.
+  final NotificationType glyph;
+
+  /// The kind with [key], or null when no kind has it.
+  static NotificationKind? tryFromKey(String? key) {
+    for (final kind in values) {
+      if (kind.key == key) return kind;
+    }
+    return null;
+  }
+
+  /// The kind with [key]; an unknown key reads as [general].
+  static NotificationKind fromKey(String? key) => tryFromKey(key) ?? general;
 }

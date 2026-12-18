@@ -7,7 +7,7 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
 /// Decides what the notification center shows about push, without asking
-/// the OS anything (BRQ-10 S1 step 3, A1): the explanation while the user
+/// the OS anything: the explanation while the user
 /// was never asked, one banner while push is off in the OS, otherwise
 /// nothing. Each is shown until the user answers it, never again after.
 @lazySingleton

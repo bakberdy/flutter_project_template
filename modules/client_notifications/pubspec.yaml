@@ -1,5 +1,5 @@
 name: client_notifications
-description: Notifications of the app (BRQ-10).
+description: Notification center, notification settings and push port.
 publish_to: none
 version: 0.1.0
 resolution: workspace
@@ -14,6 +14,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
+  brand:
+    path: ../../config/brand
   clock: ^1.1.2
   core:
     path: ../core
@@ -31,7 +33,6 @@ dependencies:
   get_it: ^9.2.0
   injectable: ^3.0.0
   intl: ^0.20.2
-  json_annotation: ^4.12.0
   material_ui: ^1.11.1
 
 dev_dependencies:
@@ -45,7 +46,6 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   freezed: ^4.0.1
   injectable_generator: ^3.0.2
-  json_serializable: ^6.13.0
   mocktail: ^1.0.5
 
 flutter:

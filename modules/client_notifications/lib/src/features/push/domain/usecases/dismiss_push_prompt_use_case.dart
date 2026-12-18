@@ -5,7 +5,7 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
 /// "Not now" on the explanation or closing the denied banner: neither comes
-/// back (BRQ-10 A1, no repeated prompts).
+/// back.
 @lazySingleton
 class DismissPushPromptUseCase extends UseCase<void, PushPrompt> {
   DismissPushPromptUseCase(this._store);

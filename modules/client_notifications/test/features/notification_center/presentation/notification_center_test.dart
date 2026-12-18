@@ -1,0 +1,140 @@
+// The real center view, hosted the way the Notifications tab hosts it, on the
+// real bloc, use cases and repository; only the data sources are samples.
+import 'package:client_notifications/client_notifications.dart';
+import 'package:client_test_support/client_test_support.dart';
+import 'package:core/core.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared/shared.dart';
+
+import '../../../support/notification_center_host.dart';
+
+SampleNotificationDataSource get _server => sl<SampleNotificationDataSource>();
+
+Finder get _items => find.byType(NotificationItem);
+
+Finder _item(String title) => find.widgetWithText(NotificationItem, title);
+
+Future<ClientNotificationsLocalizations> _l10n([String language = 'en']) =>
+    ClientNotificationsLocalizations.delegate.load(Locale(language));
+
+Future<void> _start(
+  WidgetTester tester, {
+  Locale locale = const Locale('en'),
+  Size size = clientPhoneSize,
+  double textScale = 1,
+  void Function(SampleNotificationDataSource server)? seed,
+}) async {
+  final env = await ClientFakeEnvironment.create();
+  addTearDown(env.dispose);
+  seed?.call(_server);
+  await pumpClientRoutes(
+    tester,
+    routes: notificationCenterHostRoutes,
+    path: notificationCenterHostPath,
+    locale: locale,
+    size: size,
+    textScale: textScale,
+  );
+}
+
+void main() {
+  testWidgets('the sample entries are listed, unread ones marked', (
+    tester,
+  ) async {
+    await _start(tester);
+    expect(_item('New sign-in'), findsOneWidget);
+    expect(
+      tester.widget<NotificationItem>(_item('New sign-in')).read,
+      isFalse,
+    );
+    expect(
+      tester.widget<NotificationItem>(_item('Profile updated')).read,
+      isTrue,
+    );
+  });
+
+  testWidgets('reading one item updates the badge', (tester) async {
+    await _start(tester);
+    final tracker = sl<NotificationUnreadTracker>();
+    expect(tracker.count, 3);
+    await tester.tap(_item('New sign-in'));
+    await settleClient(tester);
+    expect(tracker.count, 2);
+    expect(tester.widget<NotificationItem>(_item('New sign-in')).read, isTrue);
+  });
+
+  testWidgets('read all marks every item and clears the badge', (tester) async {
+    await _start(tester);
+    final l10n = await _l10n();
+    await tester.tap(find.text(l10n.notificationsMarkAllRead).first);
+    await settleClient(tester);
+    expect(sl<NotificationUnreadTracker>().count, 0);
+    expect(
+      tester.widgetList<NotificationItem>(_items).every((item) => item.read),
+      isTrue,
+    );
+  });
+
+  testWidgets('a failed read all says so and keeps the badge', (tester) async {
+    await _start(tester);
+    final l10n = await _l10n();
+    _server.calls.failNextOffline(SampleNotificationDataSource.markAllReadOp);
+    await tester.tap(find.text(l10n.notificationsMarkAllRead).first);
+    await settleClient(tester);
+    expect(find.text(l10n.notificationsMarkAllFailed), findsOneWidget);
+    expect(sl<NotificationUnreadTracker>().count, 3);
+  });
+
+  testWidgets('an empty list says so', (tester) async {
+    await _start(tester, seed: (server) => server.clear());
+    final l10n = await _l10n();
+    expect(find.text(l10n.notificationsEmptyTitle), findsOneWidget);
+    expect(_items, findsNothing);
+  });
+
+  testWidgets('a failed load can be tried again', (tester) async {
+    final env = await ClientFakeEnvironment.create();
+    addTearDown(env.dispose);
+    _server.calls.failNextOffline(SampleNotificationDataSource.listOp);
+    await pumpClientRoutes(
+      tester,
+      routes: notificationCenterHostRoutes,
+      path: notificationCenterHostPath,
+    );
+    final l10n = await _l10n();
+    expect(find.text(l10n.notificationsLoadFailedTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.notificationsRetry));
+    await settleClient(tester);
+    expect(_item('New sign-in'), findsOneWidget);
+  });
+
+  testWidgets('a long list loads the next page at the end', (tester) async {
+    await _start(tester, seed: (server) => server.seed(45));
+    final before = _server.calls.calls(SampleNotificationDataSource.listOp);
+    await tester.drag(
+      find.byType(ListView).first,
+      const Offset(0, -6000),
+    );
+    await settleClient(tester);
+    expect(
+      _server.calls.calls(SampleNotificationDataSource.listOp),
+      greaterThan(before),
+    );
+  });
+
+  testWidgets('texts follow the interface language', (tester) async {
+    await _start(tester, locale: const Locale('ru'));
+    expect(_item('Новый вход'), findsOneWidget);
+  });
+
+  testWidgets('320 wide with double text does not overflow', (tester) async {
+    await _start(
+      tester,
+      locale: const Locale('kk'),
+      size: const Size(320, 640),
+      textScale: 2,
+    );
+    expect(tester.takeException(), isNull);
+  });
+}

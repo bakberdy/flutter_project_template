@@ -6,7 +6,7 @@ import 'package:shared/shared.dart';
 import '../../../../../../../design_system/test/support/package_assets.dart';
 import '../../../../../support/product_harness.dart';
 
-const _event = 'На Көк-Жайлау вместе';
+const _event = 'Профиль';
 
 NotificationItem _item(
   NotificationType type, {
@@ -16,15 +16,13 @@ NotificationItem _item(
 }) => NotificationItem(
   type: type,
   title: switch (type) {
-    NotificationType.reminder => 'Подтвердите участие',
-    NotificationType.update => 'Место сбора изменилось',
-    NotificationType.invitation => 'Вас приглашают на встречу',
-    NotificationType.request => 'Заявка одобрена',
-    NotificationType.chat => 'Новое сообщение в чате',
-    NotificationType.account => 'Вход с нового устройства',
+    NotificationType.system => 'Приложение обновлено',
+    NotificationType.security => 'Вход с нового устройства',
+    NotificationType.account => 'Профиль изменён',
+    NotificationType.general => 'Новое сообщение',
   },
   eventTitle: event,
-  message: 'Встреча начнётся через час. Организатор ждёт вашего ответа.',
+  message: 'Мы обновили приложение. Подробности в настройках.',
   time: '5 минут назад',
   read: read,
   onTap: onTap,
@@ -45,10 +43,10 @@ void main() {
   testWidgets('unread: Surface Container, title/medium, Primary dot', (
     tester,
   ) async {
-    await pumpProduct(tester, _item(NotificationType.reminder));
+    await pumpProduct(tester, _item(NotificationType.system));
     expect(fillOf(tester), theme.colorScheme.surfaceContainer);
     expect(
-      tester.widget<Text>(find.text('Подтвердите участие')).style?.fontSize,
+      tester.widget<Text>(find.text('Приложение обновлено')).style?.fontSize,
       theme.textTheme.titleMedium?.fontSize,
     );
     expect(
@@ -56,7 +54,7 @@ void main() {
       findsOneWidget,
     );
     final icon = tester.widget<DsIcon>(find.byType(DsIcon));
-    expect(icon.icon, DsIcons.clock);
+    expect(icon.icon, DsIcons.info);
     // Padding 16.
     expect(
       tester.getTopLeft(find.byType(DsIcon)) - tester.getTopLeft(item),
@@ -65,10 +63,13 @@ void main() {
   });
 
   testWidgets('read: Surface, label/large, no dot', (tester) async {
-    await pumpProduct(tester, _item(NotificationType.update, read: true));
+    await pumpProduct(tester, _item(NotificationType.security, read: true));
     expect(fillOf(tester), theme.colorScheme.surface);
     expect(
-      tester.widget<Text>(find.text('Место сбора изменилось')).style?.fontSize,
+      tester
+          .widget<Text>(find.text('Вход с нового устройства'))
+          .style
+          ?.fontSize,
       theme.textTheme.labelLarge?.fontSize,
     );
     expect(
@@ -77,16 +78,14 @@ void main() {
     );
   });
 
-  test('a glyph per BRQ-10 group', () {
+  test('a glyph per kind', () {
     expect(
       {for (final type in NotificationType.values) type: type.icon},
       {
-        NotificationType.reminder: DsIcons.clock,
-        NotificationType.update: DsIcons.mapPin,
-        NotificationType.invitation: DsIcons.person,
-        NotificationType.request: DsIcons.info,
-        NotificationType.chat: DsIcons.chatsOutline,
-        NotificationType.account: DsIcons.settings,
+        NotificationType.system: DsIcons.info,
+        NotificationType.security: DsIcons.settings,
+        NotificationType.account: DsIcons.person,
+        NotificationType.general: DsIcons.clock,
       },
     );
   });
@@ -98,19 +97,19 @@ void main() {
     var taps = 0;
     await pumpProduct(
       tester,
-      _item(NotificationType.invitation, event: '', onTap: () => taps++),
+      _item(NotificationType.account, event: '', onTap: () => taps++),
     );
     expect(find.text(_event), findsNothing);
     await tester.tap(item);
     expect(taps, 1);
     // One button that reads the texts and the unread state.
     final node = tester.getSemantics(
-      find.bySemanticsLabel(RegExp('приглашают.*Не прочитано', dotAll: true)),
+      find.bySemanticsLabel(RegExp('изменён.*Не прочитано', dotAll: true)),
     );
     expect(node, isSemantics(hasTapAction: true, isButton: true));
     await pumpProduct(
       tester,
-      _item(NotificationType.invitation, read: true, onTap: () {}),
+      _item(NotificationType.account, read: true, onTap: () {}),
     );
     expect(find.bySemanticsLabel(RegExp('Не прочитано')), findsNothing);
     handle.dispose();
@@ -119,7 +118,7 @@ void main() {
   testWidgets('without onTap the item is static; unbounded 560', (
     tester,
   ) async {
-    await pumpProduct(tester, _item(NotificationType.chat), width: null);
+    await pumpProduct(tester, _item(NotificationType.general), width: null);
     expect(find.byType(DsPressable), findsNothing);
     expect(tester.getSize(item).width, DsSize.productPanelWidth);
   });
@@ -127,7 +126,7 @@ void main() {
   testWidgets('RTL and 320 × 2 Kazakh do not overflow', (tester) async {
     await pumpProduct(
       tester,
-      _item(NotificationType.reminder, onTap: () {}),
+      _item(NotificationType.system, onTap: () {}),
       direction: TextDirection.rtl,
     );
     expect(
@@ -137,12 +136,10 @@ void main() {
     await pumpProduct(
       tester,
       const NotificationItem(
-        type: NotificationType.reminder,
-        title: 'Қатысуды растаңыз',
-        eventTitle: 'Көк-Жайлауға бірге',
-        message:
-            'Кездесу бір сағаттан кейін басталады. '
-            'Ұйымдастырушы жауабыңызды күтеді.',
+        type: NotificationType.system,
+        title: 'Қолданба жаңартылды',
+        eventTitle: 'Профиль',
+        message: 'Қолданбаны жаңарттық. Толығырақ параметрлерде.',
         time: '5 минут бұрын',
       ),
       width: 320,
@@ -158,9 +155,9 @@ void main() {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: DsSpacing.spacing8,
       children: [
-        _item(NotificationType.reminder, onTap: () {}),
-        _item(NotificationType.update, read: true, onTap: () {}),
-        _item(NotificationType.invitation, onTap: () {}),
+        _item(NotificationType.system, onTap: () {}),
+        _item(NotificationType.security, read: true, onTap: () {}),
+        _item(NotificationType.account, onTap: () {}),
       ],
     ),
     width: 560,

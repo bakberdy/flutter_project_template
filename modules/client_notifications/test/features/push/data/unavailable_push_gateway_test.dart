@@ -23,7 +23,6 @@ void main() {
     expect(await gateway.tokenRefreshes.isEmpty, isTrue);
     expect(await gateway.foregroundMessages.isEmpty, isTrue);
     expect(await gateway.openedMessages.isEmpty, isTrue);
-    expect(await gateway.actionTaps.isEmpty, isTrue);
     expect(await gateway.initialMessage(), const Right<Object, Object?>(null));
   });
 }

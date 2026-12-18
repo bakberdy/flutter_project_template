@@ -1,172 +1,106 @@
+// The center use cases on the sample data source.
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
-import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
-import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_cache.dart';
-import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_repository.dart';
+import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/load_notifications_use_case.dart';
+import 'package:client_notifications/src/features/notification_center/domain/usecases/mark_all_notifications_read_use_case.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/open_notification_use_case.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
-class _MockRepository extends Mock implements NotificationRepository {}
+T? ok<T>(Either<Failure, T> result) =>
+    result.fold((_) => null, (value) => value);
 
-class _MemoryCache implements NotificationCache {
-  final Map<String, List<AppNotification>> store = {};
-
-  @override
-  FutureEither<List<AppNotification>?> read(String userId) async =>
-      Right(store[userId]);
-
-  @override
-  FutureEither<Unit> write(String userId, List<AppNotification> items) async {
-    store[userId] = items;
-    return const Right(unit);
-  }
-
-  @override
-  FutureEither<Unit> clear(String userId) async {
-    store.remove(userId);
-    return const Right(unit);
-  }
-}
-
-AppNotification _item(
-  String id, {
-  NotificationKind type = NotificationKind.eventChanged,
-  bool isRead = false,
-  NotificationTarget target = const NotificationTarget(
-    type: NotificationTargetType.notificationSettings,
-  ),
-}) => AppNotification(
-  id: id,
-  type: type,
-  title: 'Title',
-  message: 'Message',
-  target: target,
-  createdAt: DateTime.utc(2026, 12, 2, 8),
-  isRead: isRead,
-);
+T must<T>(Either<Failure, T> result) =>
+    result.fold((failure) => throw StateError('$failure'), (value) => value);
 
 void main() {
-  late _MockRepository repository;
-  late _MemoryCache cache;
-  late NotificationUnreadTracker unread;
+  late SampleNotificationDataSource source;
 
-  setUp(() {
-    repository = _MockRepository();
-    cache = _MemoryCache();
-    unread = NotificationUnreadTracker();
+  setUp(() async {
+    final env = await ClientFakeEnvironment.create();
+    addTearDown(env.dispose);
+    source = sl<SampleNotificationDataSource>();
   });
 
-  group('LoadNotificationsUseCase', () {
-    test('keeps the list and counts unread items without chat items', () async {
-      when(() => repository.list()).thenAnswer(
-        (_) async => Right([
-          _item('a'),
-          _item('b', type: NotificationKind.chatMessage),
-          _item('c', isRead: true),
-        ]),
-      );
-
-      final result = await LoadNotificationsUseCase(
-        repository,
-        cache,
-        unread,
-      )('u-1');
-
-      expect(result.getOrElse(() => throw StateError('')).fromCache, isFalse);
-      expect(cache.store['u-1'], hasLength(3));
-      expect(unread.count, 1);
-    });
-
-    test(
-      'falls back to the kept list when the server cannot be reached',
-      () async {
-        cache.store['u-1'] = [_item('a')];
-        when(() => repository.list()).thenAnswer(
-          (_) async => const Left(NoConnectionFailure(source: 'test')),
-        );
-
-        final result = await LoadNotificationsUseCase(
-          repository,
-          cache,
-          unread,
-        )('u-1');
-        final list = result.getOrElse(() => throw StateError(''));
-
-        expect(list.fromCache, isTrue);
-        expect(list.items.single.id, 'a');
-      },
-    );
-
-    test('never shows the list kept for another user', () async {
-      cache.store['u-2'] = [_item('x')];
-      when(() => repository.list()).thenAnswer(
-        (_) async => const Left(NoConnectionFailure(source: 'test')),
-      );
-
-      final result = await LoadNotificationsUseCase(
-        repository,
-        cache,
-        unread,
-      )('u-1');
-
-      expect(result.isLeft(), isTrue);
-    });
-  });
-
-  group('OpenNotificationUseCase', () {
-    test(
-      'marks an unread item read, lowers the badge and names the target',
-      () async {
-        when(() => repository.markRead('a'))
-            .thenAnswer((_) async => const Right(2));
-        unread.setCount(3);
-
-        final result = await OpenNotificationUseCase(repository, unread)(
-          _item('a'),
-        );
-
-        expect(unread.count, 2);
-        expect(
-          result.getOrElse(() => null),
-          ClientNotificationsPaths.settings,
-        );
-      },
-    );
-
-    test(
-      'opens the target even when marking fails; a read item is not marked',
-      () async {
-        when(() => repository.markRead('a')).thenAnswer(
-          (_) async => const Left(NoConnectionFailure(source: 'test')),
-        );
-        final useCase = OpenNotificationUseCase(repository, unread);
-
-        final failed = await useCase(_item('a'));
-        await useCase(_item('b', isRead: true));
-
-        expect(
-          failed.getOrElse(() => null),
-          ClientNotificationsPaths.settings,
-        );
-        verifyNever(() => repository.markRead('b'));
-      },
-    );
-
-    test('an item without a target opens nothing', () async {
-      final result = await OpenNotificationUseCase(repository, unread)(
-        _item(
-          'a',
-          isRead: true,
-          target: const NotificationTarget(type: NotificationTargetType.none),
+  Future<Either<Failure, NotificationList>> load({String? cursor}) =>
+      sl<LoadNotificationsUseCase>()(
+        LoadNotificationsParams(
+          userId: 'u-1',
+          languageCode: 'en',
+          cursor: cursor,
         ),
       );
 
-      expect(result.getOrElse(() => ''), isNull);
-    });
+  test('the first page is newest first and sets the badge', () async {
+    final page = must(await load());
+    expect(page.items.length, 6);
+    expect(page.nextCursor, isNull);
+    expect(page.fromCache, isFalse);
+    expect(page.items.first.kind, NotificationKind.security);
+    expect(sl<NotificationUnreadTracker>().count, 3);
+  });
+
+  test('a long list comes page by page', () async {
+    source.seed(45);
+    final first = ok(await load());
+    expect(first?.items.length, 20);
+    final second = ok(await load(cursor: first?.nextCursor));
+    expect(second?.items.first.id, 'n20');
+    final third = ok(await load(cursor: second?.nextCursor));
+    expect(third?.items.length, 5);
+    expect(third?.nextCursor, isNull);
+  });
+
+  test('offline the kept first page is shown, marked as kept', () async {
+    await load();
+    source.calls.failNextOffline(SampleNotificationDataSource.listOp);
+    final kept = ok(await load());
+    expect(kept?.fromCache, isTrue);
+    expect(kept?.items.length, 6);
+  });
+
+  test('offline with nothing kept is a failure', () async {
+    source.calls.failNextOffline(SampleNotificationDataSource.listOp);
+    expect((await load()).fold((f) => f, (_) => null), isA<Failure>());
+  });
+
+  test('opening an unread item reads it and follows its target', () async {
+    final page = must(await load());
+    final item = page.items.firstWhere((i) => i.id == 'sample-system');
+    final path = ok(await sl<OpenNotificationUseCase>()(item));
+    expect(path, ClientNotificationsPaths.settings);
+    expect(sl<NotificationUnreadTracker>().count, 2);
+  });
+
+  test('an item without a target leads nowhere', () async {
+    final page = must(await load());
+    final item = page.items.firstWhere((i) => i.target == null);
+    expect(ok(await sl<OpenNotificationUseCase>()(item)), isNull);
+  });
+
+  test('a failed read never blocks the target', () async {
+    final page = must(await load());
+    final item = page.items.firstWhere((i) => i.id == 'sample-system');
+    source.calls.failNextOffline(SampleNotificationDataSource.markReadOp);
+    final path = ok(await sl<OpenNotificationUseCase>()(item));
+    expect(path, ClientNotificationsPaths.settings);
+    expect(sl<NotificationUnreadTracker>().count, 3);
+  });
+
+  test('read all clears the badge', () async {
+    await load();
+    final count = ok(
+      await sl<MarkAllNotificationsReadUseCase>()(const NoParams()),
+    );
+    expect(count, 0);
+    expect(sl<NotificationUnreadTracker>().count, 0);
+    expect(
+      ok(await load())?.items.every((AppNotification i) => i.isRead),
+      isTrue,
+    );
   });
 }

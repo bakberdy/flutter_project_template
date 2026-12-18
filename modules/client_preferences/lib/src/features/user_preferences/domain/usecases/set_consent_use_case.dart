@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:client_preferences/src/features/user_preferences/domain/analytics/settings_events.dart';
-import 'package:client_preferences/src/features/user_preferences/domain/entities/consent_kind.dart';
-import 'package:client_preferences/src/features/user_preferences/domain/entities/consent_state.dart';
+import 'package:client_preferences/src/features/user_preferences/domain/entities/consent.dart';
 import 'package:client_preferences/src/features/user_preferences/domain/repositories/settings_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -11,40 +10,38 @@ import 'package:injectable/injectable.dart';
 
 class SetConsentParams extends Equatable {
   const SetConsentParams({
-    required this.kind,
+    required this.consent,
     required this.granted,
-    required this.current,
+    required this.languageCode,
   });
 
-  final ConsentKind kind;
+  /// The consent as shown: its text version is the one recorded.
+  final Consent consent;
   final bool granted;
-
-  /// The consent as shown, for the document versions to record.
-  final ConsentState current;
+  final String languageCode;
 
   @override
-  List<Object?> get props => [kind, granted, current];
+  List<Object?> get props => [consent, granted, languageCode];
 }
 
-/// Records a change of the location (C2) or marketing (C5) consent
-/// (BRQ-02 S4 step 2, R6): a new consent record with the document versions
-/// in force. Withdrawing needs no versions. A change that does not change
-/// the state sends nothing.
+/// Records a change of one consent. A consent that cannot be withdrawn, and a
+/// change that does not change the state, send nothing.
 @lazySingleton
-class SetConsentUseCase extends UseCase<ConsentState, SetConsentParams> {
+class SetConsentUseCase extends UseCase<Consent, SetConsentParams> {
   SetConsentUseCase(this._repository);
 
   final SettingsRepository _repository;
 
   @override
-  FutureEither<ConsentState> call(SetConsentParams params) async {
-    if (params.current.granted == params.granted) {
-      return Right(params.current);
+  FutureEither<Consent> call(SetConsentParams params) async {
+    final consent = params.consent;
+    if (consent.granted == params.granted || !consent.withdrawable) {
+      return Right(consent);
     }
     final result = await _repository.recordConsent(
-      kind: params.kind,
+      consent: consent,
       granted: params.granted,
-      current: params.current,
+      languageCode: params.languageCode,
     );
     result.fold(
       (failure) => unawaited(

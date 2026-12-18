@@ -1,7 +1,7 @@
 import 'dart:async';
 
+import 'package:client_notifications/src/common/domain/contracts/notification_target_resolver.dart';
 import 'package:client_notifications/src/common/domain/repositories/notification_read_state.dart';
-import 'package:client_notifications/src/common/domain/rules/resolve_notification_target.dart';
 import 'package:client_notifications/src/features/push/domain/entities/push_message.dart';
 import 'package:client_notifications/src/features/push/domain/gateways/push_gateway.dart';
 import 'package:client_notifications/src/features/push/domain/usecases/push_watch_params.dart';
@@ -10,19 +10,25 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-/// The screens tapped pushes open (BRQ-10 S1 step 4): the push that started
-/// the app first, then every later tap. The item is marked read and the
-/// badge follows (best effort, only while signed in); a push whose target
-/// is gone or unknown opens nothing. The caller opens the path through the
-/// router, whose guard asks for sign-in first when the session expired
-/// (FR-008).
+/// The screens tapped pushes open: the push that started the app first, then
+/// every later tap. The item is marked read and the badge follows (best
+/// effort, only while signed in); a push whose target is unknown to the
+/// [NotificationTargetResolver] opens nothing. The caller opens the path
+/// through the router, whose guard asks for sign-in first when the session
+/// expired.
 @lazySingleton
 class WatchPushOpensUseCase implements StreamUseCase<String, PushWatchParams> {
-  WatchPushOpensUseCase(this._gateway, this._notifications, this._unread);
+  WatchPushOpensUseCase(
+    this._gateway,
+    this._notifications,
+    this._unread,
+    this._resolver,
+  );
 
   final PushGateway _gateway;
   final NotificationReadState _notifications;
   final NotificationUnreadTracker _unread;
+  final NotificationTargetResolver _resolver;
 
   @override
   StreamEither<String> connect(PushWatchParams params) {
@@ -74,6 +80,7 @@ class WatchPushOpensUseCase implements StreamUseCase<String, PushWatchParams> {
       final badge = await _notifications.markRead(id);
       badge.fold((_) {}, _unread.setCount);
     }
-    return resolveNotificationTarget(message.target);
+    final target = message.target;
+    return target == null ? null : _resolver.resolve(target);
   }
 }

@@ -78,7 +78,7 @@ void main() {
     expect(_sent(set), [UserLanguage.en, null]);
   });
 
-  group('the language changes only once it is stored (BRQ-14 AC2)', () {
+  group('the language changes only once it is stored', () {
     late Completer<Either<Failure, void>> storing;
 
     setUp(() {

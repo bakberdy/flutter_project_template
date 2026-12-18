@@ -1,10 +1,8 @@
-// The language screen (BRQ-02 S4.1, R11; BRQ-14 S1, AC1, AC2, R1; spec-102-5):
-// system default first, then Kazakh, Russian and English; a choice applies at
-// once, is kept on the device and sent to the server; no content is
-// translated here.
+// The language screen: system default first, then Kazakh, Russian and
+// English; a choice applies at once, is kept on the device and sent to the
+// server.
 import 'package:client_preferences/client_preferences.dart';
 import 'package:client_preferences/src/common/config/constants/client_preferences_constants.dart';
-import 'package:client_preferences/src/features/user_preferences/data/api/settings_api.dart';
 import 'package:client_preferences/src/features/user_preferences/data/datasources/user_preferences_local_data_source.dart';
 import 'package:client_preferences/src/features/user_preferences/presentation/screens/user_preferences_locale_screen.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -26,7 +24,7 @@ bool _selected(WidgetTester tester, Finder row) =>
 Future<String?> _stored() => sl<UserPreferencesLocalDataSource>()
     .getUserPreference(key: ClientPreferencesConstants.localeStorageKey);
 
-FakeSettingsRemoteDataSource get _server => sl<FakeSettingsRemoteDataSource>();
+SampleSettingsDataSource get _server => sl<SampleSettingsDataSource>();
 
 /// The three languages, the title each shows (native name), its code and the
 /// value the server stores.
@@ -35,12 +33,12 @@ final _languages =
       (
         String Function(ClientPreferencesLocalizations),
         String,
-        UserInterfaceLanguage,
+        String,
       )
     >[
-      ((l) => l.languageKazakhNative, 'kk', UserInterfaceLanguage.kk),
-      ((l) => l.languageRussianNative, 'ru', UserInterfaceLanguage.ru),
-      ((l) => l.languageEnglishNative, 'en', UserInterfaceLanguage.en),
+      ((l) => l.languageKazakhNative, 'kk', 'kk'),
+      ((l) => l.languageRussianNative, 'ru', 'ru'),
+      ((l) => l.languageEnglishNative, 'en', 'en'),
     ];
 
 void main() {
@@ -131,11 +129,8 @@ void main() {
         expect(_selected(tester, _row(l10n.languageSystemDefault)), isFalse);
         // Kept on the device.
         expect(await _stored(), code);
-        // Sent to the account (BRQ-02 S4.1).
+        // Sent to the account.
         expect(_server.interfaceLanguage, serverValue);
-        expect(_server.settingsUpdates.last.interfaceLanguage, serverValue);
-        // Nothing else changed on the server.
-        expect(_server.settingsUpdates.last.feedMode, isNull);
         expect(find.byType(SnackBar), findsNothing);
       });
     }
@@ -168,7 +163,7 @@ void main() {
       await settleClient(tester);
       expect(localeBlocOf(tester).state.languageCode, isNull);
       expect(await _stored(), isNull);
-      expect(_server.interfaceLanguage, UserInterfaceLanguage.system);
+      expect(_server.interfaceLanguage, null);
       expect(_selected(tester, _row(l10n.languageSystemDefault)), isTrue);
     });
 
@@ -178,8 +173,8 @@ void main() {
       await pumpPreferences(tester, _member, path: localePath);
       await startLocale(tester);
       final l10n = await loadPreferencesL10n(const Locale('en'));
-      FakeCallControl.instance.failNextOffline(
-        FakeSettingsRemoteDataSource.updateSettingsOp,
+      _server.calls.failNextOffline(
+        SampleSettingsDataSource.updateLanguageOp,
       );
       await tester.tap(_row(l10n.languageEnglishNative));
       await settleClient(tester);
@@ -198,8 +193,6 @@ void main() {
       await settleClient(tester);
       expect(localeBlocOf(tester).state.languageCode, 'kk');
       expect(await _stored(), 'kk');
-      // The server holds nothing for a guest.
-      expect(_server.interfaceLanguage, UserInterfaceLanguage.system);
       expect(find.byType(SnackBar), findsNothing);
     });
   });

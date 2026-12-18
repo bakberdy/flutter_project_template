@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 
 /// Failures only, with type and source: never a setting or a consent value
-/// (BRQ-14 anonymous analytics).
+/// (analytics stay anonymous).
 final class SettingsUseCaseEvent extends AnalyticsEvent {
   const SettingsUseCaseEvent({required super.name, super.properties});
 

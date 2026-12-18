@@ -8,9 +8,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// Notification settings (BRQ-10 R1, S2; Story 110.4), opened by path
-/// (`ClientNotificationsPaths.settings`) from the Notifications tab header,
-/// Settings → Notifications and a marketing push.
+/// Notification settings, opened by path (`ClientNotificationsPaths.settings`)
+/// from the Notifications tab header and from Settings.
 @RoutePage()
 class NotificationSettingsScreen extends StatelessWidget
     implements AutoRouteWrapper {

@@ -1,6 +1,6 @@
 // Shared pump helpers of the UI tests of client_preferences: the real screens
 // through the module's real routes, on the real blocs, use cases and
-// repositories; only the remote data source and the platform language
+// repositories; only the data sources are samples and the platform language
 // channel are fakes (`client_test_support`).
 import 'package:auto_route/auto_route.dart';
 import 'package:client_preferences/client_preferences.dart';
@@ -22,6 +22,7 @@ final preferencesTestRoutes = <AutoRoute>[
   AutoRoute(page: SettingsRoute.page, path: settingsPath),
   AutoRoute(page: UserPreferencesAppearanceRoute.page, path: appearancePath),
   AutoRoute(page: UserPreferencesLocaleRoute.page, path: localePath),
+  ...clientPreferencesLegalRoutes,
 ];
 
 /// Tall enough for the whole Settings list, so a lazily built list shows
@@ -41,11 +42,13 @@ Future<ClientTestRouter> pumpPreferences(
   Locale locale = const Locale('en'),
   Size size = tallPhone,
   double textScale = 1,
-  void Function(FakeSettingsRemoteDataSource settings)? seed,
+  void Function(SampleSettingsDataSource settings)? seed,
+  void Function(SampleLegalDocumentsDataSource documents)? seedLegal,
 }) async {
   final env = await ClientFakeEnvironment.create(viewer: viewer);
   addTearDown(env.dispose);
-  seed?.call(sl<FakeSettingsRemoteDataSource>());
+  seed?.call(sl<SampleSettingsDataSource>());
+  seedLegal?.call(sl<SampleLegalDocumentsDataSource>());
   return pumpClientRoutes(
     tester,
     routes: preferencesTestRoutes,

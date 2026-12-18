@@ -7,11 +7,10 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-/// "Turn on" in the explanation (BRQ-10 S1 step 3): opens the OS permission
-/// dialog, then registers this device's token with the answer, so a denied
-/// device still gets its items in the center (A1). The explanation counts
-/// as answered either way. Returns what the center shows next: nothing, or
-/// the denied banner.
+/// "Turn on" in the explanation: opens the OS permission dialog, then
+/// registers this device's token with the answer, so a denied device still
+/// gets its items in the center. The explanation counts as answered either
+/// way. Returns what the center shows next: nothing, or the denied banner.
 @lazySingleton
 class EnablePushUseCase extends UseCase<PushPrompt, NoParams> {
   EnablePushUseCase(this._gateway, this._store, this._sync);

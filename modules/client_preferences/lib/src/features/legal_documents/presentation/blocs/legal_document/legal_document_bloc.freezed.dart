@@ -15,30 +15,66 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$LegalDocumentEvent {
 
-
+ String get languageCode;
+/// Create a copy of LegalDocumentEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$LegalDocumentEventCopyWith<LegalDocumentEvent> get copyWith => _$LegalDocumentEventCopyWithImpl<LegalDocumentEvent>(this as LegalDocumentEvent, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is LegalDocumentEvent);
+  final _this = this as LegalDocumentEvent;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LegalDocumentEvent&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+  final _this = this as LegalDocumentEvent;
+  return Object.hash(runtimeType,_this.languageCode);
+}
 
 @override
 String toString() {
-    return 'LegalDocumentEvent()';
+  final _this = this as LegalDocumentEvent;
+  return 'LegalDocumentEvent(languageCode: ${_this.languageCode})';
 }
 
 
 }
 
 /// @nodoc
-class $LegalDocumentEventCopyWith<$Res>  {
-$LegalDocumentEventCopyWith(LegalDocumentEvent _, $Res Function(LegalDocumentEvent) __);
+abstract mixin class $LegalDocumentEventCopyWith<$Res>  {
+  factory $LegalDocumentEventCopyWith(LegalDocumentEvent value, $Res Function(LegalDocumentEvent) _then) = _$LegalDocumentEventCopyWithImpl;
+@useResult
+$Res call({
+ String languageCode
+});
+
+
+
+
+}
+/// @nodoc
+class _$LegalDocumentEventCopyWithImpl<$Res>
+    implements $LegalDocumentEventCopyWith<$Res> {
+  _$LegalDocumentEventCopyWithImpl(this._self, this._then);
+
+  final LegalDocumentEvent _self;
+  final $Res Function(LegalDocumentEvent) _then;
+
+/// Create a copy of LegalDocumentEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? languageCode = null,}) {
+  return _then(_self.copyWith(
+languageCode: null == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
 }
 
 
@@ -47,16 +83,15 @@ $LegalDocumentEventCopyWith(LegalDocumentEvent _, $Res Function(LegalDocumentEve
 
 
 class _Started implements LegalDocumentEvent {
-  const _Started({required this.documentType, required this.documentId, required this.languageCode});
+  const _Started({required this.code, required this.languageCode});
   
 
- final  String documentType;
- final  String documentId;
- final  String languageCode;
+ final  String code;
+@override final  String languageCode;
 
 /// Create a copy of LegalDocumentEvent
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
+@override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 _$StartedCopyWith<_Started> get copyWith => __$StartedCopyWithImpl<_Started>(this, _$identity);
 
@@ -64,18 +99,18 @@ _$StartedCopyWith<_Started> get copyWith => __$StartedCopyWithImpl<_Started>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Started&&(identical(other.documentType, documentType) || other.documentType == documentType)&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Started&&(identical(other.code, code) || other.code == code)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,documentType,documentId,languageCode);
+    return Object.hash(runtimeType,code,languageCode);
 }
 
 @override
 String toString() {
-    return 'LegalDocumentEvent.started(documentType: $documentType, documentId: $documentId, languageCode: $languageCode)';
+    return 'LegalDocumentEvent.started(code: $code, languageCode: $languageCode)';
 }
 
 
@@ -84,9 +119,9 @@ String toString() {
 /// @nodoc
 abstract mixin class _$StartedCopyWith<$Res> implements $LegalDocumentEventCopyWith<$Res> {
   factory _$StartedCopyWith(_Started value, $Res Function(_Started) _then) = __$StartedCopyWithImpl;
-@useResult
+@override @useResult
 $Res call({
- String documentType, String documentId, String languageCode
+ String code, String languageCode
 });
 
 
@@ -103,10 +138,9 @@ class __$StartedCopyWithImpl<$Res>
 
 /// Create a copy of LegalDocumentEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? documentType = null,Object? documentId = null,Object? languageCode = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? code = null,Object? languageCode = null,}) {
   return _then(_Started(
-documentType: null == documentType ? _self.documentType : documentType // ignore: cast_nullable_to_non_nullable
-as String,documentId: null == documentId ? _self.documentId : documentId // ignore: cast_nullable_to_non_nullable
+code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,languageCode: null == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
 as String,
   ));
@@ -119,14 +153,14 @@ as String,
 
 
 class _LanguageSelected implements LegalDocumentEvent {
-  const _LanguageSelected(this.translation);
+  const _LanguageSelected(this.languageCode);
   
 
- final  LegalDocumentTranslation translation;
+@override final  String languageCode;
 
 /// Create a copy of LegalDocumentEvent
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
+@override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 _$LanguageSelectedCopyWith<_LanguageSelected> get copyWith => __$LanguageSelectedCopyWithImpl<_LanguageSelected>(this, _$identity);
 
@@ -134,18 +168,18 @@ _$LanguageSelectedCopyWith<_LanguageSelected> get copyWith => __$LanguageSelecte
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LanguageSelected&&(identical(other.translation, translation) || other.translation == translation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LanguageSelected&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,translation);
+    return Object.hash(runtimeType,languageCode);
 }
 
 @override
 String toString() {
-    return 'LegalDocumentEvent.languageSelected(translation: $translation)';
+    return 'LegalDocumentEvent.languageSelected(languageCode: $languageCode)';
 }
 
 
@@ -154,9 +188,9 @@ String toString() {
 /// @nodoc
 abstract mixin class _$LanguageSelectedCopyWith<$Res> implements $LegalDocumentEventCopyWith<$Res> {
   factory _$LanguageSelectedCopyWith(_LanguageSelected value, $Res Function(_LanguageSelected) _then) = __$LanguageSelectedCopyWithImpl;
-@useResult
+@override @useResult
 $Res call({
- LegalDocumentTranslation translation
+ String languageCode
 });
 
 
@@ -173,10 +207,10 @@ class __$LanguageSelectedCopyWithImpl<$Res>
 
 /// Create a copy of LegalDocumentEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? translation = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? languageCode = null,}) {
   return _then(_LanguageSelected(
-null == translation ? _self.translation : translation // ignore: cast_nullable_to_non_nullable
-as LegalDocumentTranslation,
+null == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
