@@ -1,6 +1,5 @@
 import 'package:client_profile/src/common/data/sample/sample_account_state.dart';
 import 'package:client_profile/src/common/data/sample/sample_avatar_files.dart';
-import 'package:client_profile/src/common/data/sample/sample_behavior.dart';
 import 'package:client_profile/src/features/delete_account/data/datasources/account_deletion_remote_data_source.dart';
 import 'package:client_profile/src/features/delete_account/data/models/deletion_preview_record.dart';
 import 'package:client_profile/src/features/delete_account/data/models/deletion_record.dart';
@@ -21,7 +20,7 @@ class SampleAccountDeletionRemoteDataSource
     this._behavior,
   );
 
-  /// The operations the switches of [SampleBehavior] name.
+  /// The operations the switches of [SampleCalls] name.
   static const previewOp = 'account_deletion.preview';
   static const requestOp = 'account_deletion.request';
 
@@ -30,7 +29,7 @@ class SampleAccountDeletionRemoteDataSource
 
   final SampleAccountState _account;
   final SampleAvatarFiles _avatarFiles;
-  final SampleBehavior _behavior;
+  final SampleCalls _behavior;
 
   @override
   Future<DeletionPreviewRecord> preview() async {

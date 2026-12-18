@@ -46,8 +46,7 @@ class UserPreferencesRepositoryImpl implements UserPreferencesRepository {
   @override
   FutureEither<void> setTheme(UserTheme theme) async {
     try {
-      // The contract has no theme setting: it stays on the device
-      // (Story 102.5, D3).
+      // The theme stays on the device.
       await _writeLocalTheme(theme);
       return const Right(null);
     } on Exception catch (e) {
@@ -64,7 +63,7 @@ class UserPreferencesRepositoryImpl implements UserPreferencesRepository {
         await _systemAppLanguage.write(language?.languageCode);
         await _markSystemAppLanguageLinked();
       }
-      // Null is "system default": nothing is stored (BRQ-02 R11).
+      // Null is "system default": nothing is stored.
       await _storeLocalLanguage(language);
       unawaited(_pushLanguage(language));
       return const Right(null);
@@ -73,8 +72,8 @@ class UserPreferencesRepositoryImpl implements UserPreferencesRepository {
     }
   }
 
-  /// The choice goes to `users_update_settings`; a guest, or no connection,
-  /// keeps the choice on the device only.
+  /// The choice goes to the settings data source; without a signed-in user or
+  /// a connection it stays on the device only.
   Future<void> _pushLanguage(UserLanguage? language) async {
     // A failure is ignored: the choice stays on the device.
     await _languageSync.push(language?.languageCode);

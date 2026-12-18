@@ -1,12 +1,11 @@
 import 'package:client_profile/src/common/data/sample/sample_account_state.dart';
 import 'package:client_profile/src/common/data/sample/sample_avatar_files.dart';
-import 'package:client_profile/src/common/data/sample/sample_behavior.dart';
 import 'package:client_profile/src/features/profile_photos/data/datasources/profile_photos_remote_data_source.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
 /// Keeps the picture as a file on this device and reports progress in four
-/// steps, spread over the delay of [SampleBehavior].
+/// steps, spread over the delay of [SampleCalls].
 @Singleton(as: ProfilePhotosRemoteDataSource)
 class SampleProfilePhotosRemoteDataSource
     implements ProfilePhotosRemoteDataSource, SampleDataSource {
@@ -16,7 +15,7 @@ class SampleProfilePhotosRemoteDataSource
     this._behavior,
   );
 
-  /// The operations the switches of [SampleBehavior] name.
+  /// The operations the switches of [SampleCalls] name.
   static const uploadOp = 'profile_photos.upload';
   static const removeOp = 'profile_photos.remove';
 
@@ -24,7 +23,7 @@ class SampleProfilePhotosRemoteDataSource
 
   final SampleAccountState _account;
   final SampleAvatarFiles _files;
-  final SampleBehavior _behavior;
+  final SampleCalls _behavior;
 
   @override
   Future<void> uploadAvatar({

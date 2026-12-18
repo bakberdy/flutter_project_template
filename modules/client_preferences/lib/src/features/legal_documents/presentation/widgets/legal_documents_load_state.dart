@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared/shared.dart';
 
 /// Nothing to show yet: loading, or the failed load with Retry. Offline it
-/// means that nothing was downloaded before (BRQ-14 A4).
+/// means that nothing was downloaded before.
 class LegalDocumentsLoadState extends StatelessWidget {
   const LegalDocumentsLoadState({
     required this.onRetry,

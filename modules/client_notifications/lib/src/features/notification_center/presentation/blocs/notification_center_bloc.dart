@@ -11,8 +11,8 @@ import 'package:injectable/injectable.dart';
 part 'notification_center_event.dart';
 part 'notification_center_state.dart';
 
-/// The notification center of one signed-in user (BRQ-10 S3). Maps events to
-/// states; each handler calls one use case.
+/// The notification center of one signed-in user. Maps events to states; each
+/// handler calls one use case.
 @injectable
 class NotificationCenterBloc
     extends Bloc<NotificationCenterEvent, NotificationCenterState> {
@@ -23,6 +23,7 @@ class NotificationCenterBloc
     this._markAll,
   ) : super(const NotificationCenterState()) {
     on<NotificationCenterStarted>(_onStarted, transformer: restartable());
+    on<NotificationNextPageRequested>(_onNextPage, transformer: droppable());
     on<NotificationTapped>(_onTapped, transformer: droppable());
     on<NotificationsMarkAllPressed>(_onMarkAll, transformer: droppable());
     on<NotificationOpenHandled>(
@@ -51,7 +52,9 @@ class NotificationCenterBloc
     }
     final keepOnFailure =
         event.silent && state.status == NotificationCenterStatus.ready;
-    final result = await _load(userId);
+    final result = await _load(
+      LoadNotificationsParams(userId: userId, languageCode: event.languageCode),
+    );
     result.fold(
       (failure) {
         if (keepOnFailure) return;
@@ -66,7 +69,42 @@ class NotificationCenterBloc
         state.copyWith(
           status: NotificationCenterStatus.ready,
           items: list.items,
+          nextCursor: list.nextCursor,
+          clearNextCursor: list.nextCursor == null,
+          loadingMore: false,
+          loadMoreFailed: false,
           fromCache: list.fromCache,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onNextPage(
+    NotificationNextPageRequested event,
+    Emitter<NotificationCenterState> emit,
+  ) async {
+    final cursor = state.nextCursor;
+    if (cursor == null ||
+        state.status != NotificationCenterStatus.ready ||
+        state.fromCache) {
+      return;
+    }
+    emit(state.copyWith(loadingMore: true, loadMoreFailed: false));
+    final result = await _load(
+      LoadNotificationsParams(
+        userId: userId,
+        languageCode: event.languageCode,
+        cursor: cursor,
+      ),
+    );
+    result.fold(
+      (_) => emit(state.copyWith(loadingMore: false, loadMoreFailed: true)),
+      (list) => emit(
+        state.copyWith(
+          items: [...state.items, ...list.items],
+          nextCursor: list.nextCursor,
+          clearNextCursor: list.nextCursor == null,
+          loadingMore: false,
         ),
       ),
     );

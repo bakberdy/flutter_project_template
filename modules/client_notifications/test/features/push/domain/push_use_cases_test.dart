@@ -1,10 +1,9 @@
 import 'dart:async';
 
+import 'package:client_notifications/src/common/domain/contracts/default_notification_target_resolver.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/common/domain/repositories/notification_read_state.dart';
-import 'package:client_notifications/src/common/domain/rules/resolve_notification_target.dart';
-import 'package:client_notifications/src/features/push/domain/entities/push_action_tap.dart';
 import 'package:client_notifications/src/features/push/domain/entities/push_message.dart';
 import 'package:client_notifications/src/features/push/domain/entities/push_permission.dart';
 import 'package:client_notifications/src/features/push/domain/entities/push_prompt.dart';
@@ -15,7 +14,6 @@ import 'package:client_notifications/src/features/push/domain/usecases/enable_pu
 import 'package:client_notifications/src/features/push/domain/usecases/get_push_prompt_use_case.dart';
 import 'package:client_notifications/src/features/push/domain/usecases/push_watch_params.dart';
 import 'package:client_notifications/src/features/push/domain/usecases/sync_push_token_use_case.dart';
-import 'package:client_notifications/src/features/push/domain/usecases/watch_push_actions_use_case.dart';
 import 'package:client_notifications/src/features/push/domain/usecases/watch_push_opens_use_case.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -33,7 +31,6 @@ class _FakeGateway implements PushGateway {
   String? deviceToken = 'device-token-0001';
   PushMessage? initial;
   final opened = StreamController<Either<Failure, PushMessage>>();
-  final actions = StreamController<Either<Failure, PushActionTap>>();
   int requests = 0;
 
   @override
@@ -62,9 +59,6 @@ class _FakeGateway implements PushGateway {
 
   @override
   StreamEither<PushMessage> get openedMessages => opened.stream;
-
-  @override
-  StreamEither<PushActionTap> get actionTaps => actions.stream;
 
   @override
   FutureEither<PushMessage?> initialMessage() async => Right(initial);
@@ -96,9 +90,13 @@ class _MemoryStore implements PushPromptStore {
   }
 }
 
-PushMessage _push(String id, NotificationTarget target) => PushMessage(
+const _settingsTarget = NotificationTarget(
+  type: NotificationTarget.notificationSettings,
+);
+
+PushMessage _push(String id, [NotificationTarget? target]) => PushMessage(
   notificationId: id,
-  type: NotificationKind.eventChanged,
+  kind: NotificationKind.system,
   target: target,
 );
 
@@ -233,9 +231,7 @@ void main() {
         'them read', () async {
       gateway.initial = _push(
         'n-1',
-        const NotificationTarget(
-          type: NotificationTargetType.notificationSettings,
-        ),
+        _settingsTarget,
       );
       final opened = <String>[];
       final subscription =
@@ -243,6 +239,7 @@ void main() {
                 gateway,
                 notifications,
                 unread,
+                DefaultNotificationTargetResolver(),
               )
               .connect(PushWatchParams(signedIn: () => true))
               .listen(
@@ -253,9 +250,7 @@ void main() {
         Right(
           _push(
             'n-2',
-            const NotificationTarget(
-              type: NotificationTargetType.notificationSettings,
-            ),
+            _settingsTarget,
           ),
         ),
       );
@@ -279,6 +274,7 @@ void main() {
                 gateway,
                 notifications,
                 unread,
+                DefaultNotificationTargetResolver(),
               )
               .connect(PushWatchParams(signedIn: () => false))
               .listen(
@@ -290,9 +286,7 @@ void main() {
           Right(
             _push(
               'n-3',
-              const NotificationTarget(
-                type: NotificationTargetType.notificationSettings,
-              ),
+              _settingsTarget,
             ),
           ),
         )
@@ -301,10 +295,7 @@ void main() {
         )
         ..add(
           Right(
-            _push(
-              'n-4',
-              const NotificationTarget(type: NotificationTargetType.none),
-            ),
+            _push('n-4'),
           ),
         );
       await pumpEventQueue();
@@ -315,70 +306,21 @@ void main() {
     });
   });
 
-  group('WatchPushActionsUseCase', () {
-    const marketing = PushMessage(
-      notificationId: 'n-6',
-      type: NotificationKind.marketingNews,
-      target: NotificationTarget(type: NotificationTargetType.none),
-    );
+  group('DefaultNotificationTargetResolver', () {
+    final resolver = DefaultNotificationTargetResolver();
 
-    Future<List<String>> run(List<PushActionTap> taps) async {
-      final opened = <String>[];
-      final subscription =
-          WatchPushActionsUseCase(
-                gateway,
-              )
-              .connect(PushWatchParams(signedIn: () => true))
-              .listen(
-                (r) => r.fold((_) {}, opened.add),
-              );
-      for (final tap in taps) {
-        gateway.actions.add(Right(tap));
-      }
-      await pumpEventQueue();
-      await subscription.cancel();
-      return opened;
-    }
-
-    test('turning marketing off opens the notification settings', () async {
-      final opened = await run(const [
-        PushActionTap(action: PushAction.turnOffMarketing, message: marketing),
-      ]);
-
-      expect(opened, [ClientNotificationsPaths.settings]);
-    });
-
-    test('an unknown action opens nothing', () async {
-      final opened = await run(const [
-        PushActionTap(action: PushAction.unknown, message: marketing),
-      ]);
-
-      expect(opened, isEmpty);
-    });
-  });
-
-  group('resolveNotificationTarget', () {
     test('the notification settings target opens the settings path', () {
       expect(
-        resolveNotificationTarget(
-          const NotificationTarget(
-            type: NotificationTargetType.notificationSettings,
-          ),
-        ),
+        resolver.resolve(_settingsTarget),
         ClientNotificationsPaths.settings,
       );
     });
 
-    test('the other targets open nothing', () {
-      for (final type in [
-        NotificationTargetType.settings,
-        NotificationTargetType.none,
-      ]) {
-        expect(
-          resolveNotificationTarget(NotificationTarget(type: type)),
-          isNull,
-        );
-      }
+    test('an unknown target opens nothing', () {
+      expect(
+        resolver.resolve(const NotificationTarget(type: 'something_else')),
+        isNull,
+      );
     });
   });
 }

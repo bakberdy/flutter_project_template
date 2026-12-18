@@ -110,9 +110,9 @@ class ClientFakeEnvironment {
   /// with `ClientTestRouter.refreshViewer`.
   Future<void> setViewer(ClientViewer viewer) async {
     session.viewer = viewer;
-    if (sl.isRegistered<SampleBehavior>()) {
-      final behavior = sl<SampleBehavior>();
-      if (behavior is TestSampleBehavior) behavior.forgetViewer();
+    if (sl.isRegistered<SampleCalls>()) {
+      final behavior = sl<SampleCalls>();
+      if (behavior is TestSampleCalls) behavior.forgetViewer();
     }
     final tokens = sl<TokenStorage>();
     final holder = sl<AccountRestrictionHolder>()..clear();

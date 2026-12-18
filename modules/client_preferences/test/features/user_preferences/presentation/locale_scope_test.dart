@@ -1,6 +1,5 @@
 // The language scope: it creates and closes the `LocaleBloc` and reads the
-// system language at start, on resume and when the system locales change
-// (BRQ-02 R11).
+// system language at start, on resume and when the system locales change.
 import 'package:client_preferences/client_preferences.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

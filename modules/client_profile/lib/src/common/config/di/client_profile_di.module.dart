@@ -6,12 +6,12 @@
 
 import 'dart:async' as _i687;
 
+import 'package:client_profile/src/common/config/di/sample_calls_module.dart'
+    as _i11;
 import 'package:client_profile/src/common/data/sample/sample_account_state.dart'
     as _i65;
 import 'package:client_profile/src/common/data/sample/sample_avatar_files.dart'
     as _i632;
-import 'package:client_profile/src/common/data/sample/sample_behavior.dart'
-    as _i848;
 import 'package:client_profile/src/common/data/services/device_local_account_data.dart'
     as _i702;
 import 'package:client_profile/src/common/data/services/env_support_contact_source.dart'
@@ -25,7 +25,7 @@ import 'package:client_profile/src/common/domain/data_export_id_store.dart'
 import 'package:client_profile/src/common/domain/external_link_launcher.dart'
     as _i953;
 import 'package:client_profile/src/common/domain/local_account_data.dart'
-    as _i849;
+    as _i848;
 import 'package:client_profile/src/common/domain/own_profile_changes.dart'
     as _i122;
 import 'package:client_profile/src/common/domain/support_contact.dart' as _i51;
@@ -157,10 +157,11 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
   // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
+    final sampleCallsModule = _$SampleCallsModule();
     final signOutHooksModule = _$SignOutHooksModule();
+    gh.singleton<_i494.SampleCalls>(() => sampleCallsModule.sampleCalls);
     gh.singleton<_i65.SampleAccountState>(() => _i65.SampleAccountState());
     gh.singleton<_i632.SampleAvatarFiles>(() => _i632.SampleAvatarFiles());
-    gh.singleton<_i848.SampleBehavior>(() => _i848.SampleBehavior());
     gh.lazySingleton<_i122.OwnProfileChanges>(() => _i122.OwnProfileChanges());
     gh.lazySingleton<_i811.SignOutHooks>(
       () => signOutHooksModule.signOutHooks(),
@@ -168,52 +169,51 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i633.AppSettingsOpener>(
       () => const _i124.AppSettingsOpenerImpl(),
     );
-    gh.singleton<_i694.UserProfileRemoteDataSource>(
-      () => _i103.SampleUserProfileRemoteDataSource(
+    gh.singleton<_i140.DataExportRemoteDataSource>(
+      () => _i107.SampleDataExportRemoteDataSource(
         gh<_i65.SampleAccountState>(),
-        gh<_i848.SampleBehavior>(),
+        gh<_i494.SampleCalls>(),
       ),
     );
     gh.singleton<_i633.PhotoSelector>(
       () => const _i503.ImagePickerPhotoSelector(),
     );
-    gh.singleton<_i279.SessionsRemoteDataSource>(
-      () => _i581.SampleSessionsRemoteDataSource(
+    gh.singleton<_i270.OwnProfileRemoteDataSource>(
+      () => _i903.SampleOwnProfileRemoteDataSource(
         gh<_i65.SampleAccountState>(),
-        gh<_i848.SampleBehavior>(),
+        gh<_i494.SampleCalls>(),
       ),
     );
     gh.singleton<_i262.ProfileEditorRemoteDataSource>(
       () => _i266.SampleProfileEditorRemoteDataSource(
         gh<_i65.SampleAccountState>(),
-        gh<_i848.SampleBehavior>(),
+        gh<_i494.SampleCalls>(),
+      ),
+    );
+    gh.singleton<_i529.DataExportIdStore>(
+      () => _i324.LocalDataExportIdStore(gh<_i494.LocalStorage>()),
+    );
+    gh.singleton<_i694.UserProfileRemoteDataSource>(
+      () => _i103.SampleUserProfileRemoteDataSource(
+        gh<_i65.SampleAccountState>(),
+        gh<_i494.SampleCalls>(),
       ),
     );
     gh.singleton<_i418.AccountDeletionRemoteDataSource>(
       () => _i525.SampleAccountDeletionRemoteDataSource(
         gh<_i65.SampleAccountState>(),
         gh<_i632.SampleAvatarFiles>(),
-        gh<_i848.SampleBehavior>(),
-      ),
-    );
-    gh.singleton<_i529.DataExportIdStore>(
-      () => _i324.LocalDataExportIdStore(gh<_i494.LocalStorage>()),
-    );
-    gh.singleton<_i270.OwnProfileRemoteDataSource>(
-      () => _i903.SampleOwnProfileRemoteDataSource(
-        gh<_i65.SampleAccountState>(),
-        gh<_i848.SampleBehavior>(),
-      ),
-    );
-    gh.singleton<_i372.ProfilePhotosRemoteDataSource>(
-      () => _i740.SampleProfilePhotosRemoteDataSource(
-        gh<_i65.SampleAccountState>(),
-        gh<_i632.SampleAvatarFiles>(),
-        gh<_i848.SampleBehavior>(),
+        gh<_i494.SampleCalls>(),
       ),
     );
     gh.singleton<_i953.ExternalLinkLauncher>(
       () => const _i948.UrlLauncherExternalLinkLauncher(),
+    );
+    gh.singleton<_i279.SessionsRemoteDataSource>(
+      () => _i581.SampleSessionsRemoteDataSource(
+        gh<_i65.SampleAccountState>(),
+        gh<_i494.SampleCalls>(),
+      ),
     );
     gh.singleton<_i51.SupportContactSource>(
       () => const _i176.EnvSupportContactSource(),
@@ -221,13 +221,7 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i811.AccountRestrictionHolder>(
       () => _i82.InMemoryAccountRestrictionHolder(),
     );
-    gh.singleton<_i140.DataExportRemoteDataSource>(
-      () => _i107.SampleDataExportRemoteDataSource(
-        gh<_i65.SampleAccountState>(),
-        gh<_i848.SampleBehavior>(),
-      ),
-    );
-    gh.singleton<_i849.LocalAccountData>(
+    gh.singleton<_i848.LocalAccountData>(
       () => _i702.DeviceLocalAccountData(
         gh<_i494.TokenStorage>(),
         gh<_i811.AccountRestrictionHolder>(),
@@ -252,6 +246,13 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i555.AccountDeletionRepository>(
       () => _i759.AccountDeletionRepositoryImpl(
         gh<_i418.AccountDeletionRemoteDataSource>(),
+      ),
+    );
+    gh.singleton<_i372.ProfilePhotosRemoteDataSource>(
+      () => _i740.SampleProfilePhotosRemoteDataSource(
+        gh<_i65.SampleAccountState>(),
+        gh<_i632.SampleAvatarFiles>(),
+        gh<_i494.SampleCalls>(),
       ),
     );
     gh.singleton<_i363.ProfileEditorRepository>(
@@ -302,7 +303,7 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i981.SubmitAccountDeletionUseCase>(
       () => _i981.SubmitAccountDeletionUseCase(
         gh<_i555.AccountDeletionRepository>(),
-        gh<_i849.LocalAccountData>(),
+        gh<_i848.LocalAccountData>(),
         gh<_i811.SignOutHooks>(),
       ),
     );
@@ -413,5 +414,7 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     );
   }
 }
+
+class _$SampleCallsModule extends _i11.SampleCallsModule {}
 
 class _$SignOutHooksModule extends _i347.SignOutHooksModule {}

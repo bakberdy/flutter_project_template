@@ -1,17 +1,17 @@
 import 'package:client_profile/src/common/data/sample/sample_account_state.dart';
-import 'package:client_profile/src/common/data/sample/sample_behavior.dart';
 import 'package:client_profile/src/features/profile/data/datasources/sample_user_profile_remote_data_source.dart';
+import 'package:core/core.dart' show SampleCalls;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
 void main() {
   late SampleAccountState account;
-  late SampleBehavior behavior;
+  late SampleCalls behavior;
   late SampleUserProfileRemoteDataSource source;
 
   setUp(() {
     account = SampleAccountState();
-    behavior = SampleBehavior();
+    behavior = SampleCalls();
     source = SampleUserProfileRemoteDataSource(account, behavior);
   });
 
@@ -31,7 +31,9 @@ void main() {
   });
 
   test('every call goes through the switches', () async {
-    behavior.offline = true;
+    behavior
+      ..failNextOffline(SampleUserProfileRemoteDataSource.getCurrentUserOp)
+      ..failNextOffline(SampleUserProfileRemoteDataSource.logOutOp);
 
     await expectLater(source.getCurrentUser(), throwsA(isA<Exception>()));
     await expectLater(source.logOut(), throwsA(isA<Exception>()));

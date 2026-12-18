@@ -1,4 +1,6 @@
-import 'package:client_notifications/src/features/notification_settings/data/datasources/notification_settings_remote_data_source.dart';
+import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
+import 'package:client_notifications/src/features/notification_settings/data/datasources/notification_settings_data_source.dart';
+import 'package:client_notifications/src/features/notification_settings/data/models/notification_setting_model.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/entities/notification_setting.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/repositories/notification_settings_repository.dart';
 import 'package:core/core.dart';
@@ -8,39 +10,34 @@ import 'package:injectable/injectable.dart';
 @Singleton(as: NotificationSettingsRepository)
 class NotificationSettingsRepositoryImpl
     implements NotificationSettingsRepository {
-  NotificationSettingsRepositoryImpl(this._remote);
+  NotificationSettingsRepositoryImpl(this._dataSource);
 
-  final NotificationSettingsRemoteDataSource _remote;
+  final NotificationSettingsDataSource _dataSource;
 
   @override
   FutureEither<List<NotificationSetting>> load() =>
-      _run('load', () async => _items(await _remote.get()));
+      _run('load', () async => _items(await _dataSource.settings()));
 
   @override
   FutureEither<List<NotificationSetting>> update({
-    required String key,
+    required NotificationKind kind,
     required bool enabled,
   }) => _run(
     'update',
-    () async => _items(
-      await _remote.update({
-        'changes': [
-          {'type': key, 'enabled': enabled},
-        ],
-      }),
-    ),
+    () async =>
+        _items(await _dataSource.update(kind: kind.key, enabled: enabled)),
   );
 
-  /// A row without a type is dropped.
-  static List<NotificationSetting> _items(DataMap json) => [
-    for (final raw
-        in (json['items'] as List? ?? const [])
-            .whereType<Map<String, dynamic>>())
-      if (raw['type'] case final String key)
+  /// A kind the app does not know is dropped.
+  static List<NotificationSetting> _items(
+    List<NotificationSettingModel> models,
+  ) => [
+    for (final model in models)
+      if (NotificationKind.tryFromKey(model.kind) case final kind?)
         NotificationSetting(
-          key: key,
-          enabled: raw['enabled'] as bool? ?? true,
-          canDisable: raw['can_disable'] as bool? ?? false,
+          kind: kind,
+          enabled: model.enabled,
+          canDisable: model.canDisable,
         ),
   ];
 

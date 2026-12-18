@@ -1,11 +1,6 @@
-import 'dart:async';
-
-import 'package:client_preferences/src/features/user_preferences/data/api/settings_api.dart';
-import 'package:client_preferences/src/features/user_preferences/data/datasources/settings_remote_data_source.dart';
-import 'package:client_preferences/src/features/user_preferences/data/mappers/settings_mapper.dart';
-import 'package:client_preferences/src/features/user_preferences/domain/entities/consent_kind.dart';
-import 'package:client_preferences/src/features/user_preferences/domain/entities/consent_state.dart';
-import 'package:client_preferences/src/features/user_preferences/domain/entities/settings_data.dart';
+import 'package:client_preferences/src/features/user_preferences/data/datasources/settings_data_source.dart';
+import 'package:client_preferences/src/features/user_preferences/data/models/consent_model.dart';
+import 'package:client_preferences/src/features/user_preferences/domain/entities/consent.dart';
 import 'package:client_preferences/src/features/user_preferences/domain/repositories/settings_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -13,75 +8,41 @@ import 'package:injectable/injectable.dart';
 
 @Singleton(as: SettingsRepository)
 class SettingsRepositoryImpl implements SettingsRepository {
-  SettingsRepositoryImpl(this._remote);
+  SettingsRepositoryImpl(this._dataSource);
 
-  final SettingsRemoteDataSource _remote;
-
-  @override
-  FutureEither<SettingsData> load() => _run('load', () async {
-    try {
-      final (settings, consents) = await (
-        _remote.getSettings(),
-        _remote.getConsents(),
-      ).wait;
-      return (settings, consents).toEntity();
-    }
-    // The parallel wait of two requests wraps the failure in an Error; it is
-    // unwrapped here and mapped like any other failure.
-    // ignore: avoid_catching_errors
-    on ParallelWaitError<
-      (UserSettingsResponse?, UserConsentsResponse?),
-      (AsyncError?, AsyncError?)
-    > catch (error) {
-      // Report the request's own failure (offline, server error), not the
-      // wrapper the parallel wait throws.
-      final failed = error.errors.$1 ?? error.errors.$2;
-      if (failed == null) rethrow;
-      Error.throwWithStackTrace(failed.error, failed.stackTrace);
-    }
-  });
+  final SettingsDataSource _dataSource;
 
   @override
-  FutureEither<Unit> setFeedPersonalized({required bool personalized}) =>
-      _run('setFeedPersonalized', () async {
-        await _remote.updateSettings(
-          UserSettingsUpdateRequest(
-            feedMode: personalized
-                ? UserFeedMode.personalized
-                : UserFeedMode.nonPersonalized,
-          ),
-        );
-        return unit;
+  FutureEither<List<Consent>> consents({required String languageCode}) =>
+      _run('consents', () async {
+        final models = await _dataSource.consents(languageCode: languageCode);
+        return [for (final model in models) _toEntity(model)];
       });
 
   @override
-  FutureEither<ConsentState> recordConsent({
-    required ConsentKind kind,
+  FutureEither<Consent> recordConsent({
+    required Consent consent,
     required bool granted,
-    required ConsentState current,
+    required String languageCode,
   }) => _run('recordConsent', () async {
-    final response = await _remote.recordConsent(
-      UserConsentRequest(
-        consentType: switch (kind) {
-          ConsentKind.location => UserConsentType.c2,
-          ConsentKind.marketing => UserConsentType.c5,
-        },
-        granted: granted,
-        method: UserConsentRequestMethod.settings,
-        documents: [
-          for (final document in current.documents)
-            UserDocumentVersion(
-              documentType: LegalDocumentType.fromJson(document.type),
-              version: document.version,
-            ),
-        ],
-      ),
+    final model = await _dataSource.recordConsent(
+      code: consent.code,
+      version: consent.version,
+      granted: granted,
+      languageCode: languageCode,
     );
-    return switch (kind) {
-      ConsentKind.location => response.c2.toEntity(),
-      ConsentKind.marketing => response.c5.toEntity(),
-    };
+    return _toEntity(model);
   });
+
+  static Consent _toEntity(ConsentModel model) => Consent(
+    code: model.code,
+    version: model.version,
+    title: model.title,
+    description: model.description,
+    granted: model.granted,
+    withdrawable: model.withdrawable,
+    resetForNewText: model.resetForNewText,
+  );
 
   FutureEither<T> _run<T>(String operation, Future<T> Function() body) async {
     try {
@@ -90,8 +51,6 @@ class SettingsRepositoryImpl implements SettingsRepository {
       if (error is Exception) {
         return Left(await error.toFailure(source: '$runtimeType.$operation'));
       }
-      // A response that does not match the contract (generated decoders
-      // throw errors, not exceptions).
       return Left(InvalidResponseFailure(source: '$runtimeType.$operation'));
     }
   }

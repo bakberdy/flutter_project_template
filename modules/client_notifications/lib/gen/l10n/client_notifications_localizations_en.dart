@@ -29,7 +29,7 @@ class ClientNotificationsLocalizationsEn
 
   @override
   String get notificationsEmptyDescription =>
-      'Changes to your events and requests will show up here.';
+      'Messages about the app and your account will show up here.';
 
   @override
   String get notificationsOfflineBanner =>
@@ -46,6 +46,9 @@ class ClientNotificationsLocalizationsEn
   String get notificationsRetry => 'Try again';
 
   @override
+  String get notificationsLoadMore => 'Show more';
+
+  @override
   String get notificationsMarkAllFailed =>
       'Couldn\'t mark the notifications as read. Try again.';
 
@@ -53,8 +56,9 @@ class ClientNotificationsLocalizationsEn
   String get pushExplainTitle => 'Turn on notifications';
 
   @override
-  String get pushExplainMessage =>
-      'We\'ll let you know about your requests, changes to your events and remind you before they start.';
+  String pushExplainMessage(String appName) {
+    return '$appName will let you know about important changes, even when the app is closed.';
+  }
 
   @override
   String get pushExplainEnable => 'Turn on';
@@ -87,97 +91,43 @@ class ClientNotificationsLocalizationsEn
 
   @override
   String get notificationSettingsOptionalFooter =>
-      'A type that is off sends no push and adds nothing to Notifications.';
+      'A kind that is off sends no push and adds nothing to Notifications.';
 
   @override
   String get notificationSettingsLockedHeader => 'Always on';
 
   @override
   String get notificationSettingsLockedFooter =>
-      'These are about your account, your requests and changes to your events, so they stay on.';
+      'These are about the app and access to your account, so they stay on.';
 
   @override
   String get notificationSettingsAlwaysOn => 'On';
 
   @override
-  String get notificationSettingsMarketingLabel => 'Recommendations and news';
+  String get notificationKindSystem => 'App messages';
 
   @override
-  String notificationSettingsMarketingDescription(int count) {
-    return 'Event picks and news from the app, at most $count in 7 days.';
-  }
+  String get notificationKindSecurity => 'Account access';
 
   @override
-  String get notificationSettingsMarketingResetTitle =>
-      'We\'ve updated this consent';
+  String get notificationKindAccount => 'Account';
 
   @override
-  String get notificationSettingsMarketingResetMessage =>
-      'Its text changed, so it was turned off. Tick the box again if you still want recommendations and news.';
-
-  @override
-  String get notificationTypeJoinRequests => 'Join requests to my events';
-
-  @override
-  String get notificationTypeRequestAnswers => 'Answers to my requests';
-
-  @override
-  String get notificationTypeWaitlist => 'A place from the waitlist';
-
-  @override
-  String get notificationTypeEventChanged => 'Changes to my events';
-
-  @override
-  String get notificationTypeEventCancelled => 'Cancelled events';
-
-  @override
-  String get notificationTypeReminder24h => 'Reminder a day before';
-
-  @override
-  String get notificationTypeReminder2h => 'Reminder 2 hours before';
-
-  @override
-  String get notificationTypeEventReview => 'Publication of my events';
-
-  @override
-  String get notificationTypeChat => 'Chat messages';
-
-  @override
-  String get notificationTypeCases => 'My complaints';
-
-  @override
-  String get notificationTypeDecisions => 'Moderation decisions';
-
-  @override
-  String get notificationTypeInvitations => 'Invitations to events';
-
-  @override
-  String get notificationTypeAccount => 'Sign-ins and account';
-
-  @override
-  String get notificationTypeDataExport => 'Download of my data';
-
-  @override
-  String get notificationTypeCheckOff => 'Reminder to mark who came';
-
-  @override
-  String get notificationTypeOther => 'Other';
+  String get notificationKindGeneral => 'Other';
 
   @override
   String get notificationsWallTitle => 'Your notifications will be here';
 
   @override
   String get notificationsWallDescription =>
-      'After you register, changes to your meetups and replies to your requests and appeals will arrive here.';
+      'After you sign in, messages about the app and your account will arrive here.';
 
   @override
-  String get notificationsWallBenefitChanges =>
-      'Rescheduled and cancelled meetups';
+  String get notificationsWallBenefitSystem => 'News about the app';
 
   @override
-  String get notificationsWallBenefitReplies =>
-      'Replies to requests and appeals';
+  String get notificationsWallBenefitSecurity => 'Alerts about sign-ins';
 
   @override
-  String get notificationsWallBenefitInvitations => 'Meetup invitations';
+  String get notificationsWallBenefitAccount => 'Changes to your account';
 }

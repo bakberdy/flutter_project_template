@@ -5,178 +5,43 @@
   "notificationsToday": "Today",
   "notificationsEarlier": "Earlier",
   "notificationsEmptyTitle": "Nothing new yet",
-  "notificationsEmptyDescription": "Changes to your events and requests will show up here.",
+  "notificationsEmptyDescription": "Messages about the app and your account will show up here.",
   "notificationsOfflineBanner": "No connection. Showing the last saved list.",
   "notificationsLoadFailedTitle": "Could not load notifications",
   "notificationsLoadFailedDescription": "Check your connection and try again.",
   "notificationsRetry": "Try again",
+  "notificationsLoadMore": "Show more",
   "notificationsMarkAllFailed": "Couldn't mark the notifications as read. Try again.",
-  "@notificationsMarkAllFailed": {
-    "description": "Snackbar when Mark all as read fails (BRQ-10 S3 step 2)."
-  },
   "pushExplainTitle": "Turn on notifications",
-  "@pushExplainTitle": {
-    "description": "Story 110.2 push explanation (BRQ-10 S1 step 3, A1)."
-  },
-  "pushExplainMessage": "We'll let you know about your requests, changes to your events and remind you before they start.",
+  "pushExplainMessage": "{appName} will let you know about important changes, even when the app is closed.",
   "@pushExplainMessage": {
-    "description": "Story 110.2 push explanation (BRQ-10 S1 step 3, A1)."
-  },
-  "pushExplainEnable": "Turn on",
-  "@pushExplainEnable": {
-    "description": "Story 110.2 push explanation (BRQ-10 S1 step 3, A1)."
-  },
-  "pushExplainLater": "Not now",
-  "@pushExplainLater": {
-    "description": "Story 110.2 push explanation (BRQ-10 S1 step 3, A1)."
-  },
-  "pushDeniedTitle": "Notifications are off",
-  "@pushDeniedTitle": {
-    "description": "Story 110.2 push denied banner (BRQ-10 S1 step 3, A1)."
-  },
-  "pushDeniedMessage": "You'll still find everything here. To get notifications on your phone, turn them on in the system settings.",
-  "@pushDeniedMessage": {
-    "description": "Story 110.2 push denied banner (BRQ-10 S1 step 3, A1)."
-  },
-  "pushDeniedOpenSettings": "Open settings",
-  "@pushDeniedOpenSettings": {
-    "description": "Story 110.2 push denied banner (BRQ-10 S1 step 3, A1)."
-  },
-  "notificationSettingsTitle": "Notification settings",
-  "@notificationSettingsTitle": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationSettingsOpen": "Notification settings",
-  "@notificationSettingsOpen": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationSettingsSaveFailed": "Couldn't save the change. Try again.",
-  "@notificationSettingsSaveFailed": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationSettingsOptionalHeader": "You choose",
-  "@notificationSettingsOptionalHeader": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationSettingsOptionalFooter": "A type that is off sends no push and adds nothing to Notifications.",
-  "@notificationSettingsOptionalFooter": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationSettingsLockedHeader": "Always on",
-  "@notificationSettingsLockedHeader": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationSettingsLockedFooter": "These are about your account, your requests and changes to your events, so they stay on.",
-  "@notificationSettingsLockedFooter": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationSettingsAlwaysOn": "On",
-  "@notificationSettingsAlwaysOn": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationSettingsMarketingLabel": "Recommendations and news",
-  "@notificationSettingsMarketingLabel": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationSettingsMarketingDescription": "Event picks and news from the app, at most {count} in 7 days.",
-  "@notificationSettingsMarketingDescription": {
-    "description": "Consent C5 description; {count} is the 7-day limit (BRQ-10 R3).",
+    "description": "Explains push before the OS permission dialog; {appName} is the app name.",
     "placeholders": {
-      "count": {
-        "type": "int"
+      "appName": {
+        "type": "String"
       }
     }
   },
-  "notificationSettingsMarketingResetTitle": "We've updated this consent",
-  "@notificationSettingsMarketingResetTitle": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationSettingsMarketingResetMessage": "Its text changed, so it was turned off. Tick the box again if you still want recommendations and news.",
-  "@notificationSettingsMarketingResetMessage": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeJoinRequests": "Join requests to my events",
-  "@notificationTypeJoinRequests": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeRequestAnswers": "Answers to my requests",
-  "@notificationTypeRequestAnswers": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeWaitlist": "A place from the waitlist",
-  "@notificationTypeWaitlist": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeEventChanged": "Changes to my events",
-  "@notificationTypeEventChanged": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeEventCancelled": "Cancelled events",
-  "@notificationTypeEventCancelled": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeReminder24h": "Reminder a day before",
-  "@notificationTypeReminder24h": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeReminder2h": "Reminder 2 hours before",
-  "@notificationTypeReminder2h": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeEventReview": "Publication of my events",
-  "@notificationTypeEventReview": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeChat": "Chat messages",
-  "@notificationTypeChat": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeCases": "My complaints",
-  "@notificationTypeCases": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeDecisions": "Moderation decisions",
-  "@notificationTypeDecisions": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeInvitations": "Invitations to events",
-  "@notificationTypeInvitations": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeAccount": "Sign-ins and account",
-  "@notificationTypeAccount": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeDataExport": "Download of my data",
-  "@notificationTypeDataExport": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeCheckOff": "Reminder to mark who came",
-  "@notificationTypeCheckOff": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
-  "notificationTypeOther": "Other",
-  "@notificationTypeOther": {
-    "description": "Story 110.4 notification settings (BRQ-10 R1, S2)."
-  },
+  "pushExplainEnable": "Turn on",
+  "pushExplainLater": "Not now",
+  "pushDeniedTitle": "Notifications are off",
+  "pushDeniedMessage": "You'll still find everything here. To get notifications on your phone, turn them on in the system settings.",
+  "pushDeniedOpenSettings": "Open settings",
+  "notificationSettingsTitle": "Notification settings",
+  "notificationSettingsOpen": "Notification settings",
+  "notificationSettingsSaveFailed": "Couldn't save the change. Try again.",
+  "notificationSettingsOptionalHeader": "You choose",
+  "notificationSettingsOptionalFooter": "A kind that is off sends no push and adds nothing to Notifications.",
+  "notificationSettingsLockedHeader": "Always on",
+  "notificationSettingsLockedFooter": "These are about the app and access to your account, so they stay on.",
+  "notificationSettingsAlwaysOn": "On",
+  "notificationKindSystem": "App messages",
+  "notificationKindSecurity": "Account access",
+  "notificationKindAccount": "Account",
+  "notificationKindGeneral": "Other",
   "notificationsWallTitle": "Your notifications will be here",
-  "@notificationsWallTitle": {
-    "description": "Title of the guest wall of the notifications tab."
-  },
-  "notificationsWallDescription": "After you register, changes to your meetups and replies to your requests and appeals will arrive here.",
-  "@notificationsWallDescription": {
-    "description": "Description under the title of the guest wall of the notifications tab."
-  },
-  "notificationsWallBenefitChanges": "Rescheduled and cancelled meetups",
-  "@notificationsWallBenefitChanges": {
-    "description": "What an account unlocks: a benefit row of the guest wall of the notifications tab."
-  },
-  "notificationsWallBenefitReplies": "Replies to requests and appeals",
-  "@notificationsWallBenefitReplies": {
-    "description": "What an account unlocks: a benefit row of the guest wall of the notifications tab."
-  },
-  "notificationsWallBenefitInvitations": "Meetup invitations",
-  "@notificationsWallBenefitInvitations": {
-    "description": "What an account unlocks: a benefit row of the guest wall of the notifications tab."
-  }
+  "notificationsWallDescription": "After you sign in, messages about the app and your account will arrive here.",
+  "notificationsWallBenefitSystem": "News about the app",
+  "notificationsWallBenefitSecurity": "Alerts about sign-ins",
+  "notificationsWallBenefitAccount": "Changes to your account"
 }

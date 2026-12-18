@@ -1,6 +1,5 @@
 import 'package:client_preferences/src/common/presentation/extensions/client_preferences_context_x.dart';
-import 'package:client_preferences/src/features/user_preferences/domain/entities/consent_kind.dart';
-import 'package:client_preferences/src/features/user_preferences/domain/entities/settings_data.dart';
+import 'package:client_preferences/src/features/user_preferences/domain/entities/consent.dart';
 import 'package:client_preferences/src/features/user_preferences/presentation/blocs/settings/settings_bloc.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
@@ -8,140 +7,41 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The body of the Settings screen: navigation rows, the feed switch, the
-/// consent checkboxes and the account rows, with loading, offline and error
-/// states with Retry.
+/// The body of the Settings screen: navigation rows, then the consent
+/// checkboxes of a signed-in user, with loading, offline and error states
+/// with Retry.
 class SettingsContent extends StatelessWidget {
   const SettingsContent({
+    required this.signedIn,
     required this.languageName,
     required this.onLanguageTap,
     required this.onAppearanceTap,
     required this.onNotificationsTap,
-    required this.onDownloadData,
-    required this.onDeleteAccount,
-    required this.onWithdrawPersonalData,
-    this.onDevices,
-    this.onDocuments,
-    this.onSignOut,
+    required this.onDocuments,
     super.key,
   });
 
+  /// Consents and notification settings belong to a signed-in user.
+  final bool signedIn;
   final String languageName;
   final VoidCallback onLanguageTap;
   final VoidCallback onAppearanceTap;
   final VoidCallback onNotificationsTap;
-
-  /// "Download my data" (BRQ-02 S6).
-  final VoidCallback onDownloadData;
-
-  /// "Delete account" (BRQ-02 S5).
-  final VoidCallback onDeleteAccount;
-
-  /// The C1 checkbox was unticked: withdrawing it means deleting the
-  /// account, which the screen confirms first (BRQ-02 A7).
-  final VoidCallback onWithdrawPersonalData;
-
-  /// "Devices" (BRQ-01 A19); shown when the app can open it.
-  final VoidCallback? onDevices;
-
-  /// "Documents and rules" (BRQ-14 S2.4); shown when the app can open it.
-  final VoidCallback? onDocuments;
-
-  /// "Log out" (BRQ-01 FR-010); the screen asks first.
-  final VoidCallback? onSignOut;
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<SettingsBloc, SettingsState>(
-      builder: (context, state) {
-        final data = state.data;
-        final preferences = _PreferencesGroup(
-          languageName: languageName,
-          onLanguageTap: onLanguageTap,
-          onAppearanceTap: onAppearanceTap,
-          onNotificationsTap: onNotificationsTap,
-        );
-        final account = [
-          _AccountGroup(
-            onDevices: onDevices,
-            onDownloadData: onDownloadData,
-            onDocuments: onDocuments,
-          ),
-          _LeaveGroup(onSignOut: onSignOut, onDeleteAccount: onDeleteAccount),
-        ];
-        if (data == null) {
-          // The load state fills what is left of the screen below the rows
-          // that need no data, so its Retry is in view; signing out and the
-          // account rows stay reachable below it.
-          return CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(child: DsListView(groups: [preferences])),
-              SliverFillRemaining(
-                child: _LoadState(
-                  failure: switch (state.loadStatus) {
-                    ErrorStateStatus(:final failure) => failure,
-                    LoadingStateStatus() => state.loadFailure,
-                    _ => null,
-                  },
-                  retrying: state.loadStatus.isLoading,
-                  onRetry: () => context.read<SettingsBloc>().add(
-                    const SettingsEvent.started(),
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(child: DsListView(groups: account)),
-            ],
-          );
-        }
-        return SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: DsSpacing.spacing16),
-          child: DsListView(
-            groups: [
-              preferences,
-              _FeedGroup(
-                personalized: data.feedPersonalized,
-                saving: state.saving.contains(SettingsChange.feed),
-              ),
-              _ConsentsSection(
-                data: data,
-                saving: state.saving,
-                onWithdrawPersonalData: onWithdrawPersonalData,
-              ),
-              ...account,
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// Language, appearance and notifications: they need no loaded settings.
-class _PreferencesGroup extends StatelessWidget {
-  const _PreferencesGroup({
-    required this.languageName,
-    required this.onLanguageTap,
-    required this.onAppearanceTap,
-    required this.onNotificationsTap,
-  });
-
-  final String languageName;
-  final VoidCallback onLanguageTap;
-  final VoidCallback onAppearanceTap;
-  final VoidCallback onNotificationsTap;
+  final VoidCallback onDocuments;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return DsListGroup(
+    final preferences = DsListGroup(
       rounded: true,
       children: [
-        DsSettingsRow(
-          title: l10n.notificationsTitle,
-          leadingIcon: DsIcons.bell,
-          leadingTone: DsSettingsLeadingTone.primary,
-          onTap: onNotificationsTap,
-        ),
+        if (signedIn)
+          DsSettingsRow(
+            title: l10n.notificationsTitle,
+            leadingIcon: DsIcons.bell,
+            leadingTone: DsSettingsLeadingTone.primary,
+            onTap: onNotificationsTap,
+          ),
         DsSettingsRow(
           title: l10n.appearanceTitle,
           leadingIcon: DsIcons.visibility,
@@ -157,56 +57,64 @@ class _PreferencesGroup extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-/// The non-personalized feed switch (BRQ-02 S4 step 2).
-class _FeedGroup extends StatelessWidget {
-  const _FeedGroup({required this.personalized, required this.saving});
-
-  final bool personalized;
-  final bool saving;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return DsListGroup(
+    final documents = DsListGroup(
       rounded: true,
       children: [
-        DsSettingsRow(
-          title: l10n.settingsFeedTitle,
-          description: l10n.settingsFeedDescription,
-          accessory: DsSettingsAccessory.toggle,
-          selected: !personalized,
-          loading: saving,
-          onSwitchChanged: (off) => context.read<SettingsBloc>().add(
-            SettingsEvent.feedChanged(personalized: !off),
-          ),
-        ),
+        DsSettingsRow(title: l10n.settingsDocuments, onTap: onDocuments),
       ],
+    );
+    if (!signedIn) {
+      return SingleChildScrollView(
+        child: DsListView(groups: [preferences, documents]),
+      );
+    }
+    return BlocBuilder<SettingsBloc, SettingsState>(
+      builder: (context, state) {
+        final consents = state.consents;
+        if (consents == null) {
+          // The load state fills what is left of the screen below the rows
+          // that need no data, so its Retry is in view.
+          return CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(child: DsListView(groups: [preferences])),
+              SliverFillRemaining(
+                child: _LoadState(
+                  failure: switch (state.loadStatus) {
+                    ErrorStateStatus(:final failure) => failure,
+                    LoadingStateStatus() => state.loadFailure,
+                    _ => null,
+                  },
+                  retrying: state.loadStatus.isLoading,
+                  onRetry: () => context.read<SettingsBloc>().add(
+                    SettingsEvent.started(languageCode: l10n.localeName),
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(child: DsListView(groups: [documents])),
+            ],
+          );
+        }
+        return SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: DsSpacing.spacing16),
+          child: DsListView(
+            groups: [
+              preferences,
+              _ConsentsSection(consents: consents, saving: state.saving),
+              documents,
+            ],
+          ),
+        );
+      },
     );
   }
 }
 
-/// The consents as checkboxes, never switches (BRQ-02 S4 step 2, R6).
+/// The consents as checkboxes, never switches.
 class _ConsentsSection extends StatelessWidget {
-  const _ConsentsSection({
-    required this.data,
-    required this.saving,
-    required this.onWithdrawPersonalData,
-  });
+  const _ConsentsSection({required this.consents, required this.saving});
 
-  final SettingsData data;
-  final Set<SettingsChange> saving;
-  final VoidCallback onWithdrawPersonalData;
-
-  static DsCheckboxSelection _selection({required bool granted}) =>
-      granted ? DsCheckboxSelection.checked : DsCheckboxSelection.unchecked;
-
-  DsFieldAvailability _availability(SettingsChange change) =>
-      saving.contains(change)
-      ? DsFieldAvailability.disabled
-      : DsFieldAvailability.enabled;
+  final List<Consent> consents;
+  final Set<String> saving;
 
   @override
   Widget build(BuildContext context) {
@@ -222,102 +130,30 @@ class _ConsentsSection extends StatelessWidget {
             color: context.dsColors.onSurface,
           ),
         ),
-        DsCheckbox(
-          selection: _selection(granted: data.personalData.granted),
-          label: l10n.settingsConsentPersonalDataLabel,
-          description: l10n.settingsConsentPersonalDataDescription,
-          // Only unticking does anything: it asks to delete the account (A7);
-          // the box stays ticked meanwhile.
-          onChanged: (granted) {
-            if (!granted) onWithdrawPersonalData();
-          },
-        ),
-        DsCheckbox(
-          selection: _selection(granted: data.location.granted),
-          label: l10n.settingsConsentLocationLabel,
-          description: l10n.settingsConsentLocationDescription,
-          availability: _availability(SettingsChange.location),
-          onChanged: (granted) => bloc.add(
-            SettingsEvent.consentChanged(
-              kind: ConsentKind.location,
-              granted: granted,
+        for (final consent in consents)
+          DsCheckbox(
+            key: ValueKey(consent.code),
+            selection: consent.granted
+                ? DsCheckboxSelection.checked
+                : DsCheckboxSelection.unchecked,
+            label: consent.title,
+            description: [
+              consent.description,
+              // The text changed: the consent was switched off and the user
+              // is told why.
+              if (consent.resetForNewText) l10n.settingsConsentReset,
+            ].join('\n'),
+            availability: !consent.withdrawable || saving.contains(consent.code)
+                ? DsFieldAvailability.disabled
+                : DsFieldAvailability.enabled,
+            onChanged: (granted) => bloc.add(
+              SettingsEvent.consentChanged(
+                code: consent.code,
+                granted: granted,
+                languageCode: l10n.localeName,
+              ),
             ),
           ),
-        ),
-        DsCheckbox(
-          selection: _selection(granted: data.marketing.granted),
-          label: l10n.settingsConsentMarketingLabel,
-          description: [
-            l10n.settingsConsentMarketingDescription(data.marketingMaxPerWeek),
-            // The text changed materially: the consent was switched off and
-            // the user is told why (BRQ-10 A8).
-            if (data.marketing.resetForNewText)
-              l10n.settingsConsentMarketingReset,
-          ].join('\n'),
-          availability: _availability(SettingsChange.marketing),
-          onChanged: (granted) => bloc.add(
-            SettingsEvent.consentChanged(
-              kind: ConsentKind.marketing,
-              granted: granted,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// The account pages. A row shows only when the app can open its page.
-class _AccountGroup extends StatelessWidget {
-  const _AccountGroup({
-    required this.onDownloadData,
-    this.onDevices,
-    this.onDocuments,
-  });
-
-  final VoidCallback onDownloadData;
-  final VoidCallback? onDevices;
-  final VoidCallback? onDocuments;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return DsListGroup(
-      rounded: true,
-      children: [
-        if (onDevices case final onDevices?)
-          DsSettingsRow(title: l10n.settingsDevices, onTap: onDevices),
-        DsSettingsRow(
-          title: l10n.settingsDownloadData,
-          onTap: onDownloadData,
-        ),
-        if (onDocuments case final onDocuments?)
-          DsSettingsRow(title: l10n.settingsDocuments, onTap: onDocuments),
-      ],
-    );
-  }
-}
-
-/// Signing out and deleting the account, apart from the rest.
-class _LeaveGroup extends StatelessWidget {
-  const _LeaveGroup({required this.onDeleteAccount, this.onSignOut});
-
-  final VoidCallback onDeleteAccount;
-  final VoidCallback? onSignOut;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return DsListGroup(
-      rounded: true,
-      children: [
-        if (onSignOut case final onSignOut?)
-          DsListAction(title: l10n.settingsSignOut, onPressed: onSignOut),
-        DsListAction(
-          title: l10n.settingsDeleteAccount,
-          tone: DsActionTone.destructive,
-          onPressed: onDeleteAccount,
-        ),
       ],
     );
   }

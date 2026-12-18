@@ -1,6 +1,4 @@
 import 'package:client_profile/src/common/data/sample/sample_account_state.dart';
-import 'package:client_profile/src/common/data/sample/sample_behavior.dart';
-import 'package:client_profile/src/common/data/sample/sample_errors.dart';
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart';
 import 'package:client_profile/src/features/data_export/data/models/data_export_record.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
@@ -17,13 +15,13 @@ class SampleDataExportRemoteDataSource
     implements DataExportRemoteDataSource, SampleDataSource {
   SampleDataExportRemoteDataSource(this._account, this._behavior);
 
-  /// The operations the switches of [SampleBehavior] name.
+  /// The operations the switches of [SampleCalls] name.
   static const requestOp = 'data_export.request';
   static const getOp = 'data_export.get';
   static const downloadOp = 'data_export.download';
 
   final SampleAccountState _account;
-  final SampleBehavior _behavior;
+  final SampleCalls _behavior;
 
   /// How long a request takes to become a file.
   Duration prepareFor = const Duration(seconds: 10);
@@ -67,12 +65,12 @@ class SampleDataExportRemoteDataSource
     final record = _record(_known(exportId));
     switch (record.status) {
       case DataExportStatus.preparing:
-        throw sampleServerError(
+        throw SampleCalls.backendError(
           statusCode: 409,
           errorCode: 'DATA_EXPORT_NOT_READY',
         );
       case DataExportStatus.expired:
-        throw sampleServerError(
+        throw SampleCalls.backendError(
           statusCode: 410,
           errorCode: 'DATA_EXPORT_EXPIRED',
         );
@@ -84,7 +82,7 @@ class SampleDataExportRemoteDataSource
   SampleExportRequest _known(String exportId) {
     final current = _account.exportRequest;
     if (current == null || current.id != exportId) {
-      throw sampleServerError(
+      throw SampleCalls.backendError(
         statusCode: 404,
         errorCode: 'DATA_EXPORT_NOT_FOUND',
       );

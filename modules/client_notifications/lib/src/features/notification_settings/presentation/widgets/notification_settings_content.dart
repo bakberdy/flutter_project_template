@@ -1,14 +1,13 @@
 import 'package:client_notifications/src/common/presentation/extensions/client_notifications_context_x.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/entities/notification_setting.dart';
 import 'package:client_notifications/src/features/notification_settings/presentation/blocs/notification_settings_bloc.dart';
-import 'package:client_notifications/src/features/notification_settings/presentation/helpers/notification_type_label.dart';
+import 'package:client_notifications/src/features/notification_settings/presentation/helpers/notification_kind_label.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The types the user may turn off, the types that stay on, and consent C5
-/// as an unticked-by-default checkbox (BRQ-10 R1, S2, AC1, AC6, AC8).
+/// The kinds the user may turn off and the kinds that stay on.
 class NotificationSettingsContent extends StatelessWidget {
   const NotificationSettingsContent({super.key});
 
@@ -17,8 +16,8 @@ class NotificationSettingsContent extends StatelessWidget {
       BlocBuilder<NotificationSettingsBloc, NotificationSettingsState>(
         builder: (context, state) {
           final l10n = context.l10n;
-          final data = state.data;
-          if (data == null) {
+          final settings = state.settings;
+          if (settings == null) {
             return state.loadFailure != null
                 ? DsStateView(
                     illustration: StatusIllustration.serverError,
@@ -36,9 +35,8 @@ class NotificationSettingsContent extends StatelessWidget {
                     child: DsProgress(type: DsProgressType.circular),
                   );
           }
-          final optional = data.settings.where((s) => s.canDisable).toList();
-          final locked = data.settings.where((s) => !s.canDisable).toList();
-          final marketing = data.marketing;
+          final optional = settings.where((s) => s.canDisable).toList();
+          final locked = settings.where((s) => !s.canDisable).toList();
           return ListView(
             padding: const EdgeInsets.only(bottom: DsSpacing.spacing24),
             children: [
@@ -53,7 +51,7 @@ class NotificationSettingsContent extends StatelessWidget {
                         for (final setting in optional)
                           _OptionalRow(
                             setting: setting,
-                            saving: state.saving.contains(setting.key),
+                            saving: state.saving.contains(setting.kind),
                           ),
                       ],
                     ),
@@ -65,7 +63,7 @@ class NotificationSettingsContent extends StatelessWidget {
                       children: [
                         for (final setting in locked)
                           DsSettingsRow(
-                            title: notificationTypeLabel(l10n, setting.type),
+                            title: notificationKindLabel(l10n, setting.kind),
                             value: l10n.notificationSettingsAlwaysOn,
                             accessory: DsSettingsAccessory.none,
                           ),
@@ -73,11 +71,6 @@ class NotificationSettingsContent extends StatelessWidget {
                     ),
                 ],
               ),
-              if (marketing != null)
-                _MarketingConsent(
-                  consent: marketing,
-                  saving: state.savingMarketing,
-                ),
             ],
           );
         },
@@ -92,54 +85,12 @@ class _OptionalRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DsSettingsRow(
-    title: notificationTypeLabel(context.l10n, setting.type),
+    title: notificationKindLabel(context.l10n, setting.kind),
     accessory: DsSettingsAccessory.toggle,
     selected: setting.enabled,
     loading: saving,
     onSwitchChanged: (enabled) => context.read<NotificationSettingsBloc>().add(
-      NotificationTypeToggled(setting, enabled: enabled),
+      NotificationKindToggled(setting, enabled: enabled),
     ),
   );
-}
-
-class _MarketingConsent extends StatelessWidget {
-  const _MarketingConsent({required this.consent, required this.saving});
-
-  final MarketingConsent consent;
-  final bool saving;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.all(DsSpacing.spacing16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: DsSpacing.spacing12,
-        children: [
-          if (consent.resetForNewText && !consent.granted)
-            DsBanner(
-              title: l10n.notificationSettingsMarketingResetTitle,
-              message: l10n.notificationSettingsMarketingResetMessage,
-            ),
-          DsCheckbox(
-            selection: consent.granted
-                ? DsCheckboxSelection.checked
-                : DsCheckboxSelection.unchecked,
-            label: l10n.notificationSettingsMarketingLabel,
-            description: l10n.notificationSettingsMarketingDescription(
-              consent.maxPerWeek,
-            ),
-            availability: saving
-                ? DsFieldAvailability.disabled
-                : DsFieldAvailability.enabled,
-            onChanged: (granted) =>
-                context.read<NotificationSettingsBloc>().add(
-                  MarketingConsentToggled(granted: granted),
-                ),
-          ),
-        ],
-      ),
-    );
-  }
 }

@@ -29,7 +29,7 @@ class ClientNotificationsLocalizationsRu
 
   @override
   String get notificationsEmptyDescription =>
-      'Здесь появятся изменения по вашим встречам и запросам.';
+      'Сообщения о приложении и вашем аккаунте появятся здесь.';
 
   @override
   String get notificationsOfflineBanner =>
@@ -46,6 +46,9 @@ class ClientNotificationsLocalizationsRu
   String get notificationsRetry => 'Повторить';
 
   @override
+  String get notificationsLoadMore => 'Показать ещё';
+
+  @override
   String get notificationsMarkAllFailed =>
       'Не удалось отметить уведомления прочитанными. Повторите попытку.';
 
@@ -53,8 +56,9 @@ class ClientNotificationsLocalizationsRu
   String get pushExplainTitle => 'Включите уведомления';
 
   @override
-  String get pushExplainMessage =>
-      'Сообщим о ваших заявках, изменениях во встречах и напомним перед началом.';
+  String pushExplainMessage(String appName) {
+    return '$appName сообщит о важных изменениях, даже когда приложение закрыто.';
+  }
 
   @override
   String get pushExplainEnable => 'Включить';
@@ -67,7 +71,7 @@ class ClientNotificationsLocalizationsRu
 
   @override
   String get pushDeniedMessage =>
-      'Всё по-прежнему будет здесь. Чтобы получать уведомления на телефон, включите их в настройках системы.';
+      'Всё останется здесь. Чтобы получать уведомления на телефон, включите их в настройках системы.';
 
   @override
   String get pushDeniedOpenSettings => 'Открыть настройки';
@@ -80,102 +84,50 @@ class ClientNotificationsLocalizationsRu
 
   @override
   String get notificationSettingsSaveFailed =>
-      'Не удалось сохранить. Повторите попытку.';
+      'Не удалось сохранить изменение. Повторите попытку.';
 
   @override
-  String get notificationSettingsOptionalHeader => 'На ваш выбор';
+  String get notificationSettingsOptionalHeader => 'Вы выбираете';
 
   @override
   String get notificationSettingsOptionalFooter =>
-      'По выключенному типу не будет пуша и записи в «Уведомлениях».';
+      'Если вид выключен, пуш не приходит и в «Уведомлениях» ничего не появляется.';
 
   @override
   String get notificationSettingsLockedHeader => 'Всегда включены';
 
   @override
   String get notificationSettingsLockedFooter =>
-      'Они касаются вашего аккаунта, заявок и изменений встреч, поэтому не выключаются.';
+      'Они о приложении и доступе к аккаунту, поэтому остаются включёнными.';
 
   @override
-  String get notificationSettingsAlwaysOn => 'Вкл.';
+  String get notificationSettingsAlwaysOn => 'Включено';
 
   @override
-  String get notificationSettingsMarketingLabel => 'Рекомендации и новости';
+  String get notificationKindSystem => 'Сообщения приложения';
 
   @override
-  String notificationSettingsMarketingDescription(int count) {
-    return 'Подборки встреч и новости приложения, не чаще $count раз за 7 дней.';
-  }
+  String get notificationKindSecurity => 'Доступ к аккаунту';
 
   @override
-  String get notificationSettingsMarketingResetTitle =>
-      'Мы обновили это согласие';
+  String get notificationKindAccount => 'Аккаунт';
 
   @override
-  String get notificationSettingsMarketingResetMessage =>
-      'Его текст изменился, поэтому оно выключено. Отметьте снова, если хотите получать рекомендации и новости.';
+  String get notificationKindGeneral => 'Прочее';
 
   @override
-  String get notificationTypeJoinRequests => 'Заявки на мои встречи';
-
-  @override
-  String get notificationTypeRequestAnswers => 'Ответы на мои заявки';
-
-  @override
-  String get notificationTypeWaitlist => 'Место из листа ожидания';
-
-  @override
-  String get notificationTypeEventChanged => 'Изменения встреч';
-
-  @override
-  String get notificationTypeEventCancelled => 'Отмена встреч';
-
-  @override
-  String get notificationTypeReminder24h => 'Напоминание за сутки';
-
-  @override
-  String get notificationTypeReminder2h => 'Напоминание за 2 часа';
-
-  @override
-  String get notificationTypeEventReview => 'Публикация моих встреч';
-
-  @override
-  String get notificationTypeChat => 'Сообщения в чатах';
-
-  @override
-  String get notificationTypeCases => 'Мои жалобы';
-
-  @override
-  String get notificationTypeDecisions => 'Решения модерации';
-
-  @override
-  String get notificationTypeInvitations => 'Приглашения на встречи';
-
-  @override
-  String get notificationTypeAccount => 'Входы и аккаунт';
-
-  @override
-  String get notificationTypeDataExport => 'Выгрузка моих данных';
-
-  @override
-  String get notificationTypeCheckOff => 'Напоминание отметить, кто был';
-
-  @override
-  String get notificationTypeOther => 'Другое';
-
-  @override
-  String get notificationsWallTitle => 'Здесь будут уведомления';
+  String get notificationsWallTitle => 'Здесь будут ваши уведомления';
 
   @override
   String get notificationsWallDescription =>
-      'После регистрации сюда придут изменения ваших встреч, ответы на заявки и обращения.';
+      'После входа здесь появятся сообщения о приложении и вашем аккаунте.';
 
   @override
-  String get notificationsWallBenefitChanges => 'Перенос и отмена ваших встреч';
+  String get notificationsWallBenefitSystem => 'Новости приложения';
 
   @override
-  String get notificationsWallBenefitReplies => 'Ответы на заявки и обращения';
+  String get notificationsWallBenefitSecurity => 'Оповещения о входах';
 
   @override
-  String get notificationsWallBenefitInvitations => 'Приглашения на встречи';
+  String get notificationsWallBenefitAccount => 'Изменения в аккаунте';
 }

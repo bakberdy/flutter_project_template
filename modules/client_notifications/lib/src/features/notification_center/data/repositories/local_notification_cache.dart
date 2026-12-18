@@ -8,7 +8,7 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-/// The last list on the device's [LocalStorage], one key per user id. An
+/// The first page on the device's [LocalStorage], one key per user id. An
 /// unreadable value reads as no list; a storage error is a failure.
 @Singleton(as: NotificationCache)
 class LocalNotificationCache implements NotificationCache {
@@ -67,29 +67,30 @@ class LocalNotificationCache implements NotificationCache {
 
   Map<String, Object?> _encode(AppNotification n) => {
     'id': n.id,
-    'type': n.type.name,
+    'kind': n.kind.key,
     'title': n.title,
     'message': n.message,
-    'event_title': n.eventTitle,
     'created_at': n.createdAt.toIso8601String(),
     'is_read': n.isRead,
-    'target_type': n.target.type.name,
+    'target_type': n.target?.type,
+    'target_value': n.target?.value,
   };
 
-  AppNotification _decode(Map<String, Object?> json) => AppNotification(
-    id: json['id'] as String? ?? '',
-    type:
-        NotificationKind.values.asNameMap()[json['type']] ??
-        NotificationKind.unknown,
-    title: json['title'] as String? ?? '',
-    message: json['message'] as String? ?? '',
-    eventTitle: json['event_title'] as String?,
-    createdAt: DateTime.parse(json['created_at'] as String? ?? ''),
-    isRead: json['is_read'] as bool? ?? false,
-    target: NotificationTarget(
-      type:
-          NotificationTargetType.values.asNameMap()[json['target_type']] ??
-          NotificationTargetType.none,
-    ),
-  );
+  AppNotification _decode(Map<String, Object?> json) {
+    final targetType = json['target_type'];
+    return AppNotification(
+      id: json['id'] as String? ?? '',
+      kind: NotificationKind.fromKey(json['kind'] as String?),
+      title: json['title'] as String? ?? '',
+      message: json['message'] as String? ?? '',
+      createdAt: DateTime.parse(json['created_at'] as String? ?? ''),
+      isRead: json['is_read'] as bool? ?? false,
+      target: targetType is String
+          ? NotificationTarget(
+              type: targetType,
+              value: json['target_value'] as String?,
+            )
+          : null,
+    );
+  }
 }

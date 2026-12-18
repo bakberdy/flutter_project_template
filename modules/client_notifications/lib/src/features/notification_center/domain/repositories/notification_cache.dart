@@ -2,10 +2,10 @@ import 'package:client_notifications/src/features/notification_center/domain/ent
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 
-/// The last list read for one user, kept on the device so the center shows
-/// something offline (BRQ-10 A9). Keyed by the user so an account switch
-/// never shows another person's items. A storage error is a failure; an
-/// unreadable value reads as no list.
+/// The first page of the list for one user, kept on the device so the center
+/// shows something offline. Keyed by the user so an account switch never
+/// shows another person's items. A storage error is a failure; an unreadable
+/// value reads as no list.
 abstract interface class NotificationCache {
   FutureEither<List<AppNotification>?> read(String userId);
 

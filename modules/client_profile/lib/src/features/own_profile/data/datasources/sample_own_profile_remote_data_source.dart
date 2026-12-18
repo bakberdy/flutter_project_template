@@ -1,6 +1,5 @@
 import 'package:client_profile/src/common/data/models/profile_record.dart';
 import 'package:client_profile/src/common/data/sample/sample_account_state.dart';
-import 'package:client_profile/src/common/data/sample/sample_behavior.dart';
 import 'package:client_profile/src/features/own_profile/data/datasources/own_profile_remote_data_source.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
@@ -12,11 +11,11 @@ class SampleOwnProfileRemoteDataSource
     implements OwnProfileRemoteDataSource, SampleDataSource {
   SampleOwnProfileRemoteDataSource(this._account, this._behavior);
 
-  /// The operation the switches of [SampleBehavior] name.
+  /// The operation the switches of [SampleCalls] name.
   static const getOp = 'own_profile.get';
 
   final SampleAccountState _account;
-  final SampleBehavior _behavior;
+  final SampleCalls _behavior;
 
   @override
   Future<ProfileRecord> getOwnProfile() async {

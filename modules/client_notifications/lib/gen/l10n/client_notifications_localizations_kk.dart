@@ -29,7 +29,7 @@ class ClientNotificationsLocalizationsKk
 
   @override
   String get notificationsEmptyDescription =>
-      'Кездесулеріңіз бен сұрауларыңыздағы өзгерістер осында көрсетіледі.';
+      'Қолданба мен аккаунтыңыз туралы хабарлар осында көрсетіледі.';
 
   @override
   String get notificationsOfflineBanner =>
@@ -47,6 +47,9 @@ class ClientNotificationsLocalizationsKk
   String get notificationsRetry => 'Қайталау';
 
   @override
+  String get notificationsLoadMore => 'Тағы көрсету';
+
+  @override
   String get notificationsMarkAllFailed =>
       'Хабарландыруларды оқылды деп белгілеу мүмкін болмады. Қайталап көріңіз.';
 
@@ -54,8 +57,9 @@ class ClientNotificationsLocalizationsKk
   String get pushExplainTitle => 'Хабарландыруларды қосыңыз';
 
   @override
-  String get pushExplainMessage =>
-      'Өтінімдеріңіз бен кездесулердегі өзгерістер туралы хабарлаймыз және басталар алдында еске саламыз.';
+  String pushExplainMessage(String appName) {
+    return '$appName қолданба жабық кезде де маңызды өзгерістер туралы хабарлайды.';
+  }
 
   @override
   String get pushExplainEnable => 'Қосу';
@@ -88,98 +92,43 @@ class ClientNotificationsLocalizationsKk
 
   @override
   String get notificationSettingsOptionalFooter =>
-      'Өшірілген түр бойынша пуш келмейді және «Хабарландыруларда» жазба болмайды.';
+      'Өшірілген түр бойынша пуш келмейді және «Хабарландырулар» ішінде жазба болмайды.';
 
   @override
   String get notificationSettingsLockedHeader => 'Әрқашан қосулы';
 
   @override
   String get notificationSettingsLockedFooter =>
-      'Олар аккаунтыңызға, өтінімдеріңізге және кездесулердегі өзгерістерге қатысты, сондықтан өшірілмейді.';
+      'Олар қолданба мен аккаунтқа кіруге қатысты, сондықтан өшірілмейді.';
 
   @override
   String get notificationSettingsAlwaysOn => 'Қосулы';
 
   @override
-  String get notificationSettingsMarketingLabel => 'Ұсыныстар мен жаңалықтар';
+  String get notificationKindSystem => 'Қолданба хабарлары';
 
   @override
-  String notificationSettingsMarketingDescription(int count) {
-    return 'Кездесулер іріктемесі мен қолданба жаңалықтары, 7 күнде $count реттен артық емес.';
-  }
+  String get notificationKindSecurity => 'Аккаунтқа кіру';
 
   @override
-  String get notificationSettingsMarketingResetTitle =>
-      'Бұл келісімді жаңарттық';
+  String get notificationKindAccount => 'Аккаунт';
 
   @override
-  String get notificationSettingsMarketingResetMessage =>
-      'Мәтіні өзгергендіктен, ол өшірілді. Ұсыныстар мен жаңалықтарды алғыңыз келсе, қайта белгілеңіз.';
+  String get notificationKindGeneral => 'Басқа';
 
   @override
-  String get notificationTypeJoinRequests => 'Менің кездесулеріме өтінімдер';
-
-  @override
-  String get notificationTypeRequestAnswers => 'Өтінімдеріме жауаптар';
-
-  @override
-  String get notificationTypeWaitlist => 'Күту тізімінен орын';
-
-  @override
-  String get notificationTypeEventChanged => 'Кездесулердегі өзгерістер';
-
-  @override
-  String get notificationTypeEventCancelled => 'Кездесулердің тоқтатылуы';
-
-  @override
-  String get notificationTypeReminder24h => 'Бір күн бұрын еске салу';
-
-  @override
-  String get notificationTypeReminder2h => '2 сағат бұрын еске салу';
-
-  @override
-  String get notificationTypeEventReview => 'Менің кездесулерімнің жариялануы';
-
-  @override
-  String get notificationTypeChat => 'Чаттағы хабарлар';
-
-  @override
-  String get notificationTypeCases => 'Менің шағымдарым';
-
-  @override
-  String get notificationTypeDecisions => 'Модерация шешімдері';
-
-  @override
-  String get notificationTypeInvitations => 'Кездесулерге шақырулар';
-
-  @override
-  String get notificationTypeAccount => 'Кірулер және аккаунт';
-
-  @override
-  String get notificationTypeDataExport => 'Деректерімді жүктеу';
-
-  @override
-  String get notificationTypeCheckOff =>
-      'Кім келгенін белгілеу туралы еске салу';
-
-  @override
-  String get notificationTypeOther => 'Басқа';
-
-  @override
-  String get notificationsWallTitle => 'Мұнда хабарландырулар болады';
+  String get notificationsWallTitle => 'Хабарландыруларыңыз осында болады';
 
   @override
   String get notificationsWallDescription =>
-      'Тіркелгеннен кейін мұнда кездесулеріңіздегі өзгерістер, өтінімдер мен өтініштерге жауаптар келеді.';
+      'Кіргеннен кейін осында қолданба мен аккаунтыңыз туралы хабарлар келеді.';
 
   @override
-  String get notificationsWallBenefitChanges =>
-      'Кездесулеріңізді ауыстыру және болдырмау';
+  String get notificationsWallBenefitSystem => 'Қолданба жаңалықтары';
 
   @override
-  String get notificationsWallBenefitReplies =>
-      'Өтінімдер мен өтініштерге жауаптар';
+  String get notificationsWallBenefitSecurity => 'Кіру туралы ескертулер';
 
   @override
-  String get notificationsWallBenefitInvitations => 'Кездесуге шақырулар';
+  String get notificationsWallBenefitAccount => 'Аккаунттағы өзгерістер';
 }

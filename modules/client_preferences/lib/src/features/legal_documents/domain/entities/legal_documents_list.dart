@@ -7,7 +7,7 @@ class LegalDocumentsList extends Equatable {
 
   final List<LegalDocumentSummary> documents;
 
-  /// There is no connection: this is the last downloaded list (BRQ-14 A4).
+  /// There is no connection: this is the last downloaded list.
   final bool isSaved;
 
   @override

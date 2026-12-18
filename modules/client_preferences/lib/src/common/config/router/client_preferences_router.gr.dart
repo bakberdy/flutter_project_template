@@ -14,21 +14,13 @@ part of 'client_preferences_router.dart';
 /// [LegalDocumentScreen]
 class LegalDocumentRoute extends PageRouteInfo<LegalDocumentRouteArgs> {
   LegalDocumentRoute({
-    required String documentType,
-    required String documentId,
+    required String code,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          LegalDocumentRoute.name,
-         args: LegalDocumentRouteArgs(
-           documentType: documentType,
-           documentId: documentId,
-           key: key,
-         ),
-         rawPathParams: {
-           'documentType': documentType,
-           'documentId': documentId,
-         },
+         args: LegalDocumentRouteArgs(code: code, key: key),
+         rawPathParams: {'code': code},
          initialChildren: children,
        );
 
@@ -39,52 +31,37 @@ class LegalDocumentRoute extends PageRouteInfo<LegalDocumentRouteArgs> {
     builder: (data) {
       final pathParams = data.inheritedPathParams;
       final args = data.argsAs<LegalDocumentRouteArgs>(
-        orElse: () => LegalDocumentRouteArgs(
-          documentType: pathParams.getString('documentType'),
-          documentId: pathParams.getString('documentId'),
-        ),
+        orElse: () =>
+            LegalDocumentRouteArgs(code: pathParams.getString('code')),
       );
       return WrappedRoute(
-        child: LegalDocumentScreen(
-          documentType: args.documentType,
-          documentId: args.documentId,
-          key: args.key,
-        ),
+        child: LegalDocumentScreen(code: args.code, key: args.key),
       );
     },
   );
 }
 
 class LegalDocumentRouteArgs {
-  const LegalDocumentRouteArgs({
-    required this.documentType,
-    required this.documentId,
-    this.key,
-  });
+  const LegalDocumentRouteArgs({required this.code, this.key});
 
-  final String documentType;
-
-  final String documentId;
+  final String code;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'LegalDocumentRouteArgs{documentType: $documentType, documentId: $documentId, key: $key}';
+    return 'LegalDocumentRouteArgs{code: $code, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! LegalDocumentRouteArgs) return false;
-    return documentType == other.documentType &&
-        documentId == other.documentId &&
-        key == other.key;
+    return code == other.code && key == other.key;
   }
 
   @override
-  int get hashCode =>
-      documentType.hashCode ^ documentId.hashCode ^ key.hashCode;
+  int get hashCode => code.hashCode ^ key.hashCode;
 }
 
 /// generated route for

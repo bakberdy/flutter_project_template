@@ -1,7 +1,5 @@
 import 'package:client_profile/src/common/data/models/profile_record.dart';
 import 'package:client_profile/src/common/data/sample/sample_account_state.dart';
-import 'package:client_profile/src/common/data/sample/sample_behavior.dart';
-import 'package:client_profile/src/common/data/sample/sample_errors.dart';
 import 'package:client_profile/src/features/profile_editor/data/datasources/profile_editor_remote_data_source.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
@@ -13,12 +11,12 @@ class SampleProfileEditorRemoteDataSource
     implements ProfileEditorRemoteDataSource, SampleDataSource {
   SampleProfileEditorRemoteDataSource(this._account, this._behavior);
 
-  /// The operations the switches of [SampleBehavior] name.
+  /// The operations the switches of [SampleCalls] name.
   static const getOp = 'profile_editor.get';
   static const updateOp = 'profile_editor.update';
 
   final SampleAccountState _account;
-  final SampleBehavior _behavior;
+  final SampleCalls _behavior;
 
   @override
   Future<ProfileRecord> getOwnProfile() async {
@@ -30,7 +28,7 @@ class SampleProfileEditorRemoteDataSource
   Future<ProfileRecord> updateDisplayName(String displayName) async {
     await _behavior.enter(updateOp);
     if (displayName.toLowerCase() == 'admin') {
-      throw sampleServerError(
+      throw SampleCalls.backendError(
         statusCode: 422,
         errorCode: 'DISPLAY_NAME_NOT_ALLOWED',
       );

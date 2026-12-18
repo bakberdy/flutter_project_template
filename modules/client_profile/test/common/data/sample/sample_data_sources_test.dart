@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:client_profile/src/common/data/models/session_record.dart';
 import 'package:client_profile/src/common/data/sample/sample_account_state.dart';
 import 'package:client_profile/src/common/data/sample/sample_avatar_files.dart';
-import 'package:client_profile/src/common/data/sample/sample_behavior.dart';
 import 'package:client_profile/src/features/data_export/data/datasources/sample_data_export_remote_data_source.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_profile/src/features/delete_account/data/datasources/sample_account_deletion_remote_data_source.dart';
@@ -17,13 +16,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late SampleAccountState account;
-  late SampleBehavior behavior;
+  late SampleCalls behavior;
   late Directory directory;
   late SampleAvatarFiles files;
 
   setUp(() async {
     account = SampleAccountState();
-    behavior = SampleBehavior();
+    behavior = SampleCalls();
     directory = await Directory.systemTemp.createTemp('avatars');
     files = SampleAvatarFiles.inDirectory(() async => directory);
   });

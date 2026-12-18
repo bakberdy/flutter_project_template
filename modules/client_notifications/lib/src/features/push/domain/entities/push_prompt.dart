@@ -1,4 +1,4 @@
-/// What the notification center shows about push (BRQ-10 S1 step 3, A1).
+/// What the notification center shows about push .
 enum PushPrompt {
   /// Nothing: push is on, or the user already answered.
   none,

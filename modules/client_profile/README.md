@@ -19,9 +19,9 @@ implements it on an in-memory account (`SampleAccountState`), so the module
 runs without a server. Replace a sample by registering your own class under
 the interface type.
 
-Switches of the samples (`SampleBehavior`): `delay`, `offline`,
-`failNext(operation, error)`, `hold(operation)` / `release(operation)` and
-`calls(operation)`. The avatar picture stays on the device
+Switches of the samples (core's `SampleCalls`): `delay`, `failNext`,
+`failNextOffline`, `failNextTimeout`, `hold(operation)` /
+`release(operation)` and `calls(operation)`. The avatar picture stays on the device
 (`SampleAvatarFiles`).
 
 The support contact on the restricted-account screen comes from the
