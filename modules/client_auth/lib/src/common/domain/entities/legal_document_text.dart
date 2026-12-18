@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-/// The text of one current legal document version (contract
-/// `LegalDocumentResponse`), localized for the interface language.
+/// The text of one current consent document version, localized for the
+/// interface language.
 class LegalDocumentText extends Equatable {
   const LegalDocumentText({
     required this.title,

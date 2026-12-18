@@ -9,9 +9,9 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-/// Checks the number and sends a sign-in code to it (BRQ-01 S3.1–S3.2):
+/// Checks the number and sends a sign-in code to it:
 /// an incomplete or malformed number fails with
-/// [InvalidPhoneNumberFailure] and sends nothing (A7).
+/// [InvalidPhoneNumberFailure] and sends nothing.
 @lazySingleton
 class RequestSmsCodeUseCase extends UseCase<SmsCodeRequest, PhoneNumber> {
   RequestSmsCodeUseCase(this._repository);

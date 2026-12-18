@@ -4,7 +4,7 @@
   "authPhoneHeadline": "Введите номер телефона",
   "authPhoneDescription": "Мы отправим 6-значный код в SMS.",
   "authPhoneLabel": "Номер телефона",
-  "authPhonePlaceholder": "777 000 00 00",
+  "authPhonePlaceholder": "000 000 00 00",
   "authPhoneInvalid": "Введите номер полностью",
   "authCountryTitle": "Страна",
   "authGetCode": "Получить код",
@@ -33,15 +33,10 @@
   "registrationLoadErrorTitle": "Не удалось открыть регистрацию",
   "registrationRetry": "Повторить",
   "registrationConsentsHeadline": "Добро пожаловать в приложение {appName}",
-  "registrationConsentsSummary": "Это бесплатное приложение для офлайн-встреч в Алматы. Чтобы создать аккаунт, прочитайте Пользовательское соглашение и Политику конфиденциальности и примите их ниже.",
-  "registrationTermsLink": "Пользовательское соглашение",
-  "registrationPrivacyLink": "Политика конфиденциальности",
-  "registrationTermsSummary": "Пользовательское соглашение описывает, как работает приложение: кто может им пользоваться, как публикуются события и как к ним присоединиться, какой контент запрещён и что происходит при нарушении правил. {appName} не организует события: за каждое событие отвечает его организатор.",
-  "registrationPrivacySummary": "Политика конфиденциальности объясняет, какие персональные данные обрабатывает {appName} (номер телефона и имя), зачем они нужны, сколько хранятся и как их выгрузить или удалить. Номер телефона никогда не показывается другим людям. Продуктовая аналитика анонимна.",
-  "registrationC1Label": "Я принимаю Пользовательское соглашение и Политику конфиденциальности и даю согласие на обработку моих персональных данных",
-  "registrationC1Description": "Обязательно для создания аккаунта",
-  "registrationC5Label": "Хочу получать новости и предложения от приложения {appName}",
-  "registrationC5Description": "Необязательно",
+  "registrationConsentsSummary": "Чтобы создать аккаунт, прочитайте документы ниже и примите их.",
+  "registrationConsentRequired": "Обязательно",
+  "registrationConsentOptional": "Необязательно",
+  "registrationReadDocument": "Прочитать документ",
   "registrationContinue": "Продолжить",
   "registrationProfileHeadline": "О вас",
   "registrationProfileDescription": "Это имя увидят другие люди.",
@@ -50,18 +45,14 @@
   "registrationNameTooShort": "{count, plural, one{Введите не меньше {count} символа} few{Введите не меньше {count} символов} many{Введите не меньше {count} символов} other{Введите не меньше {count} символа}}",
   "registrationNameTooLong": "{count, plural, one{Не больше {count} символа} few{Не больше {count} символов} many{Не больше {count} символов} other{Не больше {count} символа}}",
   "registrationNameInvalid": "Это имя нельзя использовать. Введите имя от {min} до {max} символов.",
-  "registrationNameNotAllowed": "Это имя нарушает Правила сообщества. Выберите другое.",
+  "registrationNameNotAllowed": "Это имя использовать нельзя. Выберите другое.",
   "registrationSubmit": "Создать аккаунт",
-  "registrationErrorConsentRequired": "Чтобы продолжить, примите Пользовательское соглашение и Политику конфиденциальности.",
+  "registrationErrorConsentRequired": "Чтобы продолжить, примите обязательные документы.",
   "registrationErrorTokenInvalid": "Время входа истекло. Введите номер телефона ещё раз.",
   "registrationErrorDocumentsChanged": "Документы обновились. Закройте регистрацию и начните её заново.",
   "registrationErrorAlreadyRegistered": "У этого номера уже есть аккаунт. Войдите в него.",
   "registrationErrorRateLimited": "Слишком много попыток. Повторите в {time}.",
   "registrationErrorRateLimitedNoTime": "Слишком много попыток. Повторите позже.",
-  "registrationPersonalDataLink": "Согласие на обработку персональных данных",
-  "registrationPersonalDataSummary": "Давая это согласие, вы разрешаете приложению {appName} обрабатывать номер телефона и имя, чтобы создать и вести ваш аккаунт. Отозвать согласие можно, удалив аккаунт.",
-  "registrationMarketingLink": "Согласие на получение новостей и предложений",
-  "registrationMarketingSummary": "С этим согласием {appName} может присылать вам новости о приложении и предложения. Оно необязательно, не влияет на аккаунт и отзывается в любой момент.",
   "registrationErrorRateLimitedOn": "Слишком много попыток. Повторите {date} в {time}.",
   "registrationErrorSessionNotSaved": "Аккаунт создан. Войдите, чтобы продолжить.",
   "authOr": "или",
@@ -71,7 +62,7 @@
   "authProviderTokenInvalid": "Не удалось подтвердить {provider, select, apple{аккаунт Apple} google{аккаунт Google} other{аккаунт}}. Попробуйте ещё раз или войдите по номеру телефона.",
   "phoneVerificationTitle": "Номер телефона",
   "phoneVerificationHeadline": "Добавьте номер телефона",
-  "phoneVerificationDescription": "Чтобы участвовать в событиях и публиковать их, подтвердите номер телефона. Мы отправим код в SMS.",
+  "phoneVerificationDescription": "Подтвердите номер телефона, чтобы продолжить. Мы отправим код в SMS.",
   "phoneVerificationDone": "Номер телефона подтверждён",
   "phoneVerificationAlreadyVerified": "Этот номер уже подтверждён",
   "phoneVerificationLinkTitle": "Связать аккаунты",
@@ -84,7 +75,7 @@
   "phoneVerificationLinkNotAllowed": "Эти аккаунты нельзя связать.",
   "appUpdateBannerTitle": "Доступна новая версия",
   "@appUpdateBannerTitle": {
-    "description": "Title of the dismissible banner shown when a newer app version exists (BRQ-01 S9.2)."
+    "description": "Title of the dismissible banner shown when a newer app version exists."
   },
   "appUpdateAction": "Обновить",
   "@appUpdateAction": {
@@ -92,7 +83,7 @@
   },
   "appUpdateRequiredTitle": "Обновите приложение",
   "@appUpdateRequiredTitle": {
-    "description": "Title of the blocking full-screen state shown when the installed version is below the minimum supported one (BRQ-01 S9.3)."
+    "description": "Title of the blocking full-screen state shown when the installed version is below the minimum supported one."
   },
   "appUpdateRequiredDescription": "Эта версия приложения больше не поддерживается. Обновите приложение, чтобы продолжить.",
   "@appUpdateRequiredDescription": {
@@ -100,7 +91,7 @@
   },
   "appUpdateStoreFailedDescription": "Не удалось открыть магазин приложений. Повторите попытку или найдите приложение в магазине вручную.",
   "@appUpdateStoreFailedDescription": {
-    "description": "Shown on the blocking update screen when the store page could not be opened (BRQ-01 A24); the action then reads Try again."
+    "description": "Shown on the blocking update screen when the store page could not be opened; the action then reads Try again."
   },
   "maintenanceBannerTitle": "Плановые работы {date} {start}–{end}",
   "maintenanceBannerTitleMultiDay": "Плановые работы {start} – {end}",
@@ -109,7 +100,7 @@
   "updateAndMaintenanceRetry": "Повторить",
   "pendingActionTitle": "Продолжить: {action}?",
   "@pendingActionTitle": {
-    "description": "Title of the prompt that offers the action a guest started before signing in; the action is a bare noun phrase from the action handler.",
+    "description": "Title of the prompt that offers the action a signed-out person started before signing in; the action is a bare noun phrase from the action handler.",
     "placeholders": {
       "action": {
         "type": "String",
@@ -129,43 +120,8 @@
   "@pendingActionFailed": {
     "description": "Snackbar shown when the confirmed action failed."
   },
-  "authDocuments": "Документы и правила",
+  "authDocuments": "Правовые документы",
   "@registrationConsentsHeadline": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "@registrationTermsSummary": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "@registrationPrivacySummary": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "@registrationC5Label": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "@registrationPersonalDataSummary": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "@registrationMarketingSummary": {
     "placeholders": {
       "appName": {
         "type": "String"

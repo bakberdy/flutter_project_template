@@ -4,8 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-/// Loading, loaded text, or failed (the sheet then keeps its local
-/// summary).
+/// Loading, loaded text, or failed (the sheet then shows its title only).
 class LegalDocumentTextState extends Equatable {
   const LegalDocumentTextState({this.loading = true, this.text});
 
@@ -23,11 +22,14 @@ class LegalDocumentTextCubit extends Cubit<LegalDocumentTextState> {
   final LoadLegalDocumentTextUseCase _load;
 
   Future<void> load({
-    required String type,
+    required String documentId,
     required String languageCode,
   }) async {
     final result = await _load(
-      LoadLegalDocumentTextParams(type: type, languageCode: languageCode),
+      LoadLegalDocumentTextParams(
+        documentId: documentId,
+        languageCode: languageCode,
+      ),
     );
     if (isClosed) return;
     emit(

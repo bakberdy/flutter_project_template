@@ -8,7 +8,7 @@ import 'package:design_system/ui_mobile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The OTP-limit state in a `DsBottomSheet` (BRQ-01 R8, A11, AC7): the
+/// The OTP-limit state in a `DsBottomSheet`: the
 /// exact retry time and a countdown to it; Retry is enabled once it
 /// passes, Back returns to the phone number.
 class AuthOtpLimitSheet extends StatefulWidget {

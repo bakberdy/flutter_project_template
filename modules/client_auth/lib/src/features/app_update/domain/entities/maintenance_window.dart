@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
 
-/// A planned maintenance window (BRQ-01 S9 step 5, R19), in UTC.
+/// A planned maintenance window, in UTC.
 final class MaintenanceWindow extends Equatable {
   const MaintenanceWindow({required this.startsAt, required this.endsAt});
 
-  /// The banner shows from this long before the window starts (R19).
+  /// The banner shows from this long before the window starts.
   static const noticePeriod = Duration(hours: 24);
 
   final DateTime startsAt;

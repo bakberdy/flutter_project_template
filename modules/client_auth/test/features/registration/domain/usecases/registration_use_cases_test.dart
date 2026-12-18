@@ -1,5 +1,4 @@
 import 'package:client_auth/src/features/auth/data/storage/in_memory_registration_token_holder.dart';
-import 'package:client_auth/src/features/registration/domain/entities/legal_document_type.dart';
 import 'package:client_auth/src/features/registration/domain/entities/register_user_params.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_submission.dart';
 import 'package:client_auth/src/features/registration/domain/failures/consent_required_failure.dart';
@@ -18,7 +17,6 @@ import 'package:shared/shared.dart';
 
 import '../../../../support/registration_harness.dart';
 
-/// 2026-11-27 10:00 in Asia/Almaty (UTC+5).
 final _now = DateTime.utc(2026, 11, 27, 5);
 
 Failure? _failure<T>(Either<Failure, T> result) =>
@@ -32,11 +30,11 @@ void main() {
 
     setUp(() {
       legalDocuments = MockLegalDocumentsRepository();
-      when(() => legalDocuments.currentDocuments(languageCode: 'kk'))
-          .thenAnswer((_) async => Right(currentDocuments));
+      when(() => legalDocuments.currentConsents(languageCode: 'kk'))
+          .thenAnswer((_) async => const Right(currentConsents));
     });
 
-    test('loads the documents in the language', () async {
+    test('loads the consents in the language', () async {
       final result = await LoadRegistrationDataUseCase(legalDocuments)('kk');
 
       expect(result, Right<Failure, Object>(registrationData()));
@@ -44,25 +42,12 @@ void main() {
 
     test('passes a repository failure on', () async {
       const failure = NoConnectionFailure(source: 'test');
-      when(() => legalDocuments.currentDocuments(languageCode: 'kk'))
+      when(() => legalDocuments.currentConsents(languageCode: 'kk'))
           .thenAnswer((_) async => const Left(failure));
 
       final result = await LoadRegistrationDataUseCase(legalDocuments)('kk');
 
       expect(_failure(result), failure);
-    });
-
-    test('fails without a current consent document', () async {
-      final withoutPrivacy = [
-        for (final document in currentDocuments)
-          if (document.type != LegalDocumentType.privacyPolicy) document,
-      ];
-      when(() => legalDocuments.currentDocuments(languageCode: 'kk'))
-          .thenAnswer((_) async => Right(withoutPrivacy));
-
-      final result = await LoadRegistrationDataUseCase(legalDocuments)('kk');
-
-      expect(_failure(result), isA<InvalidResponseFailure>());
     });
   });
 
@@ -79,13 +64,11 @@ void main() {
     });
 
     RegisterUserParams params({
-      bool c1Granted = true,
-      bool c5Granted = false,
+      Set<String> grantedIds = const {'terms', 'privacy'},
       String displayName = 'Aigerim',
     }) => RegisterUserParams(
-      c1Granted: c1Granted,
-      c5Granted: c5Granted,
-      documents: currentDocuments,
+      consents: currentConsents,
+      grantedIds: grantedIds,
       displayName: displayName,
     );
 
@@ -99,41 +82,38 @@ void main() {
         verify(() => repository.register(captureAny())).captured.single
             as RegistrationSubmission;
 
-    test('sends nothing without C1', () async {
-      final result = await register(params(c1Granted: false));
+    test('sends nothing while a required consent is missing', () async {
+      final result = await register(params(grantedIds: const {'terms'}));
 
       expect(_failure(result), isA<ConsentRequiredFailure>());
       verifyNever(() => repository.register(any()));
     });
 
-    test('C1 only sends the C1 documents, without C5', () async {
+    test('the required consents alone send only those', () async {
       await register(params());
 
-      final submission = sent();
-      expect(submission.c5Granted, isFalse);
       expect(
-        [for (final d in submission.documents) d.type],
-        [
-          LegalDocumentType.termsOfService,
-          LegalDocumentType.privacyPolicy,
-          LegalDocumentType.personalDataConsent,
-        ],
+        [for (final consent in sent().consents) consent.id],
+        ['terms', 'privacy'],
       );
     });
 
-    test('a ticked C5 adds the marketing consent document', () async {
-      await register(params(c5Granted: true));
-
-      final submission = sent();
-      expect(submission.c5Granted, isTrue);
-      expect([
-        for (final d in submission.documents) d.type,
-      ], contains(LegalDocumentType.consentC5Marketing));
-      expect(submission.documents, hasLength(4));
-      expect(
-        submission.documents.every((document) => document.version == '1.0'),
-        isTrue,
+    test('a ticked optional consent is sent with its version', () async {
+      await register(
+        params(grantedIds: const {'terms', 'privacy', 'news'}),
       );
+
+      final consents = sent().consents;
+      expect([for (final c in consents) c.id], ['terms', 'privacy', 'news']);
+      expect(consents.every((consent) => consent.version == '1.0'), isTrue);
+    });
+
+    test('an unknown granted id is not sent', () async {
+      await register(
+        params(grantedIds: const {'terms', 'privacy', 'other'}),
+      );
+
+      expect([for (final c in sent().consents) c.id], ['terms', 'privacy']);
     });
 
     final ending = <String, Failure>{
@@ -256,10 +236,9 @@ void main() {
 
     tearDown(() => Analytics.initialize([]));
 
-    final params = RegisterUserParams(
-      c1Granted: true,
-      c5Granted: true,
-      documents: currentDocuments,
+    const params = RegisterUserParams(
+      consents: currentConsents,
+      grantedIds: {'terms', 'privacy', 'news'},
       displayName: 'Aigerim',
     );
 
@@ -273,14 +252,14 @@ void main() {
           as AnalyticsEvent;
     }
 
-    test('success carries only c5_granted', () async {
+    test('success carries only the number of granted consents', () async {
       when(() => repository.register(any()))
           .thenAnswer((_) async => const Right('user-1'));
 
       final event = await tracked();
 
       expect(event.name, 'registration_register_user_usecase_success');
-      expect(event.properties, const {'c5_granted': true});
+      expect(event.properties, const {'granted_count': 3});
     });
 
     test('a failure carries no name, token or id', () async {

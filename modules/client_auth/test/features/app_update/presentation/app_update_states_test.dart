@@ -1,10 +1,10 @@
 // The states of the app-update and maintenance notices this module owns
-// (BRQ-01 S9, R15, R19, A23, A24, AC16, AC17, AC23; Stories 101.8, 101.9) on
-// the real blocs, use cases, repositories and dismissal stores; only the
-// server's app config and the store opener are fakes. The banner and the
+// on the
+// real blocs, use cases, repositories and dismissal stores; only the app
+// config data source and the store opener are not real. The banner and the
 // full-screen overlays that render these states are hosted and tested in
 // `apps/client_app`.
-import 'package:client_auth/src/features/app_update/data/api/app_config_api.dart';
+import 'package:client_auth/src/features/app_update/data/models/app_config_model.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/app_update.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/maintenance_notice.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/maintenance_window.dart';
@@ -15,25 +15,28 @@ import 'package:clock/clock.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The version gate the server answers for [update] (`none`, `optional`,
-/// `mandatory`).
-AppConfigVersionGate _gate(
+/// The version gate the data source answers for [update] (`none`,
+/// `optional`, `mandatory`).
+VersionGateModel _gate(
   String update, {
   String latest = '1.4.0',
   String? storeUrl = 'https://apps.example/app',
-}) => AppConfigVersionGate(
+}) => VersionGateModel(
   latestVersion: latest,
-  minimumVersion: '1.0.0',
-  update: update,
+  update: switch (update) {
+    'optional' => UpdatePolicy.optional,
+    'mandatory' => UpdatePolicy.required,
+    _ => UpdatePolicy.none,
+  },
   storeUrl: storeUrl,
 );
 
 final DateTime _now = DateTime.utc(2026, 12, 10, 12);
 
-AppConfigMaintenance _window({
+MaintenanceModel _window({
   required Duration startsIn,
   Duration lasts = const Duration(hours: 2),
-}) => AppConfigMaintenance(
+}) => MaintenanceModel(
   startsAt: _now.add(startsIn),
   endsAt: _now.add(startsIn).add(lasts),
 );
@@ -54,24 +57,24 @@ void scenario(String description, Future<void> Function() body) => test(
 void main() {
   late ClientFakeEnvironment env;
 
-  FakeAppConfigRemoteDataSource config() => sl<FakeAppConfigRemoteDataSource>();
+  SampleAppConfigDataSource config() => sl<SampleAppConfigDataSource>();
 
   Future<void> settle() => pumpEventQueue(times: 50);
 
-  Future<AppUpdateBloc> updateBloc({AppConfigVersionGate? gate}) async {
+  Future<AppUpdateBloc> updateBloc({VersionGateModel? gate}) async {
     env = await ClientFakeEnvironment.create();
-    config().response = AppConfigResponse(versionGate: gate);
+    config().config = AppConfigModel(versionGate: gate);
     final bloc = sl<AppUpdateBloc>();
     addTearDown(bloc.close);
     return bloc;
   }
 
   Future<MaintenanceBloc> maintenanceBloc({
-    AppConfigMaintenance? window,
-    AppConfigVersionGate? gate,
+    MaintenanceModel? window,
+    VersionGateModel? gate,
   }) async {
     env = await ClientFakeEnvironment.create();
-    config().response = AppConfigResponse(
+    config().config = AppConfigModel(
       versionGate: gate,
       maintenance: window,
     );
@@ -80,7 +83,7 @@ void main() {
     return bloc;
   }
 
-  group('the app update notice (S9, R15)', () {
+  group('the app update notice', () {
     scenario('up to date, or no version gate: nothing is shown', () async {
       for (final gate in [_gate('none'), null]) {
         final bloc = await updateBloc(gate: gate)
@@ -91,7 +94,7 @@ void main() {
     });
 
     test(
-      'below the latest but supported: the dismissible banner (AC16)',
+      'below the latest but supported: the dismissible banner',
       () async {
         final bloc = await updateBloc(gate: _gate('optional'))
           ..add(const AppUpdateEvent.started());
@@ -107,7 +110,7 @@ void main() {
     );
 
     scenario('below the minimum: the blocking state with the store link '
-        '(AC17, R15)', () async {
+        '', () async {
       final bloc = await updateBloc(gate: _gate('mandatory'))
         ..add(const AppUpdateEvent.started());
       await settle();
@@ -118,11 +121,11 @@ void main() {
     });
 
     scenario(
-      'a failed check shows nothing and breaks nothing (AC16)',
+      'a failed check shows nothing and breaks nothing',
       () async {
         final bloc = await updateBloc(gate: _gate('mandatory'));
-        FakeCallControl.instance.failNextOffline(
-          FakeAppConfigRemoteDataSource.getConfigOp,
+        sl<SampleAppConfigDataSource>().behavior.failNextOffline(
+          SampleAppConfigDataSource.getConfigOp,
         );
         bloc.add(const AppUpdateEvent.started());
         await settle();
@@ -136,7 +139,7 @@ void main() {
     );
 
     scenario('dismissing the banner hides it for that version; a newer version '
-        'shows it again (A23)', () async {
+        'shows it again', () async {
       final bloc = await updateBloc(gate: _gate('optional'))
         ..add(const AppUpdateEvent.started());
       await settle();
@@ -151,7 +154,7 @@ void main() {
       expect(restarted.state.update, const AppUpdate.none());
       // A newer version, after the 5 minutes an answer is reused.
       _clockNow = _now.add(const Duration(minutes: 6));
-      config().response = AppConfigResponse(
+      config().config = AppConfigModel(
         versionGate: _gate('optional', latest: '1.5.0'),
       );
       final next = sl<AppUpdateBloc>()..add(const AppUpdateEvent.started());
@@ -160,7 +163,7 @@ void main() {
       expect(next.state.update, isA<AppUpdateOptional>());
     });
 
-    scenario('a mandatory update cannot be dismissed (R15)', () async {
+    scenario('a mandatory update cannot be dismissed', () async {
       final bloc = await updateBloc(gate: _gate('mandatory'))
         ..add(const AppUpdateEvent.started());
       await settle();
@@ -197,7 +200,7 @@ void main() {
     });
 
     scenario('the store cannot be reached: the state stays and offers "Try '
-        'again" (A24)', () async {
+        'again"', () async {
       final bloc = await updateBloc(gate: _gate('mandatory'))
         ..add(const AppUpdateEvent.started());
       await settle();
@@ -214,7 +217,7 @@ void main() {
     });
 
     scenario('a server without a store link: Update fails and reads "Try '
-        'again" (A24, D5)', () async {
+        'again"', () async {
       final bloc = await updateBloc(gate: _gate('mandatory', storeUrl: null))
         ..add(const AppUpdateEvent.started());
       await settle();
@@ -238,7 +241,7 @@ void main() {
       final bloc = await updateBloc(gate: _gate('mandatory'))
         ..add(const AppUpdateEvent.started());
       await settle();
-      config().response = AppConfigResponse(versionGate: _gate('none'));
+      config().config = AppConfigModel(versionGate: _gate('none'));
       _clockNow = _now.add(const Duration(minutes: 6));
       bloc.add(const AppUpdateEvent.resumed());
       await settle();
@@ -246,7 +249,7 @@ void main() {
     });
   });
 
-  group('the planned maintenance notice (S9 step 5, R19, AC23)', () {
+  group('the planned maintenance notice', () {
     Future<MaintenanceBloc> started({
       required Duration startsIn,
       Duration lasts = const Duration(hours: 2),
@@ -278,7 +281,7 @@ void main() {
     });
 
     scenario(
-      '23 hours before: the banner, the app stays usable (AC23)',
+      '23 hours before: the banner, the app stays usable',
       () async {
         final bloc = await started(startsIn: const Duration(hours: 23));
         expect(
@@ -305,7 +308,7 @@ void main() {
     });
 
     scenario('dismissing hides the banner for this window; another window '
-        'shows again (R19)', () async {
+        'shows again', () async {
       final bloc = await started(startsIn: const Duration(hours: 10));
       bloc.add(const MaintenanceEvent.dismissed());
       await settle();
@@ -315,8 +318,7 @@ void main() {
       addTearDown(again.close);
       await settle();
       expect(again.state.notice, const MaintenanceNotice.none());
-      config().response = AppConfigResponse(
-        versionGate: null,
+      config().config = AppConfigModel(
         maintenance: _window(startsIn: const Duration(hours: 12)),
       );
       final other = sl<MaintenanceBloc>()
@@ -327,7 +329,7 @@ void main() {
     });
 
     scenario('503 during the window: the blocking state with the end of the '
-        'window (S9, AC23)', () async {
+        'window', () async {
       final bloc = await started(
         startsIn: const Duration(minutes: -30),
       );
@@ -365,10 +367,10 @@ void main() {
     }
 
     scenario('Try again with the service still down inside the window: the '
-        'state stays (D5)', () async {
+        'state stays', () async {
       final bloc = await blocked();
-      FakeCallControl.instance.failNext(
-        FakeAppConfigRemoteDataSource.getConfigOp,
+      sl<SampleAppConfigDataSource>().behavior.failNext(
+        SampleAppConfigDataSource.getConfigOp,
         statusCode: 503,
         errorCode: 'SERVICE_UNAVAILABLE',
       );
@@ -379,7 +381,7 @@ void main() {
     });
 
     scenario(
-      'Try again once the service is up: the state is removed (D5)',
+      'Try again once the service is up: the state is removed',
       () async {
         final bloc = await blocked();
         bloc.add(const MaintenanceEvent.retryRequested());
@@ -392,11 +394,11 @@ void main() {
       'Try again loads once: a second tap while it runs is dropped',
       () async {
         final bloc = await blocked();
-        final before = FakeCallControl.instance.calls(
-          FakeAppConfigRemoteDataSource.getConfigOp,
+        final before = sl<SampleAppConfigDataSource>().behavior.calls(
+          SampleAppConfigDataSource.getConfigOp,
         );
-        FakeCallControl.instance.hold(
-          FakeAppConfigRemoteDataSource.getConfigOp,
+        sl<SampleAppConfigDataSource>().behavior.hold(
+          SampleAppConfigDataSource.getConfigOp,
         );
         bloc
           ..add(const MaintenanceEvent.retryRequested())
@@ -404,13 +406,13 @@ void main() {
         await settle();
         expect(bloc.state.retrying, isTrue);
         expect(
-          FakeCallControl.instance.calls(
-            FakeAppConfigRemoteDataSource.getConfigOp,
+          sl<SampleAppConfigDataSource>().behavior.calls(
+            SampleAppConfigDataSource.getConfigOp,
           ),
           before + 1,
         );
-        FakeCallControl.instance.release(
-          FakeAppConfigRemoteDataSource.getConfigOp,
+        sl<SampleAppConfigDataSource>().behavior.release(
+          SampleAppConfigDataSource.getConfigOp,
         );
         await settle();
         expect(bloc.state.retrying, isFalse);
@@ -418,10 +420,10 @@ void main() {
     );
 
     scenario('Try again after the window has ended: the state is removed even '
-        'when the read fails (D5)', () async {
+        'when the read fails', () async {
       final bloc = await blocked();
-      FakeCallControl.instance.failNextOffline(
-        FakeAppConfigRemoteDataSource.getConfigOp,
+      sl<SampleAppConfigDataSource>().behavior.failNextOffline(
+        SampleAppConfigDataSource.getConfigOp,
       );
       _clockNow = _now.add(const Duration(hours: 3));
       bloc.add(const MaintenanceEvent.retryRequested());
@@ -433,8 +435,8 @@ void main() {
     scenario('a check that fails keeps the window known so far', () async {
       final bloc = await started(startsIn: const Duration(hours: 10));
       final shown = bloc.state.notice;
-      FakeCallControl.instance.failNextOffline(
-        FakeAppConfigRemoteDataSource.getConfigOp,
+      sl<SampleAppConfigDataSource>().behavior.failNextOffline(
+        SampleAppConfigDataSource.getConfigOp,
       );
       bloc.add(const MaintenanceEvent.resumed());
       await settle();

@@ -5,7 +5,7 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
 /// Keeps the dismissed `latest_version` in the [LocalStorage] of the device
-/// (Story 101.8, D3). The version is also held in memory, so a write that
+///. The version is also held in memory, so a write that
 /// fails does not bring the banner back during the same run.
 @Singleton(as: AppUpdateDismissalStore)
 class LocalAppUpdateDismissalStore implements AppUpdateDismissalStore {

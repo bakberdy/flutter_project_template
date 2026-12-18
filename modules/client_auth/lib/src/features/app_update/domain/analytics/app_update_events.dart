@@ -1,7 +1,6 @@
 import 'package:core/core.dart';
 
-/// Failures only, with type and source: never a version or a URL (BRQ-14
-/// anonymous analytics).
+/// Failures only, with type and source: never a version or a URL.
 final class LoadAppUpdateUseCaseEvent extends AnalyticsEvent {
   const LoadAppUpdateUseCaseEvent({required super.name, super.properties});
 

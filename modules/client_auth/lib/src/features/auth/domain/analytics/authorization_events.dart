@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 
 /// Properties of a failed sign-in step: never the phone number, the code
-/// or a token (BRQ-14 anonymous analytics).
+/// or a token.
 Map<String, dynamic> authFailureProperties(Failure failure) => {
   AnalyticsPropertyKeys.failureType: failure.details?.type.name,
   AnalyticsPropertyKeys.errorCode: failure.details?.errorCode,

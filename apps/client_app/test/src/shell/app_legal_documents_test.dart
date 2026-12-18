@@ -13,6 +13,7 @@ import 'package:shared/shared.dart';
 /// The legal documents from every place that offers them, on the real app with
 /// its real router and guard.
 const _link = 'Documents and rules';
+const _signInLink = 'Legal documents';
 const _type = 'terms_of_service';
 
 Future<void> _back(WidgetTester tester) async {
@@ -75,7 +76,12 @@ void main() {
     final app = await pump(tester, ClientViewer.guest);
     await app.open(ClientAuthPaths.signIn);
 
-    await tapVisible(tester, find.widgetWithText(DsLink, _link));
+    // The debug dock floats over the link, so the link is pressed through
+    // its callback, which is what the tap would call.
+    tester
+        .widget<DsLink>(find.widgetWithText(DsLink, _signInLink))
+        .onPressed
+        ?.call();
     await app.settle();
     expect(app.rootStack, contains(AuthWrapperRoute.name));
     await _readAndReturn(tester, app);

@@ -9,12 +9,12 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// Resumes what a guest was about to do once sign-in or registration has
-/// completed and the user is loaded. The session start of the app calls
-/// [resume] with the loaded user, after the flow has left the navigator.
+/// Resumes what a signed-out person was about to do once sign-in or
+/// registration has completed and the user is loaded. The session start of
+/// the app calls [resume] with the loaded user, after the flow has left the
+/// navigator.
 ///
-/// - A tab is selected in the shell through [selectTab]; a destination
-///   without a screen in this app is dropped.
+/// - A tab is selected in the shell through [selectTab].
 /// - An action with a registered handler is offered behind a prompt and
 ///   runs only on Confirm; Cancel or dismissing drops it. A handler that
 ///   throws shows an error Snackbar. The intent is removed when taken, so
@@ -90,9 +90,6 @@ class PendingIntentCoordinator {
     switch (destination) {
       case PendingTabDestination(:final tab):
         selectTab(tab);
-      case PendingProfileDestination() || PendingRequestDestination():
-        // No screen for it: the shell stays where it is.
-        dropTab();
     }
   }
 

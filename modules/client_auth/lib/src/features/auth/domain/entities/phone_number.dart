@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 /// A phone number as entered: the dial code of the selected country, the
 /// national digits typed so far and how many digits a full national number
-/// of that country has (BRQ-01 S3.1).
+/// of that country has.
 class PhoneNumber extends Equatable {
   const PhoneNumber({
     required this.dialCode,
@@ -10,16 +10,16 @@ class PhoneNumber extends Equatable {
     required this.nationalLength,
   });
 
-  /// With the plus, for example `+7`.
+  /// With the plus, for example `+1`.
   final String dialCode;
 
   /// Digits only, for example `7011234567`.
   final String nationalNumber;
 
-  /// Digits of a full national number, for example 10 for Kazakhstan.
+  /// Digits of a full national number, for example 10 for the United States.
   final int nationalLength;
 
-  /// The E.164 value, for example `+77011234567`.
+  /// The E.164 value, for example `+15550001234`.
   String get e164 => '$dialCode$nationalNumber';
 
   @override

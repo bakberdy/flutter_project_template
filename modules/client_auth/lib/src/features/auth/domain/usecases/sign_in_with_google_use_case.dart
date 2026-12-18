@@ -12,9 +12,9 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-/// "Continue with Google" (BRQ-01 S4, iOS and Android): Google's picker,
+/// "Continue with Google": Google's picker,
 /// then the token exchange. A linked identity signs in; a new one keeps
-/// its registration token for the registration (S4.2 → S5).
+/// its registration token for the registration.
 @lazySingleton
 class SignInWithGoogleUseCase extends UseCase<SignInOutcome, NoParams> {
   SignInWithGoogleUseCase(

@@ -83,7 +83,7 @@ void main() {
       );
     });
 
-    test('an optional update carries the latest version (AC16)', () async {
+    test('an optional update carries the latest version', () async {
       answer(_gate(AppUpdateKind.optional));
 
       expect(
@@ -94,7 +94,7 @@ void main() {
       );
     });
 
-    test('a mandatory update carries the store URL (AC17)', () async {
+    test('a mandatory update carries the store URL', () async {
       answer(_gate(AppUpdateKind.mandatory));
 
       expect(
@@ -105,7 +105,7 @@ void main() {
       );
     });
 
-    test('a dismissed version stays hidden, a newer one shows (A23)', () async {
+    test('a dismissed version stays hidden, a newer one shows', () async {
       when(
         () => dismissal.read(),
       ).thenAnswer((_) async => const Right('1.4.0'));
@@ -287,7 +287,7 @@ void main() {
       verify(() => opener.open(Uri.parse(_storeUrl))).called(1);
     });
 
-    test('a launch that fails keeps the failure (A24)', () async {
+    test('a launch that fails keeps the failure', () async {
       when(() => opener.open(any())).thenAnswer((_) async => refused);
 
       expect(await useCase(_storeUrl), refused);
@@ -331,7 +331,7 @@ void main() {
     });
   });
 
-  group('analytics (BRQ-14 anonymous)', () {
+  group('analytics', () {
     late _MockConfig config;
     late _MockDismissal dismissal;
     late LoadAppUpdateUseCase useCase;

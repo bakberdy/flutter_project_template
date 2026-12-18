@@ -1,8 +1,6 @@
-// The phone step of the sign-in (BRQ-01 S3.1-S3.2, S4, A7, A10, A11, AC7) on
+// The phone step of the sign-in on
 // the real screen, blocs, use cases and repositories; only the remote data
 // source and the device's provider SDKs are fakes.
-import 'package:client_auth/src/features/auth/data/api/auth_api.dart'
-    show AuthSmsCodeRequest;
 import 'package:client_auth/src/features/auth/domain/entities/identity_provider.dart';
 import 'package:client_auth/src/features/auth/presentation/widgets/auth_hero_animation.dart';
 import 'package:client_auth/src/features/auth/presentation/widgets/auth_otp_limit_sheet.dart';
@@ -16,8 +14,7 @@ import 'package:shared/shared.dart';
 
 import '../../../support/auth_ui_support.dart';
 
-/// Which provider buttons the platform offers (BRQ-01 5: Apple on iOS only,
-/// Google on iOS and Android when its client id is set).
+/// Which provider buttons the platform offers.
 enum _Platform {
   ios(apple: true, google: true),
   android(apple: false, google: true),
@@ -29,43 +26,43 @@ enum _Platform {
   final bool google;
 }
 
-/// What the phone step shows, by platform. A guest is the only viewer of
-/// the sign-in: a signed-in viewer is kept out of it by the app guard
+/// What the phone step shows, by platform. A signed-out person is the only
+/// viewer of the sign-in: a signed-in viewer is kept out of it by the app guard
 /// (tested in `apps/client_app`).
 final _matrix = <ShownWhen<_Platform>>[
   ShownWhen(
     'the welcome art',
-    brq: 'BRQ-01 S3.1',
+    brq: 'phone step',
     when: {_Platform.ios, _Platform.android, _Platform.noProviders},
     finder: () => find.byType(AuthHeroAnimation),
   ),
   ShownWhen(
     'the phone field',
-    brq: 'BRQ-01 S3.1',
+    brq: 'phone step',
     when: {_Platform.ios, _Platform.android, _Platform.noProviders},
     finder: () => find.byType(DsPhoneField),
   ),
   ShownWhen(
     'the Get code button',
-    brq: 'BRQ-01 S3.2',
+    brq: 'phone step, Get code',
     when: {_Platform.ios, _Platform.android, _Platform.noProviders},
     finder: () => find.byType(DsButton),
   ),
   ShownWhen(
     'the link to the legal documents',
-    brq: 'BRQ-14 S2.4, AC5',
+    brq: 'legal documents link',
     when: {_Platform.ios, _Platform.android, _Platform.noProviders},
     finder: () => find.byType(DsLink),
   ),
   ShownWhen(
     'Continue with Apple',
-    brq: 'BRQ-01 S4, 5 (Apple on iOS only)',
+    brq: 'Apple on iOS only',
     when: {_Platform.ios},
     finder: () => find.byType(DsAppleButton),
   ),
   ShownWhen(
     'Continue with Google',
-    brq: 'BRQ-01 S4, 5',
+    brq: 'Google on every platform',
     when: {_Platform.ios, _Platform.android},
     finder: () => find.byType(DsGoogleButton),
   ),
@@ -132,20 +129,20 @@ void main() {
       }
     }
 
-    testWidgets('+7 is preselected and nothing is sent on open (S3.1)', (
+    testWidgets('+7 is preselected and nothing is sent on open', (
       tester,
     ) async {
       await pump(tester);
       expect(find.text('+7'), findsOneWidget);
-      final auth = FakeCallControl.instance;
-      expect(auth.calls(FakeAuthRemoteDataSource.requestSmsCodeOp), 0);
+      final auth = sl<SampleAuthDataSource>().behavior;
+      expect(auth.calls(SampleAuthDataSource.requestSmsCodeOp), 0);
     });
   });
 
   group('the number', () {
     for (final locale in const [Locale('en'), Locale('ru')]) {
       testWidgets(
-        'an incomplete number: inline error, no request (A7) in '
+        'an incomplete number: inline error, no request in '
         '${locale.languageCode}',
         (tester) async {
           final shell = await pump(tester, locale: locale);
@@ -154,8 +151,8 @@ void main() {
           await tapAndSettle(tester, buttonLabelled(l10n.authGetCode));
           expect(find.text(l10n.authPhoneInvalid), findsOneWidget);
           expect(
-            FakeCallControl.instance.calls(
-              FakeAuthRemoteDataSource.requestSmsCodeOp,
+            sl<SampleAuthDataSource>().behavior.calls(
+              SampleAuthDataSource.requestSmsCodeOp,
             ),
             0,
           );
@@ -167,7 +164,7 @@ void main() {
       );
     }
 
-    testWidgets('an empty number is refused the same way (A7)', (
+    testWidgets('an empty number is refused the same way', (
       tester,
     ) async {
       await pump(tester);
@@ -175,21 +172,21 @@ void main() {
       await tapAndSettle(tester, buttonLabelled(l10n.authGetCode));
       expect(find.text(l10n.authPhoneInvalid), findsOneWidget);
       expect(
-        FakeCallControl.instance.calls(
-          FakeAuthRemoteDataSource.requestSmsCodeOp,
+        sl<SampleAuthDataSource>().behavior.calls(
+          SampleAuthDataSource.requestSmsCodeOp,
         ),
         0,
       );
     });
 
     testWidgets('a full number sends exactly one code and opens the code step '
-        '(S3.2, AC6)', (tester) async {
+        '', (tester) async {
       await pump(tester);
       final l10n = await l10nOf(const Locale('en'));
-      await typeInto(tester, phoneInput(), kzDigits);
+      await typeInto(tester, phoneInput(), phoneDigits);
       await tapAndSettle(tester, buttonLabelled(l10n.authGetCode));
-      final server = sl<FakeAuthRemoteDataSource>();
-      expect(server.requestedPhones, [kzE164]);
+      final server = sl<SampleAuthDataSource>();
+      expect(server.codes.requestedPhones, [phoneE164]);
       expect(find.text(l10n.authCodeTitle), findsOneWidget);
       expect(find.byType(DsOtpInput), findsOneWidget);
     });
@@ -197,7 +194,7 @@ void main() {
 
   group('the country', () {
     testWidgets('the list opens as an overlay above the step and the choice '
-        'changes the dial code (S3.1)', (tester) async {
+        'changes the dial code', (tester) async {
       await pump(tester);
       final l10n = await l10nOf(const Locale('en'));
       await tapAndSettle(tester, find.text('+7'));
@@ -214,11 +211,12 @@ void main() {
     testWidgets('success', (tester) async {
       await pump(tester);
       final l10n = await l10nOf(const Locale('en'));
-      await typeInto(tester, phoneInput(), kzDigits);
+      await typeInto(tester, phoneInput(), phoneDigits);
       await expectActionLoadsOnItsButton(
         tester,
         button: buttonLabelled(l10n.authGetCode),
-        operation: FakeAuthRemoteDataSource.requestSmsCodeOp,
+        operation: SampleAuthDataSource.requestSmsCodeOp,
+        sample: sl<SampleAuthDataSource>().behavior,
       );
     });
 
@@ -227,11 +225,12 @@ void main() {
     ) async {
       await pump(tester);
       final l10n = await l10nOf(const Locale('en'));
-      await typeInto(tester, phoneInput(), kzDigits);
+      await typeInto(tester, phoneInput(), phoneDigits);
       await expectActionLoadsOnItsButton(
         tester,
         button: buttonLabelled(l10n.authGetCode),
-        operation: FakeAuthRemoteDataSource.requestSmsCodeOp,
+        operation: SampleAuthDataSource.requestSmsCodeOp,
+        sample: sl<SampleAuthDataSource>().behavior,
         failWith: (statusCode: 500, errorCode: 'INTERNAL_ERROR'),
       );
       expect(find.byType(DsOtpInput), findsNothing);
@@ -242,9 +241,9 @@ void main() {
     ) async {
       await pump(tester);
       final l10n = await l10nOf(const Locale('en'));
-      await typeInto(tester, phoneInput(), kzDigits);
-      FakeCallControl.instance.failNextOffline(
-        FakeAuthRemoteDataSource.requestSmsCodeOp,
+      await typeInto(tester, phoneInput(), phoneDigits);
+      sl<SampleAuthDataSource>().behavior.failNextOffline(
+        SampleAuthDataSource.requestSmsCodeOp,
       );
       await tapAndSettle(tester, buttonLabelled(l10n.authGetCode));
       expect(find.byType(DsOtpInput), findsNothing);
@@ -253,12 +252,12 @@ void main() {
     });
 
     testWidgets('the SMS provider is down: "we could not send the code" '
-        'and the providers stay offered (A10)', (tester) async {
+        'and the providers stay offered', (tester) async {
       await pump(tester, platform: _Platform.ios);
       final l10n = await l10nOf(const Locale('en'));
-      await typeInto(tester, phoneInput(), kzDigits);
-      FakeCallControl.instance.failNext(
-        FakeAuthRemoteDataSource.requestSmsCodeOp,
+      await typeInto(tester, phoneInput(), phoneDigits);
+      sl<SampleAuthDataSource>().behavior.failNext(
+        SampleAuthDataSource.requestSmsCodeOp,
         statusCode: 503,
         errorCode: 'OTP_DELIVERY_FAILED',
       );
@@ -270,7 +269,7 @@ void main() {
     });
   });
 
-  group('the limit sheet (R8, A11, AC7)', () {
+  group('the limit sheet', () {
     /// Returns the retry time the server answers with.
     Future<DateTime> requestWithLimit(
       WidgetTester tester,
@@ -280,10 +279,10 @@ void main() {
     }) async {
       await pump(tester, locale: locale);
       final l10n = await l10nOf(locale);
-      await typeInto(tester, phoneInput(), kzDigits);
+      await typeInto(tester, phoneInput(), phoneDigits);
       final retryAt = clock.now().add(retryIn);
-      FakeCallControl.instance.failNext(
-        FakeAuthRemoteDataSource.requestSmsCodeOp,
+      sl<SampleAuthDataSource>().behavior.failNext(
+        SampleAuthDataSource.requestSmsCodeOp,
         statusCode: 429,
         errorCode: errorCode,
         retryAt: retryAt,
@@ -352,8 +351,8 @@ void main() {
       await tapAndSettle(tester, retry);
       expect(find.byType(AuthOtpLimitSheet), findsNothing);
       expect(
-        FakeCallControl.instance.calls(
-          FakeAuthRemoteDataSource.requestSmsCodeOp,
+        sl<SampleAuthDataSource>().behavior.calls(
+          SampleAuthDataSource.requestSmsCodeOp,
         ),
         2,
       );
@@ -373,47 +372,43 @@ void main() {
       expect(find.byType(AuthOtpLimitSheet), findsNothing);
       expect(find.byType(DsPhoneField), findsOneWidget);
       expect(
-        FakeCallControl.instance.calls(
-          FakeAuthRemoteDataSource.requestSmsCodeOp,
+        sl<SampleAuthDataSource>().behavior.calls(
+          SampleAuthDataSource.requestSmsCodeOp,
         ),
         1,
       );
     });
 
     testWidgets('a 6th code for one number within an hour: no SMS, the retry '
-        'time is shown (AC7)', (tester) async {
+        'time is shown', (tester) async {
       await pump(tester);
       final l10n = await l10nOf(const Locale('en'));
-      final server = sl<FakeAuthRemoteDataSource>();
-      final session = sl<ClientViewerSession>();
-      final start = clock.now();
-      var offset = Duration.zero;
-      session.now = () => start.add(offset);
-      for (var i = 0; i < FakeAuthRemoteDataSource.numberLimitPerHour; i++) {
-        await server.requestSmsCode(const AuthSmsCodeRequest(phone: kzE164));
-        offset += const Duration(seconds: 61);
+      final server = sl<SampleAuthDataSource>();
+      for (var i = 0; i < SampleOtp.numberLimitPerHour; i++) {
+        await server.requestSmsCode(phoneE164);
+        await tester.pump(const Duration(seconds: 61));
       }
-      expect(server.requestedPhones.length, 5);
-      await typeInto(tester, phoneInput(), kzDigits);
+      expect(server.codes.requestedPhones.length, 5);
+      await typeInto(tester, phoneInput(), phoneDigits);
       await tapAndSettle(tester, buttonLabelled(l10n.authGetCode));
       expect(find.byType(AuthOtpLimitSheet), findsOneWidget);
       expect(find.byType(DsOtpInput), findsNothing);
-      expect(server.requestedPhones.length, 5);
+      expect(server.codes.requestedPhones.length, 5);
     });
   });
 
-  group('Apple and Google (S4)', () {
+  group('Apple and Google', () {
     Finder apple() => find.byType(DsAppleButton);
     Finder google() => find.byType(DsGoogleButton);
 
     testWidgets('a linked Google identity signs in and the flow closes '
-        '(S4.2)', (tester) async {
+        '', (tester) async {
       final shell = await pump(tester, platform: _Platform.android);
-      sl<FakeAuthRemoteDataSource>().linkProvider(IdentityProvider.google);
+      sl<SampleAccounts>().linkProvider(IdentityProvider.google);
       await tapAndSettle(tester, google());
       expect(
-        FakeCallControl.instance.calls(
-          FakeAuthRemoteDataSource.signInWithGoogleOp,
+        sl<SampleAuthDataSource>().behavior.calls(
+          SampleAuthDataSource.signInWithGoogleOp,
         ),
         1,
       );
@@ -423,7 +418,7 @@ void main() {
     });
 
     testWidgets('a new Apple identity opens the registration with its '
-        'token held (S4.2, S5)', (tester) async {
+        'token held', (tester) async {
       final shell = await pump(tester, platform: _Platform.ios);
       await tapAndSettle(tester, apple());
       expect(shell.registrationRequested, isTrue);
@@ -432,24 +427,24 @@ void main() {
       expect(held, isNotNull);
       expect(
         held?.value,
-        sl<FakeAuthRemoteDataSource>().issuedRegistrationTokens.single,
+        sl<SampleAccounts>().issuedTokens.single,
       );
     });
 
     testWidgets('a cancelled provider sheet is a neutral Snackbar and SMS '
         'still works', (tester) async {
       await pump(tester, platform: _Platform.ios);
-      sl<FakeAppleIdentityProvider>().cancelled = true;
+      sl<SampleAppleIdentityProvider>().cancelled = true;
       final l10n = await l10nOf(const Locale('en'));
       await tapAndSettle(tester, apple());
       expect(find.text(l10n.authProviderCancelled('apple')), findsOneWidget);
       expect(
-        FakeCallControl.instance.calls(
-          FakeAuthRemoteDataSource.signInWithAppleOp,
+        sl<SampleAuthDataSource>().behavior.calls(
+          SampleAuthDataSource.signInWithAppleOp,
         ),
         0,
       );
-      await typeInto(tester, phoneInput(), kzDigits);
+      await typeInto(tester, phoneInput(), phoneDigits);
       await tapAndSettle(tester, buttonLabelled(l10n.authGetCode));
       expect(find.byType(DsOtpInput), findsOneWidget);
     });
@@ -457,7 +452,7 @@ void main() {
     testWidgets('a provider SDK failure is an error Snackbar and the '
         'buttons work again', (tester) async {
       await pump(tester, platform: _Platform.android);
-      sl<FakeGoogleIdentityProvider>().sdkFails = true;
+      sl<SampleGoogleIdentityProvider>().sdkFails = true;
       final l10n = await l10nOf(const Locale('en'));
       await tapAndSettle(tester, google());
       expect(find.text(l10n.authProviderFailed('google')), findsOneWidget);
@@ -480,8 +475,8 @@ void main() {
           'Snackbar, stays on the phone step', (tester) async {
         await pump(tester, platform: _Platform.android);
         final l10n = await l10nOf(const Locale('en'));
-        FakeCallControl.instance.failNext(
-          FakeAuthRemoteDataSource.signInWithGoogleOp,
+        sl<SampleAuthDataSource>().behavior.failNext(
+          SampleAuthDataSource.signInWithGoogleOp,
           statusCode: 503,
           errorCode: errorCode,
         );
@@ -497,8 +492,8 @@ void main() {
     testWidgets('PROVIDER_TOKEN_INVALID: its own Snackbar', (tester) async {
       await pump(tester, platform: _Platform.ios);
       final l10n = await l10nOf(const Locale('en'));
-      FakeCallControl.instance.failNext(
-        FakeAuthRemoteDataSource.signInWithAppleOp,
+      sl<SampleAuthDataSource>().behavior.failNext(
+        SampleAuthDataSource.signInWithAppleOp,
         statusCode: 401,
         errorCode: 'PROVIDER_TOKEN_INVALID',
       );
@@ -510,11 +505,11 @@ void main() {
         'code are disabled and a second tap sends nothing', (tester) async {
       await pump(tester, platform: _Platform.ios);
       final l10n = await l10nOf(const Locale('en'));
-      final calls = FakeCallControl.instance
-        ..hold(FakeAuthRemoteDataSource.signInWithAppleOp);
+      final calls = sl<SampleAuthDataSource>().behavior
+        ..hold(SampleAuthDataSource.signInWithAppleOp);
       await tester.tap(apple());
       await tester.pump(const Duration(milliseconds: 50));
-      expect(calls.calls(FakeAuthRemoteDataSource.signInWithAppleOp), 1);
+      expect(calls.calls(SampleAuthDataSource.signInWithAppleOp), 1);
       expect(tester.widget<DsAppleButton>(apple()).onPressed, isNull);
       expect(tester.widget<DsGoogleButton>(google()).onPressed, isNull);
       expect(
@@ -523,9 +518,9 @@ void main() {
       );
       await tester.tap(google(), warnIfMissed: false);
       await tester.pump();
-      expect(calls.calls(FakeAuthRemoteDataSource.signInWithGoogleOp), 0);
-      expect(calls.calls(FakeAuthRemoteDataSource.signInWithAppleOp), 1);
-      calls.release(FakeAuthRemoteDataSource.signInWithAppleOp);
+      expect(calls.calls(SampleAuthDataSource.signInWithGoogleOp), 0);
+      expect(calls.calls(SampleAuthDataSource.signInWithAppleOp), 1);
+      calls.release(SampleAuthDataSource.signInWithAppleOp);
       await settleClient(tester);
     });
 
@@ -534,24 +529,26 @@ void main() {
     ) async {
       await pump(tester, platform: _Platform.ios);
       final l10n = await l10nOf(const Locale('en'));
-      await typeInto(tester, phoneInput(), kzDigits);
-      FakeCallControl.instance.hold(FakeAuthRemoteDataSource.requestSmsCodeOp);
+      await typeInto(tester, phoneInput(), phoneDigits);
+      sl<SampleAuthDataSource>().behavior.hold(
+        SampleAuthDataSource.requestSmsCodeOp,
+      );
       await tester.tap(buttonLabelled(l10n.authGetCode));
       await tester.pump(const Duration(milliseconds: 50));
       expect(tester.widget<DsAppleButton>(apple()).onPressed, isNull);
       expect(tester.widget<DsGoogleButton>(google()).onPressed, isNull);
-      FakeCallControl.instance.release(
-        FakeAuthRemoteDataSource.requestSmsCodeOp,
+      sl<SampleAuthDataSource>().behavior.release(
+        SampleAuthDataSource.requestSmsCodeOp,
       );
       await settleClient(tester);
     });
   });
 
-  group('account states after a provider sign-in (A19)', () {
+  group('account states after a provider sign-in', () {
     testWidgets('a pending deletion opens the deletion state with its date, '
         'no error Snackbar and no session', (tester) async {
       final shell = await pump(tester, platform: _Platform.android);
-      sl<FakeAuthRemoteDataSource>().linkProvider(
+      sl<SampleAccounts>().linkProvider(
         IdentityProvider.google,
         viewer: ClientViewer.deletionPending(dueOn: deletionDue),
       );
@@ -580,7 +577,7 @@ void main() {
         tester,
       ) async {
         await pump(tester, platform: _Platform.android);
-        sl<FakeAuthRemoteDataSource>().linkProvider(
+        sl<SampleAccounts>().linkProvider(
           IdentityProvider.google,
           viewer: viewer,
         );
@@ -610,9 +607,9 @@ void main() {
       await createAuthEnvironment();
       await layout.pump(tester, routes: authUiRoutes, path: signInPath);
       final l10n = await l10nOf(layout.locale);
-      await typeInto(tester, phoneInput(), kzDigits);
-      FakeCallControl.instance.failNext(
-        FakeAuthRemoteDataSource.requestSmsCodeOp,
+      await typeInto(tester, phoneInput(), phoneDigits);
+      sl<SampleAuthDataSource>().behavior.failNext(
+        SampleAuthDataSource.requestSmsCodeOp,
         statusCode: 429,
         errorCode: 'OTP_DEVICE_LIMIT_REACHED',
         retryAt: clock.now().add(const Duration(minutes: 59, seconds: 30)),

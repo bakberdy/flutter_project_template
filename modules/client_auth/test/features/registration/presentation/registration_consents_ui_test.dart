@@ -1,9 +1,6 @@
-// Registration, step 1: the agreement, the consents and the loading of the
-// documents on the real screen, bloc, use cases and repositories.
+// Registration, step 1: the consents and the loading of the consent list on
+// the real screen, bloc, use cases and repositories.
 import 'package:brand/brand_config.dart';
-import 'package:client_auth/client_auth.dart';
-import 'package:client_auth/src/features/registration/data/api/registration_api.dart'
-    show LegalDocumentType;
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
@@ -14,23 +11,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../support/auth_ui_support.dart';
 import '../../../support/registration_ui_support.dart';
 
-/// The four documents of the registration: the link, the wire type.
-List<({String link, String type})> _documents(ClientAuthLocalizations l10n) => [
-  (link: l10n.registrationTermsLink, type: 'terms_of_service'),
-  (link: l10n.registrationPrivacyLink, type: 'privacy_policy'),
-  (link: l10n.registrationPersonalDataLink, type: 'personal_data_consent'),
-  (link: l10n.registrationMarketingLink, type: 'consent_c5_marketing'),
-];
-
 void main() {
-  FakeRegistrationRemoteDataSource server() =>
-      sl<FakeRegistrationRemoteDataSource>();
+  SampleRegistrationDataSource server() => sl<SampleRegistrationDataSource>();
 
   group('what the first step shows', () {
-    for (final locale in const [Locale('en'), Locale('ru')]) {
-      testWidgets('two unticked checkboxes, the summary and the four '
-          'document links, never a switch in '
-          '${locale.languageCode}', (tester) async {
+    for (final locale in const [Locale('en'), Locale('ru'), Locale('kk')]) {
+      testWidgets('one unticked checkbox and one document link per consent, '
+          'never a switch in ${locale.languageCode}', (tester) async {
         await openRegistration(tester, locale: locale);
         final l10n = await l10nOf(locale);
         expect(
@@ -38,65 +25,81 @@ void main() {
           findsOneWidget,
         );
         expect(find.text(l10n.registrationConsentsSummary), findsOneWidget);
-        expect(checkboxes(), findsNWidgets(2));
-        expect(
-          selectionOf(tester, consentC1()),
-          DsCheckboxSelection.unchecked,
-        );
-        expect(
-          selectionOf(tester, consentC5()),
-          DsCheckboxSelection.unchecked,
-        );
-        expect(find.text(l10n.registrationC1Label), findsOneWidget);
-        expect(
-          find.text(l10n.registrationC5Label(BrandConfig.appName)),
-          findsOneWidget,
-        );
-        expect(find.byType(DsSwitch), findsNothing);
-        expect(find.byType(Switch), findsNothing);
-        for (final document in _documents(l10n)) {
+        expect(checkboxes(), findsNWidgets(3));
+        for (final consent in sl<SampleConsentCatalog>().consents) {
           expect(
-            find.widgetWithText(DsLink, document.link),
+            find.text(consent.titles[locale.languageCode] ?? ''),
             findsOneWidget,
-            reason: document.link,
+            reason: consent.id,
           );
         }
-        // No analytics consent: product analytics is anonymous.
+        for (final box in [consentTerms(), consentPrivacy(), consentNews()]) {
+          expect(selectionOf(tester, box), DsCheckboxSelection.unchecked);
+        }
+        expect(find.text(l10n.registrationConsentRequired), findsNWidgets(2));
+        expect(find.text(l10n.registrationConsentOptional), findsOneWidget);
+        expect(find.byType(DsSwitch), findsNothing);
+        expect(find.byType(Switch), findsNothing);
         expect(
-          find.textContaining(
-            RegExp('analytic|аналитик', caseSensitive: false),
-          ),
-          findsNothing,
+          find.widgetWithText(DsLink, l10n.registrationReadDocument),
+          findsNWidgets(3),
         );
       });
     }
 
-    testWidgets('the documents load in the interface language', (tester) async {
+    testWidgets('the consents load in the interface language', (tester) async {
       await openRegistration(tester, locale: const Locale('ru'));
-      final asked = sl<FakeLegalDocumentsRemoteDataSource>().askedLanguages;
+      final asked = sl<SampleLegalDocumentsDataSource>().askedLanguages;
       expect(asked, contains('ru'));
       expect(asked, isNot(contains('en')));
     });
 
-    testWidgets('nothing is requested from the account services before the '
-        'person submits', (tester) async {
+    testWidgets('a catalog with other consents changes what is asked', (
+      tester,
+    ) async {
+      await openRegistration(
+        tester,
+        beforeOpen: () => sl<SampleConsentCatalog>().consents = const [
+          SampleConsent(
+            id: 'house_rules',
+            isRequired: true,
+            titles: {'en': 'House rules'},
+          ),
+        ],
+      );
+      final l10n = await l10nOf(const Locale('en'));
+      expect(checkboxes(), findsOneWidget);
+      expect(find.text('House rules'), findsOneWidget);
+      await tapAndSettle(tester, consentTerms());
+      expect(isEnabled(tester, registrationContinue(l10n)), isTrue);
+    });
+
+    testWidgets('nothing is sent to the account service before the person '
+        'submits', (tester) async {
       await openRegistration(tester);
-      expect(server().attempts, isEmpty);
+      expect(
+        server().behavior.calls(SampleRegistrationDataSource.registerOp),
+        0,
+      );
     });
   });
 
   group('the consents', () {
-    testWidgets('C1 is required: Continue is disabled until it is ticked, '
-        'and C5 alone does not enable it', (tester) async {
+    testWidgets('Continue stays disabled until every required consent is '
+        'ticked, and the optional one alone does not enable it', (
+      tester,
+    ) async {
       await openRegistration(tester);
       final l10n = await l10nOf(const Locale('en'));
       expect(isEnabled(tester, registrationContinue(l10n)), isFalse);
-      await tapAndSettle(tester, consentC5());
-      expect(selectionOf(tester, consentC5()), DsCheckboxSelection.checked);
+      await tapAndSettle(tester, consentNews());
+      expect(selectionOf(tester, consentNews()), DsCheckboxSelection.checked);
       expect(isEnabled(tester, registrationContinue(l10n)), isFalse);
-      await tapAndSettle(tester, consentC1());
+      await tapAndSettle(tester, consentTerms());
+      expect(isEnabled(tester, registrationContinue(l10n)), isFalse);
+      await tapAndSettle(tester, consentPrivacy());
       expect(isEnabled(tester, registrationContinue(l10n)), isTrue);
-      await tapAndSettle(tester, consentC1());
+      await tapAndSettle(tester, consentTerms());
       expect(isEnabled(tester, registrationContinue(l10n)), isFalse);
     });
 
@@ -112,9 +115,8 @@ void main() {
       );
     });
 
-    testWidgets('C5 never blocks: with C1 alone the flow goes on', (
-      tester,
-    ) async {
+    testWidgets('an optional consent never blocks: with the required ones '
+        'alone the flow goes on', (tester) async {
       await openRegistration(tester);
       final l10n = await l10nOf(const Locale('en'));
       await goToProfile(tester, l10n);
@@ -123,53 +125,53 @@ void main() {
   });
 
   group('the documents open in a sheet', () {
-    for (final locale in const [Locale('en'), Locale('ru')]) {
-      for (final index in [0, 1, 2, 3]) {
+    for (final locale in const [Locale('en'), Locale('ru'), Locale('kk')]) {
+      for (final index in [0, 1, 2]) {
         testWidgets('link ${index + 1} opens its document in '
             '${locale.languageCode}', (tester) async {
           await openRegistration(tester, locale: locale);
           final l10n = await l10nOf(locale);
-          final document = _documents(l10n)[index];
+          final consent = sl<SampleConsentCatalog>().consents[index];
           await tapAndSettle(
             tester,
-            find.widgetWithText(DsLink, document.link),
+            find
+                .widgetWithText(DsLink, l10n.registrationReadDocument)
+                .at(index),
           );
           final code = locale.languageCode;
           expect(find.byType(DsBottomSheet<void>), findsOneWidget);
           expect(
-            find.text(
-              FakeLegalDocumentTextRemoteDataSource.titleOf(
-                document.type,
-                code,
-              ),
+            find.descendant(
+              of: find.byType(DsBottomSheet<void>),
+              matching: find.text(consent.titles[code] ?? ''),
             ),
             findsOneWidget,
           );
           expect(
-            find.textContaining(
-              FakeLegalDocumentTextRemoteDataSource.bodyOf(document.type, code),
-            ),
-            findsOneWidget,
+            sl<SampleLegalDocumentTextDataSource>().askedIds,
+            [consent.id],
           );
         });
       }
     }
 
-    testWidgets('a text that cannot be loaded keeps the local summary', (
-      tester,
-    ) async {
+    testWidgets('a text that cannot be loaded shows the failure state and '
+        'Retry loads it', (tester) async {
       await openRegistration(tester);
       final l10n = await l10nOf(const Locale('en'));
-      FakeCallControl.instance.failNextOffline(
-        FakeLegalDocumentTextRemoteDataSource.listCurrentOp,
+      sl<SampleLegalDocumentTextDataSource>().behavior.failNextOffline(
+        SampleLegalDocumentTextDataSource.getCurrentOp,
       );
       await tapAndSettle(
         tester,
-        find.widgetWithText(DsLink, l10n.registrationTermsLink),
+        find.widgetWithText(DsLink, l10n.registrationReadDocument).first,
       );
+      expect(find.byType(DsBottomSheet<void>), findsOneWidget);
       expect(
-        find.text(l10n.registrationTermsSummary(BrandConfig.appName)),
-        findsOneWidget,
+        sl<SampleLegalDocumentTextDataSource>().behavior.calls(
+          SampleLegalDocumentTextDataSource.getCurrentOp,
+        ),
+        1,
       );
     });
   });
@@ -181,7 +183,10 @@ void main() {
       await openRegistration(tester);
       await tapAndSettle(tester, await appBarBackButton(const Locale('en')));
       expect(checkboxes(), findsNothing);
-      expect(server().attempts, isEmpty);
+      expect(
+        server().behavior.calls(SampleRegistrationDataSource.registerOp),
+        0,
+      );
     });
   });
 
@@ -190,8 +195,8 @@ void main() {
         'consents', (tester) async {
       await createAuthEnvironment();
       holdRegistrationToken();
-      FakeCallControl.instance.hold(
-        FakeLegalDocumentsRemoteDataSource.listCurrentOp,
+      sl<SampleLegalDocumentsDataSource>().behavior.hold(
+        SampleLegalDocumentsDataSource.listConsentsOp,
       );
       await pumpClientRoutes(
         tester,
@@ -201,12 +206,12 @@ void main() {
       final l10n = await l10nOf(const Locale('en'));
       expect(find.text(l10n.registrationLoadingTitle), findsOneWidget);
       expect(checkboxes(), findsNothing);
-      FakeCallControl.instance.release(
-        FakeLegalDocumentsRemoteDataSource.listCurrentOp,
+      sl<SampleLegalDocumentsDataSource>().behavior.release(
+        SampleLegalDocumentsDataSource.listConsentsOp,
       );
       await settleClient(tester);
       expect(find.text(l10n.registrationLoadingTitle), findsNothing);
-      expect(checkboxes(), findsNWidgets(2));
+      expect(checkboxes(), findsNWidgets(3));
     });
 
     for (final offline in [true, false]) {
@@ -215,11 +220,11 @@ void main() {
         await createAuthEnvironment();
         holdRegistrationToken();
         offline
-            ? FakeCallControl.instance.failNextOffline(
-                FakeLegalDocumentsRemoteDataSource.listCurrentOp,
+            ? sl<SampleLegalDocumentsDataSource>().behavior.failNextOffline(
+                SampleLegalDocumentsDataSource.listConsentsOp,
               )
-            : FakeCallControl.instance.failNext(
-                FakeLegalDocumentsRemoteDataSource.listCurrentOp,
+            : sl<SampleLegalDocumentsDataSource>().behavior.failNext(
+                SampleLegalDocumentsDataSource.listConsentsOp,
               );
         await pumpClientRoutes(
           tester,
@@ -230,7 +235,7 @@ void main() {
         expect(find.text(l10n.registrationLoadErrorTitle), findsOneWidget);
         expect(checkboxes(), findsNothing);
         await tapAndSettle(tester, buttonLabelled(l10n.registrationRetry));
-        expect(checkboxes(), findsNWidgets(2));
+        expect(checkboxes(), findsNWidgets(3));
       });
     }
 
@@ -242,8 +247,8 @@ void main() {
           '${failure == null ? 'success' : 'failure'}', (tester) async {
         await createAuthEnvironment();
         holdRegistrationToken();
-        FakeCallControl.instance.failNext(
-          FakeLegalDocumentsRemoteDataSource.listCurrentOp,
+        sl<SampleLegalDocumentsDataSource>().behavior.failNext(
+          SampleLegalDocumentsDataSource.listConsentsOp,
         );
         await pumpClientRoutes(
           tester,
@@ -254,31 +259,27 @@ void main() {
         await expectActionLoadsOnItsButton(
           tester,
           button: buttonLabelled(l10n.registrationRetry),
-          operation: FakeLegalDocumentsRemoteDataSource.listCurrentOp,
+          operation: SampleLegalDocumentsDataSource.listConsentsOp,
+          sample: sl<SampleLegalDocumentsDataSource>().behavior,
           failWith: failure,
         );
         expect(
           checkboxes(),
-          failure == null ? findsNWidgets(2) : findsNothing,
+          failure == null ? findsNWidgets(3) : findsNothing,
         );
       });
     }
 
-    testWidgets('a server with no current version of a required document '
-        'cannot start a registration', (tester) async {
-      await createAuthEnvironment();
-      holdRegistrationToken();
-      sl<FakeLegalDocumentsRemoteDataSource>().served.remove(
-        LegalDocumentType.termsOfService,
-      );
-      await pumpClientRoutes(
+    testWidgets('a list with no consent at all lets the flow go on', (
+      tester,
+    ) async {
+      await openRegistration(
         tester,
-        routes: authUiRoutes,
-        path: registrationPath,
+        beforeOpen: () => sl<SampleConsentCatalog>().consents = const [],
       );
       final l10n = await l10nOf(const Locale('en'));
-      expect(find.text(l10n.registrationLoadErrorTitle), findsOneWidget);
       expect(checkboxes(), findsNothing);
+      expect(isEnabled(tester, registrationContinue(l10n)), isTrue);
     });
   });
 
@@ -290,8 +291,8 @@ void main() {
         size: layout.size,
         textScale: layout.textScale,
       );
-      expect(checkboxes(), findsNWidgets(2));
-      await tapAndSettle(tester, consentC5());
+      expect(checkboxes(), findsNWidgets(3));
+      await tapAndSettle(tester, consentNews());
     });
 
     testClientLayouts('the load error state', (tester, layout) async {
@@ -300,9 +301,10 @@ void main() {
         locale: layout.locale,
         size: layout.size,
         textScale: layout.textScale,
-        beforeOpen: () => FakeCallControl.instance.failNextOffline(
-          FakeLegalDocumentsRemoteDataSource.listCurrentOp,
-        ),
+        beforeOpen: () =>
+            sl<SampleLegalDocumentsDataSource>().behavior.failNextOffline(
+              SampleLegalDocumentsDataSource.listConsentsOp,
+            ),
       );
       final l10n = await l10nOf(layout.locale);
       expect(find.text(l10n.registrationLoadErrorTitle), findsOneWidget);
@@ -318,7 +320,7 @@ void main() {
       final l10n = await l10nOf(layout.locale);
       await tapAndSettle(
         tester,
-        find.widgetWithText(DsLink, l10n.registrationTermsLink),
+        find.widgetWithText(DsLink, l10n.registrationReadDocument).first,
       );
       expect(find.byType(DsBottomSheet<void>), findsOneWidget);
     });

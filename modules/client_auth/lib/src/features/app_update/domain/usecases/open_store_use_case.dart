@@ -6,8 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
 /// Opens the store page at the `store_url` [String?] of the version gate
-/// (BRQ-01 S9.3). A missing or unusable URL, or a launch that fails, is an
-/// [AppStoreUnavailableFailure] (A24). The URL comes from the server, so only
+///. A missing or unusable URL, or a launch that fails, is an
+/// [AppStoreUnavailableFailure]. The URL comes from the server, so only
 /// `https` with a host is launched, plus the store scheme of the platform:
 /// `itms-apps` on iOS, `market` on Android.
 @lazySingleton

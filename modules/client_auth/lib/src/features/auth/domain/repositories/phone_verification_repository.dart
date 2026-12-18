@@ -6,7 +6,7 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 
 /// Verifying the phone of a signed-in Apple / Google account before its
-/// first join or publication (BRQ-01 R6, A12).
+/// first join or publication.
 abstract interface class PhoneVerificationRepository {
   /// Sends a code to [phone] (`auth_request_phone_verification_code`).
   FutureEither<SmsCodeRequest> requestCode(PhoneNumber phone);

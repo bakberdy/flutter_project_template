@@ -1,5 +1,5 @@
-// The code step of the sign-in (BRQ-01 S3.3-S3.4, R7, R8, A8, A9, A10, A11,
-// A19, AC6, AC7) on the real screen, blocs, use cases and repositories.
+// The code step of the sign-in on the real screen, blocs, use cases and
+// repositories.
 import 'package:client_auth/client_auth.dart';
 import 'package:client_auth/src/features/auth/presentation/widgets/auth_otp_limit_sheet.dart';
 import 'package:client_auth/src/features/auth/presentation/widgets/auth_resend_countdown.dart';
@@ -14,22 +14,22 @@ import 'package:shared/shared.dart';
 import '../../../support/auth_ui_support.dart';
 
 const _badCode = '111111';
-const _goodCode = FakeAuthRemoteDataSource.validCode;
+const _goodCode = SampleOtp.validCode;
 
 /// The states of the code step a matrix row is about.
 enum _Step { fresh, wrongCode, codeUnusable }
 
-/// What the code step shows in each state (BRQ-01 S3.3, R7, A8, A9, AC6, AC7).
+/// What the code step shows in each state.
 final _matrix = <ShownWhen<_Step>>[
   ShownWhen(
     'the code field',
-    brq: 'BRQ-01 S3.3, R7 (6 digits)',
+    brq: 'six digits',
     when: {_Step.fresh, _Step.wrongCode, _Step.codeUnusable},
     finder: () => find.byType(DsOtpInput),
   ),
   ShownWhen(
     'the resend control',
-    brq: 'BRQ-01 R7, AC6',
+    brq: 'resend after a delay',
     when: {_Step.fresh, _Step.wrongCode, _Step.codeUnusable},
     finder: () => find.byType(AuthResendCountdown),
   ),
@@ -63,7 +63,7 @@ void main() {
   }) async {
     env = await createAuthEnvironment(apple: apple);
     if (account != null) {
-      sl<FakeAuthRemoteDataSource>().seedAccount(kzE164, viewer: account);
+      sl<SampleAccounts>().seedAccount(phoneE164, viewer: account);
     }
     final shell = await pumpClientRoutes(
       tester,
@@ -72,7 +72,7 @@ void main() {
       locale: locale,
     );
     final l10n = await l10nOf(locale);
-    await typeInto(tester, phoneInput(), kzDigits);
+    await typeInto(tester, phoneInput(), phoneDigits);
     await tapAndSettle(tester, buttonLabelled(l10n.authGetCode));
     expect(find.byType(DsOtpInput), findsOneWidget);
     return shell;
@@ -83,8 +83,9 @@ void main() {
     await settleClient(tester);
   }
 
-  int verifications() =>
-      FakeCallControl.instance.calls(FakeAuthRemoteDataSource.verifySmsCodeOp);
+  int verifications() => sl<SampleAuthDataSource>().behavior.calls(
+    SampleAuthDataSource.verifySmsCodeOp,
+  );
 
   group('what the code step shows', () {
     for (final locale in const [Locale('en'), Locale('ru')]) {
@@ -99,11 +100,7 @@ void main() {
               await enterCode(tester, _badCode);
               expect(find.text(l10n.authCodeWrong(2)), findsOneWidget);
             case _Step.codeUnusable:
-              for (
-                var i = 0;
-                i < FakeAuthRemoteDataSource.attemptsPerCode;
-                i++
-              ) {
+              for (var i = 0; i < SampleOtp.attemptsPerCode; i++) {
                 await enterCode(tester, _badCode);
               }
               expect(find.text(l10n.authCodeInvalidated), findsOneWidget);
@@ -118,9 +115,9 @@ void main() {
     }
 
     testWidgets('exactly one code was sent and the field takes 6 digits '
-        '(R7, AC6)', (tester) async {
+        '', (tester) async {
       await reachCodeStep(tester);
-      expect(sl<FakeAuthRemoteDataSource>().requestedPhones, [kzE164]);
+      expect(sl<SampleAuthDataSource>().codes.requestedPhones, [phoneE164]);
       expect(
         tester.widget<DsOtpInput>(find.byType(DsOtpInput)).length,
         6,
@@ -146,7 +143,7 @@ void main() {
     });
   });
 
-  group('resend (R7, AC6)', () {
+  group('resend', () {
     testWidgets('disabled with a countdown for 60 s, then ready', (
       tester,
     ) async {
@@ -166,7 +163,7 @@ void main() {
       await reachCodeStep(tester);
       await tester.tap(resendButton(), warnIfMissed: false);
       await settleClient(tester);
-      expect(sl<FakeAuthRemoteDataSource>().requestedPhones.length, 1);
+      expect(sl<SampleAuthDataSource>().codes.requestedPhones.length, 1);
     });
 
     testWidgets('a new code replaces the old one: field cleared, countdown '
@@ -175,7 +172,7 @@ void main() {
       await enterCode(tester, _badCode);
       await tester.pump(const Duration(seconds: 61));
       await tapAndSettle(tester, resendButton());
-      expect(sl<FakeAuthRemoteDataSource>().requestedPhones.length, 2);
+      expect(sl<SampleAuthDataSource>().codes.requestedPhones.length, 2);
       expect(tester.widget<DsButton>(resendButton()).onPressed, isNull);
       final l10n = await l10nOf(const Locale('en'));
       // The old code's error does not apply to the new one.
@@ -190,7 +187,8 @@ void main() {
       await expectActionLoadsOnItsButton(
         tester,
         button: resendButton(),
-        operation: FakeAuthRemoteDataSource.requestSmsCodeOp,
+        operation: SampleAuthDataSource.requestSmsCodeOp,
+        sample: sl<SampleAuthDataSource>().behavior,
       );
     });
 
@@ -200,19 +198,20 @@ void main() {
       await expectActionLoadsOnItsButton(
         tester,
         button: resendButton(),
-        operation: FakeAuthRemoteDataSource.requestSmsCodeOp,
+        operation: SampleAuthDataSource.requestSmsCodeOp,
+        sample: sl<SampleAuthDataSource>().behavior,
         failWith: (statusCode: 500, errorCode: 'INTERNAL_ERROR'),
       );
       expect(tester.widget<DsButton>(resendButton()).onPressed, isNotNull);
     });
 
     testWidgets('the SMS provider is down: the message shows above the '
-        'resend button, not as a Snackbar (A10)', (tester) async {
+        'resend button, not as a Snackbar', (tester) async {
       await reachCodeStep(tester);
       final l10n = await l10nOf(const Locale('en'));
       await tester.pump(const Duration(seconds: 61));
-      FakeCallControl.instance.failNext(
-        FakeAuthRemoteDataSource.requestSmsCodeOp,
+      sl<SampleAuthDataSource>().behavior.failNext(
+        SampleAuthDataSource.requestSmsCodeOp,
         statusCode: 503,
         errorCode: 'OTP_DELIVERY_FAILED',
       );
@@ -228,12 +227,12 @@ void main() {
     });
 
     testWidgets('a limit on resend opens the sheet; Back leaves the code '
-        'step for the phone step (A11)', (tester) async {
+        'step for the phone step', (tester) async {
       await reachCodeStep(tester);
       final l10n = await l10nOf(const Locale('en'));
       await tester.pump(const Duration(seconds: 61));
-      FakeCallControl.instance.failNext(
-        FakeAuthRemoteDataSource.requestSmsCodeOp,
+      sl<SampleAuthDataSource>().behavior.failNext(
+        SampleAuthDataSource.requestSmsCodeOp,
         statusCode: 429,
         errorCode: 'OTP_NUMBER_LIMIT_REACHED',
         retryAt: clock.now().add(const Duration(minutes: 40)),
@@ -247,7 +246,7 @@ void main() {
     });
   });
 
-  group('wrong, expired and used-up codes (R8, A8, A9, AC7)', () {
+  group('wrong, expired and used-up codes', () {
     for (final locale in const [Locale('en'), Locale('ru')]) {
       testWidgets('a wrong code: the attempts left, the field cleared '
           '(${locale.languageCode})', (tester) async {
@@ -267,10 +266,10 @@ void main() {
     }
 
     testWidgets('the third wrong code invalidates it: field disabled, '
-        'Continue disabled, resend ready at once (AC7)', (tester) async {
+        'Continue disabled, resend ready at once', (tester) async {
       await reachCodeStep(tester);
       final l10n = await l10nOf(const Locale('en'));
-      for (var i = 0; i < FakeAuthRemoteDataSource.attemptsPerCode; i++) {
+      for (var i = 0; i < SampleOtp.attemptsPerCode; i++) {
         await enterCode(tester, _badCode);
       }
       expect(find.text(l10n.authCodeInvalidated), findsOneWidget);
@@ -297,7 +296,7 @@ void main() {
     });
 
     testWidgets('an expired code (5 minutes): "request a new one", resend '
-        'ready (A9)', (tester) async {
+        'ready', (tester) async {
       await reachCodeStep(tester);
       final l10n = await l10nOf(const Locale('en'));
       await tester.pump(const Duration(minutes: 5, seconds: 1));
@@ -307,11 +306,11 @@ void main() {
     });
 
     testWidgets('a code the server does not know is handled like an expired '
-        'one (A9)', (tester) async {
+        'one', (tester) async {
       await reachCodeStep(tester);
       final l10n = await l10nOf(const Locale('en'));
-      FakeCallControl.instance.failNext(
-        FakeAuthRemoteDataSource.verifySmsCodeOp,
+      sl<SampleAuthDataSource>().behavior.failNext(
+        SampleAuthDataSource.verifySmsCodeOp,
         statusCode: 404,
         errorCode: 'OTP_REQUEST_NOT_FOUND',
       );
@@ -324,8 +323,8 @@ void main() {
     /// An auto-submitted code that failed leaves 6 digits in the field and
     /// Continue idle: the button is the way to try again.
     Future<void> leaveCodeFilled(WidgetTester tester) async {
-      FakeCallControl.instance.failNext(
-        FakeAuthRemoteDataSource.verifySmsCodeOp,
+      sl<SampleAuthDataSource>().behavior.failNext(
+        SampleAuthDataSource.verifySmsCodeOp,
       );
       await enterCode(tester, _goodCode);
       expect(verifications(), 1);
@@ -338,7 +337,8 @@ void main() {
       await expectActionLoadsOnItsButton(
         tester,
         button: verifyButton(l10n),
-        operation: FakeAuthRemoteDataSource.verifySmsCodeOp,
+        operation: SampleAuthDataSource.verifySmsCodeOp,
+        sample: sl<SampleAuthDataSource>().behavior,
       );
     });
 
@@ -349,7 +349,8 @@ void main() {
       await expectActionLoadsOnItsButton(
         tester,
         button: verifyButton(l10n),
-        operation: FakeAuthRemoteDataSource.verifySmsCodeOp,
+        operation: SampleAuthDataSource.verifySmsCodeOp,
+        sample: sl<SampleAuthDataSource>().behavior,
         failWith: (statusCode: 500, errorCode: 'INTERNAL_ERROR'),
       );
     });
@@ -358,7 +359,9 @@ void main() {
         'the load on Continue alone', (tester) async {
       await reachCodeStep(tester);
       final l10n = await l10nOf(const Locale('en'));
-      FakeCallControl.instance.hold(FakeAuthRemoteDataSource.verifySmsCodeOp);
+      sl<SampleAuthDataSource>().behavior.hold(
+        SampleAuthDataSource.verifySmsCodeOp,
+      );
       await tester.enterText(codeInput(), _goodCode);
       await tester.pump(const Duration(milliseconds: 50));
       expect(verifications(), 1);
@@ -367,14 +370,14 @@ void main() {
         isTrue,
       );
       expect(findLoadingActions(), findsOneWidget);
-      FakeCallControl.instance.release(
-        FakeAuthRemoteDataSource.verifySmsCodeOp,
+      sl<SampleAuthDataSource>().behavior.release(
+        SampleAuthDataSource.verifySmsCodeOp,
       );
       await settleClient(tester);
     });
   });
 
-  group('what a verified code leads to (S3.4, A19)', () {
+  group('what a verified code leads to', () {
     testWidgets('an existing active account is signed in: the flow is '
         'closed by the shell, no registration, no error', (tester) async {
       final shell = await reachCodeStep(
@@ -389,14 +392,14 @@ void main() {
     });
 
     testWidgets('a new number goes to the registration with its token held '
-        '(S3.4, S5)', (tester) async {
+        '', (tester) async {
       final shell = await reachCodeStep(tester);
       await enterCode(tester, _goodCode);
       expect(shell.registrationRequested, isTrue);
       expect(authenticatedCommands(shell), 0);
       expect(
         sl<RegistrationTokenHolder>().current?.value,
-        sl<FakeAuthRemoteDataSource>().issuedRegistrationTokens.single,
+        sl<SampleAccounts>().issuedTokens.single,
       );
     });
 
@@ -410,7 +413,7 @@ void main() {
     ]) {
       testWidgets('${viewer.status.name}: signed in with a restricted '
           'session; reason, end date and appeal are held for the '
-          'full-screen state (A19)', (tester) async {
+          'full-screen state', (tester) async {
         final shell = await reachCodeStep(tester, account: viewer);
         await enterCode(tester, _goodCode);
         expect(authenticatedCommands(shell), 1);
@@ -423,7 +426,7 @@ void main() {
     }
 
     testWidgets('a pending deletion blocks the sign-in: the deletion state '
-        'with its date, no session, no error message (A19)', (tester) async {
+        'with its date, no session, no error message', (tester) async {
       final shell = await reachCodeStep(
         tester,
         account: ClientViewer.deletionPending(dueOn: deletionDue),
@@ -443,10 +446,10 @@ void main() {
 
     testWidgets(
       'a new document version at sign-in asks for consent again '
-      '(A22)',
+      '',
       skip: true,
       (tester) async {
-        // BRQ-01 A22: "re-consent at the next sign-in". The sign-in outcome
+        // "Re-consent at the next sign-in". The sign-in outcome
         // carries `consentRequired`, but no screen reads it: needs a new
         // re-consent step (a story), see the report.
       },
@@ -456,8 +459,8 @@ void main() {
       tester,
     ) async {
       final shell = await reachCodeStep(tester);
-      FakeCallControl.instance.failNextOffline(
-        FakeAuthRemoteDataSource.verifySmsCodeOp,
+      sl<SampleAuthDataSource>().behavior.failNextOffline(
+        SampleAuthDataSource.verifySmsCodeOp,
       );
       await enterCode(tester, _goodCode);
       expect(authenticatedCommands(shell), 0);
@@ -474,7 +477,7 @@ void main() {
       expect(find.byType(DsOtpInput), findsNothing);
       expect(find.byType(DsPhoneField), findsOneWidget);
       expect(verifications(), 0);
-      expect(sl<FakeAuthRemoteDataSource>().requestedPhones.length, 1);
+      expect(sl<SampleAuthDataSource>().codes.requestedPhones.length, 1);
     });
   });
 
@@ -483,7 +486,7 @@ void main() {
       env = await createAuthEnvironment();
       await layout.pump(tester, routes: authUiRoutes, path: signInPath);
       final l10n = await l10nOf(layout.locale);
-      await typeInto(tester, phoneInput(), kzDigits);
+      await typeInto(tester, phoneInput(), phoneDigits);
       await tapAndSettle(tester, buttonLabelled(l10n.authGetCode));
       await enterCode(tester, _badCode);
       expect(find.byType(DsOtpInput), findsOneWidget);
@@ -496,9 +499,9 @@ void main() {
       env = await createAuthEnvironment();
       await layout.pump(tester, routes: authUiRoutes, path: signInPath);
       final l10n = await l10nOf(layout.locale);
-      await typeInto(tester, phoneInput(), kzDigits);
+      await typeInto(tester, phoneInput(), phoneDigits);
       await tapAndSettle(tester, buttonLabelled(l10n.authGetCode));
-      for (var i = 0; i < FakeAuthRemoteDataSource.attemptsPerCode; i++) {
+      for (var i = 0; i < SampleOtp.attemptsPerCode; i++) {
         await enterCode(tester, _badCode);
       }
       expect(find.text(l10n.authCodeInvalidated), findsOneWidget);

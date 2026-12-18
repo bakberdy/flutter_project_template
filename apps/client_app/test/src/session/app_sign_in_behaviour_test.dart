@@ -284,7 +284,7 @@ void main() {
       await submitRegistrationThroughTheApp(tester);
 
       expect(
-        sl<FakeRegistrationRemoteDataSource>().registrations,
+        sl<SampleRegistrationDataSource>().registrations,
         hasLength(1),
       );
       _expectNoFlow(app);
@@ -319,11 +319,11 @@ void main() {
       final app = await _askFromTab(tester, l10n.mainNavigationNotifications);
       await signInWithoutAccountThroughTheApp(tester);
       await fillRegistrationThroughTheApp(tester);
-      sl<FakeRegistrationRemoteDataSource>().knownTokens = const {};
+      sl<SampleAccounts>().revokeTokens();
 
       await submitRegistrationThroughTheApp(tester);
 
-      expect(sl<FakeRegistrationRemoteDataSource>().registrations, isEmpty);
+      expect(sl<SampleRegistrationDataSource>().registrations, isEmpty);
       expectRouteGone(app.router, RegistrationRoute.name);
       _expectSignInShown(app);
     });

@@ -85,7 +85,7 @@ void main() {
   bool refreshedUser(PhoneVerificationHarness harness) =>
       harness.navigation.state.nextCommand is RefreshUserNavigationCommand;
 
-  testWidgets('a verified account passes the gate with no UI (D5)', (
+  testWidgets('a verified account passes the gate with no UI', (
     tester,
   ) async {
     harness.user = User(
@@ -103,7 +103,9 @@ void main() {
     verifyZeroInteractions(harness.repository);
   });
 
-  testWidgets('a guest is refused by the gate without UI', (tester) async {
+  testWidgets('a signed-out person is refused by the gate without UI', (
+    tester,
+  ) async {
     harness.user = null;
     await harness.pump(tester);
 
@@ -111,7 +113,7 @@ void main() {
     expect(find.byType(PhoneVerificationPhoneScreen), findsNothing);
   });
 
-  testWidgets('phone and code (000000): verified, user refreshed (R6)', (
+  testWidgets('phone and code (000000): verified, user refreshed', (
     tester,
   ) async {
     answerRequest();
@@ -182,7 +184,7 @@ void main() {
     expect(find.text('Host'), findsOneWidget);
   });
 
-  testWidgets('PHONE_ALREADY_VERIFIED counts as verified (D5)', (tester) async {
+  testWidgets('PHONE_ALREADY_VERIFIED counts as verified', (tester) async {
     when(() => harness.repository.requestCode(any())).thenAnswer(
       (_) async => const Left(PhoneAlreadyVerifiedFailure(source: 'test')),
     );
@@ -259,7 +261,7 @@ void main() {
     expect(await second, isFalse);
   });
 
-  group('number of another account (A12, AC8)', () {
+  group('number of another account', () {
     Future<Future<bool>> openLink(WidgetTester tester) async {
       answerRequest();
       answerVerify(Right(link));
@@ -272,7 +274,7 @@ void main() {
       return result;
     }
 
-    testWidgets('names the account; confirm links and passes (D6)', (
+    testWidgets('names the account; confirm links and passes', (
       tester,
     ) async {
       when(() => harness.repository.confirmLink(any()))

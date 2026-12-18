@@ -33,7 +33,7 @@ void main() {
     ),
   );
 
-  testWidgets('checks once after the first frame (D6)', (tester) async {
+  testWidgets('checks once after the first frame', (tester) async {
     await pump(tester);
     await tester.pump();
 

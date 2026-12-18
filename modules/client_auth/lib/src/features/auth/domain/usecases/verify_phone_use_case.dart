@@ -9,9 +9,9 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-/// Verifies the phone code (BRQ-01 R6): a free number becomes the
+/// Verifies the phone code: a free number becomes the
 /// account's verified phone; a number of another account asks for the
-/// link confirmation (A12, AC8).
+/// link confirmation.
 @lazySingleton
 class VerifyPhoneUseCase
     extends UseCase<PhoneVerificationOutcome, VerifySmsCodeParams> {
@@ -27,7 +27,7 @@ class VerifyPhoneUseCase
   ) async {
     final raw = await _repository.verify(params);
     // Verified already (`PHONE_ALREADY_VERIFIED`) is an outcome, not an
-    // error (Story 101.4, D5).
+    // error.
     final result = raw.fold<Either<Failure, PhoneVerificationOutcome>>(
       (failure) => failure is PhoneAlreadyVerifiedFailure
           ? const Right(PhoneAlreadyVerified())

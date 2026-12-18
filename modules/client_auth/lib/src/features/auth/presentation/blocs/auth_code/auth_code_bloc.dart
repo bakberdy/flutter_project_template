@@ -13,7 +13,7 @@ part 'auth_code_bloc.freezed.dart';
 part 'auth_code_event.dart';
 part 'auth_code_state.dart';
 
-/// The code step of the SMS sign-in (BRQ-01 S3.3–S3.4, R7, A8, A9).
+/// The code step of the SMS sign-in.
 @injectable
 class AuthCodeBloc extends Bloc<AuthCodeEvent, AuthCodeState> {
   AuthCodeBloc(

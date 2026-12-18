@@ -10,17 +10,16 @@ import 'package:client_auth/src/features/registration/domain/failures/registrati
 import 'package:client_auth/src/features/registration/domain/failures/registration_token_invalid_failure.dart';
 import 'package:client_auth/src/features/registration/domain/repositories/registration_repository.dart';
 import 'package:client_auth/src/features/registration/domain/rules/display_name_rule.dart';
-import 'package:client_auth/src/features/registration/domain/rules/registration_documents.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-/// Creates the account and signs in. Nothing is sent without C1
-/// ([ConsentRequiredFailure]), with a name outside 2–40 characters after
-/// trimming ([DisplayNameFailure]) or without a held registration token
-/// ([RegistrationTokenInvalidFailure]). The consents carry the C1
-/// documents and, with C5, the marketing consent. The token is cleared once
+/// Creates the account and signs in. Nothing is sent without every required
+/// consent ([ConsentRequiredFailure]), with a name outside 2–40 characters
+/// after trimming ([DisplayNameFailure]) or without a held registration
+/// token ([RegistrationTokenInvalidFailure]). The consents sent are the
+/// granted ones, with the versions shown. The token is cleared once
 /// redeemed or when the attempt ends ([endsRegistration]); the session
 /// tokens are stored by the repository.
 @lazySingleton
@@ -33,7 +32,16 @@ class RegisterUserUseCase extends UseCase<String, RegisterUserParams> {
   @override
   FutureEither<String> call(RegisterUserParams params) async {
     final source = '$runtimeType';
-    if (!params.c1Granted) return Left(ConsentRequiredFailure(source: source));
+    final granted = [
+      for (final consent in params.consents)
+        if (params.grantedIds.contains(consent.id)) consent,
+    ];
+    final requiredMissing = params.consents.any(
+      (consent) => consent.isRequired && !granted.contains(consent),
+    );
+    if (requiredMissing) {
+      return Left(ConsentRequiredFailure(source: source));
+    }
     final displayName = params.displayName.trim();
     final nameFailure = validateDisplayName(displayName, source: source);
     if (nameFailure != null) return Left(nameFailure);
@@ -42,17 +50,10 @@ class RegisterUserUseCase extends UseCase<String, RegisterUserParams> {
       return Left(RegistrationTokenInvalidFailure(source: source));
     }
 
-    final types = RegistrationDocuments.requiredTypes(
-      c5Granted: params.c5Granted,
-    );
     final result = await _repository.register(
       RegistrationSubmission(
         registrationToken: token.value,
-        c5Granted: params.c5Granted,
-        documents: [
-          for (final type in types)
-            ...params.documents.where((document) => document.type == type),
-        ],
+        consents: granted,
         displayName: displayName,
       ),
     );
@@ -65,7 +66,7 @@ class RegisterUserUseCase extends UseCase<String, RegisterUserParams> {
         _registrationTokenHolder.clear();
         unawaited(
           Analytics.track(
-            RegisterUserUseCaseEvent.success(c5Granted: params.c5Granted),
+            RegisterUserUseCaseEvent.success(grantedCount: granted.length),
           ),
         );
       },

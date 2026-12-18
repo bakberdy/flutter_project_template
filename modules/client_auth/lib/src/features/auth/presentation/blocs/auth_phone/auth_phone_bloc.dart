@@ -10,7 +10,7 @@ part 'auth_phone_bloc.freezed.dart';
 part 'auth_phone_event.dart';
 part 'auth_phone_state.dart';
 
-/// The phone step of the SMS sign-in (BRQ-01 S3.1–S3.2).
+/// The phone step of the SMS sign-in.
 @injectable
 class AuthPhoneBloc extends Bloc<AuthPhoneEvent, AuthPhoneState> {
   AuthPhoneBloc(this._requestSmsCode) : super(const AuthPhoneState()) {

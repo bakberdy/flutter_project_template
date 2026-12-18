@@ -12,41 +12,24 @@ class LegalDocumentTextRepositoryImpl implements LegalDocumentTextRepository {
   final LegalDocumentTextRemoteDataSource _remote;
 
   @override
-  FutureEither<String> currentDocumentId({
-    required String type,
-    required String languageCode,
-  }) => _run('currentDocumentId', () async {
-    final json = await _remote.listCurrent(
-      type: type,
-      languageCode: languageCode,
-    );
-    final items = (json['items'] as List? ?? const []).whereType<DataMap>();
-    final id = items.isEmpty ? null : items.first['document_id'];
-    if (id is! String) throw const FormatException('no current document');
-    return id;
-  });
-
-  @override
   FutureEither<LegalDocumentText> document({
     required String documentId,
     required String languageCode,
-  }) => _run('document', () async {
-    final json = await _remote.get(
-      documentId: documentId,
-      languageCode: languageCode,
-    );
-    return LegalDocumentText(
-      title: json['title'] as String? ?? '',
-      summary: json['summary'] as String? ?? '',
-      body: json['body'] as String? ?? '',
-    );
-  });
-
-  FutureEither<T> _run<T>(String operation, Future<T> Function() body) async {
+  }) async {
     try {
-      return Right(await body());
+      final text = await _remote.getCurrent(
+        documentId: documentId,
+        languageCode: languageCode,
+      );
+      return Right(
+        LegalDocumentText(
+          title: text.title,
+          summary: text.summary,
+          body: text.body,
+        ),
+      );
     } on Exception catch (error) {
-      return Left(await error.toFailure(source: '$runtimeType.$operation'));
+      return Left(await error.toFailure(source: '$runtimeType.document'));
     }
   }
 }

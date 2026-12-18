@@ -17,7 +17,7 @@ class LoadMaintenanceParams {
   final bool force;
 }
 
-/// Decides what to show about planned maintenance (BRQ-01 S9 step 5, R19).
+/// Decides what to show about planned maintenance.
 ///
 /// The window is the one last read; a failed read keeps it, so the banner
 /// and the "until" time survive an outage. The banner is due from 24 h

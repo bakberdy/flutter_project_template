@@ -1,7 +1,6 @@
 import 'package:core/core.dart';
 
 /// The code can no longer be verified; a new one has to be requested
-/// (BRQ-01 A8, A9).
 sealed class OtpCodeUnusableFailure extends Failure {
   const OtpCodeUnusableFailure({required super.source, super.details});
 }
