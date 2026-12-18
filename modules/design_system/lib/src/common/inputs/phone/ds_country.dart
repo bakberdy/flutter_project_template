@@ -1,8 +1,9 @@
 import 'package:design_system/gen/assets.gen.dart';
 import 'package:design_system/gen/l10n/design_system_localizations.dart';
 
-/// The countries of `Shared/PhoneField` (founder decision 2026-11-19):
-/// Kazakhstan by default, Russia, the United States and the United Kingdom.
+/// The countries the phone field offers: Kazakhstan, Russia, the United
+/// States and the United Kingdom. Add a country here (with its flag, name and
+/// mask) to offer another one.
 ///
 /// Each country carries its ISO code, dial code, national number length,
 /// display mask (`#` is one digit) and trunk prefix, and converts between
@@ -20,8 +21,14 @@ enum DsCountry {
     this.trunkPrefix,
   });
 
-  /// The default country of the phone field.
-  static const DsCountry fallback = kazakhstan;
+  /// The country used when the device region is unknown or not offered.
+  static const DsCountry fallback = unitedStates;
+
+  /// The country of the device region ([isoCode], for example the
+  /// `countryCode` of the device locale), or [fallback] when it is null or
+  /// not in [values].
+  static DsCountry forRegion(String? isoCode) =>
+      isoCode == null ? fallback : fromIsoCode(isoCode) ?? fallback;
 
   /// ISO 3166-1 alpha-2 code, for example `KZ`.
   final String isoCode;
@@ -56,6 +63,22 @@ enum DsCountry {
       if (country.dialCode == dialCode) return country;
     }
     return null;
+  }
+
+  /// [e164] (for example `+12025550143`) grouped the way the phone field
+  /// shows it (`+1 202 555 0143`). A number of a country that is not in
+  /// [values], or that has no plus, comes back as it is.
+  static String formatE164(String e164) {
+    if (!e164.startsWith('+')) return e164;
+    final byDialCodeLength = [...values]
+      ..sort((a, b) => b.dialCode.length.compareTo(a.dialCode.length));
+    for (final country in byDialCodeLength) {
+      if (e164.startsWith(country.dialCode)) {
+        final national = e164.substring(country.dialCode.length);
+        return '${country.dialCode} ${country.formatNational(national)}';
+      }
+    }
+    return e164;
   }
 
   /// Localized country name.

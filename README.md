@@ -127,9 +127,12 @@ server. The samples form one small world: the account that signs in is the
 profile account, its consents are the settings consents, and deleting the
 account ends the session. The world is `SampleWorld` in `modules/core`; the
 sample data sources of the auth, profile and preferences modules read and write
-it, and the modules never import each other. Nothing is saved: restarting the
-app starts a new world (the tokens persist, so the profile falls back to a
-sample person).
+it, and the modules never import each other. The signed-in person is kept on the device with the session tokens, so after a
+restart the app is signed in as the same person; signing out, or deleting the
+account, forgets them. If the tokens outlive the person (the app data was
+cleared), the session ends and the app starts signed out. Other sample state
+(sessions, the data export request) starts over. The country of the phone field
+comes from the device region and falls back to `DsCountry.fallback`.
 
 | What | Value |
 | --- | --- |

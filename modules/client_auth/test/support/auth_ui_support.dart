@@ -51,10 +51,10 @@ const String registrationPath = '/test-sign-up';
 const String phoneVerificationPath = ClientAuthPaths.phoneVerification;
 
 /// A number as a person types it into the phone field (10 national digits).
-const String phoneDigits = '7011234567';
+const String phoneDigits = '2025550143';
 
 /// The number of [phoneDigits] as the sample data sees it.
-const String phoneE164 = '+7$phoneDigits';
+const String phoneE164 = '+1$phoneDigits';
 
 /// When a suspension ends and when a deletion runs out.
 final DateTime suspendedUntil = DateTime.utc(2026, 12, 31, 12);

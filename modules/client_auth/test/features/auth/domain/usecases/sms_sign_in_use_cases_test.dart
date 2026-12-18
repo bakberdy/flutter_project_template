@@ -28,18 +28,18 @@ void main() {
   group('RequestSmsCodeUseCase', () {
     final invalid = <String, PhoneNumber>{
       'incomplete': const PhoneNumber(
-        dialCode: '+7',
-        nationalNumber: '70112',
+        dialCode: '+1',
+        nationalNumber: '20255',
         nationalLength: 10,
       ),
       'too long': const PhoneNumber(
-        dialCode: '+7',
-        nationalNumber: '70112345678',
+        dialCode: '+1',
+        nationalNumber: '20255501432',
         nationalLength: 10,
       ),
       'leading zero': const PhoneNumber(
         dialCode: '+0',
-        nationalNumber: '7011234567',
+        nationalNumber: '2025550143',
         nationalLength: 10,
       ),
     };

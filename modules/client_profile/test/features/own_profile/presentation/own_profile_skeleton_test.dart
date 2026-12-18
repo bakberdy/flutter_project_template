@@ -1,4 +1,5 @@
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
+import 'package:client_profile/src/features/own_profile/presentation/widgets/account_header.dart';
 import 'package:client_profile/src/features/own_profile/presentation/widgets/own_profile_content.dart';
 import 'package:client_profile/src/features/own_profile/presentation/widgets/own_profile_skeleton.dart';
 import 'package:design_system/design_system.dart';
@@ -46,6 +47,15 @@ Future<void> _pump(
 
 void main() {
   usePackageAssets();
+
+  testWidgets('the header shows a phone number grouped like the sign-in '
+      'screen does', (tester) async {
+    await _pump(
+      tester,
+      const AccountHeader(name: 'Sam', phoneNumber: '+12025550143'),
+    );
+    expect(find.text('+1 202 555 0143'), findsOneWidget);
+  });
 
   for (final scale in [1.0, 1.5]) {
     testWidgets('has the loaded height at x$scale', (tester) async {

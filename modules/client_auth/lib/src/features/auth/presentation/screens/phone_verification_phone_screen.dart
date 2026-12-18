@@ -41,7 +41,9 @@ class PhoneVerificationPhoneScreen extends StatefulWidget
 class _PhoneVerificationPhoneScreenState
     extends State<PhoneVerificationPhoneScreen> {
   final TextEditingController _controller = TextEditingController();
-  DsCountry _country = DsCountry.fallback;
+  DsCountry _country = DsCountry.forRegion(
+    WidgetsBinding.instance.platformDispatcher.locale.countryCode,
+  );
 
   @override
   void dispose() {

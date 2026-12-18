@@ -1,6 +1,7 @@
 import 'package:client_profile/src/common/data/models/profile_record.dart';
 import 'package:client_profile/src/common/data/models/session_record.dart';
 import 'package:client_profile/src/common/domain/linked_provider.dart';
+import 'package:clock/clock.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
@@ -143,7 +144,7 @@ class SampleAccountState {
     _avatarUrl = null;
     _linkedProvider = null;
     _exportRequest = null;
-    final now = DateTime.now();
+    final now = clock.now();
     _sessions = [
       SessionRecord(
         id: 'session-this-device',

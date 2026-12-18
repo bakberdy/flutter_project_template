@@ -28,6 +28,9 @@ class SampleAccount {
          consents: const [SampleWorld.termsConsent, SampleWorld.privacyConsent],
        );
 
+  /// The account of a person kept on the device by an earlier run.
+  SampleAccount.restored(this.identity) : consentRequired = false;
+
   /// The person this account signs in as.
   final SampleIdentity identity;
 
@@ -105,7 +108,19 @@ class SampleAccounts {
   void Function(SampleAccount? account)? onCurrentChanged;
 
   /// The account the person is signed in to; null when signed out.
-  SampleAccount? get current => currentReader?.call() ?? _current;
+  SampleAccount? get current {
+    final reader = currentReader?.call();
+    if (reader != null) return reader;
+    final person = _world.current;
+    if (_current == null && person != null) {
+      // The world kept the person from an earlier run of the app.
+      final account = SampleAccount.restored(person);
+      final phone = person.phone;
+      if (phone != null) _byPhone[phone] = account;
+      _current = account;
+    }
+    return _current;
+  }
 
   /// The registration tokens handed out, oldest first.
   List<String> get issuedTokens => List.unmodifiable(_tokens.keys);

@@ -1,4 +1,5 @@
 import 'package:client_app/di/di.config.dart';
+import 'package:client_app/di/sample_session.dart';
 import 'package:client_app/di/session_module.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
@@ -34,6 +35,7 @@ Future<void> configureDependencies() async {
     sl<AcceptLanguageHeadersProvider>(),
   );
   registerSessionObjects(sl);
+  await restoreSampleSession(sl);
   ensureNoSampleDataInProduction(
     sl,
     remoteDataSources: appRemoteDataSources,

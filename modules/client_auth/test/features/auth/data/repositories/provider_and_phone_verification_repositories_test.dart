@@ -275,7 +275,7 @@ void main() {
       final result = await phone.requestCode(kzPhone);
 
       expect(result.isRight(), isTrue);
-      verify(() => phoneRemote.requestCode('+77011234567')).called(1);
+      verify(() => phoneRemote.requestCode('+12025550143')).called(1);
     });
 
     test('PHONE_ALREADY_VERIFIED maps to its failure', () async {

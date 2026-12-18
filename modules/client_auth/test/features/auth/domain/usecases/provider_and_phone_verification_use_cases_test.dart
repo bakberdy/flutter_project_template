@@ -184,7 +184,7 @@ void main() {
 
       final result = await RequestPhoneVerificationCodeUseCase(phoneRepository)(
         const PhoneNumber(
-          dialCode: '+7',
+          dialCode: '+1',
           nationalNumber: '701',
           nationalLength: 10,
         ),

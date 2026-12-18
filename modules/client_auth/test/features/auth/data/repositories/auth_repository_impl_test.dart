@@ -138,7 +138,7 @@ void main() {
         resendAvailableAt: DateTime.utc(2026, 11, 27, 10, 1),
       ),
     );
-    verify(() => remote.requestSmsCode('+77011234567')).called(1);
+    verify(() => remote.requestSmsCode('+12025550143')).called(1);
   });
 
   test('maps a delivery failure by its error code', () async {

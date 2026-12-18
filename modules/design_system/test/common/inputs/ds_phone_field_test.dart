@@ -10,14 +10,22 @@ void main() {
   usePackageAssets();
 
   group('DsCountry', () {
-    test('four countries, Kazakhstan first and default', () {
+    test('four countries; the fallback is the United States', () {
       expect(DsCountry.values.map((country) => country.isoCode), [
         'KZ',
         'RU',
         'US',
         'GB',
       ]);
-      expect(DsCountry.fallback, DsCountry.kazakhstan);
+      expect(DsCountry.fallback, DsCountry.unitedStates);
+      expect(DsCountry.forRegion('KZ'), DsCountry.kazakhstan);
+      expect(DsCountry.forRegion('gb'), DsCountry.unitedKingdom);
+      expect(DsCountry.forRegion('FR'), DsCountry.fallback);
+      expect(DsCountry.forRegion(null), DsCountry.fallback);
+      expect(DsCountry.formatE164('+12025550143'), '+1 202 555 0143');
+      expect(DsCountry.formatE164('+77771234567'), '+7 777 123 45 67');
+      expect(DsCountry.formatE164('+442071234567'), '+44 2071 234567');
+      expect(DsCountry.formatE164('+330123456789'), '+330123456789');
       expect(DsCountry.fromIsoCode('ru'), DsCountry.russia);
       expect(DsCountry.fromDialCode('+7'), DsCountry.kazakhstan);
       expect(DsCountry.fromDialCode('+44'), DsCountry.unitedKingdom);
@@ -57,7 +65,11 @@ void main() {
       final values = <String>[];
       await pumpField(
         tester,
-        DsPhoneField(label: 'Phone', onChanged: values.add),
+        DsPhoneField(
+          country: DsCountry.kazakhstan,
+          label: 'Phone',
+          onChanged: values.add,
+        ),
       );
       for (final key in keys.split('')) {
         final current = tester.widget<TextField>(find.byType(TextField));
@@ -112,7 +124,11 @@ void main() {
       final values = <String>[];
       await pumpField(
         tester,
-        DsPhoneField(label: 'Phone', onChanged: values.add),
+        DsPhoneField(
+          country: DsCountry.kazakhstan,
+          label: 'Phone',
+          onChanged: values.add,
+        ),
       );
       await tester.enterText(find.byType(EditableText), '+7 777 123 45 67');
       await tester.pump();
@@ -125,7 +141,11 @@ void main() {
       addTearDown(controller.dispose);
       await pumpField(
         tester,
-        DsPhoneField(label: 'Phone', controller: controller),
+        DsPhoneField(
+          country: DsCountry.kazakhstan,
+          label: 'Phone',
+          controller: controller,
+        ),
       );
       await tester.enterText(find.byType(EditableText), '777 123 45 678');
       await tester.pump();
@@ -137,7 +157,7 @@ void main() {
         tester,
         const Directionality(
           textDirection: TextDirection.rtl,
-          child: DsPhoneField(label: 'Phone'),
+          child: DsPhoneField(country: DsCountry.kazakhstan, label: 'Phone'),
         ),
       );
       expect(
@@ -161,7 +181,11 @@ void main() {
       testWidgets('on iOS ${action.name} uses $type', (tester) async {
         await pumpField(
           tester,
-          DsPhoneField(label: 'Phone', textInputAction: action),
+          DsPhoneField(
+            country: DsCountry.kazakhstan,
+            label: 'Phone',
+            textInputAction: action,
+          ),
         );
         expect(
           tester.widget<TextField>(find.byType(TextField)).keyboardType,
@@ -193,7 +217,11 @@ void main() {
       var taps = 0;
       await pumpField(
         tester,
-        DsPhoneField(label: 'Phone', onCountryPressed: () => taps++),
+        DsPhoneField(
+          country: DsCountry.kazakhstan,
+          label: 'Phone',
+          onCountryPressed: () => taps++,
+        ),
       );
       await tester.tap(find.bySemanticsLabel('Country code'));
       expect(taps, 1);
@@ -208,6 +236,7 @@ void main() {
       await pumpField(
         tester,
         DsPhoneField(
+          country: DsCountry.kazakhstan,
           label: 'Phone',
           availability: DsFieldAvailability.readOnly,
           onCountryPressed: () => taps++,
@@ -310,7 +339,11 @@ void main() {
       addTearDown(controller.dispose);
       await pumpField(
         tester,
-        DsPhoneField(label: 'Phone', controller: controller),
+        DsPhoneField(
+          country: DsCountry.kazakhstan,
+          label: 'Phone',
+          controller: controller,
+        ),
       );
       await tester.showKeyboard(find.byType(EditableText));
       tester.testTextInput.updateEditingValue(

@@ -4,6 +4,7 @@ import 'package:client_profile/src/features/delete_account/data/datasources/acco
 import 'package:client_profile/src/features/delete_account/data/models/deletion_preview_record.dart';
 import 'package:client_profile/src/features/delete_account/data/models/deletion_record.dart';
 import 'package:client_profile/src/features/delete_account/domain/entities/deletion_reason.dart';
+import 'package:clock/clock.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
@@ -40,7 +41,7 @@ class SampleAccountDeletionRemoteDataSource
   @override
   Future<DeletionRecord> request(DeletionReason reason) async {
     await _behavior.enter(requestOp);
-    final dueOn = DateTime.now().add(const Duration(days: erasureDays));
+    final dueOn = clock.now().add(const Duration(days: erasureDays));
     await _avatarFiles.delete();
     _account
       ..avatarUrl = null

@@ -20,5 +20,6 @@ export 'src/features/app_update/presentation/widgets/maintenance_banner_host.dar
 export 'src/features/app_update/presentation/widgets/maintenance_overlay.dart';
 export 'src/features/app_update/presentation/widgets/maintenance_scope.dart';
 export 'src/features/app_update/presentation/widgets/mandatory_update_overlay.dart';
+export 'src/features/auth/data/datasources/auth_remote_data_source.dart';
 export 'src/features/auth/presentation/navigation/client_phone_verification_gate.dart';
 export 'src/features/pending_intent/presentation/navigation/pending_intent_coordinator.dart';

@@ -106,7 +106,7 @@ void main() {
           expectShownWhen(_matrix, step);
           expect(find.text(l10n.authCodeTitle), findsOneWidget);
           // The number the code went to, grouped as the field shows it.
-          expect(find.textContaining('+7 701 123 45 67'), findsOneWidget);
+          expect(find.textContaining('+1 202 555 0143'), findsOneWidget);
           expect(env.apiRequestsWithoutFake, isEmpty);
         });
       }
