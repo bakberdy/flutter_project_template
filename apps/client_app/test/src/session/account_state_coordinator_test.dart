@@ -275,7 +275,7 @@ void main() {
     );
     Future<void> call() async {
       try {
-        await client.get<void>('/v1/events');
+        await client.get<void>('/items');
       } on Object {
         // The failure itself is not under test.
       }

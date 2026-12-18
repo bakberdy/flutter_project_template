@@ -110,11 +110,11 @@ void main() {
   test('icons default to on-surface at 24 dp', () {
     expect(
       DsTheme.light().iconTheme,
-      const IconThemeData(color: Color(0xFF1D1D1D), size: 24),
+      IconThemeData(color: expectedLightColor('onSurface'), size: 24),
     );
     expect(
       DsTheme.dark().iconTheme,
-      const IconThemeData(color: Color(0xFFE6E6E6), size: 24),
+      IconThemeData(color: expectedDarkColor('onSurface'), size: 24),
     );
   });
 
@@ -174,18 +174,21 @@ void main() {
         const Color(0xFFC8C8C8),
       );
       for (final style in [outlined, text]) {
-        expect(style?.foregroundColor?.resolve({}), const Color(0xFF181818));
+        expect(
+          style?.foregroundColor?.resolve({}),
+          expectedLightColor('primary'),
+        );
         expect(
           style?.foregroundColor?.resolve({WidgetState.disabled}),
-          const Color(0xFF1D1D1D).withValues(alpha: 0.38),
+          expectedLightColor('onSurface').withValues(alpha: 0.38),
         );
         expect(
           style?.overlayColor?.resolve({WidgetState.hovered}),
-          const Color(0xFF181818).withValues(alpha: 0.08),
+          expectedLightColor('primary').withValues(alpha: 0.08),
         );
         expect(
           style?.overlayColor?.resolve({WidgetState.pressed}),
-          const Color(0xFF181818).withValues(alpha: 0.10),
+          expectedLightColor('primary').withValues(alpha: 0.10),
         );
         expect(style?.overlayColor?.resolve({}), isNull);
       }
@@ -203,7 +206,7 @@ void main() {
       expect(enabled?.borderSide, const BorderSide(color: Color(0xFF7B7B7B)));
       expect(
         focused?.borderSide,
-        const BorderSide(color: Color(0xFF181818), width: 2),
+        BorderSide(color: expectedLightColor('primary'), width: 2),
       );
       expect(error?.borderSide, const BorderSide(color: Color(0xFFBA1A1A)));
 
@@ -216,7 +219,9 @@ void main() {
       expect(focusedError?.borderRadius, BorderRadius.circular(12));
       expect(
         disabled?.borderSide,
-        BorderSide(color: const Color(0xFF1D1D1D).withValues(alpha: 0.12)),
+        BorderSide(
+          color: expectedLightColor('onSurface').withValues(alpha: 0.12),
+        ),
       );
       expect(disabled?.borderRadius, BorderRadius.circular(12));
     });
@@ -225,7 +230,7 @@ void main() {
       const off = {WidgetState.disabled};
       const error = {WidgetState.error};
       const resting = Color(0xFF4A4A4A);
-      final dimmed = const Color(0xFF1D1D1D).withValues(alpha: 0.38);
+      final dimmed = expectedLightColor('onSurface').withValues(alpha: 0.38);
       final input = theme.inputDecorationTheme;
       final label = input.labelStyle as WidgetStateTextStyle?;
       final hint = input.hintStyle as WidgetStateTextStyle?;
@@ -275,7 +280,7 @@ void main() {
 
       expect(scale, closeTo(0.75, 0.001));
       expect(fontSize * scale, closeTo(12, 0.01));
-      expect(paragraph.text.style?.color, const Color(0xFF181818));
+      expect(paragraph.text.style?.color, expectedLightColor('primary'));
     });
 
     test('surfaces take their Figma shape and color', () {
@@ -320,11 +325,11 @@ void main() {
 
       expect(
         theme.checkboxTheme.fillColor?.resolve(selected),
-        const Color(0xFF181818),
+        expectedLightColor('primary'),
       );
       expect(
         theme.checkboxTheme.fillColor?.resolve(disabled),
-        const Color(0xFF181818).withValues(alpha: 0.38),
+        expectedLightColor('primary').withValues(alpha: 0.38),
       );
       expect(
         theme.checkboxTheme.shape,
@@ -336,11 +341,11 @@ void main() {
       );
       expect(
         theme.radioTheme.fillColor?.resolve(selected),
-        const Color(0xFF181818),
+        expectedLightColor('primary'),
       );
       expect(
         theme.switchTheme.trackColor?.resolve(selected),
-        const Color(0xFF181818),
+        expectedLightColor('primary'),
       );
       expect(
         theme.switchTheme.trackColor?.resolve({}),
@@ -353,7 +358,7 @@ void main() {
       expect(theme.switchTheme.trackOutlineWidth?.resolve({}), 2);
       expect(
         theme.chipTheme.color?.resolve(selected),
-        const Color(0xFF1D1D1D),
+        expectedLightColor('onSurface'),
       );
       expect(theme.chipTheme.shape, const StadiumBorder());
     });
@@ -370,7 +375,7 @@ void main() {
       expect(labelColor?.resolve(selected), const Color(0xFFFFFFFF));
       expect(
         labelColor?.resolve(off),
-        const Color(0xFF1D1D1D).withValues(alpha: 0.38),
+        expectedLightColor('onSurface').withValues(alpha: 0.38),
       );
       expect(side?.resolve({}), const BorderSide(color: Color(0xFF7B7B7B)));
       expect(side?.resolve(selected), BorderSide.none);
@@ -379,7 +384,7 @@ void main() {
       expect(chip.color?.resolve(off), const Color(0x00000000));
       expect(
         chip.color?.resolve({...selected, ...off}),
-        const Color(0xFF1D1D1D).withValues(alpha: 0.12),
+        expectedLightColor('onSurface').withValues(alpha: 0.12),
       );
       expect(chip.showCheckmark, isFalse);
     });
@@ -393,15 +398,24 @@ void main() {
       expect(switchTheme.thumbColor?.resolve(off), dim(0xFF7B7B7B));
       expect(switchTheme.thumbColor?.resolve(onOff), dim(0xFFFFFFFF));
       expect(switchTheme.trackColor?.resolve(off), dim(0xFFE6E6E6));
-      expect(switchTheme.trackColor?.resolve(onOff), dim(0xFF181818));
+      expect(
+        switchTheme.trackColor?.resolve(onOff),
+        dim(expectedLightColor('primary').toARGB32()),
+      );
       expect(
         switchTheme.trackOutlineColor?.resolve({}),
         const Color(0xFF7B7B7B),
       );
       expect(switchTheme.trackOutlineColor?.resolve(off), dim(0xFF7B7B7B));
-      expect(switchTheme.trackOutlineColor?.resolve(onOff), dim(0xFF181818));
+      expect(
+        switchTheme.trackOutlineColor?.resolve(onOff),
+        dim(expectedLightColor('primary').toARGB32()),
+      );
       expect(theme.radioTheme.fillColor?.resolve(off), dim(0xFF4A4A4A));
-      expect(theme.radioTheme.fillColor?.resolve(onOff), dim(0xFF181818));
+      expect(
+        theme.radioTheme.fillColor?.resolve(onOff),
+        dim(expectedLightColor('primary').toARGB32()),
+      );
     });
 
     test('light() and dark() return the same instance on every call', () {
@@ -443,7 +457,7 @@ void main() {
       );
       expect(
         checkbox.fillColor?.resolve(disabledSelectedError),
-        const Color(0xFF181818).withValues(alpha: 0.38),
+        expectedLightColor('primary').withValues(alpha: 0.38),
       );
       expect(checkbox.fillColor?.resolve(error), const Color(0x00000000));
     });
@@ -457,7 +471,7 @@ void main() {
       expect(style?.resolve({}).fontSize, 16);
       expect(
         style?.resolve({WidgetState.focused}).color,
-        const Color(0xFF181818),
+        expectedLightColor('primary'),
       );
       expect(
         style?.resolve({WidgetState.error}).color,
@@ -469,7 +483,7 @@ void main() {
       );
       expect(
         style?.resolve({WidgetState.disabled}).color,
-        const Color(0xFF1D1D1D).withValues(alpha: 0.38),
+        expectedLightColor('onSurface').withValues(alpha: 0.38),
       );
     });
 
@@ -500,7 +514,7 @@ void main() {
       );
       expect(
         bar.labelTextStyle?.resolve(selected)?.color,
-        const Color(0xFF1D1D1D),
+        expectedLightColor('onSurface'),
       );
 
       final tooltip = theme.tooltipTheme;

@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared/gen/assets.gen.dart';
 import 'package:shared/src/common/presentation/illustrations/auth_hero_colors.dart';
 
-/// The SVG art of `Product/Shared/AuthHero` (`61509:1649`) with its role map
+/// The SVG art of the sign-in welcome screen with its role map
 /// ([AuthHeroColors]). Pass it to `DsAuthHeroArt`.
 class AuthHeroIllustration implements DsIllustrationArt {
   const AuthHeroIllustration();

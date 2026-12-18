@@ -59,7 +59,7 @@ void main() {
     expect(bloc.state.languageCode, 'kk');
   });
 
-  test('a manual choice overrides the system language (R11)', () async {
+  test('a manual choice overrides the system language', () async {
     bloc.add(const LocaleEvent.changed('en'));
     await settle();
 

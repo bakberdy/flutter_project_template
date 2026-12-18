@@ -2,8 +2,7 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/src/common/presentation/illustrations/auth_hero_illustration.dart';
 
-/// `Product/Shared/AuthHero`: the welcome art of the sign-in screen
-///, drawn by the design system's
+/// The welcome art of the sign-in screen, drawn by the design system's
 /// `DsAuthHeroArt` in the colours of the current theme.
 ///
 /// Fills the width it is given up to the Figma 392 and keeps the 392 × 340

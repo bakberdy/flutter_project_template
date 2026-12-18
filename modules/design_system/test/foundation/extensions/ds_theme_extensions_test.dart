@@ -45,10 +45,10 @@ List<BoxShadow> _level(
 void main() {
   group('DsBrandColors', () {
     test('is #5726D2 on #FFFFFF in Light and #B69DF8 on #181818 in Dark', () {
-      expect(DsBrandColors.light.brand, const Color(0xFF5726D2));
-      expect(DsBrandColors.light.onBrand, const Color(0xFFFFFFFF));
-      expect(DsBrandColors.dark.brand, const Color(0xFFB69DF8));
-      expect(DsBrandColors.dark.onBrand, const Color(0xFF181818));
+      expect(DsBrandColors.light.brand, expectedLightColor('brand'));
+      expect(DsBrandColors.light.onBrand, expectedLightColor('onBrand'));
+      expect(DsBrandColors.dark.brand, expectedDarkColor('brand'));
+      expect(DsBrandColors.dark.onBrand, expectedDarkColor('onBrand'));
     });
 
     test('brand text and its content reach 4.5:1 in both modes', () {
@@ -114,8 +114,8 @@ void main() {
 
   group('DsEmphasizedTextTheme', () {
     final modes = {
-      'light': (DsEmphasizedTextTheme.light, const Color(0xFF1D1D1D)),
-      'dark': (DsEmphasizedTextTheme.dark, const Color(0xFFE6E6E6)),
+      'light': (DsEmphasizedTextTheme.light, expectedLightColor('onSurface')),
+      'dark': (DsEmphasizedTextTheme.dark, expectedDarkColor('onSurface')),
     };
 
     for (final MapEntry(key: mode, value: (theme, onSurface))
@@ -159,7 +159,11 @@ void main() {
 
       expect(
         middle.bodyLarge.color,
-        Color.lerp(const Color(0xFF1D1D1D), const Color(0xFFE6E6E6), 0.5),
+        Color.lerp(
+          expectedLightColor('onSurface'),
+          expectedDarkColor('onSurface'),
+          0.5,
+        ),
       );
       expect(middle.bodyLarge.fontSize, 16);
       expect(middle.values, hasLength(15));
@@ -182,11 +186,11 @@ void main() {
     test('focus indicator is a 2 dp inner ring in the mode primary', () {
       expect(
         DsElevations.light.focusIndicator,
-        const BorderSide(color: Color(0xFF181818), width: 2),
+        BorderSide(color: expectedLightColor('primary'), width: 2),
       );
       expect(
         DsElevations.dark.focusIndicator,
-        const BorderSide(color: Color(0xFFF5F5F5), width: 2),
+        BorderSide(color: expectedDarkColor('primary'), width: 2),
       );
       expect(
         DsElevations.light.focusIndicator.strokeAlign,
@@ -225,7 +229,11 @@ void main() {
 
       expect(
         middle.focusIndicator.color,
-        Color.lerp(const Color(0xFF181818), const Color(0xFFF5F5F5), 0.5),
+        Color.lerp(
+          expectedLightColor('primary'),
+          expectedDarkColor('primary'),
+          0.5,
+        ),
       );
       expect(middle.focusIndicator.width, 2);
       expect(middle.level3, light.level3);

@@ -113,9 +113,12 @@ Future<void> _run(
   String executable,
   List<String> arguments,
 ) async {
+  // `dart` and `flutter` come from the PATH; with only fvm they run through it.
+  final throughFvm =
+      (executable == 'dart' || executable == 'flutter') && !_onPath(executable);
   final process = await Process.start(
-    executable,
-    arguments,
+    throughFvm ? 'fvm' : executable,
+    [if (throughFvm) executable, ...arguments],
     workingDirectory: directory.path,
   );
   final output = StringBuffer();
@@ -128,3 +131,9 @@ Future<void> _run(
     reason: '$executable ${arguments.join(' ')} in ${directory.path}\n$output',
   );
 }
+
+bool _onPath(String executable) =>
+    Process.runSync(Platform.isWindows ? 'where' : 'which', [
+      executable,
+    ]).exitCode ==
+    0;

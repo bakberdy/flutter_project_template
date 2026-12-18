@@ -5,7 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/src/common/presentation/widgets/internal/product_fallback_width.dart';
 
-/// Figma `Layout` of `Product/Shared/OTPLimitDialog`.
+/// Where the limit state is shown.
 enum OtpLimitLayout {
   /// Mobile: the content of a `DsBottomSheet` with its own title and
   /// the Retry / Back buttons.
@@ -16,7 +16,7 @@ enum OtpLimitLayout {
   content,
 }
 
-/// `Product/Shared/OTPLimitDialog`: the limit state of sign-in by SMS code
+/// The limit state of sign-in by SMS code
 /// (too many wrong codes or code requests; the exact retry time is shown).
 ///
 /// Content only (decision C1): the sheet or dialog gives the surface and

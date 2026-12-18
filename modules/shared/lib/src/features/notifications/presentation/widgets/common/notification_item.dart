@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/src/common/localization/shared_localization_context_x.dart';
 import 'package:shared/src/common/presentation/widgets/internal/product_fallback_width.dart';
 
-/// Figma `Type` of `Product/Shared/NotificationItem`: the kind of a
+/// The kind of a
 /// notification, with the 24 glyph.
 enum NotificationType {
   /// Messages of the app itself. `Info`.
@@ -24,7 +24,7 @@ enum NotificationType {
   final DsIcons icon;
 }
 
-/// `Product/Shared/NotificationItem`: one item of the Notifications tab.
+/// One item of the Notifications tab.
 ///
 /// Row padding 16, gap 12, Corner/Medium: the glyph of [type], a column
 /// (gap 4) of [title] (`title/medium` while unread, `label/large` once

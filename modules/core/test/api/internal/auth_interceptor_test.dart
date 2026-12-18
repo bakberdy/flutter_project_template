@@ -41,7 +41,7 @@ void main() {
       );
 
     await expectLater(
-      dio.patch<void>('/users/me/profile'),
+      dio.patch<void>('/account/profile'),
       throwsA(
         isA<DioException>().having(
           (error) => error.response?.statusCode,
@@ -86,7 +86,7 @@ void main() {
         );
       refreshDio.httpClientAdapter = refreshAdapter;
 
-      final response = await dio.patch<void>('/users/me/profile');
+      final response = await dio.patch<void>('/account/profile');
 
       expect(response.statusCode, 200);
       expect(refreshState.path, '/session/refresh');
@@ -138,7 +138,7 @@ void main() {
     refreshDio.httpClientAdapter = refreshAdapter;
 
     await expectLater(
-      dio.patch<void>('/users/me/profile'),
+      dio.patch<void>('/account/profile'),
       throwsA(isA<DioException>()),
     );
 
@@ -185,8 +185,8 @@ void main() {
     refreshDio.httpClientAdapter = refreshAdapter;
 
     final requests = Future.wait([
-      dio.get<void>('/users/me'),
-      dio.get<void>('/users/me/profile'),
+      dio.get<void>('/account'),
+      dio.get<void>('/account/profile'),
     ]);
     unawaited(Future<void>.microtask(notificationCompleter.complete));
 
@@ -205,7 +205,7 @@ void main() {
       final harness = _Harness(refreshStatus: 401, errorCode: errorCode);
 
       await expectLater(
-        harness.dio.get<void>('/users/me'),
+        harness.dio.get<void>('/account'),
         throwsA(isA<DioException>()),
       );
 
@@ -233,7 +233,7 @@ void main() {
     final harness = _Harness(refreshStatus: 200, refreshToken: null);
 
     await expectLater(
-      harness.dio.get<void>('/users/me'),
+      harness.dio.get<void>('/account'),
       throwsA(isA<DioException>()),
     );
 
@@ -245,9 +245,9 @@ void main() {
     final harness = _Harness(refreshStatus: 200);
 
     final responses = await Future.wait([
-      harness.dio.get<void>('/users/me'),
-      harness.dio.get<void>('/users/me/profile'),
-      harness.dio.get<void>('/users/me/avatar'),
+      harness.dio.get<void>('/account'),
+      harness.dio.get<void>('/account/profile'),
+      harness.dio.get<void>('/account/avatar'),
     ]);
 
     expect(responses.map((response) => response.statusCode), [200, 200, 200]);
@@ -260,7 +260,7 @@ void main() {
     final harness = _Harness(refreshStatus: 200, connectionFails: true);
 
     await expectLater(
-      harness.dio.get<void>('/users/me'),
+      harness.dio.get<void>('/account'),
       throwsA(
         isA<DioException>().having(
           (error) => error.type,
@@ -280,7 +280,7 @@ void main() {
       final harness = _Harness(refreshStatus: status, errorCode: 'OTHER');
 
       await expectLater(
-        harness.dio.get<void>('/users/me'),
+        harness.dio.get<void>('/account'),
         throwsA(isA<DioException>()),
       );
 
@@ -294,7 +294,7 @@ void main() {
     final harness = _Harness(refreshStatus: 403, errorCode: 'OTHER');
 
     await expectLater(
-      harness.dio.get<void>('/users/me'),
+      harness.dio.get<void>('/account'),
       throwsA(isA<DioException>()),
     );
 
@@ -314,7 +314,7 @@ void main() {
       );
 
       await expectLater(
-        harness.dio.get<void>('/users/me'),
+        harness.dio.get<void>('/account'),
         throwsA(isA<DioException>()),
       );
 
@@ -336,7 +336,7 @@ void main() {
       },
     );
 
-    await harness.dio.get<void>('/users/me');
+    await harness.dio.get<void>('/account');
 
     expect(harness.reports, [
       AccountRestrictionReport(
@@ -351,7 +351,7 @@ void main() {
   test('a refresh of a normal account reports nothing', () async {
     final harness = _Harness(refreshStatus: 200);
 
-    await harness.dio.get<void>('/users/me');
+    await harness.dio.get<void>('/account');
 
     expect(harness.reports, isEmpty);
   });
@@ -365,7 +365,7 @@ void main() {
     );
 
     await expectLater(
-      harness.dio.get<void>('/events'),
+      harness.dio.get<void>('/items'),
       throwsA(
         isA<DioException>().having(
           (error) => error.response?.statusCode,
@@ -395,7 +395,7 @@ void main() {
     );
 
     await expectLater(
-      harness.dio.get<void>('/events'),
+      harness.dio.get<void>('/items'),
       throwsA(isA<DioException>()),
     );
 
@@ -406,7 +406,7 @@ void main() {
     final harness = _Harness(refreshStatus: 200, malformedRefresh: true);
 
     await expectLater(
-      harness.dio.get<void>('/users/me'),
+      harness.dio.get<void>('/account'),
       throwsA(
         isA<DioException>().having(
           (error) => error.response?.statusCode,
@@ -428,7 +428,7 @@ void main() {
     );
 
     await expectLater(
-      harness.dio.get<void>('/users/me'),
+      harness.dio.get<void>('/account'),
       throwsA(isA<DioException>()),
     );
 
@@ -440,7 +440,7 @@ void main() {
     final harness = _Harness(refreshStatus: 503, errorCode: 'DEPENDENCY');
 
     await expectLater(
-      harness.dio.get<void>('/users/me'),
+      harness.dio.get<void>('/account'),
       throwsA(
         isA<DioException>().having(
           (error) => error.response?.statusCode,
@@ -460,7 +460,7 @@ void main() {
       final harness = _Harness(refreshStatus: 200, retryStatus: 500);
 
       await expectLater(
-        harness.dio.get<void>('/users/me'),
+        harness.dio.get<void>('/account'),
         throwsA(
           isA<DioException>().having(
             (error) => error.response?.statusCode,

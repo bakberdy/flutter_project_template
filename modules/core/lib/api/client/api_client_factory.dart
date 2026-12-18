@@ -19,7 +19,6 @@ class ApiClientFactory {
   /// Reads the error answers of the backend.
   final ApiErrorInterpreter errors;
   final List<ApiRequestHeadersProvider> _headersProviders = [];
-  Future<void> Function()? _unauthorizedHandler;
   Future<void> Function(SessionEndReason reason)? _sessionEndHandler;
   Future<void> Function(AccountStateReport report)? _accountStateHandler;
   void Function()? _serviceUnavailableHandler;
@@ -31,8 +30,7 @@ class ApiClientFactory {
     _headersProviders.add(provider);
   }
 
-  /// Called when the session ended, with the reason; it sees the same endings
-  /// as [registerUnauthorizedHandler].
+  /// Called when the session ended, with the reason.
   void registerSessionEndHandler(
     Future<void> Function(SessionEndReason reason) handler,
   ) {
@@ -76,18 +74,6 @@ class ApiClientFactory {
     }
   }
 
-  /// Reason-less handler, kept for apps that only need to know the session
-  /// ended.
-  void registerUnauthorizedHandler(Future<void> Function() handler) {
-    _unauthorizedHandler = handler;
-  }
-
-  void unregisterUnauthorizedHandler(Future<void> Function() handler) {
-    if (identical(_unauthorizedHandler, handler)) {
-      _unauthorizedHandler = null;
-    }
-  }
-
   ApiClient createPublic({required ApiConfig config}) {
     return ApiClient._(_createDio(config: config));
   }
@@ -118,11 +104,7 @@ class ApiClientFactory {
       _accountStateHandler?.call(report);
 
   Future<void> _notifyUnauthorized(SessionEndReason reason) async {
-    try {
-      await _sessionEndHandler?.call(reason);
-    } finally {
-      await _unauthorizedHandler?.call();
-    }
+    await _sessionEndHandler?.call(reason);
   }
 
   Dio _createDio({required ApiConfig config}) {

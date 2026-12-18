@@ -25,9 +25,8 @@ import 'package:dartz/dartz.dart';
 /// - [available] false reads as no push service on the build
 ///   ([PushUnavailableFailure]), the state of the interim gateway.
 ///
-/// Pushes and taps arrive when a test calls [receiveInForeground],
-/// [tapPush] or sets [launchPush]. No timers: the streams are
-/// plain controllers.
+/// A tapped push that started the app is set with [launchPush]. No timers: the
+/// streams are plain controllers.
 class FakePushGateway implements PushGateway {
   /// The operations a test holds, counts or fails with `FakeCallControl`.
   static const permissionOp = 'push_gateway.permission';
@@ -64,19 +63,6 @@ class FakePushGateway implements PushGateway {
   final _foreground =
       StreamController<Either<Failure, PushMessage>>.broadcast();
   final _opened = StreamController<Either<Failure, PushMessage>>.broadcast();
-
-  /// A push arrives while the app is open (no system banner).
-  void receiveInForeground(PushMessage message) =>
-      _foreground.add(Right(message));
-
-  /// The user taps a push while the app runs or is in the background.
-  void tapPush(PushMessage message) => _opened.add(Right(message));
-
-  /// The provider rotates the token.
-  void rotateToken(String token) {
-    tokenValue = token;
-    _tokenRefreshes.add(Right(token));
-  }
 
   /// Closes the streams; called by the registration's teardown.
   Future<void> dispose() async {

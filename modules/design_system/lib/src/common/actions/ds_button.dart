@@ -94,9 +94,9 @@ class DsButton extends StatelessWidget {
   /// Figma `Trailing Icon`; null is `Show Trailing Icon` off.
   final DsIcons? trailingIcon;
 
-  /// Fills the parent's width horizontally (Figma `FILL`); false hugs the
-  /// content (Figma `HUG`). Defaults to true (founder decision
-  /// 2026-11-19). Falls back to hugging where the width is unbounded.
+  /// Fills the parent's width horizontally; false hugs the content.
+  /// Defaults to true. Falls back to hugging where the width is
+  /// unbounded.
   final bool expand;
 
   /// Accessible name replacing the visible [label] when the label is an

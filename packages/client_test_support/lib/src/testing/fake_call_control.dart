@@ -123,11 +123,6 @@ class FakeCallControl {
     }
   }
 
-  /// Makes the next call of [operation] fail with [error], an exception you
-  /// built yourself.
-  void failNextWith(String operation, DioException error) =>
-      _queue(operation, error);
-
   void _queue(String operation, DioException error) =>
       _failures.putIfAbsent(operation, () => []).add(error);
 }

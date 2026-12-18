@@ -14,6 +14,16 @@ if [[ ! -f "$brand_file" ]]; then
   exit 1
 fi
 
+# FLUTTER and DART pick the runners. Without them the script uses `flutter` and
+# `dart` from the PATH (CI) and falls back to fvm when they are not there.
+if command -v flutter >/dev/null 2>&1; then
+  FLUTTER="${FLUTTER:-flutter}"
+  DART="${DART:-dart}"
+else
+  FLUTTER="${FLUTTER:-fvm flutter}"
+  DART="${DART:-fvm dart}"
+fi
+
 flutter_packages=()
 dart_packages=()
 
@@ -40,7 +50,7 @@ echo "Running $test_suite_count test suites..."
 for package in "${flutter_packages[@]}"; do
   echo
   echo "==> $package"
-  flutter test "$package" --dart-define-from-file="$brand_file"
+  $FLUTTER test "$package" --dart-define-from-file="$brand_file"
 done
 
 for package in "${dart_packages[@]}"; do
@@ -48,8 +58,8 @@ for package in "${dart_packages[@]}"; do
   echo "==> $package"
   (
     cd "$package"
-    dart pub get
-    dart test
+    $DART pub get
+    $DART test
   )
 done
 

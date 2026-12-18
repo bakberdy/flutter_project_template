@@ -1,7 +1,6 @@
 library;
 
 export 'gen/l10n/shared_localizations.dart';
-export 'src/common/branding/brand_wordmark.dart';
 export 'src/common/extensions/di_context_x.dart';
 export 'src/common/extensions/string_x.dart';
 export 'src/common/localization/supported_locale_resolver.dart';
@@ -51,6 +50,5 @@ export 'src/features/shell/domain/contracts/main_tab_reselection.dart';
 export 'src/features/shell/domain/contracts/pending_action_registry.dart';
 export 'src/features/shell/domain/contracts/pending_intent_store.dart';
 export 'src/features/shell/presentation/navigation/core_navigation_listener.dart';
-export 'src/features/shell/presentation/widgets/common/footer_link.dart';
 export 'src/features/shell/presentation/widgets/common/guest_wall.dart';
 export 'src/features/shell/presentation/widgets/common/registration_wall.dart';

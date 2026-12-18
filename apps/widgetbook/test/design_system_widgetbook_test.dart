@@ -11,6 +11,7 @@ import 'package:design_system_widgetbook/src/design_system_widgetbook.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/design_tokens.dart';
 import 'support/pump_page.dart';
 
 void main() {
@@ -55,8 +56,8 @@ void main() {
     expect(find.byType(PalettePage), findsOneWidget);
     expect(find.byType(TokenTile), findsNWidgets(51));
     expect(brightnessOf(tester, PalettePage), Brightness.light);
-    expectToken('Schemes/Primary', '#181818');
-    expectToken('Schemes/Surface', '#FAFAFA');
+    expectToken('Schemes/Primary', hexOf(DsPalette.light.primary));
+    expectToken('Schemes/Surface', hexOf(DsPalette.light.surface));
   });
 
   testWidgets('every page has its own route', (tester) async {
@@ -90,7 +91,7 @@ void main() {
       tester,
       initialRoute: '/?path=${CatalogueTree.pageRoute(PalettePage.name)}',
     );
-    expectToken('Schemes/Primary', '#181818');
+    expectToken('Schemes/Primary', hexOf(DsPalette.light.primary));
 
     await tester.tap(find.text('Addons'));
     await tester.pumpAndSettle();
@@ -102,10 +103,10 @@ void main() {
 
     expect(brightnessOf(tester, PalettePage), Brightness.dark);
     expect(find.byType(TokenTile), findsNWidgets(51));
-    expectToken('Schemes/Primary', '#F5F5F5');
-    expectToken('Schemes/Surface', '#121212');
-    expectToken('Schemes/Background', '#121212');
-    expectToken('Schemes/Brand', '#B69DF8');
+    expectToken('Schemes/Primary', hexOf(DsPalette.dark.primary));
+    expectToken('Schemes/Surface', hexOf(DsPalette.dark.surface));
+    expectToken('Schemes/Background', hexOf(DsPalette.dark.background));
+    expectToken('Schemes/Brand', hexOf(DsPalette.dark.brand));
 
     final surface = tester.widget<Material>(
       find
@@ -115,7 +116,7 @@ void main() {
           )
           .first,
     );
-    expect(surface.color, const Color(0xFF121212));
+    expect(surface.color, DsPalette.dark.surface);
   });
 
   testWidgets('the theme addon state is part of the route', (tester) async {

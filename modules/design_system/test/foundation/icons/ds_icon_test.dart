@@ -4,6 +4,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/expected_tokens.dart';
+
 import '../../support/package_assets.dart';
 
 const _red = Color(0xFFFF0000);
@@ -155,9 +157,9 @@ void main() {
   testWidgets('under a plain DsTheme the glyph is on-surface at 24 dp', (
     tester,
   ) async {
-    const onSurface = [
-      (Brightness.light, Color(0xFF1D1D1D)),
-      (Brightness.dark, Color(0xFFE6E6E6)),
+    final onSurface = [
+      (Brightness.light, expectedLightColor('onSurface')),
+      (Brightness.dark, expectedDarkColor('onSurface')),
     ];
     for (final (brightness, color) in onSurface) {
       await tester.pumpWidget(

@@ -158,8 +158,7 @@ class _ExportBody extends StatelessWidget {
   }
 }
 
-/// The sticky action of the current state (Figma `Запрос выгрузки`,
-/// `Файл готов`).
+/// The sticky action of the current state.
 class _ExportAction extends StatelessWidget {
   const _ExportAction({required this.state});
 

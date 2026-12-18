@@ -42,7 +42,7 @@ const _appInfo = AppInfo(
 );
 
 DioException _dioError(int status, Map<String, dynamic> details) {
-  final request = RequestOptions(path: '/auth/sms-code/verify');
+  final request = RequestOptions(path: '/auth/code/verify');
   return DioException(
     requestOptions: request,
     type: DioExceptionType.badResponse,

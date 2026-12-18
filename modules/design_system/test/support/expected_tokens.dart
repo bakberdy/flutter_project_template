@@ -1,115 +1,103 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
-/// Expected values typed by hand from the design token mapping.
-/// They are deliberately not read from the design-system token classes.
+/// Expected values for the design tokens. The colours are read from the colour
+/// export; the rest is typed by hand from the design token mapping. None is
+/// read from the design-system token classes.
 
-const expectedLightColors = <String, int>{
-  'primary': 0xFF181818,
-  'onPrimary': 0xFFFFFFFF,
-  'primaryContainer': 0xFFE6E6E6,
-  'onPrimaryContainer': 0xFF181818,
-  'secondary': 0xFF525252,
-  'onSecondary': 0xFFFFFFFF,
-  'secondaryContainer': 0xFFEEEEEE,
-  'onSecondaryContainer': 0xFF232323,
-  'tertiary': 0xFF825500,
-  'onTertiary': 0xFFFFFFFF,
-  'tertiaryContainer': 0xFFFFB84D,
-  'onTertiaryContainer': 0xFF525252,
-  'error': 0xFFBA1A1A,
-  'onError': 0xFFFFFFFF,
-  'errorContainer': 0xFFFFDAD6,
-  'onErrorContainer': 0xFF93000A,
-  'background': 0xFFFAFAFA,
-  'onBackground': 0xFF1D1D1D,
-  'surface': 0xFFFAFAFA,
-  'onSurface': 0xFF1D1D1D,
-  'surfaceVariant': 0xFFE6E6E6,
-  'onSurfaceVariant': 0xFF4A4A4A,
-  'outline': 0xFF7B7B7B,
-  'outlineVariant': 0xFFC8C8C8,
-  'inverseSurface': 0xFF303030,
-  'inverseOnSurface': 0xFFF4F4F4,
-  'inversePrimary': 0xFFE5E5E5,
-  'surfaceTint': 0xFF181818,
-  'shadow': 0xFF000000,
-  'scrim': 0xFF000000,
-  'surfaceDim': 0xFFDADADA,
-  'surfaceBright': 0xFFFAFAFA,
-  'surfaceContainerLowest': 0xFFFFFFFF,
-  'surfaceContainerLow': 0xFFF7F7F7,
-  'surfaceContainer': 0xFFF2F2F2,
-  'surfaceContainerHigh': 0xFFECECEC,
-  'surfaceContainerHighest': 0xFFE6E6E6,
-  'primaryFixed': 0xFFE6E6E6,
-  'primaryFixedDim': 0xFFC8C8C8,
-  'onPrimaryFixed': 0xFF1C1C1C,
-  'onPrimaryFixedVariant': 0xFF474747,
-  'secondaryFixed': 0xFFE6E6E6,
-  'secondaryFixedDim': 0xFFC8C8C8,
-  'onSecondaryFixed': 0xFF1C1C1C,
-  'onSecondaryFixedVariant': 0xFF474747,
-  'tertiaryFixed': 0xFFFFDDB3,
-  'tertiaryFixedDim': 0xFFFFB951,
-  'onTertiaryFixed': 0xFF1B1B1B,
-  'onTertiaryFixedVariant': 0xFF464646,
-  'brand': 0xFF5726D2,
-  'onBrand': 0xFFFFFFFF,
-};
+const _colorNames = <String>[
+  'primary',
+  'onPrimary',
+  'primaryContainer',
+  'onPrimaryContainer',
+  'secondary',
+  'onSecondary',
+  'secondaryContainer',
+  'onSecondaryContainer',
+  'tertiary',
+  'onTertiary',
+  'tertiaryContainer',
+  'onTertiaryContainer',
+  'error',
+  'onError',
+  'errorContainer',
+  'onErrorContainer',
+  'background',
+  'onBackground',
+  'surface',
+  'onSurface',
+  'surfaceVariant',
+  'onSurfaceVariant',
+  'outline',
+  'outlineVariant',
+  'inverseSurface',
+  'inverseOnSurface',
+  'inversePrimary',
+  'surfaceTint',
+  'shadow',
+  'scrim',
+  'surfaceDim',
+  'surfaceBright',
+  'surfaceContainerLowest',
+  'surfaceContainerLow',
+  'surfaceContainer',
+  'surfaceContainerHigh',
+  'surfaceContainerHighest',
+  'primaryFixed',
+  'primaryFixedDim',
+  'onPrimaryFixed',
+  'onPrimaryFixedVariant',
+  'secondaryFixed',
+  'secondaryFixedDim',
+  'onSecondaryFixed',
+  'onSecondaryFixedVariant',
+  'tertiaryFixed',
+  'tertiaryFixedDim',
+  'onTertiaryFixed',
+  'onTertiaryFixedVariant',
+  'brand',
+  'onBrand',
+];
 
-const expectedDarkColors = <String, int>{
-  'primary': 0xFFF5F5F5,
-  'onPrimary': 0xFF181818,
-  'primaryContainer': 0xFF333333,
-  'onPrimaryContainer': 0xFFF5F5F5,
-  'secondary': 0xFFC2C2C2,
-  'onSecondary': 0xFF181818,
-  'secondaryContainer': 0xFF2F2F2F,
-  'onSecondaryContainer': 0xFFEEEEEE,
-  'tertiary': 0xFFC5C5C5,
-  'onTertiary': 0xFF303030,
-  'tertiaryContainer': 0xFF444444,
-  'onTertiaryContainer': 0xFFE2E2E2,
-  'error': 0xFFF2B8B5,
-  'onError': 0xFF601410,
-  'errorContainer': 0xFF8C1D18,
-  'onErrorContainer': 0xFFF9DEDC,
-  'background': 0xFF121212,
-  'onBackground': 0xFFE6E6E6,
-  'surface': 0xFF121212,
-  'onSurface': 0xFFE6E6E6,
-  'surfaceVariant': 0xFF494949,
-  'onSurfaceVariant': 0xFFC7C7C7,
-  'outline': 0xFF929292,
-  'outlineVariant': 0xFF494949,
-  'inverseSurface': 0xFFE6E6E6,
-  'inverseOnSurface': 0xFF303030,
-  'inversePrimary': 0xFF232323,
-  'surfaceTint': 0xFFF5F5F5,
-  'shadow': 0xFF000000,
-  'scrim': 0xFF000000,
-  'surfaceDim': 0xFF121212,
-  'surfaceBright': 0xFF3A3A3A,
-  'surfaceContainerLowest': 0xFF0D0D0D,
-  'surfaceContainerLow': 0xFF1A1A1A,
-  'surfaceContainer': 0xFF202020,
-  'surfaceContainerHigh': 0xFF2A2A2A,
-  'surfaceContainerHighest': 0xFF353535,
-  'primaryFixed': 0xFFE6E6E6,
-  'primaryFixedDim': 0xFFC8C8C8,
-  'onPrimaryFixed': 0xFF1B1B1B,
-  'onPrimaryFixedVariant': 0xFF474747,
-  'secondaryFixed': 0xFFE6E6E6,
-  'secondaryFixedDim': 0xFFC8C8C8,
-  'onSecondaryFixed': 0xFF1C1C1C,
-  'onSecondaryFixedVariant': 0xFF474747,
-  'tertiaryFixed': 0xFFE1E1E1,
-  'tertiaryFixedDim': 0xFFC5C5C5,
-  'onTertiaryFixed': 0xFF1C1C1C,
-  'onTertiaryFixedVariant': 0xFF474747,
-  'brand': 0xFFB69DF8,
-  'onBrand': 0xFF181818,
-};
+/// The `Schemes` colours of one mode of the colour export in
+/// `config/design/`, by palette field name.
+///
+/// The values come from the export, not from the design-system token classes,
+/// so the tests hold for any palette an app puts there.
+Map<String, int> _readColors(String mode) {
+  var directory = Directory.current;
+  while (!File(
+    '${directory.path}/config/design/$mode.tokens.json',
+  ).existsSync()) {
+    final parent = directory.parent;
+    if (parent.path == directory.path) {
+      throw StateError('config/design/$mode.tokens.json was not found');
+    }
+    directory = parent;
+  }
+  final file = File('${directory.path}/config/design/$mode.tokens.json');
+  final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+  final schemes = json['Schemes'] as Map<String, dynamic>;
+  int colorOf(String field) {
+    final token = field.replaceAllMapped(
+      RegExp('[A-Z]'),
+      (match) => ' ${match[0]}',
+    );
+    final name = '${token[0].toUpperCase()}${token.substring(1)}';
+    final variable = schemes[name] as Map<String, dynamic>;
+    final value = variable[r'$value'] as Map<String, dynamic>;
+    final hex = (value['hex'] as String).substring(1);
+    return 0xFF000000 | int.parse(hex, radix: 16);
+  }
+
+  return {for (final field in _colorNames) field: colorOf(field)};
+}
+
+final expectedLightColors = _readColors('Light');
+
+final expectedDarkColors = _readColors('Dark');
 
 /// Palette fields that have no `ColorScheme` role.
 const paletteOnlyColors = {
@@ -310,3 +298,19 @@ const expectedMaterialLevels = <String, double>{
   'materialLevel1': 1,
   'materialLevel3': 6,
 };
+
+/// The colour of the palette field [field] in the light export.
+Color expectedLightColor(String field) =>
+    Color(_expected(expectedLightColors, field));
+
+/// The colour of the palette field [field] in the dark export.
+Color expectedDarkColor(String field) =>
+    Color(_expected(expectedDarkColors, field));
+
+int _expected(Map<String, int> colors, String field) {
+  final color = colors[field];
+  if (color == null) {
+    throw StateError('$field is not an expected colour');
+  }
+  return color;
+}

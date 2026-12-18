@@ -59,14 +59,14 @@ void main() {
     await pumpPage(tester, const IconsPage(), DsTheme.light());
     expect(
       filterOf(tester, 'Shared/Icon/Add'),
-      const ColorFilter.mode(Color(0xFF1D1D1D), BlendMode.srcIn),
+      ColorFilter.mode(DsPalette.light.onSurface, BlendMode.srcIn),
     );
 
     await pumpPage(tester, const IconsPage(), DsTheme.dark());
     await tester.pumpAndSettle();
     expect(
       filterOf(tester, 'Shared/Icon/Add'),
-      const ColorFilter.mode(Color(0xFFE6E6E6), BlendMode.srcIn),
+      ColorFilter.mode(DsPalette.dark.onSurface, BlendMode.srcIn),
     );
   });
 
@@ -110,11 +110,15 @@ void main() {
     final (data, width) = bytes ?? (null, 0);
     if (data == null) fail('the page was not rasterized');
 
-    // Pixels of the glyph square painted in on-surface (#1D1D1D).
+    // Pixels of the glyph square painted in on-surface.
+    final glyphColor =
+        ((DsPalette.light.onSurface.toARGB32() & 0xFFFFFF) << 8) | 0xFF;
     var painted = 0;
     for (var y = rect.top.ceil(); y < rect.bottom.floor(); y++) {
       for (var x = rect.left.ceil(); x < rect.right.floor(); x++) {
-        if (data.getUint32((y * width + x) * 4) == 0x1D1D1DFF) painted++;
+        if (data.getUint32((y * width + x) * 4) == glyphColor) {
+          painted++;
+        }
       }
     }
     expect(painted, greaterThan(0), reason: 'the glyph did not paint');
