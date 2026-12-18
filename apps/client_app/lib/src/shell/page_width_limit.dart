@@ -10,7 +10,7 @@ class PageWidthLimit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: Theme.of(context).scaffoldBackgroundColor,
+    color: context.dsColors.surface,
     child: Align(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: DsSize.pageMaxWidth),
