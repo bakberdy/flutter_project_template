@@ -169,8 +169,8 @@ uncommitted files, and check only what those files can affect.
   commit the result. Run and build targets warn when it is stale; CI fails on
   it (`apply_config.dart --check`).
 - `make check`: run every validator: config freshness, ARB completeness,
-  hardcoded UI strings, design tokens, brand words and leftover API
-  descriptions. Release builds and deploys run it first.
+  hardcoded UI strings, design tokens and brand words. Release builds and
+  deploys run it first.
 - Every run, build and test passes the brand values next to the env file:
   `--dart-define-from-file=config/brand/brand.<flavor>.json` (a path relative to
   the folder the command runs in). Without it `BrandConfig` is empty.

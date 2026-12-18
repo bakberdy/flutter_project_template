@@ -62,7 +62,7 @@ tests on it.
 
 ## Validate
 
-`make check` runs `apply_config.dart --check` and the validators below.
+`make check` runs `apply_config.dart --check` and the validators below, except `check_leftovers.dart`, which you run directly.
 
 - `validation/check_arb_completeness.dart` fails when a package with an
   `l10n.yaml` lacks an en, ru or kk ARB file, or when ru or kk lacks a key of

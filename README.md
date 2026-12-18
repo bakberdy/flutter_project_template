@@ -128,8 +128,8 @@ To connect a server, write your own implementation of the interface and register
 it in dependency injection in place of the sample one. Domain and presentation
 code do not change. A production build refuses to start while a data source
 marked `SampleDataSource` is registered, so sample data never reaches a release
-by accident. `make check` fails when the repository holds an OpenAPI file or a
-generated API client.
+by accident. `dart run tool/validation/check_leftovers.dart` fails when the repository
+holds an OpenAPI file or a generated API client.
 
 <!-- The worked example for one feature is added here. -->
 
@@ -144,7 +144,7 @@ fvm flutter test modules/shared --dart-define-from-file=config/brand/brand.produ
 | Command | Runs |
 | --- | --- |
 | `fvm dart analyze` | the analyzer and the architecture lints |
-| `make check` | the validators (config, translations, UI strings, design tokens, brand words, leftovers) |
+| `make check` | the validators (config, translations, UI strings, design tokens, brand words) |
 | `fvm dart test test/tool` | the tests of the repository tools |
 | `dart run tool/validation/run_changed_tests.dart --base origin/main` | the tests of the packages your change can affect |
 | `./tool/scripts/run_all_tests.sh` | every package; use it when shared code changed |
