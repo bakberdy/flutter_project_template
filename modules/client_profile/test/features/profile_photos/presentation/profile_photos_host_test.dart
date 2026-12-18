@@ -1,0 +1,255 @@
+import 'dart:async';
+
+import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
+import 'package:client_profile/src/common/presentation/models/own_profile_photos.dart';
+import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
+import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
+import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
+import 'package:client_profile/src/features/profile_photos/presentation/widgets/profile_photos_host.dart';
+import 'package:design_system/design_system.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared/shared.dart';
+
+import '../../../../../design_system/test/support/package_assets.dart';
+
+class _MockBloc extends Mock implements ProfilePhotosBloc {}
+
+void main() {
+  usePackageAssets();
+
+  late _MockBloc bloc;
+  late StreamController<ProfilePhotosState> states;
+  late OwnProfilePhotos? photos;
+  late bool shown;
+
+  setUpAll(() {
+    registerFallbackValue(const ProfilePhotosEvent.settingsRequested());
+  });
+
+  setUp(() {
+    bloc = _MockBloc();
+    states = StreamController<ProfilePhotosState>.broadcast();
+    photos = null;
+    shown = true;
+    when(() => bloc.state).thenReturn(const ProfilePhotosState());
+    when(() => bloc.stream).thenAnswer((_) => states.stream);
+    when(() => bloc.add(any())).thenReturn(null);
+    when(bloc.close).thenAnswer((_) async {});
+  });
+
+  tearDown(() => states.close());
+
+  Future<void> pump(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(600, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        theme: DsTheme.light(),
+        localizationsDelegates: const [
+          ...GlobalMaterialLocalizations.delegates,
+          ClientProfileLocalizations.delegate,
+          DesignSystemLocalizations.delegate,
+          SharedLocalizations.delegate,
+        ],
+        supportedLocales: ClientProfileLocalizations.supportedLocales,
+        home: Scaffold(
+          body: BlocProvider<ProfilePhotosBloc>.value(
+            value: bloc,
+            child: ProfilePhotosHost(
+              hasPhoto: () => shown,
+              builder: (context, value) {
+                photos = value;
+                return Column(
+                  children: [
+                    TextButton(
+                      onPressed: value.onChangeTap,
+                      child: const Text('avatar'),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  Future<void> emit(WidgetTester tester, ProfilePhotosState state) async {
+    when(() => bloc.state).thenReturn(state);
+    states.add(state);
+    // Not settled: a Snackbar closes by itself after a few seconds.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  ProfilePhotosEvent lastEvent() =>
+      verify(() => bloc.add(captureAny())).captured.last as ProfilePhotosEvent;
+
+  testWidgets('a tap opens the sheet with the library and the camera', (
+    tester,
+  ) async {
+    shown = false;
+    await pump(tester);
+
+    await tester.tap(find.text('avatar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose from library'), findsOneWidget);
+    expect(find.text('Take a photo'), findsOneWidget);
+    expect(find.text('Remove photo'), findsNothing);
+    verifyNever(() => bloc.add(any()));
+  });
+
+  testWidgets('with a photo the sheet offers Remove as well', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.text('avatar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Remove photo'), findsOneWidget);
+  });
+
+  testWidgets('Remove asks no confirmation', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.text('avatar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove photo'));
+    await tester.pumpAndSettle();
+
+    expect(lastEvent(), const ProfilePhotosEvent.removeRequested());
+  });
+
+  for (final (label, source) in [
+    ('Choose from library', PhotoSource.library),
+    ('Take a photo', PhotoSource.camera),
+  ]) {
+    testWidgets('"$label" starts the change from that source', (tester) async {
+      await pump(tester);
+
+      await tester.tap(find.text('avatar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+
+      expect(
+        lastEvent(),
+        ProfilePhotosEvent.changeRequested(
+          source: source,
+          editorTitle: 'Crop photo',
+        ),
+      );
+    });
+  }
+
+  testWidgets('upload progress and removed photos reach the profile', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await emit(
+      tester,
+      const ProfilePhotosState(
+        uploading: true,
+        progress: 0.4,
+        hidden: true,
+      ),
+    );
+
+    expect(photos?.uploading, isTrue);
+    expect(photos?.uploadProgress, 0.4);
+    expect(photos?.hideAvatar, isTrue);
+  });
+
+  testWidgets('no tap while an upload runs', (tester) async {
+    when(() => bloc.state).thenReturn(
+      const ProfilePhotosState(uploading: true, progress: 0.1),
+    );
+    await pump(tester);
+
+    await tester.tap(find.text('avatar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Take a photo'), findsNothing);
+    verifyNever(() => bloc.add(any()));
+  });
+
+  testWidgets('"Photo updated" shows after an upload', (tester) async {
+    await pump(tester);
+
+    await emit(
+      tester,
+      const ProfilePhotosState(
+        outcome: PhotoOutcome.updated(),
+        outcomeSerial: 1,
+      ),
+    );
+
+    expect(find.text('Photo updated'), findsOneWidget);
+  });
+
+  testWidgets('"Photo removed" is told in a Snackbar', (tester) async {
+    await pump(tester);
+
+    await emit(
+      tester,
+      const ProfilePhotosState(
+        outcome: PhotoOutcome.removed(),
+        outcomeSerial: 1,
+      ),
+    );
+
+    expect(find.text('Photo removed'), findsOneWidget);
+  });
+
+  testWidgets('a too large photo names the reason and the old one stays', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await emit(
+      tester,
+      const ProfilePhotosState(
+        outcome: PhotoOutcome.failed(
+          PhotoTooLargeFailure(source: 't'),
+        ),
+        outcomeSerial: 1,
+      ),
+    );
+
+    expect(
+      find.text('The photo is larger than 10 MB. Choose a smaller one.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('denied access opens a full-screen state with Open settings', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await emit(
+      tester,
+      const ProfilePhotosState(
+        outcome: PhotoOutcome.accessDenied(),
+        outcomeSerial: 1,
+      ),
+    );
+
+    expect(find.text('Allow access'), findsWidgets);
+    await tester.tap(find.text('Open settings'));
+    await tester.pump();
+    expect(
+      lastEvent(),
+      const ProfilePhotosEvent.settingsRequested(),
+    );
+  });
+}

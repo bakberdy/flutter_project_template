@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -133,7 +134,7 @@ abstract class SharedLocalizations {
   /// No description provided for @errorSecureConnection.
   ///
   /// In en, this message translates to:
-  /// **'A secure connection could not be established.'**
+  /// **'A connection to the server could not be established.'**
   String get errorSecureConnection;
 
   /// No description provided for @errorInvalidResponse.
@@ -171,6 +172,54 @@ abstract class SharedLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Try again.'**
   String get errorUnknown;
+
+  /// Title of the failure alert and the full-screen failure page; the failure message is shown under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get failureTitle;
+
+  /// Accessible name of the main navigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Main navigation'**
+  String get shellMainNavigation;
+
+  /// Accessible name of the Settings icon button on the cover of the own profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get profileSettings;
+
+  /// Announced on a notification while it is unread, so unread is not shown by colour alone.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get notificationUnread;
+
+  /// Label of the debug-only button that opens the Talker log viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Talker'**
+  String get debugTalkerOpen;
+
+  /// Primary button of the guest wall: opens registration.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get registrationWallRegister;
+
+  /// Text button of the guest wall: opens sign-in for an existing account.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
+  String get registrationWallSignIn;
+
+  /// Link of the guest wall that opens the legal documents without sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents and rules'**
+  String get registrationWallDocuments;
 }
 
 class _SharedLocalizationsDelegate

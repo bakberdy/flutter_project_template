@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'core_navigation_bloc.dart';
@@ -9,6 +9,7 @@ part of 'core_navigation_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $CoreNavigationCommandCopyWith<CoreNavigationCommand> get copyWith => _$CoreNavi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CoreNavigationCommand&&(identical(other.id, id) || other.id == id));
+  final _this = this as CoreNavigationCommand;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CoreNavigationCommand&&(identical(other.id, _this.id) || other.id == _this.id));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id);
+int get hashCode {
+  final _this = this as CoreNavigationCommand;
+  return Object.hash(runtimeType,_this.id);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationCommand(id: $id)';
+  final _this = this as CoreNavigationCommand;
+  return 'CoreNavigationCommand(id: ${_this.id})';
 }
 
 
@@ -93,16 +99,18 @@ $PushNavigationCommandCopyWith<PushNavigationCommand> get copyWith => _$PushNavi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PushNavigationCommand&&(identical(other.id, id) || other.id == id)&&(identical(other.route, route) || other.route == route));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PushNavigationCommand&&(identical(other.id, id) || other.id == id)&&(identical(other.route, route) || other.route == route));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,route);
+int get hashCode {
+    return Object.hash(runtimeType,id,route);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationCommand.push(id: $id, route: $route)';
+    return 'CoreNavigationCommand.push(id: $id, route: $route)';
 }
 
 
@@ -162,16 +170,18 @@ $NavigatePathNavigationCommandCopyWith<NavigatePathNavigationCommand> get copyWi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigatePathNavigationCommand&&(identical(other.id, id) || other.id == id)&&(identical(other.path, path) || other.path == path)&&(identical(other.includePrefixMatches, includePrefixMatches) || other.includePrefixMatches == includePrefixMatches));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigatePathNavigationCommand&&(identical(other.id, id) || other.id == id)&&(identical(other.path, path) || other.path == path)&&(identical(other.includePrefixMatches, includePrefixMatches) || other.includePrefixMatches == includePrefixMatches));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,path,includePrefixMatches);
+int get hashCode {
+    return Object.hash(runtimeType,id,path,includePrefixMatches);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationCommand.navigatePath(id: $id, path: $path, includePrefixMatches: $includePrefixMatches)';
+    return 'CoreNavigationCommand.navigatePath(id: $id, path: $path, includePrefixMatches: $includePrefixMatches)';
 }
 
 
@@ -231,16 +241,18 @@ $ReplaceNavigationCommandCopyWith<ReplaceNavigationCommand> get copyWith => _$Re
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReplaceNavigationCommand&&(identical(other.id, id) || other.id == id)&&(identical(other.route, route) || other.route == route));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReplaceNavigationCommand&&(identical(other.id, id) || other.id == id)&&(identical(other.route, route) || other.route == route));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,route);
+int get hashCode {
+    return Object.hash(runtimeType,id,route);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationCommand.replace(id: $id, route: $route)';
+    return 'CoreNavigationCommand.replace(id: $id, route: $route)';
 }
 
 
@@ -283,7 +295,7 @@ as PageRouteInfo<dynamic>,
 
 
 class ReplaceAllNavigationCommand extends CoreNavigationCommand {
-  const ReplaceAllNavigationCommand({required this.id, required final  List<PageRouteInfo<dynamic>> routes}): _routes = routes,super._();
+  const ReplaceAllNavigationCommand({required this.id, required  List<PageRouteInfo<dynamic>> routes}): _routes = routes,super._();
   
 
 @override final  int id;
@@ -305,16 +317,18 @@ $ReplaceAllNavigationCommandCopyWith<ReplaceAllNavigationCommand> get copyWith =
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReplaceAllNavigationCommand&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other._routes, _routes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReplaceAllNavigationCommand&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.routes, _routes));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,const DeepCollectionEquality().hash(_routes));
+int get hashCode {
+    return Object.hash(runtimeType,id,const DeepCollectionEquality().hash(_routes));
+}
 
 @override
 String toString() {
-  return 'CoreNavigationCommand.replaceAll(id: $id, routes: $routes)';
+    return 'CoreNavigationCommand.replaceAll(id: $id, routes: $routes)';
 }
 
 
@@ -373,16 +387,18 @@ $PopNavigationCommandCopyWith<PopNavigationCommand> get copyWith => _$PopNavigat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PopNavigationCommand&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.result, result));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PopNavigationCommand&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.result, result));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,const DeepCollectionEquality().hash(result));
+int get hashCode {
+    return Object.hash(runtimeType,id,const DeepCollectionEquality().hash(result));
+}
 
 @override
 String toString() {
-  return 'CoreNavigationCommand.pop(id: $id, result: $result)';
+    return 'CoreNavigationCommand.pop(id: $id, result: $result)';
 }
 
 
@@ -440,16 +456,18 @@ $PopUntilNavigationCommandCopyWith<PopUntilNavigationCommand> get copyWith => _$
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PopUntilNavigationCommand&&(identical(other.id, id) || other.id == id)&&(identical(other.route, route) || other.route == route));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PopUntilNavigationCommand&&(identical(other.id, id) || other.id == id)&&(identical(other.route, route) || other.route == route));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,route);
+int get hashCode {
+    return Object.hash(runtimeType,id,route);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationCommand.popUntil(id: $id, route: $route)';
+    return 'CoreNavigationCommand.popUntil(id: $id, route: $route)';
 }
 
 
@@ -508,16 +526,18 @@ $OpenDeepLinkNavigationCommandCopyWith<OpenDeepLinkNavigationCommand> get copyWi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OpenDeepLinkNavigationCommand&&(identical(other.id, id) || other.id == id)&&(identical(other.uri, uri) || other.uri == uri));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OpenDeepLinkNavigationCommand&&(identical(other.id, id) || other.id == id)&&(identical(other.uri, uri) || other.uri == uri));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,uri);
+int get hashCode {
+    return Object.hash(runtimeType,id,uri);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationCommand.openDeepLink(id: $id, uri: $uri)';
+    return 'CoreNavigationCommand.openDeepLink(id: $id, uri: $uri)';
 }
 
 
@@ -575,16 +595,18 @@ $LoggedOutNavigationCommandCopyWith<LoggedOutNavigationCommand> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoggedOutNavigationCommand&&(identical(other.id, id) || other.id == id));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LoggedOutNavigationCommand&&(identical(other.id, id) || other.id == id));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id);
+int get hashCode {
+    return Object.hash(runtimeType,id);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationCommand.loggedOut(id: $id)';
+    return 'CoreNavigationCommand.loggedOut(id: $id)';
 }
 
 
@@ -641,16 +663,18 @@ $AuthenticatedNavigationCommandCopyWith<AuthenticatedNavigationCommand> get copy
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatedNavigationCommand&&(identical(other.id, id) || other.id == id));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatedNavigationCommand&&(identical(other.id, id) || other.id == id));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id);
+int get hashCode {
+    return Object.hash(runtimeType,id);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationCommand.authenticated(id: $id)';
+    return 'CoreNavigationCommand.authenticated(id: $id)';
 }
 
 
@@ -707,16 +731,18 @@ $RefreshUserNavigationCommandCopyWith<RefreshUserNavigationCommand> get copyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RefreshUserNavigationCommand&&(identical(other.id, id) || other.id == id));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RefreshUserNavigationCommand&&(identical(other.id, id) || other.id == id));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id);
+int get hashCode {
+    return Object.hash(runtimeType,id);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationCommand.refreshUser(id: $id)';
+    return 'CoreNavigationCommand.refreshUser(id: $id)';
 }
 
 
@@ -763,7 +789,7 @@ mixin _$CoreNavigationEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CoreNavigationEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CoreNavigationEvent);
 }
 
 
@@ -772,7 +798,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'CoreNavigationEvent()';
+    return 'CoreNavigationEvent()';
 }
 
 
@@ -804,16 +830,18 @@ _$PushRequestedCopyWith<_PushRequested> get copyWith => __$PushRequestedCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PushRequested&&(identical(other.route, route) || other.route == route));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PushRequested&&(identical(other.route, route) || other.route == route));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,route);
+int get hashCode {
+    return Object.hash(runtimeType,route);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationEvent.push(route: $route)';
+    return 'CoreNavigationEvent.push(route: $route)';
 }
 
 
@@ -871,16 +899,18 @@ _$NavigatePathRequestedCopyWith<_NavigatePathRequested> get copyWith => __$Navig
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigatePathRequested&&(identical(other.path, path) || other.path == path)&&(identical(other.includePrefixMatches, includePrefixMatches) || other.includePrefixMatches == includePrefixMatches));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigatePathRequested&&(identical(other.path, path) || other.path == path)&&(identical(other.includePrefixMatches, includePrefixMatches) || other.includePrefixMatches == includePrefixMatches));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,path,includePrefixMatches);
+int get hashCode {
+    return Object.hash(runtimeType,path,includePrefixMatches);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationEvent.navigatePath(path: $path, includePrefixMatches: $includePrefixMatches)';
+    return 'CoreNavigationEvent.navigatePath(path: $path, includePrefixMatches: $includePrefixMatches)';
 }
 
 
@@ -938,16 +968,18 @@ _$ReplaceRequestedCopyWith<_ReplaceRequested> get copyWith => __$ReplaceRequeste
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReplaceRequested&&(identical(other.route, route) || other.route == route));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReplaceRequested&&(identical(other.route, route) || other.route == route));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,route);
+int get hashCode {
+    return Object.hash(runtimeType,route);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationEvent.replace(route: $route)';
+    return 'CoreNavigationEvent.replace(route: $route)';
 }
 
 
@@ -989,7 +1021,7 @@ as PageRouteInfo<dynamic>,
 
 
 class _ReplaceAllRequested implements CoreNavigationEvent {
-  const _ReplaceAllRequested(final  List<PageRouteInfo<dynamic>> routes): _routes = routes;
+  const _ReplaceAllRequested( List<PageRouteInfo<dynamic>> routes): _routes = routes;
   
 
  final  List<PageRouteInfo<dynamic>> _routes;
@@ -1010,16 +1042,18 @@ _$ReplaceAllRequestedCopyWith<_ReplaceAllRequested> get copyWith => __$ReplaceAl
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReplaceAllRequested&&const DeepCollectionEquality().equals(other._routes, _routes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReplaceAllRequested&&const DeepCollectionEquality().equals(other.routes, _routes));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_routes));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_routes));
+}
 
 @override
 String toString() {
-  return 'CoreNavigationEvent.replaceAll(routes: $routes)';
+    return 'CoreNavigationEvent.replaceAll(routes: $routes)';
 }
 
 
@@ -1076,16 +1110,18 @@ _$PopRequestedCopyWith<_PopRequested> get copyWith => __$PopRequestedCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PopRequested&&const DeepCollectionEquality().equals(other.result, result));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PopRequested&&const DeepCollectionEquality().equals(other.result, result));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(result));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(result));
+}
 
 @override
 String toString() {
-  return 'CoreNavigationEvent.pop(result: $result)';
+    return 'CoreNavigationEvent.pop(result: $result)';
 }
 
 
@@ -1141,16 +1177,18 @@ _$PopUntilRequestedCopyWith<_PopUntilRequested> get copyWith => __$PopUntilReque
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PopUntilRequested&&(identical(other.route, route) || other.route == route));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PopUntilRequested&&(identical(other.route, route) || other.route == route));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,route);
+int get hashCode {
+    return Object.hash(runtimeType,route);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationEvent.popUntil(route: $route)';
+    return 'CoreNavigationEvent.popUntil(route: $route)';
 }
 
 
@@ -1207,16 +1245,18 @@ _$DeepLinkReceivedCopyWith<_DeepLinkReceived> get copyWith => __$DeepLinkReceive
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeepLinkReceived&&(identical(other.uri, uri) || other.uri == uri));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeepLinkReceived&&(identical(other.uri, uri) || other.uri == uri));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,uri);
+int get hashCode {
+    return Object.hash(runtimeType,uri);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationEvent.deepLinkReceived(uri: $uri)';
+    return 'CoreNavigationEvent.deepLinkReceived(uri: $uri)';
 }
 
 
@@ -1273,16 +1313,18 @@ _$CommandHandledCopyWith<_CommandHandled> get copyWith => __$CommandHandledCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommandHandled&&(identical(other.commandId, commandId) || other.commandId == commandId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommandHandled&&(identical(other.commandId, commandId) || other.commandId == commandId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,commandId);
+int get hashCode {
+    return Object.hash(runtimeType,commandId);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationEvent.commandHandled(commandId: $commandId)';
+    return 'CoreNavigationEvent.commandHandled(commandId: $commandId)';
 }
 
 
@@ -1334,7 +1376,7 @@ class _AuthenticatedRequested implements CoreNavigationEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthenticatedRequested);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthenticatedRequested);
 }
 
 
@@ -1343,7 +1385,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'CoreNavigationEvent.authenticated()';
+    return 'CoreNavigationEvent.authenticated()';
 }
 
 
@@ -1366,7 +1408,7 @@ class _LoggedOutRequested implements CoreNavigationEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoggedOutRequested);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoggedOutRequested);
 }
 
 
@@ -1375,7 +1417,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'CoreNavigationEvent.loggedOut()';
+    return 'CoreNavigationEvent.loggedOut()';
 }
 
 
@@ -1398,7 +1440,7 @@ class _RefreshUserRequested implements CoreNavigationEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RefreshUserRequested);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RefreshUserRequested);
 }
 
 
@@ -1407,7 +1449,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'CoreNavigationEvent.refreshUser()';
+    return 'CoreNavigationEvent.refreshUser()';
 }
 
 
@@ -1420,7 +1462,7 @@ String toString() {
 
 
 class _StackSynchronized implements CoreNavigationEvent {
-  const _StackSynchronized(final  List<PageRouteInfo<dynamic>> stack): _stack = stack;
+  const _StackSynchronized( List<PageRouteInfo<dynamic>> stack): _stack = stack;
   
 
  final  List<PageRouteInfo<dynamic>> _stack;
@@ -1441,16 +1483,18 @@ _$StackSynchronizedCopyWith<_StackSynchronized> get copyWith => __$StackSynchron
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StackSynchronized&&const DeepCollectionEquality().equals(other._stack, _stack));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StackSynchronized&&const DeepCollectionEquality().equals(other.stack, _stack));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_stack));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_stack));
+}
 
 @override
 String toString() {
-  return 'CoreNavigationEvent.stackSynchronized(stack: $stack)';
+    return 'CoreNavigationEvent.stackSynchronized(stack: $stack)';
 }
 
 
@@ -1502,16 +1546,21 @@ $CoreNavigationStateCopyWith<CoreNavigationState> get copyWith => _$CoreNavigati
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CoreNavigationState&&const DeepCollectionEquality().equals(other.stack, stack)&&const DeepCollectionEquality().equals(other.pendingCommands, pendingCommands)&&(identical(other.lastDeepLink, lastDeepLink) || other.lastDeepLink == lastDeepLink));
+  final _this = this as CoreNavigationState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CoreNavigationState&&const DeepCollectionEquality().equals(other.stack, _this.stack)&&const DeepCollectionEquality().equals(other.pendingCommands, _this.pendingCommands)&&(identical(other.lastDeepLink, _this.lastDeepLink) || other.lastDeepLink == _this.lastDeepLink));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(stack),const DeepCollectionEquality().hash(pendingCommands),lastDeepLink);
+int get hashCode {
+  final _this = this as CoreNavigationState;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.stack),const DeepCollectionEquality().hash(_this.pendingCommands),_this.lastDeepLink);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationState(stack: $stack, pendingCommands: $pendingCommands, lastDeepLink: $lastDeepLink)';
+  final _this = this as CoreNavigationState;
+  return 'CoreNavigationState(stack: ${_this.stack}, pendingCommands: ${_this.pendingCommands}, lastDeepLink: ${_this.lastDeepLink})';
 }
 
 
@@ -1540,7 +1589,7 @@ class _$CoreNavigationStateCopyWithImpl<$Res>
 /// Create a copy of CoreNavigationState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? stack = null,Object? pendingCommands = null,Object? lastDeepLink = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(CoreNavigationState(
 stack: null == stack ? _self.stack : stack // ignore: cast_nullable_to_non_nullable
 as List<PageRouteInfo<dynamic>>,pendingCommands: null == pendingCommands ? _self.pendingCommands : pendingCommands // ignore: cast_nullable_to_non_nullable
 as List<CoreNavigationCommand>,lastDeepLink: freezed == lastDeepLink ? _self.lastDeepLink : lastDeepLink // ignore: cast_nullable_to_non_nullable
@@ -1556,7 +1605,7 @@ as Uri?,
 
 
 class _CoreNavigationState implements CoreNavigationState {
-  const _CoreNavigationState({final  List<PageRouteInfo<dynamic>> stack = const <PageRouteInfo<dynamic>>[], final  List<CoreNavigationCommand> pendingCommands = const <CoreNavigationCommand>[], this.lastDeepLink}): _stack = stack,_pendingCommands = pendingCommands;
+  const _CoreNavigationState({ List<PageRouteInfo<dynamic>> stack = const <PageRouteInfo<dynamic>>[],  List<CoreNavigationCommand> pendingCommands = const <CoreNavigationCommand>[], this.lastDeepLink}): _stack = stack,_pendingCommands = pendingCommands;
   
 
  final  List<PageRouteInfo<dynamic>> _stack;
@@ -1585,16 +1634,18 @@ _$CoreNavigationStateCopyWith<_CoreNavigationState> get copyWith => __$CoreNavig
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CoreNavigationState&&const DeepCollectionEquality().equals(other._stack, _stack)&&const DeepCollectionEquality().equals(other._pendingCommands, _pendingCommands)&&(identical(other.lastDeepLink, lastDeepLink) || other.lastDeepLink == lastDeepLink));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CoreNavigationState&&const DeepCollectionEquality().equals(other.stack, _stack)&&const DeepCollectionEquality().equals(other.pendingCommands, _pendingCommands)&&(identical(other.lastDeepLink, lastDeepLink) || other.lastDeepLink == lastDeepLink));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_stack),const DeepCollectionEquality().hash(_pendingCommands),lastDeepLink);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_stack),const DeepCollectionEquality().hash(_pendingCommands),lastDeepLink);
+}
 
 @override
 String toString() {
-  return 'CoreNavigationState(stack: $stack, pendingCommands: $pendingCommands, lastDeepLink: $lastDeepLink)';
+    return 'CoreNavigationState(stack: $stack, pendingCommands: $pendingCommands, lastDeepLink: $lastDeepLink)';
 }
 
 

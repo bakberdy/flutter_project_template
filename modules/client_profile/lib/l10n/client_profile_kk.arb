@@ -1,55 +1,13 @@
 {
   "@@locale": "kk",
-  "logout": "Шығу",
   "dismiss": "Жабу",
-  "profileAvatarActionChange": "Аватарды өзгерту",
-  "profileAvatarActionRemove": "Аватарды жою",
-  "profileAvatarActionView": "Аватарды көру",
-  "profileEditFullNameLabel": "Толық аты",
   "profileEditDiscardChanges": "Сақтамай шығу",
   "profileEditDiscardChangesMessage": "Профильдегі өзгерістер әлі сақталған жоқ.",
   "profileEditDiscardChangesTitle": "Сақтамай шығасыз ба?",
-  "profileEditInvalidOtpMessage": "Код сәйкес келмеді. Тексеріп, қайта енгізіңіз.",
-  "profileEditLogout": "Шығу",
-  "profileEditLogoutDialogMessage": "Аккаунтқа қайта кіру үшін қайта авторизациядан өту қажет болады.",
-  "profileEditLogoutDialogTitle": "Шығу керек пе?",
-  "profileEditOtpBottomSheetDescription": "{phoneNumber} нөміріне 6 таңбалы код жібердік. Нөмірді растау үшін сол кодты енгізіңіз.",
-  "@profileEditOtpBottomSheetDescription": {
-    "placeholders": {
-      "phoneNumber": {
-        "type": "String"
-      }
-    }
-  },
-  "profileEditOtpBottomSheetTitle": "Растау кодын енгізіңіз",
-  "profileEditPhoneNumberLabel": "Телефон нөмірі",
-  "profileEditPhoneNumberInvalidFormatMessage": "Телефон нөмірінің 10 санын енгізіңіз.",
-  "profileEditPhoneVerificationPrompt": "Телефон нөмірі расталмаған",
-  "profileEditPhoneVerificationRequestMessage": "{phoneNumber} нөміріне код жіберу керек пе?",
-  "@profileEditPhoneVerificationRequestMessage": {
-    "placeholders": {
-      "phoneNumber": {
-        "type": "String"
-      }
-    }
-  },
-  "profileEditPhoneVerificationRequestTitle": "Телефон нөмірін растау",
-  "profileEditPhoneVerificationSendCode": "Жіберу",
-  "profileEditPhoneVerified": "Расталды",
-  "profileEditRemoveAccount": "Аккаунтты жою",
-  "profileEditRemoveAccountDialogMessage": "Аккаунтты жоюға сұрау жіберіледі, содан кейін жүйеден шығасыз.",
-  "profileEditRemoveAccountDialogTitle": "Аккаунтты жою керек пе?",
-  "profileEditSaveChanges": "Өзгерістерді сақтау",
   "profileEditTitle": "Профильді өңдеу",
-  "profileEditVerifyNow": "Растау",
-  "profileSavedSuccessMessage": "Профиль сәтті сақталды",
-  "revokeAllSessions": "Барлық сеанстарды алып тастау",
-  "revokeAllSessionsDialogMessage": "Барлық құрылғыларға қайта кіру қажет болады.",
-  "revokeAllSessionsDialogTitle": "Барлық сеанстар алып тасталсын ба?",
-  "revokeSession": "Алып тастау",
-  "revokeSessionDialogMessage": "Бұл құрылғыға қайта кіру қажет болады.",
-  "revokeSessionDialogTitle": "Бұл сеанс алып тасталсын ба?",
-  "sessionsListEmptyTitle": "Әзірше сеанстар жоқ",
+  "revokeSession": "Сеансты аяқтау",
+  "revokeSessionDialogMessage": "Ол құрылғыда қайта кіру керек болады.",
+  "revokeSessionDialogTitle": "Бұл сеанс аяқталсын ба?",
   "sessionsRetry": "Қайталау",
   "sessionsSessionLastActive": "Соңғы белсенділік: {formatted}",
   "@sessionsSessionLastActive": {
@@ -59,11 +17,162 @@
       }
     }
   },
-  "sessionsTitle": "Сеанстар",
-  "userBlockedMessage": "Аккаунтыңыз бұғатталған. Бұл қате деп ойласаңыз, қолдау қызметіне хабарласыңыз.",
-  "userBlockedTitle": "Аккаунт бұғатталған",
-  "userDeletionRequestedMessage": "Аккаунтты жою сұрауы өңделіп жатыр. Жою аяқталғанша қолданбаға кіру мүмкін емес.",
-  "userDeletionRequestedTitle": "Жою сұралды",
+  "sessionsTitle": "Құрылғылар",
+  "accountRestrictedSuspendedTitle": "Аккаунтыңыз тоқтатылды",
+  "accountRestrictedBannedTitle": "Аккаунтыңыз бұғатталды",
+  "accountRestrictedUntil": "{date} дейін тоқтатылды",
+  "@accountRestrictedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd"
+      }
+    }
+  },
+  "accountRestrictedCheckAgain": "Қайта тексеру",
+  "accountRestrictedSignOut": "Шығу",
+  "userDeletionRequestedTitle": "Аккаунт жоюды күтіп тұр",
+  "userDeletionRequestedMessage": "Бұл аккаунт жоюға жоспарланған, сондықтан оған кіру мүмкін емес.",
+  "userDeletionRequestedDueOn": "Ол {date} жойылады.",
+  "@userDeletionRequestedDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd"
+      }
+    }
+  },
+  "userDeletionBackToApp": "Қолданбаға оралу",
+  "userDeletionSignOut": "Шығу",
   "userDeletedTitle": "Аккаунтыңыз жойылды",
-  "userDeletedMessage": "Бұл аккаунт біржола жойылды. Жалғастыру үшін басқа аккаунтпен кіріңіз."
+  "userDeletedMessage": "Бұл аккаунт біржола жойылды. Жалғастыру үшін басқа аккаунтпен кіріңіз.",
+  "ownProfileLoadingTitle": "Профиліңіз жүктелуде",
+  "ownProfileLoadingDescription": "Бір сәт күте тұрыңыз.",
+  "ownProfileErrorTitle": "Профиль жүктелмеді",
+  "ownProfileOfflineTitle": "Байланыс жоқ",
+  "ownProfileOfflineDescription": "Интернетке қосылып, қайталап көріңіз.",
+  "ownProfileRetry": "Қайталау",
+  "profileEditorSaved": "Сақталды",
+  "profileEditorNameLabel": "Аты",
+  "profileEditorNameHelper": "{min}–{max} таңба",
+  "profileEditorNameTooShort": "Аты кемінде {min} таңбадан тұруы керек",
+  "profileEditorNameTooLong": "Аты көбі {max} таңбадан тұруы керек",
+  "profileEditorNameInvalid": "Аты {min}–{max} таңбадан тұруы керек",
+  "profileEditorNameNotAllowed": "Бұл атты пайдалануға болмайды. Басқасын таңдаңыз.",
+  "photoSheetAvatarTitle": "Профиль суреті",
+  "photoChange": "Суретті өзгерту",
+  "photoRemove": "Суретті жою",
+  "photoEditorTitle": "Суретті қию",
+  "photoUpdated": "Сурет жаңартылды",
+  "photoRemoved": "Сурет жойылды",
+  "photoErrorTooLarge": "Сурет 10 МБ-тан үлкен. Кішірек файл таңдаңыз.",
+  "photoErrorFormat": "JPEG, PNG немесе HEIC форматындағы суретті пайдаланыңыз.",
+  "photoAccessTitle": "Рұқсат беріңіз",
+  "photoAccessDescription": "Профиль суретін қою үшін қолданбаға суреттерге немесе камераға қол жеткізу керек. Профиль өзгерген жоқ.",
+  "photoAccessOpenSettings": "Параметрлерді ашу",
+  "sessionsThisDevice": "Осы құрылғы",
+  "sessionsPlatformIos": "iOS",
+  "sessionsPlatformAndroid": "Android",
+  "sessionsOthersEmptyTitle": "Басқа құрылғылар жоқ",
+  "sessionsOthersEmptyDescription": "Сіз тек осы құрылғыда кірдіңіз.",
+  "revokeOthers": "Барлық басқа құрылғылардан шығу",
+  "revokeOthersDialogTitle": "Барлық басқа құрылғылардан шығасыз ба?",
+  "revokeOthersDialogMessage": "Басқа құрылғыларда қайта кіру керек болады. Мұнда аккаунтта қаласыз.",
+  "revokeCurrentDialogTitle": "Осы құрылғыдан шығасыз ба?",
+  "revokeCurrentDialogMessage": "Осы құрылғыда қайта кіру керек болады.",
+  "sessionsOfflineTitle": "Байланыс жоқ",
+  "sessionsErrorTitle": "Құрылғыларды жүктеу мүмкін болмады",
+  "deleteAccountTitle": "Аккаунтты жою",
+  "deleteAccountHeadline": "Аккаунтты жою керек пе?",
+  "deleteAccountIntro": "Жалғастырмас бұрын не болатынын біліп алыңыз:",
+  "deleteAccountErasure": "Жеке деректеріңіз ең кеш дегенде {days} күн ішінде жойылады. Сіз бірден шығасыз және қайта кіре алмайсыз.",
+  "deleteAccountDeletedUser": "Профиль, сурет және құрылғылар тізімі жойылады.",
+  "deleteAccountAction": "Аккаунтты жою",
+  "deleteAccountDialogTitle": "Аккаунтты жою керек пе?",
+  "deleteAccountDialogMessage": "Мұны болдырмау мүмкін емес.",
+  "deleteAccountConfirm": "Аккаунтты жою",
+  "deleteAccountLoadingTitle": "Аккаунт тексерілуде",
+  "deleteAccountErrorTitle": "Мәліметтерді жүктеу мүмкін болмады",
+  "dataExportTitle": "Деректерімді жүктеу",
+  "dataExportIntro": "Деректеріңіздің көшірмесін алуға болады. Көшірме файл болып дайындалады, бұл біраз уақыт алуы мүмкін.",
+  "dataExportPreparing": "Дайындалуда. Сұратылды: {requested}; ең кеш {due} дейін дайын болады.",
+  "dataExportReady": "Дайын. {expires} дейін жүктеп алуға болады.",
+  "dataExportExpired": "Сілтеменің мерзімі аяқталды. Жаңа көшірме сұратуға болады.",
+  "dataExportNextRequest": "{when} кейін қайта сұратуға болады.",
+  "dataExportRequest": "Көшірме сұрату",
+  "dataExportRequestNew": "Жаңа көшірме сұрату",
+  "dataExportRefresh": "Күйді жаңарту",
+  "dataExportDownload": "Жүктеу",
+  "dataExportLoadingTitle": "Деректер көшірмесі тексерілуде",
+  "dataExportErrorTitle": "Күйді жүктеу мүмкін болмады",
+  "profileEditorCancel": "Бас тарту",
+  "profileEditorDone": "Дайын",
+  "dataExportContentsHeader": "Файлда не болады",
+  "dataExportContentProfile": "Профиль және аккаунт деректері",
+  "dataExportContentsFooter": "Файлда басқа адамдардың деректері болмайды.",
+  "profileWallTitle": "Профиліңізді жасаңыз",
+  "@profileWallTitle": {
+    "description": "Title of the guest wall of the profile tab."
+  },
+  "profileWallDescription": "Профильмен қолданбаны өзіңізге бейімдеп, деректеріңізді басқара аласыз.",
+  "@profileWallDescription": {
+    "description": "Description under the title of the guest wall of the profile tab."
+  },
+  "profileWallBenefitProfile": "Аты мен фотосы бар профиль",
+  "@profileWallBenefitProfile": {
+    "description": "What an account unlocks: a benefit row of the guest wall of the profile tab."
+  },
+  "profileWallBenefitSettings": "Баптаулар, келісімдер және деректер",
+  "@profileWallBenefitSettings": {
+    "description": "What an account unlocks: a benefit row of the guest wall of the profile tab."
+  },
+  "appVersionWithBuild": "Нұсқа {version} ({buildNumber})",
+  "@appVersionWithBuild": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "buildNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "appNameValue": "Қолданба: {appName}",
+  "@appNameValue": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "appPackageNameValue": "Пакет: {packageName}",
+  "@appPackageNameValue": {
+    "placeholders": {
+      "packageName": {
+        "type": "String"
+      }
+    }
+  },
+  "appBuildNumberValue": "Жинақ нөмірі: {buildNumber}",
+  "@appBuildNumberValue": {
+    "placeholders": {
+      "buildNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSettings": "Баптаулар",
+  "accountSignedInWithApple": "Apple арқылы кірдіңіз",
+  "accountSignedInWithGoogle": "Google арқылы кірдіңіз",
+  "accountEditProfile": "Профильді өзгерту",
+  "accountSignOut": "Шығу",
+  "accountSignOutDialogTitle": "Шығасыз ба?",
+  "accountSignOutDialogMessage": "Аккаунтты пайдалану үшін қайта кіру керек болады.",
+  "photoFromLibrary": "Галереядан таңдау",
+  "photoFromCamera": "Суретке түсіру",
+  "photoUploading": "Сурет жүктелуде, {percent}%",
+  "accountRestrictedMessage": "Аккаунтқа қол жеткізу қазір шектелген.",
+  "accountRestrictedContactSupport": "Қолдау қызметіне хабарласу",
+  "accountRestrictedContactFailed": "Байланысты ашу мүмкін болмады. Кейінірек қайталап көріңіз.",
+  "sessionsPlatformOther": "Басқа құрылғы"
 }

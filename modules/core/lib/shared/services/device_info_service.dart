@@ -26,7 +26,7 @@ class DeviceInfoService {
         );
       }
 
-      return switch (defaultTargetPlatform) {
+      return await switch (defaultTargetPlatform) {
         TargetPlatform.android => _androidInfo(appInfo),
         TargetPlatform.iOS => _iosInfo(appInfo),
         _ => AppDeviceInfo(

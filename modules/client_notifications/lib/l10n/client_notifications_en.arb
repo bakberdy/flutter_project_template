@@ -1,0 +1,47 @@
+{
+  "@@locale": "en",
+  "notificationsTitle": "Notifications",
+  "notificationsMarkAllRead": "Read all",
+  "notificationsToday": "Today",
+  "notificationsEarlier": "Earlier",
+  "notificationsEmptyTitle": "Nothing new yet",
+  "notificationsEmptyDescription": "Messages about the app and your account will show up here.",
+  "notificationsOfflineBanner": "No connection. Showing the last saved list.",
+  "notificationsLoadFailedTitle": "Could not load notifications",
+  "notificationsLoadFailedDescription": "Check your connection and try again.",
+  "notificationsRetry": "Try again",
+  "notificationsLoadMore": "Show more",
+  "notificationsMarkAllFailed": "Couldn't mark the notifications as read. Try again.",
+  "pushExplainTitle": "Turn on notifications",
+  "pushExplainMessage": "{appName} will let you know about important changes, even when the app is closed.",
+  "@pushExplainMessage": {
+    "description": "Explains push before the OS permission dialog; {appName} is the app name.",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "pushExplainEnable": "Turn on",
+  "pushExplainLater": "Not now",
+  "pushDeniedTitle": "Notifications are off",
+  "pushDeniedMessage": "You'll still find everything here. To get notifications on your phone, turn them on in the system settings.",
+  "pushDeniedOpenSettings": "Open settings",
+  "notificationSettingsTitle": "Notification settings",
+  "notificationSettingsOpen": "Notification settings",
+  "notificationSettingsSaveFailed": "Couldn't save the change. Try again.",
+  "notificationSettingsOptionalHeader": "You choose",
+  "notificationSettingsOptionalFooter": "A kind that is off sends no push and adds nothing to Notifications.",
+  "notificationSettingsLockedHeader": "Always on",
+  "notificationSettingsLockedFooter": "These are about the app and access to your account, so they stay on.",
+  "notificationSettingsAlwaysOn": "On",
+  "notificationKindSystem": "App messages",
+  "notificationKindSecurity": "Account access",
+  "notificationKindAccount": "Account",
+  "notificationKindGeneral": "Other",
+  "notificationsWallTitle": "Your notifications will be here",
+  "notificationsWallDescription": "After you sign in, messages about the app and your account will arrive here.",
+  "notificationsWallBenefitSystem": "News about the app",
+  "notificationsWallBenefitSecurity": "Alerts about sign-ins",
+  "notificationsWallBenefitAccount": "Changes to your account"
+}

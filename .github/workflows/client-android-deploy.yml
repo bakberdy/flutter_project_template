@@ -57,33 +57,24 @@ jobs:
           ANDROID_KEY_ALIAS_PRODUCTION: ${{ secrets.ANDROID_KEY_ALIAS_PRODUCTION }}
           ANDROID_KEY_PASSWORD_PRODUCTION: ${{ secrets.ANDROID_KEY_PASSWORD_PRODUCTION }}
           DEVELOPMENT_API_URL: ${{ secrets.DEVELOPMENT_API_URL }}
-          DEVELOPMENT_ENVIRONMENT: ${{ secrets.DEVELOPMENT_ENVIRONMENT }}
           DEVELOPMENT_ENABLE_LOGGING: ${{ secrets.DEVELOPMENT_ENABLE_LOGGING }}
           DEVELOPMENT_ENABLE_ANALYTICS: ${{ secrets.DEVELOPMENT_ENABLE_ANALYTICS }}
+          DEVELOPMENT_ANALYTICS_API_KEY: ${{ secrets.DEVELOPMENT_ANALYTICS_API_KEY }}
           DEVELOPMENT_ENABLE_CRASHLYTICS: ${{ secrets.DEVELOPMENT_ENABLE_CRASHLYTICS }}
-          DEVELOPMENT_CONNECT_TIMEOUT_SECONDS: ${{ secrets.DEVELOPMENT_CONNECT_TIMEOUT_SECONDS }}
-          DEVELOPMENT_RECEIVE_TIMEOUT_SECONDS: ${{ secrets.DEVELOPMENT_RECEIVE_TIMEOUT_SECONDS }}
-          DEVELOPMENT_SEND_TIMEOUT_SECONDS: ${{ secrets.DEVELOPMENT_SEND_TIMEOUT_SECONDS }}
           PRODUCTION_API_URL: ${{ secrets.PRODUCTION_API_URL }}
-          PRODUCTION_ENVIRONMENT: ${{ secrets.PRODUCTION_ENVIRONMENT }}
           PRODUCTION_ENABLE_LOGGING: ${{ secrets.PRODUCTION_ENABLE_LOGGING }}
           PRODUCTION_ENABLE_ANALYTICS: ${{ secrets.PRODUCTION_ENABLE_ANALYTICS }}
+          PRODUCTION_ANALYTICS_API_KEY: ${{ secrets.PRODUCTION_ANALYTICS_API_KEY }}
           PRODUCTION_ENABLE_CRASHLYTICS: ${{ secrets.PRODUCTION_ENABLE_CRASHLYTICS }}
-          PRODUCTION_CONNECT_TIMEOUT_SECONDS: ${{ secrets.PRODUCTION_CONNECT_TIMEOUT_SECONDS }}
-          PRODUCTION_RECEIVE_TIMEOUT_SECONDS: ${{ secrets.PRODUCTION_RECEIVE_TIMEOUT_SECONDS }}
-          PRODUCTION_SEND_TIMEOUT_SECONDS: ${{ secrets.PRODUCTION_SEND_TIMEOUT_SECONDS }}
         run: |
           set -euo pipefail
           rc=0
           config_keys=(
             API_URL
-            ENVIRONMENT
             ENABLE_LOGGING
             ENABLE_ANALYTICS
+            ANALYTICS_API_KEY
             ENABLE_CRASHLYTICS
-            CONNECT_TIMEOUT_SECONDS
-            RECEIVE_TIMEOUT_SECONDS
-            SEND_TIMEOUT_SECONDS
           )
 
           check_build_config() {
@@ -92,7 +83,7 @@ jobs:
             for key in "${config_keys[@]}"; do
               local name="${prefix}_${key}"
               if [ -z "${!name}" ]; then
-                echo "::error::For flavor ${flavor}, secret ${name} is required (build config; see config/config.example.json)."
+                echo "::error::For flavor ${flavor}, secret ${name} is required (build config; see config/env/client/config.example.json)."
                 rc=1
               fi
             done
@@ -163,9 +154,12 @@ jobs:
         run: |
           set -euo pipefail
           case "${FLAVOR}" in
-            production)  PKG="com.bakberdi.template" ;;
-            development) PKG="com.bakberdi.template.development" ;;
+            production|development) ;;
+            *) echo "::error::Invalid flavor '${FLAVOR}'."; exit 1 ;;
           esac
+          IDENTITY="config/brand/client/${FLAVOR}/app_identity.xcconfig"
+          PKG=$(sed -nE 's/^PRODUCT_BUNDLE_IDENTIFIER[[:space:]]*=[[:space:]]*(.*[^[:space:]])[[:space:]]*$/\1/p' "${IDENTITY}")
+          if [ -z "${PKG}" ]; then echo "::error::PRODUCT_BUNDLE_IDENTIFIER is missing in ${IDENTITY}."; exit 1; fi
           echo "package_name=${PKG}" >> "${GITHUB_OUTPUT}"
 
       - name: Parse version from pubspec.yaml
@@ -230,32 +224,23 @@ jobs:
         env:
           FLAVOR: ${{ inputs.flavor }}
           DEVELOPMENT_API_URL: ${{ secrets.DEVELOPMENT_API_URL }}
-          DEVELOPMENT_ENVIRONMENT: ${{ secrets.DEVELOPMENT_ENVIRONMENT }}
           DEVELOPMENT_ENABLE_LOGGING: ${{ secrets.DEVELOPMENT_ENABLE_LOGGING }}
           DEVELOPMENT_ENABLE_ANALYTICS: ${{ secrets.DEVELOPMENT_ENABLE_ANALYTICS }}
+          DEVELOPMENT_ANALYTICS_API_KEY: ${{ secrets.DEVELOPMENT_ANALYTICS_API_KEY }}
           DEVELOPMENT_ENABLE_CRASHLYTICS: ${{ secrets.DEVELOPMENT_ENABLE_CRASHLYTICS }}
-          DEVELOPMENT_CONNECT_TIMEOUT_SECONDS: ${{ secrets.DEVELOPMENT_CONNECT_TIMEOUT_SECONDS }}
-          DEVELOPMENT_RECEIVE_TIMEOUT_SECONDS: ${{ secrets.DEVELOPMENT_RECEIVE_TIMEOUT_SECONDS }}
-          DEVELOPMENT_SEND_TIMEOUT_SECONDS: ${{ secrets.DEVELOPMENT_SEND_TIMEOUT_SECONDS }}
           PRODUCTION_API_URL: ${{ secrets.PRODUCTION_API_URL }}
-          PRODUCTION_ENVIRONMENT: ${{ secrets.PRODUCTION_ENVIRONMENT }}
           PRODUCTION_ENABLE_LOGGING: ${{ secrets.PRODUCTION_ENABLE_LOGGING }}
           PRODUCTION_ENABLE_ANALYTICS: ${{ secrets.PRODUCTION_ENABLE_ANALYTICS }}
+          PRODUCTION_ANALYTICS_API_KEY: ${{ secrets.PRODUCTION_ANALYTICS_API_KEY }}
           PRODUCTION_ENABLE_CRASHLYTICS: ${{ secrets.PRODUCTION_ENABLE_CRASHLYTICS }}
-          PRODUCTION_CONNECT_TIMEOUT_SECONDS: ${{ secrets.PRODUCTION_CONNECT_TIMEOUT_SECONDS }}
-          PRODUCTION_RECEIVE_TIMEOUT_SECONDS: ${{ secrets.PRODUCTION_RECEIVE_TIMEOUT_SECONDS }}
-          PRODUCTION_SEND_TIMEOUT_SECONDS: ${{ secrets.PRODUCTION_SEND_TIMEOUT_SECONDS }}
         run: |
           set -euo pipefail
           config_keys=(
             API_URL
-            ENVIRONMENT
             ENABLE_LOGGING
             ENABLE_ANALYTICS
+            ANALYTICS_API_KEY
             ENABLE_CRASHLYTICS
-            CONNECT_TIMEOUT_SECONDS
-            RECEIVE_TIMEOUT_SECONDS
-            SEND_TIMEOUT_SECONDS
           )
           case "${FLAVOR}" in
             production)
@@ -270,6 +255,10 @@ jobs:
             env_name="${CFG_PREFIX}_${key}"
             dart_defines+=(--dart-define="${key}=${!env_name}")
           done
+          # Brand values are not secrets: one --dart-define per key from the committed brand file.
+          while IFS= read -r define; do
+            dart_defines+=(--dart-define="${define}")
+          done < <(jq -r 'to_entries[] | "\(.key)=\(.value)"' "config/brand/brand.${FLAVOR}.json")
           # Android versionCode must be <= 2100000000; GITHUB_RUN_ID can be larger. Last 5 decimal digits.
           RID="${GITHUB_RUN_ID:-0}"
           BN=$(( RID % 100000 ))

@@ -1,0 +1,22 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:client_app/app/localization/client_app_localization_x.dart';
+import 'package:design_system/design_system.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shared/shared.dart';
+
+/// The Home tab: the empty starting screen of the app.
+@RoutePage()
+class HomeTabScreen extends StatelessWidget {
+  const HomeTabScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => MainTabTickerMode(
+    child: SafeArea(
+      child: DsStateView(
+        title: context.l10n.homeTitle,
+        description: context.l10n.homeDescription,
+        illustration: StatusIllustration.empty,
+      ),
+    ),
+  );
+}

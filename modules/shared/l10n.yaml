@@ -4,3 +4,4 @@ output-dir: lib/gen/l10n
 output-localization-file: shared_localizations.dart
 output-class: SharedLocalizations
 nullable-getter: false
+header: "// ignore_for_file: deprecated_member_use"

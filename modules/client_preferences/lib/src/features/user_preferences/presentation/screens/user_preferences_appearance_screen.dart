@@ -3,8 +3,9 @@ import 'package:client_preferences/src/common/presentation/extensions/client_pre
 import 'package:client_preferences/src/features/user_preferences/presentation/blocs/theme/theme_bloc.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
 @RoutePage()
@@ -26,79 +27,46 @@ class UserPreferencesAppearanceScreen extends StatelessWidget
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(context.l10n.appearanceTitle)),
+        appBar: DsAppBar(title: context.l10n.appearanceTitle),
         body: SafeArea(
-          child: RadioGroup<UserTheme>(
-            groupValue: selectedThemeMode,
-            onChanged: (value) {
-              if (value != null) {
-                context.read<ThemeBloc>().setThemeMode(value);
-              }
-            },
-            child: BlocBuilder<ThemeBloc, ThemeState>(
-              builder: (context, state) {
-                return ListView(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: DesignSpacingTokens.sm,
+          child: BlocBuilder<ThemeBloc, ThemeState>(
+            // The selected row and every row while a change runs take no
+            // taps, so a request is never repeated or raced.
+            builder: (context, state) {
+              final loadingTheme = state.status.isLoading
+                  ? state.themeMode
+                  : null;
+              return ListView(
+                children: [
+                  DsListView(
+                    groups: [
+                      DsListGroup(
+                        children: [
+                          for (final (theme, title) in [
+                            (UserTheme.system, context.l10n.themeSystem),
+                            (UserTheme.light, context.l10n.themeLight),
+                            (UserTheme.dark, context.l10n.themeDark),
+                          ])
+                            DsSettingsRow(
+                              title: title,
+                              accessory: DsSettingsAccessory.check,
+                              selected: selectedThemeMode == theme,
+                              loading: loadingTheme == theme,
+                              onTap:
+                                  selectedThemeMode == theme ||
+                                      state.status.isLoading
+                                  ? null
+                                  : () => context
+                                        .read<ThemeBloc>()
+                                        .setThemeMode(theme),
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
-                  children: [
-                    BaseRadioListTile<UserTheme>(
-                      disableBottomRadius: true,
-                      title: context.l10n.themeSystem,
-                      value: UserTheme.system,
-                      icon: selectedThemeMode == UserTheme.system
-                          ? Icon(
-                              Icons.check,
-                              color: context.designColors.primary,
-                            )
-                          : null,
-                      loading:
-                          state.status.isLoading &&
-                          state.themeMode == UserTheme.system,
-                    ),
-                    const Divider(
-                      height: 1,
-                      indent: DesignSpacingTokens.lg,
-                      endIndent: DesignSpacingTokens.lg,
-                    ),
-                    BaseRadioListTile<UserTheme>(
-                      disableBottomRadius: true,
-                      disableTopRadius: true,
-                      title: context.l10n.themeLight,
-                      value: UserTheme.light,
-                      icon: selectedThemeMode == UserTheme.light
-                          ? Icon(
-                              Icons.check,
-                              color: context.designColors.primary,
-                            )
-                          : null,
-                      loading:
-                          state.status.isLoading &&
-                          state.themeMode == UserTheme.light,
-                    ),
-                    const Divider(
-                      height: 1,
-                      indent: DesignSpacingTokens.lg,
-                      endIndent: DesignSpacingTokens.lg,
-                    ),
-                    BaseRadioListTile<UserTheme>(
-                      disableTopRadius: true,
-                      title: context.l10n.themeDark,
-                      value: UserTheme.dark,
-                      icon: selectedThemeMode == UserTheme.dark
-                          ? Icon(
-                              Icons.check,
-                              color: context.designColors.primary,
-                            )
-                          : null,
-                      loading:
-                          state.status.isLoading &&
-                          state.themeMode == UserTheme.dark,
-                    ),
-                  ],
-                );
-              },
-            ),
+                ],
+              );
+            },
           ),
         ),
       ),

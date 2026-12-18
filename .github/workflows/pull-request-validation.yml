@@ -29,12 +29,53 @@ jobs:
     with:
       source_sha: ${{ github.event.pull_request.head.sha || github.sha }}
 
+  dummy-brand-scope:
+    name: Dummy Brand Scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      relevant: ${{ steps.scope.outputs.relevant }}
+    steps:
+      - name: Check out approved repository history
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Decide whether the dummy brand build can be affected
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          set -euo pipefail
+          # The build can only change with the brand files, the generator and
+          # its tools, the native files, the apps, the shared module
+          # (it reads BrandConfig), dependencies and the workflows.
+          pattern='^(config/|tool/|test/fixtures/brand/|Makefile$|pubspec\.(yaml|lock)$|\.github/|apps/|modules/shared/)|(^|/)(android|ios)/'
+          if git diff --name-only "${BASE_SHA}...HEAD" | grep -Eq "${pattern}"; then
+            echo "relevant=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "relevant=false" >> "${GITHUB_OUTPUT}"
+            echo "No change can affect the dummy brand build; it is skipped."
+          fi
+
+  dummy-brand:
+    name: Dummy Brand
+    needs: dummy-brand-scope
+    if: needs.dummy-brand-scope.outputs.relevant == 'true'
+    uses: ./.github/workflows/dummy-brand-check.yml
+    with:
+      source_sha: ${{ github.event.pull_request.head.sha || github.sha }}
+
   pull-request-gate:
     name: Pull Request Gate
     if: always()
     needs:
       - repository-checks
       - security-checks
+      - dummy-brand-scope
+      - dummy-brand
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -42,14 +83,32 @@ jobs:
         env:
           REPOSITORY_CHECKS_RESULT: ${{ needs.repository-checks.result }}
           SECURITY_CHECKS_RESULT: ${{ needs.security-checks.result }}
+          DUMMY_BRAND_SCOPE_RESULT: ${{ needs.dummy-brand-scope.result }}
+          DUMMY_BRAND_RELEVANT: ${{ needs.dummy-brand-scope.outputs.relevant }}
+          DUMMY_BRAND_RESULT: ${{ needs.dummy-brand.result }}
         run: |
           set -euo pipefail
+          # The dummy brand build runs only when a change can affect it. It
+          # may be skipped only when the scope job said so and succeeded.
+          if [[ "${DUMMY_BRAND_SCOPE_RESULT}" == "success" &&
+                "${DUMMY_BRAND_RELEVANT}" == "false" ]]; then
+            dummy_brand_ok=true
+            [[ "${DUMMY_BRAND_RESULT}" == "skipped" ]] || dummy_brand_ok=false
+          else
+            dummy_brand_ok=false
+            [[ "${DUMMY_BRAND_SCOPE_RESULT}" == "success" &&
+               "${DUMMY_BRAND_RESULT}" == "success" ]] && dummy_brand_ok=true
+          fi
+
           if [[ "${REPOSITORY_CHECKS_RESULT}" != "success" ||
-                "${SECURITY_CHECKS_RESULT}" != "success" ]]; then
+                "${SECURITY_CHECKS_RESULT}" != "success" ||
+                "${dummy_brand_ok}" != "true" ]]; then
             echo "::error::Mandatory pull request checks did not succeed."
             echo "Repository Checks: ${REPOSITORY_CHECKS_RESULT}"
             echo "Security Checks: ${SECURITY_CHECKS_RESULT}"
+            echo "Dummy Brand Scope: ${DUMMY_BRAND_SCOPE_RESULT} (relevant: ${DUMMY_BRAND_RELEVANT})"
+            echo "Dummy Brand: ${DUMMY_BRAND_RESULT}"
             exit 1
           fi
 
-          echo "All mandatory Client/Admin pull request checks succeeded."
+          echo "All mandatory pull request checks succeeded."

@@ -1,0 +1,7 @@
+# Reviewed false positives (generic-api-key). Each entry is one finding fingerprint.
+# Test code is excluded in .gitleaks.toml; these are outside test folders.
+# AGENTS.md quoting the name of a design token.
+756ba0c117eca852c3520b7b32a68bcd1d93ee96:AGENTS.md:generic-api-key:87
+# A sample token of a catalogue page that exists only in the first commit of
+# this history.
+8d7b8c49525893660a363e23627e5f69e137f043:apps/widgetbook/lib/src/product/common/product_events_places.dart:generic-api-key:88

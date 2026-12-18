@@ -1,5 +1,8 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'shared_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -26,7 +29,7 @@ class SharedLocalizationsEn extends SharedLocalizations {
 
   @override
   String get errorSecureConnection =>
-      'A secure connection could not be established.';
+      'A connection to the server could not be established.';
 
   @override
   String get errorInvalidResponse =>
@@ -47,4 +50,28 @@ class SharedLocalizationsEn extends SharedLocalizations {
 
   @override
   String get errorUnknown => 'Something went wrong. Try again.';
+
+  @override
+  String get failureTitle => 'Something went wrong';
+
+  @override
+  String get shellMainNavigation => 'Main navigation';
+
+  @override
+  String get profileSettings => 'Settings';
+
+  @override
+  String get notificationUnread => 'Unread';
+
+  @override
+  String get debugTalkerOpen => 'Open Talker';
+
+  @override
+  String get registrationWallRegister => 'Register';
+
+  @override
+  String get registrationWallSignIn => 'Already have an account? Sign in';
+
+  @override
+  String get registrationWallDocuments => 'Documents and rules';
 }

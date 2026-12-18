@@ -1,5 +1,8 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'shared_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -26,7 +29,7 @@ class SharedLocalizationsKk extends SharedLocalizations {
 
   @override
   String get errorSecureConnection =>
-      'Қауіпсіз байланыс орнату мүмкін болмады.';
+      'Сервермен байланыс орнату мүмкін болмады.';
 
   @override
   String get errorInvalidResponse => 'Сервер жауабын өңдеу мүмкін болмады.';
@@ -48,4 +51,28 @@ class SharedLocalizationsKk extends SharedLocalizations {
 
   @override
   String get errorUnknown => 'Бірдеңе дұрыс болмады. Қайталап көріңіз.';
+
+  @override
+  String get failureTitle => 'Бірдеңе дұрыс болмады';
+
+  @override
+  String get shellMainNavigation => 'Негізгі навигация';
+
+  @override
+  String get profileSettings => 'Баптаулар';
+
+  @override
+  String get notificationUnread => 'Оқылмаған';
+
+  @override
+  String get debugTalkerOpen => 'Talker ашу';
+
+  @override
+  String get registrationWallRegister => 'Тіркелу';
+
+  @override
+  String get registrationWallSignIn => 'Аккаунтыңыз бар ма? Кіру';
+
+  @override
+  String get registrationWallDocuments => 'Құжаттар мен ережелер';
 }

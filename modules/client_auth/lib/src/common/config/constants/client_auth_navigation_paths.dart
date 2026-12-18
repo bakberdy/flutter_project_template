@@ -1,5 +1,8 @@
 abstract final class ClientAuthNavigationPaths {
-  static const auth = 'auth';
-  static const email = 'email';
-  static const otp = 'otp';
+  static const phone = 'phone';
+  static const code = 'code';
+  static const registrationConsents = 'consents';
+  static const registrationProfile = 'profile';
+
+  static const phoneVerificationLink = 'link';
 }

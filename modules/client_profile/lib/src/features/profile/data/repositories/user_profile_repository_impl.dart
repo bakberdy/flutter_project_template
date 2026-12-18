@@ -1,3 +1,4 @@
+import 'package:client_profile/src/common/data/models/account_record.dart';
 import 'package:client_profile/src/features/profile/data/datasources/user_profile_remote_data_source.dart';
 import 'package:client_profile/src/features/profile/domain/repositories/user_profile_repository.dart';
 import 'package:core/core.dart';
@@ -13,117 +14,27 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   final TokenStorage _tokenStorage;
 
   @override
-  Future<bool> hasSession() => _tokenStorage.containsRefreshToken();
+  FutureEither<bool> hasSession() async {
+    try {
+      return Right(await _tokenStorage.containsRefreshToken());
+    } on Object {
+      return Left(UnknownFailure(source: '$runtimeType.hasSession'));
+    }
+  }
 
   @override
   FutureEither<User> getCurrentUser({ApiCancelToken? cancelToken}) async {
     try {
       return Right(
-        await _remoteDataSource.getCurrentUser(cancelToken: cancelToken),
+        (await _remoteDataSource.getCurrentUser(
+          cancelToken: cancelToken,
+        )).toUser(),
       );
     } on Exception catch (e) {
       if (e is ApiException && e.type == ApiExceptionType.cancel) {
         return Left(Failure.requestCancelled('$runtimeType.getCurrentUser'));
       }
       return Left(await e.toFailure(source: '$runtimeType.getCurrentUser'));
-    }
-  }
-
-  @override
-  FutureEither<UserProfile> getCurrentProfile() async {
-    try {
-      return Right(await _remoteDataSource.getCurrentProfile());
-    } on ApiException catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.getCurrentProfile'));
-    } on Exception catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.getCurrentProfile'));
-    }
-  }
-
-  @override
-  FutureEither<UserProfile> createProfile({
-    required String fullName,
-    UserPhoneNumber? phoneNumber,
-  }) async {
-    try {
-      return Right(
-        await _remoteDataSource.createProfile(
-          fullName: fullName,
-          phoneNumber: phoneNumber == null
-              ? null
-              : UserPhoneNumberModel.fromEntity(phoneNumber),
-        ),
-      );
-    } on ApiException catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.createProfile'));
-    } on Exception catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.createProfile'));
-    }
-  }
-
-  @override
-  FutureEither<UserProfile> updateProfile({
-    String? fullName,
-    UserPhoneNumber? phoneNumber,
-  }) async {
-    try {
-      return Right(
-        await _remoteDataSource.updateProfile(
-          fullName: fullName,
-          phoneNumber: phoneNumber == null
-              ? null
-              : UserPhoneNumberModel.fromEntity(phoneNumber),
-        ),
-      );
-    } on ApiException catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.updateProfile'));
-    } on Exception catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.updateProfile'));
-    }
-  }
-
-  @override
-  FutureEither<UserProfile> updateAvatar(
-    AppPickedFile avatar, {
-    ApiProgressCallback? onSendProgress,
-  }) async {
-    try {
-      return Right(
-        await _remoteDataSource.updateAvatar(
-          avatar,
-          onSendProgress: onSendProgress,
-        ),
-      );
-    } on ApiException catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.updateAvatar'));
-    } on Exception catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.updateAvatar'));
-    }
-  }
-
-  @override
-  FutureEither<UserProfile> removeAvatar() async {
-    try {
-      return Right(await _remoteDataSource.removeAvatar());
-    } on ApiException catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.removeAvatar'));
-    } on Exception catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.removeAvatar'));
-    }
-  }
-
-  @override
-  FutureEither<User> requestAccountDeletion() async {
-    try {
-      return Right(await _remoteDataSource.requestAccountDeletion());
-    } on ApiException catch (e) {
-      return Left(
-        await e.toFailure(source: '$runtimeType.requestAccountDeletion'),
-      );
-    } on Exception catch (e) {
-      return Left(
-        await e.toFailure(source: '$runtimeType.requestAccountDeletion'),
-      );
     }
   }
 
@@ -138,4 +49,17 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       await _tokenStorage.clearTokens();
     }
   }
+}
+
+extension on AccountRecord {
+  /// The restriction details are not part of the record: the profile use case
+  /// adds the held ones.
+  User toUser() => User(
+    id: userId,
+    email: '',
+    status: status,
+    isVerified: phoneVerified,
+    createdAt: createdAt,
+    displayName: displayName,
+  );
 }

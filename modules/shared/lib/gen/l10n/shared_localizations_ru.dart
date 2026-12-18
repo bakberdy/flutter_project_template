@@ -1,5 +1,8 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'shared_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -26,7 +29,7 @@ class SharedLocalizationsRu extends SharedLocalizations {
 
   @override
   String get errorSecureConnection =>
-      'Не удалось установить безопасное соединение.';
+      'Не удалось установить соединение с сервером.';
 
   @override
   String get errorInvalidResponse => 'Не удалось обработать ответ сервера.';
@@ -47,4 +50,28 @@ class SharedLocalizationsRu extends SharedLocalizations {
 
   @override
   String get errorUnknown => 'Что-то пошло не так. Попробуйте ещё раз.';
+
+  @override
+  String get failureTitle => 'Что-то пошло не так';
+
+  @override
+  String get shellMainNavigation => 'Основная навигация';
+
+  @override
+  String get profileSettings => 'Настройки';
+
+  @override
+  String get notificationUnread => 'Не прочитано';
+
+  @override
+  String get debugTalkerOpen => 'Открыть Talker';
+
+  @override
+  String get registrationWallRegister => 'Зарегистрироваться';
+
+  @override
+  String get registrationWallSignIn => 'Уже есть аккаунт? Войти';
+
+  @override
+  String get registrationWallDocuments => 'Документы и правила';
 }

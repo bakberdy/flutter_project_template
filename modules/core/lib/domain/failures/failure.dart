@@ -1,6 +1,5 @@
 import 'package:core/domain/failures/field_failure.dart';
 import 'package:equatable/equatable.dart';
-import 'package:freezed_annotation/freezed_annotation.dart';
 
 abstract class Failure extends Equatable {
   const Failure({
@@ -96,36 +95,71 @@ final class UnknownFailure extends Failure {
   });
 }
 
-class FailureDetails {
+/// What a backend error says about a failure, besides its message: how to
+/// present it, the stable [errorCode] clients branch on (never on message
+/// text) and the context values some errors carry. The app's
+/// `ApiErrorInterpreter` fills it from the answer.
+class FailureDetails extends Equatable {
   const FailureDetails({
     required this.statusCode,
     this.fieldErrors,
     this.type = FailureType.snackbar,
+    this.errorCode,
+    this.retryAt,
+    this.blockedUntil,
+    this.attemptsLeft,
+    this.deletionDueOn,
+    this.statusReason,
   });
 
   final int statusCode;
   final List<FieldFailure>? fieldErrors;
   final FailureType type;
+
+  /// Stable domain error code, for example `OTP_CODE_INVALID`.
+  final String? errorCode;
+
+  /// When the action may be retried (OTP limits, rate limits, cooldowns).
+  final DateTime? retryAt;
+
+  /// End of a suspension or block.
+  final DateTime? blockedUntil;
+
+  /// Attempts left after a wrong code.
+  final int? attemptsLeft;
+
+  /// Date the account will be deleted (a calendar date, no time).
+  final DateTime? deletionDueOn;
+
+  /// The localized reason of a suspension or ban.
+  final String? statusReason;
+
+  @override
+  List<Object?> get props => [
+    statusCode,
+    fieldErrors,
+    type,
+    errorCode,
+    retryAt,
+    blockedUntil,
+    attemptsLeft,
+    deletionDueOn,
+    statusReason,
+  ];
 }
 
 enum FailureType {
   //info
-  @JsonValue('snackbar')
   snackbar,
 
   //warning
-  @JsonValue('banner')
   banner,
-  @JsonValue('inline')
   inline,
 
   //critical
-  @JsonValue('alert')
   alert,
-  @JsonValue('full_screen')
   fullScreen,
 
   //no need to show
-  @JsonValue('silent')
   silent,
 }

@@ -1,14 +1,24 @@
+import 'package:core/api/models/account_state_report.dart';
+import 'package:core/api/session/session_refresher.dart';
 import 'package:core/api/storage/token_storage.dart';
-import 'package:core/utils/constants/api_constants.dart';
 import 'package:dio/dio.dart';
 
+/// Rotates the token pair with the app's [SessionRefresher] and keeps the
+/// storage consistent.
 class AuthTokenRefresher {
-  AuthTokenRefresher(this._dio, this._tokenStorage);
-
-  static const refreshPath = '/auth/refresh';
+  AuthTokenRefresher(
+    this._dio,
+    this._tokenStorage,
+    this._refresher, {
+    this.onAccountState,
+  });
 
   final Dio _dio;
   final TokenStorage _tokenStorage;
+  final SessionRefresher _refresher;
+
+  /// Told about the account state a successful refresh reported.
+  final Future<void> Function(AccountStateReport report)? onAccountState;
 
   Future<void> refresh() async {
     final refreshToken = await _tokenStorage.getRefreshToken();
@@ -16,31 +26,29 @@ class AuthTokenRefresher {
       throw StateError('No refresh token');
     }
 
-    final response = await _dio.post<Map<String, dynamic>>(
-      refreshPath,
-      data: {'refresh_token': refreshToken},
-      options: Options(
-        headers: {
-          ApiConstants.authorizationHeader:
-              '${ApiConstants.bearerPrefix} $refreshToken',
-        },
-      ),
+    final session = await _refresher.refresh(
+      dio: _dio,
+      refreshToken: refreshToken,
     );
 
-    final data = response.data;
-    if (response.statusCode != 200 || data == null) {
-      throw StateError('Token refresh failed');
+    // The refresh token is single use and rotated: the new one is written
+    // first, and a failed write clears both instead of keeping the
+    // consumed one.
+    try {
+      await _tokenStorage.saveRefreshToken(session.refreshToken);
+      await _tokenStorage.saveAccessToken(session.accessToken);
+    } on Object {
+      await _tokenStorage.clearTokens();
+      rethrow;
     }
 
-    final newAccessToken = data['access_token'] as String?;
-    final newRefreshToken = data['refresh_token'] as String?;
-    if (newAccessToken == null) {
-      throw StateError('Missing access_token in response');
-    }
-
-    await _tokenStorage.saveAccessToken(newAccessToken);
-    if (newRefreshToken != null) {
-      await _tokenStorage.saveRefreshToken(newRefreshToken);
+    final state = session.accountState;
+    if (state != null) {
+      try {
+        await onAccountState?.call(state);
+      } on Object {
+        // A failing listener must not fail a refresh that succeeded.
+      }
     }
   }
 }

@@ -1,7 +1,131 @@
 {
   "@@locale": "kk",
-  "authEmailLabel": "Электрондық пошта",
-  "authSubmitEmail": "Жалғастыру",
-  "authSubmitOtp": "Растау",
-  "authTitle": "Кіру"
+  "authTitle": "Кіру",
+  "authPhoneHeadline": "Телефон нөміріңізді енгізіңіз",
+  "authPhoneDescription": "6 таңбалы кодты SMS арқылы жібереміз.",
+  "authPhoneLabel": "Телефон нөмірі",
+  "authPhonePlaceholder": "000 000 00 00",
+  "authPhoneInvalid": "Нөмірді толық енгізіңіз",
+  "authCountryTitle": "Ел",
+  "authGetCode": "Код алу",
+  "authCodeTitle": "Кодты енгізіңіз",
+  "authCodeSentTo": "{phone} нөміріне 6 таңбалы код жібердік",
+  "authCodeLabel": "SMS-тегі код",
+  "authCodeSubmit": "Жалғастыру",
+  "authCodeWrong": "{count, plural, =0{Код қате. Әрекет қалмады.} other{Код қате. {count} әрекет қалды.}}",
+  "authCodeWrongNoCount": "Код қате.",
+  "authCodeExpired": "Кодтың мерзімі өтті. Жаңасын сұраңыз.",
+  "authCodeInvalidated": "Қате әрекет тым көп. Жаңа код сұраңыз.",
+  "authResend": "Кодты қайта жіберу",
+  "authResendIn": "{time} кейін қайта жіберу",
+  "authDeliveryFailed": "Кодты жіберу мүмкін болмады. Кейінірек қайталап көріңіз.",
+  "authLimitTitle": "Әрекет тым көп",
+  "authLimitNumberMessage": "Бұл нөмір үшін кодтар шегіне жетті. Жаңа кодты {time} уақытында сұрауға болады.",
+  "authLimitDeviceMessage": "Бұл құрылғыдан тым көп код сұралды. Жаңа кодты {time} уақытында сұрауға болады.",
+  "authLimitTooEarlyMessage": "Жаңа кодты {time} уақытында сұрауға болады.",
+  "authLimitTimer": "{time} кейін қайталау",
+  "authLimitReady": "Жаңа кодты сұрауға болады",
+  "authLimitRetry": "Қайталау",
+  "authLimitBack": "Нөмір енгізуге оралу",
+  "registrationTitle": "Тіркелу",
+  "registrationLoadingTitle": "Тіркелуді дайындап жатырмыз",
+  "registrationLoadingDescription": "Бұл біраз уақыт алады.",
+  "registrationLoadErrorTitle": "Тіркелуді ашу мүмкін болмады",
+  "registrationRetry": "Қайталау",
+  "registrationConsentsHeadline": "{appName} қолданбасына қош келдіңіз",
+  "registrationConsentsSummary": "Аккаунт ашу үшін төмендегі құжаттарды оқып, қабылдаңыз.",
+  "registrationConsentRequired": "Міндетті",
+  "registrationConsentOptional": "Міндетті емес",
+  "registrationReadDocument": "Құжатты оқу",
+  "registrationContinue": "Жалғастыру",
+  "registrationProfileHeadline": "Өзіңіз туралы",
+  "registrationProfileDescription": "Бұл атты басқа адамдар көреді.",
+  "registrationNameLabel": "Аты",
+  "registrationNameHelper": "{min}–{max} таңба",
+  "registrationNameTooShort": "Кемінде {count} таңба енгізіңіз",
+  "registrationNameTooLong": "{count} таңбадан аспауы керек",
+  "registrationNameInvalid": "Бұл атты пайдалануға болмайды. {min}–{max} таңбадан тұратын ат енгізіңіз.",
+  "registrationNameNotAllowed": "Бұл атты пайдалануға болмайды. Басқасын таңдаңыз.",
+  "registrationSubmit": "Аккаунт ашу",
+  "registrationErrorConsentRequired": "Жалғастыру үшін міндетті құжаттарды қабылдаңыз.",
+  "registrationErrorTokenInvalid": "Кіру уақыты аяқталды. Телефон нөмірін қайта енгізіңіз.",
+  "registrationErrorDocumentsChanged": "Құжаттар жаңартылды. Тіркелуді жауып, қайта бастаңыз.",
+  "registrationErrorAlreadyRegistered": "Бұл нөмірдің аккаунты бар. Соған кіріңіз.",
+  "registrationErrorRateLimited": "Тым көп әрекет. Сағат {time}-де қайталаңыз.",
+  "registrationErrorRateLimitedNoTime": "Тым көп әрекет. Кейінірек қайталаңыз.",
+  "registrationErrorRateLimitedOn": "Тым көп әрекет. {date}, сағат {time}-де қайталаңыз.",
+  "registrationErrorSessionNotSaved": "Аккаунт ашылды. Жалғастыру үшін кіріңіз.",
+  "authOr": "немесе",
+  "authProviderCancelled": "{provider, select, apple{Apple} google{Google} other{бұл қызмет}} арқылы кіру тоқтатылды. Телефон нөмірі арқылы кіруге болады.",
+  "authProviderFailed": "{provider, select, apple{Apple} google{Google} other{бұл қызмет}} арқылы кіру мүмкін болмады. Қайталап көріңіз немесе телефон нөмірі арқылы кіріңіз.",
+  "authProviderUnavailable": "{provider, select, apple{Apple} google{Google} other{бұл қызмет}} арқылы кіру қазір қолжетімсіз. Телефон нөмірі арқылы кіріңіз.",
+  "authProviderTokenInvalid": "{provider, select, apple{Apple аккаунтын} google{Google аккаунтын} other{Аккаунтты}} растау мүмкін болмады. Қайталап көріңіз немесе телефон нөмірі арқылы кіріңіз.",
+  "phoneVerificationTitle": "Телефон нөмірі",
+  "phoneVerificationHeadline": "Телефон нөміріңізді қосыңыз",
+  "phoneVerificationDescription": "Жалғастыру үшін телефон нөміріңізді растаңыз. Біз SMS арқылы код жібереміз.",
+  "phoneVerificationDone": "Телефон нөмірі расталды",
+  "phoneVerificationAlreadyVerified": "Бұл нөмір әлдеқашан расталған",
+  "phoneVerificationLinkTitle": "Аккаунттарды байланыстыру",
+  "phoneVerificationLinkHeadline": "Бұл нөмірдің аккаунты бар",
+  "phoneVerificationLinkDescription": "Бұл нөмір {name} пайдаланушысының аккаунтына тиесілі. Растасаңыз, сіз сол аккаунтқа кіресіз, ал бұл кіру тәсілі оған қосылады.",
+  "phoneVerificationLinkConfirm": "Байланыстырып, жалғастыру",
+  "phoneVerificationLinkCancel": "Бас тарту",
+  "phoneVerificationLinkDeletedAccount": "Жойылған пайдаланушы",
+  "phoneVerificationLinkExpired": "Растау мерзімі өтті. Телефон нөмірін қайта енгізіңіз.",
+  "phoneVerificationLinkNotAllowed": "Бұл аккаунттарды байланыстыру мүмкін емес.",
+  "appUpdateBannerTitle": "Жаңа нұсқа қолжетімді",
+  "@appUpdateBannerTitle": {
+    "description": "Title of the dismissible banner shown when a newer app version exists."
+  },
+  "appUpdateAction": "Жаңарту",
+  "@appUpdateAction": {
+    "description": "Action that opens the app store page to update the app."
+  },
+  "appUpdateRequiredTitle": "Қолданбаны жаңартыңыз",
+  "@appUpdateRequiredTitle": {
+    "description": "Title of the blocking full-screen state shown when the installed version is below the minimum supported one."
+  },
+  "appUpdateRequiredDescription": "Қолданбаның бұл нұсқасына қолдау көрсетілмейді. Жалғастыру үшін қолданбаны жаңартыңыз.",
+  "@appUpdateRequiredDescription": {
+    "description": "Explanation on the blocking update screen."
+  },
+  "appUpdateStoreFailedDescription": "Қолданбалар дүкенін ашу мүмкін болмады. Қайталап көріңіз немесе қолданбаны дүкеннен өзіңіз табыңыз.",
+  "@appUpdateStoreFailedDescription": {
+    "description": "Shown on the blocking update screen when the store page could not be opened; the action then reads Try again."
+  },
+  "maintenanceBannerTitle": "Жоспарлы жұмыстар {date} {start}–{end}",
+  "maintenanceBannerTitleMultiDay": "Жоспарлы жұмыстар {start} – {end}",
+  "maintenanceBlockingTitle": "Қолданба {end} дейін техникалық қызмет көрсетуде",
+  "maintenanceBlockingDescription": "Сақталмаған өзгерістер жоғалмайды. Сәлден кейін қайталап көріңіз.",
+  "updateAndMaintenanceRetry": "Қайталау",
+  "pendingActionTitle": "Жалғастыру: {action}?",
+  "@pendingActionTitle": {
+    "description": "Title of the prompt that offers the action a signed-out person started before signing in; the action is a bare noun phrase from the action handler.",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "joining the event"
+      }
+    }
+  },
+  "pendingActionConfirm": "Жалғастыру",
+  "@pendingActionConfirm": {
+    "description": "Button that runs the offered action after sign-in."
+  },
+  "pendingActionCancel": "Бас тарту",
+  "@pendingActionCancel": {
+    "description": "Button that drops the offered action after sign-in."
+  },
+  "pendingActionFailed": "Әрекетті орындау мүмкін болмады. Қайталап көріңіз.",
+  "@pendingActionFailed": {
+    "description": "Snackbar shown when the confirmed action failed."
+  },
+  "authDocuments": "Құқықтық құжаттар",
+  "@registrationConsentsHeadline": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  }
 }

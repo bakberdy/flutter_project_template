@@ -1,0 +1,97 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
+import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
+import 'package:client_profile/src/features/profile_photos/domain/usecases/change_photo_use_case.dart';
+import 'package:client_profile/src/features/profile_photos/domain/usecases/open_app_settings_use_case.dart';
+import 'package:client_profile/src/features/profile_photos/domain/usecases/remove_photo_use_case.dart';
+import 'package:core/core.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:injectable/injectable.dart';
+
+part 'profile_photos_bloc.freezed.dart';
+part 'profile_photos_event.dart';
+part 'profile_photos_state.dart';
+
+/// The avatar of the own profile: change and remove. Maps events to states;
+/// each event calls one use case. One action at a time: a tap while one runs
+/// is dropped.
+@injectable
+class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
+  ProfilePhotosBloc(this._change, this._remove, this._openSettings)
+    : super(const ProfilePhotosState()) {
+    on<_ChangeRequested>(_onChange, transformer: droppable());
+    // Progress arrives while the change runs: its own, concurrent handler.
+    on<_Progressed>((event, emit) {
+      if (state.uploading) {
+        emit(state.copyWith(progress: event.progress));
+      }
+    });
+    on<_RemoveRequested>(_onRemove, transformer: droppable());
+    on<_SettingsRequested>((event, emit) => _openSettings(const NoParams()));
+  }
+
+  final ChangePhotoUseCase _change;
+  final RemovePhotoUseCase _remove;
+  final OpenAppSettingsUseCase _openSettings;
+
+  ProfilePhotosState _withOutcome(
+    ProfilePhotosState base,
+    PhotoOutcome outcome,
+  ) => base.copyWith(outcome: outcome, outcomeSerial: base.outcomeSerial + 1);
+
+  Future<void> _onChange(
+    _ChangeRequested event,
+    Emitter<ProfilePhotosState> emit,
+  ) async {
+    emit(state.copyWith(uploading: true, progress: null));
+    final result = await _change(
+      ChangePhotoParams(
+        source: event.source,
+        editorTitle: event.editorTitle,
+        onProgress: (progress) {
+          if (!isClosed) add(ProfilePhotosEvent.progressed(progress));
+        },
+      ),
+    );
+    final idle = state.copyWith(uploading: false, progress: null);
+    result.fold(
+      (failure) => emit(
+        _withOutcome(
+          idle,
+          failure is PhotoAccessDeniedFailure
+              ? const PhotoOutcome.accessDenied()
+              : PhotoOutcome.failed(failure),
+        ),
+      ),
+      (outcome) => emit(
+        outcome == PhotoChangeOutcome.changed
+            ? _withOutcome(
+                idle.copyWith(hidden: false),
+                const PhotoOutcome.updated(),
+              )
+            : idle,
+      ),
+    );
+  }
+
+  Future<void> _onRemove(
+    _RemoveRequested event,
+    Emitter<ProfilePhotosState> emit,
+  ) async {
+    // The photo goes at once; a failure brings it back.
+    emit(state.copyWith(hidden: true));
+    final result = await _remove(const NoParams());
+    result.fold(
+      (failure) => emit(
+        _withOutcome(
+          state.copyWith(hidden: false),
+          PhotoOutcome.failed(failure),
+        ),
+      ),
+      (_) => emit(
+        _withOutcome(state, const PhotoOutcome.removed()),
+      ),
+    );
+  }
+}

@@ -1,5 +1,8 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'client_preferences_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9,16 +12,7 @@ class ClientPreferencesLocalizationsEn extends ClientPreferencesLocalizations {
   ClientPreferencesLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get notificationsTitle => 'Notifications and sounds';
-
-  @override
-  String get pushNotifications => 'Push notifications';
-
-  @override
-  String get emailNotifications => 'Email notifications';
-
-  @override
-  String get marketingNotifications => 'Marketing notifications';
+  String get notificationsTitle => 'Notifications';
 
   @override
   String get appearanceTitle => 'Appearance';
@@ -51,5 +45,81 @@ class ClientPreferencesLocalizationsEn extends ClientPreferencesLocalizations {
   String get languageRussianNative => 'Русский';
 
   @override
-  String get languageKazakhNative => 'Қазақ';
+  String get languageKazakhNative => 'Қазақша';
+
+  @override
+  String get languageSystemDefault => 'System default';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsConsentsTitle => 'Your consents';
+
+  @override
+  String get settingsConsentReset =>
+      'The text of this consent changed, so it was switched off. Tick it again if you agree with the new text.';
+
+  @override
+  String get settingsLoadingTitle => 'Loading settings';
+
+  @override
+  String get settingsLoadingDescription => 'Just a moment.';
+
+  @override
+  String get settingsOfflineTitle => 'No connection';
+
+  @override
+  String get settingsErrorTitle => 'Could not load settings';
+
+  @override
+  String get settingsRetry => 'Try again';
+
+  @override
+  String get settingsDocuments => 'Documents and rules';
+
+  @override
+  String get legalDocumentsTitle => 'Documents';
+
+  @override
+  String get legalDocumentTitle => 'Document';
+
+  @override
+  String legalRowVersion(String version, String date) {
+    return 'Version $version · from $date';
+  }
+
+  @override
+  String legalDocumentVersion(String version, String date) {
+    return 'Version $version · effective from $date';
+  }
+
+  @override
+  String get legalSummaryOverline => 'In short';
+
+  @override
+  String get legalSummaryTitle => 'What you need to know';
+
+  @override
+  String get legalOfflineTitle => 'No network';
+
+  @override
+  String get legalListSaved => 'The saved list is shown.';
+
+  @override
+  String legalDocumentSaved(String version) {
+    return 'Saved version $version is shown.';
+  }
+
+  @override
+  String get legalLoadingTitle => 'Loading documents';
+
+  @override
+  String get legalErrorTitle => 'Could not load the documents';
+
+  @override
+  String get legalEmptyTitle => 'No documents yet';
+
+  @override
+  String get legalEmptyDescription => 'Check back later.';
 }

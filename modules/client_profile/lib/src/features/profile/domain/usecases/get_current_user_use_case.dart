@@ -12,17 +12,23 @@ typedef GetCurrentUserParams = ({
 
 @lazySingleton
 class GetCurrentUserUseCase extends UseCase<User?, GetCurrentUserParams> {
-  GetCurrentUserUseCase(this._repository);
+  GetCurrentUserUseCase(this._repository, this._restrictionHolder);
   final UserProfileRepository _repository;
+  final AccountRestrictionHolder _restrictionHolder;
 
   @override
   FutureEither<User?> call(GetCurrentUserParams params) async {
-    if (!await _repository.hasSession()) {
-      return const Right(null);
-    }
+    final session = await _repository.hasSession();
+    final failure = session.fold<Failure?>((failure) => failure, (_) => null);
+    if (failure != null) return Left(failure);
+    if (!session.getOrElse(() => false)) return const Right(null);
 
     final result = trackUserProfileUseCase(
-      _repository.getCurrentUser(cancelToken: params.cancelToken),
+      _repository
+          .getCurrentUser(cancelToken: params.cancelToken)
+          .then(
+            (result) => result.map(_withRestriction),
+          ),
       'get_current_user',
     );
     final timeout = params.timeout;
@@ -37,5 +43,23 @@ class GetCurrentUserUseCase extends UseCase<User?, GetCurrentUserParams> {
               ),
             ),
           );
+  }
+
+  /// The current-account response carries the status only: a suspended or
+  /// banned account gets the held reason and end date, or just its status
+  /// when none are known. The holder is not touched here: a late answer must
+  /// not wipe fresh details. It is cleared on sign-out, sign-in, session end
+  /// and a pending deletion.
+  User _withRestriction(User user) {
+    if (user.status != UserStatus.suspended &&
+        user.status != UserStatus.banned) {
+      return user;
+    }
+    final held = _restrictionHolder.current;
+    return user.withRestriction(
+      held != null && held.status == user.status
+          ? held
+          : AccountRestriction(status: user.status),
+    );
   }
 }

@@ -10,9 +10,11 @@ void initializeCoreMonitoring(
   Talker talker, {
   bool enableAnalytics = true,
   bool enableCrashlytics = true,
+  List<AnalyticsProvider> analyticsProviders = const [],
 }) {
   Analytics.initialize([
     TalkerAnalyticsProvider(talker),
+    ...analyticsProviders,
   ], enableAnalytics: enableAnalytics);
   Crashlytics.initialize([
     TalkerCrashProvider(talker),

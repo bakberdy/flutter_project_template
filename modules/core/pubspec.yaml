@@ -5,29 +5,26 @@ version: 0.1.0
 resolution: workspace
 
 environment:
-  sdk: ^3.12.0
-  flutter: ">=3.44.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
 
   bloc: ^9.2.1
-  flutter_bloc: ^9.1.1
   auto_route: ^11.1.0
   dartz: ^0.10.1
   device_info_plus: ^13.1.0
   dio: ^5.9.0
-  equatable: ^2.0.8
-  flutter_secure_storage: ^10.0.0
+  equatable: ^3.0.0
+  flutter_secure_storage: ^11.2.0
   freezed_annotation: ^3.1.0
   get_it: ^9.2.0
   image_picker: ^1.2.1
   injectable: ^3.0.0
-  intl: ^0.20.2
   json_annotation: ^4.12.0
   package_info_plus: ^10.1.0
-  path_provider: ^2.1.5
   shared_preferences: ^2.5.4
 
   #logging
@@ -41,7 +38,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
-  freezed: ^3.2.5
+  freezed: ^4.0.1
   injectable_generator: ^3.0.2
   index_generator: ^4.1.2
   json_serializable: ^6.13.0
@@ -65,8 +62,10 @@ index_generator:
         - api/**.dart
         - bloc/**.dart
         - config/**.dart
+        - data/**.dart
         - core_navigation/**.dart
         - di/**.dart
+        - domain/**.dart
         - monitoring/**.dart
         - shared/**.dart
         - storage/**.dart

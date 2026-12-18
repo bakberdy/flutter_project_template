@@ -1,12 +1,15 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/src/common/config/constants/client_profile_navigation_paths.dart';
-import 'package:client_profile/src/features/account_status/presentation/screens/user_blocked_screen.dart';
-import 'package:client_profile/src/features/account_status/presentation/screens/user_deletion_requested_screen.dart';
-import 'package:client_profile/src/features/profile/presentation/screens/profile_tab_shell_screen.dart';
-import 'package:client_profile/src/features/profile/presentation/screens/user_data_registration_screen.dart';
-import 'package:client_profile/src/features/profile/presentation/screens/user_profile_edit_screen.dart';
+import 'package:client_profile/src/features/account_status/presentation/screens/account_deletion_screen.dart';
+import 'package:client_profile/src/features/account_status/presentation/screens/account_restricted_screen.dart';
+import 'package:client_profile/src/features/account_status/presentation/screens/deletion_notice_screen.dart';
+import 'package:client_profile/src/features/data_export/presentation/screens/data_export_screen.dart';
+import 'package:client_profile/src/features/delete_account/presentation/screens/delete_account_screen.dart';
+import 'package:client_profile/src/features/profile_editor/presentation/screens/profile_editor_screen.dart';
 import 'package:client_profile/src/features/sessions/presentation/screens/sessions_screen.dart';
+import 'package:client_profile/src/profile_tab/presentation/screens/user_profile_screen.dart';
 import 'package:flutter/widgets.dart';
+import 'package:shared/shared.dart';
 
 part 'client_profile_router.gr.dart';
 
@@ -14,39 +17,40 @@ part 'client_profile_router.gr.dart';
 class ClientProfileRouter extends RootStackRouter {
   @override
   List<AutoRoute> get routes => [
+    ...clientProfilePublicRoutes,
     ...clientProfileRootRoutes,
-    ...clientProfileFeatureRoutes,
   ];
 }
 
-final List<AutoRoute> clientProfileRootRoutes = [
+/// Over the whole app, opened by path (`ClientProfilePaths`).
+final List<AutoRoute> clientProfilePublicRoutes = [
   AutoRoute(
-    page: UserDataRegistrationRoute.page,
-    path: ClientProfileNavigationPaths.register,
+    page: DataExportRoute.page,
+    path: ClientProfilePaths.dataExport,
   ),
   AutoRoute(
-    page: UserBlockedRoute.page,
-    path: ClientProfileNavigationPaths.blocked,
+    page: DeleteAccountRoute.page,
+    path: ClientProfilePaths.deleteAccount,
   ),
   AutoRoute(
-    page: UserDeletionRequestedRoute.page,
-    path: ClientProfileNavigationPaths.deletionRequested,
+    page: SessionsRoute.page,
+    path: ClientProfilePaths.devices,
+  ),
+  // The notice of a pending deletion for a guest, above whatever the guest
+  // sees.
+  AutoRoute(
+    page: DeletionNoticeRoute.page,
+    path: ClientProfilePaths.deletionNotice,
   ),
 ];
 
-final List<AutoRoute> clientProfileFeatureRoutes = [
+final List<AutoRoute> clientProfileRootRoutes = [
   AutoRoute(
-    page: ProfileTabShellRoute.page,
-    path: ClientProfileNavigationPaths.profile,
-    children: [
-      AutoRoute(
-        page: UserProfileEditRoute.page,
-        path: ClientProfileNavigationPaths.profileEdit,
-      ),
-      AutoRoute(
-        page: SessionsRoute.page,
-        path: ClientProfileNavigationPaths.sessions,
-      ),
-    ],
+    page: AccountRestrictedRoute.page,
+    path: ClientProfileNavigationPaths.restricted,
+  ),
+  AutoRoute(
+    page: AccountDeletionRoute.page,
+    path: ClientProfileNavigationPaths.deletion,
   ),
 ];

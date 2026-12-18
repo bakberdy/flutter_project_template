@@ -4,8 +4,9 @@ import 'package:client_preferences/src/common/presentation/extensions/client_pre
 import 'package:client_preferences/src/features/user_preferences/presentation/blocs/locale/locale_bloc.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
 @RoutePage()
@@ -27,91 +28,67 @@ class UserPreferencesLocaleScreen extends StatelessWidget
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(context.l10n.languageTitle)),
+        appBar: DsAppBar(title: context.l10n.languageTitle),
         body: SafeArea(
-          child: RadioGroup<String>(
-            groupValue: selectedLanguageCode,
-            onChanged: (value) {
-              if (value != null) {
-                context.read<LocaleBloc>().setLocale(value);
-              }
-            },
-            child: BlocBuilder<LocaleBloc, LocaleState>(
-              builder: (context, state) {
-                return ListView(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: DesignSpacingTokens.sm,
-                  ),
-                  children: [
-                    BaseRadioListTile<String>(
-                      disableBottomRadius: true,
-                      title: context.l10n.languageKazakhNative,
-                      subtitle: context.l10n.languageKazakh,
-                      value: ClientPreferencesConstants.kazakh.languageCode,
-                      icon:
-                          selectedLanguageCode ==
-                              ClientPreferencesConstants.kazakh.languageCode
-                          ? Icon(
-                              Icons.check,
-                              color: context.designColors.primary,
-                            )
-                          : null,
-                      loading:
-                          state.status.isLoading &&
-                          state.languageCode ==
+          child: BlocBuilder<LocaleBloc, LocaleState>(
+            // The selected row and every row while a change runs take no
+            // taps, so a request is never repeated or raced.
+            builder: (context, state) {
+              final loading = state.status.isLoading;
+              final pendingCode = state.pendingLanguageCode;
+              return ListView(
+                children: [
+                  DsListView(
+                    groups: [
+                      DsListGroup(
+                        children: [
+                          DsSettingsRow(
+                            title: context.l10n.languageSystemDefault,
+                            accessory: DsSettingsAccessory.check,
+                            selected: selectedLanguageCode == null,
+                            loading: loading && pendingCode == null,
+                            onTap: selectedLanguageCode == null || loading
+                                ? null
+                                : () => context.read<LocaleBloc>().add(
+                                    const LocaleEvent.systemSelected(),
+                                  ),
+                          ),
+                          for (final (code, title, description) in [
+                            (
                               ClientPreferencesConstants.kazakh.languageCode,
-                    ),
-                    const Divider(
-                      height: 1,
-                      indent: DesignSpacingTokens.lg,
-                      endIndent: DesignSpacingTokens.lg,
-                    ),
-                    BaseRadioListTile<String>(
-                      disableBottomRadius: true,
-                      disableTopRadius: true,
-                      title: context.l10n.languageRussianNative,
-                      subtitle: context.l10n.languageRussian,
-                      value: ClientPreferencesConstants.russian.languageCode,
-                      icon:
-                          selectedLanguageCode ==
-                              ClientPreferencesConstants.russian.languageCode
-                          ? Icon(
-                              Icons.check,
-                              color: context.designColors.primary,
-                            )
-                          : null,
-                      loading:
-                          state.status.isLoading &&
-                          state.languageCode ==
+                              context.l10n.languageKazakhNative,
+                              context.l10n.languageKazakh,
+                            ),
+                            (
                               ClientPreferencesConstants.russian.languageCode,
-                    ),
-                    const Divider(
-                      height: 1,
-                      indent: DesignSpacingTokens.lg,
-                      endIndent: DesignSpacingTokens.lg,
-                    ),
-                    BaseRadioListTile<String>(
-                      disableTopRadius: true,
-                      title: context.l10n.languageEnglishNative,
-                      subtitle: context.l10n.languageEnglish,
-                      value: ClientPreferencesConstants.english.languageCode,
-                      icon:
-                          selectedLanguageCode ==
-                              ClientPreferencesConstants.english.languageCode
-                          ? Icon(
-                              Icons.check,
-                              color: context.designColors.primary,
-                            )
-                          : null,
-                      loading:
-                          state.status.isLoading &&
-                          state.languageCode ==
+                              context.l10n.languageRussianNative,
+                              context.l10n.languageRussian,
+                            ),
+                            (
                               ClientPreferencesConstants.english.languageCode,
-                    ),
-                  ],
-                );
-              },
-            ),
+                              context.l10n.languageEnglishNative,
+                              context.l10n.languageEnglish,
+                            ),
+                          ])
+                            DsSettingsRow(
+                              title: title,
+                              description: description,
+                              accessory: DsSettingsAccessory.check,
+                              selected: selectedLanguageCode == code,
+                              loading: loading && pendingCode == code,
+                              onTap: selectedLanguageCode == code || loading
+                                  ? null
+                                  : () => context.read<LocaleBloc>().setLocale(
+                                      code,
+                                    ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

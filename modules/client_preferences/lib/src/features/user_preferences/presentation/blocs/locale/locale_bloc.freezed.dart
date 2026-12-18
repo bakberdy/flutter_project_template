@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'locale_bloc.dart';
@@ -9,6 +9,7 @@ part of 'locale_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$LocaleEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocaleEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocaleEvent);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'LocaleEvent()';
+    return 'LocaleEvent()';
 }
 
 
@@ -61,16 +62,18 @@ $LocaleStartedCopyWith<LocaleStarted> get copyWith => _$LocaleStartedCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocaleStarted&&(identical(other.deviceLanguageCode, deviceLanguageCode) || other.deviceLanguageCode == deviceLanguageCode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocaleStarted&&(identical(other.deviceLanguageCode, deviceLanguageCode) || other.deviceLanguageCode == deviceLanguageCode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,deviceLanguageCode);
+int get hashCode {
+    return Object.hash(runtimeType,deviceLanguageCode);
+}
 
 @override
 String toString() {
-  return 'LocaleEvent.started(deviceLanguageCode: $deviceLanguageCode)';
+    return 'LocaleEvent.started(deviceLanguageCode: $deviceLanguageCode)';
 }
 
 
@@ -127,16 +130,18 @@ $LocaleChangedCopyWith<LocaleChanged> get copyWith => _$LocaleChangedCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocaleChanged&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocaleChanged&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,languageCode);
+int get hashCode {
+    return Object.hash(runtimeType,languageCode);
+}
 
 @override
 String toString() {
-  return 'LocaleEvent.changed(languageCode: $languageCode)';
+    return 'LocaleEvent.changed(languageCode: $languageCode)';
 }
 
 
@@ -175,9 +180,46 @@ as String,
 }
 
 /// @nodoc
+
+
+class LocaleSystemSelected implements LocaleEvent {
+  const LocaleSystemSelected();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocaleSystemSelected);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'LocaleEvent.systemSelected()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
 mixin _$LocaleState {
 
- String? get languageCode; StateStatus get status;
+/// The language the app shows; null follows the device. It changes only
+/// once the choice is stored: every request reads the stored language, so
+/// whoever reloads on this change gets the new one.
+ String? get languageCode;/// The choice being stored while [status] is loading; null is "system
+/// default".
+ String? get pendingLanguageCode; StateStatus get status;
 /// Create a copy of LocaleState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -188,16 +230,21 @@ $LocaleStateCopyWith<LocaleState> get copyWith => _$LocaleStateCopyWithImpl<Loca
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocaleState&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.status, status) || other.status == status));
+  final _this = this as LocaleState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocaleState&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode)&&(identical(other.pendingLanguageCode, _this.pendingLanguageCode) || other.pendingLanguageCode == _this.pendingLanguageCode)&&(identical(other.status, _this.status) || other.status == _this.status));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,languageCode,status);
+int get hashCode {
+  final _this = this as LocaleState;
+  return Object.hash(runtimeType,_this.languageCode,_this.pendingLanguageCode,_this.status);
+}
 
 @override
 String toString() {
-  return 'LocaleState(languageCode: $languageCode, status: $status)';
+  final _this = this as LocaleState;
+  return 'LocaleState(languageCode: ${_this.languageCode}, pendingLanguageCode: ${_this.pendingLanguageCode}, status: ${_this.status})';
 }
 
 
@@ -208,7 +255,7 @@ abstract mixin class $LocaleStateCopyWith<$Res>  {
   factory $LocaleStateCopyWith(LocaleState value, $Res Function(LocaleState) _then) = _$LocaleStateCopyWithImpl;
 @useResult
 $Res call({
- String? languageCode, StateStatus status
+ String? languageCode, String? pendingLanguageCode, StateStatus status
 });
 
 
@@ -225,9 +272,10 @@ class _$LocaleStateCopyWithImpl<$Res>
 
 /// Create a copy of LocaleState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? languageCode = freezed,Object? status = null,}) {
-  return _then(_self.copyWith(
+@pragma('vm:prefer-inline') @override $Res call({Object? languageCode = freezed,Object? pendingLanguageCode = freezed,Object? status = null,}) {
+  return _then(LocaleState(
 languageCode: freezed == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
+as String?,pendingLanguageCode: freezed == pendingLanguageCode ? _self.pendingLanguageCode : pendingLanguageCode // ignore: cast_nullable_to_non_nullable
 as String?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as StateStatus,
   ));
@@ -250,10 +298,16 @@ $StateStatusCopyWith<$Res> get status {
 
 
 class _LocaleState implements LocaleState {
-  const _LocaleState({this.languageCode, this.status = const StateStatus.initial()});
+  const _LocaleState({this.languageCode, this.pendingLanguageCode, this.status = const StateStatus.initial()});
   
 
+/// The language the app shows; null follows the device. It changes only
+/// once the choice is stored: every request reads the stored language, so
+/// whoever reloads on this change gets the new one.
 @override final  String? languageCode;
+/// The choice being stored while [status] is loading; null is "system
+/// default".
+@override final  String? pendingLanguageCode;
 @override@JsonKey() final  StateStatus status;
 
 /// Create a copy of LocaleState
@@ -266,16 +320,18 @@ _$LocaleStateCopyWith<_LocaleState> get copyWith => __$LocaleStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LocaleState&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.status, status) || other.status == status));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LocaleState&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.pendingLanguageCode, pendingLanguageCode) || other.pendingLanguageCode == pendingLanguageCode)&&(identical(other.status, status) || other.status == status));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,languageCode,status);
+int get hashCode {
+    return Object.hash(runtimeType,languageCode,pendingLanguageCode,status);
+}
 
 @override
 String toString() {
-  return 'LocaleState(languageCode: $languageCode, status: $status)';
+    return 'LocaleState(languageCode: $languageCode, pendingLanguageCode: $pendingLanguageCode, status: $status)';
 }
 
 
@@ -286,7 +342,7 @@ abstract mixin class _$LocaleStateCopyWith<$Res> implements $LocaleStateCopyWith
   factory _$LocaleStateCopyWith(_LocaleState value, $Res Function(_LocaleState) _then) = __$LocaleStateCopyWithImpl;
 @override @useResult
 $Res call({
- String? languageCode, StateStatus status
+ String? languageCode, String? pendingLanguageCode, StateStatus status
 });
 
 
@@ -303,9 +359,10 @@ class __$LocaleStateCopyWithImpl<$Res>
 
 /// Create a copy of LocaleState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? languageCode = freezed,Object? status = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? languageCode = freezed,Object? pendingLanguageCode = freezed,Object? status = null,}) {
   return _then(_LocaleState(
 languageCode: freezed == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
+as String?,pendingLanguageCode: freezed == pendingLanguageCode ? _self.pendingLanguageCode : pendingLanguageCode // ignore: cast_nullable_to_non_nullable
 as String?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as StateStatus,
   ));

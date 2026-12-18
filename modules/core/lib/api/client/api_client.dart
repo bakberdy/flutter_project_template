@@ -1,13 +1,17 @@
 import 'package:core/api/client/api_config.dart';
 import 'package:core/api/client/api_request_headers_provider.dart';
+import 'package:core/api/errors/api_error_interpreter.dart';
 import 'package:core/api/internal/auth_interceptor.dart';
 import 'package:core/api/internal/auth_token_refresher.dart';
 import 'package:core/api/internal/extensions.dart';
+import 'package:core/api/models/account_state_report.dart';
 import 'package:core/api/models/api_cancel_token.dart';
 import 'package:core/api/models/api_form_data.dart';
 import 'package:core/api/models/api_options.dart';
 import 'package:core/api/models/api_progress_callback.dart';
 import 'package:core/api/models/api_response.dart';
+import 'package:core/api/models/session_end_reason.dart';
+import 'package:core/api/session/session_refresher.dart';
 import 'package:core/api/storage/token_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -20,6 +24,10 @@ class ApiClient {
   ApiClient._(this._dio);
 
   final Dio _dio;
+
+  /// The Dio behind this client. Test support replaces its transport and makes
+  /// raw calls through it; app code uses the methods of this class.
+  Dio get dio => _dio;
 
   Future<ApiResponse<T>> get<T>(
     String path, {

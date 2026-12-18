@@ -8,7 +8,7 @@ The same upload keystore is used both locally and in CI. Set up local first; CI 
 
 Use this path when you build a release AAB on your machine and either drag-drop it into Play Console yourself, or push it via your own CLI. This is also the fallback when CI is broken.
 
-> **Where to run the commands:** Steps **A1–A4** are written for **repo root** (paths are relative to the project: `apps/client_app/android/...`, `apps/client_app/config/...`, `build/...`).
+> **Where to run the commands:** Steps **A1–A4** are written for **repo root** (paths are relative to the project: `apps/client_app/android/...`, `config/env/client/...`, `build/...`).
 
 ## Step A1 — Generate the upload keystore (one per flavor)
 
@@ -101,7 +101,7 @@ Bump `apps/client_app/pubspec.yaml` first (`version: <name>+<buildNumber>`). The
 cd apps/client_app
 flutter clean && cd ../.. && flutter pub get && cd apps/client_app
 flutter build appbundle --release --flavor production \
-  --dart-define-from-file=config/config.production.json
+  --dart-define-from-file=../../config/env/client/config.production.json
 # Output: apps/client_app/build/app/outputs/bundle/productionRelease/app-production-release.aab
 ```
 
@@ -111,7 +111,7 @@ flutter build appbundle --release --flavor production \
 cd apps/client_app
 flutter clean && cd ../.. && flutter pub get && cd apps/client_app
 flutter build appbundle --release --flavor development \
-  --dart-define-from-file=config/config.development.json
+  --dart-define-from-file=../../config/env/client/config.development.json
 # Output: apps/client_app/build/app/outputs/bundle/developmentRelease/app-development-release.aab
 ```
 
@@ -132,7 +132,7 @@ Play Console → the flavor's app → **Testing → Internal testing → Create 
 ```bash
 fastlane supply \
   --aab apps/client_app/build/app/outputs/bundle/productionRelease/app-production-release.aab \
-  --package_name com.bakberdi.template \
+  --package_name <BRAND_BUNDLE_ID of brand.production.json> \
   --track internal \
   --json_key apps/client_app/android/keys/play-service-account.json \
   --skip_upload_metadata true \
@@ -146,7 +146,7 @@ fastlane supply \
 ```bash
 fastlane supply \
   --aab apps/client_app/build/app/outputs/bundle/developmentRelease/app-development-release.aab \
-  --package_name com.bakberdi.template.development \
+  --package_name <BRAND_BUNDLE_ID of brand.development.json> \
   --track internal \
   --json_key apps/client_app/android/keys/play-service-account.json \
   --skip_upload_metadata true \
@@ -185,8 +185,10 @@ Each Flutter flavor uploads to a **separate** Play Console app, because each fla
 
 | Flutter flavor | Play `packageName`                    |
 | -------------- | ------------------------------------- |
-| `production`   | `com.bakberdi.template`             |
-| `development`  | `com.bakberdi.template.development` |
+| `production`   | `<BRAND_BUNDLE_ID of brand.production.json>`             |
+| `development`  | `<BRAND_BUNDLE_ID of brand.development.json>` |
+
+The ids are the `BRAND_BUNDLE_ID` values of `config/brand/brand.<flavor>.json`; the commands below use them as placeholders.
 
 
 For each app:
@@ -225,7 +227,7 @@ The key now exists in Google Cloud, but Play doesn't know about it yet.
 1. **Play Console → Setup → API access**.
 2. **Link Google Cloud project** → choose the project from B2.1 (one-time per Play developer account; if it's already linked, skip).
 3. Under **Service accounts**, find the account from B2.1 (it auto-appears once the project is linked) → **Manage Play Console permissions**.
-4. **App permissions** tab → **Add app** → add **all flavor apps you ship** (`com.bakberdi.template`, `com.bakberdi.template.development`). The apps must already exist (Step B1).
+4. **App permissions** tab → **Add app** → add **all flavor apps you ship** (`<BRAND_BUNDLE_ID of brand.production.json>`, `<BRAND_BUNDLE_ID of brand.development.json>`). The apps must already exist (Step B1).
 5. **Account permissions** tab → enable at minimum:
   - **View app information and download bulk reports** (read access)
   - **Manage testing tracks and edit testers**
@@ -259,16 +261,7 @@ Expected output: `Successfully established connection to Google Play Store`. If 
 
 ### B3.1 Per-flavor signing (one set per flavor you ship)
 
-Replace `<FLAVOR>` with `DEVELOPMENT` or `PRODUCTION`.
-
-
-| Secret                               | Value                                                         |
-| ------------------------------------ | ------------------------------------------------------------- |
-| `ANDROID_KEYSTORE_BASE64_<FLAVOR>`   | Base64 of the upload `.jks` from Step A1 (see commands below) |
-| `ANDROID_KEYSTORE_PASSWORD_<FLAVOR>` | Same `storePassword` you used in `key.<flavor>.properties`    |
-| `ANDROID_KEY_ALIAS_<FLAVOR>`         | Same `keyAlias`                                               |
-| `ANDROID_KEY_PASSWORD_<FLAVOR>`      | Same `keyPassword`                                            |
-
+The secrets are `ANDROID_KEYSTORE_BASE64_<FLAVOR>`, `ANDROID_KEYSTORE_PASSWORD_<FLAVOR>`, `ANDROID_KEY_ALIAS_<FLAVOR>` and `ANDROID_KEY_PASSWORD_<FLAVOR>`, with `<FLAVOR>` `DEVELOPMENT` or `PRODUCTION`; the password, alias and key password are the values of `key.<flavor>.properties`. Every secret of the workflows is in the table of [`secrets.md`](secrets.md).
 
 **Base64 the keystore (run from repo root):**
 
@@ -292,40 +285,9 @@ rm build/keystore-check.jks
 
 If the alias prints, the secret value will work in CI.
 
-### B3.2 Google Play API
+### B3.2 Google Play API and build config
 
-
-| Secret                            | Value                                                                                   |
-| --------------------------------- | --------------------------------------------------------------------------------------- |
-| `PLAY_STORE_SERVICE_ACCOUNT_JSON` | Full service account JSON from Step B2 (plaintext, including the surrounding `{ ... }`) |
-
-
-### B3.3 Build config (flavor-scoped — same as iOS)
-
-Same JSON keys as `config/config.example.json` (`API_URL`, `ENVIRONMENT`, …). **Secret name = `<FLAVOR>_<KEY>`** with **FLAVOR** uppercase: `DEVELOPMENT` | `PRODUCTION`. Local builds still read `config/config.<flavor>.json`; CI passes `--dart-define` from these secrets.
-
-
-| Secret                                  | JSON field in that flavor's `config.*.json` |
-| --------------------------------------- | ------------------------------------------- |
-| `DEVELOPMENT_API_URL`                   | `API_URL`                                   |
-| `DEVELOPMENT_ENVIRONMENT`               | `ENVIRONMENT`                               |
-| `DEVELOPMENT_ENABLE_LOGGING`            | `ENABLE_LOGGING`                            |
-| `DEVELOPMENT_ENABLE_ANALYTICS`          | `ENABLE_ANALYTICS`                          |
-| `DEVELOPMENT_ENABLE_CRASHLYTICS`        | `ENABLE_CRASHLYTICS`                        |
-| `DEVELOPMENT_CONNECT_TIMEOUT_SECONDS`   | `CONNECT_TIMEOUT_SECONDS`                   |
-| `DEVELOPMENT_RECEIVE_TIMEOUT_SECONDS`   | `RECEIVE_TIMEOUT_SECONDS`                   |
-| `DEVELOPMENT_SEND_TIMEOUT_SECONDS`      | `SEND_TIMEOUT_SECONDS`                      |
-| `PRODUCTION_API_URL`                    | `API_URL`                                   |
-| `PRODUCTION_ENVIRONMENT`                | `ENVIRONMENT`                               |
-| `PRODUCTION_ENABLE_LOGGING`             | `ENABLE_LOGGING`                            |
-| `PRODUCTION_ENABLE_ANALYTICS`           | `ENABLE_ANALYTICS`                          |
-| `PRODUCTION_ENABLE_CRASHLYTICS`         | `ENABLE_CRASHLYTICS`                        |
-| `PRODUCTION_CONNECT_TIMEOUT_SECONDS`    | `CONNECT_TIMEOUT_SECONDS`                   |
-| `PRODUCTION_RECEIVE_TIMEOUT_SECONDS`    | `RECEIVE_TIMEOUT_SECONDS`                   |
-| `PRODUCTION_SEND_TIMEOUT_SECONDS`       | `SEND_TIMEOUT_SECONDS`                      |
-
-
-For a given workflow run, the workflow `inputs.flavor` must have its keystore quartet (B3.1) **and** its build-config pair (B3.3), plus the shared Play row (B3.2). Tag-based release uses the **flavor in the tag prefix** (see Step B4).
+`PLAY_STORE_SERVICE_ACCOUNT_JSON` is the full service account JSON from Step B2 (plaintext, including the surrounding `{ ... }`). The build config is the set of `<FLAVOR>_<KEY>` secrets described in [`secrets.md`](secrets.md). A workflow run for a flavor needs that flavor's keystore secrets, its build-config secrets and the Play secret.
 
 ## Step B4 — What CI runs and how
 
@@ -338,7 +300,7 @@ For a given workflow run, the workflow `inputs.flavor` must have its keystore qu
 - `**packageName`** is derived from `flavor` automatically (see Step B1 table).
 - **Tag releases:** `.github/workflows/client-release.yml` triggers directly from `client-development-v<MAJOR.MINOR.PATCH>` or `client-production-v<MAJOR.MINOR.PATCH>`. It never modifies `pubspec.yaml`; the tag version must already match it.
 - **Artifact:** on success, the AAB is uploaded as `android-<flavor>-aab-<name>-<code>` (also goes to Play in the same run).
-- **Deployment environments:** Terraform creates `client-development` and `client-production`. Put the flavor-specific secrets in the matching environment. Deployments cannot be started manually.
+- **Deployment environments:** Create the GitHub environments `client-development` and `client-production`. Put the flavor-specific secrets in the matching environment. Deployments cannot be started manually.
 
 ---
 
@@ -347,8 +309,8 @@ For a given workflow run, the workflow `inputs.flavor` must have its keystore qu
 
 | Flutter flavor | applicationId / Play `packageName`    | Config JSON (local / `dart-define-from-file`) |
 | -------------- | ------------------------------------- | --------------------------------------------- |
-| `development`  | `com.bakberdi.template.development` | `config/config.development.json`          |
-| `production`   | `com.bakberdi.template`             | `config/config.production.json`           |
+| `development`  | `<BRAND_BUNDLE_ID of brand.development.json>` | `config/env/client/config.development.json`          |
+| `production`   | `<BRAND_BUNDLE_ID of brand.production.json>`             | `config/env/client/config.production.json`           |
 
 
 
@@ -373,6 +335,6 @@ For a given workflow run, the workflow `inputs.flavor` must have its keystore qu
 | `client-development-vMAJOR.MINOR.PATCH` | `development`   |
 
 
-**Dart / compile-time defines:** app-owned `AppConfig` reads required values with `String.fromEnvironment(...)` from `apps/client_app/lib/src/common/config/app_config.dart`. **Local:** `config/*.json`. **CI:** secrets `<FLAVOR>_<KEY>` (see Step B3.3). New key: add to `config.example.json`, `String.fromEnvironment(...)` in Dart, Fastlane `DART_DEFINE_KEYS`, and `.github/workflows/client-android-deploy.yml`.
+**Dart / compile-time defines:** `Env` in `modules/core/lib/config/env.dart` reads values with `String/bool/int.fromEnvironment(...)`; code uses `Env.*` directly. **Local:** `config/*.json`. **CI:** secrets `<FLAVOR>_<KEY>` (see [`secrets.md`](secrets.md)). New key: add to `config.example.json`, a field in `Env`, Fastlane `DART_DEFINE_KEYS`, and `.github/workflows/client-android-deploy.yml`. **Brand:** `BrandConfig` reads `config/brand/brand.<flavor>.json` the same way; Fastlane and the workflow pass each of its keys as its own `--dart-define` (they are not secrets, so there are no secrets for them). Native values (app name, bundle id, deep-link hosts) are generated by `make config` and checked by `apply_config.dart --check`.
 
 **iOS CI:** [.github/docs/ios.md](ios.md)

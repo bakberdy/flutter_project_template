@@ -1,55 +1,13 @@
 {
   "@@locale": "en",
-  "logout": "Log out",
   "dismiss": "Dismiss",
-  "profileAvatarActionChange": "Change avatar",
-  "profileAvatarActionRemove": "Remove avatar",
-  "profileAvatarActionView": "View avatar",
-  "profileEditFullNameLabel": "Full Name",
   "profileEditDiscardChanges": "Discard changes",
   "profileEditDiscardChangesMessage": "Your profile changes have not been saved.",
   "profileEditDiscardChangesTitle": "Leave without saving?",
-  "profileEditInvalidOtpMessage": "That code is not valid. Check it and try again.",
-  "profileEditLogout": "Log out",
-  "profileEditLogoutDialogMessage": "You will need to sign in again to access your account.",
-  "profileEditLogoutDialogTitle": "Log out?",
-  "profileEditOtpBottomSheetDescription": "We sent a 6-digit code to {phoneNumber}. Enter it to confirm your number.",
-  "@profileEditOtpBottomSheetDescription": {
-    "placeholders": {
-      "phoneNumber": {
-        "type": "String"
-      }
-    }
-  },
-  "profileEditOtpBottomSheetTitle": "Enter verification code",
-  "profileEditPhoneNumberLabel": "Phone Number",
-  "profileEditPhoneNumberInvalidFormatMessage": "Enter 10 phone number digits.",
-  "profileEditPhoneVerificationPrompt": "Phone number not verified",
-  "profileEditPhoneVerificationRequestMessage": "Send code to {phoneNumber}?",
-  "@profileEditPhoneVerificationRequestMessage": {
-    "placeholders": {
-      "phoneNumber": {
-        "type": "String"
-      }
-    }
-  },
-  "profileEditPhoneVerificationRequestTitle": "Verify phone number",
-  "profileEditPhoneVerificationSendCode": "Send",
-  "profileEditPhoneVerified": "Verified",
-  "profileEditRemoveAccount": "Remove account",
-  "profileEditRemoveAccountDialogMessage": "This will request account deletion and sign you out.",
-  "profileEditRemoveAccountDialogTitle": "Remove account?",
-  "profileEditSaveChanges": "Save changes",
   "profileEditTitle": "Edit Profile",
-  "profileEditVerifyNow": "Verify",
-  "profileSavedSuccessMessage": "Profile saved successfully",
-  "revokeAllSessions": "Revoke all",
-  "revokeAllSessionsDialogMessage": "You will need to sign in again on every device.",
-  "revokeAllSessionsDialogTitle": "Revoke all sessions?",
-  "revokeSession": "Revoke",
-  "revokeSessionDialogMessage": "This device will need to sign in again.",
-  "revokeSessionDialogTitle": "Revoke this session?",
-  "sessionsListEmptyTitle": "No sessions yet",
+  "revokeSession": "End session",
+  "revokeSessionDialogMessage": "That device will need to sign in again.",
+  "revokeSessionDialogTitle": "End this session?",
   "sessionsRetry": "Try again",
   "sessionsSessionLastActive": "Last active: {formatted}",
   "@sessionsSessionLastActive": {
@@ -59,11 +17,431 @@
       }
     }
   },
-  "sessionsTitle": "Sessions",
-  "userBlockedMessage": "Your account is blocked. Contact support if you think this is a mistake.",
-  "userBlockedTitle": "Account blocked",
-  "userDeletionRequestedMessage": "Your account deletion request is being processed. You cannot access the app while deletion is pending.",
-  "userDeletionRequestedTitle": "Deletion requested",
+  "sessionsTitle": "Devices",
+  "accountRestrictedSuspendedTitle": "Your account is suspended",
+  "accountRestrictedBannedTitle": "Your account is blocked",
+  "accountRestrictedUntil": "Suspended until {date}",
+  "@accountRestrictedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd"
+      }
+    }
+  },
+  "accountRestrictedCheckAgain": "Check again",
+  "accountRestrictedSignOut": "Sign out",
+  "userDeletionRequestedTitle": "Account deletion is pending",
+  "userDeletionRequestedMessage": "This account is scheduled for deletion, so you cannot sign in.",
+  "userDeletionRequestedDueOn": "It will be deleted on {date}.",
+  "@userDeletionRequestedDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd"
+      }
+    }
+  },
+  "userDeletionBackToApp": "Back to the app",
+  "userDeletionSignOut": "Sign out",
   "userDeletedTitle": "Your account has been deleted",
-  "userDeletedMessage": "This account has been permanently deleted. Sign in with another account to continue."
+  "userDeletedMessage": "This account has been permanently deleted. Sign in with another account to continue.",
+  "ownProfileLoadingTitle": "Loading your profile",
+  "@ownProfileLoadingTitle": {
+    "description": "Title of the loading state of the own profile."
+  },
+  "ownProfileLoadingDescription": "Just a moment.",
+  "@ownProfileLoadingDescription": {
+    "description": "Description of the loading state of the own profile."
+  },
+  "ownProfileErrorTitle": "Could not load your profile",
+  "@ownProfileErrorTitle": {
+    "description": "Title of the error state of the own profile."
+  },
+  "ownProfileOfflineTitle": "No connection",
+  "@ownProfileOfflineTitle": {
+    "description": "Title of the offline state of the own profile."
+  },
+  "ownProfileOfflineDescription": "Connect to the internet and try again.",
+  "@ownProfileOfflineDescription": {
+    "description": "Description of the offline state of the own profile."
+  },
+  "ownProfileRetry": "Try again",
+  "@ownProfileRetry": {
+    "description": "Retry action of the error and offline states of the own profile."
+  },
+  "profileEditorSaved": "Saved",
+  "@profileEditorSaved": {
+    "description": "Snackbar after the profile changes were saved."
+  },
+  "profileEditorNameLabel": "Name",
+  "@profileEditorNameLabel": {
+    "description": "Label of the display name field of the profile editor."
+  },
+  "profileEditorNameHelper": "{min}–{max} characters",
+  "@profileEditorNameHelper": {
+    "description": "Helper under the display name field; {min} and {max} are the allowed lengths.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "2"
+      },
+      "max": {
+        "type": "int",
+        "example": "40"
+      }
+    }
+  },
+  "profileEditorNameTooShort": "The name must be at least {min} characters",
+  "@profileEditorNameTooShort": {
+    "description": "Inline error under the name field.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "profileEditorNameTooLong": "The name must be at most {max} characters",
+  "@profileEditorNameTooLong": {
+    "description": "Inline error under the name field.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "40"
+      }
+    }
+  },
+  "profileEditorNameInvalid": "The name must be {min}–{max} characters",
+  "@profileEditorNameInvalid": {
+    "description": "Inline error when the server refuses the name's form.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "2"
+      },
+      "max": {
+        "type": "int",
+        "example": "40"
+      }
+    }
+  },
+  "profileEditorNameNotAllowed": "This name cannot be used. Choose another one.",
+  "@profileEditorNameNotAllowed": {
+    "description": "Inline error when the name breaks the Community Rules."
+  },
+  "photoSheetAvatarTitle": "Profile photo",
+  "@photoSheetAvatarTitle": {
+    "description": "Title of the action sheet of the avatar."
+  },
+  "photoChange": "Change photo",
+  "@photoChange": {
+    "description": "Avatar action: pick a new photo."
+  },
+  "photoRemove": "Remove photo",
+  "@photoRemove": {
+    "description": "Avatar action: remove the photo."
+  },
+  "photoEditorTitle": "Crop photo",
+  "@photoEditorTitle": {
+    "description": "Title of the system crop editor."
+  },
+  "photoUpdated": "Photo updated",
+  "@photoUpdated": {
+    "description": "Snackbar after a photo was uploaded."
+  },
+  "photoRemoved": "Photo removed",
+  "@photoRemoved": {
+    "description": "Snackbar after a photo was removed."
+  },
+  "photoErrorTooLarge": "The photo is larger than 10 MB. Choose a smaller one.",
+  "@photoErrorTooLarge": {
+    "description": "Reason shown when the photo is over 10 MB."
+  },
+  "photoErrorFormat": "Use a JPEG, PNG or HEIC photo.",
+  "@photoErrorFormat": {
+    "description": "Reason shown for another format."
+  },
+  "photoAccessTitle": "Allow access",
+  "@photoAccessTitle": {
+    "description": "Title of the state shown when library access is denied."
+  },
+  "photoAccessDescription": "The app needs access to your photos or camera to set a profile photo. Your profile has not changed.",
+  "@photoAccessDescription": {
+    "description": "Explanation of the denied-access state."
+  },
+  "photoAccessOpenSettings": "Open settings",
+  "@photoAccessOpenSettings": {
+    "description": "Opens the system settings of the app."
+  },
+  "sessionsThisDevice": "This device",
+  "@sessionsThisDevice": {
+    "description": "Marks the current device in the devices list."
+  },
+  "sessionsPlatformIos": "iOS",
+  "@sessionsPlatformIos": {
+    "description": "Platform name in the devices list."
+  },
+  "sessionsPlatformAndroid": "Android",
+  "@sessionsPlatformAndroid": {
+    "description": "Platform name in the devices list."
+  },
+  "sessionsOthersEmptyTitle": "No other devices",
+  "@sessionsOthersEmptyTitle": {
+    "description": "Empty state when the user is signed in on this device only."
+  },
+  "sessionsOthersEmptyDescription": "You are signed in only on this device.",
+  "@sessionsOthersEmptyDescription": {
+    "description": "Description of the empty state."
+  },
+  "revokeOthers": "Sign out all other devices",
+  "@revokeOthers": {
+    "description": "Action that revokes every session but this one."
+  },
+  "revokeOthersDialogTitle": "Sign out all other devices?",
+  "@revokeOthersDialogTitle": {
+    "description": "Title of the confirmation Dialog."
+  },
+  "revokeOthersDialogMessage": "Every other device will need to sign in again. You stay signed in here.",
+  "@revokeOthersDialogMessage": {
+    "description": "Message of the confirmation Dialog."
+  },
+  "revokeCurrentDialogTitle": "Sign out of this device?",
+  "@revokeCurrentDialogTitle": {
+    "description": "Title of the Dialog when the user revokes this device."
+  },
+  "revokeCurrentDialogMessage": "You will need to sign in again on this device.",
+  "@revokeCurrentDialogMessage": {
+    "description": "Message of the Dialog when the user revokes this device."
+  },
+  "sessionsOfflineTitle": "No connection",
+  "@sessionsOfflineTitle": {
+    "description": "Title of the offline state of the devices list."
+  },
+  "sessionsErrorTitle": "Could not load your devices",
+  "@sessionsErrorTitle": {
+    "description": "Title of the error state of the devices list."
+  },
+  "deleteAccountTitle": "Delete account",
+  "@deleteAccountTitle": {
+    "description": "Title of the account deletion screen."
+  },
+  "deleteAccountHeadline": "Delete your account?",
+  "@deleteAccountHeadline": {
+    "description": "Headline of the account deletion screen."
+  },
+  "deleteAccountIntro": "Before you continue, here is what will happen:",
+  "@deleteAccountIntro": {
+    "description": "Introduction to the consequences list."
+  },
+  "deleteAccountErasure": "Your personal data is erased within {days, plural, =1{1 day} other{{days} days}} at the latest. You are signed out at once and cannot sign in again.",
+  "@deleteAccountErasure": {
+    "description": "Consequence: the personal data is erased within {days} days at the latest.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "deleteAccountDeletedUser": "Your profile, photo and device list are deleted.",
+  "@deleteAccountDeletedUser": {
+    "description": "Consequence: the profile shows as Deleted user."
+  },
+  "deleteAccountAction": "Delete account",
+  "@deleteAccountAction": {
+    "description": "Destructive button that opens the confirmation."
+  },
+  "deleteAccountDialogTitle": "Delete your account?",
+  "@deleteAccountDialogTitle": {
+    "description": "Title of the confirmation Dialog (irreversible)."
+  },
+  "deleteAccountDialogMessage": "This cannot be undone.",
+  "@deleteAccountDialogMessage": {
+    "description": "Message of the confirmation Dialog."
+  },
+  "deleteAccountConfirm": "Delete account",
+  "@deleteAccountConfirm": {
+    "description": "Confirm action of the Dialog."
+  },
+  "deleteAccountLoadingTitle": "Checking your account",
+  "@deleteAccountLoadingTitle": {
+    "description": "Title while the consequences load."
+  },
+  "deleteAccountErrorTitle": "Could not load the details",
+  "@deleteAccountErrorTitle": {
+    "description": "Title of the error state."
+  },
+  "dataExportTitle": "Download my data",
+  "@dataExportTitle": {
+    "description": "Title of the data export screen."
+  },
+  "dataExportIntro": "You can get a copy of your data. It is prepared as a file, which can take a while.",
+  "@dataExportIntro": {
+    "description": "Introduction of the data export screen."
+  },
+  "dataExportPreparing": "Preparing. Requested {requested}; it will be ready by {due} at the latest.",
+  "@dataExportPreparing": {
+    "description": "Status Preparing; {requested} is a date and time, {due} a date.",
+    "placeholders": {
+      "requested": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "dataExportReady": "Ready. You can download it until {expires}.",
+  "@dataExportReady": {
+    "description": "Status Ready; {expires} is a date and time.",
+    "placeholders": {
+      "expires": {
+        "type": "String"
+      }
+    }
+  },
+  "dataExportExpired": "The link has expired. You can request a new copy.",
+  "@dataExportExpired": {
+    "description": "Status Expired."
+  },
+  "dataExportNextRequest": "You can request again after {when}.",
+  "@dataExportNextRequest": {
+    "description": "Shown while a new request is not possible yet (24 h).",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "dataExportRequest": "Request a copy",
+  "@dataExportRequest": {
+    "description": "Button that requests the export."
+  },
+  "dataExportRequestNew": "Request a new copy",
+  "@dataExportRequestNew": {
+    "description": "Button that requests a new export after the old one expired."
+  },
+  "dataExportRefresh": "Refresh status",
+  "@dataExportRefresh": {
+    "description": "Button that reads the status again."
+  },
+  "dataExportDownload": "Download",
+  "@dataExportDownload": {
+    "description": "Button that opens the download link."
+  },
+  "dataExportLoadingTitle": "Checking your data copy",
+  "@dataExportLoadingTitle": {
+    "description": "Title while the status loads."
+  },
+  "dataExportErrorTitle": "Could not load the status",
+  "@dataExportErrorTitle": {
+    "description": "Title of the error state."
+  },
+  "profileEditorCancel": "Cancel",
+  "@profileEditorCancel": {
+    "description": "Cancel button of the profile editor app bar."
+  },
+  "profileEditorDone": "Done",
+  "@profileEditorDone": {
+    "description": "Save button of the profile editor app bar and close button of the pickers."
+  },
+  "dataExportContentsHeader": "What will be in the file",
+  "@dataExportContentsHeader": {
+    "description": "Header of the list of the export contents."
+  },
+  "dataExportContentProfile": "Profile and account details",
+  "@dataExportContentProfile": {
+    "description": "Export contents row."
+  },
+  "dataExportContentsFooter": "The file will not contain other people's data.",
+  "@dataExportContentsFooter": {
+    "description": "Footer of the export contents list."
+  },
+  "profileWallTitle": "Create your profile",
+  "@profileWallTitle": {
+    "description": "Title of the guest wall of the profile tab."
+  },
+  "profileWallDescription": "With a profile you can personalize the app and manage your data.",
+  "@profileWallDescription": {
+    "description": "Description under the title of the guest wall of the profile tab."
+  },
+  "profileWallBenefitProfile": "A profile with your name and photo",
+  "@profileWallBenefitProfile": {
+    "description": "What an account unlocks: a benefit row of the guest wall of the profile tab."
+  },
+  "profileWallBenefitSettings": "Settings, consents and data",
+  "@profileWallBenefitSettings": {
+    "description": "What an account unlocks: a benefit row of the guest wall of the profile tab."
+  },
+  "appVersionWithBuild": "Version {version} ({buildNumber})",
+  "@appVersionWithBuild": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "buildNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "appNameValue": "App: {appName}",
+  "@appNameValue": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "appPackageNameValue": "Package: {packageName}",
+  "@appPackageNameValue": {
+    "placeholders": {
+      "packageName": {
+        "type": "String"
+      }
+    }
+  },
+  "appBuildNumberValue": "Build number: {buildNumber}",
+  "@appBuildNumberValue": {
+    "placeholders": {
+      "buildNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSettings": "Settings",
+  "accountSignedInWithApple": "Signed in with Apple",
+  "@accountSignedInWithApple": {
+    "description": "How the account signs in when it has no phone number."
+  },
+  "accountSignedInWithGoogle": "Signed in with Google",
+  "@accountSignedInWithGoogle": {
+    "description": "How the account signs in when it has no phone number."
+  },
+  "accountEditProfile": "Edit profile",
+  "accountSignOut": "Sign out",
+  "accountSignOutDialogTitle": "Sign out?",
+  "accountSignOutDialogMessage": "You will need to sign in again to use your account.",
+  "photoFromLibrary": "Choose from library",
+  "photoFromCamera": "Take a photo",
+  "photoUploading": "Uploading photo, {percent}%",
+  "@photoUploading": {
+    "description": "Read aloud by screen readers while a photo uploads.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "40"
+      }
+    }
+  },
+  "accountRestrictedMessage": "Access to this account is limited for now.",
+  "@accountRestrictedMessage": {
+    "description": "The neutral message of a blocked or restricted account."
+  },
+  "accountRestrictedContactSupport": "Contact support",
+  "@accountRestrictedContactSupport": {
+    "description": "Shown only when the app has a support contact."
+  },
+  "accountRestrictedContactFailed": "Could not open the contact. Try again later.",
+  "sessionsPlatformOther": "Other device"
 }

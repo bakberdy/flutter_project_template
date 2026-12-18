@@ -1,18 +1,155 @@
 {
   "@@locale": "en",
-  "notificationsTitle": "Notifications and sounds",
-  "pushNotifications": "Push notifications",
-  "emailNotifications": "Email notifications",
-  "marketingNotifications": "Marketing notifications",
+  "notificationsTitle": "Notifications",
+  "@notificationsTitle": {
+    "description": "Row that opens the notification settings."
+  },
   "appearanceTitle": "Appearance",
+  "@appearanceTitle": {
+    "description": "Row and title of the theme screen."
+  },
   "themeSystem": "System",
+  "@themeSystem": {
+    "description": "Theme option that follows the device."
+  },
   "themeLight": "Light",
+  "@themeLight": {
+    "description": "Light theme option."
+  },
   "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Dark theme option."
+  },
   "languageTitle": "Language",
+  "@languageTitle": {
+    "description": "Row and title of the language screen."
+  },
   "languageKazakh": "Kazakh",
+  "@languageKazakh": {
+    "description": "Name of Kazakh in the interface language."
+  },
   "languageRussian": "Russian",
+  "@languageRussian": {
+    "description": "Name of Russian in the interface language."
+  },
   "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Name of English in the interface language."
+  },
   "languageEnglishNative": "English",
   "languageRussianNative": "Русский",
-  "languageKazakhNative": "Қазақ"
+  "languageKazakhNative": "Қазақша",
+  "languageSystemDefault": "System default",
+  "@languageSystemDefault": {
+    "description": "Interface language option that follows the device language."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the Settings screen."
+  },
+  "settingsConsentsTitle": "Your consents",
+  "@settingsConsentsTitle": {
+    "description": "Title of the consents section."
+  },
+  "settingsConsentReset": "The text of this consent changed, so it was switched off. Tick it again if you agree with the new text.",
+  "@settingsConsentReset": {
+    "description": "Explanation under a consent that was reset because its text changed."
+  },
+  "settingsLoadingTitle": "Loading settings",
+  "@settingsLoadingTitle": {
+    "description": "Title while the settings load."
+  },
+  "settingsLoadingDescription": "Just a moment.",
+  "@settingsLoadingDescription": {
+    "description": "Description while the settings load."
+  },
+  "settingsOfflineTitle": "No connection",
+  "@settingsOfflineTitle": {
+    "description": "Title of the offline state of Settings."
+  },
+  "settingsErrorTitle": "Could not load settings",
+  "@settingsErrorTitle": {
+    "description": "Title of the error state of Settings."
+  },
+  "settingsRetry": "Try again",
+  "@settingsRetry": {
+    "description": "Retry action of the load states."
+  },
+  "settingsDocuments": "Documents and rules",
+  "@settingsDocuments": {
+    "description": "Settings row that opens the legal documents."
+  },
+  "legalDocumentsTitle": "Documents",
+  "@legalDocumentsTitle": {
+    "description": "App bar title of the list of legal documents."
+  },
+  "legalDocumentTitle": "Document",
+  "@legalDocumentTitle": {
+    "description": "App bar title of one legal document."
+  },
+  "legalRowVersion": "Version {version} · from {date}",
+  "@legalRowVersion": {
+    "description": "Version and effective date under the title of a document in the list.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "legalDocumentVersion": "Version {version} · effective from {date}",
+  "@legalDocumentVersion": {
+    "description": "Version and effective date on the document page.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "legalSummaryOverline": "In short",
+  "@legalSummaryOverline": {
+    "description": "Overline of the short summary of a document."
+  },
+  "legalSummaryTitle": "What you need to know",
+  "@legalSummaryTitle": {
+    "description": "Title of the short summary of a document."
+  },
+  "legalOfflineTitle": "No network",
+  "@legalOfflineTitle": {
+    "description": "Banner title when saved documents are shown."
+  },
+  "legalListSaved": "The saved list is shown.",
+  "@legalListSaved": {
+    "description": "Banner message on the saved list of documents."
+  },
+  "legalDocumentSaved": "Saved version {version} is shown.",
+  "@legalDocumentSaved": {
+    "description": "Banner message on a saved document.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "legalLoadingTitle": "Loading documents",
+  "@legalLoadingTitle": {
+    "description": "Title while legal documents load."
+  },
+  "legalErrorTitle": "Could not load the documents",
+  "@legalErrorTitle": {
+    "description": "Title when legal documents cannot be loaded."
+  },
+  "legalEmptyTitle": "No documents yet",
+  "@legalEmptyTitle": {
+    "description": "Title when no document is published."
+  },
+  "legalEmptyDescription": "Check back later.",
+  "@legalEmptyDescription": {
+    "description": "Description when no document is published."
+  }
 }

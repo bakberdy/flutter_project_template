@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -103,41 +104,11 @@ abstract class ClientProfileLocalizations {
     Locale('ru'),
   ];
 
-  /// No description provided for @logout.
-  ///
-  /// In en, this message translates to:
-  /// **'Log out'**
-  String get logout;
-
   /// No description provided for @dismiss.
   ///
   /// In en, this message translates to:
   /// **'Dismiss'**
   String get dismiss;
-
-  /// No description provided for @profileAvatarActionChange.
-  ///
-  /// In en, this message translates to:
-  /// **'Change avatar'**
-  String get profileAvatarActionChange;
-
-  /// No description provided for @profileAvatarActionRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove avatar'**
-  String get profileAvatarActionRemove;
-
-  /// No description provided for @profileAvatarActionView.
-  ///
-  /// In en, this message translates to:
-  /// **'View avatar'**
-  String get profileAvatarActionView;
-
-  /// No description provided for @profileEditFullNameLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Full Name'**
-  String get profileEditFullNameLabel;
 
   /// No description provided for @profileEditDiscardChanges.
   ///
@@ -157,167 +128,29 @@ abstract class ClientProfileLocalizations {
   /// **'Leave without saving?'**
   String get profileEditDiscardChangesTitle;
 
-  /// No description provided for @profileEditInvalidOtpMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'That code is not valid. Check it and try again.'**
-  String get profileEditInvalidOtpMessage;
-
-  /// No description provided for @profileEditLogout.
-  ///
-  /// In en, this message translates to:
-  /// **'Log out'**
-  String get profileEditLogout;
-
-  /// No description provided for @profileEditLogoutDialogMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'You will need to sign in again to access your account.'**
-  String get profileEditLogoutDialogMessage;
-
-  /// No description provided for @profileEditLogoutDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Log out?'**
-  String get profileEditLogoutDialogTitle;
-
-  /// No description provided for @profileEditOtpBottomSheetDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'We sent a 6-digit code to {phoneNumber}. Enter it to confirm your number.'**
-  String profileEditOtpBottomSheetDescription(String phoneNumber);
-
-  /// No description provided for @profileEditOtpBottomSheetTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter verification code'**
-  String get profileEditOtpBottomSheetTitle;
-
-  /// No description provided for @profileEditPhoneNumberLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone Number'**
-  String get profileEditPhoneNumberLabel;
-
-  /// No description provided for @profileEditPhoneNumberInvalidFormatMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter 10 phone number digits.'**
-  String get profileEditPhoneNumberInvalidFormatMessage;
-
-  /// No description provided for @profileEditPhoneVerificationPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone number not verified'**
-  String get profileEditPhoneVerificationPrompt;
-
-  /// No description provided for @profileEditPhoneVerificationRequestMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Send code to {phoneNumber}?'**
-  String profileEditPhoneVerificationRequestMessage(String phoneNumber);
-
-  /// No description provided for @profileEditPhoneVerificationRequestTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify phone number'**
-  String get profileEditPhoneVerificationRequestTitle;
-
-  /// No description provided for @profileEditPhoneVerificationSendCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Send'**
-  String get profileEditPhoneVerificationSendCode;
-
-  /// No description provided for @profileEditPhoneVerified.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified'**
-  String get profileEditPhoneVerified;
-
-  /// No description provided for @profileEditRemoveAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove account'**
-  String get profileEditRemoveAccount;
-
-  /// No description provided for @profileEditRemoveAccountDialogMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'This will request account deletion and sign you out.'**
-  String get profileEditRemoveAccountDialogMessage;
-
-  /// No description provided for @profileEditRemoveAccountDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove account?'**
-  String get profileEditRemoveAccountDialogTitle;
-
-  /// No description provided for @profileEditSaveChanges.
-  ///
-  /// In en, this message translates to:
-  /// **'Save changes'**
-  String get profileEditSaveChanges;
-
   /// No description provided for @profileEditTitle.
   ///
   /// In en, this message translates to:
   /// **'Edit Profile'**
   String get profileEditTitle;
 
-  /// No description provided for @profileEditVerifyNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify'**
-  String get profileEditVerifyNow;
-
-  /// No description provided for @profileSavedSuccessMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile saved successfully'**
-  String get profileSavedSuccessMessage;
-
-  /// No description provided for @revokeAllSessions.
-  ///
-  /// In en, this message translates to:
-  /// **'Revoke all'**
-  String get revokeAllSessions;
-
-  /// No description provided for @revokeAllSessionsDialogMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'You will need to sign in again on every device.'**
-  String get revokeAllSessionsDialogMessage;
-
-  /// No description provided for @revokeAllSessionsDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Revoke all sessions?'**
-  String get revokeAllSessionsDialogTitle;
-
   /// No description provided for @revokeSession.
   ///
   /// In en, this message translates to:
-  /// **'Revoke'**
+  /// **'End session'**
   String get revokeSession;
 
   /// No description provided for @revokeSessionDialogMessage.
   ///
   /// In en, this message translates to:
-  /// **'This device will need to sign in again.'**
+  /// **'That device will need to sign in again.'**
   String get revokeSessionDialogMessage;
 
   /// No description provided for @revokeSessionDialogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Revoke this session?'**
+  /// **'End this session?'**
   String get revokeSessionDialogTitle;
-
-  /// No description provided for @sessionsListEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No sessions yet'**
-  String get sessionsListEmptyTitle;
 
   /// No description provided for @sessionsRetry.
   ///
@@ -334,32 +167,68 @@ abstract class ClientProfileLocalizations {
   /// No description provided for @sessionsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Sessions'**
+  /// **'Devices'**
   String get sessionsTitle;
 
-  /// No description provided for @userBlockedMessage.
+  /// No description provided for @accountRestrictedSuspendedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your account is blocked. Contact support if you think this is a mistake.'**
-  String get userBlockedMessage;
+  /// **'Your account is suspended'**
+  String get accountRestrictedSuspendedTitle;
 
-  /// No description provided for @userBlockedTitle.
+  /// No description provided for @accountRestrictedBannedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Account blocked'**
-  String get userBlockedTitle;
+  /// **'Your account is blocked'**
+  String get accountRestrictedBannedTitle;
 
-  /// No description provided for @userDeletionRequestedMessage.
+  /// No description provided for @accountRestrictedUntil.
   ///
   /// In en, this message translates to:
-  /// **'Your account deletion request is being processed. You cannot access the app while deletion is pending.'**
-  String get userDeletionRequestedMessage;
+  /// **'Suspended until {date}'**
+  String accountRestrictedUntil(DateTime date);
+
+  /// No description provided for @accountRestrictedCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get accountRestrictedCheckAgain;
+
+  /// No description provided for @accountRestrictedSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountRestrictedSignOut;
 
   /// No description provided for @userDeletionRequestedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Deletion requested'**
+  /// **'Account deletion is pending'**
   String get userDeletionRequestedTitle;
+
+  /// No description provided for @userDeletionRequestedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is scheduled for deletion, so you cannot sign in.'**
+  String get userDeletionRequestedMessage;
+
+  /// No description provided for @userDeletionRequestedDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be deleted on {date}.'**
+  String userDeletionRequestedDueOn(DateTime date);
+
+  /// No description provided for @userDeletionBackToApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the app'**
+  String get userDeletionBackToApp;
+
+  /// No description provided for @userDeletionSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get userDeletionSignOut;
 
   /// No description provided for @userDeletedTitle.
   ///
@@ -372,6 +241,522 @@ abstract class ClientProfileLocalizations {
   /// In en, this message translates to:
   /// **'This account has been permanently deleted. Sign in with another account to continue.'**
   String get userDeletedMessage;
+
+  /// Title of the loading state of the own profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your profile'**
+  String get ownProfileLoadingTitle;
+
+  /// Description of the loading state of the own profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Just a moment.'**
+  String get ownProfileLoadingDescription;
+
+  /// Title of the error state of the own profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your profile'**
+  String get ownProfileErrorTitle;
+
+  /// Title of the offline state of the own profile.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get ownProfileOfflineTitle;
+
+  /// Description of the offline state of the own profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet and try again.'**
+  String get ownProfileOfflineDescription;
+
+  /// Retry action of the error and offline states of the own profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get ownProfileRetry;
+
+  /// Snackbar after the profile changes were saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get profileEditorSaved;
+
+  /// Label of the display name field of the profile editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get profileEditorNameLabel;
+
+  /// Helper under the display name field; {min} and {max} are the allowed lengths.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} characters'**
+  String profileEditorNameHelper(int min, int max);
+
+  /// Inline error under the name field.
+  ///
+  /// In en, this message translates to:
+  /// **'The name must be at least {min} characters'**
+  String profileEditorNameTooShort(int min);
+
+  /// Inline error under the name field.
+  ///
+  /// In en, this message translates to:
+  /// **'The name must be at most {max} characters'**
+  String profileEditorNameTooLong(int max);
+
+  /// Inline error when the server refuses the name's form.
+  ///
+  /// In en, this message translates to:
+  /// **'The name must be {min}–{max} characters'**
+  String profileEditorNameInvalid(int min, int max);
+
+  /// Inline error when the name breaks the Community Rules.
+  ///
+  /// In en, this message translates to:
+  /// **'This name cannot be used. Choose another one.'**
+  String get profileEditorNameNotAllowed;
+
+  /// Title of the action sheet of the avatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get photoSheetAvatarTitle;
+
+  /// Avatar action: pick a new photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get photoChange;
+
+  /// Avatar action: remove the photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get photoRemove;
+
+  /// Title of the system crop editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop photo'**
+  String get photoEditorTitle;
+
+  /// Snackbar after a photo was uploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo updated'**
+  String get photoUpdated;
+
+  /// Snackbar after a photo was removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo removed'**
+  String get photoRemoved;
+
+  /// Reason shown when the photo is over 10 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is larger than 10 MB. Choose a smaller one.'**
+  String get photoErrorTooLarge;
+
+  /// Reason shown for another format.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a JPEG, PNG or HEIC photo.'**
+  String get photoErrorFormat;
+
+  /// Title of the state shown when library access is denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access'**
+  String get photoAccessTitle;
+
+  /// Explanation of the denied-access state.
+  ///
+  /// In en, this message translates to:
+  /// **'The app needs access to your photos or camera to set a profile photo. Your profile has not changed.'**
+  String get photoAccessDescription;
+
+  /// Opens the system settings of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get photoAccessOpenSettings;
+
+  /// Marks the current device in the devices list.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get sessionsThisDevice;
+
+  /// Platform name in the devices list.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS'**
+  String get sessionsPlatformIos;
+
+  /// Platform name in the devices list.
+  ///
+  /// In en, this message translates to:
+  /// **'Android'**
+  String get sessionsPlatformAndroid;
+
+  /// Empty state when the user is signed in on this device only.
+  ///
+  /// In en, this message translates to:
+  /// **'No other devices'**
+  String get sessionsOthersEmptyTitle;
+
+  /// Description of the empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed in only on this device.'**
+  String get sessionsOthersEmptyDescription;
+
+  /// Action that revokes every session but this one.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out all other devices'**
+  String get revokeOthers;
+
+  /// Title of the confirmation Dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out all other devices?'**
+  String get revokeOthersDialogTitle;
+
+  /// Message of the confirmation Dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Every other device will need to sign in again. You stay signed in here.'**
+  String get revokeOthersDialogMessage;
+
+  /// Title of the Dialog when the user revokes this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of this device?'**
+  String get revokeCurrentDialogTitle;
+
+  /// Message of the Dialog when the user revokes this device.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need to sign in again on this device.'**
+  String get revokeCurrentDialogMessage;
+
+  /// Title of the offline state of the devices list.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get sessionsOfflineTitle;
+
+  /// Title of the error state of the devices list.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your devices'**
+  String get sessionsErrorTitle;
+
+  /// Title of the account deletion screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountTitle;
+
+  /// Headline of the account deletion screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountHeadline;
+
+  /// Introduction to the consequences list.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you continue, here is what will happen:'**
+  String get deleteAccountIntro;
+
+  /// Consequence: the personal data is erased within {days} days at the latest.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal data is erased within {days, plural, =1{1 day} other{{days} days}} at the latest. You are signed out at once and cannot sign in again.'**
+  String deleteAccountErasure(int days);
+
+  /// Consequence: the profile shows as Deleted user.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile, photo and device list are deleted.'**
+  String get deleteAccountDeletedUser;
+
+  /// Destructive button that opens the confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountAction;
+
+  /// Title of the confirmation Dialog (irreversible).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountDialogTitle;
+
+  /// Message of the confirmation Dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get deleteAccountDialogMessage;
+
+  /// Confirm action of the Dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountConfirm;
+
+  /// Title while the consequences load.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your account'**
+  String get deleteAccountLoadingTitle;
+
+  /// Title of the error state.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the details'**
+  String get deleteAccountErrorTitle;
+
+  /// Title of the data export screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Download my data'**
+  String get dataExportTitle;
+
+  /// Introduction of the data export screen.
+  ///
+  /// In en, this message translates to:
+  /// **'You can get a copy of your data. It is prepared as a file, which can take a while.'**
+  String get dataExportIntro;
+
+  /// Status Preparing; {requested} is a date and time, {due} a date.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing. Requested {requested}; it will be ready by {due} at the latest.'**
+  String dataExportPreparing(String requested, String due);
+
+  /// Status Ready; {expires} is a date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready. You can download it until {expires}.'**
+  String dataExportReady(String expires);
+
+  /// Status Expired.
+  ///
+  /// In en, this message translates to:
+  /// **'The link has expired. You can request a new copy.'**
+  String get dataExportExpired;
+
+  /// Shown while a new request is not possible yet (24 h).
+  ///
+  /// In en, this message translates to:
+  /// **'You can request again after {when}.'**
+  String dataExportNextRequest(String when);
+
+  /// Button that requests the export.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a copy'**
+  String get dataExportRequest;
+
+  /// Button that requests a new export after the old one expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a new copy'**
+  String get dataExportRequestNew;
+
+  /// Button that reads the status again.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh status'**
+  String get dataExportRefresh;
+
+  /// Button that opens the download link.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get dataExportDownload;
+
+  /// Title while the status loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your data copy'**
+  String get dataExportLoadingTitle;
+
+  /// Title of the error state.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the status'**
+  String get dataExportErrorTitle;
+
+  /// Cancel button of the profile editor app bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get profileEditorCancel;
+
+  /// Save button of the profile editor app bar and close button of the pickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get profileEditorDone;
+
+  /// Header of the list of the export contents.
+  ///
+  /// In en, this message translates to:
+  /// **'What will be in the file'**
+  String get dataExportContentsHeader;
+
+  /// Export contents row.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile and account details'**
+  String get dataExportContentProfile;
+
+  /// Footer of the export contents list.
+  ///
+  /// In en, this message translates to:
+  /// **'The file will not contain other people\'s data.'**
+  String get dataExportContentsFooter;
+
+  /// Title of the guest wall of the profile tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your profile'**
+  String get profileWallTitle;
+
+  /// Description under the title of the guest wall of the profile tab.
+  ///
+  /// In en, this message translates to:
+  /// **'With a profile you can personalize the app and manage your data.'**
+  String get profileWallDescription;
+
+  /// What an account unlocks: a benefit row of the guest wall of the profile tab.
+  ///
+  /// In en, this message translates to:
+  /// **'A profile with your name and photo'**
+  String get profileWallBenefitProfile;
+
+  /// What an account unlocks: a benefit row of the guest wall of the profile tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings, consents and data'**
+  String get profileWallBenefitSettings;
+
+  /// No description provided for @appVersionWithBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} ({buildNumber})'**
+  String appVersionWithBuild(String version, String buildNumber);
+
+  /// No description provided for @appNameValue.
+  ///
+  /// In en, this message translates to:
+  /// **'App: {appName}'**
+  String appNameValue(String appName);
+
+  /// No description provided for @appPackageNameValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Package: {packageName}'**
+  String appPackageNameValue(String packageName);
+
+  /// No description provided for @appBuildNumberValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Build number: {buildNumber}'**
+  String appBuildNumberValue(String buildNumber);
+
+  /// No description provided for @profileSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get profileSettings;
+
+  /// How the account signs in when it has no phone number.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with Apple'**
+  String get accountSignedInWithApple;
+
+  /// How the account signs in when it has no phone number.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with Google'**
+  String get accountSignedInWithGoogle;
+
+  /// No description provided for @accountEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get accountEditProfile;
+
+  /// No description provided for @accountSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOut;
+
+  /// No description provided for @accountSignOutDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get accountSignOutDialogTitle;
+
+  /// No description provided for @accountSignOutDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need to sign in again to use your account.'**
+  String get accountSignOutDialogMessage;
+
+  /// No description provided for @photoFromLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from library'**
+  String get photoFromLibrary;
+
+  /// No description provided for @photoFromCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get photoFromCamera;
+
+  /// Read aloud by screen readers while a photo uploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo, {percent}%'**
+  String photoUploading(int percent);
+
+  /// The neutral message of a blocked or restricted account.
+  ///
+  /// In en, this message translates to:
+  /// **'Access to this account is limited for now.'**
+  String get accountRestrictedMessage;
+
+  /// Shown only when the app has a support contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get accountRestrictedContactSupport;
+
+  /// No description provided for @accountRestrictedContactFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the contact. Try again later.'**
+  String get accountRestrictedContactFailed;
+
+  /// No description provided for @sessionsPlatformOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other device'**
+  String get sessionsPlatformOther;
 }
 
 class _ClientProfileLocalizationsDelegate

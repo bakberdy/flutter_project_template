@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:client_preferences/src/common/config/constants/client_preferences_constants.dart';
+import 'package:client_preferences/src/common/domain/interface_language_sync.dart';
+import 'package:client_preferences/src/features/user_preferences/data/datasources/system_app_language_data_source.dart';
 import 'package:client_preferences/src/features/user_preferences/data/datasources/user_preferences_local_data_source.dart';
-import 'package:client_preferences/src/features/user_preferences/data/datasources/user_preferences_remote_data_source.dart';
 import 'package:client_preferences/src/features/user_preferences/domain/repositories/user_preferences_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -11,23 +12,14 @@ import 'package:shared/shared.dart';
 
 @Singleton(as: UserPreferencesRepository)
 class UserPreferencesRepositoryImpl implements UserPreferencesRepository {
-  UserPreferencesRepositoryImpl(this._localDataSource, this._remoteDataSource);
+  UserPreferencesRepositoryImpl(
+    this._localDataSource,
+    this._languageSync,
+    this._systemAppLanguage,
+  );
   final UserPreferencesLocalDataSource _localDataSource;
-  final UserPreferencesRemoteDataSource _remoteDataSource;
-
-  @override
-  FutureEither<UserPreferences?> getPreferences() async {
-    try {
-      final remotePreferences = await _safeReadRemotePreferences();
-      if (remotePreferences == null) {
-        return Right(await _localPreferences());
-      }
-      await _cachePreferences(remotePreferences);
-      return Right(remotePreferences);
-    } on Exception catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.getPreferences'));
-    }
-  }
+  final InterfaceLanguageSync _languageSync;
+  final SystemAppLanguageDataSource _systemAppLanguage;
 
   @override
   FutureEither<UserTheme?> getTheme() async {
@@ -41,7 +33,11 @@ class UserPreferencesRepositoryImpl implements UserPreferencesRepository {
   @override
   FutureEither<UserLanguage?> getLanguage() async {
     try {
-      return Right(await _readLocalLanguage());
+      final stored = await _readLocalLanguage();
+      if (!await _systemAppLanguage.isSupported()) {
+        return Right(stored);
+      }
+      return Right(await _syncWithSystemAppLanguage(stored));
     } on Exception catch (e) {
       return Left(await e.toFailure(source: '$runtimeType.getLanguage'));
     }
@@ -50,8 +46,8 @@ class UserPreferencesRepositoryImpl implements UserPreferencesRepository {
   @override
   FutureEither<void> setTheme(UserTheme theme) async {
     try {
+      // The theme stays on the device.
       await _writeLocalTheme(theme);
-      unawaited(_syncPreferences(theme: theme));
       return const Right(null);
     } on Exception catch (e) {
       return Left(await e.toFailure(source: '$runtimeType.setTheme'));
@@ -59,167 +55,72 @@ class UserPreferencesRepositoryImpl implements UserPreferencesRepository {
   }
 
   @override
-  FutureEither<void> setLanguage(UserLanguage language) async {
+  FutureEither<void> setLanguage(UserLanguage? language) async {
     try {
-      await _writeLocalLanguage(language);
-      unawaited(_syncPreferences(language: language));
+      // The system settings first: when they refuse, nothing is stored and
+      // the requests keep asking for the language still on screen.
+      if (await _systemAppLanguage.isSupported()) {
+        await _systemAppLanguage.write(language?.languageCode);
+        await _markSystemAppLanguageLinked();
+      }
+      // Null is "system default": nothing is stored.
+      await _storeLocalLanguage(language);
+      unawaited(_pushLanguage(language));
       return const Right(null);
     } on Exception catch (e) {
       return Left(await e.toFailure(source: '$runtimeType.setLanguage'));
     }
   }
 
-  @override
-  FutureEither<UserPreferences> setNotifications({
-    bool? pushNotificationsEnabled,
-    bool? emailNotificationsEnabled,
-    bool? marketingNotificationsEnabled,
-  }) async {
-    try {
-      final remotePreferences = await _safeReadRemotePreferences();
-      if (remotePreferences == null) {
-        return Right(
-          await _createRemotePreferences(
-            language: await _readLocalLanguage() ?? UserLanguage.en,
-            theme: await _readLocalTheme() ?? UserTheme.system,
-            pushNotificationsEnabled: pushNotificationsEnabled ?? true,
-            emailNotificationsEnabled: emailNotificationsEnabled ?? true,
-            marketingNotificationsEnabled:
-                marketingNotificationsEnabled ?? false,
-          ),
-        );
-      }
-
-      final changedPush =
-          pushNotificationsEnabled != null &&
-              pushNotificationsEnabled !=
-                  remotePreferences.pushNotificationsEnabled
-          ? pushNotificationsEnabled
-          : null;
-      final changedEmail =
-          emailNotificationsEnabled != null &&
-              emailNotificationsEnabled !=
-                  remotePreferences.emailNotificationsEnabled
-          ? emailNotificationsEnabled
-          : null;
-      final changedMarketing =
-          marketingNotificationsEnabled != null &&
-              marketingNotificationsEnabled !=
-                  remotePreferences.marketingNotificationsEnabled
-          ? marketingNotificationsEnabled
-          : null;
-
-      if (changedPush == null &&
-          changedEmail == null &&
-          changedMarketing == null) {
-        return Right(remotePreferences);
-      }
-
-      return Right(
-        await _remoteDataSource.updatePreferences(
-          pushNotificationsEnabled: changedPush,
-          emailNotificationsEnabled: changedEmail,
-          marketingNotificationsEnabled: changedMarketing,
-        ),
-      );
-    } on Exception catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.setNotifications'));
-    }
+  /// The choice goes to the settings data source; without a signed-in user or
+  /// a connection it stays on the device only.
+  Future<void> _pushLanguage(UserLanguage? language) async {
+    // A failure is ignored: the choice stays on the device.
+    await _languageSync.push(language?.languageCode);
   }
 
-  Future<void> _syncPreferences({
-    UserLanguage? language,
-    UserTheme? theme,
-  }) async {
-    try {
-      final remotePreferences = await _safeReadRemotePreferences();
-      if (remotePreferences == null) {
-        await _createRemotePreferences(
-          language: language ?? await _readLocalLanguage() ?? UserLanguage.en,
-          theme: theme ?? await _readLocalTheme() ?? UserTheme.system,
-        );
-        return;
+  /// Keeps the choice made in the app and the app's language in the system
+  /// settings the same, and returns the language to use.
+  Future<UserLanguage?> _syncWithSystemAppLanguage(
+    UserLanguage? stored,
+  ) async {
+    final linked =
+        await _localDataSource.getUserPreference(
+          key: ClientPreferencesConstants.systemAppLanguageLinkedStorageKey,
+        ) !=
+        null;
+    if (!linked) {
+      await _markSystemAppLanguageLinked();
+      // A choice made in the app before the two were linked is kept: it goes
+      // to the system settings once.
+      if (stored != null) {
+        await _systemAppLanguage.write(stored.languageCode);
+        return stored;
       }
-
-      if (language == null && theme == null) {
-        return;
-      }
-
-      final changedLanguage =
-          language != null && language != remotePreferences.language
-          ? language
-          : null;
-      final changedTheme = theme != null && theme != remotePreferences.theme
-          ? theme
-          : null;
-      if (changedLanguage == null && changedTheme == null) {
-        await _cachePreferences(remotePreferences);
-        return;
-      }
-
-      final updatedPreferences = await _remoteDataSource.updatePreferences(
-        language: changedLanguage,
-        theme: changedTheme,
-      );
-      await _cachePreferences(updatedPreferences);
-    } on Exception {
-      return;
     }
-  }
-
-  Future<UserPreferencesModel?> _safeReadRemotePreferences() async {
-    try {
-      return await _remoteDataSource.getPreferences();
-    } on ApiException catch (e) {
-      if (e.response?.statusCode == 404 || e.response?.statusCode == 401) {
-        return null;
-      }
-      rethrow;
-    }
-  }
-
-  Future<UserPreferencesModel> _createRemotePreferences({
-    required UserLanguage language,
-    required UserTheme theme,
-    bool pushNotificationsEnabled = true,
-    bool emailNotificationsEnabled = true,
-    bool marketingNotificationsEnabled = false,
-  }) async {
-    final preferences = await _remoteDataSource.createPreferences(
-      language: language,
-      theme: theme,
-      pushNotificationsEnabled: pushNotificationsEnabled,
-      emailNotificationsEnabled: emailNotificationsEnabled,
-      marketingNotificationsEnabled: marketingNotificationsEnabled,
+    // The system settings changed the language: that choice wins and is
+    // saved like one made in the app.
+    final system = UserLanguage.fromLanguageCode(
+      await _systemAppLanguage.read(),
     );
-    await _cachePreferences(preferences);
-    return preferences;
-  }
-
-  Future<UserPreferences?> _localPreferences() async {
-    final language = await _readLocalLanguage();
-    final theme = await _readLocalTheme();
-    if (language == null && theme == null) {
-      return null;
+    if (system != stored) {
+      await _storeLocalLanguage(system);
+      unawaited(_pushLanguage(system));
     }
-
-    final now = DateTime.now();
-    return UserPreferences(
-      userId: '',
-      language: language ?? UserLanguage.en,
-      theme: theme ?? UserTheme.system,
-      pushNotificationsEnabled: true,
-      emailNotificationsEnabled: true,
-      marketingNotificationsEnabled: false,
-      createdAt: now,
-      updatedAt: now,
-    );
+    return system;
   }
 
-  Future<void> _cachePreferences(UserPreferences preferences) async {
-    await _writeLocalLanguage(preferences.language);
-    await _writeLocalTheme(preferences.theme);
-  }
+  Future<void> _markSystemAppLanguageLinked() =>
+      _localDataSource.setUserPreference(
+        key: ClientPreferencesConstants.systemAppLanguageLinkedStorageKey,
+        value: 'true',
+      );
+
+  Future<void> _storeLocalLanguage(UserLanguage? language) => language == null
+      ? _localDataSource.removeUserPreference(
+          key: ClientPreferencesConstants.localeStorageKey,
+        )
+      : _writeLocalLanguage(language);
 
   Future<UserLanguage?> _readLocalLanguage() async {
     final value = await _localDataSource.getUserPreference(

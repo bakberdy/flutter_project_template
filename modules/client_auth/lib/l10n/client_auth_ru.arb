@@ -1,7 +1,131 @@
 {
   "@@locale": "ru",
-  "authEmailLabel": "Электронная почта",
-  "authSubmitEmail": "Продолжить",
-  "authSubmitOtp": "Подтвердить",
-  "authTitle": "Вход"
+  "authTitle": "Вход",
+  "authPhoneHeadline": "Введите номер телефона",
+  "authPhoneDescription": "Мы отправим 6-значный код в SMS.",
+  "authPhoneLabel": "Номер телефона",
+  "authPhonePlaceholder": "000 000 00 00",
+  "authPhoneInvalid": "Введите номер полностью",
+  "authCountryTitle": "Страна",
+  "authGetCode": "Получить код",
+  "authCodeTitle": "Введите код",
+  "authCodeSentTo": "Мы отправили 6-значный код на {phone}",
+  "authCodeLabel": "Код из SMS",
+  "authCodeSubmit": "Продолжить",
+  "authCodeWrong": "{count, plural, =0{Неверный код. Попыток не осталось.} one{Неверный код. Осталась {count} попытка.} few{Неверный код. Осталось {count} попытки.} other{Неверный код. Осталось {count} попыток.}}",
+  "authCodeWrongNoCount": "Неверный код.",
+  "authCodeExpired": "Срок действия кода истёк. Запросите новый.",
+  "authCodeInvalidated": "Слишком много неверных попыток. Запросите новый код.",
+  "authResend": "Отправить код повторно",
+  "authResendIn": "Отправить повторно через {time}",
+  "authDeliveryFailed": "Не удалось отправить код. Попробуйте позже.",
+  "authLimitTitle": "Слишком много попыток",
+  "authLimitNumberMessage": "Для этого номера исчерпан лимит кодов. Новый код можно запросить в {time}.",
+  "authLimitDeviceMessage": "С этого устройства запрошено слишком много кодов. Новый код можно запросить в {time}.",
+  "authLimitTooEarlyMessage": "Новый код можно запросить в {time}.",
+  "authLimitTimer": "Повторить через {time}",
+  "authLimitReady": "Можно запросить новый код",
+  "authLimitRetry": "Повторить",
+  "authLimitBack": "Назад к вводу номера",
+  "registrationTitle": "Регистрация",
+  "registrationLoadingTitle": "Готовим регистрацию",
+  "registrationLoadingDescription": "Это займёт немного времени.",
+  "registrationLoadErrorTitle": "Не удалось открыть регистрацию",
+  "registrationRetry": "Повторить",
+  "registrationConsentsHeadline": "Добро пожаловать в приложение {appName}",
+  "registrationConsentsSummary": "Чтобы создать аккаунт, прочитайте документы ниже и примите их.",
+  "registrationConsentRequired": "Обязательно",
+  "registrationConsentOptional": "Необязательно",
+  "registrationReadDocument": "Прочитать документ",
+  "registrationContinue": "Продолжить",
+  "registrationProfileHeadline": "О вас",
+  "registrationProfileDescription": "Это имя увидят другие люди.",
+  "registrationNameLabel": "Имя",
+  "registrationNameHelper": "От {min} до {max} символов",
+  "registrationNameTooShort": "{count, plural, one{Введите не меньше {count} символа} few{Введите не меньше {count} символов} many{Введите не меньше {count} символов} other{Введите не меньше {count} символа}}",
+  "registrationNameTooLong": "{count, plural, one{Не больше {count} символа} few{Не больше {count} символов} many{Не больше {count} символов} other{Не больше {count} символа}}",
+  "registrationNameInvalid": "Это имя нельзя использовать. Введите имя от {min} до {max} символов.",
+  "registrationNameNotAllowed": "Это имя использовать нельзя. Выберите другое.",
+  "registrationSubmit": "Создать аккаунт",
+  "registrationErrorConsentRequired": "Чтобы продолжить, примите обязательные документы.",
+  "registrationErrorTokenInvalid": "Время входа истекло. Введите номер телефона ещё раз.",
+  "registrationErrorDocumentsChanged": "Документы обновились. Закройте регистрацию и начните её заново.",
+  "registrationErrorAlreadyRegistered": "У этого номера уже есть аккаунт. Войдите в него.",
+  "registrationErrorRateLimited": "Слишком много попыток. Повторите в {time}.",
+  "registrationErrorRateLimitedNoTime": "Слишком много попыток. Повторите позже.",
+  "registrationErrorRateLimitedOn": "Слишком много попыток. Повторите {date} в {time}.",
+  "registrationErrorSessionNotSaved": "Аккаунт создан. Войдите, чтобы продолжить.",
+  "authOr": "или",
+  "authProviderCancelled": "Вход через {provider, select, apple{Apple} google{Google} other{этот сервис}} отменён. Можно войти по номеру телефона.",
+  "authProviderFailed": "Не удалось войти через {provider, select, apple{Apple} google{Google} other{этот сервис}}. Попробуйте ещё раз или войдите по номеру телефона.",
+  "authProviderUnavailable": "Вход через {provider, select, apple{Apple} google{Google} other{этот сервис}} сейчас недоступен. Войдите по номеру телефона.",
+  "authProviderTokenInvalid": "Не удалось подтвердить {provider, select, apple{аккаунт Apple} google{аккаунт Google} other{аккаунт}}. Попробуйте ещё раз или войдите по номеру телефона.",
+  "phoneVerificationTitle": "Номер телефона",
+  "phoneVerificationHeadline": "Добавьте номер телефона",
+  "phoneVerificationDescription": "Подтвердите номер телефона, чтобы продолжить. Мы отправим код в SMS.",
+  "phoneVerificationDone": "Номер телефона подтверждён",
+  "phoneVerificationAlreadyVerified": "Этот номер уже подтверждён",
+  "phoneVerificationLinkTitle": "Связать аккаунты",
+  "phoneVerificationLinkHeadline": "У этого номера уже есть аккаунт",
+  "phoneVerificationLinkDescription": "Этот номер принадлежит аккаунту пользователя {name}. Если подтвердить, вы войдёте в тот аккаунт, а этот способ входа будет к нему присоединён.",
+  "phoneVerificationLinkConfirm": "Связать и продолжить",
+  "phoneVerificationLinkCancel": "Отмена",
+  "phoneVerificationLinkDeletedAccount": "Удалённый пользователь",
+  "phoneVerificationLinkExpired": "Срок подтверждения истёк. Введите номер телефона ещё раз.",
+  "phoneVerificationLinkNotAllowed": "Эти аккаунты нельзя связать.",
+  "appUpdateBannerTitle": "Доступна новая версия",
+  "@appUpdateBannerTitle": {
+    "description": "Title of the dismissible banner shown when a newer app version exists."
+  },
+  "appUpdateAction": "Обновить",
+  "@appUpdateAction": {
+    "description": "Action that opens the app store page to update the app."
+  },
+  "appUpdateRequiredTitle": "Обновите приложение",
+  "@appUpdateRequiredTitle": {
+    "description": "Title of the blocking full-screen state shown when the installed version is below the minimum supported one."
+  },
+  "appUpdateRequiredDescription": "Эта версия приложения больше не поддерживается. Обновите приложение, чтобы продолжить.",
+  "@appUpdateRequiredDescription": {
+    "description": "Explanation on the blocking update screen."
+  },
+  "appUpdateStoreFailedDescription": "Не удалось открыть магазин приложений. Повторите попытку или найдите приложение в магазине вручную.",
+  "@appUpdateStoreFailedDescription": {
+    "description": "Shown on the blocking update screen when the store page could not be opened; the action then reads Try again."
+  },
+  "maintenanceBannerTitle": "Плановые работы {date} {start}–{end}",
+  "maintenanceBannerTitleMultiDay": "Плановые работы {start} – {end}",
+  "maintenanceBlockingTitle": "Приложение на техническом обслуживании до {end}",
+  "maintenanceBlockingDescription": "Несохранённые изменения не потеряются. Повторите попытку чуть позже.",
+  "updateAndMaintenanceRetry": "Повторить",
+  "pendingActionTitle": "Продолжить: {action}?",
+  "@pendingActionTitle": {
+    "description": "Title of the prompt that offers the action a signed-out person started before signing in; the action is a bare noun phrase from the action handler.",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "joining the event"
+      }
+    }
+  },
+  "pendingActionConfirm": "Продолжить",
+  "@pendingActionConfirm": {
+    "description": "Button that runs the offered action after sign-in."
+  },
+  "pendingActionCancel": "Отмена",
+  "@pendingActionCancel": {
+    "description": "Button that drops the offered action after sign-in."
+  },
+  "pendingActionFailed": "Не удалось выполнить действие. Попробуйте ещё раз.",
+  "@pendingActionFailed": {
+    "description": "Snackbar shown when the confirmed action failed."
+  },
+  "authDocuments": "Правовые документы",
+  "@registrationConsentsHeadline": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  }
 }

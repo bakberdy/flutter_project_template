@@ -1,7 +1,420 @@
 {
   "@@locale": "en",
-  "authEmailLabel": "Email",
-  "authSubmitEmail": "Continue",
-  "authSubmitOtp": "Verify",
-  "authTitle": "Sign in"
+  "authTitle": "Sign in",
+  "@authTitle": {
+    "description": "App bar title of the phone sign-in screen."
+  },
+  "authPhoneHeadline": "Enter your phone number",
+  "authPhoneDescription": "We will send you a 6-digit code by SMS.",
+  "authPhoneLabel": "Phone number",
+  "authPhonePlaceholder": "000 000 00 00",
+  "@authPhonePlaceholder": {
+    "description": "Placeholder of the national number in the phone field; digits only, the same in every language."
+  },
+  "authPhoneInvalid": "Enter the full phone number",
+  "@authPhoneInvalid": {
+    "description": "Inline error of an incomplete or invalid number."
+  },
+  "authCountryTitle": "Country",
+  "@authCountryTitle": {
+    "description": "Title of the sheet that picks the country of the phone number."
+  },
+  "authGetCode": "Get code",
+  "authCodeTitle": "Enter the code",
+  "authCodeSentTo": "We sent a 6-digit code to {phone}",
+  "@authCodeSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String",
+        "example": "+1 202 555 0143"
+      }
+    }
+  },
+  "authCodeLabel": "Code from the SMS",
+  "@authCodeLabel": {
+    "description": "Label and screen-reader name of the 6-digit code input."
+  },
+  "authCodeSubmit": "Continue",
+  "authCodeWrong": "{count, plural, =0{Wrong code. No attempts left.} =1{Wrong code. 1 attempt left.} other{Wrong code. {count} attempts left.}}",
+  "@authCodeWrong": {
+    "description": "Inline error of a wrong code with the attempts left.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authCodeWrongNoCount": "Wrong code.",
+  "authCodeExpired": "The code has expired. Request a new one.",
+  "@authCodeExpired": {
+    "description": "The code is no longer valid."
+  },
+  "authCodeInvalidated": "Too many wrong attempts. Request a new code.",
+  "@authCodeInvalidated": {
+    "description": "The third wrong code invalidated it."
+  },
+  "authResend": "Send the code again",
+  "authResendIn": "Send again in {time}",
+  "@authResendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "00:59"
+      }
+    }
+  },
+  "authDeliveryFailed": "We could not send the code. Try again later.",
+  "@authDeliveryFailed": {
+    "description": "The SMS provider failed."
+  },
+  "authLimitTitle": "Too many attempts",
+  "authLimitNumberMessage": "This number has reached the limit of codes. You can request a new code at {time}.",
+  "@authLimitNumberMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "14:05"
+      }
+    }
+  },
+  "authLimitDeviceMessage": "This device has requested too many codes. You can request a new code at {time}.",
+  "@authLimitDeviceMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "14:05"
+      }
+    }
+  },
+  "authLimitTooEarlyMessage": "A new code can be requested at {time}.",
+  "@authLimitTooEarlyMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "14:05"
+      }
+    }
+  },
+  "authLimitTimer": "Retry in {time}",
+  "@authLimitTimer": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "00:59"
+      }
+    }
+  },
+  "authLimitReady": "You can request a new code",
+  "authLimitRetry": "Retry",
+  "authLimitBack": "Back to the phone number",
+  "registrationTitle": "Registration",
+  "@registrationTitle": {
+    "description": "App bar title of the registration steps."
+  },
+  "registrationLoadingTitle": "Preparing the registration",
+  "registrationLoadingDescription": "This takes a moment.",
+  "registrationLoadErrorTitle": "Could not open the registration",
+  "registrationRetry": "Retry",
+  "registrationConsentsHeadline": "Welcome to {appName}",
+  "registrationConsentsSummary": "To create an account, read the documents below and accept them.",
+  "registrationConsentRequired": "Required",
+  "@registrationConsentRequired": {
+    "description": "Under a consent checkbox that must be ticked to create an account."
+  },
+  "registrationConsentOptional": "Optional",
+  "@registrationConsentOptional": {
+    "description": "Under a consent checkbox that may stay unticked."
+  },
+  "registrationReadDocument": "Read the document",
+  "@registrationReadDocument": {
+    "description": "Opens the document of a consent in a sheet."
+  },
+  "@registrationConsentsSummary": {
+    "description": "Summary of the consents step."
+  },
+  "registrationContinue": "Continue",
+  "registrationProfileHeadline": "About you",
+  "registrationProfileDescription": "Other people will see this name.",
+  "registrationNameLabel": "Name",
+  "registrationNameHelper": "From {min} to {max} characters",
+  "@registrationNameHelper": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "registrationNameTooShort": "Enter at least {count} characters",
+  "@registrationNameTooShort": {
+    "description": "Inline error of a display name that is too short or blank.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "registrationNameTooLong": "Use at most {count} characters",
+  "@registrationNameTooLong": {
+    "description": "Inline error of a display name that is too long.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "registrationNameInvalid": "This name cannot be used. Enter a name from {min} to {max} characters.",
+  "@registrationNameInvalid": {
+    "description": "INVALID_DISPLAY_NAME from the backend.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "registrationNameNotAllowed": "This name cannot be used. Choose another one.",
+  "@registrationNameNotAllowed": {
+    "description": "DISPLAY_NAME_NOT_ALLOWED from the backend."
+  },
+  "registrationSubmit": "Create account",
+  "registrationErrorConsentRequired": "Accept the required documents to continue.",
+  "@registrationErrorConsentRequired": {
+    "description": "CONSENT_REQUIRED."
+  },
+  "registrationErrorTokenInvalid": "Your sign-in has expired. Enter your phone number again.",
+  "@registrationErrorTokenInvalid": {
+    "description": "REGISTRATION_TOKEN_INVALID; the flow returns to the phone step."
+  },
+  "registrationErrorDocumentsChanged": "The documents have been updated. Close the registration and start it again.",
+  "@registrationErrorDocumentsChanged": {
+    "description": "DOCUMENT_VERSION_NOT_CURRENT."
+  },
+  "registrationErrorAlreadyRegistered": "This number already has an account. Sign in instead.",
+  "@registrationErrorAlreadyRegistered": {
+    "description": "IDENTITY_ALREADY_REGISTERED."
+  },
+  "registrationErrorRateLimited": "Too many attempts. Try again at {time}.",
+  "@registrationErrorRateLimited": {
+    "description": "RATE_LIMITED with the retry time.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "14:05"
+      }
+    }
+  },
+  "registrationErrorRateLimitedNoTime": "Too many attempts. Try again later.",
+  "@registrationErrorRateLimitedNoTime": {
+    "description": "RATE_LIMITED without the retry time."
+  },
+  "registrationErrorRateLimitedOn": "Too many attempts. Try again on {date} at {time}.",
+  "@registrationErrorRateLimitedOn": {
+    "description": "RATE_LIMITED with a retry time on another day.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Nov 28, 2026"
+      },
+      "time": {
+        "type": "String",
+        "example": "14:05"
+      }
+    }
+  },
+  "registrationErrorSessionNotSaved": "Your account has been created. Sign in to continue.",
+  "@registrationErrorSessionNotSaved": {
+    "description": "The account exists but its session could not be stored on the device."
+  },
+  "authOr": "or",
+  "@authOr": {
+    "description": "Separates the phone sign-in from the Apple / Google buttons."
+  },
+  "authProviderCancelled": "Sign-in with {provider, select, apple{Apple} google{Google} other{this service}} was cancelled. You can sign in with your phone number.",
+  "@authProviderCancelled": {
+    "description": "The person closed the Apple / Google sheet.",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "google"
+      }
+    }
+  },
+  "authProviderFailed": "Could not sign in with {provider, select, apple{Apple} google{Google} other{this service}}. Try again or sign in with your phone number.",
+  "@authProviderFailed": {
+    "description": "The Apple / Google SDK failed on the device.",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "google"
+      }
+    }
+  },
+  "authProviderUnavailable": "Sign-in with {provider, select, apple{Apple} google{Google} other{this service}} is unavailable right now. Sign in with your phone number.",
+  "@authProviderUnavailable": {
+    "description": "PROVIDER_UNAVAILABLE: the backend cannot use this provider now.",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "google"
+      }
+    }
+  },
+  "authProviderTokenInvalid": "Could not confirm your {provider, select, apple{Apple account} google{Google account} other{account}}. Try again or sign in with your phone number.",
+  "@authProviderTokenInvalid": {
+    "description": "PROVIDER_TOKEN_INVALID: the provider's token was refused.",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "google"
+      }
+    }
+  },
+  "phoneVerificationTitle": "Phone number",
+  "@phoneVerificationTitle": {
+    "description": "App bar title of the phone verification before the first join or publication."
+  },
+  "phoneVerificationHeadline": "Add your phone number",
+  "phoneVerificationDescription": "Confirm your phone number to continue. We will send you a code by SMS.",
+  "phoneVerificationDone": "Your phone number is confirmed",
+  "@phoneVerificationDone": {
+    "description": "Snackbar after the phone was verified."
+  },
+  "phoneVerificationAlreadyVerified": "This number is already verified",
+  "@phoneVerificationAlreadyVerified": {
+    "description": "PHONE_ALREADY_VERIFIED shown where the number cannot be verified again."
+  },
+  "phoneVerificationLinkTitle": "Link accounts",
+  "phoneVerificationLinkHeadline": "This number already has an account",
+  "phoneVerificationLinkDescription": "This number belongs to the account of {name}. If you confirm, you will be signed in to that account, and this sign-in will be joined to it.",
+  "@phoneVerificationLinkDescription": {
+    "description": "Link confirmation naming the existing account.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Aigerim"
+      }
+    }
+  },
+  "phoneVerificationLinkConfirm": "Link and continue",
+  "phoneVerificationLinkCancel": "Cancel",
+  "phoneVerificationLinkDeletedAccount": "Deleted user",
+  "@phoneVerificationLinkDeletedAccount": {
+    "description": "Name of a deleted existing account."
+  },
+  "phoneVerificationLinkExpired": "The confirmation has expired. Enter your phone number again.",
+  "@phoneVerificationLinkExpired": {
+    "description": "LINK_TOKEN_INVALID: the link token expired or was used; the verification starts again."
+  },
+  "phoneVerificationLinkNotAllowed": "These accounts cannot be linked.",
+  "@phoneVerificationLinkNotAllowed": {
+    "description": "ACCOUNT_LINK_NOT_ALLOWED."
+  },
+  "appUpdateBannerTitle": "A new version is available",
+  "@appUpdateBannerTitle": {
+    "description": "Title of the dismissible banner shown when a newer app version exists."
+  },
+  "appUpdateAction": "Update",
+  "@appUpdateAction": {
+    "description": "Action that opens the app store page to update the app."
+  },
+  "appUpdateRequiredTitle": "Update the app",
+  "@appUpdateRequiredTitle": {
+    "description": "Title of the blocking full-screen state shown when the installed version is below the minimum supported one."
+  },
+  "appUpdateRequiredDescription": "This version of the app is no longer supported. Update the app to keep using it.",
+  "@appUpdateRequiredDescription": {
+    "description": "Explanation on the blocking update screen."
+  },
+  "appUpdateStoreFailedDescription": "We couldn't open the store. Try again, or find the app in your app store.",
+  "@appUpdateStoreFailedDescription": {
+    "description": "Shown on the blocking update screen when the store page could not be opened; the action then reads Try again."
+  },
+  "maintenanceBannerTitle": "Planned maintenance {date} {start}–{end}",
+  "@maintenanceBannerTitle": {
+    "description": "Banner while a maintenance window is near or running, within one day. Times are in the time zone of the device.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "1 Dec"
+      },
+      "start": {
+        "type": "String",
+        "example": "20:00"
+      },
+      "end": {
+        "type": "String",
+        "example": "22:00"
+      }
+    }
+  },
+  "maintenanceBannerTitleMultiDay": "Planned maintenance {start} – {end}",
+  "@maintenanceBannerTitleMultiDay": {
+    "description": "Banner for a window that crosses midnight; start and end each carry a date and time.",
+    "placeholders": {
+      "start": {
+        "type": "String",
+        "example": "1 Dec 22:00"
+      },
+      "end": {
+        "type": "String",
+        "example": "1 Dec 22:00"
+      }
+    }
+  },
+  "maintenanceBlockingTitle": "The app is under maintenance until {end}",
+  "@maintenanceBlockingTitle": {
+    "description": "Title of the blocking state shown while the service is down inside the window; {end} is a date and time in the time zone of the device.",
+    "placeholders": {
+      "end": {
+        "type": "String",
+        "example": "1 Dec 22:00"
+      }
+    }
+  },
+  "maintenanceBlockingDescription": "Your unsaved changes are kept. Try again in a moment.",
+  "@maintenanceBlockingDescription": {
+    "description": "Explanation on the maintenance screen; the action reads Try again."
+  },
+  "updateAndMaintenanceRetry": "Try again",
+  "@updateAndMaintenanceRetry": {
+    "description": "Action on the blocking update screen after the store failed to open, and on the maintenance screen; checks again."
+  },
+  "pendingActionTitle": "Continue with {action}?",
+  "@pendingActionTitle": {
+    "description": "Title of the prompt that offers the action a signed-out person started before signing in; the action is a bare noun phrase from the action handler.",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "joining the event"
+      }
+    }
+  },
+  "pendingActionConfirm": "Continue",
+  "@pendingActionConfirm": {
+    "description": "Button that runs the offered action after sign-in."
+  },
+  "pendingActionCancel": "Cancel",
+  "@pendingActionCancel": {
+    "description": "Button that drops the offered action after sign-in."
+  },
+  "pendingActionFailed": "Could not complete the action. Try again.",
+  "@pendingActionFailed": {
+    "description": "Snackbar shown when the confirmed action failed."
+  },
+  "authDocuments": "Legal documents",
+  "@authDocuments": {
+    "description": "Link of the sign-in screen that opens the legal documents without sign-in."
+  },
+  "@registrationConsentsHeadline": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  }
 }

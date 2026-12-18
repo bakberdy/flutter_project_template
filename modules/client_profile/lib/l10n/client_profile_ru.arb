@@ -1,55 +1,13 @@
 {
   "@@locale": "ru",
-  "logout": "Выйти",
   "dismiss": "Закрыть",
-  "profileAvatarActionChange": "Изменить аватар",
-  "profileAvatarActionRemove": "Удалить аватар",
-  "profileAvatarActionView": "Посмотреть аватар",
-  "profileEditFullNameLabel": "Полное имя",
   "profileEditDiscardChanges": "Выйти без сохранения",
   "profileEditDiscardChangesMessage": "Изменения профиля ещё не сохранены.",
   "profileEditDiscardChangesTitle": "Выйти без сохранения?",
-  "profileEditInvalidOtpMessage": "Код не подошёл. Проверьте его и попробуйте ещё раз.",
-  "profileEditLogout": "Выйти",
-  "profileEditLogoutDialogMessage": "Чтобы снова получить доступ к аккаунту, потребуется войти.",
-  "profileEditLogoutDialogTitle": "Выйти?",
-  "profileEditOtpBottomSheetDescription": "Мы отправили 6-значный код на номер {phoneNumber}. Введите его, чтобы подтвердить номер.",
-  "@profileEditOtpBottomSheetDescription": {
-    "placeholders": {
-      "phoneNumber": {
-        "type": "String"
-      }
-    }
-  },
-  "profileEditOtpBottomSheetTitle": "Введите код подтверждения",
-  "profileEditPhoneNumberLabel": "Номер телефона",
-  "profileEditPhoneNumberInvalidFormatMessage": "Введите 10 цифр номера телефона.",
-  "profileEditPhoneVerificationPrompt": "Номер телефона не подтверждён",
-  "profileEditPhoneVerificationRequestMessage": "Отправить код на {phoneNumber}?",
-  "@profileEditPhoneVerificationRequestMessage": {
-    "placeholders": {
-      "phoneNumber": {
-        "type": "String"
-      }
-    }
-  },
-  "profileEditPhoneVerificationRequestTitle": "Подтвердить номер телефона",
-  "profileEditPhoneVerificationSendCode": "Отправить",
-  "profileEditPhoneVerified": "Подтверждён",
-  "profileEditRemoveAccount": "Удалить аккаунт",
-  "profileEditRemoveAccountDialogMessage": "Будет отправлен запрос на удаление аккаунта, после чего вы выйдете.",
-  "profileEditRemoveAccountDialogTitle": "Удалить аккаунт?",
-  "profileEditSaveChanges": "Сохранить изменения",
   "profileEditTitle": "Редактировать профиль",
-  "profileEditVerifyNow": "Подтвердить",
-  "profileSavedSuccessMessage": "Профиль успешно сохранён",
-  "revokeAllSessions": "Отозвать всё",
-  "revokeAllSessionsDialogMessage": "Потребуется повторный вход на всех устройствах.",
-  "revokeAllSessionsDialogTitle": "Отозвать все сеансы?",
-  "revokeSession": "Отозвать",
-  "revokeSessionDialogMessage": "На этом устройстве потребуется войти снова.",
-  "revokeSessionDialogTitle": "Отозвать этот сеанс?",
-  "sessionsListEmptyTitle": "Сеансов пока нет",
+  "revokeSession": "Завершить сеанс",
+  "revokeSessionDialogMessage": "На том устройстве нужно будет войти снова.",
+  "revokeSessionDialogTitle": "Завершить этот сеанс?",
   "sessionsRetry": "Повторить",
   "sessionsSessionLastActive": "Последняя активность: {formatted}",
   "@sessionsSessionLastActive": {
@@ -59,11 +17,162 @@
       }
     }
   },
-  "sessionsTitle": "Сеансы",
-  "userBlockedMessage": "Ваш аккаунт заблокирован. Обратитесь в поддержку, если считаете, что это ошибка.",
-  "userBlockedTitle": "Аккаунт заблокирован",
-  "userDeletionRequestedMessage": "Запрос на удаление аккаунта обрабатывается. Пока удаление не завершено, доступ к приложению закрыт.",
-  "userDeletionRequestedTitle": "Запрошено удаление",
+  "sessionsTitle": "Устройства",
+  "accountRestrictedSuspendedTitle": "Ваш аккаунт приостановлен",
+  "accountRestrictedBannedTitle": "Ваш аккаунт заблокирован",
+  "accountRestrictedUntil": "Приостановлен до {date}",
+  "@accountRestrictedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd"
+      }
+    }
+  },
+  "accountRestrictedCheckAgain": "Проверить снова",
+  "accountRestrictedSignOut": "Выйти",
+  "userDeletionRequestedTitle": "Аккаунт ожидает удаления",
+  "userDeletionRequestedMessage": "Этот аккаунт поставлен на удаление, поэтому войти в него нельзя.",
+  "userDeletionRequestedDueOn": "Он будет удалён {date}.",
+  "@userDeletionRequestedDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd"
+      }
+    }
+  },
+  "userDeletionBackToApp": "Вернуться в приложение",
+  "userDeletionSignOut": "Выйти",
   "userDeletedTitle": "Ваш аккаунт удалён",
-  "userDeletedMessage": "Этот аккаунт был окончательно удалён. Чтобы продолжить, войдите в другой аккаунт."
+  "userDeletedMessage": "Этот аккаунт был окончательно удалён. Чтобы продолжить, войдите в другой аккаунт.",
+  "ownProfileLoadingTitle": "Загружаем ваш профиль",
+  "ownProfileLoadingDescription": "Это займёт немного времени.",
+  "ownProfileErrorTitle": "Не удалось загрузить профиль",
+  "ownProfileOfflineTitle": "Нет подключения",
+  "ownProfileOfflineDescription": "Подключитесь к интернету и повторите попытку.",
+  "ownProfileRetry": "Повторить",
+  "profileEditorSaved": "Сохранено",
+  "profileEditorNameLabel": "Имя",
+  "profileEditorNameHelper": "{min}–{max} символов",
+  "profileEditorNameTooShort": "Имя должно содержать не менее {min} символов",
+  "profileEditorNameTooLong": "Имя должно содержать не более {max} символов",
+  "profileEditorNameInvalid": "Имя должно содержать {min}–{max} символов",
+  "profileEditorNameNotAllowed": "Это имя нельзя использовать. Выберите другое.",
+  "photoSheetAvatarTitle": "Фото профиля",
+  "photoChange": "Изменить фото",
+  "photoRemove": "Удалить фото",
+  "photoEditorTitle": "Обрезка фото",
+  "photoUpdated": "Фото обновлено",
+  "photoRemoved": "Фото удалено",
+  "photoErrorTooLarge": "Фото больше 10 МБ. Выберите файл меньшего размера.",
+  "photoErrorFormat": "Используйте фото в формате JPEG, PNG или HEIC.",
+  "photoAccessTitle": "Разрешите доступ",
+  "photoAccessDescription": "Чтобы поставить фото профиля, приложению нужен доступ к фотографиям или камере. Профиль не изменился.",
+  "photoAccessOpenSettings": "Открыть настройки",
+  "sessionsThisDevice": "Это устройство",
+  "sessionsPlatformIos": "iOS",
+  "sessionsPlatformAndroid": "Android",
+  "sessionsOthersEmptyTitle": "Других устройств нет",
+  "sessionsOthersEmptyDescription": "Вы вошли только на этом устройстве.",
+  "revokeOthers": "Выйти на всех остальных устройствах",
+  "revokeOthersDialogTitle": "Выйти на всех остальных устройствах?",
+  "revokeOthersDialogMessage": "На остальных устройствах нужно будет войти снова. Здесь вы останетесь в аккаунте.",
+  "revokeCurrentDialogTitle": "Выйти на этом устройстве?",
+  "revokeCurrentDialogMessage": "На этом устройстве нужно будет войти снова.",
+  "sessionsOfflineTitle": "Нет подключения",
+  "sessionsErrorTitle": "Не удалось загрузить устройства",
+  "deleteAccountTitle": "Удаление аккаунта",
+  "deleteAccountHeadline": "Удалить аккаунт?",
+  "deleteAccountIntro": "Прежде чем продолжить, вот что произойдёт:",
+  "deleteAccountErasure": "Ваши персональные данные будут удалены не позднее чем через {days, plural, one{{days} день} few{{days} дня} many{{days} дней} other{{days} дня}}. Вы выйдете сразу и больше не сможете войти.",
+  "deleteAccountDeletedUser": "Профиль, фото и список устройств будут удалены.",
+  "deleteAccountAction": "Удалить аккаунт",
+  "deleteAccountDialogTitle": "Удалить аккаунт?",
+  "deleteAccountDialogMessage": "Это нельзя отменить.",
+  "deleteAccountConfirm": "Удалить аккаунт",
+  "deleteAccountLoadingTitle": "Проверяем аккаунт",
+  "deleteAccountErrorTitle": "Не удалось загрузить сведения",
+  "dataExportTitle": "Скачать мои данные",
+  "dataExportIntro": "Вы можете получить копию своих данных. Копия готовится файлом, это может занять время.",
+  "dataExportPreparing": "Готовится. Запрошено {requested}; будет готово не позднее {due}.",
+  "dataExportReady": "Готово. Скачать можно до {expires}.",
+  "dataExportExpired": "Срок ссылки истёк. Можно запросить новую копию.",
+  "dataExportNextRequest": "Запросить снова можно после {when}.",
+  "dataExportRequest": "Запросить копию",
+  "dataExportRequestNew": "Запросить новую копию",
+  "dataExportRefresh": "Обновить статус",
+  "dataExportDownload": "Скачать",
+  "dataExportLoadingTitle": "Проверяем копию данных",
+  "dataExportErrorTitle": "Не удалось загрузить статус",
+  "profileEditorCancel": "Отмена",
+  "profileEditorDone": "Готово",
+  "dataExportContentsHeader": "Что будет в файле",
+  "dataExportContentProfile": "Профиль и данные аккаунта",
+  "dataExportContentsFooter": "Данных других людей в файле не будет.",
+  "profileWallTitle": "Создайте свой профиль",
+  "@profileWallTitle": {
+    "description": "Title of the guest wall of the profile tab."
+  },
+  "profileWallDescription": "С профилем можно настроить приложение под себя и управлять своими данными.",
+  "@profileWallDescription": {
+    "description": "Description under the title of the guest wall of the profile tab."
+  },
+  "profileWallBenefitProfile": "Профиль с именем и фото",
+  "@profileWallBenefitProfile": {
+    "description": "What an account unlocks: a benefit row of the guest wall of the profile tab."
+  },
+  "profileWallBenefitSettings": "Настройки, согласия и данные",
+  "@profileWallBenefitSettings": {
+    "description": "What an account unlocks: a benefit row of the guest wall of the profile tab."
+  },
+  "appVersionWithBuild": "Версия {version} ({buildNumber})",
+  "@appVersionWithBuild": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "buildNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "appNameValue": "Приложение: {appName}",
+  "@appNameValue": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "appPackageNameValue": "Пакет: {packageName}",
+  "@appPackageNameValue": {
+    "placeholders": {
+      "packageName": {
+        "type": "String"
+      }
+    }
+  },
+  "appBuildNumberValue": "Номер сборки: {buildNumber}",
+  "@appBuildNumberValue": {
+    "placeholders": {
+      "buildNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSettings": "Настройки",
+  "accountSignedInWithApple": "Вход через Apple",
+  "accountSignedInWithGoogle": "Вход через Google",
+  "accountEditProfile": "Изменить профиль",
+  "accountSignOut": "Выйти",
+  "accountSignOutDialogTitle": "Выйти из аккаунта?",
+  "accountSignOutDialogMessage": "Чтобы пользоваться аккаунтом, придётся войти снова.",
+  "photoFromLibrary": "Выбрать из галереи",
+  "photoFromCamera": "Сделать снимок",
+  "photoUploading": "Загрузка фото, {percent}%",
+  "accountRestrictedMessage": "Доступ к аккаунту сейчас ограничен.",
+  "accountRestrictedContactSupport": "Связаться с поддержкой",
+  "accountRestrictedContactFailed": "Не удалось открыть контакт. Попробуйте позже.",
+  "sessionsPlatformOther": "Другое устройство"
 }

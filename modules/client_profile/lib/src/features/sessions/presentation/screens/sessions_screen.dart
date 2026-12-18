@@ -2,15 +2,22 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
+import 'package:client_profile/src/features/sessions/domain/entities/device_session.dart';
 import 'package:client_profile/src/features/sessions/presentation/blocs/sessions/sessions_bloc.dart';
+import 'package:client_profile/src/features/sessions/presentation/widgets/session_confirm_sheet.dart';
 import 'package:client_profile/src/features/sessions/presentation/widgets/session_list_item.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
+/// Devices and sessions: where the user is signed
+/// in, with this device marked; swipe a row to sign that device out, or
+/// "Sign out all other devices" (disabled and replaced by the empty state
+/// when there are none). Revoking this device signs the user out.
 @RoutePage()
 class SessionsScreen extends StatelessWidget
     with UiFailureHandlerMixin
@@ -29,160 +36,254 @@ class SessionsScreen extends StatelessWidget
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<SessionsBloc, SessionsState>(
-      listenWhen: (previous, current) {
-        return previous.transientActionFailure == null &&
-                current.transientActionFailure != null ||
-            !previous.listStatus.isError &&
-                current.listStatus.isError &&
-                current.sessions.isNotEmpty ||
-            !previous.navigateToAuthAfterRevokeAll &&
-                current.navigateToAuthAfterRevokeAll;
-      },
-      listener: _onSessionsStateChanged,
+      listenWhen: (previous, current) =>
+          (previous.transientActionFailure == null &&
+              current.transientActionFailure != null) ||
+          (!previous.signedOutThisDevice && current.signedOutThisDevice) ||
+          (!previous.listStatus.isError &&
+              current.listStatus.isError &&
+              current.sessions.isNotEmpty),
+      listener: _onChanged,
       builder: (context, state) {
-        final sessions = state.sessions.where((s) => !s.isRevoked).toList();
-        final isInitialLoading =
-            state.listStatus.isLoading && state.sessions.isEmpty;
-        final isInitialError =
-            state.listStatus is ErrorStateStatus && state.sessions.isEmpty;
-
+        final loaded = state.listStatus.isSuccess || state.sessions.isNotEmpty;
         return Scaffold(
-          appBar: AppBar(title: Text(context.l10n.sessionsTitle)),
-          body: RefreshIndicator.adaptive(
-            onRefresh: () => _refresh(context),
-            child: ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(
-                horizontal: DesignSpacingTokens.md,
-              ),
-              itemCount: switch ((isInitialLoading, isInitialError)) {
-                (true, _) || (_, true) => 1,
-                _ => sessions.length + 1,
-              },
-              separatorBuilder: (_, _) => const Divider(
-                endIndent: DesignSpacingTokens.md,
-                indent: DesignSpacingTokens.md,
-              ),
-              itemBuilder: (context, index) {
-                if (isInitialLoading) {
-                  return const Padding(
-                    padding: EdgeInsets.only(top: DesignSpacingTokens.xl),
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-                if (isInitialError) {
-                  return Padding(
-                    padding: const EdgeInsets.only(top: DesignSpacingTokens.xl),
-                    child: BaseButton.secondary(
-                      onPressed: () => context.read<SessionsBloc>().add(
-                        const SessionsEvent.refreshed(),
-                      ),
-                      label: context.l10n.sessionsRetry,
-                    ),
-                  );
-                }
-                if (sessions.isEmpty) {
-                  return BaseListTile(
-                    margin: EdgeInsets.zero,
-                    title: context.l10n.sessionsListEmptyTitle,
-                  );
-                }
-                if (index == sessions.length) {
-                  return BaseListTile(
-                    margin: EdgeInsets.zero,
-                    title: context.l10n.revokeAllSessions,
-                    foregroundColor: context.designColors.error,
-                    onTap: state.revokingAll
-                        ? null
-                        : () => _confirmRevokeAllSessions(context),
-                    disableTopRadius: index != 0,
-                  );
-                }
-
-                final session = sessions[index];
-                final formatted = DateFormat.yMMMd().add_jm().format(
-                  session.lastActive,
-                );
-                return SessionListItem(
-                  key: ValueKey(session.id),
-                  title: _sessionTitle(session),
-                  subtitle: context.l10n.sessionsSessionLastActive(formatted),
-                  onRevoke: state.revokingAll || state.revokingSessionId != null
-                      ? null
-                      : () => _confirmRevokeSession(context, session.id),
-                  disableTopRadius: index != 0,
-                  disableBottomRadius: index != sessions.length,
-                );
-              },
-            ),
-          ),
+          appBar: DsAppBar(title: context.l10n.sessionsTitle),
+          body: loaded
+              ? _SessionsList(state: state)
+              : _LoadState(
+                  failure: switch (state.listStatus) {
+                    ErrorStateStatus(:final failure) => failure,
+                    LoadingStateStatus() => state.listFailure,
+                    _ => null,
+                  },
+                  retrying: state.listStatus.isLoading,
+                ),
         );
       },
     );
   }
 
-  Future<void> _onSessionsStateChanged(
-    BuildContext context,
-    SessionsState state,
-  ) async {
-    final transient = state.transientActionFailure;
-    if (transient != null) {
-      final bloc = context.read<SessionsBloc>();
-      await handleFailure(transient, context);
-      bloc.add(const SessionsEvent.transientFailureAcknowledged());
-      return;
-    }
-
-    if (state.navigateToAuthAfterRevokeAll) {
+  Future<void> _onChanged(BuildContext context, SessionsState state) async {
+    if (state.signedOutThisDevice) {
+      // Revoking this device is sign-out.
       context.read<CoreNavigationBloc>().add(
-        const CoreNavigationEvent.refreshUser(),
+        const CoreNavigationEvent.loggedOut(),
       );
       return;
     }
+    final bloc = context.read<SessionsBloc>();
+    final failure =
+        state.transientActionFailure ??
+        switch (state.listStatus) {
+          ErrorStateStatus(:final failure) => failure,
+          _ => null,
+        };
+    if (failure == null) return;
+    await handleFailure(failure, context);
+    bloc.add(const SessionsEvent.transientFailureAcknowledged());
+  }
+}
 
-    if (state.listStatus case ErrorStateStatus(:final failure)) {
-      await handleFailure(failure, context);
+class _LoadState extends StatelessWidget {
+  const _LoadState({this.failure, this.retrying = false});
+
+  final Failure? failure;
+
+  /// A retry runs: the failure stays on screen and Retry shows its loading
+  /// state.
+  final bool retrying;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final failure = this.failure;
+    if (failure == null) {
+      return DsAnswerPage(
+        status: DsAnswerPageStatus.loading,
+        title: l10n.ownProfileLoadingTitle,
+        description: l10n.ownProfileLoadingDescription,
+      );
     }
+    final offline = failure is NoConnectionFailure;
+    return DsAnswerPage(
+      status: offline ? DsAnswerPageStatus.offline : DsAnswerPageStatus.error,
+      illustration: offline
+          ? StatusIllustration.offline
+          : StatusIllustration.error,
+      title: offline ? l10n.sessionsOfflineTitle : l10n.sessionsErrorTitle,
+      description: failure.messageTextOrDefault(context),
+      primaryActionLabel: l10n.sessionsRetry,
+      onPrimaryAction: () =>
+          context.read<SessionsBloc>().add(const SessionsEvent.refreshed()),
+      primaryActionLoading: retrying,
+    );
   }
+}
 
-  Future<void> _refresh(BuildContext context) async {
-    final bloc = context.read<SessionsBloc>()
-      ..add(const SessionsEvent.refreshed());
-    await bloc.stream.firstWhere((state) => !state.listStatus.isLoading);
-  }
+class _SessionsList extends StatelessWidget {
+  const _SessionsList({required this.state});
 
-  Future<void> _confirmRevokeSession(
-    BuildContext context,
-    String sessionId,
-  ) async {
+  final SessionsState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<SessionsBloc>();
-    await BaseDialog.show<void>(
-      context,
-      title: context.l10n.revokeSessionDialogTitle,
-      description: context.l10n.revokeSessionDialogMessage,
-      primaryLabel: context.l10n.revokeSession,
-      secondaryLabel: context.l10n.dismiss,
-      onPrimary: () =>
-          bloc.add(SessionsEvent.sessionRevokeRequested(sessionId)),
-      primaryFirst: true,
+    final current = [
+      for (final session in state.sessions)
+        if (session.isCurrent) session,
+    ];
+    final others = state.others;
+    return DsRefreshIndicator(
+      onRefresh: () async {
+        bloc.add(const SessionsEvent.refreshed());
+        await bloc.stream.firstWhere((state) => !state.listStatus.isLoading);
+      },
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(DsSpacing.spacing16),
+        children: [
+          if (current.isNotEmpty)
+            DsListGroup(
+              children: [
+                for (final session in current)
+                  _SessionRow(
+                    session: session,
+                    busy: state.busy,
+                    onRevoke: _confirmCurrent,
+                  ),
+              ],
+            ),
+          const SizedBox(height: DsSpacing.spacing24),
+          DsListGroup(
+            children: [
+              if (others.isEmpty)
+                DsSettingsRow(
+                  title: l10n.sessionsOthersEmptyTitle,
+                  description: l10n.sessionsOthersEmptyDescription,
+                  accessory: DsSettingsAccessory.none,
+                )
+              else
+                for (final session in others)
+                  _SessionRow(
+                    session: session,
+                    busy: state.busy,
+                    onRevoke: _confirmOther,
+                  ),
+            ],
+          ),
+          const SizedBox(height: DsSpacing.spacing24),
+          DsListGroup(
+            children: [
+              DsListAction(
+                title: l10n.revokeOthers,
+                tone: DsActionTone.destructive,
+                onPressed: others.isEmpty || state.busy
+                    ? null
+                    : () => unawaited(_confirmOthers(context)),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
-  Future<void> _confirmRevokeAllSessions(BuildContext context) async {
-    final bloc = context.read<SessionsBloc>();
-    await BaseDialog.show<void>(
-      context,
-      title: context.l10n.revokeAllSessionsDialogTitle,
-      description: context.l10n.revokeAllSessionsDialogMessage,
-      primaryLabel: context.l10n.revokeAllSessions,
-      secondaryLabel: context.l10n.dismiss,
-      onPrimary: () => bloc.add(const SessionsEvent.revokeAllRequested()),
-      primaryFirst: true,
-    );
+  static Future<void> _confirmOther(BuildContext context, String id) =>
+      _confirm(
+        context,
+        title: context.l10n.revokeSessionDialogTitle,
+        message: context.l10n.revokeSessionDialogMessage,
+        action: context.l10n.revokeSession,
+        event: SessionsEvent.sessionRevokeRequested(id),
+      );
+
+  static Future<void> _confirmCurrent(BuildContext context, String id) =>
+      _confirm(
+        context,
+        title: context.l10n.revokeCurrentDialogTitle,
+        message: context.l10n.revokeCurrentDialogMessage,
+        action: context.l10n.accountSignOut,
+        event: SessionsEvent.sessionRevokeRequested(id),
+      );
+
+  static Future<void> _confirmOthers(BuildContext context) => _confirm(
+    context,
+    title: context.l10n.revokeOthersDialogTitle,
+    message: context.l10n.revokeOthersDialogMessage,
+    action: context.l10n.revokeOthers,
+    event: const SessionsEvent.revokeOthersRequested(),
+  );
+
+  static Future<void> _confirm(
+    BuildContext context, {
+    required String title,
+    required String message,
+    required String action,
+    required SessionsEvent event,
+  }) => SessionConfirmSheet.show(
+    context,
+    title: title,
+    message: message,
+    action: action,
+    event: event,
+  );
+}
+
+/// One device in the list; the revoke action is inert while one runs.
+class _SessionRow extends StatelessWidget implements DsGroupedRow {
+  const _SessionRow({
+    required this.session,
+    required this.busy,
+    required this.onRevoke,
+  });
+
+  final DeviceSession session;
+  final bool busy;
+  final Future<void> Function(BuildContext context, String id) onRevoke;
+
+  @override
+  bool get hasLeading => false;
+
+  @override
+  Widget build(BuildContext context) => SessionListItem(
+    key: ValueKey(session.id),
+    title: session.title(context),
+    subtitle: session.subtitle(context),
+    onRevoke: busy ? null : () => unawaited(onRevoke(context, session.id)),
+  );
+}
+
+extension on DeviceSession {
+  String _platformName(BuildContext context) {
+    final l10n = context.l10n;
+    return switch (platform) {
+      DevicePlatform.ios => l10n.sessionsPlatformIos,
+      DevicePlatform.android => l10n.sessionsPlatformAndroid,
+      DevicePlatform.other => l10n.sessionsPlatformOther,
+    };
   }
 
-  String _sessionTitle(UserSession session) {
-    final device = session.device;
-    return '${device.model} - ${device.os} ${device.osVersion}';
+  /// The device label, else the platform.
+  String title(BuildContext context) {
+    final platformName = _platformName(context);
+    final label = deviceLabel;
+    return label == null || label.trim().isEmpty
+        ? platformName
+        : '$label · $platformName';
+  }
+
+  /// "This device", the app version and the last activity.
+  String subtitle(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final lastActive = l10n.sessionsSessionLastActive(
+      DateFormat.yMMMd(locale).add_jm().format(lastActiveAt.toLocal()),
+    );
+    return [
+      if (isCurrent) l10n.sessionsThisDevice,
+      if (appVersion != null) appVersion,
+      lastActive,
+    ].join(' · ');
   }
 }

@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -103,73 +104,55 @@ abstract class ClientPreferencesLocalizations {
     Locale('ru'),
   ];
 
-  /// No description provided for @notificationsTitle.
+  /// Row that opens the notification settings.
   ///
   /// In en, this message translates to:
-  /// **'Notifications and sounds'**
+  /// **'Notifications'**
   String get notificationsTitle;
 
-  /// No description provided for @pushNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Push notifications'**
-  String get pushNotifications;
-
-  /// No description provided for @emailNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Email notifications'**
-  String get emailNotifications;
-
-  /// No description provided for @marketingNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Marketing notifications'**
-  String get marketingNotifications;
-
-  /// No description provided for @appearanceTitle.
+  /// Row and title of the theme screen.
   ///
   /// In en, this message translates to:
   /// **'Appearance'**
   String get appearanceTitle;
 
-  /// No description provided for @themeSystem.
+  /// Theme option that follows the device.
   ///
   /// In en, this message translates to:
   /// **'System'**
   String get themeSystem;
 
-  /// No description provided for @themeLight.
+  /// Light theme option.
   ///
   /// In en, this message translates to:
   /// **'Light'**
   String get themeLight;
 
-  /// No description provided for @themeDark.
+  /// Dark theme option.
   ///
   /// In en, this message translates to:
   /// **'Dark'**
   String get themeDark;
 
-  /// No description provided for @languageTitle.
+  /// Row and title of the language screen.
   ///
   /// In en, this message translates to:
   /// **'Language'**
   String get languageTitle;
 
-  /// No description provided for @languageKazakh.
+  /// Name of Kazakh in the interface language.
   ///
   /// In en, this message translates to:
   /// **'Kazakh'**
   String get languageKazakh;
 
-  /// No description provided for @languageRussian.
+  /// Name of Russian in the interface language.
   ///
   /// In en, this message translates to:
   /// **'Russian'**
   String get languageRussian;
 
-  /// No description provided for @languageEnglish.
+  /// Name of English in the interface language.
   ///
   /// In en, this message translates to:
   /// **'English'**
@@ -190,8 +173,146 @@ abstract class ClientPreferencesLocalizations {
   /// No description provided for @languageKazakhNative.
   ///
   /// In en, this message translates to:
-  /// **'Қазақ'**
+  /// **'Қазақша'**
   String get languageKazakhNative;
+
+  /// Interface language option that follows the device language.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get languageSystemDefault;
+
+  /// Title of the Settings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Title of the consents section.
+  ///
+  /// In en, this message translates to:
+  /// **'Your consents'**
+  String get settingsConsentsTitle;
+
+  /// Explanation under a consent that was reset because its text changed.
+  ///
+  /// In en, this message translates to:
+  /// **'The text of this consent changed, so it was switched off. Tick it again if you agree with the new text.'**
+  String get settingsConsentReset;
+
+  /// Title while the settings load.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading settings'**
+  String get settingsLoadingTitle;
+
+  /// Description while the settings load.
+  ///
+  /// In en, this message translates to:
+  /// **'Just a moment.'**
+  String get settingsLoadingDescription;
+
+  /// Title of the offline state of Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get settingsOfflineTitle;
+
+  /// Title of the error state of Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load settings'**
+  String get settingsErrorTitle;
+
+  /// Retry action of the load states.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get settingsRetry;
+
+  /// Settings row that opens the legal documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents and rules'**
+  String get settingsDocuments;
+
+  /// App bar title of the list of legal documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get legalDocumentsTitle;
+
+  /// App bar title of one legal document.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get legalDocumentTitle;
+
+  /// Version and effective date under the title of a document in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} · from {date}'**
+  String legalRowVersion(String version, String date);
+
+  /// Version and effective date on the document page.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} · effective from {date}'**
+  String legalDocumentVersion(String version, String date);
+
+  /// Overline of the short summary of a document.
+  ///
+  /// In en, this message translates to:
+  /// **'In short'**
+  String get legalSummaryOverline;
+
+  /// Title of the short summary of a document.
+  ///
+  /// In en, this message translates to:
+  /// **'What you need to know'**
+  String get legalSummaryTitle;
+
+  /// Banner title when saved documents are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'No network'**
+  String get legalOfflineTitle;
+
+  /// Banner message on the saved list of documents.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved list is shown.'**
+  String get legalListSaved;
+
+  /// Banner message on a saved document.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved version {version} is shown.'**
+  String legalDocumentSaved(String version);
+
+  /// Title while legal documents load.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading documents'**
+  String get legalLoadingTitle;
+
+  /// Title when legal documents cannot be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the documents'**
+  String get legalErrorTitle;
+
+  /// Title when no document is published.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents yet'**
+  String get legalEmptyTitle;
+
+  /// Description when no document is published.
+  ///
+  /// In en, this message translates to:
+  /// **'Check back later.'**
+  String get legalEmptyDescription;
 }
 
 class _ClientPreferencesLocalizationsDelegate

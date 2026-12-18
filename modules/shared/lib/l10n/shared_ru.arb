@@ -5,11 +5,25 @@
   "errorNoConnection": "Нет подключения к интернету",
   "errorTimeout": "Сервер не ответил. Попробуйте ещё раз.",
   "errorServiceUnavailable": "Сервис временно недоступен. Попробуйте позже.",
-  "errorSecureConnection": "Не удалось установить безопасное соединение.",
+  "errorSecureConnection": "Не удалось установить соединение с сервером.",
   "errorInvalidResponse": "Не удалось обработать ответ сервера.",
   "errorRequestFailed": "Не удалось выполнить запрос. Попробуйте ещё раз.",
   "errorUnauthorized": "Сессия истекла. Войдите снова.",
   "errorGetAppInfo": "Не удалось загрузить информацию о приложении.",
   "errorGetDeviceInfo": "Не удалось загрузить информацию об устройстве.",
-  "errorUnknown": "Что-то пошло не так. Попробуйте ещё раз."
+  "errorUnknown": "Что-то пошло не так. Попробуйте ещё раз.",
+  "failureTitle": "Что-то пошло не так",
+  "shellMainNavigation": "Основная навигация",
+  "profileSettings": "Настройки",
+  "notificationUnread": "Не прочитано",
+  "debugTalkerOpen": "Открыть Talker",
+  "registrationWallRegister": "Зарегистрироваться",
+  "@registrationWallRegister": {
+    "description": "Primary button of the guest wall: opens registration."
+  },
+  "registrationWallSignIn": "Уже есть аккаунт? Войти",
+  "@registrationWallSignIn": {
+    "description": "Text button of the guest wall: opens sign-in for an existing account."
+  },
+  "registrationWallDocuments": "Документы и правила"
 }

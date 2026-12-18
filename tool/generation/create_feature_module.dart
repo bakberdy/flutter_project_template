@@ -15,7 +15,7 @@ Options:
 
 Examples:
   dart run tool/generation/create_feature_module.dart client_orders
-  dart run tool/generation/create_feature_module.dart admin_reports --feature reports
+  dart run tool/generation/create_feature_module.dart example_reports --feature reports
 ''';
 
 Future<void> main(List<String> arguments) async {
@@ -59,7 +59,13 @@ Future<void> main(List<String> arguments) async {
     assetGetter: assetGetter,
     description: description,
   );
+  _createFeatureSlice(
+    moduleDirectory: moduleDirectory,
+    moduleName: moduleName,
+    featureName: featureName,
+  );
   _addWorkspaceEntry(repositoryRoot, moduleName);
+  _addArchitectureEntry(repositoryRoot, moduleName);
 
   stdout
     ..writeln('Repository: ${repositoryRoot.path}')
@@ -134,8 +140,8 @@ version: 0.1.0
 resolution: workspace
 
 environment:
-  sdk: ^3.12.0
-  flutter: ">=3.44.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
@@ -150,7 +156,7 @@ dependencies:
   shared:
     path: ../shared
   dartz: ^0.10.1
-  equatable: ^2.0.8
+  equatable: ^3.0.0
   flutter_bloc: ^9.1.1
   freezed_annotation: ^3.1.0
   get_it: ^9.2.0
@@ -164,7 +170,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  freezed: ^3.2.5
+  freezed: ^4.0.1
   injectable_generator: ^3.0.2
   json_serializable: ^6.13.0
   mocktail: ^1.0.5
@@ -228,6 +234,7 @@ output-dir: lib/gen/l10n
 output-localization-file: ${moduleName}_localizations.dart
 output-class: ${moduleClass}Localizations
 nullable-getter: false
+header: "// ignore_for_file: deprecated_member_use"
 ''',
   );
   _write(
@@ -237,6 +244,7 @@ nullable-getter: false
 library;
 
 export 'gen/l10n/${moduleName}_localizations.dart';
+export 'src/common/config/di/${moduleName}_data_sources.dart';
 export 'src/common/config/di/${moduleName}_di.dart';
 export 'src/common/config/di/${moduleName}_di.module.dart';
 ''',
@@ -276,8 +284,7 @@ extension ${moduleClass}ContextX on BuildContext {
     '''
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
-
-import '${moduleName}_di.module.dart';
+import 'package:$moduleName/src/common/config/di/${moduleName}_di.module.dart';
 
 @InjectableInit.microPackage()
 Future<void> configure${moduleClass}Dependencies() async =>
@@ -322,14 +329,166 @@ void main() {
     'assets/$moduleName/icons/.gitkeep',
     'assets/$moduleName/images/.gitkeep',
     'assets/$moduleName/files/.gitkeep',
-    'lib/src/features/$featureName/data/.gitkeep',
-    'lib/src/features/$featureName/domain/.gitkeep',
     'lib/src/features/$featureName/presentation/.gitkeep',
-    'test/features/$featureName/.gitkeep',
   ];
   for (final path in emptyFiles) {
     File.fromUri(moduleDirectory.uri.resolve(path)).createSync(recursive: true);
   }
+}
+
+/// The first vertical slice of the feature: a data source interface with a
+/// sample implementation that answers from memory (marked `SampleDataSource`),
+/// a repository that returns `Either`, and a use case. An app connects its
+/// backend by registering its own implementation of the data source.
+void _createFeatureSlice({
+  required Directory moduleDirectory,
+  required String moduleName,
+  required String featureName,
+}) {
+  final feature = _toPascalCase(featureName);
+  final base = 'lib/src/features/$featureName';
+  final import = 'package:$moduleName/src/features/$featureName';
+
+  _write(
+    moduleDirectory,
+    '$base/data/datasources/${featureName}_data_source.dart',
+    '''
+/// Reads the items of the $featureName feature from the server.
+///
+/// Write an implementation that calls your backend and register it in place of
+/// the sample one.
+abstract interface class ${feature}DataSource {
+  Future<List<String>> loadItems();
+}
+''',
+  );
+  final listName =
+      '${_toPascalCase(moduleName).substring(0, 1).toLowerCase()}'
+      '${_toPascalCase(moduleName).substring(1)}RemoteDataSources';
+  _write(
+    moduleDirectory,
+    'lib/src/common/config/di/${moduleName}_data_sources.dart',
+    '''
+import '$import/data/datasources/${featureName}_data_source.dart';
+
+/// The data source interfaces of this module that have a sample behind them.
+/// The app adds this list to `appRemoteDataSources` (`apps/client_app/lib/di/di.dart`),
+/// so a production build refuses to start while one of them is still answered
+/// by a `SampleDataSource`. Add every new data source interface here.
+const $listName = <Type>[${feature}DataSource];
+''',
+  );
+  _write(
+    moduleDirectory,
+    '$base/data/datasources/${featureName}_sample_data_source.dart',
+    '''
+import 'package:core/core.dart';
+import '$import/data/datasources/${featureName}_data_source.dart';
+import 'package:injectable/injectable.dart';
+
+/// Answers from memory, so the app runs without a server.
+@LazySingleton(as: ${feature}DataSource)
+class ${feature}SampleDataSource
+    implements ${feature}DataSource, SampleDataSource {
+  @override
+  Future<List<String>> loadItems() async => const ['First item', 'Second item'];
+}
+''',
+  );
+  _write(
+    moduleDirectory,
+    '$base/domain/repositories/${featureName}_repository.dart',
+    '''
+import 'package:core/core.dart';
+
+abstract interface class ${feature}Repository {
+  FutureEither<List<String>> getItems();
+}
+''',
+  );
+  _write(
+    moduleDirectory,
+    '$base/data/repositories/${featureName}_repository_impl.dart',
+    '''
+import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
+import '$import/data/datasources/${featureName}_data_source.dart';
+import '$import/domain/repositories/${featureName}_repository.dart';
+import 'package:injectable/injectable.dart';
+
+@LazySingleton(as: ${feature}Repository)
+class ${feature}RepositoryImpl implements ${feature}Repository {
+  ${feature}RepositoryImpl(this._dataSource);
+
+  final ${feature}DataSource _dataSource;
+
+  @override
+  FutureEither<List<String>> getItems() async {
+    try {
+      return Right(await _dataSource.loadItems());
+    } on Exception catch (e) {
+      return Left(await e.toFailure(source: '\$runtimeType.getItems'));
+    }
+  }
+}
+''',
+  );
+  _write(
+    moduleDirectory,
+    '$base/domain/usecases/get_${featureName}_items_use_case.dart',
+    '''
+import 'package:core/core.dart';
+import '$import/domain/repositories/${featureName}_repository.dart';
+import 'package:injectable/injectable.dart';
+
+@lazySingleton
+class Get${feature}ItemsUseCase extends UseCase<List<String>, NoParams> {
+  Get${feature}ItemsUseCase(this._repository);
+
+  final ${feature}Repository _repository;
+
+  @override
+  FutureEither<List<String>> call(NoParams params) => _repository.getItems();
+}
+''',
+  );
+  _write(
+    moduleDirectory,
+    'test/features/$featureName/data/${featureName}_repository_impl_test.dart',
+    '''
+import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import '$import/data/datasources/${featureName}_data_source.dart';
+import '$import/data/datasources/${featureName}_sample_data_source.dart';
+import '$import/data/repositories/${featureName}_repository_impl.dart';
+
+class _MockDataSource extends Mock implements ${feature}DataSource {}
+
+void main() {
+  test('the sample data source is marked as sample data', () {
+    expect(${feature}SampleDataSource(), isA<SampleDataSource>());
+  });
+
+  test('returns the items of the data source', () async {
+    final repository = ${feature}RepositoryImpl(${feature}SampleDataSource());
+
+    final result = await repository.getItems();
+
+    expect(result.getOrElse(() => const []), ['First item', 'Second item']);
+  });
+
+  test('returns a failure when the data source throws', () async {
+    final dataSource = _MockDataSource();
+    when(dataSource.loadItems).thenThrow(Exception('offline'));
+
+    final result = await ${feature}RepositoryImpl(dataSource).getItems();
+
+    expect(result.isLeft(), isTrue);
+  });
+}
+''',
+  );
 }
 
 void _write(Directory root, String path, String contents) {
@@ -338,7 +497,75 @@ void _write(Directory root, String path, String contents) {
       : contents;
   File.fromUri(root.uri.resolve(path))
     ..createSync(recursive: true)
-    ..writeAsStringSync(normalizedContents);
+    ..writeAsStringSync(
+      path.endsWith('.dart')
+          ? _sortImports(normalizedContents)
+          : normalizedContents,
+    );
+}
+
+/// Sorts the first block of consecutive `import` lines the way the
+/// `directives_ordering` lint expects: `dart:` first, then the rest by URI.
+String _sortImports(String source) {
+  final lines = source.split('\n');
+  final start = lines.indexWhere((line) => line.startsWith('import '));
+  if (start < 0) return source;
+  var end = start;
+  while (end < lines.length && lines[end].startsWith('import ')) {
+    end++;
+  }
+  final block = lines.sublist(start, end)
+    ..sort((a, b) {
+      final aDart = a.startsWith("import 'dart:");
+      final bDart = b.startsWith("import 'dart:");
+      if (aDart != bDart) return aDart ? -1 : 1;
+      return a.compareTo(b);
+    });
+  return [
+    ...lines.sublist(0, start),
+    ...block,
+    ...lines.sublist(end),
+  ].join('\n');
+}
+
+/// Registers the module in `architecture.yaml`: in the `features` group and as
+/// a module that may use `core`, `ui`, `shared` and `brand`.
+void _addArchitectureEntry(Directory repositoryRoot, String moduleName) {
+  final file = File.fromUri(repositoryRoot.uri.resolve('architecture.yaml'));
+  if (!file.existsSync()) {
+    stderr.writeln(
+      'architecture.yaml was not found in ${repositoryRoot.path}.',
+    );
+    exit(1);
+  }
+  var source = file.readAsStringSync();
+  final features = RegExp(
+    r'^  features:\n(?:    - .*\n)*',
+    multiLine: true,
+  ).firstMatch(source);
+  final rules = source.indexOf('\nrules:');
+  if (features == null || rules < 0) {
+    stderr.writeln('architecture.yaml has no features group or rules section.');
+    exit(1);
+  }
+  final entry =
+      '''
+  $moduleName:
+    path: modules/$moduleName
+    allow:
+      groups:
+        - core
+        - ui
+        - shared
+        - brand
+''';
+  source = source.replaceRange(rules + 1, rules + 1, '$entry\n');
+  source = source.replaceRange(
+    features.end,
+    features.end,
+    '    - $moduleName\n',
+  );
+  file.writeAsStringSync(source);
 }
 
 void _addWorkspaceEntry(Directory repositoryRoot, String moduleName) {

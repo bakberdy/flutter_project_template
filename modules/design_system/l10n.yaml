@@ -4,3 +4,4 @@ output-dir: lib/gen/l10n
 output-localization-file: design_system_localizations.dart
 output-class: DesignSystemLocalizations
 nullable-getter: false
+header: "// ignore_for_file: deprecated_member_use"

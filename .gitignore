@@ -26,10 +26,12 @@
 .env
 .env.*
 !**/keys/.env.example
-**/config/config.*.json
-!**/config/config.example.json
+config/env/**/config.*.json
+!config/env/**/config.example.json
 
-# Firebase
+# Firebase and Google files hold keys, so they stay ignored everywhere, also under
+# config/brand/<app>/<flavor>/. A file there may be committed only if it holds
+# no keys; none of these names qualifies, so there is no negation.
 **/google-services.json
 **/GoogleService-Info.plist
 **/firebase_options.dart
@@ -52,16 +54,6 @@
 
 # Coverage
 coverage/
-
-# Terraform
-**/.terraform/*
-*.tfstate
-*.tfstate.*
-*.tfplan
-*.tfvars
-!*.tfvars.example
-**/backend.hcl
-!**/backend.hcl.example
 
 # FVM Version Cache
 .fvm/

@@ -2,16 +2,10 @@
 
 Client App mobile client application.
 
-## Launcher icons
+## App identity
 
-Provide the flavor source images at:
-
-- `assets/launcher_icons/development.png`
-- `assets/launcher_icons/production.png`
-
-Then run `make client-icons` from the repository root. The flavor configurations
-are defined in `flutter_launcher_icons-development.yaml` and
-`flutter_launcher_icons-production.yaml`.
+The app name, bundle id, launcher icon and splash screen of each flavor live
+in `config/brand/client/<flavor>/`. See `config/brand/README.md`.
 
 ## Getting Started
 

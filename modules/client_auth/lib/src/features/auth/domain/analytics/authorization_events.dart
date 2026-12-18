@@ -1,53 +1,41 @@
 import 'package:core/core.dart';
 
-final class AuthLoginUseCaseEvent extends AnalyticsEvent {
-  const AuthLoginUseCaseEvent({required super.name, super.properties});
+/// Properties of a failed sign-in step: never the phone number, the code
+/// or a token.
+Map<String, dynamic> authFailureProperties(Failure failure) => {
+  AnalyticsPropertyKeys.failureType: failure.details?.type.name,
+  AnalyticsPropertyKeys.errorCode: failure.details?.errorCode,
+  AnalyticsPropertyKeys.failureSource: failure.source,
+};
 
-  factory AuthLoginUseCaseEvent.success({Map<String, dynamic>? properties}) =>
-      AuthLoginUseCaseEvent(
-        name: 'auth_login_usecase_success',
-        properties: properties,
+final class RequestSmsCodeUseCaseEvent extends AnalyticsEvent {
+  const RequestSmsCodeUseCaseEvent({required super.name, super.properties});
+
+  factory RequestSmsCodeUseCaseEvent.success() =>
+      const RequestSmsCodeUseCaseEvent(
+        name: 'auth_request_sms_code_usecase_success',
       );
 
-  factory AuthLoginUseCaseEvent.failure({
-    required Map<String, dynamic> properties,
-  }) => AuthLoginUseCaseEvent(
-    name: 'auth_login_usecase_failure',
-    properties: properties,
-  );
+  factory RequestSmsCodeUseCaseEvent.failure(Failure failure) =>
+      RequestSmsCodeUseCaseEvent(
+        name: 'auth_request_sms_code_usecase_failure',
+        properties: authFailureProperties(failure),
+      );
 }
 
-final class AuthVerifyUseCaseEvent extends AnalyticsEvent {
-  const AuthVerifyUseCaseEvent({required super.name, super.properties});
+final class VerifySmsCodeUseCaseEvent extends AnalyticsEvent {
+  const VerifySmsCodeUseCaseEvent({required super.name, super.properties});
 
-  factory AuthVerifyUseCaseEvent.success({Map<String, dynamic>? properties}) =>
-      AuthVerifyUseCaseEvent(
-        name: 'auth_verify_usecase_success',
-        properties: properties,
+  /// [outcome] is `signed_in` or `registration_required`.
+  factory VerifySmsCodeUseCaseEvent.success({required String outcome}) =>
+      VerifySmsCodeUseCaseEvent(
+        name: 'auth_verify_sms_code_usecase_success',
+        properties: {'outcome': outcome},
       );
 
-  factory AuthVerifyUseCaseEvent.failure({
-    required Map<String, dynamic> properties,
-  }) => AuthVerifyUseCaseEvent(
-    name: 'auth_verify_usecase_failure',
-    properties: properties,
-  );
-}
-
-final class AuthRefreshTokenUseCaseEvent extends AnalyticsEvent {
-  const AuthRefreshTokenUseCaseEvent({required super.name, super.properties});
-
-  factory AuthRefreshTokenUseCaseEvent.success({
-    Map<String, dynamic>? properties,
-  }) => AuthRefreshTokenUseCaseEvent(
-    name: 'auth_refresh_token_usecase_success',
-    properties: properties,
-  );
-
-  factory AuthRefreshTokenUseCaseEvent.failure({
-    required Map<String, dynamic> properties,
-  }) => AuthRefreshTokenUseCaseEvent(
-    name: 'auth_refresh_token_usecase_failure',
-    properties: properties,
-  );
+  factory VerifySmsCodeUseCaseEvent.failure(Failure failure) =>
+      VerifySmsCodeUseCaseEvent(
+        name: 'auth_verify_sms_code_usecase_failure',
+        properties: authFailureProperties(failure),
+      );
 }

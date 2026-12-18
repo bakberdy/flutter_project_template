@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -103,119 +104,35 @@ abstract class ClientAppLocalizations {
     Locale('ru'),
   ];
 
-  /// No description provided for @home.
+  /// No description provided for @mainNavigationHome.
   ///
   /// In en, this message translates to:
   /// **'Home'**
-  String get home;
+  String get mainNavigationHome;
 
-  /// No description provided for @profile.
+  /// No description provided for @homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your app starts here'**
+  String get homeTitle;
+
+  /// No description provided for @homeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first feature with the module generator, then show it on this screen. The README explains where to begin.'**
+  String get homeDescription;
+
+  /// No description provided for @mainNavigationNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get mainNavigationNotifications;
+
+  /// No description provided for @mainNavigationProfile.
   ///
   /// In en, this message translates to:
   /// **'Profile'**
-  String get profile;
-
-  /// No description provided for @homeItem.
-  ///
-  /// In en, this message translates to:
-  /// **'Home item {number}'**
-  String homeItem(int number);
-
-  /// No description provided for @profilePreferencesNotificationsAndSounds.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications and sounds'**
-  String get profilePreferencesNotificationsAndSounds;
-
-  /// No description provided for @profilePreferencesAppearance.
-  ///
-  /// In en, this message translates to:
-  /// **'Appearance'**
-  String get profilePreferencesAppearance;
-
-  /// No description provided for @profilePreferencesLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Language'**
-  String get profilePreferencesLanguage;
-
-  /// No description provided for @profilePreferencesDevices.
-  ///
-  /// In en, this message translates to:
-  /// **'Devices'**
-  String get profilePreferencesDevices;
-
-  /// No description provided for @profileSupportFaq.
-  ///
-  /// In en, this message translates to:
-  /// **'FAQ'**
-  String get profileSupportFaq;
-
-  /// No description provided for @profileSupportSupport.
-  ///
-  /// In en, this message translates to:
-  /// **'Support'**
-  String get profileSupportSupport;
-
-  /// No description provided for @appVersionWithBuild.
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version} ({buildNumber})'**
-  String appVersionWithBuild(String version, String buildNumber);
-
-  /// No description provided for @appNameValue.
-  ///
-  /// In en, this message translates to:
-  /// **'App: {appName}'**
-  String appNameValue(String appName);
-
-  /// No description provided for @appPackageNameValue.
-  ///
-  /// In en, this message translates to:
-  /// **'Package: {packageName}'**
-  String appPackageNameValue(String packageName);
-
-  /// No description provided for @appBuildNumberValue.
-  ///
-  /// In en, this message translates to:
-  /// **'Build number: {buildNumber}'**
-  String appBuildNumberValue(String buildNumber);
-
-  /// No description provided for @profileAvatarRemoveDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove avatar?'**
-  String get profileAvatarRemoveDialogTitle;
-
-  /// No description provided for @profileAvatarRemoveDialogMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Your current avatar will be removed from your profile.'**
-  String get profileAvatarRemoveDialogMessage;
-
-  /// No description provided for @profileAvatarActionRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove avatar'**
-  String get profileAvatarActionRemove;
-
-  /// No description provided for @profileAvatarRemovedSuccessMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Avatar removed successfully'**
-  String get profileAvatarRemovedSuccessMessage;
-
-  /// No description provided for @profileAvatarUpdatedSuccessMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Avatar updated successfully'**
-  String get profileAvatarUpdatedSuccessMessage;
-
-  /// No description provided for @dismiss.
-  ///
-  /// In en, this message translates to:
-  /// **'Dismiss'**
-  String get dismiss;
+  String get mainNavigationProfile;
 
   /// No description provided for @sessionLoadFailureTitle.
   ///
@@ -223,17 +140,53 @@ abstract class ClientAppLocalizations {
   /// **'Unable to load your session'**
   String get sessionLoadFailureTitle;
 
-  /// No description provided for @sessionLoadFailureMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Check your connection and try again.'**
-  String get sessionLoadFailureMessage;
-
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
   /// **'Try again'**
   String get retry;
+
+  /// No description provided for @sessionExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired'**
+  String get sessionExpiredTitle;
+
+  /// No description provided for @sessionExpiredDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to continue where you left off.'**
+  String get sessionExpiredDescription;
+
+  /// No description provided for @sessionExpiredSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get sessionExpiredSignIn;
+
+  /// No description provided for @sessionExpiredNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get sessionExpiredNotNow;
+
+  /// No description provided for @sessionRevokedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out'**
+  String get sessionRevokedTitle;
+
+  /// No description provided for @sessionRevokedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to continue.'**
+  String get sessionRevokedDescription;
+
+  /// No description provided for @sessionRevokedOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get sessionRevokedOk;
 }
 
 class _ClientAppLocalizationsDelegate

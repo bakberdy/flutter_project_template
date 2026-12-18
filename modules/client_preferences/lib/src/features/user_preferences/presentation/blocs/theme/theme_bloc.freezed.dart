@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'theme_bloc.dart';
@@ -9,6 +9,7 @@ part of 'theme_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$ThemeEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeEvent);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ThemeEvent()';
+    return 'ThemeEvent()';
 }
 
 
@@ -61,16 +62,18 @@ $ThemeStartedCopyWith<ThemeStarted> get copyWith => _$ThemeStartedCopyWithImpl<T
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeStarted&&(identical(other.systemThemeMode, systemThemeMode) || other.systemThemeMode == systemThemeMode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeStarted&&(identical(other.systemThemeMode, systemThemeMode) || other.systemThemeMode == systemThemeMode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,systemThemeMode);
+int get hashCode {
+    return Object.hash(runtimeType,systemThemeMode);
+}
 
 @override
 String toString() {
-  return 'ThemeEvent.started(systemThemeMode: $systemThemeMode)';
+    return 'ThemeEvent.started(systemThemeMode: $systemThemeMode)';
 }
 
 
@@ -127,16 +130,18 @@ $ThemeModeChangedCopyWith<ThemeModeChanged> get copyWith => _$ThemeModeChangedCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeModeChanged&&(identical(other.mode, mode) || other.mode == mode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeModeChanged&&(identical(other.mode, mode) || other.mode == mode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,mode);
+int get hashCode {
+    return Object.hash(runtimeType,mode);
+}
 
 @override
 String toString() {
-  return 'ThemeEvent.modeChanged(mode: $mode)';
+    return 'ThemeEvent.modeChanged(mode: $mode)';
 }
 
 
@@ -193,16 +198,18 @@ $ThemeSystemRefreshedCopyWith<ThemeSystemRefreshed> get copyWith => _$ThemeSyste
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeSystemRefreshed&&(identical(other.systemThemeMode, systemThemeMode) || other.systemThemeMode == systemThemeMode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeSystemRefreshed&&(identical(other.systemThemeMode, systemThemeMode) || other.systemThemeMode == systemThemeMode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,systemThemeMode);
+int get hashCode {
+    return Object.hash(runtimeType,systemThemeMode);
+}
 
 @override
 String toString() {
-  return 'ThemeEvent.systemRefreshed(systemThemeMode: $systemThemeMode)';
+    return 'ThemeEvent.systemRefreshed(systemThemeMode: $systemThemeMode)';
 }
 
 
@@ -254,16 +261,21 @@ $ThemeStateCopyWith<ThemeState> get copyWith => _$ThemeStateCopyWithImpl<ThemeSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeState&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.systemThemeMode, systemThemeMode) || other.systemThemeMode == systemThemeMode)&&(identical(other.appliedThemeMode, appliedThemeMode) || other.appliedThemeMode == appliedThemeMode)&&(identical(other.status, status) || other.status == status));
+  final _this = this as ThemeState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeState&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.systemThemeMode, _this.systemThemeMode) || other.systemThemeMode == _this.systemThemeMode)&&(identical(other.appliedThemeMode, _this.appliedThemeMode) || other.appliedThemeMode == _this.appliedThemeMode)&&(identical(other.status, _this.status) || other.status == _this.status));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,themeMode,systemThemeMode,appliedThemeMode,status);
+int get hashCode {
+  final _this = this as ThemeState;
+  return Object.hash(runtimeType,_this.themeMode,_this.systemThemeMode,_this.appliedThemeMode,_this.status);
+}
 
 @override
 String toString() {
-  return 'ThemeState(themeMode: $themeMode, systemThemeMode: $systemThemeMode, appliedThemeMode: $appliedThemeMode, status: $status)';
+  final _this = this as ThemeState;
+  return 'ThemeState(themeMode: ${_this.themeMode}, systemThemeMode: ${_this.systemThemeMode}, appliedThemeMode: ${_this.appliedThemeMode}, status: ${_this.status})';
 }
 
 
@@ -292,7 +304,7 @@ class _$ThemeStateCopyWithImpl<$Res>
 /// Create a copy of ThemeState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? themeMode = freezed,Object? systemThemeMode = freezed,Object? appliedThemeMode = freezed,Object? status = null,}) {
-  return _then(_self.copyWith(
+  return _then(ThemeState(
 themeMode: freezed == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as UserTheme?,systemThemeMode: freezed == systemThemeMode ? _self.systemThemeMode : systemThemeMode // ignore: cast_nullable_to_non_nullable
 as UserTheme?,appliedThemeMode: freezed == appliedThemeMode ? _self.appliedThemeMode : appliedThemeMode // ignore: cast_nullable_to_non_nullable
@@ -336,16 +348,18 @@ _$ThemeStateCopyWith<_ThemeState> get copyWith => __$ThemeStateCopyWithImpl<_The
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ThemeState&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.systemThemeMode, systemThemeMode) || other.systemThemeMode == systemThemeMode)&&(identical(other.appliedThemeMode, appliedThemeMode) || other.appliedThemeMode == appliedThemeMode)&&(identical(other.status, status) || other.status == status));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ThemeState&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.systemThemeMode, systemThemeMode) || other.systemThemeMode == systemThemeMode)&&(identical(other.appliedThemeMode, appliedThemeMode) || other.appliedThemeMode == appliedThemeMode)&&(identical(other.status, status) || other.status == status));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,themeMode,systemThemeMode,appliedThemeMode,status);
+int get hashCode {
+    return Object.hash(runtimeType,themeMode,systemThemeMode,appliedThemeMode,status);
+}
 
 @override
 String toString() {
-  return 'ThemeState(themeMode: $themeMode, systemThemeMode: $systemThemeMode, appliedThemeMode: $appliedThemeMode, status: $status)';
+    return 'ThemeState(themeMode: $themeMode, systemThemeMode: $systemThemeMode, appliedThemeMode: $appliedThemeMode, status: $status)';
 }
 
 

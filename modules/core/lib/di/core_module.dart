@@ -1,5 +1,7 @@
 import 'package:core/api/api.dart';
-import 'package:core/config/core_app_config.dart';
+import 'package:core/api/errors/api_error_interpreter.dart';
+import 'package:core/api/session/session_refresher.dart';
+import 'package:core/config/env.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,38 +21,31 @@ abstract class CoreModule {
   Talker get talker => TalkerFlutter.init();
 
   @lazySingleton
-  ApiClientFactory apiClientFactory(TokenStorage tokenStorage, Talker talker) =>
-      ApiClientFactory(tokenStorage: tokenStorage, talker: talker);
+  ApiClientFactory apiClientFactory(
+    TokenStorage tokenStorage,
+    Talker talker,
+    SessionRefresher refresher,
+    ApiErrorInterpreter errors,
+  ) => ApiClientFactory(
+    tokenStorage: tokenStorage,
+    talker: talker,
+    refresher: refresher,
+    errors: errors,
+  );
 
   @Named('protectedApiClient')
   @lazySingleton
-  ApiClient protectedApiClient(
-    CoreAppConfig appConfig,
-    ApiClientFactory apiClientFactory,
-  ) {
+  ApiClient protectedApiClient(ApiClientFactory apiClientFactory) {
     return apiClientFactory.createProtected(
-      config: ApiConfig(
-        baseUrl: appConfig.baseUrl,
-        connectTimeout: appConfig.connectTimeout,
-        receiveTimeout: appConfig.receiveTimeout,
-        sendTimeout: appConfig.sendTimeout,
-      ),
+      config: ApiConfig(baseUrl: Env.api.url),
     );
   }
 
   @Named('publicApiClient')
   @lazySingleton
-  ApiClient publicApiClient(
-    CoreAppConfig appConfig,
-    ApiClientFactory apiClientFactory,
-  ) {
+  ApiClient publicApiClient(ApiClientFactory apiClientFactory) {
     return apiClientFactory.createPublic(
-      config: ApiConfig(
-        baseUrl: appConfig.baseUrl,
-        connectTimeout: appConfig.connectTimeout,
-        receiveTimeout: appConfig.receiveTimeout,
-        sendTimeout: appConfig.sendTimeout,
-      ),
+      config: ApiConfig(baseUrl: Env.api.url),
     );
   }
 }

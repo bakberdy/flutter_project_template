@@ -5,11 +5,43 @@
   "errorNoConnection": "No internet connection",
   "errorTimeout": "The server did not respond. Try again.",
   "errorServiceUnavailable": "The service is temporarily unavailable. Try again later.",
-  "errorSecureConnection": "A secure connection could not be established.",
+  "errorSecureConnection": "A connection to the server could not be established.",
   "errorInvalidResponse": "The server response could not be processed.",
   "errorRequestFailed": "The request could not be completed. Try again.",
   "errorUnauthorized": "Your session has expired. Sign in again.",
   "errorGetAppInfo": "App information could not be loaded.",
   "errorGetDeviceInfo": "Device information could not be loaded.",
-  "errorUnknown": "Something went wrong. Try again."
+  "errorUnknown": "Something went wrong. Try again.",
+  "failureTitle": "Something went wrong",
+  "@failureTitle": {
+    "description": "Title of the failure alert and the full-screen failure page; the failure message is shown under it."
+  },
+  "shellMainNavigation": "Main navigation",
+  "@shellMainNavigation": {
+    "description": "Accessible name of the main navigation."
+  },
+  "profileSettings": "Settings",
+  "@profileSettings": {
+    "description": "Accessible name of the Settings icon button on the cover of the own profile."
+  },
+  "notificationUnread": "Unread",
+  "@notificationUnread": {
+    "description": "Announced on a notification while it is unread, so unread is not shown by colour alone."
+  },
+  "debugTalkerOpen": "Open Talker",
+  "@debugTalkerOpen": {
+    "description": "Label of the debug-only button that opens the Talker log viewer."
+  },
+  "registrationWallRegister": "Register",
+  "@registrationWallRegister": {
+    "description": "Primary button of the guest wall: opens registration."
+  },
+  "registrationWallSignIn": "Already have an account? Sign in",
+  "@registrationWallSignIn": {
+    "description": "Text button of the guest wall: opens sign-in for an existing account."
+  },
+  "registrationWallDocuments": "Documents and rules",
+  "@registrationWallDocuments": {
+    "description": "Link of the guest wall that opens the legal documents without sign-in."
+  }
 }

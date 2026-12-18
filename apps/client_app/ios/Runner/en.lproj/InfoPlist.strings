@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "The app uses the camera only to take a photo for your profile. Nothing is recorded or stored.";
+"NSPhotoLibraryUsageDescription" = "The app lets you choose a photo from your library for your profile. Only the photo you choose is uploaded.";
