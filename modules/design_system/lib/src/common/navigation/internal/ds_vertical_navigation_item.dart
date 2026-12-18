@@ -77,7 +77,7 @@ class DsVerticalNavigationItem extends StatelessWidget {
       focusNode: focusNode,
       delegateStates: true,
       minSize: const Size(
-        DsSize.navigationRail,
+        DsSize.navigationItemMinWidth,
         DsSize.touchTargetMobile,
       ),
       padding: const EdgeInsets.symmetric(vertical: DsSpacing.spacing4),

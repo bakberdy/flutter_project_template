@@ -24,7 +24,7 @@ void main() {
     path: path,
   );
 
-  test('every mobile shell family has its Figma variants', () {
+  test('every mobile shell family has its variants', () {
     final useCases = {
       for (final component in MobileShellFolder.components())
         component.name: component.useCases.map((useCase) => useCase.name),
@@ -58,8 +58,8 @@ void main() {
   testWidgets('the bottom navigation selection reacts to taps', (
     tester,
   ) async {
-    await pumpCatalogue(tester, '/?path=${path('BottomNavigation', 'Feed')}');
-    await tester.tap(find.text('Профиль'));
+    await pumpCatalogue(tester, '/?path=${path('BottomNavigation', 'Home')}');
+    await tester.tap(find.text(MobileShellFolder.mainLabels[3]));
     await tester.pump();
     expect(first<BottomNavigation>(tester).selectedIndex, 3);
   });

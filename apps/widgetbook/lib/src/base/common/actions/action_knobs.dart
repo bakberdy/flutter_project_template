@@ -5,18 +5,14 @@ import 'package:widgetbook/widgetbook.dart';
 /// The knobs shared by the action use cases, read inside a use case
 /// builder. Sample labels are catalogue content, not app text.
 abstract final class ActionKnobs {
-  static const String shortLabel = 'Продолжить';
-  static const String menuLabel = 'Ещё действия';
+  static const String shortLabel = 'Continue';
+  static const String menuLabel = 'More actions';
   static const String longLabel =
-      'Подтвердить участие во встрече и отправить уведомление организатору';
+      'Confirm the order and send a notification to the customer';
 
-  /// Container widths: the narrowest phone, the mobile reference and the
-  /// desktop reference.
-  static const List<double> widths = [
-    320,
-    DsSize.referenceWidthMobile,
-    DsSize.referenceWidthDesktop,
-  ];
+  /// Container widths: the narrowest phone, the reference phone and a wide
+  /// phone.
+  static const List<double> widths = [320, DsSize.referenceWidthMobile, 600];
 
   static String label(BuildContext context) => context.knobs.object.segmented(
     // Widgetbook knob name. hardcoded-ui-text: allow
@@ -53,7 +49,7 @@ abstract final class ActionKnobs {
       // Widgetbook knob name. hardcoded-ui-text: allow
       context.knobs.boolean(label: 'Expand', initialValue: true);
 
-  /// Figma `Tone`.
+  /// The action tone.
   static DsActionTone tone(BuildContext context) =>
       context.knobs.object.segmented(
         // Widgetbook knob name. hardcoded-ui-text: allow
@@ -62,7 +58,7 @@ abstract final class ActionKnobs {
         labelBuilder: (value) => value.name,
       );
 
-  /// Figma `Size` of `Shared/Button/*`.
+  /// The button size.
   static DsButtonSize size(BuildContext context) =>
       context.knobs.object.segmented(
         // Widgetbook knob name. hardcoded-ui-text: allow

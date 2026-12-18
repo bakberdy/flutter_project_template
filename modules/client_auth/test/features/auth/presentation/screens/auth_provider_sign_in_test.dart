@@ -51,7 +51,7 @@ void main() {
     expect(find.text('or'), findsOneWidget);
   });
 
-  testWidgets('Android: Google only (BRQ-01 1.5)', (tester) async {
+  testWidgets('Android: Google only', (tester) async {
     offer(apple: false);
     await harness.pump(tester);
 
@@ -140,7 +140,7 @@ void main() {
     verify(() => harness.repository.signInWithGoogle('google-token')).called(2);
   });
 
-  testWidgets('a cancelled sheet: Snackbar, stays, SMS still works (D4)', (
+  testWidgets('a cancelled sheet: Snackbar, stays, SMS still works', (
     tester,
   ) async {
     offer();
@@ -201,7 +201,7 @@ void main() {
     expect(find.byType(DsGoogleButton), findsOneWidget);
   });
 
-  testWidgets('PROVIDER_UNAVAILABLE: Snackbar, the buttons work again (D3)', (
+  testWidgets('PROVIDER_UNAVAILABLE: Snackbar, the buttons work again', (
     tester,
   ) async {
     offer();
@@ -257,7 +257,7 @@ void main() {
     );
   });
 
-  testWidgets('the buttons are disabled while a sign-in runs (D1)', (
+  testWidgets('the buttons are disabled while a sign-in runs', (
     tester,
   ) async {
     offer();

@@ -5,7 +5,6 @@ import 'package:design_system/src/common/actions/internal/ds_action_spinner.dart
 import 'package:design_system/src/common/inputs/ds_field_availability.dart';
 import 'package:design_system/src/common/inputs/ds_field_input.dart';
 import 'package:design_system/src/common/inputs/internal/ds_field_owner.dart';
-import 'package:design_system/src/common/inputs/internal/ds_filter_scope.dart';
 import 'package:design_system/src/common/search/internal/ds_search_control.dart';
 import 'package:design_system/src/common/search/internal/ds_search_panel_scope.dart';
 import 'package:design_system/src/common/search/internal/ds_search_root.dart';
@@ -17,7 +16,7 @@ import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:design_system/src/foundation/tokens/ds_state.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Shared/SearchBar` of page `01 — Base · Shared`: the search field.
+/// `Shared/SearchBar`: the search field.
 ///
 /// Fills the width of its parent and hugs its height: a `Surface Container`
 /// pill at least 48 high, padding 4 · 16, gap 12, with a 20 dp search icon
@@ -104,9 +103,6 @@ class _DsSearchBarState extends State<DsSearchBar>
 
     // Around the text only: the 48 clear button must not make the bar higher
     // when it appears.
-    final verticalPadding = DsFilterScope.of(context)
-        ? DsSpacing.spacing0
-        : DsSpacing.spacing4;
     final bar = DsSearchRoot(
       child: DsSearchControl(
         focusNode: focusNode,
@@ -125,7 +121,9 @@ class _DsSearchBarState extends State<DsSearchBar>
             ),
             Expanded(
               child: Padding(
-                padding: EdgeInsets.symmetric(vertical: verticalPadding),
+                padding: const EdgeInsets.symmetric(
+                  vertical: DsSpacing.spacing4,
+                ),
                 child: DsFieldInput(
                   controller: controller,
                   focusNode: focusNode,

@@ -13,7 +13,7 @@ part 'maintenance_bloc.freezed.dart';
 part 'maintenance_event.dart';
 part 'maintenance_state.dart';
 
-/// Planned maintenance (BRQ-01 S9 step 5, R19, AC23): a dismissible banner
+/// Planned maintenance: a dismissible banner
 /// and the blocking full-screen state. Each event calls one use case.
 @injectable
 class MaintenanceBloc extends Bloc<MaintenanceEvent, MaintenanceState> {

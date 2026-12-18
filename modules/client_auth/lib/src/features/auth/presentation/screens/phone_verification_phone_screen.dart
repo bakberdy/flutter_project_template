@@ -19,9 +19,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// Phone verification, step 1: the number, +7 preselected (BRQ-01 R6).
-/// A number the account has verified already ends the flow as verified
-/// (Story 101.4, D5).
+/// Phone verification, step 1: the number, with the default country
+/// preselected. A number the account has verified already ends the flow as
+/// verified
 @RoutePage()
 class PhoneVerificationPhoneScreen extends StatefulWidget
     implements AutoRouteWrapper {

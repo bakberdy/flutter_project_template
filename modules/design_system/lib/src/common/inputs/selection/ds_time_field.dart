@@ -7,7 +7,7 @@ import 'package:design_system/src/common/pickers/internal/ds_calendar_text.dart'
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Shared/TimeField` of page `01 — Base · Shared`: a time of day as
+/// `Shared/TimeField`: a time of day as
 /// `TimeOfDay`, in 24-hour `ЧЧ:ММ`. The only time field of the apps.
 ///
 /// `Shared/TextField/Filled/Compact` with the clock icon at the end: the
@@ -16,9 +16,8 @@ import 'package:material_ui/material_ui.dart';
 /// [onCompleted] lets the owner move the focus on. A text that is not a
 /// time, or whose minutes are not a multiple of [minuteStep], shows an
 /// error and keeps the text; it, an unfinished text and an emptied field
-/// report null. The clock icon opens `DsTimePicker` (popover from
-/// 840 dp, bottom sheet below) with [confirmLabel], [minuteStep],
-/// [quickTimes] and [timezoneLabel].
+/// report null. The clock icon opens `DsTimePicker` in a bottom sheet with
+/// [confirmLabel], [minuteStep], [quickTimes] and [timezoneLabel].
 class DsTimeField extends StatefulWidget {
   const DsTimeField({
     required this.label,

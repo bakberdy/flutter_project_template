@@ -9,7 +9,7 @@ import 'package:shared/shared.dart';
 /// Creates and closes the [MaintenanceBloc], provides it to [child] and
 /// feeds it: a check after the first frame and on every return to the
 /// foreground, and the service-unavailable signal of [apiClientFactory]
-/// (Story 101.9, D4). The handler goes when the scope does.
+///. The handler goes when the scope does.
 class MaintenanceScope extends StatefulWidget {
   const MaintenanceScope({
     required this.apiClientFactory,

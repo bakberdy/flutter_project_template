@@ -5,11 +5,12 @@ import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-/// Writes a guest's pending intent before the sign-in flow opens.
+/// Writes the pending intent of a signed-out person before the sign-in flow
+/// opens.
 ///
 /// A save that takes longer than [timeout] or fails does not hold the flow
 /// back (the failure goes to the log); a second write while one runs is
-/// ignored (BRQ-01 R4, S2; Story 101.7, D3).
+/// ignored.
 @LazySingleton(as: PendingIntentWriter)
 class SavePendingIntentWriter implements PendingIntentWriter {
   SavePendingIntentWriter(this._save, this._talker);

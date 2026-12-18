@@ -199,7 +199,6 @@ class _Items extends StatelessWidget {
             selectedIcon: destinations[i].selectedIcon,
             selected: i == selectedIndex,
             badge: destinations[i].badge,
-            layout: DsNavigationItemLayout.vertical,
             onPressed: destinations[i].enabled ? () => onSelected(i) : null,
           ),
         ),

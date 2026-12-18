@@ -20,9 +20,8 @@ typedef DsOptionsSnapshot<T extends Object> = ({
 });
 
 /// The list a picker row or a MultiSelect opens (Figma `Dropdown`: a
-/// `Shared/Menu` Type=Selection in a popover; `Mobile/BottomSheet` with
-/// the Sheet menu; for MultiSelect `Shared/Checkbox` rows). It scrolls in
-/// its popover or sheet.
+/// selection menu in `Mobile/BottomSheet`; for MultiSelect `Shared/Checkbox`
+/// rows). It scrolls in its sheet.
 ///
 /// Single choice ([multiple] false): a tap calls [onChosen]. Multiple: a
 /// checkbox per option; each change calls [onToggled] with the caller's

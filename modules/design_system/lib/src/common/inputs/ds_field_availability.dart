@@ -1,5 +1,5 @@
 /// Figma property `Availability` of the text-entry components and of
-/// Checkbox, Radio and Switch on page `01 — Base · Shared`.
+/// Checkbox, Radio and Switch.
 enum DsFieldAvailability {
   /// Editable; hover and focus show.
   enabled,

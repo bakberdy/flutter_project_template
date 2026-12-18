@@ -40,12 +40,11 @@ void main() {
     await pumpEventQueue();
   }
 
-  test('starts with both consents unticked', () {
-    expect(bloc.state.c1Granted, isFalse);
-    expect(bloc.state.c5Granted, isFalse);
+  test('starts with no consent ticked', () {
+    expect(bloc.state.grantedIds, isEmpty);
   });
 
-  test('loads the documents in the language', () async {
+  test('loads the consents in the language', () async {
     await started();
 
     verify(() => load('ru')).called(1);
@@ -99,11 +98,11 @@ void main() {
     expect(bloc.state.data, registrationData());
   });
 
-  test('a reload for new documents unticks the consents', () async {
+  test('a reload for new consent versions unticks the consents', () async {
     await started();
     bloc
-      ..add(const RegistrationEvent.c1Changed(granted: true))
-      ..add(const RegistrationEvent.c5Changed(granted: true))
+      ..add(const RegistrationEvent.consentChanged(id: 'terms', granted: true))
+      ..add(const RegistrationEvent.consentChanged(id: 'news', granted: true))
       ..add(
         const RegistrationEvent.started(
           languageCode: 'ru',
@@ -112,15 +111,14 @@ void main() {
       );
     await pumpEventQueue();
 
-    expect(bloc.state.c1Granted, isFalse);
-    expect(bloc.state.c5Granted, isFalse);
+    expect(bloc.state.grantedIds, isEmpty);
     expect(bloc.state.loadStatus, const StateStatus.success());
   });
 
   test('a submit after the account is created sends nothing', () async {
     await started();
     bloc
-      ..add(const RegistrationEvent.c1Changed(granted: true))
+      ..add(const RegistrationEvent.consentChanged(id: 'terms', granted: true))
       ..add(const RegistrationEvent.displayNameChanged('Aigerim'))
       ..add(const RegistrationEvent.submitted());
     await pumpEventQueue();
@@ -137,8 +135,8 @@ void main() {
     final pending = Completer<Either<Failure, String>>();
     when(() => registerUser(any())).thenAnswer((_) => pending.future);
     bloc
-      ..add(const RegistrationEvent.c1Changed(granted: true))
-      ..add(const RegistrationEvent.c5Changed(granted: true))
+      ..add(const RegistrationEvent.consentChanged(id: 'terms', granted: true))
+      ..add(const RegistrationEvent.consentChanged(id: 'news', granted: true))
       ..add(const RegistrationEvent.displayNameChanged(' Aigerim '))
       ..add(const RegistrationEvent.submitted())
       ..add(const RegistrationEvent.submitted());
@@ -151,19 +149,36 @@ void main() {
             as RegisterUserParams;
     expect(
       params,
-      RegisterUserParams(
-        c1Granted: true,
-        c5Granted: true,
-        documents: currentDocuments,
+      const RegisterUserParams(
+        consents: currentConsents,
+        grantedIds: {'terms', 'news'},
         displayName: ' Aigerim ',
       ),
     );
     expect(bloc.state.submitStatus, const StateStatus.success());
   });
 
+  test('a consent can be ticked and unticked again', () async {
+    bloc
+      ..add(
+        const RegistrationEvent.consentChanged(id: 'terms', granted: true),
+      )
+      ..add(
+        const RegistrationEvent.consentChanged(id: 'privacy', granted: true),
+      )
+      ..add(
+        const RegistrationEvent.consentChanged(id: 'terms', granted: false),
+      );
+    await pumpEventQueue();
+
+    expect(bloc.state.grantedIds, {'privacy'});
+  });
+
   test('editing the name clears its error only', () async {
     await started();
-    bloc.add(const RegistrationEvent.c1Changed(granted: true));
+    bloc.add(
+      const RegistrationEvent.consentChanged(id: 'terms', granted: true),
+    );
     const nameFailure = DisplayNameTooShortFailure(
       minLength: 2,
       source: 'test',

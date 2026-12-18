@@ -26,6 +26,24 @@ void main() {
       'dev_dependencies:\n'
       '  test: ^1.0.0\n',
     );
+    File('${root.path}/architecture.yaml').writeAsStringSync(
+      'version: 1\n'
+      '\n'
+      'groups:\n'
+      '  features:\n'
+      '    - client_existing\n'
+      '\n'
+      'modules:\n'
+      '  client_existing:\n'
+      '    path: modules/client_existing\n'
+      '    allow:\n'
+      '      groups:\n'
+      '        - core\n'
+      '\n'
+      'rules:\n'
+      '  dependencies:\n'
+      '    enabled: true\n',
+    );
   });
 
   tearDown(() => root.deleteSync(recursive: true));
@@ -65,11 +83,53 @@ void main() {
       contains('  - modules/shared\n  - modules/client_orders\n'),
     );
     expect(result.stdout, contains('Code generation skipped'));
+    expect(
+      read('architecture.yaml'),
+      contains(
+        '    - client_existing\n    - client_orders\n'
+        '\nmodules:\n',
+      ),
+    );
+    expect(
+      read('architecture.yaml'),
+      contains(
+        '  client_orders:\n    path: modules/client_orders\n'
+        '    allow:\n      groups:\n        - core\n        - ui\n'
+        '        - shared\n        - brand\n\nrules:\n',
+      ),
+    );
   });
+
+  test(
+    'creates a data source interface with a sample implementation',
+    () async {
+      final result = await run([
+        'client_orders',
+        '--feature',
+        'items',
+        '--no-codegen',
+      ]);
+
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      const feature = 'modules/client_orders/lib/src/features/items';
+      expect(
+        read('$feature/data/datasources/items_data_source.dart'),
+        contains('abstract interface class ItemsDataSource'),
+      );
+      expect(
+        read('$feature/data/datasources/items_sample_data_source.dart'),
+        contains('implements ItemsDataSource, SampleDataSource'),
+      );
+      expect(
+        read('$feature/domain/repositories/items_repository.dart'),
+        contains('FutureEither<List<String>> getItems()'),
+      );
+    },
+  );
 
   test('uses --feature for the feature folder', () async {
     final result = await run([
-      'admin_reports',
+      'client_reports',
       '--feature',
       'reports',
       '--no-codegen',
@@ -77,7 +137,7 @@ void main() {
 
     expect(result.exitCode, 0, reason: '${result.stderr}');
     expect(
-      Directory('${root.path}/modules/admin_reports/lib/src/features/reports')
+      Directory('${root.path}/modules/client_reports/lib/src/features/reports')
           .existsSync(),
       isTrue,
     );

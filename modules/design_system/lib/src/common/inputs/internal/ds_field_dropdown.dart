@@ -4,7 +4,7 @@ import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The surface of an editable field's suggestions (Figma `Dropdown` of
-/// `Shared/SelectField`: `Shared/Popover` + `Shared/Menu`):
+/// `Shared/SelectField`):
 /// `Surface Container Low`, 1 dp `Outline Variant`, `Elevation/2`,
 /// Corner/Large, padding 8, rows 4 apart.
 class DsFieldDropdown extends StatelessWidget {

@@ -10,7 +10,7 @@ import 'package:design_system/src/foundation/tokens/ds_shape.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Shared/TimePicker` (wheel, Figma 11.11.2026): a 24-hour time —
+/// `Shared/TimePicker` (wheel): a 24-hour time —
 /// padding 16, gap 24: the optional [title], the wheel (hours ":" minutes,
 /// the chosen values in `display/medium` on a `Surface Container High`
 /// band, one neighbour above and below at 50 %), the optional quick-time

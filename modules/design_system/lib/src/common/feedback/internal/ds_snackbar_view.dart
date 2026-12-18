@@ -12,12 +12,11 @@ import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The body of `Mobile/Snackbar` and `Desktop/Snackbar` that
-/// `DsSnackbar.show` puts into a full-width Material `SnackBar`.
+/// The body of the snackbar that `DsSnackbar.show` puts into a full-width
+/// Material `SnackBar`.
 ///
-/// It places itself in that width with [DsSnackbarLayout] on every
-/// layout, so the mobile / desktop choice follows resizes and the size of
-/// the `Scaffold`. `Inverse Surface`, Corner/Medium, `Elevation/3`; the
+/// It places itself in that width with [DsSnackbarLayout] on every layout,
+/// so it follows resizes and the size of the `Scaffold`. `Inverse Surface`, Corner/Medium, `Elevation/3`; the
 /// message in `body/medium` `Inverse On Surface`. One or two lines give
 /// Figma's 48 / 64; a longer message keeps wrapping instead of being cut,
 /// so failure texts are never truncated. The action stays inline while the
@@ -26,8 +25,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// It dismisses itself after 4 s (6 s with an action) unless a screen
 /// reader is navigating and there is an action; then it waits and shows
-/// Close. The timer pauses while the pointer is over it (desktop), while
-/// focus is inside it and while it is pressed; [showTimer] draws it as the
+/// Close. The timer pauses while focus is inside it and while it is
+/// pressed; [showTimer] draws it as the
 /// 2 dp countdown while it counts down.
 class DsSnackbarView extends StatefulWidget {
   const DsSnackbarView({
@@ -67,8 +66,6 @@ class _DsSnackbarViewState extends State<DsSnackbarView>
   )..addStatusListener(_onTimerStatus);
 
   bool _autoDismiss = true;
-  bool _desktop = false;
-  bool _hovered = false;
   bool _focused = false;
   bool _pressed = false;
   bool _acted = false;
@@ -93,7 +90,7 @@ class _DsSnackbarViewState extends State<DsSnackbarView>
     if (status.isCompleted) widget.onDismiss();
   }
 
-  bool get _paused => (_desktop && _hovered) || _focused || _pressed;
+  bool get _paused => _focused || _pressed;
 
   void _syncTimer() {
     if (!_autoDismiss) {
@@ -122,9 +119,7 @@ class _DsSnackbarViewState extends State<DsSnackbarView>
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final layout = DsSnackbarLayout.of(constraints.maxWidth);
-      _desktop = layout.desktop;
-      final showClose =
-          !_autoDismiss || (layout.desktop && widget.actionLabel == null);
+      final showClose = !_autoDismiss;
       return Padding(
         padding: EdgeInsetsDirectional.only(
           start: layout.start,
@@ -138,23 +133,19 @@ class _DsSnackbarViewState extends State<DsSnackbarView>
               onPointerDown: (_) => _update(() => _pressed = true),
               onPointerUp: (_) => _update(() => _pressed = false),
               onPointerCancel: (_) => _update(() => _pressed = false),
-              child: MouseRegion(
-                onEnter: (_) => _update(() => _hovered = true),
-                onExit: (_) => _update(() => _hovered = false),
-                child: Focus(
-                  canRequestFocus: false,
-                  skipTraversal: true,
-                  onFocusChange: (value) => _update(() => _focused = value),
-                  child: _SnackbarSurface(
-                    message: widget.message,
-                    tone: widget.tone,
-                    showIcon: widget.showIcon,
-                    showClose: showClose,
-                    actionLabel: widget.actionLabel,
-                    onAction: _onAction,
-                    onClose: widget.onDismiss,
-                    timer: widget.showTimer && _autoDismiss ? _timer : null,
-                  ),
+              child: Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                onFocusChange: (value) => _update(() => _focused = value),
+                child: _SnackbarSurface(
+                  message: widget.message,
+                  tone: widget.tone,
+                  showIcon: widget.showIcon,
+                  showClose: showClose,
+                  actionLabel: widget.actionLabel,
+                  onAction: _onAction,
+                  onClose: widget.onDismiss,
+                  timer: widget.showTimer && _autoDismiss ? _timer : null,
                 ),
               ),
             ),

@@ -36,8 +36,8 @@ enum DsSearchResultsContent {
   bool get listsRows => this == recent || this == suggestions;
 }
 
-/// `Shared/SearchQuickResults` of page `01 — Base · Shared`: the list under
-/// the search field, the same on desktop and mobile.
+/// `Shared/SearchQuickResults`: the list under
+/// the search field.
 ///
 /// Fills the width of its parent and hugs its height: a
 /// `Surface Container Low` block with a 1 dp `Outline Variant` stroke,
@@ -119,8 +119,7 @@ class DsSearchQuickResults extends StatelessWidget {
   final String? errorTitle;
   final String? errorDescription;
 
-  /// Figma `Keyboard Hint` (`Show Keyboard Hints`, desktop only); null hides
-  /// it.
+  /// Figma `Keyboard Hint`, shown for a hardware keyboard; null hides it.
   final String? keyboardHint;
 
   /// Index into [results] of the row highlighted by the keyboard. Leave it

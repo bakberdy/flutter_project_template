@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 /// A `RawDialogRoute` that closes with its own [exitDuration]
-/// (Figma `motion/duration/exit`), which `showGeneralDialog` cannot set.
-/// Used by the popover and the drawer.
+/// (`motion/duration/exit`), which `showGeneralDialog` cannot set.
+/// Used by the image viewer.
 class DsGeneralRoute<T> extends RawDialogRoute<T> {
   DsGeneralRoute({
     required super.pageBuilder,

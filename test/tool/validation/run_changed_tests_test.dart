@@ -107,6 +107,33 @@ void main() {
     );
   });
 
+  test('adds the workspace root when the module generator base changes', () {
+    Directory.fromUri(repository.uri.resolve('test/')).createSync();
+    File.fromUri(
+      repository.uri.resolve('pubspec.yaml'),
+    ).writeAsStringSync('name: workspace\n');
+    _createPackage(repository, 'modules/core');
+    _createPackage(repository, 'modules/client_x');
+
+    for (final changed in ['architecture.yaml', 'pubspec.yaml', 'Makefile']) {
+      expect(
+        testPackagePathsForChangedFiles(repository, [changed]),
+        [rootTestPackage],
+        reason: changed,
+      );
+    }
+    expect(
+      testPackagePathsForChangedFiles(repository, ['modules/core/lib/a.dart']),
+      [rootTestPackage, 'modules/core'],
+    );
+    expect(
+      testPackagePathsForChangedFiles(repository, [
+        'modules/client_x/lib/a.dart',
+      ]),
+      ['modules/client_x'],
+    );
+  });
+
   test('adds the packages with goldens that depend on a changed package', () {
     _createPackage(repository, 'modules/design_system');
     _createPackage(
@@ -157,11 +184,7 @@ void main() {
     _createPackage(repository, 'modules/shared', withTests: false);
     _createPackage(repository, 'modules/core');
 
-    for (final barrel in [
-      'design_system.dart',
-      'ui_mobile.dart',
-      'ui_desktop.dart',
-    ]) {
+    for (final barrel in ['design_system.dart', 'ui_mobile.dart']) {
       expect(
         testPackagePathsForChangedFiles(repository, [
           'modules/design_system/lib/$barrel',
@@ -170,7 +193,7 @@ void main() {
         reason: barrel,
       );
     }
-    for (final barrel in ['shared.dart', 'ui_mobile.dart', 'ui_desktop.dart']) {
+    for (final barrel in ['shared.dart', 'ui_mobile.dart']) {
       expect(
         testPackagePathsForChangedFiles(repository, [
           'modules/shared/lib/$barrel',

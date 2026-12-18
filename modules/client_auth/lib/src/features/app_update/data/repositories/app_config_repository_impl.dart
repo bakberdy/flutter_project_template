@@ -1,4 +1,5 @@
 import 'package:client_auth/src/features/app_update/data/datasources/app_config_remote_data_source.dart';
+import 'package:client_auth/src/features/app_update/data/models/app_config_model.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/app_version_gate.dart';
 import 'package:client_auth/src/features/app_update/domain/repositories/app_config_repository.dart';
 import 'package:core/core.dart';
@@ -19,11 +20,10 @@ class AppConfigRepositoryImpl implements AppConfigRepository {
         gate == null
             ? null
             : AppVersionGate(
-                // Never block on a value this client does not know.
                 kind: switch (gate.update) {
-                  'optional' => AppUpdateKind.optional,
-                  'mandatory' => AppUpdateKind.mandatory,
-                  _ => AppUpdateKind.none,
+                  UpdatePolicy.none => AppUpdateKind.none,
+                  UpdatePolicy.optional => AppUpdateKind.optional,
+                  UpdatePolicy.required => AppUpdateKind.mandatory,
                 },
                 latestVersion: gate.latestVersion,
                 storeUrl: gate.storeUrl,
@@ -33,8 +33,7 @@ class AppConfigRepositoryImpl implements AppConfigRepository {
       if (error is Exception) {
         return Left(await error.toFailure(source: '$runtimeType.versionGate'));
       }
-      // A response that does not match the contract (generated decoders
-      // throw errors, not exceptions).
+      // A response that cannot be read throws an error, not an exception.
       return Left(InvalidResponseFailure(source: '$runtimeType.versionGate'));
     }
   }

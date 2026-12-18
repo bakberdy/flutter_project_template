@@ -1,39 +1,49 @@
-import 'package:client_auth/src/features/auth/data/api/auth_api.dart';
-import 'package:injectable/injectable.dart';
+import 'package:client_auth/src/common/data/models/device_description.dart';
+import 'package:client_auth/src/features/auth/data/models/sign_in_result.dart';
+import 'package:client_auth/src/features/auth/data/models/sms_code_challenge.dart';
 
-/// The guest-callable `auth` operations of the generated `/v1` client
-/// used by sign-in.
+/// The operations of signing in, which need no session.
+///
+/// A real implementation calls the server and returns what it answers. A
+/// refused request throws an `Exception` (an `ApiException` or a
+/// `DioException`) that carries the server's error code in the error
+/// envelope read by `core` (`details.error_code`). The sign-in repositories
+/// map these codes to typed failures:
+///
+/// - [requestSmsCode]: `INVALID_PHONE_NUMBER`, `OTP_RESEND_TOO_EARLY`,
+///   `OTP_NUMBER_LIMIT_REACHED`, `OTP_DEVICE_LIMIT_REACHED` (the last three
+///   with the time the request may be repeated) and `OTP_DELIVERY_FAILED`;
+/// - [verifySmsCode]: `OTP_REQUEST_NOT_FOUND`, `OTP_CODE_INVALID` (with the
+///   attempts left), `OTP_CODE_INVALIDATED`, `OTP_CODE_EXPIRED` and
+///   `ACCOUNT_DELETION_PENDING` (with the deletion date);
+/// - the provider sign-ins: `PROVIDER_UNAVAILABLE`, `PROVIDER_TOKEN_INVALID`
+///   and `ACCOUNT_DELETION_PENDING`.
+///
+/// A restricted (suspended or banned) account still signs in: the answer
+/// carries the restriction.
 abstract interface class AuthRemoteDataSource {
-  Future<AuthSmsCodeResponse> requestSmsCode(AuthSmsCodeRequest body);
+  /// Sends a code by SMS to [phone] (E.164, for example `+15550000000`).
+  Future<SmsCodeChallenge> requestSmsCode(String phone);
 
-  Future<AuthSignInResponse> verifySmsCode(AuthSmsCodeVerifyRequest body);
+  /// Checks the code of the request [otpRequestId]. A phone with an account
+  /// signs in; any other starts a registration. A code is used once.
+  Future<SignInResult> verifySmsCode({
+    required String otpRequestId,
+    required String code,
+    required DeviceDescription device,
+  });
 
-  /// `auth_sign_in_with_apple` (iOS only).
-  Future<AuthSignInResponse> signInWithApple(AuthAppleSignInRequest body);
+  /// Signs in with the identity token of Apple and the raw [nonce] it was
+  /// requested with. An identity without an account starts a registration.
+  Future<SignInResult> signInWithApple({
+    required String identityToken,
+    required String nonce,
+    required DeviceDescription device,
+  });
 
-  /// `auth_sign_in_with_google`.
-  Future<AuthSignInResponse> signInWithGoogle(AuthGoogleSignInRequest body);
-}
-
-@Singleton(as: AuthRemoteDataSource)
-class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
-  AuthRemoteDataSourceImpl(this._api);
-
-  final AuthApi _api;
-
-  @override
-  Future<AuthSmsCodeResponse> requestSmsCode(AuthSmsCodeRequest body) =>
-      _api.auth.authRequestSmsCode(body: body);
-
-  @override
-  Future<AuthSignInResponse> verifySmsCode(AuthSmsCodeVerifyRequest body) =>
-      _api.auth.authVerifySmsCode(body: body);
-
-  @override
-  Future<AuthSignInResponse> signInWithApple(AuthAppleSignInRequest body) =>
-      _api.auth.authSignInWithApple(body: body);
-
-  @override
-  Future<AuthSignInResponse> signInWithGoogle(AuthGoogleSignInRequest body) =>
-      _api.auth.authSignInWithGoogle(body: body);
+  /// Signs in with a Google ID token.
+  Future<SignInResult> signInWithGoogle({
+    required String idToken,
+    required DeviceDescription device,
+  });
 }

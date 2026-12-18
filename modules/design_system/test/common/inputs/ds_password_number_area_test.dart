@@ -200,7 +200,7 @@ void main() {
 
       final text = List.filled(
         12,
-        'A long line of meetup description.',
+        'A long line of event description.',
       ).join('\n');
       await tester.enterText(find.byType(EditableText), text);
       await tester.pump();

@@ -48,7 +48,6 @@ Future<void> _pumpInline(
   WidgetTester tester,
   List<DsGalleryImage> images, {
   bool reducedMotion = false,
-  DsImageViewerType type = DsImageViewerType.mobile,
   VoidCallback? onClose,
   ValueChanged<int>? onPageChanged,
   double width = 440,
@@ -80,7 +79,6 @@ Future<void> _pumpInline(
         images: images,
         title: title,
         initialIndex: initialIndex,
-        type: type,
         onClose: onClose,
         onPageChanged: onPageChanged,
       ),
@@ -349,22 +347,7 @@ void main() {
       await tester.pump(kDoubleTapTimeout);
     });
 
-    testWidgets('Desktop: panel padding 24, headline title', (tester) async {
-      await _pumpInline(
-        tester,
-        _photos(2),
-        type: DsImageViewerType.desktop,
-        width: 1280,
-      );
-      final title = tester.widget<Text>(find.text('Фотографии встречи'));
-      expect(
-        title.style?.fontSize,
-        DsTheme.light().textTheme.headlineSmall?.fontSize,
-      );
-      expect(tester.getRect(find.byType(PageView)).left, 24);
-    });
-
-    for (final width in [320.0, 1440.0]) {
+    for (final width in [320.0, 440.0]) {
       testWidgets('no overflow at $width, text scale 2', (tester) async {
         await _pumpInline(tester, _photos(3), width: width, textScale: 2);
         expect(tester.takeException(), isNull);
@@ -373,7 +356,7 @@ void main() {
   });
 
   group('DsImageViewer.show', () {
-    testWidgets('390: full screen; Close ends the future', (tester) async {
+    testWidgets('full screen; Close ends the future', (tester) async {
       var closed = false;
       await pumpOverlayHost(tester, (context) async {
         await DsImageViewer.show(
@@ -396,9 +379,7 @@ void main() {
       expect(find.byType(DsImageViewer), findsNothing);
     });
 
-    testWidgets('1280: panel at most 1040 wide; keys reach it', (
-      tester,
-    ) async {
+    testWidgets('arrow keys reach it', (tester) async {
       await pumpOverlayHost(
         tester,
         (context) => DsImageViewer.show(
@@ -406,58 +387,18 @@ void main() {
           errorIllustration: fakeIllustration,
           images: _photos(2),
         ),
-        width: 1280,
       );
       await openOverlay(tester);
       await _settleImages(tester);
-      final viewer = tester.getRect(find.byType(DsImageViewer));
-      expect(viewer.width, DsSize.imageViewerMaxWidth);
-      expect(viewer.height, 800 - 48);
-      expect(
-        tester.widget<DsImageViewer>(find.byType(DsImageViewer)).type,
-        DsImageViewerType.desktop,
-      );
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pumpAndSettle();
       expect(find.text('2 of 2'), findsOneWidget);
-      // A tap on the scrim closes it.
-      await tester.tapAt(const Offset(8, 8));
-      await tester.pumpAndSettle();
-      expect(find.byType(DsImageViewer), findsNothing);
-    });
-
-    testWidgets('resizing across 840 switches the layout and keeps the '
-        'image', (tester) async {
-      await pumpOverlayHost(
-        tester,
-        (context) => DsImageViewer.show(
-          context,
-          errorIllustration: fakeIllustration,
-          images: _photos(3),
-        ),
-        width: 1280,
-      );
-      await openOverlay(tester);
-      await _settleImages(tester);
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.pumpAndSettle();
-      tester.view.physicalSize = const Size(390, 800);
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<DsImageViewer>(find.byType(DsImageViewer)).type,
-        DsImageViewerType.mobile,
-      );
-      expect(
-        tester.getSize(find.byType(DsImageViewer)),
-        const Size(390, 800),
-      );
-      expect(find.text('2 of 3'), findsOneWidget);
     });
 
     testWidgets('Escape closes it and focus returns to the opener', (
       tester,
     ) async {
-      for (final width in [390.0, 1280.0]) {
+      for (final width in [390.0]) {
         await expectFocusReturns(
           tester,
           (context) => DsImageViewer.show(

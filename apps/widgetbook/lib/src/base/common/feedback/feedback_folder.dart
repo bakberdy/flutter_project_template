@@ -6,16 +6,14 @@ import 'package:design_system_widgetbook/src/base/common/feedback/snackbar_stage
 import 'package:design_system_widgetbook/src/base/common/feedback/status_use_cases.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Base / Common / Feedback`: progress, skeleton, banner and the status
-/// components (`StatusUseCases`) of page `01 — Base · Shared` and the
-/// snackbar of `Mobile/Snackbar` and `Desktop/Snackbar`, one use case per
-/// Figma variant. The snackbar shows
-/// in a stage of the chosen window width. Sample texts are catalogue
-/// content, not app text.
+/// `Base / Common / Feedback`: progress, skeleton, banner, the status
+/// components (`StatusUseCases`) and the snackbar, one use case per variant.
+/// The snackbar shows in a stage of the chosen window width. Sample texts
+/// are catalogue content, not app text.
 abstract final class FeedbackFolder {
   static const String name = 'Feedback';
 
-  /// Families in the order of `component-catalog.md`.
+  /// Families in catalogue order.
   static const List<String> families = [
     'Progress',
     'Skeleton',
@@ -26,23 +24,23 @@ abstract final class FeedbackFolder {
     'Snackbar',
   ];
 
-  static const String progressLabel = 'Загрузка фото';
-  static const String bannerTitle = 'Подтвердите телефон';
+  static const String progressLabel = 'Uploading photo';
+  static const String bannerTitle = 'Confirm your phone';
   static const String bannerMessage =
-      'Чтобы создавать встречи, подтвердите номер телефона.';
+      'Confirm your phone number to create orders.';
   static const String longText =
-      'Не удалось сохранить изменения профиля, потому что соединение с '
-      'сервером прервалось во время отправки данных';
-  static const String primaryAction = 'Подтвердить';
-  static const String secondaryAction = 'Позже';
-  static const String snackbarMessage = 'Сообщение об операции';
-  static const String snackbarAction = 'Отменить';
-  static const String showSnackbar = 'Показать снова';
+      'The profile changes could not be saved because the connection to '
+      'the server was lost while the data was being sent';
+  static const String primaryAction = 'Confirm';
+  static const String secondaryAction = 'Later';
+  static const String snackbarMessage = 'Operation message';
+  static const String snackbarAction = 'Undo';
+  static const String showSnackbar = 'Show again';
 
-  /// Window widths of the snackbar stage: a phone and a desktop.
-  static const List<double> snackbarWidths = [390, 1280];
+  /// Window widths of the snackbar stage: a narrow and a wide phone.
+  static const List<double> snackbarWidths = [320, 430];
 
-  /// Figma `Type` × `Mode` of `Shared/Progress`: type, determinate.
+  /// The progress type and whether it is determinate.
   static const Map<String, (DsProgressType, bool)> progressVariants = {
     'Linear Determinate': (DsProgressType.linear, true),
     'Linear Indeterminate': (DsProgressType.linear, false),
@@ -50,14 +48,14 @@ abstract final class FeedbackFolder {
     'Circular Indeterminate': (DsProgressType.circular, false),
   };
 
-  /// Figma `Type` of `Shared/Skeleton`.
+  /// The skeleton shapes, by use case name.
   static const Map<String, DsSkeletonType> skeletonVariants = {
     'Text': DsSkeletonType.text,
     'Avatar': DsSkeletonType.avatar,
     'Card': DsSkeletonType.card,
   };
 
-  /// Figma `Tone` of `Shared/Banner`.
+  /// The banner tones, by use case name.
   static const Map<String, DsBannerTone> bannerVariants = {
     'Info': DsBannerTone.info,
     'Warning': DsBannerTone.warning,
@@ -66,7 +64,7 @@ abstract final class FeedbackFolder {
     'Offline': DsBannerTone.offline,
   };
 
-  /// Figma `Tone` of `Mobile/Snackbar` and `Desktop/Snackbar`.
+  /// `Tone` of `DsSnackbar`.
   static const Map<String, DsSnackbarTone> snackbarVariants = {
     'Neutral': DsSnackbarTone.neutral,
     'Info': DsSnackbarTone.info,

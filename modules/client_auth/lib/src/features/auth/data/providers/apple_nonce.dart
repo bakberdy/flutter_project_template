@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 
 /// The nonce of a Sign in with Apple request: a random raw value for the
-/// backend and its SHA-256 for Apple (contract `AuthAppleSignInRequest`).
+/// backend and its SHA-256 for Apple.
 abstract final class AppleNonce {
   static const _charset =
       '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._';

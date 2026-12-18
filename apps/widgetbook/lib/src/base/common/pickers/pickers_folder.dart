@@ -4,9 +4,9 @@ import 'package:design_system_widgetbook/src/base/common/overlays/overlay_launch
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Base / Common / Pickers`: `Shared/DatePicker`, `Shared/DateRangePicker`
-/// and `Shared/TimePicker` of page `01 — Base · Shared`, each panel inline
-/// per Figma variant. Sample texts are catalogue content, not app text.
+/// `Base / Common / Pickers`: the date, date range and time pickers, each
+/// panel inline and in a bottom sheet. Sample texts are catalogue content,
+/// not app text.
 abstract final class PickersFolder {
   static const String name = 'Pickers';
 
@@ -16,23 +16,23 @@ abstract final class PickersFolder {
     'TimePicker',
   ];
 
-  static const String open = 'Открыть';
+  static const String open = 'Open';
 
-  static const String dateTitle = 'Выберите дату';
+  static const String dateTitle = 'Choose a date';
 
-  static const String rangeTitle = 'Выберите период';
+  static const String rangeTitle = 'Choose a period';
 
-  static const String timeTitle = 'Выберите время';
+  static const String timeTitle = 'Choose a time';
 
-  static const String done = 'Готово';
+  static const String done = 'Done';
 
-  static const String apply = 'Применить';
+  static const String apply = 'Apply';
 
-  static const String cancel = 'Отмена';
+  static const String cancel = 'Cancel';
 
-  static const String timezone = 'Время Алматы';
+  static const String timezone = 'Local time';
 
-  /// The Figma sample month: today 30 October 2026.
+  /// The sample month: today is 30 October 2026.
   static final DateTime today = DateTime(2026, 10, 30);
 
   static final DateTime firstDate = DateTime(2026);
@@ -45,12 +45,6 @@ abstract final class PickersFolder {
     TimeOfDay(hour: 18, minute: 30),
     TimeOfDay(hour: 20, minute: 0),
   ];
-
-  /// Figma `Layout` of `Shared/DateRangePicker`.
-  static const Map<String, DsDateRangePickerLayout> rangeVariants = {
-    'Two Months': DsDateRangePickerLayout.twoMonths,
-    'One Month': DsDateRangePickerLayout.oneMonth,
-  };
 
   /// Weekends are disabled in the `Disabled Days` date picker.
   static bool weekday(DateTime day) =>
@@ -99,7 +93,7 @@ abstract final class PickersFolder {
         ),
       ),
       WidgetbookUseCase(
-        name: 'Adaptive',
+        name: 'In a sheet',
         builder: (context) => OverlayLauncher(
           label: open,
           onOpen: (anchor) => DsDatePicker.show(
@@ -118,32 +112,28 @@ abstract final class PickersFolder {
   static WidgetbookComponent _dateRangePicker() => WidgetbookComponent(
     name: 'DateRangePicker',
     useCases: [
-      for (final MapEntry(key: variant, value: layout) in rangeVariants.entries)
-        WidgetbookUseCase(
-          name: variant,
-          builder: (context) => ActionStage(
-            width: layout == DsDateRangePickerLayout.twoMonths
-                ? DsSize.dateRangePickerTwoMonthsWidth
-                : DsSize.datePickerWidth,
-            child: DsDateRangePicker(
-              title: rangeTitle,
-              applyLabel: apply,
-              cancelLabel: cancel,
-              firstDate: firstDate,
-              lastDate: lastDate,
-              currentDate: today,
-              layout: layout,
-              initialRange: DateTimeRange(
-                start: DateTime(2026, 11, 12),
-                end: DateTime(2026, 11, 18),
-              ),
-              onApply: (_) {},
-              onCancel: () {},
+      WidgetbookUseCase(
+        name: 'DateRangePicker',
+        builder: (context) => ActionStage(
+          width: DsSize.datePickerWidth,
+          child: DsDateRangePicker(
+            title: rangeTitle,
+            applyLabel: apply,
+            cancelLabel: cancel,
+            firstDate: firstDate,
+            lastDate: lastDate,
+            currentDate: today,
+            initialRange: DateTimeRange(
+              start: DateTime(2026, 11, 12),
+              end: DateTime(2026, 11, 18),
             ),
+            onApply: (_) {},
+            onCancel: () {},
           ),
         ),
+      ),
       WidgetbookUseCase(
-        name: 'Adaptive',
+        name: 'In a sheet',
         builder: (context) => OverlayLauncher(
           label: open,
           onOpen: (anchor) => DsDateRangePicker.show(
@@ -190,7 +180,7 @@ abstract final class PickersFolder {
         ),
       ),
       WidgetbookUseCase(
-        name: 'Adaptive',
+        name: 'In a sheet',
         builder: (context) => OverlayLauncher(
           label: open,
           onOpen: (anchor) => DsTimePicker.show(

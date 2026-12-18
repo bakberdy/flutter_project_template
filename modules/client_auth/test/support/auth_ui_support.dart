@@ -50,18 +50,17 @@ const String signInPath = '/test-sign-in';
 const String registrationPath = '/test-sign-up';
 const String phoneVerificationPath = ClientAuthPaths.phoneVerification;
 
-/// A Kazakhstan number as a user types it (10 national digits).
-const String kzDigits = '7011234567';
+/// A number as a person types it into the phone field (10 national digits).
+const String phoneDigits = '7011234567';
 
-/// The number of [kzDigits] as the server sees it.
-const String kzE164 = '+7$kzDigits';
+/// The number of [phoneDigits] as the sample data sees it.
+const String phoneE164 = '+7$phoneDigits';
 
-/// The viewers a sign-in outcome can end as: a restricted account keeps its
-/// reason, end date and appeal (BRQ-01 A19).
+/// When a suspension ends and when a deletion runs out.
 final DateTime suspendedUntil = DateTime.utc(2026, 12, 31, 12);
 final DateTime deletionDue = DateTime.utc(2026, 12, 25);
 
-/// Starts the environment. A guest by default; [apple] and [google] decide
+/// Starts the environment. Signed out by default; [apple] and [google] decide
 /// which provider buttons the platform offers.
 Future<ClientFakeEnvironment> createAuthEnvironment({
   ClientViewer viewer = ClientViewer.guest,
@@ -73,8 +72,8 @@ Future<ClientFakeEnvironment> createAuthEnvironment({
   // The fakes read "now" from the clock the widgets run on: the timed
   // pumps move it (resend countdown, code expiry, limits).
   sl<ClientViewerSession>().now = () => clock.now();
-  sl<FakeAppleIdentityProvider>().available = apple;
-  sl<FakeGoogleIdentityProvider>().available = google;
+  sl<SampleAppleIdentityProvider>().available = apple;
+  sl<SampleGoogleIdentityProvider>().available = google;
   return env;
 }
 
@@ -140,17 +139,14 @@ Future<Finder> appBarBackButton(Locale locale) async {
   );
 }
 
-/// The registration token the sign-in of a new number hands over (BRQ-01
-/// S3.4, S5), held for the registration to redeem. Pass the tokens the
-/// fake auth server issued to `FakeRegistrationRemoteDataSource.knownTokens`
-/// when the test goes through the sign-in itself.
-void holdRegistrationToken({String value = 'registration-token-1'}) =>
-    sl<RegistrationTokenHolder>().hold(
-      RegistrationToken(
-        value: value,
-        expiresAt: clock.now().add(const Duration(minutes: 30)),
-      ),
-    );
+/// A registration token of a new identity, held for the registration to
+/// redeem: the sample accounts issue it, so the registration accepts it.
+void holdRegistrationToken() => sl<RegistrationTokenHolder>().hold(
+  RegistrationToken(
+    value: sl<SampleAccounts>().issueToken(phone: phoneE164),
+    expiresAt: clock.now().add(const Duration(minutes: 30)),
+  ),
+);
 
 /// A Snackbar must not hide the primary action of the screen it reports
 /// on: the person has to be able to try again at once. Fails when a

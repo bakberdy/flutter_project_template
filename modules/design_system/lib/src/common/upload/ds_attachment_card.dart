@@ -30,7 +30,7 @@ enum DsAttachmentStatus {
   error,
 }
 
-/// `Shared/AttachmentCard` of page `01 — Base · Shared`: one attachment of
+/// `Shared/AttachmentCard`: one attachment of
 /// a form with its upload state.
 ///
 /// Fills the width its parent gives and hugs its height: padding 16, gap

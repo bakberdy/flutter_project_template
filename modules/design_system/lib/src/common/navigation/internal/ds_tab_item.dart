@@ -24,10 +24,6 @@ import 'package:material_ui/material_ui.dart';
 /// even the label and a full badge do not fit (five tabs with badges at
 /// 320) lets them share the room with the badge clipped. The badge's
 /// meaning joins the tab's accessible label.
-///
-/// [navigation] draws the same item as a navigation link
-/// (`DsNavigationTab`): link semantics with the selected state
-/// (`aria-current` on the web) instead of a tab of a tab bar.
 class DsTabItem extends StatelessWidget {
   const DsTabItem({
     required this.tab,
@@ -37,7 +33,6 @@ class DsTabItem extends StatelessWidget {
     required this.hug,
     required this.focusNode,
     required this.onTap,
-    this.navigation = false,
     super.key,
   });
 
@@ -48,7 +43,6 @@ class DsTabItem extends StatelessWidget {
   final bool hug;
   final FocusNode? focusNode;
   final VoidCallback onTap;
-  final bool navigation;
 
   @override
   Widget build(BuildContext context) {
@@ -91,10 +85,9 @@ class DsTabItem extends StatelessWidget {
       enabled: enabled,
       onTap: onTap,
       selected: selected,
-      inMutuallyExclusiveGroup: !navigation,
-      isLink: navigation,
+      inMutuallyExclusiveGroup: true,
       focusNode: focusNode,
-      role: navigation ? SemanticsRole.none : SemanticsRole.tab,
+      role: SemanticsRole.tab,
       minSize: const Size(0, DsSize.buttonMedium),
       padding: EdgeInsets.symmetric(
         horizontal: filled ? DsSpacing.spacing8 : DsSpacing.spacing16,

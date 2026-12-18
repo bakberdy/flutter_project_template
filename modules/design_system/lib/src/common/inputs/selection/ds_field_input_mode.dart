@@ -8,6 +8,6 @@ enum DsFieldInputMode {
   editable,
 
   /// Choice only, no keyboard entry: the picker row whose list
-  /// opens as an overlay (popover from 840 dp, bottom sheet below).
+  /// opens in a bottom sheet.
   picker,
 }

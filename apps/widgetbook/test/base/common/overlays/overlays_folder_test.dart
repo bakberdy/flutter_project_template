@@ -65,7 +65,6 @@ void main() {
   /// What each family shows inline, or after its launcher is tapped.
   const shown = {
     'Menu': DsMenu,
-    'Popover': DsPopover,
     'Alert': DsBottomSheet<bool>,
     'ImageViewer': DsImageViewer,
   };
@@ -77,15 +76,11 @@ void main() {
       for (final component in all)
         component.name: component.useCases.map((useCase) => useCase.name),
     };
-    expect(useCases['Menu'], [
-      ...OverlaysFolder.menuVariants.keys,
-      'Adaptive',
-    ]);
-    expect(useCases['Popover'], OverlaysFolder.popoverVariants.keys);
-    expect(useCases['Alert'], ['Adaptive']);
+    expect(useCases['Menu'], ['Actions', 'Choices', 'In a sheet']);
+    expect(useCases['Alert'], ['Alert']);
     expect(useCases['ImageViewer'], [
       ...OverlaysFolder.viewerVariants.keys,
-      'Adaptive',
+      'Opened from a button',
     ]);
   });
 
@@ -148,10 +143,6 @@ void main() {
   ) async {
     final dark = DsTheme.dark();
     for (final open in <void Function(BuildContext)>[
-      (anchor) => DsPopover.show<void>(
-        anchor,
-        builder: (_) => const Text(OverlaysFolder.text),
-      ),
       (anchor) => DsBottomSheet.show<void>(
         anchor,
         builder: (_) => const DsBottomSheet<void>(title: OverlaysFolder.title),

@@ -19,11 +19,10 @@ abstract final class DsState {
   /// opacity.
   static const double badgeTint = 0.12;
 
-  /// `Product/Shared/EventCard` `Status=Cancelled`: the whole card at this
-  /// opacity.
+  /// A card of a cancelled item: the whole card at this opacity.
   static const double cancelledCard = 0.65;
 
-  /// Readability gradient over event media: `Scrim` opacity at the top.
+  /// Readability gradient over media: `Scrim` opacity at the top.
   static const double mediaGradientTop = 0.05;
 
   /// Readability gradient: `Scrim` opacity at [mediaGradientMiddleStop].
@@ -36,8 +35,7 @@ abstract final class DsState {
   /// gradient.
   static const double mediaGradientMiddleStop = 0.42;
 
-  /// `Scrim` over the camera preview of `Product/Mobile/QRScanner` outside
-  /// the viewfinder, so the hint stays readable over a live image (Figma
-  /// draws the frame on an opaque `Scrim`; follow-up to add it there).
+  /// `Scrim` over a camera preview outside the viewfinder, so the hint
+  /// stays readable over a live image.
   static const double scannerScrim = 0.6;
 }

@@ -1,53 +1,16 @@
-import 'package:core/core.dart';
-import 'package:injectable/injectable.dart';
+import 'package:client_auth/src/common/data/models/legal_document_text_model.dart';
 
-/// `legal_documents_list_current` (filtered to one type) and
-/// `legal_documents_get_document` of the `/v1` contract as decoded JSON.
+/// The text of the current version of a consent document, as a link in the
+/// registration or in the settings opens it.
+///
+/// A real implementation needs no session. A document that does not exist
+/// throws an `Exception` (an `ApiException` or a `DioException` with status
+/// 404); a failed request throws the same way.
 abstract interface class LegalDocumentTextRemoteDataSource {
-  Future<DataMap> listCurrent({
-    required String type,
-    required String languageCode,
-  });
-
-  Future<DataMap> get({
+  /// The text of the document [documentId] (the id of its consent) in
+  /// [languageCode].
+  Future<LegalDocumentTextModel> getCurrent({
     required String documentId,
     required String languageCode,
   });
-}
-
-@Singleton(as: LegalDocumentTextRemoteDataSource)
-class LegalDocumentTextRemoteDataSourceImpl
-    implements LegalDocumentTextRemoteDataSource {
-  LegalDocumentTextRemoteDataSourceImpl(
-    @Named('publicApiClient') this._client,
-  );
-
-  static const path = '/v1/legal-documents';
-
-  final ApiClient _client;
-
-  @override
-  Future<DataMap> listCurrent({
-    required String type,
-    required String languageCode,
-  }) async {
-    final response = await _client.get<DataMap>(
-      path,
-      queryParameters: {'document_type': type, 'limit': 1},
-      options: ApiOptions(headers: {'Accept-Language': languageCode}),
-    );
-    return response.data ?? const {};
-  }
-
-  @override
-  Future<DataMap> get({
-    required String documentId,
-    required String languageCode,
-  }) async {
-    final response = await _client.get<DataMap>(
-      '$path/$documentId',
-      options: ApiOptions(headers: {'Accept-Language': languageCode}),
-    );
-    return response.data ?? const {};
-  }
 }

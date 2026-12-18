@@ -97,10 +97,6 @@ class $AssetsIconsDsGen {
   /// File path: assets/icons/ds/chart.svg
   SvgGenImage get chart => const SvgGenImage('assets/icons/ds/chart.svg');
 
-  /// File path: assets/icons/ds/chats_filled.svg
-  SvgGenImage get chatsFilled =>
-      const SvgGenImage('assets/icons/ds/chats_filled.svg');
-
   /// File path: assets/icons/ds/chats_outline.svg
   SvgGenImage get chatsOutline =>
       const SvgGenImage('assets/icons/ds/chats_outline.svg');
@@ -132,9 +128,6 @@ class $AssetsIconsDsGen {
   /// File path: assets/icons/ds/feed_outline.svg
   SvgGenImage get feedOutline =>
       const SvgGenImage('assets/icons/ds/feed_outline.svg');
-
-  /// File path: assets/icons/ds/filter.svg
-  SvgGenImage get filter => const SvgGenImage('assets/icons/ds/filter.svg');
 
   /// File path: assets/icons/ds/image.svg
   SvgGenImage get image => const SvgGenImage('assets/icons/ds/image.svg');
@@ -190,10 +183,6 @@ class $AssetsIconsDsGen {
   /// File path: assets/icons/ds/settings.svg
   SvgGenImage get settings => const SvgGenImage('assets/icons/ds/settings.svg');
 
-  /// File path: assets/icons/ds/status_empty.svg
-  SvgGenImage get statusEmpty =>
-      const SvgGenImage('assets/icons/ds/status_empty.svg');
-
   /// File path: assets/icons/ds/status_error.svg
   SvgGenImage get statusError =>
       const SvgGenImage('assets/icons/ds/status_error.svg');
@@ -201,10 +190,6 @@ class $AssetsIconsDsGen {
   /// File path: assets/icons/ds/status_loading.svg
   SvgGenImage get statusLoading =>
       const SvgGenImage('assets/icons/ds/status_loading.svg');
-
-  /// File path: assets/icons/ds/status_offline.svg
-  SvgGenImage get statusOffline =>
-      const SvgGenImage('assets/icons/ds/status_offline.svg');
 
   /// File path: assets/icons/ds/status_success.svg
   SvgGenImage get statusSuccess =>
@@ -215,9 +200,6 @@ class $AssetsIconsDsGen {
 
   /// File path: assets/icons/ds/trash.svg
   SvgGenImage get trash => const SvgGenImage('assets/icons/ds/trash.svg');
-
-  /// File path: assets/icons/ds/venus.svg
-  SvgGenImage get venus => const SvgGenImage('assets/icons/ds/venus.svg');
 
   /// File path: assets/icons/ds/visibility.svg
   SvgGenImage get visibility =>
@@ -240,7 +222,6 @@ class $AssetsIconsDsGen {
     bookmarkFilled,
     camera,
     chart,
-    chatsFilled,
     chatsOutline,
     check,
     clock,
@@ -250,7 +231,6 @@ class $AssetsIconsDsGen {
     expandMore,
     feedFilled,
     feedOutline,
-    filter,
     image,
     info,
     mapPin,
@@ -267,14 +247,11 @@ class $AssetsIconsDsGen {
     remove,
     search,
     settings,
-    statusEmpty,
     statusError,
     statusLoading,
-    statusOffline,
     statusSuccess,
     text,
     trash,
-    venus,
     visibility,
     visibilityOff,
     warning,

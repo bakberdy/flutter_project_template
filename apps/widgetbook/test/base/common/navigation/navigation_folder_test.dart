@@ -26,10 +26,8 @@ void main() {
   const families = {
     'Tabs': DsTabs,
     'NavigationItem': DsNavigationItem,
-    'Breadcrumbs': DsBreadcrumbs,
     'Stepper': DsStepper,
     'StepIndicator': DsStepIndicator,
-    'NavigationTab': DsNavigationTab,
   };
 
   List<WidgetbookComponent> components() => [
@@ -52,10 +50,8 @@ void main() {
     };
     expect(useCases['Tabs'], hasLength(20));
     expect(useCases['NavigationItem'], NavigationFolder.itemVariants.keys);
-    expect(useCases['Breadcrumbs'], ['Full', 'Collapsed']);
     expect(useCases['Stepper'], NavigationFolder.stepperVariants.keys);
     expect(useCases['StepIndicator'], ['1', '2', '3']);
-    expect(useCases['NavigationTab'], ['Unselected', 'Selected']);
   });
 
   final variants = <String, void Function(WidgetTester, String)>{
@@ -69,18 +65,11 @@ void main() {
           expect(tabs.layout, layout, reason: reason);
           expect(tabs.selectedIndex, index, reason: reason);
         },
-    for (final MapEntry(key: name, value: (layout, selected))
+    for (final MapEntry(key: name, value: selected)
         in NavigationFolder.itemVariants.entries)
-      'NavigationItem/$name': (tester, reason) {
-        final item = first<DsNavigationItem>(tester);
-        expect(item.layout, layout, reason: reason);
-        expect(item.selected, selected, reason: reason);
-      },
-    for (final MapEntry(key: name, value: layout)
-        in NavigationFolder.breadcrumbsVariants.entries)
-      'Breadcrumbs/$name': (tester, reason) => expect(
-        first<DsBreadcrumbs>(tester).layout,
-        layout,
+      'NavigationItem/$name': (tester, reason) => expect(
+        first<DsNavigationItem>(tester).selected,
+        selected,
         reason: reason,
       ),
     for (final MapEntry(key: name, value: (orientation, current, error))
@@ -96,13 +85,6 @@ void main() {
       'StepIndicator/$name': (tester, reason) => expect(
         first<DsStepIndicator>(tester).currentIndex,
         current,
-        reason: reason,
-      ),
-    for (final MapEntry(key: name, value: selected)
-        in NavigationFolder.navigationTabVariants.entries)
-      'NavigationTab/$name': (tester, reason) => expect(
-        first<DsNavigationTab>(tester).selected,
-        selected,
         reason: reason,
       ),
   };
@@ -145,42 +127,25 @@ void main() {
 
     await pumpCatalogue(
       tester,
-      '/?path=${path('NavigationItem', 'Vertical Unselected')}',
+      '/?path=${path('NavigationItem', 'Unselected')}',
     );
     await tester.tap(find.text(NavigationFolder.itemLabel));
     await tester.pump();
     expect(first<DsNavigationItem>(tester).selected, isTrue);
-    await tester.pumpWidget(const SizedBox.shrink());
-
-    await pumpCatalogue(
-      tester,
-      '/?path=${path('NavigationTab', 'Unselected')}',
-    );
-    await tester.tap(find.text(NavigationFolder.itemLabel));
-    await tester.pump();
-    expect(first<DsNavigationTab>(tester).selected, isTrue);
   });
 
-  testWidgets('navigation tab shows the badge and can be disabled', (
+  testWidgets('navigation item shows the badge and can be disabled', (
     tester,
   ) async {
-    final route = path('NavigationTab', 'Selected');
+    final route = path('NavigationItem', 'Selected');
     await pumpCatalogue(tester, '/?path=$route&knobs={Show%20Badge:true}');
-    expect(first<DsNavigationTab>(tester).badge, isNotNull);
-    expect(
-      find.descendant(
-        of: find.byType(DsNavigationTab),
-        matching: find.byType(DsBadge),
-      ),
-      findsOneWidget,
-    );
+    expect(first<DsNavigationItem>(tester).badge, isNotNull);
     await tester.pumpWidget(const SizedBox.shrink());
 
     await pumpCatalogue(tester, '/?path=$route&knobs={Enabled:false}');
-    expect(first<DsNavigationTab>(tester).badge, isNull);
-    expect(first<DsNavigationTab>(tester).onPressed, isNull);
+    expect(first<DsNavigationItem>(tester).onPressed, isNull);
     await tester.tap(find.text(NavigationFolder.itemLabel));
     await tester.pump();
-    expect(first<DsNavigationTab>(tester).selected, isTrue);
+    expect(first<DsNavigationItem>(tester).selected, isTrue);
   });
 }

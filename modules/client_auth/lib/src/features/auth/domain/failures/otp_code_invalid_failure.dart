@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 
 /// `OTP_CODE_INVALID`: a wrong code; [attemptsLeft] more tries remain for
-/// it (BRQ-01 A8, R8).
+/// it.
 final class OtpCodeInvalidFailure extends Failure {
   const OtpCodeInvalidFailure({
     required this.attemptsLeft,

@@ -9,7 +9,7 @@ part 'phone_verification_link_bloc.freezed.dart';
 part 'phone_verification_link_event.dart';
 part 'phone_verification_link_state.dart';
 
-/// The account-link confirmation (BRQ-01 A12, AC8, Story 101.4 D6).
+/// The account-link confirmation.
 @injectable
 class PhoneVerificationLinkBloc
     extends Bloc<PhoneVerificationLinkEvent, PhoneVerificationLinkState> {

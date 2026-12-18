@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Expected values typed by hand from
-/// `_bmad-output/specs/spec-design-system-migration/token-mapping.md`.
+/// Expected values typed by hand from the design token mapping.
 /// They are deliberately not read from the design-system token classes.
 
 const expectedLightColors = <String, int>{
@@ -282,12 +281,10 @@ const expectedComponentSizes = <String, double>{
   'snackbar': 48,
   'navigationIndicatorWidth': 56,
   'navigationIndicatorHeight': 32,
-  'navigationRail': 80,
+  'navigationItemMinWidth': 80,
   'dragHandleWidth': 32,
   'dragHandleHeight': 4,
   'progressLinear': 8,
-  'tableHeaderRow': 56,
-  'tableRow': 64,
   'strokeDefault': 1,
   'strokeEmphasized': 2,
   'buttonMinWidth': 64,

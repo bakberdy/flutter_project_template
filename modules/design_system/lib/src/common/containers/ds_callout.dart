@@ -9,11 +9,11 @@ import 'package:material_ui/material_ui.dart';
 
 /// Figma property `Size` of `Shared/Callout`.
 enum DsCalloutSize {
-  /// Mobile and narrow columns: padding 16, gap 12, title `headline/small`,
+  /// Padding 16, gap 12, title `headline/small`,
   /// actions stacked at full width.
   compact,
 
-  /// Wide desktop: padding 32, gap 16, title `display/small`, actions in a
+  /// Padding 32, gap 16, title `display/small`, actions in a
   /// row that hug their labels.
   large,
 }

@@ -1,29 +1,24 @@
 import 'package:intl/intl.dart';
 
-/// Formats the times of a maintenance window in Asia/Almaty (fixed UTC+5,
-/// no daylight saving) for the interface language (Story 101.9, D6).
+/// Formats the times of a maintenance window in the time zone of the device
+/// and in the format of the interface language.
 abstract final class MaintenanceTimeFormat {
-  static const _almatyOffset = Duration(hours: 5);
+  /// "Dec 1" (the date alone).
+  static String date(DateTime instant, String locale) =>
+      DateFormat.MMMd(locale).format(instant.toLocal());
 
-  /// [utc] on the Almaty wall clock (the result is not a real UTC instant).
-  static DateTime almaty(DateTime utc) => utc.toUtc().add(_almatyOffset);
+  /// "8:00 PM" or "20:00", as the language writes it.
+  static String time(DateTime instant, String locale) =>
+      DateFormat.jm(locale).format(instant.toLocal());
 
-  /// "1 Dec" (the date alone).
-  static String date(DateTime utc, String locale) =>
-      DateFormat.MMMd(locale).format(almaty(utc));
+  /// "Dec 1 8:00 PM".
+  static String dateTime(DateTime instant, String locale) =>
+      '${date(instant, locale)} ${time(instant, locale)}';
 
-  /// "20:00".
-  static String time(DateTime utc, String locale) =>
-      DateFormat.Hm(locale).format(almaty(utc));
-
-  /// "1 Dec 20:00".
-  static String dateTime(DateTime utc, String locale) =>
-      '${date(utc, locale)} ${time(utc, locale)}';
-
-  /// The window starts and ends on the same Almaty day.
-  static bool sameDay(DateTime startUtc, DateTime endUtc) {
-    final a = almaty(startUtc);
-    final b = almaty(endUtc);
+  /// Both instants fall on the same day of the device.
+  static bool sameDay(DateTime start, DateTime end) {
+    final a = start.toLocal();
+    final b = end.toLocal();
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }
 }

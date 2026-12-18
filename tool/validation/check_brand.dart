@@ -18,8 +18,8 @@ comments, ARB messages, native files, workflows and docs. Any word found, and
 any allow-list entry that matches nothing, makes the check exit 1.
 
 The allow-list `config/brand/allow_list.json` names the few brand words that
-cannot move because something outside this repository holds them (the backend
-contract and its generated clients, real repository and deployment names).
+cannot move because something outside this repository holds them (a real
+repository or deployment name).
 Every entry states its reason and is an exact file path or an exact string;
 what it covers is counted as "allowed", never as a finding.
 
@@ -29,10 +29,10 @@ Options:
   --brand-file <path>  Brand file to take the words from. Defaults to
                        config/brand/brand.production.json.
   --built <dir>        Scan a build output instead of the sources: every file
-                       under <dir> (an unpacked APK, a web build), binary
+                       under <dir> (an unpacked APK), binary
                        files included, as text runs in ASCII and UTF-16. The
                        allow-list strings apply (an entry bound to a source
-                       file also covers the web file copied from it); a hit
+                       file also covers the build file copied from it); a hit
                        fails. Repeatable.
   --ignore <suffix>    With --built: skip the files whose path ends with
                        <suffix>, such as /kernel_blob.bin, the debug Dart
@@ -150,7 +150,6 @@ final class AllowList {
 /// Parts of the brand values that are not distinctive: a word like `app` in
 /// `app.zeta` or `kz` in `zeta.kz` must never become a brand word.
 const _genericParts = {
-  'admin',
   'api',
   'app',
   'apps',
@@ -461,12 +460,12 @@ How to fix a brand word outside config/:
      BrandConfig (config/brand/lib), and add the key to
      config/brand/brand.<flavor>.json and BrandConfig if it is missing.
   2. A localized message: write the placeholder from BrandConfig, not the
-     name (decision D35); the brand-free strings are in the ARB files.
+     name; the brand-free strings are in the ARB files.
   3. A native file or an icon: it is written by
      `make config` from the brand files; fix the source in config/.
   4. A class, file or folder name: rename it without the brand word.
-  5. Only a name that exists outside this repository (the backend contract and
-     the clients generated from it, a real repository or deployment name): add
+  5. Only a name that exists outside this repository (a real repository or
+     deployment name): add
      an entry with a reason to config/brand/allow_list.json, as narrow as
      possible (an exact string, in one exact file when it can be).''';
 
@@ -477,7 +476,7 @@ List<String> _unusedEntries(AllowList list) => [
     if (entry.uses == 0) 'path ${entry.path}',
 ];
 
-/// Scans build outputs (an unpacked APK, a web build) for the brand words.
+/// Scans build outputs (an unpacked APK) for the brand words.
 ///
 /// Every file is read as bytes and cut into text runs of at least four
 /// printable characters, in ASCII (which covers UTF-8 and the Dart snapshot
@@ -543,7 +542,7 @@ int _checkBuilt(
       }
       if (pattern.hasMatch(name)) findings.add('$name  (file name)');
       // An entry bound to a source file also covers the build output file
-      // that copies it unchanged (a web file under `web/`).
+      // that copies it unchanged (an asset copied into the package).
       final entries = [
         for (final entry in allowList.strings)
           if (entry.path == null || '/${entry.path}'.endsWith(name)) entry,
@@ -987,7 +986,6 @@ final class _Scanner {
 
     if (segments.contains('gen') ||
         _generatedSuffixes.any(name.endsWith) ||
-        name == '.swagger_parser.lock' ||
         (extension == 'dart' && _hasGeneratedHeader(lines))) {
       return BrandCategory.generated;
     }
@@ -1009,10 +1007,7 @@ final class _Scanner {
         extension == 'sh') {
       return BrandCategory.workflow;
     }
-    if (segments.any(_nativeFolders.contains) ||
-        (path.startsWith('apps/') &&
-            segments.length > 3 &&
-            segments[2] == 'web')) {
+    if (segments.any(_nativeFolders.contains)) {
       return BrandCategory.native;
     }
     if (path.startsWith('docs/')) {

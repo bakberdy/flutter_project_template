@@ -44,11 +44,11 @@ void main() {
         const PendingDestination.tab(ClientMainTab.profile),
       );
       expect(
-        const PendingDestination.profile('a'),
-        isNot(const PendingDestination.profile('b')),
+        const PendingDestination.tab(ClientMainTab.profile),
+        isNot(const PendingDestination.tab(ClientMainTab.home)),
       );
       expect(
-        const PendingAction(type: 'join_event', eventId: 'e'),
+        const PendingAction(type: 'join_event', argument: 'e'),
         isNot(const PendingAction(type: 'join_event')),
       );
     });

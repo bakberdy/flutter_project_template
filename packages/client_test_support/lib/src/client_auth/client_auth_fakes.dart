@@ -1,103 +1,106 @@
-// The contracts of the data sources live in the modules' src/.
+// The contracts and samples of the module live in its src/.
 // ignore_for_file: implementation_imports
 
 import 'package:client_auth/src/common/data/datasources/legal_document_text_remote_data_source.dart';
+import 'package:client_auth/src/common/data/datasources/sample_legal_document_text_data_source.dart';
+import 'package:client_auth/src/common/data/sample/sample_accounts.dart';
+import 'package:client_auth/src/common/data/sample/sample_consent_catalog.dart';
 import 'package:client_auth/src/features/app_update/data/datasources/app_config_remote_data_source.dart';
+import 'package:client_auth/src/features/app_update/data/datasources/sample_app_config_data_source.dart';
 import 'package:client_auth/src/features/app_update/domain/repositories/store_opener.dart';
 import 'package:client_auth/src/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:client_auth/src/features/auth/data/datasources/phone_verification_remote_data_source.dart';
+import 'package:client_auth/src/features/auth/data/datasources/sample_auth_data_source.dart';
+import 'package:client_auth/src/features/auth/data/datasources/sample_phone_verification_data_source.dart';
+import 'package:client_auth/src/features/auth/data/providers/sample_apple_identity_provider.dart';
+import 'package:client_auth/src/features/auth/data/providers/sample_google_identity_provider.dart';
 import 'package:client_auth/src/features/auth/domain/providers/apple_identity_provider.dart';
 import 'package:client_auth/src/features/auth/domain/providers/google_identity_provider.dart';
 import 'package:client_auth/src/features/registration/data/datasources/legal_documents_remote_data_source.dart';
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart';
-import 'package:client_test_support/src/client_auth/fake_app_config_remote_data_source.dart';
-import 'package:client_test_support/src/client_auth/fake_apple_identity_provider.dart';
-import 'package:client_test_support/src/client_auth/fake_auth_remote_data_source.dart';
+import 'package:client_auth/src/features/registration/data/datasources/sample_legal_documents_data_source.dart';
+import 'package:client_auth/src/features/registration/data/datasources/sample_registration_data_source.dart';
 import 'package:client_test_support/src/client_auth/fake_device_info_service.dart';
-import 'package:client_test_support/src/client_auth/fake_google_identity_provider.dart';
-import 'package:client_test_support/src/client_auth/fake_legal_document_text_remote_data_source.dart';
-import 'package:client_test_support/src/client_auth/fake_legal_documents_remote_data_source.dart';
-import 'package:client_test_support/src/client_auth/fake_phone_verification_remote_data_source.dart';
-import 'package:client_test_support/src/client_auth/fake_registration_remote_data_source.dart';
 import 'package:client_test_support/src/client_auth/fake_store_opener.dart';
+import 'package:client_test_support/src/client_auth/sample_viewer_bridge.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_aware_get_it_helper.dart';
 import 'package:core/core.dart' show DeviceInfoService;
 import 'package:get_it/get_it.dart';
 
-export 'package:client_test_support/src/client_auth/fake_app_config_remote_data_source.dart';
-export 'package:client_test_support/src/client_auth/fake_apple_identity_provider.dart';
-export 'package:client_test_support/src/client_auth/fake_auth_remote_data_source.dart';
+export 'package:client_auth/src/common/data/datasources/sample_legal_document_text_data_source.dart';
+export 'package:client_auth/src/common/data/sample/sample_accounts.dart';
+export 'package:client_auth/src/common/data/sample/sample_consent_catalog.dart';
+export 'package:client_auth/src/features/app_update/data/datasources/sample_app_config_data_source.dart';
+export 'package:client_auth/src/features/auth/data/datasources/sample_auth_data_source.dart';
+export 'package:client_auth/src/features/auth/data/datasources/sample_otp.dart';
+export 'package:client_auth/src/features/auth/data/datasources/sample_phone_verification_data_source.dart';
+export 'package:client_auth/src/features/auth/data/providers/sample_apple_identity_provider.dart';
+export 'package:client_auth/src/features/auth/data/providers/sample_google_identity_provider.dart';
+export 'package:client_auth/src/features/registration/data/datasources/sample_legal_documents_data_source.dart';
+export 'package:client_auth/src/features/registration/data/datasources/sample_registration_data_source.dart';
 export 'package:client_test_support/src/client_auth/fake_device_info_service.dart';
-export 'package:client_test_support/src/client_auth/fake_google_identity_provider.dart';
-export 'package:client_test_support/src/client_auth/fake_legal_document_text_remote_data_source.dart';
-export 'package:client_test_support/src/client_auth/fake_legal_documents_remote_data_source.dart';
-export 'package:client_test_support/src/client_auth/fake_phone_verification_remote_data_source.dart';
-export 'package:client_test_support/src/client_auth/fake_registration_remote_data_source.dart';
 export 'package:client_test_support/src/client_auth/fake_store_opener.dart';
+export 'package:client_test_support/src/client_auth/sample_viewer_bridge.dart';
 
-/// Registers the fakes of `client_auth` that the environment needs to set
-/// the viewer, and the app configuration:
+/// Registers what `client_auth` needs in an environment: the module's own
+/// sample data sources, under their contracts and under their own types, so a
+/// test reaches their switches with `sl<SampleAuthDataSource>()` and the
+/// like. The signed-in account is the viewer of the environment
+/// (`SampleViewerBridge`).
 ///
-/// - `AppConfigRemoteDataSource`: no update, no maintenance.
+/// Besides the samples:
 ///
-/// And the rest of the module, so its screens run on the real container:
-///
-/// - `AuthRemoteDataSource` (SMS code, Apple, Google), seeded with
-///   `seedAccount` and `linkProvider`;
-/// - `PhoneVerificationRemoteDataSource`, `RegistrationRemoteDataSource`,
-///   `LegalDocumentsRemoteDataSource`, `LegalDocumentTextRemoteDataSource`;
 /// - the device-side seams, since the plugins are not mocked:
-///   `AppleIdentityProvider`, `GoogleIdentityProvider` (neither is offered
-///   until a test sets `available`), `StoreOpener` and the
-///   `DeviceInfoService` of the requests' device label.
+///   `AppleIdentityProvider`, `GoogleIdentityProvider` (Apple is not offered
+///   until a test sets `available`), `StoreOpener` and the `DeviceInfoService`
+///   of the requests' device label.
 ///
-/// Called by `ClientFakeEnvironment.create` BEFORE the modules start. Owned
-/// by the `client_auth` worker: edit only `lib/src/client_auth/**`.
+/// Called by `ClientFakeEnvironment.create` BEFORE the modules start.
 Future<void> registerClientAuthFakes(GetIt sl) async {
   final session = sl<ClientViewerSession>();
-  final appConfig = FakeAppConfigRemoteDataSource();
-  // Under its own type too, for a test to set the version gate.
-  sl.registerSingleton<FakeAppConfigRemoteDataSource>(appConfig);
-  await registerFake<AppConfigRemoteDataSource>(sl, appConfig);
-
   // The plugins behind the device label answer nothing in a test.
   await registerFake<DeviceInfoService>(sl, FakeDeviceInfoService());
 
-  final auth = FakeAuthRemoteDataSource(session);
-  sl.registerSingleton<FakeAuthRemoteDataSource>(auth);
+  final accounts = SampleAccounts();
+  SampleViewerBridge(session, accounts);
+  sl.registerSingleton<SampleAccounts>(accounts);
+  final catalog = SampleConsentCatalog();
+  sl.registerSingleton<SampleConsentCatalog>(catalog);
+
+  final appConfig = SampleAppConfigDataSource();
+  sl.registerSingleton<SampleAppConfigDataSource>(appConfig);
+  await registerFake<AppConfigRemoteDataSource>(sl, appConfig);
+
+  final auth = SampleAuthDataSource(accounts);
+  sl.registerSingleton<SampleAuthDataSource>(auth);
   await registerFake<AuthRemoteDataSource>(sl, auth);
 
-  final phoneVerification = FakePhoneVerificationRemoteDataSource(session);
-  sl.registerSingleton<FakePhoneVerificationRemoteDataSource>(
-    phoneVerification,
-  );
+  final phoneVerification = SamplePhoneVerificationDataSource(accounts);
+  sl.registerSingleton<SamplePhoneVerificationDataSource>(phoneVerification);
   await registerFake<PhoneVerificationRemoteDataSource>(
     sl,
     phoneVerification,
   );
 
-  final legalDocuments = FakeLegalDocumentsRemoteDataSource();
-  sl.registerSingleton<FakeLegalDocumentsRemoteDataSource>(legalDocuments);
+  final legalDocuments = SampleLegalDocumentsDataSource(catalog);
+  sl.registerSingleton<SampleLegalDocumentsDataSource>(legalDocuments);
   await registerFake<LegalDocumentsRemoteDataSource>(sl, legalDocuments);
 
-  final registration = FakeRegistrationRemoteDataSource(
-    session,
-    legalDocuments,
-  );
-  sl.registerSingleton<FakeRegistrationRemoteDataSource>(registration);
+  final registration = SampleRegistrationDataSource(accounts, catalog);
+  sl.registerSingleton<SampleRegistrationDataSource>(registration);
   await registerFake<RegistrationRemoteDataSource>(sl, registration);
 
-  final legalText = FakeLegalDocumentTextRemoteDataSource();
-  sl.registerSingleton<FakeLegalDocumentTextRemoteDataSource>(legalText);
+  final legalText = SampleLegalDocumentTextDataSource(catalog);
+  sl.registerSingleton<SampleLegalDocumentTextDataSource>(legalText);
   await registerFake<LegalDocumentTextRemoteDataSource>(sl, legalText);
 
-  final apple = FakeAppleIdentityProvider();
-  sl.registerSingleton<FakeAppleIdentityProvider>(apple);
+  final apple = SampleAppleIdentityProvider()..available = false;
+  sl.registerSingleton<SampleAppleIdentityProvider>(apple);
   await registerFake<AppleIdentityProvider>(sl, apple);
 
-  final google = FakeGoogleIdentityProvider();
-  sl.registerSingleton<FakeGoogleIdentityProvider>(google);
+  final google = SampleGoogleIdentityProvider();
+  sl.registerSingleton<SampleGoogleIdentityProvider>(google);
   await registerFake<GoogleIdentityProvider>(sl, google);
 
   final store = FakeStoreOpener();

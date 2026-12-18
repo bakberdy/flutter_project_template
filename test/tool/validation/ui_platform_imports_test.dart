@@ -4,13 +4,10 @@ import 'dart:isolate';
 import 'package:test/test.dart';
 
 /// The UI layout rules (AGENTS.md, "UI folder layout"):
-/// - `common` may import `mobile` and `desktop`; `mobile` and `desktop` never
-///   import each other, directly (`src/…`) or through a barrel
-///   (`ui_mobile.dart` / `ui_desktop.dart`), in either package;
 /// - design_system `foundation/` imports no component folder or barrel;
-/// - `design_system.dart` / `shared.dart` export no platform folder, no
-///   barrel exports another, and every public `shared` UI file is exported
-///   by exactly its matching barrel.
+/// - `design_system.dart` / `shared.dart` export no `mobile` folder, no barrel
+///   exports another, and every public `shared` UI file is exported by exactly
+///   its matching barrel.
 void main() {
   late Directory workspace;
 
@@ -42,29 +39,13 @@ void main() {
     }
 
     final cases = <String, (String, String)>{
-      'a same-package barrel of the other platform': (
-        '$_sharedMobile/a.dart',
-        "import 'package:shared/ui_desktop.dart';",
-      ),
-      'a design_system desktop barrel from shared mobile': (
-        '$_sharedMobile/a.dart',
-        "import 'package:design_system/ui_desktop.dart';",
-      ),
-      'a design_system desktop file from shared mobile': (
-        '$_sharedMobile/a.dart',
-        "import 'package:design_system/src/desktop/overlays/b.dart';",
-      ),
-      'a direct src/desktop import from mobile': (
-        'modules/design_system/lib/src/mobile/overlays/a.dart',
-        "import 'package:design_system/src/desktop/overlays/b.dart';",
-      ),
-      'a relative src/mobile import from desktop': (
-        'modules/design_system/lib/src/desktop/overlays/a.dart',
-        "import '../../mobile/overlays/b.dart';",
-      ),
       'foundation importing common': (
         'modules/design_system/lib/src/foundation/theme/a.dart',
         "import 'package:design_system/src/common/actions/b.dart';",
+      ),
+      'foundation importing mobile': (
+        'modules/design_system/lib/src/foundation/theme/a.dart',
+        "import 'package:design_system/src/mobile/actions/b.dart';",
       ),
       'foundation importing the overall barrel': (
         'modules/design_system/lib/src/foundation/theme/a.dart',
@@ -81,11 +62,10 @@ void main() {
       });
     }
 
-    test('allows common importing a platform folder', () {
+    test('allows common importing the mobile folder', () {
       write(
         'modules/design_system/lib/src/common/overlays/a.dart',
-        "import 'package:design_system/src/mobile/overlays/b.dart';\n"
-            "import 'package:design_system/src/desktop/overlays/c.dart';\n",
+        "import 'package:design_system/src/mobile/overlays/b.dart';\n",
       );
       expect(uiImportViolations(fixture), isEmpty);
     });
@@ -93,49 +73,34 @@ void main() {
     test('reports platform exports, barrel re-exports and missing files', () {
       write(
         'modules/design_system/lib/design_system.dart',
-        "export 'src/mobile/overlays/a.dart';\nexport 'ui_desktop.dart';\n",
+        "export 'src/mobile/overlays/a.dart';\nexport 'ui_mobile.dart';\n",
       );
-      write(
-        'modules/shared/lib/shared.dart',
-        "export 'src/features/shell/presentation/widgets/desktop/b.dart';\n",
-      );
-      write('$_sharedDesktop/b.dart', '');
       write('$_sharedMobile/c.dart', '');
       write('$_sharedMobile/internal/d.dart', '');
       const ds = 'modules/design_system/lib/design_system.dart';
-      const shared = 'modules/shared/lib/shared.dart';
-      const desktopExport =
-          'src/features/shell/presentation/widgets/desktop/b.dart';
-      const wrongBarrel = '[shared.dart], expected [ui_desktop.dart]';
       expect(barrelViolations(fixture), [
         '$ds exports src/mobile/overlays/a.dart (a platform folder)',
-        '$ds exports ui_desktop.dart (another barrel)',
-        '$shared exports $desktopExport (a platform folder)',
-        '$_sharedDesktop/b.dart is exported by $wrongBarrel',
+        '$ds exports ui_mobile.dart (another barrel)',
         '$_sharedMobile/c.dart is exported by [], expected [ui_mobile.dart]',
       ]);
     });
   });
 }
 
-const _platforms = ['mobile', 'desktop'];
-
 const _sharedMobile =
     'modules/shared/lib/src/features/shell/presentation/widgets/mobile';
-const _sharedDesktop =
-    'modules/shared/lib/src/features/shell/presentation/widgets/desktop';
 
 /// A `shared` widget file: `src/features/(feature)/presentation/widgets/
 /// (platform)/…`. Group 1 is the feature, group 2 the platform.
 final _sharedWidget = RegExp(
   '^modules/shared/lib/src/features/([^/]+)/presentation/widgets/'
-  '(common|mobile|desktop)/',
+  '(common|mobile)/',
 );
 
 /// The barrels of each package.
 const _barrels = {
-  'design_system': ['design_system.dart', 'ui_mobile.dart', 'ui_desktop.dart'],
-  'shared': ['shared.dart', 'ui_mobile.dart', 'ui_desktop.dart'],
+  'design_system': ['design_system.dart', 'ui_mobile.dart'],
+  'shared': ['shared.dart', 'ui_mobile.dart'],
 };
 
 final _directive = RegExp(
@@ -143,21 +108,11 @@ final _directive = RegExp(
   multiLine: true,
 );
 
-/// Workspace-relative paths the files under `[root]/[dir]` must not import.
+/// Workspace-relative paths the files under a folder must not import.
 Map<String, List<String>> _forbidden() => {
-  for (final platform in _platforms)
-    'modules/design_system/lib/src/$platform/': [
-      for (final other in _platforms)
-        if (other != platform) ...[
-          'modules/design_system/lib/src/$other/',
-          'modules/design_system/lib/ui_$other.dart',
-          'modules/shared/lib/ui_$other.dart',
-        ],
-    ],
   'modules/design_system/lib/src/foundation/': [
     'modules/design_system/lib/src/common/',
     'modules/design_system/lib/src/mobile/',
-    'modules/design_system/lib/src/desktop/',
     for (final barrel in _barrels['design_system'] ?? const <String>[])
       'modules/design_system/lib/$barrel',
     'modules/shared/',
@@ -177,30 +132,6 @@ List<String> uiImportViolations(Directory workspace) {
         if (target != null && forbidden.any(target.startsWith)) {
           violations.add('$path -> $uri');
         }
-      }
-    }
-  }
-  final shared = Directory('${workspace.path}/modules/shared/lib/src/features');
-  for (final file in _dartFiles(shared)) {
-    final path = _relative(workspace, file);
-    final platform = _sharedWidget.firstMatch(path)?.group(2);
-    if (platform == null || platform == 'common') continue;
-    for (final match in _directive.allMatches(file.readAsStringSync())) {
-      final uri = match.group(2) ?? '';
-      final target = _resolve(path, uri);
-      if (target == null) continue;
-      final targetPlatform = _sharedWidget.firstMatch(target)?.group(2);
-      final other = _platforms.where((p) => p != platform);
-      final forbidden = [
-        for (final o in other) ...[
-          'modules/design_system/lib/src/$o/',
-          'modules/design_system/lib/ui_$o.dart',
-          'modules/shared/lib/ui_$o.dart',
-        ],
-      ];
-      if ((targetPlatform != null && other.contains(targetPlatform)) ||
-          forbidden.any(target.startsWith)) {
-        violations.add('$path -> $uri');
       }
     }
   }
@@ -226,7 +157,7 @@ List<String> barrelViolations(Directory workspace) {
         );
         if (overall &&
             RegExp(
-              '^src/(features/[^/]+/presentation/widgets/)?(mobile|desktop)/',
+              '^src/(features/[^/]+/presentation/widgets/)?mobile/',
             ).hasMatch(inside)) {
           violations.add('$lib$barrel exports $uri (a platform folder)');
         }
@@ -240,7 +171,6 @@ List<String> barrelViolations(Directory workspace) {
   const expected = {
     'common': 'shared.dart',
     'mobile': 'ui_mobile.dart',
-    'desktop': 'ui_desktop.dart',
   };
   final features = Directory(
     '${workspace.path}/modules/shared/lib/src/features',

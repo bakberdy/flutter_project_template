@@ -3,7 +3,7 @@ import 'package:design_system/src/common/upload/internal/ds_photo_upload_body.da
 import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Mobile/PhotoUpload` of page `03 — Base · Mobile`: one photo field with
+/// `Mobile/PhotoUpload`: one photo field with
 /// its upload states.
 ///
 /// Fills its parent's width (408 inside an unbounded row) and hugs its

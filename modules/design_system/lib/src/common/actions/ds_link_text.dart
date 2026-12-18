@@ -37,7 +37,7 @@ final class DsLinkPart extends DsTextPart {
 /// link and takes keyboard focus in reading order: the `Focus Ring` (2 dp,
 /// `Corner/Extra-small`) is drawn around each line box of the focused link
 /// and Enter opens it. A link in running text keeps the line height as its
-/// target (Figma Global Rules D8: the WCAG 2.5.8 inline exception).
+/// target (the WCAG 2.5.8 inline exception).
 class DsLinkText extends StatefulWidget {
   const DsLinkText({
     required this.parts,

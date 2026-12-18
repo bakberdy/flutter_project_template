@@ -4,13 +4,13 @@ import 'package:design_system/src/common/inputs/internal/ds_slider_scale.dart';
 import 'package:design_system/src/common/inputs/internal/ds_slider_track.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Shared/Slider` of page `01 — Base · Shared`: one value on a scale.
+/// `Shared/Slider`: one value on a scale.
 ///
 /// From top to bottom, 8 apart: [label] in `label/medium`
 /// `On Surface Variant`, the value as [formatValue] writes it in
 /// `body/medium` `On Surface`, the 48 dp track and [helperText] in
 /// `body/small` `On Surface Variant`. Fills the width of its parent up to
-/// 840.
+/// the maximum field width.
 ///
 /// [value] lies within [min]…[max]; with [divisions] it snaps to equal
 /// steps, otherwise it is continuous. A tap on the track or a drag moves

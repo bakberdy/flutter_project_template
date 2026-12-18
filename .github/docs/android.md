@@ -261,16 +261,7 @@ Expected output: `Successfully established connection to Google Play Store`. If 
 
 ### B3.1 Per-flavor signing (one set per flavor you ship)
 
-Replace `<FLAVOR>` with `DEVELOPMENT` or `PRODUCTION`.
-
-
-| Secret                               | Value                                                         |
-| ------------------------------------ | ------------------------------------------------------------- |
-| `ANDROID_KEYSTORE_BASE64_<FLAVOR>`   | Base64 of the upload `.jks` from Step A1 (see commands below) |
-| `ANDROID_KEYSTORE_PASSWORD_<FLAVOR>` | Same `storePassword` you used in `key.<flavor>.properties`    |
-| `ANDROID_KEY_ALIAS_<FLAVOR>`         | Same `keyAlias`                                               |
-| `ANDROID_KEY_PASSWORD_<FLAVOR>`      | Same `keyPassword`                                            |
-
+The secrets are `ANDROID_KEYSTORE_BASE64_<FLAVOR>`, `ANDROID_KEYSTORE_PASSWORD_<FLAVOR>`, `ANDROID_KEY_ALIAS_<FLAVOR>` and `ANDROID_KEY_PASSWORD_<FLAVOR>`, with `<FLAVOR>` `DEVELOPMENT` or `PRODUCTION`; the password, alias and key password are the values of `key.<flavor>.properties`. Every secret of the workflows is in the table of [`secrets.md`](secrets.md).
 
 **Base64 the keystore (run from repo root):**
 
@@ -294,34 +285,9 @@ rm build/keystore-check.jks
 
 If the alias prints, the secret value will work in CI.
 
-### B3.2 Google Play API
+### B3.2 Google Play API and build config
 
-
-| Secret                            | Value                                                                                   |
-| --------------------------------- | --------------------------------------------------------------------------------------- |
-| `PLAY_STORE_SERVICE_ACCOUNT_JSON` | Full service account JSON from Step B2 (plaintext, including the surrounding `{ ... }`) |
-
-
-### B3.3 Build config (flavor-scoped — same as iOS)
-
-Same JSON keys as `config/env/client/config.example.json` (`API_URL`, `FLAVOR`, …). `FLAVOR` has no secret: Fastlane passes the lane's flavor (`development` | `production`). **Secret name = `<FLAVOR>_<KEY>`** with **FLAVOR** uppercase: `DEVELOPMENT` | `PRODUCTION`. Local builds still read `config/config.<flavor>.json`; CI passes `--dart-define` from these secrets.
-
-
-| Secret                                  | JSON field in that flavor's `config.*.json` |
-| --------------------------------------- | ------------------------------------------- |
-| `DEVELOPMENT_API_URL`                   | `API_URL`                                   |
-| `DEVELOPMENT_ENABLE_LOGGING`            | `ENABLE_LOGGING`                            |
-| `DEVELOPMENT_ENABLE_ANALYTICS`          | `ENABLE_ANALYTICS`                          |
-| `DEVELOPMENT_ANALYTICS_API_KEY`         | `ANALYTICS_API_KEY`                         |
-| `DEVELOPMENT_ENABLE_CRASHLYTICS`        | `ENABLE_CRASHLYTICS`                        |
-| `PRODUCTION_API_URL`                    | `API_URL`                                   |
-| `PRODUCTION_ENABLE_LOGGING`             | `ENABLE_LOGGING`                            |
-| `PRODUCTION_ENABLE_ANALYTICS`           | `ENABLE_ANALYTICS`                          |
-| `PRODUCTION_ANALYTICS_API_KEY`          | `ANALYTICS_API_KEY`                         |
-| `PRODUCTION_ENABLE_CRASHLYTICS`         | `ENABLE_CRASHLYTICS`                        |
-
-
-For a given workflow run, the workflow `inputs.flavor` must have its keystore quartet (B3.1) **and** its build-config pair (B3.3), plus the shared Play row (B3.2). Tag-based release uses the **flavor in the tag prefix** (see Step B4).
+`PLAY_STORE_SERVICE_ACCOUNT_JSON` is the full service account JSON from Step B2 (plaintext, including the surrounding `{ ... }`). The build config is the set of `<FLAVOR>_<KEY>` secrets described in [`secrets.md`](secrets.md). A workflow run for a flavor needs that flavor's keystore secrets, its build-config secrets and the Play secret.
 
 ## Step B4 — What CI runs and how
 
@@ -334,7 +300,7 @@ For a given workflow run, the workflow `inputs.flavor` must have its keystore qu
 - `**packageName`** is derived from `flavor` automatically (see Step B1 table).
 - **Tag releases:** `.github/workflows/client-release.yml` triggers directly from `client-development-v<MAJOR.MINOR.PATCH>` or `client-production-v<MAJOR.MINOR.PATCH>`. It never modifies `pubspec.yaml`; the tag version must already match it.
 - **Artifact:** on success, the AAB is uploaded as `android-<flavor>-aab-<name>-<code>` (also goes to Play in the same run).
-- **Deployment environments:** Terraform creates `client-development` and `client-production`. Put the flavor-specific secrets in the matching environment. Deployments cannot be started manually.
+- **Deployment environments:** Create the GitHub environments `client-development` and `client-production`. Put the flavor-specific secrets in the matching environment. Deployments cannot be started manually.
 
 ---
 
@@ -369,6 +335,6 @@ For a given workflow run, the workflow `inputs.flavor` must have its keystore qu
 | `client-development-vMAJOR.MINOR.PATCH` | `development`   |
 
 
-**Dart / compile-time defines:** `Env` in `modules/core/lib/config/env.dart` reads values with `String/bool/int.fromEnvironment(...)`; code uses `Env.*` directly. **Local:** `config/*.json`. **CI:** secrets `<FLAVOR>_<KEY>` (see Step B3.3). New key: add to `config.example.json`, a field in `Env`, Fastlane `DART_DEFINE_KEYS`, and `.github/workflows/client-android-deploy.yml`. **Brand:** `BrandConfig` reads `config/brand/brand.<flavor>.json` the same way; Fastlane and the workflow pass each of its keys as its own `--dart-define` (they are not secrets, so there are no secrets for them). Native values (app name, bundle id, deep-link hosts) are generated by `make config` and checked by `apply_config.dart --check`.
+**Dart / compile-time defines:** `Env` in `modules/core/lib/config/env.dart` reads values with `String/bool/int.fromEnvironment(...)`; code uses `Env.*` directly. **Local:** `config/*.json`. **CI:** secrets `<FLAVOR>_<KEY>` (see [`secrets.md`](secrets.md)). New key: add to `config.example.json`, a field in `Env`, Fastlane `DART_DEFINE_KEYS`, and `.github/workflows/client-android-deploy.yml`. **Brand:** `BrandConfig` reads `config/brand/brand.<flavor>.json` the same way; Fastlane and the workflow pass each of its keys as its own `--dart-define` (they are not secrets, so there are no secrets for them). Native values (app name, bundle id, deep-link hosts) are generated by `make config` and checked by `apply_config.dart --check`.
 
 **iOS CI:** [.github/docs/ios.md](ios.md)

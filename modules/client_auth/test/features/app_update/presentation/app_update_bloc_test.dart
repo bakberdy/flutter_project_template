@@ -61,7 +61,7 @@ void main() {
     expect(bloc.state.update, const AppUpdate.none());
   });
 
-  test('an optional update shows the banner (AC16)', () async {
+  test('an optional update shows the banner', () async {
     answer(_optional);
 
     await add(const AppUpdateEvent.started());
@@ -69,7 +69,7 @@ void main() {
     expect(bloc.state.update, _optional);
   });
 
-  test('a mandatory update blocks (AC17)', () async {
+  test('a mandatory update blocks', () async {
     answer(_mandatory);
 
     await add(const AppUpdateEvent.started());
@@ -106,7 +106,7 @@ void main() {
     verify(() => load(any())).called(2);
   });
 
-  test('dismissing hides the banner and stores the version (A23)', () async {
+  test('dismissing hides the banner and stores the version', () async {
     answer(_optional);
     await add(const AppUpdateEvent.started());
 
@@ -145,7 +145,7 @@ void main() {
   });
 
   test('a store that cannot open keeps the state and offers "Try again" '
-      '(A24)', () async {
+      '', () async {
     when(() => openStore(any())).thenAnswer(
       (_) async => const Left(AppStoreUnavailableFailure(source: 'test')),
     );
@@ -187,7 +187,7 @@ void main() {
   });
 
   test(
-    'a dismissal during a check in flight is not undone by it (A23)',
+    'a dismissal during a check in flight is not undone by it',
     () async {
       answer(_optional);
       await add(const AppUpdateEvent.started());

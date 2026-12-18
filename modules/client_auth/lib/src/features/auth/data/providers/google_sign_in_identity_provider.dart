@@ -8,13 +8,11 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:injectable/injectable.dart';
 
 /// [GoogleIdentityProvider] on `google_sign_in`, configured from
-/// `GOOGLE_IOS_CLIENT_ID` and `GOOGLE_SERVER_CLIENT_ID` (Story 101.4, D3):
+/// `GOOGLE_IOS_CLIENT_ID` and `GOOGLE_SERVER_CLIENT_ID`:
 /// iOS needs the iOS client id, Android the server client id; without it
 /// the provider is not offered.
-@Singleton(as: GoogleIdentityProvider)
 class GoogleSignInIdentityProvider implements GoogleIdentityProvider {
   GoogleSignInIdentityProvider(this._clientIds);
 

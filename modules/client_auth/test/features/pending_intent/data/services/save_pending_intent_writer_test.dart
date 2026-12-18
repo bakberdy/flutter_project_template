@@ -11,7 +11,7 @@ import 'package:shared/shared.dart';
 class _MockSave extends Mock implements SavePendingIntentUseCase {}
 
 void main() {
-  const intent = PendingAction(type: PendingAction.createEventType);
+  const intent = PendingAction(type: 'compose');
 
   late _MockSave save;
   late Talker talker;

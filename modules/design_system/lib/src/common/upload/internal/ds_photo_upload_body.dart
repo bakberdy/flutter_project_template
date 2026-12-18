@@ -11,9 +11,9 @@ import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:design_system/src/foundation/tokens/ds_state.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The photo field of `Mobile/PhotoUpload` and `Desktop/PhotoUpload`: both
-/// Figma sets share the layer tree and bindings; only the default width and
-/// the desktop drag-over outline differ. Documented on the public widgets.
+/// The photo field shared by the public photo upload widgets: a label, a
+/// preview box with a prompt or the chosen photo, the file name, the status
+/// line and the actions. Documented on the public widgets.
 class DsPhotoUploadBody extends StatelessWidget {
   const DsPhotoUploadBody({
     required this.label,
@@ -35,7 +35,6 @@ class DsPhotoUploadBody extends StatelessWidget {
     required this.onCancel,
     required this.enabled,
     required this.defaultWidth,
-    this.dragOver = false,
     super.key,
   });
 
@@ -58,11 +57,8 @@ class DsPhotoUploadBody extends StatelessWidget {
   final VoidCallback? onCancel;
   final bool enabled;
 
-  /// Width used inside an unbounded row: 408 mobile, 560 desktop.
+  /// Width used inside an unbounded row.
   final double defaultWidth;
-
-  /// Desktop drag-over: the preview is outlined 2 dp `Primary`.
-  final bool dragOver;
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +103,6 @@ class DsPhotoUploadBody extends StatelessWidget {
             image: empty ? null : preview,
             imageLabel: previewLabel ?? filename ?? label,
             fade: fade,
-            dragOver: dragOver && enabled,
             prompt: empty
                 ? _EmptyPrompt(
                     hint: hint,
@@ -181,21 +176,18 @@ class DsPhotoUploadBody extends StatelessWidget {
 
 /// The 184 high preview box: [prompt] when empty, otherwise [image]
 /// covering it (an image named [imageLabel]), or the `Image` icon while
-/// there is none or it fails. [fade] dims the fill and the picture;
-/// [dragOver] outlines the box 2 dp `Primary`.
+/// there is none or it fails. [fade] dims the fill and the picture.
 class _Preview extends StatelessWidget {
   const _Preview({
     required this.image,
     required this.imageLabel,
     required this.fade,
-    required this.dragOver,
     required this.prompt,
   });
 
   final ImageProvider? image;
   final String imageLabel;
   final double fade;
-  final bool dragOver;
   final Widget? prompt;
 
   @override
@@ -215,45 +207,32 @@ class _Preview extends StatelessWidget {
           ),
           borderRadius: DsShape.radiusMedium,
         ),
-        child: DecoratedBox(
-          // Desktop drag-over: drawn over the photo, inside the box.
-          position: DecorationPosition.foreground,
-          decoration: dragOver
-              ? ShapeDecoration(
-                  shape: DsShape.shapeMedium.copyWith(
-                    side: context.dsElevations.focusIndicator.copyWith(
-                      color: colors.primary,
-                    ),
-                  ),
-                )
-              : const BoxDecoration(),
-          child: IconTheme.merge(
-            data: IconThemeData(color: colors.onSurfaceVariant),
-            child:
-                prompt ??
-                Opacity(
-                  opacity: fade,
-                  child: SizedBox(
-                    height: DsSize.photoUploadPreview,
-                    child: image == null
-                        ? placeholder
-                        : Semantics(
-                            image: true,
-                            label: imageLabel,
-                            child: ClipRRect(
-                              borderRadius: DsShape.radiusMedium,
-                              child: Image(
-                                image: image,
-                                fit: BoxFit.cover,
-                                excludeFromSemantics: true,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    placeholder,
-                              ),
+        child: IconTheme.merge(
+          data: IconThemeData(color: colors.onSurfaceVariant),
+          child:
+              prompt ??
+              Opacity(
+                opacity: fade,
+                child: SizedBox(
+                  height: DsSize.photoUploadPreview,
+                  child: image == null
+                      ? placeholder
+                      : Semantics(
+                          image: true,
+                          label: imageLabel,
+                          child: ClipRRect(
+                            borderRadius: DsShape.radiusMedium,
+                            child: Image(
+                              image: image,
+                              fit: BoxFit.cover,
+                              excludeFromSemantics: true,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  placeholder,
                             ),
                           ),
-                  ),
+                        ),
                 ),
-          ),
+              ),
         ),
       ),
     );

@@ -12,7 +12,7 @@ import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:design_system/src/foundation/tokens/ds_state.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Shared/RangeField` of page `01 — Base · Shared`: two whole-number
+/// `Shared/RangeField`: two whole-number
 /// limits with a dual-thumb preview.
 ///
 /// From top to bottom, 12 apart: [label] in `label/medium`

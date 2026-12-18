@@ -282,7 +282,6 @@ void main() {
         );
         await tester.tap(find.byType(DsIconButton));
         await tester.pumpAndSettle();
-        expect(find.byType(DsPopover), findsNothing);
         // The same day again is no change.
         await tester.tap(find.text('Done'));
         await tester.pumpAndSettle();

@@ -104,12 +104,6 @@ abstract class DesignSystemLocalizations {
     Locale('ru'),
   ];
 
-  /// No description provided for @countryDialCodeOption.
-  ///
-  /// In en, this message translates to:
-  /// **'{dialCode} ({countryCode})'**
-  String countryDialCodeOption(String dialCode, String countryCode);
-
   /// Title of Shared/Button/Apple, purpose sign in. Wording fixed by Apple HIG.
   ///
   /// In en, this message translates to:
@@ -266,7 +260,7 @@ abstract class DesignSystemLocalizations {
   /// **'Couldn\'t load image'**
   String get imageError;
 
-  /// Accessible name of the Close button of Shared/Banner, Desktop/Snackbar, Shared/Popover, Mobile/BottomSheet, Desktop/Dialog and Desktop/Drawer.
+  /// Accessible name of the Close button of Shared/Banner, Snackbar, Mobile/BottomSheet and Dialog.
   ///
   /// In en, this message translates to:
   /// **'Close'**
@@ -446,12 +440,6 @@ abstract class DesignSystemLocalizations {
   /// **'Enter a whole number'**
   String get rangeFieldInvalid;
 
-  /// Accessible name of a Shared/Breadcrumbs path.
-  ///
-  /// In en, this message translates to:
-  /// **'Breadcrumbs'**
-  String get breadcrumbsLabel;
-
   /// Accessible position of one step of a Shared/Stepper.
   ///
   /// In en, this message translates to:
@@ -494,12 +482,6 @@ abstract class DesignSystemLocalizations {
   /// **'Upcoming'**
   String get stepLater;
 
-  /// Accessible name of the '…' in collapsed Shared/Breadcrumbs: how many earlier pages are hidden.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} more'**
-  String breadcrumbsCollapsed(int count);
-
   /// Accessible name of the back button of Mobile/AppBar/Compact.
   ///
   /// In en, this message translates to:
@@ -535,78 +517,6 @@ abstract class DesignSystemLocalizations {
   /// In en, this message translates to:
   /// **'Open menu'**
   String get appBarMenu;
-
-  /// Accessible name of the select-all checkbox in the Desktop/Table header row.
-  ///
-  /// In en, this message translates to:
-  /// **'Select all rows'**
-  String get tableSelectAll;
-
-  /// Accessible name of the row checkbox of Desktop/Table.
-  ///
-  /// In en, this message translates to:
-  /// **'Select row'**
-  String get tableSelectRow;
-
-  /// Announced state of the sorted Desktop/Table column header (ascending).
-  ///
-  /// In en, this message translates to:
-  /// **'Sorted ascending'**
-  String get tableSortedAscending;
-
-  /// Announced state of the sorted Desktop/Table column header (descending).
-  ///
-  /// In en, this message translates to:
-  /// **'Sorted descending'**
-  String get tableSortedDescending;
-
-  /// Accessible name of the close button of the Desktop/Table bulk bar that clears the selected rows.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear selection'**
-  String get tableClearSelection;
-
-  /// Announcement while Desktop/Table shows its skeleton rows.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading table'**
-  String get tableLoading;
-
-  /// Accessible name of a page-number button of Desktop/Pagination.
-  ///
-  /// In en, this message translates to:
-  /// **'Page {page}'**
-  String paginationPage(int page);
-
-  /// Desktop/PageLayout skip link, shown while focused; moves keyboard focus to the main content.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip to main content'**
-  String get pageLayoutSkipToContent;
-
-  /// Accessible name of the Desktop/SplitPane resize handle between the two panes.
-  ///
-  /// In en, this message translates to:
-  /// **'Resize panes'**
-  String get splitPaneResize;
-
-  /// Accessible name of the resize handle of a Desktop/ResizablePanel.
-  ///
-  /// In en, this message translates to:
-  /// **'Resize {title}'**
-  String resizablePanelResize(String title);
-
-  /// Desktop/NavigationRail menu button (icon only): opens a drawer with the full section labels.
-  ///
-  /// In en, this message translates to:
-  /// **'Open menu'**
-  String get navigationRailMenu;
-
-  /// Default accessible name of a navigation group (Desktop/NavigationRail) when the caller gives none.
-  ///
-  /// In en, this message translates to:
-  /// **'Navigation'**
-  String get navigationLabel;
 
   /// Placeholder of Shared/DateField: the mask of a typed date with a year; Shared/DateRangeField shows it twice.
   ///

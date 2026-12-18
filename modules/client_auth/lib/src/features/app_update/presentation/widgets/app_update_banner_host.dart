@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shows the dismissible "A new version is available" banner above [child]
-/// while an optional update exists (BRQ-01 S9.2, AC16). The banner takes
+/// while an optional update exists. The banner takes
 /// the top inset of the screen; [child] then loses it, so nothing is
 /// padded twice. Without an optional update it is just [child].
 class AppUpdateBannerHost extends StatelessWidget {

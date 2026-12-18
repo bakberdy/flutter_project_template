@@ -2,7 +2,7 @@ import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/mobile/scaffolds/internal/ds_app_bar_back_button.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `Mobile/AppBar/Compact` of page `03 — Base · Mobile`, for
+/// `Mobile/AppBar/Compact`, for
 /// `Scaffold.appBar`: the bar of inner pages.
 ///
 /// A Material `AppBar` dressed by the theme: 52 high under the top

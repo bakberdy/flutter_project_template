@@ -74,4 +74,35 @@ void main() {
       'base/foundation/type-scale/type-scale',
     );
   });
+
+  test('the account section is placed under Product / Common', () {
+    final folders = CatalogueTree.folders(
+      CatalogueTree.product,
+      CatalogueTree.common,
+    );
+    expect(folders.map((folder) => folder.name), ['Account']);
+    expect(
+      folders.single.children?.map((child) => child.name),
+      CatalogueTree.account.families,
+    );
+    expect(
+      CatalogueTree.route(
+        'NotificationItem',
+        'Unread',
+        root: CatalogueTree.product,
+        platforms: const [CatalogueTree.common],
+      ),
+      'product/common/account/notificationitem/unread',
+    );
+  });
+
+  test('a component of one root is not placed in another', () {
+    expect(
+      () => CatalogueTree.indexComponents(
+        (CatalogueTree.product, CatalogueTree.common),
+        [component('Pagination')],
+      ),
+      throwsStateError,
+    );
+  });
 }

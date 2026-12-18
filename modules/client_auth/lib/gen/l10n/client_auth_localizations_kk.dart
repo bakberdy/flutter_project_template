@@ -24,7 +24,7 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
   String get authPhoneLabel => 'Телефон нөмірі';
 
   @override
-  String get authPhonePlaceholder => '777 000 00 00';
+  String get authPhonePlaceholder => '000 000 00 00';
 
   @override
   String get authPhoneInvalid => 'Нөмірді толық енгізіңіз';
@@ -135,38 +135,16 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
 
   @override
   String get registrationConsentsSummary =>
-      'Бұл — Алматыдағы офлайн кездесулерге арналған тегін қолданба. Аккаунт ашу үшін Пайдаланушы келісімі мен Құпиялылық саясатын оқып, төменде қабылдаңыз.';
+      'Аккаунт ашу үшін төмендегі құжаттарды оқып, қабылдаңыз.';
 
   @override
-  String get registrationTermsLink => 'Пайдаланушы келісімі';
+  String get registrationConsentRequired => 'Міндетті';
 
   @override
-  String get registrationPrivacyLink => 'Құпиялылық саясаты';
+  String get registrationConsentOptional => 'Міндетті емес';
 
   @override
-  String registrationTermsSummary(String appName) {
-    return 'Пайдаланушы келісімі қолданбаның қалай жұмыс істейтінін сипаттайды: оны кім пайдалана алады, іс-шаралар қалай жарияланады және оларға қалай қосылуға болады, қандай контентке тыйым салынған және ережелер бұзылса не болады. $appName іс-шараларды ұйымдастырмайды: әр іс-шара үшін оның ұйымдастырушысы жауап береді.';
-  }
-
-  @override
-  String registrationPrivacySummary(String appName) {
-    return 'Құпиялылық саясаты $appName қандай дербес деректерді өңдейтінін (телефон нөмірі және аты), олар не үшін қажет екенін, қанша уақыт сақталатынын және оларды қалай жүктеп алуға немесе жоюға болатынын түсіндіреді. Телефон нөмірі басқа адамдарға ешқашан көрсетілмейді. Өнім аналитикасы анонимді.';
-  }
-
-  @override
-  String get registrationC1Label =>
-      'Пайдаланушы келісімі мен Құпиялылық саясатын қабылдаймын және дербес деректерімді өңдеуге келісім беремін';
-
-  @override
-  String get registrationC1Description => 'Аккаунт ашу үшін міндетті';
-
-  @override
-  String registrationC5Label(String appName) {
-    return '$appName қолданбасынан жаңалықтар мен ұсыныстар алуға келісемін';
-  }
-
-  @override
-  String get registrationC5Description => 'Міндетті емес';
+  String get registrationReadDocument => 'Құжатты оқу';
 
   @override
   String get registrationContinue => 'Жалғастыру';
@@ -202,14 +180,14 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
 
   @override
   String get registrationNameNotAllowed =>
-      'Бұл ат Қауымдастық ережелеріне сай емес. Басқасын таңдаңыз.';
+      'Бұл атты пайдалануға болмайды. Басқасын таңдаңыз.';
 
   @override
   String get registrationSubmit => 'Аккаунт ашу';
 
   @override
   String get registrationErrorConsentRequired =>
-      'Жалғастыру үшін Пайдаланушы келісімі мен Құпиялылық саясатын қабылдаңыз.';
+      'Жалғастыру үшін міндетті құжаттарды қабылдаңыз.';
 
   @override
   String get registrationErrorTokenInvalid =>
@@ -231,24 +209,6 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
   @override
   String get registrationErrorRateLimitedNoTime =>
       'Тым көп әрекет. Кейінірек қайталаңыз.';
-
-  @override
-  String get registrationPersonalDataLink =>
-      'Дербес деректерді өңдеуге келісім';
-
-  @override
-  String registrationPersonalDataSummary(String appName) {
-    return 'Осы келісімді бере отырып, сіз аккаунтыңызды ашу және жүргізу үшін $appName қолданбасына телефон нөміріңізді және атыңызды өңдеуге рұқсат бересіз. Аккаунтты жою арқылы келісімді қайтарып алуға болады.';
-  }
-
-  @override
-  String get registrationMarketingLink =>
-      'Жаңалықтар мен ұсыныстар алуға келісім';
-
-  @override
-  String registrationMarketingSummary(String appName) {
-    return 'Осы келісіммен $appName сізге қолданба жаңалықтары мен ұсыныстарын жібере алады. Ол міндетті емес, аккаунтқа әсер етпейді және кез келген уақытта қайтарып алынады.';
-  }
 
   @override
   String registrationErrorRateLimitedOn(String date, String time) {
@@ -322,7 +282,7 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
 
   @override
   String get phoneVerificationDescription =>
-      'Іс-шараларға қатысу және оларды жариялау үшін телефон нөміріңізді растаңыз. Біз SMS арқылы код жібереміз.';
+      'Жалғастыру үшін телефон нөміріңізді растаңыз. Біз SMS арқылы код жібереміз.';
 
   @override
   String get phoneVerificationDone => 'Телефон нөмірі расталды';
@@ -414,5 +374,5 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
       'Әрекетті орындау мүмкін болмады. Қайталап көріңіз.';
 
   @override
-  String get authDocuments => 'Құжаттар мен ережелер';
+  String get authDocuments => 'Құқықтық құжаттар';
 }

@@ -7,7 +7,7 @@ import 'package:shared/shared.dart';
 
 /// Creates and closes the [AppUpdateBloc], provides it to [child] and asks
 /// for the app-update check once after the first frame and each time the app
-/// returns to the foreground (Story 101.8, D2, D6); the use case reuses an
+/// returns to the foreground; the use case reuses an
 /// answer younger than 5 minutes.
 class AppUpdateScope extends StatefulWidget {
   const AppUpdateScope({required this.child, super.key});

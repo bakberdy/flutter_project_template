@@ -11,8 +11,8 @@ import 'package:material_ui/material_ui.dart';
 /// The country choice of `Shared/PhoneField`: one row per country with its
 /// flag, localized name, dial code and a check on the selected one.
 ///
-/// Holds no overlay: the caller places it in a bottom sheet (mobile) or a
-/// menu (admin) and closes that in [onSelected]. Rows are 56 high, fill the
+/// Holds no overlay: the caller places it in a bottom sheet and closes
+/// that in [onSelected]. Rows are 56 high, fill the
 /// width and wrap long names.
 class DsCountryList extends StatelessWidget {
   const DsCountryList({

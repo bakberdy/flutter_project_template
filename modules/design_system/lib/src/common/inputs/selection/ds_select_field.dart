@@ -9,13 +9,12 @@ import 'package:design_system/src/common/inputs/selection/ds_select_option.dart'
 import 'package:material_ui/material_ui.dart';
 
 /// `Shared/SelectField` (`Input Mode=Editable`) and
-/// `Shared/SelectField/Picker` of page `01 — Base · Shared`: one value
+/// `Shared/SelectField/Picker`: one value
 /// from a list of [options].
 ///
 /// Picker (the default): the picker row — label and helper or error at the
 /// start, the value (or [placeholder]) in a pill at the end. A tap, Enter
-/// or Space opens the list: from 840 dp window width a popover 280 wide
-/// under the pill, at its end edge; below 840 a bottom sheet titled with
+/// or Space opens the list in a bottom sheet titled with
 /// the label. Choosing a row closes the list and calls [onChanged];
 /// Escape, a tap outside or back keeps the value; focus returns to the
 /// row. Read-only shows the value and opens nothing.

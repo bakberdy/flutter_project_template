@@ -4,7 +4,7 @@ import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart'
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Figma property `Tone` of `Mobile/Snackbar` and `Desktop/Snackbar`. The
+/// The tone of a snackbar. The
 /// surface stays `Inverse Surface`; the tone shows only in the colour of
 /// the icon, the message carries the meaning.
 enum DsSnackbarTone {
@@ -29,15 +29,13 @@ enum DsSnackbarTone {
   final DsIcons icon;
 }
 
-/// `Mobile/Snackbar` and `Desktop/Snackbar`: a short message about the
+/// A short message about the
 /// result of an action, shown through the app's `ScaffoldMessenger` above
 /// the nearest `Scaffold`. Without a messenger it does nothing.
 ///
 /// The snackbar lays itself out in the width of the `Scaffold` on every
-/// frame: below 840 dp the mobile layout (16 margins, 280–720 wide,
-/// centred, no close button), from 840 the desktop layout (344–560 wide at
-/// the bottom start, 24 from the edges, close only without an action, the
-/// timer pauses under the pointer). It stays 4 s, 6 s with an action, and
+/// frame: 16 margins, 280–720 wide, centred. It stays 4 s, 6 s with an
+/// action, and
 /// pauses while focused or pressed; while a screen reader navigates, a
 /// snackbar with an action waits and shows Close. Messages of one or two
 /// lines keep Figma's 48 / 64; longer ones wrap in full and are never cut.
@@ -88,7 +86,7 @@ abstract final class DsSnackbar {
           onDismiss: handle.close,
           actionLabel: actionLabel,
           onAction: () {
-            // A replaced or closing snackbar no longer acts.
+            // A replaced or closing snackbar does not act.
             if (handle.closed) return;
             handle.close();
             onAction?.call();
