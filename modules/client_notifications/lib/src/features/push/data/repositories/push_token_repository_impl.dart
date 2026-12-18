@@ -23,7 +23,7 @@ class PushTokenRepositoryImpl implements PushTokenRepository {
     required String token,
     required PushPermission permission,
   }) async {
-    final platform = ClientHeadersProvider.clientPlatform;
+    final platform = ClientPlatform.name;
     if (platform == null || (platform != 'ios' && platform != 'android')) {
       return const Right(null);
     }

@@ -175,7 +175,6 @@ String toString() {
 mixin _$AppUpdateState {
 
  AppUpdate get update;/// The store page could not be opened: the action reads "Try again"
-/// (BRQ-01 A24).
  bool get storeFailed;
 /// Create a copy of AppUpdateState
 /// with the given fields replaced by the non-null parameter values.
@@ -259,7 +258,6 @@ class _AppUpdateState implements AppUpdateState {
 
 @override@JsonKey() final  AppUpdate update;
 /// The store page could not be opened: the action reads "Try again"
-/// (BRQ-01 A24).
 @override@JsonKey() final  bool storeFailed;
 
 /// Create a copy of AppUpdateState

@@ -15,7 +15,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// The `ApiClientFactory` of the app that remembers which handlers are still
 /// registered on it.
 class _RecordingFactory extends ApiClientFactory {
-  _RecordingFactory({required super.tokenStorage, required super.talker});
+  _RecordingFactory({required super.tokenStorage, required super.talker})
+    : super(
+        refresher: SampleSessionRefresher(),
+        errors: const SampleApiErrorInterpreter(),
+      );
 
   final Set<Object> live = {};
 
@@ -64,7 +68,7 @@ class _RecordingFactory extends ApiClientFactory {
   }
 }
 
-/// The app goes away (story 3-2, R9): its scopes dispose their coordinators
+/// The app goes away: its scopes dispose their coordinators
 /// before the `UserBloc` and the router close, so nothing is left running,
 /// registered or thrown, whatever the app was doing.
 void main() {

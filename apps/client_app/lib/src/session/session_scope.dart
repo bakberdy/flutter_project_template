@@ -15,7 +15,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The session of the app (BRQ-01 S2, S8, A18, A19): creates, starts and
+/// The session of the app: creates, starts and
 /// disposes what reacts to the user signing in, out or losing the session,
 /// and provides what screens read from the context.
 ///
@@ -66,7 +66,7 @@ class _SessionScopeState extends State<SessionScope> {
   );
 
   /// A requested deletion ends the session on the server, so the tokens go,
-  /// the flow closes and the deletion-pending state shows (BRQ-01 A19).
+  /// the flow closes and the deletion-pending state shows.
   late final AccountDeletionHandler _accountDeletion =
       AppAccountDeletionHandler(
         clearTokens: () async {
@@ -94,7 +94,7 @@ class _SessionScopeState extends State<SessionScope> {
     _sessionEnd.bind(_apiClientFactory);
     _accountState.bind(_apiClientFactory);
     _userBloc.add(const UserEvent.refreshUser());
-    // A link of a cold start opens once the user is known (Story 103.8).
+    // A link of a cold start opens once the user is known.
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => unawaited(_markLinksReady()),
     );

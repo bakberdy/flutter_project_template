@@ -15,7 +15,7 @@ internal unless exported.
 Every remote data source is a Dart interface in a feature's
 `data/datasources/`. Its comments say what a real implementation must do,
 return and throw. Each interface has a `Sample<Name>` next to it that
-implements it on an in-memory account (`SampleAccountState`), so the module
+implements it on an in-memory account (`SampleAccountState`, which follows the signed-in `SampleIdentity` of `SampleWorld` in `core`; the module lists its interfaces in `clientProfileRemoteDataSources`), so the module
 runs without a server. Replace a sample by registering your own class under
 the interface type.
 

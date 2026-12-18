@@ -31,7 +31,6 @@ export 'src/common/display/ds_auth_hero_art.dart';
 export 'src/common/display/ds_avatar.dart';
 export 'src/common/display/ds_avatar_stack.dart';
 export 'src/common/display/ds_badge.dart';
-export 'src/common/display/ds_cover_art.dart';
 export 'src/common/display/ds_gallery.dart';
 export 'src/common/display/ds_gallery_image.dart';
 export 'src/common/display/ds_image.dart';

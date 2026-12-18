@@ -25,7 +25,7 @@ import 'package:client_test_support/src/client_auth/fake_store_opener.dart';
 import 'package:client_test_support/src/client_auth/sample_viewer_bridge.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_aware_get_it_helper.dart';
-import 'package:core/core.dart' show DeviceInfoService;
+import 'package:core/core.dart' show DeviceInfoService, SampleWorld;
 import 'package:get_it/get_it.dart';
 
 export 'package:client_auth/src/common/data/datasources/sample_legal_document_text_data_source.dart';
@@ -62,7 +62,7 @@ Future<void> registerClientAuthFakes(GetIt sl) async {
   // The plugins behind the device label answer nothing in a test.
   await registerFake<DeviceInfoService>(sl, FakeDeviceInfoService());
 
-  final accounts = SampleAccounts();
+  final accounts = SampleAccounts(sl<SampleWorld>());
   SampleViewerBridge(session, accounts);
   sl.registerSingleton<SampleAccounts>(accounts);
   final catalog = SampleConsentCatalog();

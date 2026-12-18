@@ -28,7 +28,6 @@ void main() {
   }) => User(
     id: 'user-1',
     email: '',
-    role: UserRole.user,
     status: status,
     isVerified: true,
     createdAt: DateTime.utc(2026),
@@ -69,7 +68,6 @@ void main() {
     status: UserStatus.suspended,
     reason: 'Spam',
     blockedUntil: DateTime.utc(2026, 12, 12),
-    appealCaseId: 'case-1',
   );
 
   AccountRestrictionReport report({required bool blockedOperation}) =>
@@ -77,7 +75,6 @@ void main() {
         banned: false,
         blockedUntil: DateTime.utc(2026, 12, 12),
         statusReason: 'Spam',
-        appealCaseId: 'case-1',
         blockedOperation: blockedOperation,
       );
 
@@ -247,7 +244,12 @@ void main() {
     when(tokens.getAccessToken).thenAnswer((_) async => 'access');
     when(tokens.getRefreshToken).thenAnswer((_) async => 'refresh');
     when(tokens.containsRefreshToken).thenAnswer((_) async => true);
-    final factory = ApiClientFactory(tokenStorage: tokens, talker: Talker());
+    final factory = ApiClientFactory(
+      tokenStorage: tokens,
+      talker: Talker(),
+      refresher: SampleSessionRefresher(),
+      errors: const SampleApiErrorInterpreter(),
+    );
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
     server.listen((request) async {
@@ -260,9 +262,9 @@ void main() {
             'message': 'Suspended',
             'code': 403,
             'details': {
-              'status_code': 403,
-              'error_code': 'ACCOUNT_SUSPENDED',
-              'status_reason': 'Spam',
+              'statusCode': 403,
+              'errorCode': 'ACCOUNT_SUSPENDED',
+              'statusReason': 'Spam',
             },
           }),
         );

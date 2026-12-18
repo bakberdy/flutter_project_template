@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/fake_illustration.dart';
 import '../actions/support/action_harness.dart';
 
-const _title = 'Пока нет встреч';
+const _title = 'Пока нет записей';
 const _description = 'Попробуй изменить дату или выбрать другие категории.';
 const _details = 'Дополнительная информация';
 const _primary = 'Повторить';

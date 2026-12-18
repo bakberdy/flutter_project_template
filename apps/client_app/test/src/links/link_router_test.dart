@@ -73,7 +73,7 @@ void main() {
         'https://example.test/e/',
         'https://example.test/e/a/b',
         'https://example.test/e/a%20b',
-        'https://example.test/ru/almaty',
+        'https://example.test/ru/about',
         'https://example.test/',
         'http://example.test/e/a',
         'https://other.kz/e/a',
@@ -162,7 +162,7 @@ void main() {
       IncomingLinks(router: _router(), open: opened.add)
         ..markReady()
         ..observe(Uri.parse('/home/profile'))
-        ..observe(Uri.parse('https://example.test/ru/almaty'))
+        ..observe(Uri.parse('https://example.test/ru/about'))
         ..observe(Uri.parse('https://example.test/e/c'));
       expect(opened, [_itemPath('c')]);
     });

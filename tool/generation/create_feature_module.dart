@@ -244,6 +244,7 @@ header: "// ignore_for_file: deprecated_member_use"
 library;
 
 export 'gen/l10n/${moduleName}_localizations.dart';
+export 'src/common/config/di/${moduleName}_data_sources.dart';
 export 'src/common/config/di/${moduleName}_di.dart';
 export 'src/common/config/di/${moduleName}_di.module.dart';
 ''',
@@ -359,6 +360,22 @@ void _createFeatureSlice({
 abstract interface class ${feature}DataSource {
   Future<List<String>> loadItems();
 }
+''',
+  );
+  final listName =
+      '${_toPascalCase(moduleName).substring(0, 1).toLowerCase()}'
+      '${_toPascalCase(moduleName).substring(1)}RemoteDataSources';
+  _write(
+    moduleDirectory,
+    'lib/src/common/config/di/${moduleName}_data_sources.dart',
+    '''
+import '$import/data/datasources/${featureName}_data_source.dart';
+
+/// The data source interfaces of this module that have a sample behind them.
+/// The app adds this list to `appRemoteDataSources` (`apps/client_app/lib/di/di.dart`),
+/// so a production build refuses to start while one of them is still answered
+/// by a `SampleDataSource`. Add every new data source interface here.
+const $listName = <Type>[${feature}DataSource];
 ''',
   );
   _write(

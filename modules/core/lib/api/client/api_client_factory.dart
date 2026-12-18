@@ -3,10 +3,21 @@
 part of 'api_client.dart';
 
 class ApiClientFactory {
-  ApiClientFactory({required this.tokenStorage, required this.talker});
+  ApiClientFactory({
+    required this.tokenStorage,
+    required this.talker,
+    required this.refresher,
+    required this.errors,
+  });
 
   final TokenStorage tokenStorage;
   final Talker talker;
+
+  /// Rotates the tokens of a protected client.
+  final SessionRefresher refresher;
+
+  /// Reads the error answers of the backend.
+  final ApiErrorInterpreter errors;
   final List<ApiRequestHeadersProvider> _headersProviders = [];
   Future<void> Function()? _unauthorizedHandler;
   Future<void> Function(SessionEndReason reason)? _sessionEndHandler;
@@ -20,8 +31,8 @@ class ApiClientFactory {
     _headersProviders.add(provider);
   }
 
-  /// Called when the session ended, with the reason (Story 101.5); it sees
-  /// the same endings as [registerUnauthorizedHandler].
+  /// Called when the session ended, with the reason; it sees the same endings
+  /// as [registerUnauthorizedHandler].
   void registerSessionEndHandler(
     Future<void> Function(SessionEndReason reason) handler,
   ) {
@@ -37,7 +48,7 @@ class ApiClientFactory {
   }
 
   /// Called when an answer shows the account is restricted or pending
-  /// deletion (Story 101.6).
+  /// deletion.
   void registerAccountStateHandler(
     Future<void> Function(AccountStateReport report) handler,
   ) {
@@ -52,9 +63,9 @@ class ApiClientFactory {
     }
   }
 
-  /// Called when the service answers that it is unavailable (HTTP 502, 504,
-  /// or 503 other than a single `DEPENDENCY_UNAVAILABLE`), the signal of
-  /// planned maintenance (Story 101.9, D4). The request still fails.
+  /// Called when an answer shows the whole service is unavailable (see
+  /// [ApiErrorInterpreter.isServiceUnavailable]), the signal of planned
+  /// maintenance. The request still fails.
   void registerServiceUnavailableHandler(void Function() handler) {
     _serviceUnavailableHandler = handler;
   }
@@ -90,9 +101,11 @@ class ApiClientFactory {
         AuthTokenRefresher(
           refreshDio,
           tokenStorage,
+          refresher,
           onAccountState: _notifyAccountState,
         ),
         tokenStorage,
+        errors,
         onUnauthorized: _notifyUnauthorized,
         onAccountState: _notifyAccountState,
       ),
@@ -149,7 +162,11 @@ class ApiClientFactory {
     dio.interceptors.add(
       InterceptorsWrapper(
         onError: (error, handler) {
-          if (isServiceUnavailable(error)) _serviceUnavailableHandler?.call();
+          final response = error.response;
+          if (response != null &&
+              errors.isServiceUnavailable(response.toApiResponse())) {
+            _serviceUnavailableHandler?.call();
+          }
           handler.next(error);
         },
       ),
@@ -167,18 +184,4 @@ class ApiClientFactory {
 
     return dio;
   }
-}
-
-/// The answer says the whole service is unavailable: 502, 504, or 503 that
-/// is not the `DEPENDENCY_UNAVAILABLE` of one dependency (a media service,
-/// say), which is no maintenance.
-@visibleForTesting
-bool isServiceUnavailable(DioException error) {
-  final response = error.response;
-  final status = response?.statusCode;
-  if (status == 502 || status == 504) return true;
-  if (status != 503) return false;
-  final data = response?.data;
-  final details = data is Map ? data['details'] : null;
-  return !(details is Map && details['error_code'] == 'DEPENDENCY_UNAVAILABLE');
 }

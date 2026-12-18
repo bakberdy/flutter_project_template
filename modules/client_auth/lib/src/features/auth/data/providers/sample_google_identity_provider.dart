@@ -1,4 +1,3 @@
-import 'package:client_auth/src/common/data/sample/sample_behavior.dart';
 import 'package:client_auth/src/features/auth/domain/entities/identity_provider.dart';
 import 'package:client_auth/src/features/auth/domain/failures/provider_sign_in_failure.dart';
 import 'package:client_auth/src/features/auth/domain/providers/google_identity_provider.dart';
@@ -12,7 +11,7 @@ class SampleGoogleIdentityProvider
     implements GoogleIdentityProvider, SampleDataSource {
   static const requestIdTokenOp = 'google_identity.request_id_token';
 
-  final SampleBehavior behavior = SampleBehavior();
+  final SampleCalls behavior = SampleCalls();
 
   /// Whether the button is offered.
   bool available = true;

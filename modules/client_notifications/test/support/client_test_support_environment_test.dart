@@ -56,14 +56,12 @@ void main() {
         ClientViewer.suspended(
           reason: 'Spam',
           blockedUntil: until,
-          appealCaseId: 'case-1',
         ),
       );
       final user = shell.userBloc.state.user;
       expect(user?.status, UserStatus.suspended);
       expect(user?.restriction?.reason, 'Spam');
       expect(user?.restriction?.blockedUntil, until);
-      expect(user?.restriction?.appealCaseId, 'case-1');
     });
 
     testWidgets('a banned, a deletion-pending and a deleted account', (

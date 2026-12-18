@@ -26,7 +26,7 @@ void main() {
       kotlinFile,
       RegExp(r'MethodChannel\([^"]*"([^"]+)"\)'),
     );
-    final swift = channelIn(swiftFile, RegExp(r'name: "([^"]+)"'));
+    final swift = channelIn(swiftFile, RegExp('name: "([^"]+)"'));
 
     expect(dart, isNotEmpty);
     expect(kotlin, dart);

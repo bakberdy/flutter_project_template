@@ -1,10 +1,10 @@
 import 'package:client_app/src/links/link_router.dart';
 
 /// Receives the links the platform delivers and opens them once the app is
-/// ready (Story 103.8): a link of a cold start arrives before the user is
+/// ready: a link of a cold start arrives before the user is
 /// known, so it is held and opened after [markReady]; a later link replaces
 /// a held one. A link is opened at most once and a failure never reaches
-/// the router. The screen of a tapped push (Story 110.2) goes the same way
+/// the router. The screen of a tapped push goes the same way
 /// through [open].
 class IncomingLinks {
   IncomingLinks({

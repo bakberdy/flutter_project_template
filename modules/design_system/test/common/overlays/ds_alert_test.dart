@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/package_assets.dart';
 import 'overlay_harness.dart';
 
-const _title = 'Удалить встречу?';
-const _text = 'Участники получат уведомление об отмене.';
+const _title = 'Удалить запись?';
+const _text = 'Все получат уведомление об отмене.';
 
 DsOverlayAction<bool> _confirm({bool destructive = false}) =>
     DsOverlayAction(label: 'Удалить', value: true, destructive: destructive);

@@ -57,7 +57,6 @@ extension on AccountRecord {
   User toUser() => User(
     id: userId,
     email: '',
-    role: UserRole.user,
     status: status,
     isVerified: phoneVerified,
     createdAt: createdAt,

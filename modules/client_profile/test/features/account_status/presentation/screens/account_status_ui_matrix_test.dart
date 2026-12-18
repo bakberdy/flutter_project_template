@@ -127,55 +127,46 @@ Finder _button(String label) => find.widgetWithText(DsButton, label);
 final _matrix = <ShownWhen<ClientViewer>>[
   ShownWhen(
     'the suspended title',
-    brq: 'Account states',
     when: _suspended,
     finder: () => find.text(_en.accountRestrictedSuspendedTitle),
   ),
   ShownWhen(
     'the banned title',
-    brq: 'Account states',
     when: _banned,
     finder: () => find.text(_en.accountRestrictedBannedTitle),
   ),
   ShownWhen(
     'the neutral message, whatever the reason was',
-    brq: 'Account states',
     when: _restricted,
     finder: () => find.text(_en.accountRestrictedMessage),
   ),
   ShownWhen(
     'the end date of a suspension',
-    brq: 'Account states',
     when: {_suspendedDetailed},
     finder: () => find.text(_en.accountRestrictedUntil(_until)),
   ),
   ShownWhen(
     'Sign out',
-    brq: 'Account states (a restricted session offers Sign out)',
     when: {..._restricted, _deletionPending, _deleted},
     finder: () => _button(_en.accountRestrictedSignOut),
   ),
   ShownWhen(
     'Check again',
-    brq: 'Account states',
     when: _restricted,
     finder: () => _button(_en.accountRestrictedCheckAgain),
   ),
   ShownWhen(
     'the deletion-pending title',
-    brq: 'Account states',
     when: {_deletionPending},
     finder: () => find.text(_en.userDeletionRequestedTitle),
   ),
   ShownWhen(
     'the deleted title',
-    brq: 'Account states',
     when: {_deleted},
     finder: () => find.text(_en.userDeletedTitle),
   ),
   ShownWhen(
     'no full-screen state at all',
-    brq: 'Account states',
     when: {_guest, _active, _unverifiedPhone},
     finder: () => find.byKey(const Key('main-shell')),
   ),

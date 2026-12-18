@@ -16,7 +16,7 @@ enum DsAvatarSize {
   /// 40: list rows and EventCard.
   medium(DsSize.avatar40, DsSize.avatarIconMedium),
 
-  /// 56: participant header.
+  /// 56: profile header.
   large(DsSize.avatar56, DsSize.avatarIconLarge),
 
   /// 80: the main profile avatar.

@@ -3,7 +3,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 
 /// Tells the tab roots of the main navigation that the active tab was
-/// tapped again (BRQ-01 R18: re-tap scrolls the tab to its top).
+/// tapped again.
 ///
 /// The shell creates it, provides it with [MainTabReselectionScope] and
 /// calls [reselect]; a tab root reacts through [MainTabScrollToTop].

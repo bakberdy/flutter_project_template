@@ -2,6 +2,7 @@ import 'package:client_profile/src/features/profile_photos/data/datasources/prof
 import 'package:client_profile/src/features/profile_photos/data/repositories/profile_photos_repository_impl.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,13 +28,14 @@ DioException _rejected(int status, String code) {
       data: <String, dynamic>{
         'message': 'x',
         'code': status,
-        'details': <String, dynamic>{'status_code': status, 'error_code': code},
+        'details': <String, dynamic>{'statusCode': status, 'errorCode': code},
       },
     ),
   );
 }
 
 void main() {
+  setUp(useSampleApiErrors);
   setUpAll(() => registerFallbackValue(_file));
 
   late _MockRemote remote;

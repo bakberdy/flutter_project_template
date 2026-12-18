@@ -49,11 +49,10 @@ default).
 | Viewer | Code |
 |---|---|
 | guest | `ClientViewer.guest` (no tokens, no current user) |
-| signed in, active, phone verified, both risk acknowledgments given | `const ClientViewer.signedIn()` |
+| signed in, active, phone verified | `const ClientViewer.signedIn()` |
 | phone not verified | `ClientViewer.signedIn(phoneVerified: false)` |
-| risk acknowledgment not given | `ClientViewer.signedIn(participantRiskAcknowledged: false)` / `organizerRiskAcknowledged: false` |
-| suspended | `ClientViewer.suspended(reason:, blockedUntil:, appealCaseId:)` |
-| banned | `ClientViewer.banned(reason:, appealCaseId:)` |
+| suspended | `ClientViewer.suspended(reason:, blockedUntil:)` |
+| banned | `ClientViewer.banned(reason:)` |
 | deletion pending | `ClientViewer.deletionPending(dueOn: DateTime(...))` |
 | deleted | `ClientViewer.deleted()` |
 
@@ -68,12 +67,10 @@ default).
   set of a `ShownWhen` without `const`.
 - How the viewer reaches the app (nothing is mocked): `setViewer` writes or
   clears the refresh token in the real `TokenStorage`; the fake
-  `UserProfileRemoteDataSource` (`GET /v1/users/me`) answers with the account
+  `UserProfileRemoteDataSource` (its current-user request) answers with the account
   status and phone; the real `GetCurrentUserUseCase` and `UserBloc` turn that
   into the `User` every screen reads; for a restricted viewer the real
-  `AccountRestrictionHolder` holds the reason, end date and appeal case; the
-  fake `RiskAcknowledgmentRemoteDataSource` answers the acknowledgment state
-  (accepting flips it on the viewer). After `setViewer` on a pumped screen call
+  `AccountRestrictionHolder` holds the reason and the end date. After `setViewer` on a pumped screen call
   `await shell.refreshViewer(tester)`.
 - Fakes that play a server rule ("a guest gets 401") read
   `sl<ClientViewerSession>().viewer` when they answer.
@@ -83,8 +80,8 @@ default).
 ```dart
 final shell = await pumpClientRoutes(
   tester,
-  routes: clientEventsPublicRoutes,   // the module's real route list
-  path: '/event/e-1',                 // an absolute path, as ClientEventsPaths builds it
+  routes: clientProfilePublicRoutes,  // the module's real route list
+  path: ClientProfilePaths.dataExport,  // an absolute path, as the module's paths class builds it
   locale: const Locale('ru'),         // en (default), ru, kk
   size: clientPhoneSize,              // 360 x 800; clientNarrowPhoneSize is 320 x 640
   textScale: 1.0,                     // 2.0 is 200 %
@@ -96,7 +93,7 @@ It provides above the router what `app.dart` provides to screens: the real
 `UserBloc` (loaded), `LocaleBloc`, `ThemeBloc`, `CoreNavigationBloc`;
 `CurrentUserReader`; `PendingIntentWriter` and `AccountDeletionHandler`
 (recording); an empty `PendingActionRegistry`;
-`MainTabReselection`; the real `PhoneVerificationGate` and `BeforeFirstJoinGate`
+`MainTabReselection`; the real `PhoneVerificationGate`
 over the fakes. It settles with timed pumps (1 s of fake time) and returns the
 handle:
 
@@ -106,8 +103,7 @@ handle:
 | `signInRequested`, `registrationRequested`, `authWallRequested`, `authRequests` | the sign-in or registration paths a screen opened (`/sign-in?mode=…`, `/sign-up`); the shell answers them without opening a page |
 | `pendingIntents` | what screens wrote before asking for sign-in |
 | `phoneVerificationPrompts`, `phoneVerificationAnswer` | prompts shown; answer `true` (default: verified, the viewer's phone becomes verified), `false` (cancelled), `null` (dismissed) |
-| `riskAcknowledgmentPrompts`, `riskAcknowledgmentAnswer` | kinds asked; answer `true` (default: accepted, the viewer's acknowledgment becomes current), `false`, `null` |
-| `beforeFirstJoinGate`, `phoneVerificationGate` | the gates screens read from the context, callable from a test |
+| `phoneVerificationGate` | the gate screens read from the context, callable from a test |
 | `deletionsRequested` | dates the delete-account flow handed to the shell |
 | `pendingActions` | register a handler to test a resume |
 | `userBloc`, `coreNavigation`, `root`, `tabReselection` | the real bloc, the real root router (e.g. `shell.root.pushPath(...)`), the tab-reselect signal |
@@ -136,10 +132,10 @@ final app = await pumpClientApp(
   size: clientAppPhoneSize,        // 360 x 800
   textScale: 1.0,
   onboarding: false,               // true: the guest onboarding shows
-  initialLink: '/events/e-1',      // a cold start from a link
+  initialLink: '/ru/about',      // a cold start from a link
   seed: (env) async {},            // seed the fakes before the first frame
 );
-await app.open('/profiles/u-2');   // pushPath, then settle
+await app.open(ClientProfilePaths.dataExport);   // pushPath, then settle
 app.shows(AuthWrapperRoute.name);  // on the active route chain?
 app.rootStack;                     // names of the root stack, bottom first
 app.topRoute;                      // topmost route of the root stack
@@ -160,14 +156,14 @@ calls.hold(op);                    // the next calls wait
 calls.release(op);
 calls.calls(op);                   // how many requests reached the fake
 calls.totalCalls;                  // all operations together: "nothing was sent"
-calls.failNext(op, statusCode: 409, errorCode: 'EVENT_FULL', times: 1);
+calls.failNext(op, statusCode: 409, errorCode: 'NAME_TAKEN', times: 1);
 calls.failNextOffline(op);         // Dio connection error → NoConnectionFailure
 calls.failNextTimeout(op);         // Dio receive timeout → TimeoutFailure
 calls.failNextWith(op, dioException);
 ```
 
 `failNext` also takes `type` (`FailureType`), `retryAt`, `blockedUntil`,
-`attemptsLeft`, `statusReason`, `appealCaseId`, `deletionDueOn`, `fieldErrors`:
+`attemptsLeft`, `statusReason`, `deletionDueOn`, `fieldErrors`:
 the backend error envelope the real mapping (`ExceptionX.toFailure`) reads.
 `fakeClientApiError(...)`, `fakeClientOfflineError()` and
 `fakeClientTimeoutError()` build the `DioException` itself (use them inside a
@@ -178,9 +174,9 @@ fake that throws on its own rule).
 ```dart
 await expectActionLoadsOnItsButton(
   tester,
-  button: find.byKey(const Key('join')),   // exactly one loading-capable widget
-  operation: FakeEventRemoteDataSource.joinOp,
-  failWith: (statusCode: 409, errorCode: 'EVENT_FULL'),  // omit for success
+  button: find.byKey(const Key('save')),   // exactly one loading-capable widget
+  operation: SampleDataExportRemoteDataSource.requestOp,
+  failWith: (statusCode: 409, errorCode: 'NAME_TAKEN'),  // omit for success
 );
 ```
 
@@ -202,8 +198,8 @@ and a loading `DsGallery`. `settleClient(tester)` is the timed pump (never
 
 ```dart
 final matrix = <ShownWhen<ClientViewer>>[
-  ShownWhen('Join button', brq: 'BRQ-05 S2, AC-3',
-      when: {member}, finder: () => find.byKey(const Key('join'))),
+  ShownWhen('Save button',
+      when: {member}, finder: () => find.byKey(const Key('save'))),
 ];
 expectShownWhen(matrix, viewer);   // present for `when`, absent from the tree otherwise
 ```
@@ -214,8 +210,8 @@ of both.
 ### Layout matrix
 
 ```dart
-testClientLayouts('event page', (tester, layout) async {
-  await layout.pump(tester, routes: clientEventsPublicRoutes, path: '/event/e-1');
+testClientLayouts('data export page', (tester, layout) async {
+  await layout.pump(tester, routes: clientProfilePublicRoutes, path: ClientProfilePaths.dataExport);
 });
 ```
 
@@ -271,8 +267,8 @@ class FakeSomeRemoteDataSource implements SomeRemoteDataSource {
   `static const <method>Op = '<feature>.<method>'`.
 - **`enter(op)` first thing in each method**, before any rule, so hold, count and
   failure injection work for every operation.
-- **Play the server's rules** from the BRQ and the OpenAPI contract (statuses,
-  `error_code`s, who is let in), and throw `fakeClientApiError` for them: the
+- **Play the server's rules** from the rules of your backend (statuses,
+  error codes, who is let in), and throw `fakeClientApiError` for them: the
   real failure mapping and the screen branch on `errorCode`.
 - **Seeding:** a method or constructor argument per state the UI tells apart
   (every object status), reachable from a test through

@@ -1,4 +1,3 @@
-import 'package:client_auth/src/common/data/sample/sample_behavior.dart';
 import 'package:client_auth/src/common/data/sample/sample_consent_catalog.dart';
 import 'package:client_auth/src/features/registration/data/datasources/legal_documents_remote_data_source.dart';
 import 'package:client_auth/src/features/registration/data/models/consent_model.dart';
@@ -15,7 +14,7 @@ class SampleLegalDocumentsDataSource
   static const listConsentsOp = 'legal_documents.list_consents';
 
   final SampleConsentCatalog catalog;
-  final SampleBehavior behavior = SampleBehavior();
+  final SampleCalls behavior = SampleCalls();
 
   /// The language codes the app asked in, oldest first.
   final List<String> askedLanguages = [];

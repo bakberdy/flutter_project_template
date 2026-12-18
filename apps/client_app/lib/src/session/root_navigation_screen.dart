@@ -8,8 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The declarative root stack: the session decides the screen (BRQ-01 R18,
-/// AC21). It never holds the sign-in flow or the registration; those are
+/// The declarative root stack: the session decides the screen . It never holds the sign-in flow or the registration; those are
 /// routes of the root router above it. A user appearing closes a deletion
 /// notice that is still open.
 @RoutePage()

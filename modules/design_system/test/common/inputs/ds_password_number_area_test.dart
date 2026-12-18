@@ -78,7 +78,7 @@ void main() {
       await pumpField(
         tester,
         DsNumberField(
-          label: 'Participants',
+          label: 'Quantity',
           value: value,
           min: 2,
           max: 50,
@@ -146,7 +146,7 @@ void main() {
       expect(value.width, greaterThanOrEqualTo(32));
       expect(value.left - tester.getTopRight(decrement).dx, 4);
       expect(tester.getTopLeft(increment).dx - value.right, 4);
-      final labelRight = tester.getTopRight(find.text('Participants')).dx;
+      final labelRight = tester.getTopRight(find.text('Quantity')).dx;
       expect(
         tester.getTopLeft(decrement).dx - labelRight,
         greaterThanOrEqualTo(16),
@@ -155,13 +155,13 @@ void main() {
 
     testWidgets('one adjustable semantics node', (tester) async {
       final changes = await pumpNumber(tester, value: 4);
-      final node = tester.getSemantics(find.bySemanticsLabel('Participants'));
+      final node = tester.getSemantics(find.bySemanticsLabel('Quantity'));
       final data = node.getSemanticsData();
       expect(data.value, '4');
       expect(data.increasedValue, '6');
       expect(data.decreasedValue, '2');
       tester.semantics.performAction(
-        find.semantics.byLabel('Participants'),
+        find.semantics.byLabel('Quantity'),
         SemanticsAction.increase,
       );
       expect(changes, [6]);
@@ -173,7 +173,7 @@ void main() {
     test('a value outside min…max is rejected', () {
       expect(
         () => DsNumberField(
-          label: 'Participants',
+          label: 'Quantity',
           value: 60,
           max: 50,
           onChanged: null,

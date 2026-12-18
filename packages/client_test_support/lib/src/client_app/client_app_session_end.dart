@@ -23,18 +23,15 @@ Future<void> endSessionThroughTheApp(
   sl<ClientViewerSession>().viewer = ClientViewer.guest;
   final adapter = SessionEndHttpAdapter(errorCode);
   for (final name in const ['protectedApiClient', 'publicApiClient']) {
-    sl<ApiClient>(instanceName: name).createGeneratedClient<void>(
-      (dio) => dio.httpClientAdapter = adapter,
-    );
+    sl<ApiClient>(instanceName: name).dio.httpClientAdapter = adapter;
   }
   final protected = sl<ApiClient>(instanceName: 'protectedApiClient');
   await tester.runAsync(() async {
     await Future.wait([
       for (var i = 0; i < requests; i++)
-        protected
-            .createGeneratedClient<Future<void>>(
-              (dio) => dio.post<Object?>('/v1/auth/refresh').then((_) {}),
-            )
+        protected.dio
+            .post<Object?>('/session/refresh')
+            .then((_) {})
             .catchError((Object _) {}),
     ]);
   });

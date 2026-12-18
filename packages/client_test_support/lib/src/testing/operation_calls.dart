@@ -1,15 +1,12 @@
-// The sample switches live in the module's src/.
-// ignore_for_file: implementation_imports
-
-import 'package:client_auth/src/common/data/sample/sample_behavior.dart';
 import 'package:client_test_support/src/testing/fake_call_control.dart';
+import 'package:core/core.dart' show SampleCalls;
 
 /// The call switches of one operation: a sample's own, or the shared ones of
 /// the fakes.
 class OperationCalls {
   OperationCalls(this._sample);
 
-  final SampleBehavior? _sample;
+  final SampleCalls? _sample;
 
   int calls(String operation) =>
       _sample?.calls(operation) ?? FakeCallControl.instance.calls(operation);

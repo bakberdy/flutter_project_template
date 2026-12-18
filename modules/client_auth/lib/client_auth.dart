@@ -1,9 +1,13 @@
 library;
 
 export 'gen/l10n/client_auth_localizations.dart';
+export 'src/common/config/di/client_auth_data_sources.dart';
 export 'src/common/config/di/client_auth_di.dart';
 export 'src/common/config/di/client_auth_di.module.dart';
 export 'src/common/config/router/client_auth_router.dart';
+export 'src/features/app_update/data/datasources/app_config_remote_data_source.dart';
+export 'src/features/app_update/data/datasources/http_app_config_remote_data_source.dart';
+export 'src/features/app_update/data/models/app_config_model.dart';
 export 'src/features/app_update/domain/entities/app_update.dart';
 export 'src/features/app_update/domain/entities/maintenance_notice.dart';
 export 'src/features/app_update/domain/entities/maintenance_window.dart';

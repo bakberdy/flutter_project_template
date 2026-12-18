@@ -1,7 +1,6 @@
 import 'package:shared/src/features/auth/domain/entities/account_restriction.dart';
 
-/// Keeps the details of the current account restriction in memory (Story
-/// 101.6, D2).
+/// Keeps the details of the current account restriction in memory.
 ///
 /// The details come from the places the contract delivers them: the
 /// `account_restriction` of a sign-in or refresh response and the

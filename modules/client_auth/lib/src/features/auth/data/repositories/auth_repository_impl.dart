@@ -129,7 +129,6 @@ class AuthRepositoryImpl implements AuthRepository {
                     },
                     reason: restriction.reason,
                     blockedUntil: restriction.blockedUntil,
-                    appealCaseId: restriction.appealCaseId,
                   ),
           ),
         );

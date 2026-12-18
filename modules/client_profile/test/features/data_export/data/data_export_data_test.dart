@@ -3,6 +3,7 @@ import 'package:client_profile/src/features/data_export/data/datasources/data_ex
 import 'package:client_profile/src/features/data_export/data/models/data_export_record.dart';
 import 'package:client_profile/src/features/data_export/data/repositories/data_export_repository_impl.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
@@ -38,13 +39,14 @@ DioException _backend(int status, String code) {
       data: <String, dynamic>{
         'message': 'x',
         'code': status,
-        'details': <String, dynamic>{'status_code': status, 'error_code': code},
+        'details': <String, dynamic>{'statusCode': status, 'errorCode': code},
       },
     ),
   );
 }
 
 void main() {
+  setUp(useSampleApiErrors);
   late _MockRemote remote;
   late _MockStore store;
   late DataExportRepositoryImpl repository;

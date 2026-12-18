@@ -8,15 +8,13 @@ import 'package:shared/shared.dart';
 /// alone and never holds the sign-in flow or the registration: those are
 /// routes of the root router above it (`ClientAuthPaths.signIn`, `signUp`).
 ///
-/// A guest (a confirmed empty session) lands on the main shell (BRQ-01
-/// R18, S11, AC21). A failed session without a user keeps the splash, and so
+/// A guest (a confirmed empty session) lands on the main shell. A failed session without a user keeps the splash, and so
 /// does a loading one, unless the last settled state was a confirmed guest
 /// ([lastSettledWasGuest]): then the shell stays, with its selected tab,
 /// while the session reloads (after a sign-in, for example).
 ///
 /// A suspended or banned user sees the restricted state, a user with a
-/// deletion request or a deleted one the deletion state (BRQ-01 A19, Story
-/// 101.6). A guest who meets a pending deletion sees the notice, a route of
+/// deletion request or a deleted one the deletion state. A guest who meets a pending deletion sees the notice, a route of
 /// the root router (`ClientProfilePaths.deletionNotice`), not part of this
 /// stack.
 List<PageRouteInfo<dynamic>> clientRoutesForUserState(

@@ -22,7 +22,6 @@ class _MockClear extends Mock implements ClearPendingIntentUseCase {}
 User _user({UserStatus status = UserStatus.active}) => User(
   id: 'user-1',
   email: 'user@example.com',
-  role: UserRole.user,
   status: status,
   isVerified: true,
   createdAt: DateTime.utc(2026),

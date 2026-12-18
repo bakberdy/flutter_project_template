@@ -1,7 +1,5 @@
 import 'package:client_auth/src/common/data/datasources/legal_document_text_remote_data_source.dart';
 import 'package:client_auth/src/common/data/models/legal_document_text_model.dart';
-import 'package:client_auth/src/common/data/sample/sample_api_error.dart';
-import 'package:client_auth/src/common/data/sample/sample_behavior.dart';
 import 'package:client_auth/src/common/data/sample/sample_consent_catalog.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
@@ -17,7 +15,7 @@ class SampleLegalDocumentTextDataSource
   static const getCurrentOp = 'legal_document_text.get_current';
 
   final SampleConsentCatalog _catalog;
-  final SampleBehavior behavior = SampleBehavior();
+  final SampleCalls behavior = SampleCalls();
 
   /// The ids asked for, oldest first.
   final List<String> askedIds = [];
@@ -45,9 +43,7 @@ class SampleLegalDocumentTextDataSource
         .where((consent) => consent.id == documentId)
         .firstOrNull;
     if (consent == null) {
-      throw sampleApiError(
-        path: '/sample/legal-documents/$documentId',
-        method: 'GET',
+      throw SampleCalls.backendError(
         statusCode: 404,
         errorCode: 'LEGAL_DOCUMENT_NOT_FOUND',
       );

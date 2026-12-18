@@ -4,8 +4,8 @@ import 'package:client_profile/src/features/profile/data/datasources/user_profil
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
-/// Answers with the sample account. Its status can be switched to a
-/// restricted or deleted one through [SampleAccountState].
+/// Answers with the sample account, the person who signed in. Its status can
+/// be switched to a restricted or deleted one through [SampleAccountState].
 @Singleton(as: UserProfileRemoteDataSource)
 class SampleUserProfileRemoteDataSource
     implements UserProfileRemoteDataSource, SampleDataSource {
@@ -31,5 +31,8 @@ class SampleUserProfileRemoteDataSource
   }
 
   @override
-  Future<void> logOut() => _behavior.enter(logOutOp);
+  Future<void> logOut() async {
+    await _behavior.enter(logOutOp);
+    _account.signOut();
+  }
 }

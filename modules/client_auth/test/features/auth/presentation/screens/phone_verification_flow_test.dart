@@ -91,7 +91,6 @@ void main() {
     harness.user = User(
       id: 'user-a',
       email: '',
-      role: UserRole.user,
       status: UserStatus.active,
       isVerified: true,
       createdAt: DateTime.utc(2026, 11),

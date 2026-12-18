@@ -3,12 +3,12 @@ import 'dart:io';
 import 'package:core/core.dart' show FailureType;
 import 'package:dio/dio.dart';
 
-/// What the generated `/v1` clients and `ApiClient` throw for an error
-/// status: a bad-response `DioException` whose body is the backend error
-/// envelope (`message`, `code`, `details`). `ExceptionX.toFailure` of
-/// `modules/core` turns it into a `BackendFailure` carrying [statusCode],
-/// [errorCode] and the optional context values, which is what the screens
-/// read (`failure.details?.errorCode`).
+/// What a Dio-based data source and `ApiClient` throw for an error status: a
+/// bad-response `DioException` whose body is the envelope
+/// `SampleApiErrorInterpreter` reads (`message`, `code`, `details`).
+/// `ExceptionX.toFailure` of `modules/core` turns it into a `BackendFailure`
+/// carrying [statusCode], [errorCode] and the optional context values, which
+/// is what the screens read (`failure.details?.errorCode`).
 DioException fakeClientApiError({
   required String path,
   int statusCode = 500,
@@ -19,10 +19,8 @@ DioException fakeClientApiError({
   DateTime? retryAt,
   DateTime? blockedUntil,
   int? attemptsLeft,
-  String? offer,
   DateTime? deletionDueOn,
   String? statusReason,
-  String? appealCaseId,
   List<({String field, String message})>? fieldErrors,
 }) {
   final request = RequestOptions(path: path, method: method);
@@ -30,22 +28,20 @@ DioException fakeClientApiError({
     'message': message ?? errorCode,
     'code': statusCode,
     'details': <String, Object?>{
-      'status_code': statusCode,
-      'error_code': errorCode,
-      'type': _typeValue(type),
-      if (retryAt != null) 'retry_at': retryAt.toUtc().toIso8601String(),
+      'statusCode': statusCode,
+      'errorCode': errorCode,
+      'type': type.name,
+      if (retryAt != null) 'retryAt': retryAt.toUtc().toIso8601String(),
       if (blockedUntil != null)
-        'blocked_until': blockedUntil.toUtc().toIso8601String(),
-      'attempts_left': ?attemptsLeft,
-      'offer': ?offer,
+        'blockedUntil': blockedUntil.toUtc().toIso8601String(),
+      'attemptsLeft': ?attemptsLeft,
       if (deletionDueOn != null)
-        'deletion_due_on': deletionDueOn.toUtc().toIso8601String(),
-      'status_reason': ?statusReason,
-      'appeal_case_id': ?appealCaseId,
+        'deletionDueOn': deletionDueOn.toUtc().toIso8601String(),
+      'statusReason': ?statusReason,
       if (fieldErrors != null)
-        'field_errors': [
+        'fieldErrors': [
           for (final error in fieldErrors)
-            {'field_name': error.field, 'message': error.message},
+            {'field': error.field, 'message': error.message},
         ],
     },
   };
@@ -79,12 +75,3 @@ DioException fakeClientTimeoutError({
   timeout: const Duration(seconds: 30),
   requestOptions: RequestOptions(path: path, method: method),
 );
-
-String _typeValue(FailureType type) => switch (type) {
-  FailureType.snackbar => 'snackbar',
-  FailureType.banner => 'banner',
-  FailureType.inline => 'inline',
-  FailureType.alert => 'alert',
-  FailureType.fullScreen => 'full_screen',
-  FailureType.silent => 'silent',
-};

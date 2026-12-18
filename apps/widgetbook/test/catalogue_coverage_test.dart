@@ -7,18 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 /// [_unprefixedWidgets]) must be named in a `.dart` file under
 /// `apps/widgetbook/lib`.
 const _notInCatalogue = <String, String>{
-  'AccountMenu':
-      'Unused by any feature module; removed with the shared clean-up.',
-  'RegistrationWall':
-      'Unused by any feature module; removed with the shared clean-up.',
+  'RegistrationWall': 'Wall inside GuestWall; shown through it.',
   'DsArrowFocusGroup':
       'Keyboard-focus helper without a look of its own; shown through the '
       'shell use cases.',
   'DsAuthHeroArt': 'Art of the AuthHero; shown in the AuthHero use case.',
-  'DsCoverArt': 'Default cover art; no feature module uses it.',
   'DsRecoloredSvg':
-      'Recolouring picture inside DsIllustration, DsAuthHeroArt and '
-      'DsCoverArt; shown through them.',
+      'Recolouring picture inside DsIllustration and DsAuthHeroArt; shown '
+      'through them.',
   'DsFieldInput':
       'Bare input inside the fields and the message composer; shown '
       'through them.',

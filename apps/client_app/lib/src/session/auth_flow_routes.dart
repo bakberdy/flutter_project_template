@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 
 /// What the app asks of the sign-in flow (`/sign-in`) and the registration
 /// (`/sign-up`) on the root router. It holds no state: the root stack is the
-/// only record of whether a flow is open (BRQ-01 R18, AC20, AC22).
+/// only record of whether a flow is open.
 abstract final class AuthFlowRoutes {
   /// The routes that are real root pages a guest sees above the app.
   static const Set<String> _flowNames = {

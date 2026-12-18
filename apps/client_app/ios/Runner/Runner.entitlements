@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Universal links of the event and profile links (Story 103.8). -->
+	<!-- Universal links of the app: the hosts of the brand's deep links. -->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:acme.example</string>

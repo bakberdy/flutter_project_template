@@ -30,13 +30,11 @@ Finder _action() => find.byType(DsBottomActionBar);
 final _viewerMatrix = <ShownWhen<ClientViewer>>[
   ShownWhen(
     'the explanation and the list of contents',
-    brq: 'Data export',
     when: _withSession,
     finder: _contents,
   ),
   ShownWhen(
     'the action of the export',
-    brq: 'Data export',
     when: _withSession,
     finder: _action,
   ),
@@ -51,13 +49,11 @@ Finder _text(String text) => find.textContaining(text);
 final _statusMatrix = <ShownWhen<_Export>>[
   ShownWhen(
     'the Request a copy action',
-    brq: 'Data export',
     when: {_Export.none},
     finder: () => find.widgetWithText(DsButton, _en.dataExportRequest),
   ),
   ShownWhen(
     'the Preparing line',
-    brq: 'Data export',
     when: {_Export.preparing},
     finder: () => _text(
       _en.dataExportPreparing('\u0000', '\u0001').split('\u0000').first,
@@ -65,37 +61,31 @@ final _statusMatrix = <ShownWhen<_Export>>[
   ),
   ShownWhen(
     'the Refresh status action',
-    brq: 'Data export',
     when: {_Export.preparing},
     finder: () => find.widgetWithText(DsButton, _en.dataExportRefresh),
   ),
   ShownWhen(
     'the Ready line with the end of the link',
-    brq: 'Data export',
     when: {_Export.ready},
     finder: () => _text(_en.dataExportReady('\u0000').split('\u0000').first),
   ),
   ShownWhen(
     'the Download action',
-    brq: 'Data export',
     when: {_Export.ready},
     finder: () => find.widgetWithText(DsButton, _en.dataExportDownload),
   ),
   ShownWhen(
     'the Expired line',
-    brq: 'Data export',
     when: {_Export.expiredCoolingDown, _Export.expiredRequestable},
     finder: () => find.text(_en.dataExportExpired),
   ),
   ShownWhen(
     'the Request a new copy action',
-    brq: 'Data export',
     when: {_Export.expiredCoolingDown, _Export.expiredRequestable},
     finder: () => find.widgetWithText(DsButton, _en.dataExportRequestNew),
   ),
   ShownWhen(
     'the time a new request is possible again',
-    brq: 'Data export',
     when: {_Export.expiredCoolingDown},
     finder: () =>
         _text(_en.dataExportNextRequest('\u0000').split('\u0000').first),

@@ -85,7 +85,6 @@ class FakeCallControl {
     DateTime? blockedUntil,
     int? attemptsLeft,
     String? statusReason,
-    String? appealCaseId,
     DateTime? deletionDueOn,
     List<({String field, String message})>? fieldErrors,
   }) {
@@ -101,7 +100,6 @@ class FakeCallControl {
           blockedUntil: blockedUntil,
           attemptsLeft: attemptsLeft,
           statusReason: statusReason,
-          appealCaseId: appealCaseId,
           deletionDueOn: deletionDueOn,
           fieldErrors: fieldErrors,
         ),

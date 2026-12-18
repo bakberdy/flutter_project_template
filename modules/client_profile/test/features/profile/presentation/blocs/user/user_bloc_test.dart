@@ -115,7 +115,6 @@ void main() {
 final _user = User(
   id: 'user-1',
   email: 'user@example.com',
-  role: UserRole.user,
   status: UserStatus.active,
   isVerified: true,
   createdAt: DateTime.utc(2026),

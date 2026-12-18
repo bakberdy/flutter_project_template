@@ -1,4 +1,4 @@
-/// Reacts to an account deletion that the user just requested (BRQ-01 A19).
+/// Reacts to an account deletion that the user just requested.
 ///
 /// The deletion flow cannot receive a callback through its path, so the client
 /// app provides this handler (`RepositoryProvider`): it clears the session,

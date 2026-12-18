@@ -1,7 +1,7 @@
 import 'package:client_auth/src/common/data/sample/sample_accounts.dart';
-import 'package:client_auth/src/common/data/sample/sample_api_error.dart';
 import 'package:client_auth/src/features/auth/data/models/sms_code_challenge.dart';
 import 'package:clock/clock.dart';
+import 'package:core/core.dart';
 
 /// The rules of the SMS codes of the sample data: a code has six digits and
 /// lives five minutes, a new one may be asked for after 60 seconds, a number
@@ -46,17 +46,15 @@ class SampleOtpDesk {
   final List<String> requestedPhones = [];
 
   /// Sends a code to [phone], or throws the error of the rule it breaks.
-  SmsCodeChallenge request(String phone, {required String path}) {
+  SmsCodeChallenge request(String phone) {
     if (!SampleOtp.isValidPhone(phone)) {
-      throw sampleApiError(
-        path: path,
+      throw SampleCalls.backendError(
         statusCode: 422,
         errorCode: 'INVALID_PHONE_NUMBER',
       );
     }
     if (phone == SampleAccounts.undeliverablePhone) {
-      throw sampleApiError(
-        path: path,
+      throw SampleCalls.backendError(
         statusCode: 503,
         errorCode: 'OTP_DELIVERY_FAILED',
       );
@@ -71,24 +69,21 @@ class SampleOtpDesk {
     if (sent.isNotEmpty &&
         (_latest[phone]?.attemptsLeft ?? 1) > 0 &&
         now.isBefore(sent.last.add(SampleOtp.resendAfter))) {
-      throw sampleApiError(
-        path: path,
+      throw SampleCalls.backendError(
         statusCode: 429,
         errorCode: 'OTP_RESEND_TOO_EARLY',
         retryAt: sent.last.add(SampleOtp.resendAfter),
       );
     }
     if (sent.length >= SampleOtp.numberLimitPerHour) {
-      throw sampleApiError(
-        path: path,
+      throw SampleCalls.backendError(
         statusCode: 429,
         errorCode: 'OTP_NUMBER_LIMIT_REACHED',
         retryAt: sent.first.add(const Duration(hours: 1)),
       );
     }
     if (_sentByDevice.length >= SampleOtp.deviceLimitPerHour) {
-      throw sampleApiError(
-        path: path,
+      throw SampleCalls.backendError(
         statusCode: 429,
         errorCode: 'OTP_DEVICE_LIMIT_REACHED',
         retryAt: _sentByDevice.first.add(const Duration(hours: 1)),
@@ -116,34 +111,29 @@ class SampleOtpDesk {
   String check({
     required String otpRequestId,
     required String code,
-    required String path,
   }) {
     final sent = _codes[otpRequestId];
     if (sent == null) {
-      throw sampleApiError(
-        path: path,
+      throw SampleCalls.backendError(
         statusCode: 404,
         errorCode: 'OTP_REQUEST_NOT_FOUND',
       );
     }
     if (sent.attemptsLeft <= 0) {
-      throw sampleApiError(
-        path: path,
+      throw SampleCalls.backendError(
         statusCode: 422,
         errorCode: 'OTP_CODE_INVALIDATED',
       );
     }
     if (!clock.now().isBefore(sent.expiresAt)) {
-      throw sampleApiError(
-        path: path,
+      throw SampleCalls.backendError(
         statusCode: 422,
         errorCode: 'OTP_CODE_EXPIRED',
       );
     }
     if (code != SampleOtp.validCode) {
       sent.attemptsLeft -= 1;
-      throw sampleApiError(
-        path: path,
+      throw SampleCalls.backendError(
         statusCode: 422,
         errorCode: sent.attemptsLeft <= 0
             ? 'OTP_CODE_INVALIDATED'

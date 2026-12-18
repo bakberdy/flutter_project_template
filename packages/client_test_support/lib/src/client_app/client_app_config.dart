@@ -49,16 +49,13 @@ void setAppConfig(AppConfigModel config) =>
 Future<void> answerServiceUnavailableThroughTheApp(WidgetTester tester) async {
   final adapter = SessionEndHttpAdapter('SERVICE_UNAVAILABLE', status: 503);
   for (final name in const ['protectedApiClient', 'publicApiClient']) {
-    sl<ApiClient>(instanceName: name).createGeneratedClient<void>(
-      (dio) => dio.httpClientAdapter = adapter,
-    );
+    sl<ApiClient>(instanceName: name).dio.httpClientAdapter = adapter;
   }
   final protected = sl<ApiClient>(instanceName: 'protectedApiClient');
   await tester.runAsync(() async {
-    await protected
-        .createGeneratedClient<Future<void>>(
-          (dio) => dio.get<Object?>('/v1/events').then((_) {}),
-        )
+    await protected.dio
+        .get<Object?>('/items')
+        .then((_) {})
         .catchError((Object _) {});
   });
   await settleApp(tester, seconds: 3);

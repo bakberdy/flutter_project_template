@@ -23,13 +23,11 @@ enum _Step { fresh, wrongCode, codeUnusable }
 final _matrix = <ShownWhen<_Step>>[
   ShownWhen(
     'the code field',
-    brq: 'six digits',
     when: {_Step.fresh, _Step.wrongCode, _Step.codeUnusable},
     finder: () => find.byType(DsOtpInput),
   ),
   ShownWhen(
     'the resend control',
-    brq: 'resend after a delay',
     when: {_Step.fresh, _Step.wrongCode, _Step.codeUnusable},
     finder: () => find.byType(AuthResendCountdown),
   ),
@@ -407,12 +405,11 @@ void main() {
       ClientViewer.suspended(
         reason: 'Spam',
         blockedUntil: suspendedUntil,
-        appealCaseId: 'case-1',
       ),
-      const ClientViewer.banned(reason: 'Fraud', appealCaseId: 'case-2'),
+      const ClientViewer.banned(reason: 'Fraud'),
     ]) {
       testWidgets('${viewer.status.name}: signed in with a restricted '
-          'session; reason, end date and appeal are held for the '
+          'session; reason and end date are held for the '
           'full-screen state', (tester) async {
         final shell = await reachCodeStep(tester, account: viewer);
         await enterCode(tester, _goodCode);
@@ -420,7 +417,6 @@ void main() {
         final held = sl<AccountRestrictionHolder>().current;
         expect(held?.reason, viewer.restrictionReason);
         expect(held?.blockedUntil, viewer.blockedUntil);
-        expect(held?.appealCaseId, viewer.appealCaseId);
         expect(held?.status, isA<UserStatus>());
       });
     }

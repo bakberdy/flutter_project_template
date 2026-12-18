@@ -13,7 +13,7 @@ const _targetDirectory = 'modules/design_system/assets/fonts';
 
 const _pubspecPath = 'modules/design_system/pubspec.yaml';
 
-/// Copies every file of `config/design/fonts/` (the source, D31) into the
+/// Copies every file of `config/design/fonts/` (the source) into the
 /// design-system package, keeping relative paths, and removes copies that
 /// have no source. The copies stay committed so a fresh clone builds without
 /// running the generator.

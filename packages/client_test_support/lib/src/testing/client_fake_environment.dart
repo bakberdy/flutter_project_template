@@ -77,9 +77,7 @@ class ClientFakeEnvironment {
     if (!logging) sl<Talker>().disable();
     final offline = OfflineHttpClientAdapter();
     for (final name in const ['protectedApiClient', 'publicApiClient']) {
-      sl<ApiClient>(instanceName: name).createGeneratedClient<void>(
-        (dio) => dio.httpClientAdapter = offline,
-      );
+      sl<ApiClient>(instanceName: name).dio.httpClientAdapter = offline;
     }
 
     final session = ClientViewerSession(ClientViewer.guest);
@@ -130,7 +128,6 @@ class ClientFakeEnvironment {
               : UserStatus.suspended,
           reason: viewer.restrictionReason,
           blockedUntil: viewer.blockedUntil,
-          appealCaseId: viewer.appealCaseId,
         ),
       );
     }

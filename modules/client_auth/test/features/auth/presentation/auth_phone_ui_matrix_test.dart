@@ -32,37 +32,31 @@ enum _Platform {
 final _matrix = <ShownWhen<_Platform>>[
   ShownWhen(
     'the welcome art',
-    brq: 'phone step',
     when: {_Platform.ios, _Platform.android, _Platform.noProviders},
     finder: () => find.byType(AuthHeroAnimation),
   ),
   ShownWhen(
     'the phone field',
-    brq: 'phone step',
     when: {_Platform.ios, _Platform.android, _Platform.noProviders},
     finder: () => find.byType(DsPhoneField),
   ),
   ShownWhen(
     'the Get code button',
-    brq: 'phone step, Get code',
     when: {_Platform.ios, _Platform.android, _Platform.noProviders},
     finder: () => find.byType(DsButton),
   ),
   ShownWhen(
     'the link to the legal documents',
-    brq: 'legal documents link',
     when: {_Platform.ios, _Platform.android, _Platform.noProviders},
     finder: () => find.byType(DsLink),
   ),
   ShownWhen(
     'Continue with Apple',
-    brq: 'Apple on iOS only',
     when: {_Platform.ios},
     finder: () => find.byType(DsAppleButton),
   ),
   ShownWhen(
     'Continue with Google',
-    brq: 'Google on every platform',
     when: {_Platform.ios, _Platform.android},
     finder: () => find.byType(DsGoogleButton),
   ),
@@ -568,12 +562,11 @@ void main() {
       ClientViewer.suspended(
         reason: 'Spam',
         blockedUntil: suspendedUntil,
-        appealCaseId: 'case-1',
       ),
-      const ClientViewer.banned(reason: 'Fraud', appealCaseId: 'case-2'),
+      const ClientViewer.banned(reason: 'Fraud'),
     ]) {
       testWidgets('${viewer.status.name}: the session opens and the reason, '
-          'end date and appeal are held for the restricted state', (
+          'end date are held for the restricted state', (
         tester,
       ) async {
         await pump(tester, platform: _Platform.android);
@@ -586,7 +579,6 @@ void main() {
         expect(held, isNotNull);
         expect(held?.reason, viewer.restrictionReason);
         expect(held?.blockedUntil, viewer.blockedUntil);
-        expect(held?.appealCaseId, viewer.appealCaseId);
       });
     }
   });

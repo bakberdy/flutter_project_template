@@ -30,7 +30,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   material_ui: ^1.11.1
-  qr: ^4.0.1
   talker_flutter: ^5.1.17
 
 dev_dependencies:

@@ -12,6 +12,13 @@ app under your own brand. [`AGENTS.md`](../AGENTS.md) holds the working rules.
 - [Repository tools](../tool/README.md) — generators, validators and the
   dummy-brand check.
 
+## Backend and sample data
+
+- [Connect your backend](connect-your-backend.md) — what `core` expects from an
+  app, the worked example of one feature on HTTP, and what is left.
+- [Kazakh review](kazakh-review.md) — the Kazakh sentences that wait for a
+  native speaker.
+
 ## Agent Guidelines
 
 - [Failure handling](agent-guidelines/failure-handling.md) — failure ownership,

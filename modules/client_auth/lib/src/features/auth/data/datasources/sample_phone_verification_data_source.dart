@@ -1,8 +1,6 @@
 import 'package:client_auth/src/common/data/models/device_description.dart';
 import 'package:client_auth/src/common/data/models/session_tokens.dart';
 import 'package:client_auth/src/common/data/sample/sample_accounts.dart';
-import 'package:client_auth/src/common/data/sample/sample_api_error.dart';
-import 'package:client_auth/src/common/data/sample/sample_behavior.dart';
 import 'package:client_auth/src/features/auth/data/datasources/phone_verification_remote_data_source.dart';
 import 'package:client_auth/src/features/auth/data/datasources/sample_otp.dart';
 import 'package:client_auth/src/features/auth/data/models/linked_account_model.dart';
@@ -34,16 +32,15 @@ class SamplePhoneVerificationDataSource
   static const _linkPrefix = 'link-token-';
 
   final SampleAccounts accounts;
-  final SampleBehavior behavior = SampleBehavior();
+  final SampleCalls behavior = SampleCalls();
   final SampleOtpDesk codes = SampleOtpDesk(idPrefix: 'phone-otp');
 
   /// The link tokens confirmed, oldest first.
   final List<String> confirmedLinks = [];
 
-  void _requireSignedIn(String path) {
+  void _requireSignedIn() {
     if (accounts.current != null) return;
-    throw sampleApiError(
-      path: path,
+    throw SampleCalls.backendError(
       statusCode: 401,
       errorCode: 'UNAUTHORIZED',
     );
@@ -52,9 +49,8 @@ class SamplePhoneVerificationDataSource
   @override
   Future<SmsCodeChallenge> requestCode(String phone) async {
     await behavior.enter(requestCodeOp);
-    const path = '/sample/auth/phone-verification/codes';
-    _requireSignedIn(path);
-    return codes.request(phone, path: path);
+    _requireSignedIn();
+    return codes.request(phone);
   }
 
   @override
@@ -63,24 +59,20 @@ class SamplePhoneVerificationDataSource
     required String code,
   }) async {
     await behavior.enter(verifyOp);
-    const path = '/sample/auth/phone-verification/verify';
-    _requireSignedIn(path);
+    _requireSignedIn();
     final phone = codes.check(
       otpRequestId: otpRequestId,
       code: code,
-      path: path,
     );
     final current = accounts.current;
     if (current == null) {
-      throw sampleApiError(
-        path: path,
+      throw SampleCalls.backendError(
         statusCode: 401,
         errorCode: 'UNAUTHORIZED',
       );
     }
     if (current.phoneVerified) {
-      throw sampleApiError(
-        path: path,
+      throw SampleCalls.backendError(
         statusCode: 409,
         errorCode: 'PHONE_ALREADY_VERIFIED',
       );
@@ -97,7 +89,9 @@ class SamplePhoneVerificationDataSource
         ),
       );
     }
-    current.phoneVerified = true;
+    current
+      ..phoneVerified = true
+      ..identity.phone = phone;
     accounts
       ..seedPhone(phone, current)
       ..currentChanged();
@@ -110,15 +104,13 @@ class SamplePhoneVerificationDataSource
     required DeviceDescription device,
   }) async {
     await behavior.enter(confirmLinkOp);
-    const path = '/sample/auth/phone-verification/links/confirm';
-    _requireSignedIn(path);
+    _requireSignedIn();
     final phone = linkToken.replaceFirst(_linkPrefix, '');
     final owner = linkToken.startsWith(_linkPrefix)
         ? accounts.accountOfPhone(phone)
         : null;
     if (owner == null) {
-      throw sampleApiError(
-        path: path,
+      throw SampleCalls.backendError(
         statusCode: 422,
         errorCode: 'LINK_TOKEN_INVALID',
       );

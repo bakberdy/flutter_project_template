@@ -12,14 +12,14 @@ import 'package:shared/src/features/shell/domain/contracts/main_tab_reselection.
 import 'package:shared/src/features/shell/presentation/widgets/common/registration_wall.dart';
 
 /// The "Register first" page a guest sees on a protected main tab or on a
-/// protected full page (BRQ-01 R17, R18, S11, AC21): [RegistrationWall]
+/// protected full page: [RegistrationWall]
 /// with the caller's copy, no data of the protected place.
 ///
 /// «Зарегистрироваться» and «Уже есть аккаунт? Войти» both open the sign-in
 /// flow over the current screen (AC22) through `context.startSignIn`, and
 /// [destination] is written as the pending intent so the same place opens
-/// after signing in (BRQ-01 S2, R4). «Документы и правила» opens the legal
-/// documents without signing in (BRQ-14 S2.4, AC5).
+/// after signing in. «Документы и правила» opens the legal
+/// documents without signing in.
 ///
 /// The content is centred and scrolls. It runs under the floating main
 /// navigation (the shell sets `Scaffold.extendBody`), so it scrolls behind

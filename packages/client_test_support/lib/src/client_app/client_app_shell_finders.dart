@@ -10,9 +10,6 @@ Finder mainTabItem(String label) =>
 /// Every item of the bottom bar, left to right.
 Finder get mainTabItems => find.byType(DsNavigationItem);
 
-/// The ⊕ action of the bottom bar.
-Finder get createAction => find.byType(DsCreateDestination);
-
 /// Taps [target] on its upper part. The debug build of the app floats an
 /// "Open Talker" button over the bottom end of the bar; a person taps the icon,
 /// not that corner, so the tap goes to the icon row.
@@ -25,9 +22,6 @@ Future<void> tapOnIcon(WidgetTester tester, Finder target) async {
 /// Taps the tab labelled [label].
 Future<void> tapMainTab(WidgetTester tester, String label) =>
     tapOnIcon(tester, mainTabItem(label));
-
-/// Taps ⊕.
-Future<void> tapCreate(WidgetTester tester) => tapOnIcon(tester, createAction);
 
 /// Scrolls [target] into view and taps it, the way a person does with a
 /// button below the fold. The debug build of the app floats an "Open Talker"

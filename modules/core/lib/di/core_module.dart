@@ -1,4 +1,6 @@
 import 'package:core/api/api.dart';
+import 'package:core/api/errors/api_error_interpreter.dart';
+import 'package:core/api/session/session_refresher.dart';
 import 'package:core/config/env.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
@@ -19,8 +21,17 @@ abstract class CoreModule {
   Talker get talker => TalkerFlutter.init();
 
   @lazySingleton
-  ApiClientFactory apiClientFactory(TokenStorage tokenStorage, Talker talker) =>
-      ApiClientFactory(tokenStorage: tokenStorage, talker: talker);
+  ApiClientFactory apiClientFactory(
+    TokenStorage tokenStorage,
+    Talker talker,
+    SessionRefresher refresher,
+    ApiErrorInterpreter errors,
+  ) => ApiClientFactory(
+    tokenStorage: tokenStorage,
+    talker: talker,
+    refresher: refresher,
+    errors: errors,
+  );
 
   @Named('protectedApiClient')
   @lazySingleton

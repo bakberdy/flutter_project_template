@@ -6,7 +6,7 @@ import 'package:shared/shared.dart';
 import '../../../../../../../design_system/test/support/package_assets.dart';
 import '../../../../../support/product_harness.dart';
 
-/// BRQ-01 R8 / A11 copy: the exact retry time, not Figma's "a minute".
+/// The exact retry time, not Figma's "a minute".
 OtpLimitDialog _dialog({
   OtpLimitLayout layout = OtpLimitLayout.panel,
   bool ready = false,

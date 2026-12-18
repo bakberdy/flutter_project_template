@@ -38,8 +38,10 @@ cp config/env/client/config.example.json config/env/client/config.development.js
 cp config/env/client/config.example.json config/env/client/config.production.json
 ```
 
-The sample data needs no API address. Leave the values of the example as they
-are until you connect a backend.
+In `config.production.json` set `"FLAVOR": "production"`; the flavor decides
+whether the production safety rule below applies. The sample data needs no API
+address. Leave the other values of the example as they are until you connect a
+backend.
 
 ## First start
 
@@ -51,8 +53,8 @@ make client-dev
 
 The app starts under the placeholder brand of `config/brand/brand.development.json`
 with the tabs Home, Notifications and
-Profile, filled with sample data. The sample data sources answer from memory; the
-sign-in module's README gives the sample phone code.
+Profile. Home is an empty start screen that says where to begin; sign in from
+the Profile tab with a sample phone number and code (see "Sample data").
 
 `make client-prod` runs the production flavor, `make widgetbook` runs the
 catalogue of the design system, and `make help` lists every command.
@@ -108,8 +110,9 @@ describes the structure and its rules.
 Add the module to the app:
 
 1. List the package under `dependencies` in `apps/client_app/pubspec.yaml`.
-2. Add `ExternalModule(<ModuleName>PackageModule)` to `@InjectableInit` in
-   `apps/client_app/lib/di/di.dart`, and run
+2. Add `ExternalModule(<ModuleName>PackageModule)` to `@InjectableInit` and
+   the module's `<moduleName>RemoteDataSources` list to `appRemoteDataSources`
+   in `apps/client_app/lib/di/di.dart`, and run
    `fvm dart run build_runner build --delete-conflicting-outputs` in
    `apps/client_app`.
 3. Add the module's localizations delegate to
@@ -117,21 +120,71 @@ Add the module to the app:
 4. Add its screens to the router in `apps/client_app/lib/src/router/`, using
    paths from a const class in `shared` (see `AGENTS.md`, "Navigation paths").
 
+## Sample data
+
+Every remote data source has an in-memory sample, so the app runs with no
+server. The samples form one small world: the account that signs in is the
+profile account, its consents are the settings consents, and deleting the
+account ends the session. The world is `SampleWorld` in `modules/core`; the
+sample data sources of the auth, profile and preferences modules read and write
+it, and the modules never import each other. Nothing is saved: restarting the
+app starts a new world (the tokens persist, so the profile falls back to a
+sample person).
+
+| What | Value |
+| --- | --- |
+| Code for any phone number | `123456` |
+| Any valid phone number (E.164) | signs in to a new or an existing account; a new number goes through registration |
+| `+15550000100` | an active account |
+| `+15550000101` | an active account; a new consent version must be accepted |
+| `+15550000102` | an account suspended for seven days |
+| `+15550000103` | a blocked account |
+| `+15550000104` | refused: the account waits for its deletion |
+| `+15550000105` | the code that is sent has already expired |
+| `+15550000106` | the SMS cannot be delivered |
+| `+15550000107` | owned by another account: verifying it offers to link |
+| `--dart-define=SAMPLE_APP_STATE=requiredUpdate` | `normal` (default), `optionalUpdate`, `requiredUpdate`, `maintenanceSoon`, `maintenanceNow` |
+
+[`modules/client_auth/README.md`](modules/client_auth/README.md) describes the
+samples in detail.
+
+### Production safety
+
+A sample must never reach a release. At start the app asks the container for
+every data source the modules list (`appRemoteDataSources` in
+`apps/client_app/lib/di/di.dart`). A build with `FLAVOR` `production` that
+finds one answering from a `SampleDataSource` throws
+`SampleDataInProductionError`, whose message names the data sources and says
+what to do. The one way around it is to set `"ALLOW_SAMPLE_DATA": true` in
+`config.production.json` (a demo build). The release workflows never pass that
+key, so a store build cannot start on sample data.
+
 ## Connect your backend
 
 The template prescribes no backend: no API contract, no generated client and no
 server path. Every remote data source is a Dart interface in the
 `data/datasources/` folder of its feature, and the template registers one
-in-memory implementation, marked `SampleDataSource`, for each.
+in-memory implementation, marked `SampleDataSource`, for each. `core` knows
+nothing of your server either: it asks the app for three things through
+interfaces (see [`docs/connect-your-backend.md`](docs/connect-your-backend.md)):
+`ApiErrorInterpreter` (what an error answer means), `SessionRefresher` (how a
+token is renewed) and request headers (`ApiRequestHeadersProvider`). The
+template supplies sample ones.
 
-To connect a server, write your own implementation of the interface and register
-it in dependency injection in place of the sample one. Domain and presentation
-code do not change. A production build refuses to start while a data source
-marked `SampleDataSource` is registered, so sample data never reaches a release
-by accident. `dart run tool/validation/check_leftovers.dart` fails when the repository
-holds an OpenAPI file or a generated API client.
+**The worked example** is one feature end to end: the app configuration (the
+update gate and the maintenance notice) of the `client_auth` module.
 
-<!-- The worked example for one feature is added here. -->
+- `modules/client_auth/lib/src/features/app_update/data/datasources/http_app_config_remote_data_source.dart`
+  implements `AppConfigRemoteDataSource` over HTTP with the public client of
+  `core`.
+- `apps/client_app/lib/di/connect_backend_example.dart` registers it in place
+  of the sample (`await useHttpAppConfig(sl)` in `configureDependencies`).
+- `apps/client_app/test/di/connect_backend_example_test.dart` tests it against
+  a stub server on the loopback address.
+
+Copy that pattern for every other interface in `appRemoteDataSources`; domain
+and presentation code do not change. `dart run tool/validation/check_leftovers.dart`
+fails when the repository holds an OpenAPI file or a generated API client.
 
 ## Tests
 

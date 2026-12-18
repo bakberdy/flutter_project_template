@@ -21,7 +21,7 @@ void main() {
   late SampleAvatarFiles files;
 
   setUp(() async {
-    account = SampleAccountState();
+    account = SampleAccountState(SampleWorld());
     behavior = SampleCalls();
     directory = await Directory.systemTemp.createTemp('avatars');
     files = SampleAvatarFiles.inDirectory(() async => directory);

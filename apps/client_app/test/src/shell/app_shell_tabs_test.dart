@@ -91,7 +91,6 @@ void main() {
         expect(xs, orderedEquals([...xs]..sort()), reason: 'left to right');
         expect(xs.toSet(), hasLength(3));
         expect(mainTabItems, findsNWidgets(ClientMainTab.values.length));
-        expect(createAction, findsNothing);
         expect(ClientMainTab.values, [
           ClientMainTab.home,
           ClientMainTab.notifications,

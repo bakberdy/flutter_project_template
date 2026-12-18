@@ -5,6 +5,8 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../support/posting_session_refresher.dart';
+
 void main() {
   late _MockTokenStorage tokenStorage;
   late ApiClientFactory factory;
@@ -15,7 +17,12 @@ void main() {
     when(tokenStorage.getRefreshToken).thenAnswer((_) async => 'refresh');
     when(tokenStorage.containsRefreshToken).thenAnswer((_) async => true);
     when(tokenStorage.clearTokens).thenAnswer((_) async {});
-    factory = ApiClientFactory(tokenStorage: tokenStorage, talker: Talker());
+    factory = ApiClientFactory(
+      tokenStorage: tokenStorage,
+      talker: Talker(),
+      refresher: const PostingSessionRefresher(),
+      errors: const SampleApiErrorInterpreter(),
+    );
   });
 
   /// Ends the session: every call, the refresh included, answers 401 with
@@ -32,7 +39,7 @@ void main() {
           jsonEncode({
             'message': 'Unauthorized',
             'code': 401,
-            'details': {'status_code': 401, 'error_code': errorCode},
+            'details': {'statusCode': 401, 'errorCode': errorCode},
           }),
         );
       await request.response.close();
@@ -41,7 +48,7 @@ void main() {
       config: ApiConfig(baseUrl: 'http://127.0.0.1:${server.port}'),
     );
     try {
-      await client.get<void>('/v1/users/me');
+      await client.get<void>('/me');
     } on Object {
       // The failure itself is not under test.
     }
@@ -62,7 +69,7 @@ void main() {
           jsonEncode({
             'message': 'x',
             'code': status,
-            'details': {'status_code': status, ...?details},
+            'details': {'statusCode': status, ...?details},
           }),
         );
       await request.response.close();
@@ -73,7 +80,7 @@ void main() {
       config: ApiConfig(baseUrl: 'http://127.0.0.1:${server.port}'),
     );
     try {
-      await client.get<void>('/v1/app-config');
+      await client.get<void>('/config');
     } on Object {
       // The failure itself is not under test.
     }
@@ -91,7 +98,7 @@ void main() {
       expect(
         await callWithStatus(
           503,
-          details: {'error_code': 'DEPENDENCY_UNAVAILABLE'},
+          details: {'errorCode': 'DEPENDENCY_UNAVAILABLE'},
         ),
         0,
       );
@@ -131,9 +138,9 @@ void main() {
               'message': 'Suspended',
               'code': 403,
               'details': {
-                'status_code': 403,
-                'error_code': 'ACCOUNT_SUSPENDED',
-                'status_reason': 'Spam',
+                'statusCode': 403,
+                'errorCode': 'ACCOUNT_SUSPENDED',
+                'statusReason': 'Spam',
               },
             }),
           );
@@ -143,7 +150,7 @@ void main() {
         config: ApiConfig(baseUrl: 'http://127.0.0.1:${server.port}'),
       );
 
-      await expectLater(client.get<void>('/v1/events'), throwsA(isA<Object>()));
+      await expectLater(client.get<void>('/items'), throwsA(isA<Object>()));
 
       expect(reports, [
         const AccountRestrictionReport(
@@ -173,7 +180,7 @@ void main() {
       addTearDown(() => server.close(force: true));
       server.listen((request) async {
         await request.drain<void>();
-        final refresh = request.uri.path == '/v1/auth/refresh';
+        final refresh = request.uri.path == '/session/refresh';
         final fresh = request.headers.value('authorization') == 'Bearer new';
         request.response
           ..statusCode = refresh || fresh ? 200 : 401
@@ -182,17 +189,12 @@ void main() {
             jsonEncode(
               refresh
                   ? {
-                      'tokens': {
-                        'access_token': 'new',
-                        'refresh_token': 'new-refresh',
-                      },
-                      'consent_required': false,
-                      'session_scope': 'account_restricted',
-                      'account_restriction': {
+                      'accessToken': 'new',
+                      'refreshToken': 'new-refresh',
+                      'accountRestriction': {
                         'status': 'banned',
-                        'blocked_until': null,
-                        'status_reason': 'Fraud',
-                        'appeal_case_id': 'case-9',
+                        'blockedUntil': null,
+                        'statusReason': 'Fraud',
                       },
                     }
                   : fresh
@@ -201,8 +203,8 @@ void main() {
                       'message': 'Unauthorized',
                       'code': 401,
                       'details': {
-                        'status_code': 401,
-                        'error_code': 'TOKEN_EXPIRED',
+                        'statusCode': 401,
+                        'errorCode': 'TOKEN_EXPIRED',
                       },
                     },
             ),
@@ -213,13 +215,12 @@ void main() {
         config: ApiConfig(baseUrl: 'http://127.0.0.1:${server.port}'),
       );
 
-      await client.get<void>('/v1/events');
+      await client.get<void>('/items');
 
       expect(reports, [
         const AccountRestrictionReport(
           banned: true,
           statusReason: 'Fraud',
-          appealCaseId: 'case-9',
         ),
       ]);
     },

@@ -11,7 +11,6 @@ class _MockUserBloc extends Mock implements UserBloc {}
 final _user = User(
   id: 'user-1',
   email: '',
-  role: UserRole.user,
   status: UserStatus.active,
   isVerified: true,
   createdAt: DateTime.utc(2026),

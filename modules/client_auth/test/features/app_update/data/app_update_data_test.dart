@@ -1,10 +1,10 @@
 import 'package:client_auth/src/features/app_update/data/datasources/app_config_remote_data_source.dart';
-import 'package:client_auth/src/features/app_update/data/datasources/sample_app_config_data_source.dart';
 import 'package:client_auth/src/features/app_update/data/models/app_config_model.dart';
 import 'package:client_auth/src/features/app_update/data/repositories/app_config_repository_impl.dart';
 import 'package:client_auth/src/features/app_update/data/storage/local_app_update_dismissal_store.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/app_version_gate.dart';
 import 'package:client_auth/src/features/app_update/domain/failures/app_update_storage_failure.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
@@ -36,13 +36,14 @@ DioException _dioError(int status) {
       data: <String, dynamic>{
         'message': 'x',
         'code': status,
-        'details': <String, dynamic>{'status_code': status},
+        'details': <String, dynamic>{'statusCode': status},
       },
     ),
   );
 }
 
 void main() {
+  setUp(useSampleApiErrors);
   group('AppConfigRepositoryImpl', () {
     late _MockRemote remote;
     late AppConfigRepositoryImpl repository;

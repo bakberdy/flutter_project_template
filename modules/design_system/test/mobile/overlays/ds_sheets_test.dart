@@ -7,10 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../common/overlays/overlay_harness.dart';
 import '../../support/package_assets.dart';
 
-const _title = 'Удалить встречу?';
-const _text = 'Участники получат уведомление об отмене.';
+const _title = 'Удалить запись?';
+const _text = 'Все получат уведомление об отмене.';
 const _long =
-    'Подтвердить участие во встрече и отправить уведомление организатору '
+    'Подтвердить действие и отправить уведомление администратору '
     'со всеми подробностями';
 
 DsOverlayAction<bool> _confirm({bool destructive = false}) =>
@@ -283,7 +283,7 @@ void main() {
             context,
             icon: DsIcons.camera,
             title: 'Разрешить Example доступ к камере?',
-            description: 'Камера нужна, чтобы отсканировать QR встречи.',
+            description: 'Камера нужна, чтобы сделать фото.',
             allowLabel: 'Разрешить',
             notNowLabel: 'Не сейчас',
           );

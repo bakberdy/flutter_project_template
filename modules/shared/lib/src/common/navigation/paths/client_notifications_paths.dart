@@ -1,5 +1,5 @@
-/// Pages of the notifications module that other modules open (BRQ-10).
+/// Pages of the notifications module that other modules open.
 abstract final class ClientNotificationsPaths {
-  /// A root path: the notification settings (Story 110.4).
+  /// A root path: the notification settings.
   static const String settings = '/notification-settings';
 }

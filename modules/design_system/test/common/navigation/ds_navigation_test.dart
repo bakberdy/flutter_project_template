@@ -40,8 +40,8 @@ Widget _rtl(Widget child) =>
     Directionality(textDirection: TextDirection.rtl, child: _stretched(child));
 
 const _tabs = [
-  DsTab(label: 'Описание'),
-  DsTab(label: 'Участники', icon: DsIcons.person),
+  DsTab(label: 'Описание раздела'),
+  DsTab(label: 'Материалы раздела', icon: DsIcons.person),
   DsTab(label: 'Чат'),
 ];
 
@@ -103,7 +103,7 @@ void main() {
         expect(tester.getSize(find.byType(DsTabs)).height, 48);
         final selected = frameOf(
           tester,
-          find.widgetWithText(DsTabItem, 'Описание'),
+          find.widgetWithText(DsTabItem, 'Описание раздела'),
         );
         final scheme = _scheme(tester);
         if (appearance == DsTabsAppearance.filled) {
@@ -115,7 +115,7 @@ void main() {
           // The 2 dp bottom indicator.
           final indicator = tester.widget<ColoredBox>(
             find.descendant(
-              of: find.widgetWithText(DsTabItem, 'Описание'),
+              of: find.widgetWithText(DsTabItem, 'Описание раздела'),
               matching: find.byType(ColoredBox),
             ),
           );
@@ -135,8 +135,8 @@ void main() {
       tester,
     ) async {
       const long = [
-        DsTab(label: 'Описание встречи'),
-        DsTab(label: 'Участники встречи'),
+        DsTab(label: 'Описание раздела'),
+        DsTab(label: 'Материалы раздела'),
         DsTab(label: 'Обсуждение в чате'),
         DsTab(label: 'Фотографии места'),
         DsTab(label: 'Правила и условия'),
@@ -163,8 +163,8 @@ void main() {
       tester,
     ) async {
       const tabs = [
-        DsTab(label: 'Описание'),
-        DsTab(label: 'Участники'),
+        DsTab(label: 'Описание раздела'),
+        DsTab(label: 'Материалы раздела'),
         DsTab(label: 'Чат', enabled: false),
       ];
       await pumpAction(
@@ -172,9 +172,9 @@ void main() {
         const _TabsHost(tabs: tabs),
         layout: _stretched,
       );
-      await tester.tap(find.text('Участники'));
+      await tester.tap(find.text('Материалы раздела'));
       await tester.pump();
-      await tester.tap(find.text('Участники'));
+      await tester.tap(find.text('Материалы раздела'));
       await tester.tap(find.text('Чат'), warnIfMissed: false);
       await tester.pump();
       final state = tester.state<_TabsHostState>(find.byType(_TabsHost));
@@ -220,8 +220,8 @@ void main() {
         tester,
         [LogicalKeyboardKey.arrowRight],
         tabs: const [
-          DsTab(label: 'Описание'),
-          DsTab(label: 'Участники', enabled: false),
+          DsTab(label: 'Описание раздела'),
+          DsTab(label: 'Материалы раздела', enabled: false),
           DsTab(label: 'Чат'),
         ],
       );
@@ -238,7 +238,7 @@ void main() {
 
     testWidgets('keyboard focus shows the ring', (tester) async {
       await keys(tester, const []);
-      final selected = find.widgetWithText(DsTabItem, 'Описание');
+      final selected = find.widgetWithText(DsTabItem, 'Описание раздела');
       final ring = tester
           .widgetList<DecoratedBox>(
             find.descendant(of: selected, matching: find.byType(DecoratedBox)),
@@ -254,7 +254,7 @@ void main() {
         tester,
         DsTabs(
           tabs: const [
-            DsTab(label: 'Описание'),
+            DsTab(label: 'Описание раздела'),
             DsTab(
               label: 'Заявки',
               icon: DsIcons.person,
@@ -284,8 +284,8 @@ void main() {
         tester,
         DsTabs(
           tabs: const [
-            DsTab(label: 'Описание'),
-            DsTab(label: 'Участники'),
+            DsTab(label: 'Описание раздела'),
+            DsTab(label: 'Материалы раздела'),
             DsTab(label: 'Чат', enabled: false),
           ],
           selectedIndex: 0,
@@ -309,7 +309,7 @@ void main() {
       );
       final first = tester.getSemantics(
         find.ancestor(
-          of: find.text('Описание'),
+          of: find.text('Описание раздела'),
           matching: find.byType(InkWell),
         ),
       );
@@ -317,7 +317,7 @@ void main() {
       expect(
         first,
         isSemantics(
-          label: 'Описание',
+          label: 'Описание раздела',
           isSelected: true,
           isInMutuallyExclusiveGroup: true,
           isEnabled: true,
@@ -349,8 +349,8 @@ void main() {
           _TabsHost(
             layout: layout,
             tabs: const [
-              DsTab(label: 'Описание', icon: DsIcons.info),
-              DsTab(label: 'Участники'),
+              DsTab(label: 'Описание раздела', icon: DsIcons.info),
+              DsTab(label: 'Материалы раздела'),
               DsTab(label: 'Чат'),
               DsTab(label: 'Фото'),
               DsTab(label: 'Правила'),
@@ -689,8 +689,8 @@ void main() {
 
   group('DsTabs (review)', () {
     const long = [
-      DsTab(label: 'Описание встречи'),
-      DsTab(label: 'Участники встречи'),
+      DsTab(label: 'Описание раздела'),
+      DsTab(label: 'Материалы раздела'),
       DsTab(label: 'Обсуждение в чате'),
       DsTab(label: 'Фотографии места'),
       DsTab(label: 'Правила и условия'),
@@ -716,7 +716,7 @@ void main() {
       );
       page.jumpTo(300);
       await tester.pumpAndSettle();
-      final before = tester.getRect(find.text('Участники встречи'));
+      final before = tester.getRect(find.text('Материалы раздела'));
       expect(before.right, greaterThan(320));
       await tester.tapAt(Offset(before.left + 8, before.center.dy));
       await tester.pumpAndSettle();
@@ -725,7 +725,7 @@ void main() {
         [1],
       );
       expect(page.offset, 300);
-      final third = tester.getRect(find.text('Участники встречи'));
+      final third = tester.getRect(find.text('Материалы раздела'));
       expect(third.left, greaterThanOrEqualTo(0));
       expect(third.right, lessThanOrEqualTo(320));
     });
@@ -756,8 +756,8 @@ void main() {
             tester,
             const _TabsHost(
               tabs: [
-                DsTab(label: 'Описание', enabled: false),
-                DsTab(label: 'Участники'),
+                DsTab(label: 'Описание раздела', enabled: false),
+                DsTab(label: 'Материалы раздела'),
                 DsTab(label: 'Чат'),
               ],
             ),
@@ -766,7 +766,8 @@ void main() {
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.pump();
           expect(
-            Focus.of(tester.element(find.text('Участники'))).hasPrimaryFocus,
+            Focus.of(tester.element(find.text('Материалы раздела')))
+                .hasPrimaryFocus,
             isTrue,
           );
           await tester.sendKeyEvent(key);
@@ -815,7 +816,13 @@ void main() {
         tester,
         DsTabs(
           tabs: [
-            for (final label in ['Описание', 'Участники', 'Чат', 'Фото', 'Ещё'])
+            for (final label in [
+              'Описание раздела',
+              'Материалы раздела',
+              'Чат',
+              'Фото',
+              'Ещё',
+            ])
               DsTab(
                 label: label,
                 icon: DsIcons.feedOutline,
@@ -841,7 +848,7 @@ void main() {
         tester,
         DsTabs(
           tabs: const [
-            DsTab(label: 'Описание'),
+            DsTab(label: 'Описание раздела'),
             DsTab(label: 'Заявки', badge: DsBadge.count(3)),
             DsTab(
               label: 'Чат',
@@ -862,8 +869,12 @@ void main() {
         isSemantics(label: 'Чат\nновые', isButton: false),
       );
       expect(
-        tester.getSemantics(find.text('Описание')),
-        isSemantics(label: 'Описание', isButton: false, isSelected: true),
+        tester.getSemantics(find.text('Описание раздела')),
+        isSemantics(
+          label: 'Описание раздела',
+          isButton: false,
+          isSelected: true,
+        ),
       );
       handle.dispose();
     });

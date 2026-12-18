@@ -1,9 +1,6 @@
 import 'package:client_auth/src/common/data/models/device_description.dart';
 import 'package:client_auth/src/common/data/models/session_tokens.dart';
-import 'package:client_auth/src/common/data/sample/sample_accounts.dart';
-import 'package:client_auth/src/common/data/sample/sample_consent_catalog.dart';
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart';
-import 'package:client_auth/src/features/registration/data/datasources/sample_registration_data_source.dart';
 import 'package:client_auth/src/features/registration/data/models/consent_grant_model.dart';
 import 'package:client_auth/src/features/registration/data/models/registration_result_model.dart';
 import 'package:client_auth/src/features/registration/data/repositories/registration_repository_impl.dart';
@@ -14,6 +11,7 @@ import 'package:client_auth/src/features/registration/domain/failures/display_na
 import 'package:client_auth/src/features/registration/domain/failures/document_version_not_current_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_session_not_saved_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_token_invalid_failure.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
@@ -59,6 +57,7 @@ const _response = RegistrationResultModel(
 );
 
 void main() {
+  setUp(useSampleApiErrors);
   setUpAll(() {
     registerFallbackValue(
       const DeviceDescription(platform: DevicePlatform.ios),
@@ -245,8 +244,8 @@ void main() {
       stubFails(
         _dioError(status, {
           'type': 'snackbar',
-          'status_code': status,
-          'error_code': code,
+          'statusCode': status,
+          'errorCode': code,
           'retry_at': '2026-12-27T05:00:00Z',
         }),
       );
@@ -276,7 +275,7 @@ void main() {
     late RegistrationRepositoryImpl onSample;
 
     setUp(() {
-      accounts = SampleAccounts();
+      accounts = SampleAccounts(SampleWorld());
       catalog = SampleConsentCatalog();
       sample = SampleRegistrationDataSource(accounts, catalog);
       onSample = RegistrationRepositoryImpl(sample, tokens, deviceInfo);

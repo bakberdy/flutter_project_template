@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// A label too long for any of the tested widths.
 const longLabel =
-    'Подтвердить участие во встрече и отправить уведомление организатору '
+    'Подтвердить действие и отправить уведомление администратору '
     'со всеми подробностями';
 
 /// Pumps [child] in a themed app of [width] × 800 logical pixels,

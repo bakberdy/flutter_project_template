@@ -36,7 +36,7 @@ final _ignored = <String>[
   'https://example.com/e/e-1',
   'https://$_host/e/',
   'https://$_host/e/a/b',
-  'https://$_host/ru/almaty',
+  'https://$_host/ru/about',
   'https://$_host/e/ab%20cd',
   'https://$_host/',
   'https://$_host/e/e-1',
@@ -84,7 +84,7 @@ void main() {
         tester,
         app: const App(),
         registerApp: registerSessionObjects,
-        initialLink: 'https://$_host/ru/almaty',
+        initialLink: 'https://$_host/ru/about',
       );
 
       expect(app.routeChain, _homeChain);

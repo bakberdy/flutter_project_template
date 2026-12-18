@@ -10,8 +10,7 @@ class ClientNotificationsRouter extends RootStackRouter {
   List<AutoRoute> get routes => clientNotificationsRoutes;
 }
 
-/// Over the whole app, opened by path (`ClientNotificationsPaths`;
-/// Story 110.4).
+/// Over the whole app, opened by path (`ClientNotificationsPaths`).
 final List<AutoRoute> clientNotificationsRoutes = [
   AutoRoute(
     page: NotificationSettingsRoute.page,

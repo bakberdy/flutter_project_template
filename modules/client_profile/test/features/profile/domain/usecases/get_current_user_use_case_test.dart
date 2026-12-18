@@ -59,7 +59,6 @@ void main() {
     User statusOf(UserStatus status) => User(
       id: 'user-id',
       email: '',
-      role: UserRole.user,
       status: status,
       isVerified: true,
       createdAt: DateTime.utc(2026),
@@ -74,7 +73,6 @@ void main() {
         status: UserStatus.suspended,
         reason: 'Spam',
         blockedUntil: DateTime.utc(2026, 12, 12),
-        appealCaseId: 'case-1',
       );
       holder.hold(restriction);
       answer(UserStatus.suspended);
@@ -149,7 +147,6 @@ const _params = (cancelToken: null, timeout: null);
 final _user = User(
   id: 'user-id',
   email: 'user@example.com',
-  role: UserRole.user,
   status: UserStatus.active,
   isVerified: true,
   createdAt: DateTime.utc(2026),

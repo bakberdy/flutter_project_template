@@ -1,35 +1,53 @@
 import 'package:clock/clock.dart';
+import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
-/// What an account of the sample data is in. A [deleted] account is gone:
-/// it only shows up as the owner of a number, as "Deleted user".
-enum SampleAccountStatus { active, suspended, banned, deletionPending, deleted }
-
-/// One account the sample data sources know.
+/// One account the sample data sources know. The person behind it is a
+/// [SampleIdentity] of `core`, shared with the profile and the settings of the
+/// sample data, so a name changed there shows here at the next sign-in.
 class SampleAccount {
   SampleAccount({
-    required this.userId,
-    this.displayName = 'Sample User',
-    this.status = SampleAccountStatus.active,
-    this.phoneVerified = true,
+    required String userId,
+    String displayName = 'Sample User',
+    SampleAccountStatus status = SampleAccountStatus.active,
+    bool phoneVerified = true,
     this.consentRequired = false,
-    this.restrictionReason,
-    this.blockedUntil,
-    this.appealCaseId,
-    this.deletionDueOn,
-  });
+    String? restrictionReason,
+    DateTime? blockedUntil,
+    DateTime? deletionDueOn,
+    String? phone,
+  }) : identity = SampleIdentity(
+         userId: userId,
+         displayName: displayName,
+         phone: phone,
+         phoneVerified: phoneVerified,
+         status: status,
+         restrictionReason: restrictionReason,
+         blockedUntil: blockedUntil,
+         deletionDueOn: deletionDueOn,
+         consents: const [SampleWorld.termsConsent, SampleWorld.privacyConsent],
+       );
 
-  final String userId;
-  String displayName;
-  SampleAccountStatus status;
-  bool phoneVerified;
+  /// The person this account signs in as.
+  final SampleIdentity identity;
 
   /// The next sign-in reports a new consent version.
   bool consentRequired;
-  String? restrictionReason;
-  DateTime? blockedUntil;
-  String? appealCaseId;
-  DateTime? deletionDueOn;
+
+  String get userId => identity.userId;
+
+  String get displayName => identity.displayName;
+  set displayName(String value) => identity.displayName = value;
+
+  bool get phoneVerified => identity.phoneVerified;
+  set phoneVerified(bool value) => identity.phoneVerified = value;
+
+  SampleAccountStatus get status => identity.status;
+  set status(SampleAccountStatus value) => identity.status = value;
+
+  String? get restrictionReason => identity.restrictionReason;
+  DateTime? get blockedUntil => identity.blockedUntil;
+  DateTime? get deletionDueOn => identity.deletionDueOn;
 }
 
 /// The third-party identities of the sample data.
@@ -57,6 +75,10 @@ enum SampleProvider { apple, google }
 /// a new identity; [seedProvider] gives one an account.
 @lazySingleton
 class SampleAccounts {
+  SampleAccounts(this._world);
+
+  final SampleWorld _world;
+
   static const activePhone = '+15550000100';
   static const consentPhone = '+15550000101';
   static const suspendedPhone = '+15550000102';
@@ -93,6 +115,7 @@ class SampleAccounts {
 
   void signIn(SampleAccount? account) {
     _current = account;
+    _world.current = account?.identity;
     onCurrentChanged?.call(account);
   }
 
@@ -105,29 +128,37 @@ class SampleAccounts {
     if (known != null) return known;
     final now = clock.now();
     return switch (phone) {
-      activePhone => _byPhone[phone] = SampleAccount(userId: 'user-active'),
+      activePhone => _byPhone[phone] = SampleAccount(
+        userId: 'user-active',
+        phone: phone,
+      ),
       consentPhone => _byPhone[phone] = SampleAccount(
         userId: 'user-consent',
+        phone: phone,
         consentRequired: true,
       ),
       suspendedPhone => _byPhone[phone] = SampleAccount(
         userId: 'user-suspended',
+        phone: phone,
         status: SampleAccountStatus.suspended,
         restrictionReason: 'Rules violation',
         blockedUntil: now.add(const Duration(days: 7)),
       ),
       bannedPhone => _byPhone[phone] = SampleAccount(
         userId: 'user-banned',
+        phone: phone,
         status: SampleAccountStatus.banned,
         restrictionReason: 'Rules violation',
       ),
       deletionPhone => _byPhone[phone] = SampleAccount(
         userId: 'user-deletion',
+        phone: phone,
         status: SampleAccountStatus.deletionPending,
         deletionDueOn: now.add(const Duration(days: 14)),
       ),
       ownedPhone => _byPhone[phone] = SampleAccount(
         userId: 'user-owner',
+        phone: phone,
         displayName: 'Alex',
       ),
       _ => null,
@@ -170,6 +201,7 @@ class SampleAccounts {
       userId: 'user-new-$_registrations',
       displayName: displayName,
       phoneVerified: identity.phone != null,
+      phone: identity.phone,
     );
     final phone = identity.phone;
     final provider = identity.provider;

@@ -7,15 +7,14 @@ import 'package:shared/src/common/presentation/widgets/internal/product_fallback
 typedef WallBenefit = ({DsIcons icon, String label});
 
 /// `Product/Shared/RegistrationWall`: the full-screen "Register first"
-/// state a guest sees on a profile or on the My events, Notifications and
-/// Profile tabs (BRQ-01 S11, R17, R18).
+/// state a guest sees on the Notifications and Profile tabs.
 ///
 /// Centred column gap 24: the `Celebrate` illustration (240), [title]
 /// (`headline/small`, a header) and [description] (`body/large`, `On
 /// Surface Variant`) centred, the [benefits] as static rows (what an
 /// account unlocks; no data of the protected place, R17), the primary
 /// [registerLabel] and text [signInLabel] buttons, and the optional
-/// [documentsLabel] link (BRQ-14 AC5). The Figma `Context` (Profile, My
+/// [documentsLabel] link. The Figma `Context` (Profile, My
 /// profile, MyEvents, Notifications) is the screen's copy; Back and the
 /// main navigation are the screen's (decision W1). Without a width bound
 /// it takes the Figma 408.

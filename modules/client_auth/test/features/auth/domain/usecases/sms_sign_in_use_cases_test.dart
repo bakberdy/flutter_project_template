@@ -107,7 +107,6 @@ void main() {
       const restriction = AccountRestriction(
         status: UserStatus.suspended,
         reason: 'Spam',
-        appealCaseId: 'case-1',
       );
       when(() => repository.verifySmsCode(params)).thenAnswer(
         (_) async => const Right(

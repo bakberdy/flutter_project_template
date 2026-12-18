@@ -17,7 +17,7 @@ enum SignInMode {
 }
 
 extension SignInEntryX on BuildContext {
-  /// Opens the sign-in flow over the current screen (BRQ-01 R18, AC22).
+  /// Opens the sign-in flow over the current screen.
   ///
   /// With an [intent] it is written to the [PendingIntentWriter] first and
   /// resumed after sign-in or registration; only the primitive [mode] goes in

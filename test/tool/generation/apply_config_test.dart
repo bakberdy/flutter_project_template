@@ -152,7 +152,7 @@ void main() {
     expect(
       read('apps/client_app/ios/Runner/Info.plist'),
       allOf(
-        contains('The app adds an event you join'),
+        contains('The app uses the camera only to take a photo'),
         isNot(contains(brand('production', 'BRAND_APP_NAME'))),
         isNot(contains('Zeta')),
       ),

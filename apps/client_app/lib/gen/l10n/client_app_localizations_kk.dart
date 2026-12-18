@@ -15,10 +15,11 @@ class ClientAppLocalizationsKk extends ClientAppLocalizations {
   String get mainNavigationHome => 'Басты бет';
 
   @override
-  String get homeTitle => 'Әзірге бос';
+  String get homeTitle => 'Қолданбаңыз осы жерден басталады';
 
   @override
-  String get homeDescription => 'Қолданба осы жерден басталады.';
+  String get homeDescription =>
+      'Модуль генераторымен алғашқы функцияңызды қосып, оны осы экранда көрсетіңіз. Қайдан бастау керегі README файлында жазылған.';
 
   @override
   String get mainNavigationNotifications => 'Хабарлар';
