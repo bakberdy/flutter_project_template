@@ -391,6 +391,26 @@ void main() {
       });
     }
 
+    testWidgets('on a wide screen the content and the actions are centred', (
+      tester,
+    ) async {
+      await pumpAction(
+        tester,
+        const DsAnswerPage(
+          status: DsAnswerPageStatus.error,
+          illustration: fakeIllustration,
+          title: _title,
+          description: _description,
+          primaryActionLabel: _primary,
+          onPrimaryAction: _noop,
+        ),
+        width: 900,
+        layout: _FullScreen.new,
+      );
+      expect(tester.getCenter(find.text(_title)).dx, 450);
+      expect(tester.getCenter(find.byType(DsButton)).dx, 450);
+    });
+
     testWidgets('details show in body/small when given', (tester) async {
       await pumpAction(
         tester,

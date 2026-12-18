@@ -221,21 +221,26 @@ class DsAnswerPage extends StatelessWidget {
                       )
                     : 0,
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SizedBox.shrink(),
-                  if (actions == null)
-                    content
-                  else
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: DsSpacing.spacing24,
+              // Full width, so the content and the actions are centred on a
+              // screen wider than the page, not pushed to its start.
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const SizedBox.shrink(),
+                    if (actions == null)
+                      content
+                    else
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: DsSpacing.spacing24,
+                        ),
+                        child: content,
                       ),
-                      child: content,
-                    ),
-                  actions ?? const SizedBox.shrink(),
-                ],
+                    actions ?? const SizedBox.shrink(),
+                  ],
+                ),
               ),
             ),
           ),

@@ -242,6 +242,10 @@ abstract final class DsSize {
   static const double answerPageStatusSymbol = 64;
   static const double answerPageStatusIcon = 56;
 
+  /// Maximum width of the app's pages: on a wider screen (a tablet) the pages
+  /// stay this wide and centered instead of stretching.
+  static const double pageMaxWidth = 640;
+
   /// `Mobile/BottomSheet` maximum width.
   static const double bottomSheetMaxWidth = 640;
 
