@@ -95,7 +95,9 @@ Everything a new app changes is in `config/`. In order:
 It checks the words of the new brand only. A case-insensitive search for the
 old name (the placeholder brand) still finds `config/brand/README.md`, which documents the
 placeholder brand; edit it or leave it. The tests read the palette from the
-colour export, so a new palette needs no test changes. Golden images hold the
+colour export, so a new palette needs no test changes, but a design-system
+test holds the brand colour to 4.5:1 contrast on every surface: a colour that
+fails it (a mid green on a light grey, for example) needs a darker shade. Golden images hold the
 template palette: regenerate them with the `update-goldens` label.
 [`config/brand/README.md`](config/brand/README.md) describes every key, the
 generated files and how to add a flavor. Signing keys and store accounts are
