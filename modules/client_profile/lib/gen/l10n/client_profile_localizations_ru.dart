@@ -12,9 +12,6 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
   ClientProfileLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get logout => 'Выйти';
-
-  @override
   String get dismiss => 'Закрыть';
 
   @override
@@ -28,20 +25,17 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
   String get profileEditDiscardChangesTitle => 'Выйти без сохранения?';
 
   @override
-  String get profileEditLogout => 'Выйти';
-
-  @override
   String get profileEditTitle => 'Редактировать профиль';
 
   @override
-  String get revokeSession => 'Отозвать';
+  String get revokeSession => 'Завершить сеанс';
 
   @override
   String get revokeSessionDialogMessage =>
-      'На этом устройстве потребуется войти снова.';
+      'На том устройстве нужно будет войти снова.';
 
   @override
-  String get revokeSessionDialogTitle => 'Отозвать этот сеанс?';
+  String get revokeSessionDialogTitle => 'Завершить этот сеанс?';
 
   @override
   String get sessionsRetry => 'Повторить';
@@ -59,10 +53,6 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
 
   @override
   String get accountRestrictedBannedTitle => 'Ваш аккаунт заблокирован';
-
-  @override
-  String get accountRestrictedGenericReason =>
-      'Модератор ограничил ваш аккаунт.';
 
   @override
   String accountRestrictedUntil(DateTime date) {
@@ -126,9 +116,6 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
   String get ownProfileRetry => 'Повторить';
 
   @override
-  String get ownProfileEdit => 'Изменить';
-
-  @override
   String get profileEditorSaved => 'Сохранено';
 
   @override
@@ -156,16 +143,13 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
 
   @override
   String get profileEditorNameNotAllowed =>
-      'Это имя не разрешено правилами сообщества. Выберите другое.';
+      'Это имя нельзя использовать. Выберите другое.';
 
   @override
   String get photoSheetAvatarTitle => 'Фото профиля';
 
   @override
   String get photoChange => 'Изменить фото';
-
-  @override
-  String get photoDescribe => 'Описание фото';
 
   @override
   String get photoRemove => 'Удалить фото';
@@ -180,23 +164,6 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
   String get photoRemoved => 'Фото удалено';
 
   @override
-  String get photoUndo => 'Отменить';
-
-  @override
-  String get photoDescriptionLabel => 'Описание';
-
-  @override
-  String photoDescriptionHelper(int max) {
-    return 'До $max символов. Его зачитывают программы чтения с экрана.';
-  }
-
-  @override
-  String get photoDescriptionSave => 'Сохранить';
-
-  @override
-  String get photoDescriptionSaved => 'Описание сохранено';
-
-  @override
   String get photoErrorTooLarge =>
       'Фото больше 10 МБ. Выберите файл меньшего размера.';
 
@@ -205,11 +172,11 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
       'Используйте фото в формате JPEG, PNG или HEIC.';
 
   @override
-  String get photoAccessTitle => 'Разрешите доступ к фото';
+  String get photoAccessTitle => 'Разрешите доступ';
 
   @override
   String get photoAccessDescription =>
-      'Приложению нужен доступ к фотографиям на устройстве, чтобы поставить фото. Профиль не изменился.';
+      'Чтобы поставить фото профиля, приложению нужен доступ к фотографиям или камере. Профиль не изменился.';
 
   @override
   String get photoAccessOpenSettings => 'Открыть настройки';
@@ -222,9 +189,6 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
 
   @override
   String get sessionsPlatformAndroid => 'Android';
-
-  @override
-  String get sessionsPlatformWeb => 'Веб';
 
   @override
   String get sessionsOthersEmptyTitle => 'Других устройств нет';
@@ -267,12 +231,20 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
 
   @override
   String deleteAccountErasure(int days) {
-    return 'Ваши персональные данные будут удалены не позднее чем через $days рабочих дней. Вы выйдете сразу и больше не сможете войти.';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days дня',
+      many: '$days дней',
+      few: '$days дня',
+      one: '$days день',
+    );
+    return 'Ваши персональные данные будут удалены не позднее чем через $_temp0. Вы выйдете сразу и больше не сможете войти.';
   }
 
   @override
   String get deleteAccountDeletedUser =>
-      'Другие люди увидят ваш профиль как «Удалённый пользователь».';
+      'Профиль, фото и список устройств будут удалены.';
 
   @override
   String get deleteAccountAction => 'Удалить аккаунт';
@@ -297,7 +269,7 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
 
   @override
   String get dataExportIntro =>
-      'Вы можете получить копию своих данных: профиль и согласия. Копия готовится файлом, обычно в течение суток и не позднее чем через 15 рабочих дней.';
+      'Вы можете получить копию своих данных. Копия готовится файлом, это может занять время.';
 
   @override
   String dataExportPreparing(String requested, String due) {
@@ -306,7 +278,7 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
 
   @override
   String dataExportReady(String expires) {
-    return 'Готово. Ссылка в приложении действует до $expires.';
+    return 'Готово. Скачать можно до $expires.';
   }
 
   @override
@@ -346,7 +318,7 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
   String get dataExportContentsHeader => 'Что будет в файле';
 
   @override
-  String get dataExportContentProfile => 'Профиль и согласия';
+  String get dataExportContentProfile => 'Профиль и данные аккаунта';
 
   @override
   String get dataExportContentsFooter =>
@@ -387,4 +359,47 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
 
   @override
   String get profileSettings => 'Настройки';
+
+  @override
+  String get accountSignedInWithApple => 'Вход через Apple';
+
+  @override
+  String get accountSignedInWithGoogle => 'Вход через Google';
+
+  @override
+  String get accountEditProfile => 'Изменить профиль';
+
+  @override
+  String get accountSignOut => 'Выйти';
+
+  @override
+  String get accountSignOutDialogTitle => 'Выйти из аккаунта?';
+
+  @override
+  String get accountSignOutDialogMessage =>
+      'Чтобы пользоваться аккаунтом, придётся войти снова.';
+
+  @override
+  String get photoFromLibrary => 'Выбрать из галереи';
+
+  @override
+  String get photoFromCamera => 'Сделать снимок';
+
+  @override
+  String photoUploading(int percent) {
+    return 'Загрузка фото, $percent%';
+  }
+
+  @override
+  String get accountRestrictedMessage => 'Доступ к аккаунту сейчас ограничен.';
+
+  @override
+  String get accountRestrictedContactSupport => 'Связаться с поддержкой';
+
+  @override
+  String get accountRestrictedContactFailed =>
+      'Не удалось открыть контакт. Попробуйте позже.';
+
+  @override
+  String get sessionsPlatformOther => 'Другое устройство';
 }

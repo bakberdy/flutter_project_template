@@ -1,3 +1,4 @@
+import 'package:client_profile/src/common/data/models/account_record.dart';
 import 'package:client_profile/src/features/profile/data/datasources/user_profile_remote_data_source.dart';
 import 'package:client_profile/src/features/profile/domain/repositories/user_profile_repository.dart';
 import 'package:core/core.dart';
@@ -27,7 +28,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       return Right(
         (await _remoteDataSource.getCurrentUser(
           cancelToken: cancelToken,
-        )).toEntity(),
+        )).toUser(),
       );
     } on Exception catch (e) {
       if (e is ApiException && e.type == ApiExceptionType.cancel) {
@@ -48,4 +49,18 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       await _tokenStorage.clearTokens();
     }
   }
+}
+
+extension on AccountRecord {
+  /// The restriction details are not part of the record: the profile use case
+  /// adds the held ones.
+  User toUser() => User(
+    id: userId,
+    email: '',
+    role: UserRole.user,
+    status: status,
+    isVerified: phoneVerified,
+    createdAt: createdAt,
+    displayName: displayName,
+  );
 }

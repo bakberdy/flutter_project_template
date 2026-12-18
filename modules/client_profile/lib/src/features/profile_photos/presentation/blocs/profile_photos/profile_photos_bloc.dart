@@ -1,10 +1,9 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
+import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/change_photo_use_case.dart';
-import 'package:client_profile/src/features/profile_photos/domain/usecases/describe_photo_use_case.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/open_app_settings_use_case.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/remove_photo_use_case.dart';
-import 'package:client_profile/src/features/profile_photos/domain/usecases/restore_photo_use_case.dart';
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -14,18 +13,13 @@ part 'profile_photos_bloc.freezed.dart';
 part 'profile_photos_event.dart';
 part 'profile_photos_state.dart';
 
-/// The avatar of the own profile: change, describe, remove with undo. Maps
-/// events to states; each event calls one use case. One action at a time: a tap
-/// while one runs is dropped.
+/// The avatar of the own profile: change and remove. Maps events to states;
+/// each event calls one use case. One action at a time: a tap while one runs
+/// is dropped.
 @injectable
 class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
-  ProfilePhotosBloc(
-    this._change,
-    this._describe,
-    this._remove,
-    this._restore,
-    this._openSettings,
-  ) : super(const ProfilePhotosState()) {
+  ProfilePhotosBloc(this._change, this._remove, this._openSettings)
+    : super(const ProfilePhotosState()) {
     on<_ChangeRequested>(_onChange, transformer: droppable());
     // Progress arrives while the change runs: its own, concurrent handler.
     on<_Progressed>((event, emit) {
@@ -34,15 +28,11 @@ class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
       }
     });
     on<_RemoveRequested>(_onRemove, transformer: droppable());
-    on<_UndoRequested>(_onUndo, transformer: droppable());
-    on<_DescribeRequested>(_onDescribe, transformer: droppable());
     on<_SettingsRequested>((event, emit) => _openSettings(const NoParams()));
   }
 
   final ChangePhotoUseCase _change;
-  final DescribePhotoUseCase _describe;
   final RemovePhotoUseCase _remove;
-  final RestorePhotoUseCase _restore;
   final OpenAppSettingsUseCase _openSettings;
 
   ProfilePhotosState _withOutcome(
@@ -57,6 +47,7 @@ class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
     emit(state.copyWith(uploading: true, progress: null));
     final result = await _change(
       ChangePhotoParams(
+        source: event.source,
         editorTitle: event.editorTitle,
         onProgress: (progress) {
           if (!isClosed) add(ProfilePhotosEvent.progressed(progress));
@@ -99,34 +90,7 @@ class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
         ),
       ),
       (_) => emit(
-        _withOutcome(state, PhotoOutcome.removed(event.mediaId)),
-      ),
-    );
-  }
-
-  Future<void> _onUndo(
-    _UndoRequested event,
-    Emitter<ProfilePhotosState> emit,
-  ) async {
-    final result = await _restore(event.mediaId);
-    result.fold(
-      (failure) => emit(_withOutcome(state, PhotoOutcome.failed(failure))),
-      (_) => emit(state.copyWith(hidden: false)),
-    );
-  }
-
-  Future<void> _onDescribe(
-    _DescribeRequested event,
-    Emitter<ProfilePhotosState> emit,
-  ) async {
-    emit(state.copyWith(describing: true));
-    final result = await _describe(
-      DescribePhotoParams(mediaId: event.mediaId, text: event.text),
-    );
-    emit(
-      _withOutcome(
-        state.copyWith(describing: false),
-        result.fold(PhotoOutcome.failed, (_) => const PhotoOutcome.described()),
+        _withOutcome(state, const PhotoOutcome.removed()),
       ),
     );
   }

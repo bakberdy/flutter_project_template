@@ -165,7 +165,7 @@ void main() {
       _expectNoFlow(app);
       expect(app.rootStack, [RootNavigationRoute.name]);
       expect(app.routeChain.last, AccountRestrictedRoute.name);
-      expect(find.text('Spam'), findsOneWidget);
+      expect(find.text('Spam'), findsNothing);
       expect(app.shows('MainNavigationRoute'), isFalse);
     });
 
@@ -469,7 +469,7 @@ void main() {
       await app.open(ClientNotificationsPaths.settings);
       _expectSignInShown(app);
       FakeCallControl.instance.failNextOffline(
-        FakeUserProfileRemoteDataSource.getCurrentUserOp,
+        SampleUserProfileRemoteDataSource.getCurrentUserOp,
       );
 
       await signInThroughTheApp(tester);
@@ -491,7 +491,7 @@ void main() {
       final l10n = await _l10n();
       final app = await _askFromTab(tester, l10n.mainNavigationNotifications);
       FakeCallControl.instance.failNextOffline(
-        FakeUserProfileRemoteDataSource.getCurrentUserOp,
+        SampleUserProfileRemoteDataSource.getCurrentUserOp,
       );
 
       await signInThroughTheApp(tester);

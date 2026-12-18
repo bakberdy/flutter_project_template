@@ -6,11 +6,10 @@ import 'package:material_ui/material_ui.dart';
 const double _lineShare = 0.7;
 
 /// The own profile on its first load: bones in the places and at the sizes
-/// of `OwnProfileContent` (the header).
+/// of `AccountHeader`.
 ///
 /// Every text bone is laid out with the real text style, so each block is as
-/// high as the loaded one at any text scale; the cover and the avatar ring
-/// use the same tokens as the real widgets. It is hidden from screen readers
+/// high as the loaded one at any text scale. It is hidden from screen readers
 /// and announced as the loading title instead.
 class OwnProfileSkeleton extends StatelessWidget {
   const OwnProfileSkeleton({super.key});
@@ -39,97 +38,51 @@ class _TextBone extends StatelessWidget {
     width: width,
     paintShare: _lineShare,
     // A no-break space: the line height without any glyph.
-    sizer: Text(' ', style: style, maxLines: 1),
+    sizer: Text(' ', style: style, maxLines: 1),
   );
 }
 
-/// The cover with the avatar ring over its bottom edge, then the name: the
-/// layout of `ProfileHeader`.
 class _HeaderBones extends StatelessWidget {
   const _HeaderBones();
 
   @override
   Widget build(BuildContext context) {
     final text = context.dsText;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      spacing: DsSpacing.spacing12,
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final coverHeight =
-                constraints.maxWidth / DsSize.profileCoverAspect;
-            final overlap = coverHeight * DsSize.profileAvatarOverlapShare;
-            return Stack(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    DsSkeletonBone(
-                      height: coverHeight,
-                      radius: BorderRadius.zero,
-                    ),
-                    SizedBox(height: DsSize.profileAvatarRing - overlap),
-                  ],
-                ),
-                const PositionedDirectional(
-                  bottom: 0,
-                  start: DsSpacing.spacing16,
-                  end: DsSpacing.spacing16,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _AvatarRingBone(),
-                      DsSkeletonBone(
-                        width: _editButtonWidth,
-                        height: DsSize.buttonSmall,
-                        radius: DsShape.radiusFull,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: DsSpacing.spacing16,
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: DsSpacing.spacing16,
+        vertical: DsSpacing.spacing24,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: DsSpacing.spacing8,
+        children: [
+          const SizedBox.square(
+            dimension: DsSize.avatar80,
+            child: DsSkeletonBone(circle: true),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: DsSpacing.spacing4,
-            children: [
-              _TextBone(style: text.headlineMedium, width: 220),
-            ],
+          _TextBone(style: text.headlineSmall, width: 180),
+          _TextBone(style: text.bodyMedium, width: 120),
+          DsSkeletonBone(
+            width: _buttonWidth,
+            radius: DsShape.radiusFull,
+            // As high as the real button: its label grows with the text size.
+            sizer: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: DsSize.buttonSmall),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: DsSpacing.spacing8,
+                ),
+                child: Text(' ', style: text.labelLarge, maxLines: 1),
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-/// Width of the Edit button's bone (the real label sets the loaded one).
-const double _editButtonWidth = 112;
-
-/// The `Surface` ring and the avatar bone inside it.
-class _AvatarRingBone extends StatelessWidget {
-  const _AvatarRingBone();
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: DsSize.profileAvatarRing,
-    child: DecoratedBox(
-      decoration: ShapeDecoration(
-        color: context.dsColors.surface,
-        shape: const CircleBorder(),
-      ),
-      child: const Padding(
-        padding: EdgeInsets.all(DsSpacing.spacing4),
-        child: DsSkeletonBone(circle: true),
-      ),
-    ),
-  );
-}
+/// Width of the change-photo button's bone (the real label sets the loaded
+/// one).
+const double _buttonWidth = 128;

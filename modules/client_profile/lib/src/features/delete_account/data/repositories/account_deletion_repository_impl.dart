@@ -15,19 +15,15 @@ class AccountDeletionRepositoryImpl implements AccountDeletionRepository {
 
   @override
   FutureEither<DeletionPreview> preview() => _run('preview', () async {
-    final response = await _remote.preview();
-    return DeletionPreview(
-      erasureWorkingDays: response.erasureWorkingDays.value,
-    );
+    final record = await _remote.preview();
+    return DeletionPreview(erasureDays: record.erasureDays);
   });
 
   @override
   FutureEither<DeletionRequested> request(DeletionReason reason) =>
       _run('request', () async {
-        final response = await _remote.request(reason);
-        final dueOn = DateTime.tryParse(response.deletionDueOn);
-        if (dueOn == null) throw const FormatException('deletion_due_on');
-        return DeletionRequested(dueOn: dueOn);
+        final record = await _remote.request(reason);
+        return DeletionRequested(dueOn: record.dueOn);
       });
 
   FutureEither<T> _run<T>(String operation, Future<T> Function() body) async {
@@ -37,8 +33,8 @@ class AccountDeletionRepositoryImpl implements AccountDeletionRepository {
       if (error is Exception && error is! FormatException) {
         return Left(await error.toFailure(source: '$runtimeType.$operation'));
       }
-      // A response that does not match the contract (generated decoders
-      // throw errors, not exceptions).
+      // An answer the data source could not read is an error, not an
+      // exception.
       return Left(InvalidResponseFailure(source: '$runtimeType.$operation'));
     }
   }

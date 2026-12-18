@@ -22,8 +22,9 @@ class ProfileEditorRepositoryImpl implements ProfileEditorRepository {
   @override
   FutureEither<EditableProfile> save(EditableProfile profile) => _run(
     'save',
-    () async =>
-        (await _remoteDataSource.update(profile.toRequest())).toEditable(),
+    () async => (await _remoteDataSource.updateDisplayName(
+      profile.displayName.trim(),
+    )).toEditable(),
   );
 
   FutureEither<EditableProfile> _run(
@@ -39,8 +40,8 @@ class ProfileEditorRepositoryImpl implements ProfileEditorRepository {
         );
         return Left(failure.toProfileEditorFailure());
       }
-      // A response that does not match the contract (generated decoders
-      // throw errors, not exceptions).
+      // An answer the data source could not read is an error, not an
+      // exception.
       return Left(InvalidResponseFailure(source: '$runtimeType.$operation'));
     }
   }

@@ -103,9 +103,11 @@ class AccountRestrictedRoute extends PageRouteInfo<AccountRestrictedRouteArgs> {
     name,
     builder: (data) {
       final args = data.argsAs<AccountRestrictedRouteArgs>();
-      return AccountRestrictedScreen(
-        restriction: args.restriction,
-        key: args.key,
+      return WrappedRoute(
+        child: AccountRestrictedScreen(
+          restriction: args.restriction,
+          key: args.key,
+        ),
       );
     },
   );

@@ -10,7 +10,6 @@ import 'package:client_auth/src/features/auth/domain/providers/apple_identity_pr
 import 'package:client_auth/src/features/auth/domain/providers/google_identity_provider.dart';
 import 'package:client_auth/src/features/registration/data/datasources/legal_documents_remote_data_source.dart';
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart';
-import 'package:client_profile/src/features/profile/data/datasources/user_profile_remote_data_source.dart';
 import 'package:client_test_support/src/client_auth/fake_app_config_remote_data_source.dart';
 import 'package:client_test_support/src/client_auth/fake_apple_identity_provider.dart';
 import 'package:client_test_support/src/client_auth/fake_auth_remote_data_source.dart';
@@ -21,7 +20,6 @@ import 'package:client_test_support/src/client_auth/fake_legal_documents_remote_
 import 'package:client_test_support/src/client_auth/fake_phone_verification_remote_data_source.dart';
 import 'package:client_test_support/src/client_auth/fake_registration_remote_data_source.dart';
 import 'package:client_test_support/src/client_auth/fake_store_opener.dart';
-import 'package:client_test_support/src/client_auth/fake_user_profile_remote_data_source.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_aware_get_it_helper.dart';
 import 'package:core/core.dart' show DeviceInfoService;
@@ -37,12 +35,10 @@ export 'package:client_test_support/src/client_auth/fake_legal_documents_remote_
 export 'package:client_test_support/src/client_auth/fake_phone_verification_remote_data_source.dart';
 export 'package:client_test_support/src/client_auth/fake_registration_remote_data_source.dart';
 export 'package:client_test_support/src/client_auth/fake_store_opener.dart';
-export 'package:client_test_support/src/client_auth/fake_user_profile_remote_data_source.dart';
 
 /// Registers the fakes of `client_auth` that the environment needs to set
 /// the viewer, and the app configuration:
 ///
-/// - `UserProfileRemoteDataSource` (the current user, sign-out): the viewer;
 /// - `AppConfigRemoteDataSource`: no update, no maintenance.
 ///
 /// And the rest of the module, so its screens run on the real container:
@@ -60,10 +56,6 @@ export 'package:client_test_support/src/client_auth/fake_user_profile_remote_dat
 /// by the `client_auth` worker: edit only `lib/src/client_auth/**`.
 Future<void> registerClientAuthFakes(GetIt sl) async {
   final session = sl<ClientViewerSession>();
-  await registerFake<UserProfileRemoteDataSource>(
-    sl,
-    FakeUserProfileRemoteDataSource(session),
-  );
   final appConfig = FakeAppConfigRemoteDataSource();
   // Under its own type too, for a test to set the version gate.
   sl.registerSingleton<FakeAppConfigRemoteDataSource>(appConfig);

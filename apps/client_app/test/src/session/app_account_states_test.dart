@@ -43,38 +43,45 @@ void _expectNoShell(ClientAppHandle app) {
 void main() {
   group('suspended', () {
     for (final locale in _locales) {
-      testWidgets('reason, end date and Sign out replace the app in '
-          '${locale.languageCode}', (tester) async {
-        final l10n = await _l10n(locale);
-        final app = await pumpClientApp(
-          tester,
-          app: const App(),
-          registerApp: registerSessionObjects,
-          locale: locale,
-          viewer: ClientViewer.suspended(
-            reason: 'Spam in chats',
-            blockedUntil: _until,
-          ),
-        );
+      testWidgets(
+        'a neutral message, the end date and Sign out replace the app in '
+        '${locale.languageCode}',
+        (tester) async {
+          final l10n = await _l10n(locale);
+          final app = await pumpClientApp(
+            tester,
+            app: const App(),
+            registerApp: registerSessionObjects,
+            locale: locale,
+            viewer: ClientViewer.suspended(
+              reason: 'Spam in chats',
+              blockedUntil: _until,
+            ),
+          );
 
-        expect(app.routeChain, [
-          'RootNavigationRoute',
-          'AccountRestrictedRoute',
-        ]);
-        _expectNoShell(app);
-        expect(find.text(l10n.accountRestrictedSuspendedTitle), findsOneWidget);
-        expect(find.text('Spam in chats'), findsOneWidget);
-        expect(
-          find.text(l10n.accountRestrictedUntil(_until.toLocal())),
-          findsOneWidget,
-          reason: 'the end date of a suspension',
-        );
-        expect(find.text(l10n.accountRestrictedSignOut), findsOneWidget);
-        expect(find.text(l10n.accountRestrictedBannedTitle), findsNothing);
-      });
+          expect(app.routeChain, [
+            'RootNavigationRoute',
+            'AccountRestrictedRoute',
+          ]);
+          _expectNoShell(app);
+          expect(
+            find.text(l10n.accountRestrictedSuspendedTitle),
+            findsOneWidget,
+          );
+          expect(find.text('Spam in chats'), findsNothing);
+          expect(find.text(l10n.accountRestrictedMessage), findsOneWidget);
+          expect(
+            find.text(l10n.accountRestrictedUntil(_until.toLocal())),
+            findsOneWidget,
+            reason: 'the end date of a suspension',
+          );
+          expect(find.text(l10n.accountRestrictedSignOut), findsOneWidget);
+          expect(find.text(l10n.accountRestrictedBannedTitle), findsNothing);
+        },
+      );
     }
 
-    testWidgets('without a known reason: the generic reason and no date', (
+    testWidgets('without a known end: the message and no date', (
       tester,
     ) async {
       final l10n = await _l10n(const Locale('en'));
@@ -86,11 +93,11 @@ void main() {
       );
 
       expect(find.text(l10n.accountRestrictedSuspendedTitle), findsOneWidget);
-      expect(find.text(l10n.accountRestrictedGenericReason), findsOneWidget);
+      expect(find.text(l10n.accountRestrictedMessage), findsOneWidget);
       expect(find.textContaining(_until.year.toString()), findsNothing);
     });
 
-    testWidgets('a suspension that ended shows no old date or reason', (
+    testWidgets('a suspension that ended shows no old date', (
       tester,
     ) async {
       final l10n = await _l10n(const Locale('en'));
@@ -107,13 +114,13 @@ void main() {
         find.text(l10n.accountRestrictedUntil(ended.toLocal())),
         findsNothing,
       );
-      expect(find.text(l10n.accountRestrictedGenericReason), findsOneWidget);
+      expect(find.text(l10n.accountRestrictedMessage), findsOneWidget);
     });
   });
 
   group('banned', () {
     for (final locale in _locales) {
-      testWidgets('reason, no end date, in ${locale.languageCode}', (
+      testWidgets('no end date, in ${locale.languageCode}', (
         tester,
       ) async {
         final l10n = await _l10n(locale);
@@ -129,14 +136,16 @@ void main() {
 
         _expectNoShell(app);
         expect(find.text(l10n.accountRestrictedBannedTitle), findsOneWidget);
-        expect(find.text('Fraud'), findsOneWidget);
+        expect(find.text('Fraud'), findsNothing);
+        expect(find.text(l10n.accountRestrictedMessage), findsOneWidget);
         expect(find.text(l10n.accountRestrictedSignOut), findsOneWidget);
         expect(find.text(l10n.accountRestrictedSuspendedTitle), findsNothing);
       });
     }
 
-    testWidgets('reason unknown: the generic reason and Sign out '
-        'only', (tester) async {
+    testWidgets('a ban without details: the message and Sign out', (
+      tester,
+    ) async {
       final l10n = await _l10n(const Locale('en'));
       await pumpClientApp(
         tester,
@@ -145,7 +154,7 @@ void main() {
         viewer: const ClientViewer.banned(),
       );
 
-      expect(find.text(l10n.accountRestrictedGenericReason), findsOneWidget);
+      expect(find.text(l10n.accountRestrictedMessage), findsOneWidget);
       expect(find.text(l10n.accountRestrictedSignOut), findsOneWidget);
     });
   });

@@ -91,7 +91,7 @@ void main() {
       }
       if (holdUser) {
         FakeCallControl.instance.hold(
-          FakeUserProfileRemoteDataSource.getCurrentUserOp,
+          SampleUserProfileRemoteDataSource.getCurrentUserOp,
         );
       }
     },
@@ -136,7 +136,7 @@ void main() {
     await unmount(tester);
     // The answer arrives after the app went away.
     FakeCallControl.instance.release(
-      FakeUserProfileRemoteDataSource.getCurrentUserOp,
+      SampleUserProfileRemoteDataSource.getCurrentUserOp,
     );
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pump(const Duration(seconds: 30));

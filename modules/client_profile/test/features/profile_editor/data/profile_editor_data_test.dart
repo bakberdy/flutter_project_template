@@ -1,4 +1,4 @@
-import 'package:client_profile/src/features/profile_editor/data/api/profile_editor_api.dart';
+import 'package:client_profile/src/common/data/models/profile_record.dart';
 import 'package:client_profile/src/features/profile_editor/data/datasources/profile_editor_remote_data_source.dart';
 import 'package:client_profile/src/features/profile_editor/data/repositories/profile_editor_repository_impl.dart';
 import 'package:client_profile/src/features/profile_editor/domain/failures/display_name_failure.dart';
@@ -10,12 +10,11 @@ import '../support/profile_editor_fixtures.dart';
 
 class _MockRemote extends Mock implements ProfileEditorRemoteDataSource {}
 
-Map<String, Object?> _response({String name = 'Aida Nur'}) => {
-  'display_name': name,
-};
+ProfileRecord _record({String name = 'Aida Nur'}) =>
+    ProfileRecord(displayName: name);
 
 DioException _backend(int status, String code) {
-  final request = RequestOptions(path: '/v1/users/me/profile');
+  final request = RequestOptions(path: '/profile');
   return DioException(
     requestOptions: request,
     type: DioExceptionType.badResponse,
@@ -35,8 +34,6 @@ void main() {
   late _MockRemote remote;
   late ProfileEditorRepositoryImpl repository;
 
-  setUpAll(() => registerFallbackValue(const UserProfileUpdateRequest()));
-
   setUp(() {
     remote = _MockRemote();
     repository = ProfileEditorRepositoryImpl(remote);
@@ -45,7 +42,7 @@ void main() {
   test('load reads the name the editor needs', () async {
     when(
       () => remote.getOwnProfile(),
-    ).thenAnswer((_) async => UserOwnProfileResponse.fromJson(_response()));
+    ).thenAnswer((_) async => _record());
 
     final profile = (await repository.load()).toOption().toNullable();
 
@@ -53,18 +50,15 @@ void main() {
   });
 
   test('save sends the trimmed name', () async {
-    when(() => remote.update(any())).thenAnswer(
-      (_) async => UserOwnProfileResponse.fromJson(_response(name: 'Aida')),
-    );
+    when(
+      () => remote.updateDisplayName(any()),
+    ).thenAnswer((_) async => _record(name: 'Aida'));
 
     final saved = (await repository.save(
       savedProfile.copyWith(displayName: '  Aida '),
     )).toOption().toNullable();
 
-    final request =
-        verify(() => remote.update(captureAny())).captured.single
-            as UserProfileUpdateRequest;
-    expect(request.toJson(), {'display_name': 'Aida'});
+    verify(() => remote.updateDisplayName('Aida')).called(1);
     expect(saved?.displayName, 'Aida');
   });
 
@@ -73,7 +67,8 @@ void main() {
     ('DISPLAY_NAME_NOT_ALLOWED', isA<DisplayNameNotAllowedFailure>()),
   ]) {
     test('$code maps to its typed failure', () async {
-      when(() => remote.update(any())).thenThrow(_backend(422, code));
+      when(() => remote.updateDisplayName(any()))
+          .thenThrow(_backend(422, code));
 
       final failure = (await repository.save(
         savedProfile,
@@ -83,16 +78,15 @@ void main() {
     });
   }
 
-  test('an unknown code and a malformed answer stay generic', () async {
-    when(() => remote.update(any())).thenThrow(_backend(422, 'SOMETHING'));
+  test('an unknown code and an unreadable answer stay generic', () async {
+    when(() => remote.updateDisplayName(any()))
+        .thenThrow(_backend(422, 'SOMETHING'));
     expect(
       (await repository.save(savedProfile)).swap().toOption().toNullable(),
       isNot(isA<DisplayNameInvalidFailure>()),
     );
 
-    when(() => remote.getOwnProfile()).thenAnswer(
-      (_) async => UserOwnProfileResponse.fromJson(<String, Object?>{}),
-    );
+    when(() => remote.getOwnProfile()).thenThrow(StateError('unreadable'));
     expect((await repository.load()).isLeft(), isTrue);
   });
 }

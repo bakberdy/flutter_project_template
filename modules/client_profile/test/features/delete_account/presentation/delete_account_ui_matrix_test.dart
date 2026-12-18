@@ -1,7 +1,6 @@
 // UI matrix of "Delete account", on the real screen, bloc, use cases and
 // repository; only the remote data source is a fake.
 import 'package:client_profile/client_profile.dart';
-import 'package:client_profile/src/features/delete_account/domain/entities/deletion_reason.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
@@ -65,11 +64,11 @@ Future<ClientTestRouter> _pump(
   ClientViewer viewer, {
   Locale locale = const Locale('en'),
   String? reason,
-  void Function(FakeAccountDeletionRemoteDataSource fake)? seed,
+  void Function(SampleAccountDeletionRemoteDataSource fake)? seed,
 }) async {
   final env = await ClientFakeEnvironment.create(viewer: viewer);
   addTearDown(env.dispose);
-  seed?.call(sl<FakeAccountDeletionRemoteDataSource>());
+  seed?.call(sl<SampleAccountDeletionRemoteDataSource>());
   return pumpClientRoutes(
     tester,
     routes: clientProfilePublicRoutes,
@@ -113,7 +112,7 @@ void main() {
       await _pump(tester, _guest);
       final l10n = await loadProfileL10n(const Locale('en'));
       expect(find.text(l10n.deleteAccountHeadline), findsNothing);
-      expect(calls.calls(FakeAccountDeletionRemoteDataSource.requestOp), 0);
+      expect(calls.calls(SampleAccountDeletionRemoteDataSource.requestOp), 0);
     });
   });
 
@@ -123,7 +122,7 @@ void main() {
         await _pump(tester, _member, locale: locale);
         final l10n = await loadProfileL10n(locale);
         expect(find.text(l10n.deleteAccountHeadline), findsOneWidget);
-        expect(find.text(l10n.deleteAccountErasure(15)), findsOneWidget);
+        expect(find.text(l10n.deleteAccountErasure(14)), findsOneWidget);
         expect(find.text(l10n.deleteAccountDeletedUser), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       }
@@ -131,8 +130,8 @@ void main() {
 
     testWidgets('opening the screen sends no deletion', (tester) async {
       await _pump(tester, _member);
-      expect(calls.calls(FakeAccountDeletionRemoteDataSource.previewOp), 1);
-      expect(calls.calls(FakeAccountDeletionRemoteDataSource.requestOp), 0);
+      expect(calls.calls(SampleAccountDeletionRemoteDataSource.previewOp), 1);
+      expect(calls.calls(SampleAccountDeletionRemoteDataSource.requestOp), 0);
     });
   });
 
@@ -150,7 +149,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(l10n.deleteAccountDialogMessage), findsOneWidget);
-      expect(calls.calls(FakeAccountDeletionRemoteDataSource.requestOp), 0);
+      expect(calls.calls(SampleAccountDeletionRemoteDataSource.requestOp), 0);
     });
 
     testWidgets('Dismiss changes nothing: no request, nothing handed over', (
@@ -162,7 +161,7 @@ void main() {
       await tester.tap(find.widgetWithText(DsButton, l10n.dismiss));
       await settleClient(tester);
       expect(_sheet(), findsNothing);
-      expect(calls.calls(FakeAccountDeletionRemoteDataSource.requestOp), 0);
+      expect(calls.calls(SampleAccountDeletionRemoteDataSource.requestOp), 0);
       expect(shell.deletionsRequested, isEmpty);
       expect(_deleteButton(), findsOneWidget);
     });
@@ -175,48 +174,19 @@ void main() {
       await _openConfirmation(tester);
       await tester.tap(_confirmButton(l10n));
       await settleClient(tester);
-      final fake = sl<FakeAccountDeletionRemoteDataSource>();
-      expect(calls.calls(FakeAccountDeletionRemoteDataSource.requestOp), 1);
-      expect(fake.requestedReasons, [DeletionReason.userRequest]);
-      // The server sends a date; the shell is told that day.
+      final due = sl<SampleAccountState>().deletionDueOn ?? DateTime(0);
+      expect(calls.calls(SampleAccountDeletionRemoteDataSource.requestOp), 1);
+      // The data source sends a date; the shell is told that day.
       final handed = shell.deletionsRequested.single;
       expect(
         (handed.year, handed.month, handed.day),
         (
-          fake.deletionDueOn.year,
-          fake.deletionDueOn.month,
-          fake.deletionDueOn.day,
+          due.year,
+          due.month,
+          due.day,
         ),
       );
       expect(_sheet(), findsNothing);
-    });
-
-    testWidgets('the reason of a consent withdrawal travels with it', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        _member,
-        reason: DeleteAccountReason.consentWithdrawn.name,
-      );
-      final l10n = await loadProfileL10n(const Locale('en'));
-      await _openConfirmation(tester);
-      await tester.tap(_confirmButton(l10n));
-      await settleClient(tester);
-      expect(sl<FakeAccountDeletionRemoteDataSource>().requestedReasons, [
-        DeletionReason.consentWithdrawn,
-      ]);
-    });
-
-    testWidgets('an unknown reason is a request of the user', (tester) async {
-      await _pump(tester, _member, reason: 'something-else');
-      final l10n = await loadProfileL10n(const Locale('en'));
-      await _openConfirmation(tester);
-      await tester.tap(_confirmButton(l10n));
-      await settleClient(tester);
-      expect(sl<FakeAccountDeletionRemoteDataSource>().requestedReasons, [
-        DeletionReason.userRequest,
-      ]);
     });
 
     testWidgets('a failed request: reason in a Snackbar, screen stays, can be '
@@ -224,7 +194,7 @@ void main() {
       final shell = await _pump(tester, _member);
       final l10n = await loadProfileL10n(const Locale('en'));
       calls.failNext(
-        FakeAccountDeletionRemoteDataSource.requestOp,
+        SampleAccountDeletionRemoteDataSource.requestOp,
       );
       await _openConfirmation(tester);
       await tester.tap(_confirmButton(l10n));
@@ -236,7 +206,7 @@ void main() {
       await _openConfirmation(tester);
       await tester.tap(_confirmButton(l10n));
       await settleClient(tester);
-      expect(calls.calls(FakeAccountDeletionRemoteDataSource.requestOp), 2);
+      expect(calls.calls(SampleAccountDeletionRemoteDataSource.requestOp), 2);
       expect(shell.deletionsRequested, hasLength(1));
     });
   });
@@ -247,7 +217,7 @@ void main() {
     ) async {
       final env = await ClientFakeEnvironment.create(viewer: _member);
       addTearDown(env.dispose);
-      calls.failNextOffline(FakeAccountDeletionRemoteDataSource.previewOp);
+      calls.failNextOffline(SampleAccountDeletionRemoteDataSource.previewOp);
       await pumpClientRoutes(
         tester,
         routes: clientProfilePublicRoutes,
@@ -263,7 +233,7 @@ void main() {
     testWidgets('a server error: the error state with Retry', (tester) async {
       final env = await ClientFakeEnvironment.create(viewer: _member);
       addTearDown(env.dispose);
-      calls.failNext(FakeAccountDeletionRemoteDataSource.previewOp);
+      calls.failNext(SampleAccountDeletionRemoteDataSource.previewOp);
       await pumpClientRoutes(
         tester,
         routes: clientProfilePublicRoutes,
@@ -279,7 +249,7 @@ void main() {
     ) async {
       final env = await ClientFakeEnvironment.create(viewer: _member);
       addTearDown(env.dispose);
-      calls.hold(FakeAccountDeletionRemoteDataSource.previewOp);
+      calls.hold(SampleAccountDeletionRemoteDataSource.previewOp);
       await pumpClientRoutes(
         tester,
         routes: clientProfilePublicRoutes,
@@ -287,7 +257,7 @@ void main() {
       );
       expect(find.byType(DsAnswerPage), findsOneWidget);
       expect(_deleteButton(), findsNothing);
-      calls.release(FakeAccountDeletionRemoteDataSource.previewOp);
+      calls.release(SampleAccountDeletionRemoteDataSource.previewOp);
       await settleClient(tester);
       expect(_deleteButton(), findsOneWidget);
     });

@@ -48,13 +48,15 @@ void main() {
       ) async {
         final env = await ClientFakeEnvironment.create(viewer: _member);
         addTearDown(env.dispose);
-        FakeCallControl.instance.failNext(FakeSessionsRemoteDataSource.listOp);
+        FakeCallControl.instance.failNext(
+          SampleSessionsRemoteDataSource.listOp,
+        );
         await pumpClientRoutes(tester, routes: _routes, path: '/devices');
         final l10n = await loadProfileL10n(const Locale('en'));
         await expectActionLoadsOnItsButton(
           tester,
           button: find.widgetWithText(DsButton, l10n.sessionsRetry),
-          operation: FakeSessionsRemoteDataSource.listOp,
+          operation: SampleSessionsRemoteDataSource.listOp,
           failWith: failWith,
         );
       });
@@ -71,7 +73,7 @@ void main() {
         await expectActionLoadsOnItsButton(
           tester,
           button: find.widgetWithText(DsButton, l10n.revokeSession),
-          operation: FakeSessionsRemoteDataSource.revokeOp,
+          operation: SampleSessionsRemoteDataSource.revokeOp,
           failWith: failWith,
         );
       });
@@ -87,8 +89,8 @@ void main() {
         await _openRowRevoke(tester, 0, l10n);
         await expectActionLoadsOnItsButton(
           tester,
-          button: find.widgetWithText(DsButton, l10n.profileEditLogout),
-          operation: FakeSessionsRemoteDataSource.revokeOp,
+          button: find.widgetWithText(DsButton, l10n.accountSignOut),
+          operation: SampleSessionsRemoteDataSource.revokeOp,
           failWith: failWith,
         );
       });
@@ -106,7 +108,7 @@ void main() {
         await expectActionLoadsOnItsButton(
           tester,
           button: find.widgetWithText(DsButton, l10n.revokeOthers),
-          operation: FakeSessionsRemoteDataSource.revokeOp,
+          operation: SampleSessionsRemoteDataSource.revokeOp,
           failWith: failWith,
         );
       });

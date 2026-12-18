@@ -84,8 +84,8 @@ void main() {
   ) async {
     await pump(tester, loaded);
 
-    expect(find.textContaining('15 working days'), findsOneWidget);
-    expect(find.textContaining('Deleted user'), findsOneWidget);
+    expect(find.textContaining('erased within 14 days'), findsOneWidget);
+    expect(find.textContaining('device list are deleted'), findsOneWidget);
     expect(find.text('Delete account'), findsWidgets);
     verifyNever(() => bloc.add(any()));
   });

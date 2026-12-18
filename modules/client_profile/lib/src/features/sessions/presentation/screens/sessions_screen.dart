@@ -203,7 +203,7 @@ class _SessionsList extends StatelessWidget {
         context,
         title: context.l10n.revokeCurrentDialogTitle,
         message: context.l10n.revokeCurrentDialogMessage,
-        action: context.l10n.profileEditLogout,
+        action: context.l10n.accountSignOut,
         event: SessionsEvent.sessionRevokeRequested(id),
       );
 
@@ -258,10 +258,9 @@ extension on DeviceSession {
   String _platformName(BuildContext context) {
     final l10n = context.l10n;
     return switch (platform) {
-      'ios' => l10n.sessionsPlatformIos,
-      'android' => l10n.sessionsPlatformAndroid,
-      'web' => l10n.sessionsPlatformWeb,
-      _ => platform,
+      DevicePlatform.ios => l10n.sessionsPlatformIos,
+      DevicePlatform.android => l10n.sessionsPlatformAndroid,
+      DevicePlatform.other => l10n.sessionsPlatformOther,
     };
   }
 

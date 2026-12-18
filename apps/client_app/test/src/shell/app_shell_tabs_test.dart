@@ -21,7 +21,7 @@ Future<ClientAppLocalizations> _l10n(Locale locale) =>
 const _tabOps = <String>[
   FakeNotificationRemoteDataSource.listOp,
   FakeNotificationRemoteDataSource.unreadCountOp,
-  FakeOwnProfileRemoteDataSource.getOp,
+  SampleOwnProfileRemoteDataSource.getOp,
 ];
 
 Map<String, int> _counts() => {

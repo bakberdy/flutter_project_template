@@ -1,18 +1,9 @@
-import 'package:client_profile/src/features/own_profile/data/api/own_profile_api.dart';
-import 'package:injectable/injectable.dart';
+import 'package:client_profile/src/common/data/models/profile_record.dart';
 
-/// The `users_get_own_profile` operation of the generated `/v1` client.
+/// Reads the own profile of the signed-in account.
 abstract interface class OwnProfileRemoteDataSource {
-  Future<UserOwnProfileResponse> getOwnProfile();
-}
-
-@Singleton(as: OwnProfileRemoteDataSource)
-class OwnProfileRemoteDataSourceImpl implements OwnProfileRemoteDataSource {
-  OwnProfileRemoteDataSourceImpl(this._api);
-
-  final OwnProfileApi _api;
-
-  @override
-  Future<UserOwnProfileResponse> getOwnProfile() =>
-      _api.users.usersGetOwnProfile();
+  /// The name, the picture and the way the account signs in. Needs a
+  /// signed-in session. Throws an `ApiException` when the request fails, with
+  /// status 401 when the session is gone.
+  Future<ProfileRecord> getOwnProfile();
 }

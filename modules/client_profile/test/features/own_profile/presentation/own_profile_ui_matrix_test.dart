@@ -1,19 +1,19 @@
 // The own profile on the real bloc, use cases and repositories with the
-// profile server faked, in the Profile tab composition (`OwnProfileHost`):
+// sample account, in the Profile tab composition (`OwnProfileHost`):
 // what the owner sees for each state of the profile.
 import 'package:client_profile/client_profile.dart';
+import 'package:client_profile/src/features/own_profile/presentation/widgets/account_header.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart' show sl;
 import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared/shared.dart';
 
 import '../support/own_profile_host.dart';
 
 const _owner = ClientViewer.signedIn();
 
-/// What the server holds about the owner.
+/// What the account holds.
 enum _State {
   /// A new account: no avatar.
   fresh,
@@ -27,10 +27,10 @@ late ClientFakeEnvironment _env;
 
 final _matrix = <ShownWhen<_State>>[
   ShownWhen(
-    'the profile header with Edit',
+    'the account header',
     brq: 'Own profile',
     when: _State.values.toSet(),
-    finder: () => find.byType(ProfileHeader),
+    finder: () => find.byType(AccountHeader),
   ),
   ShownWhen(
     'the display name',
@@ -41,14 +41,9 @@ final _matrix = <ShownWhen<_State>>[
 ];
 
 void _seed(_State state) {
-  final server = sl<FakeProfileServer>();
-  switch (state) {
-    case _State.fresh:
-      server.seedOwn();
-    case _State.withAvatar:
-      server.seedOwn(
-        avatar: server.newMedia(url: 'https://cdn.example.test/a.jpg'),
-      );
+  final account = sl<SampleAccountState>()..displayName = 'Aigerim';
+  if (state == _State.withAvatar) {
+    account.avatarUrl = 'https://cdn.example.test/a.jpg';
   }
 }
 
@@ -64,7 +59,7 @@ Future<ClientTestRouter> _pump(
   _seed(state);
   return pumpClientRoutes(
     tester,
-    routes: [ownProfileHostRoute, profileEditorHostRoute],
+    routes: [ownProfileHostRoute],
     path: OwnProfileTestPaths.host,
     locale: locale,
     size: const Size(360, 1600),
@@ -80,12 +75,12 @@ void main() {
           expect(_env.apiRequestsWithoutFake, isEmpty);
           expectShownWhen(_matrix, state);
           expect(
-            find.widgetWithText(DsButton, _l10n.ownProfileEdit),
+            find.widgetWithText(DsButton, _l10n.photoChange),
             findsOneWidget,
           );
           expect(
             FakeCallControl.instance.calls(
-              FakeOwnProfileRemoteDataSource.getOp,
+              SampleOwnProfileRemoteDataSource.getOp,
             ),
             1,
           );

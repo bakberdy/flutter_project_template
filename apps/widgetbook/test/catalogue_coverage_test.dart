@@ -16,8 +16,6 @@ const _notInCatalogue = <String, String>{
       'Product page removed with the cut; add one back with the shared story.',
   'OtpLimitDialog':
       'Product page removed with the cut; add one back with the shared story.',
-  'ProfileHeader':
-      'Product page removed with the cut; add one back with the shared story.',
   'RegistrationWall':
       'Product page removed with the cut; add one back with the shared story.',
   'DsArrowFocusGroup':

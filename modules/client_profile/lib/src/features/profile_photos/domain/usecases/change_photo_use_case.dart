@@ -12,9 +12,13 @@ import 'package:injectable/injectable.dart';
 
 class ChangePhotoParams extends Equatable {
   const ChangePhotoParams({
+    required this.source,
     required this.editorTitle,
     required this.onProgress,
   });
+
+  /// Where the photo comes from.
+  final PhotoSource source;
 
   /// Title of the system crop editor.
   final String editorTitle;
@@ -23,7 +27,7 @@ class ChangePhotoParams extends Equatable {
   final void Function(double progress) onProgress;
 
   @override
-  List<Object?> get props => [editorTitle];
+  List<Object?> get props => [source, editorTitle];
 }
 
 /// What happened to a [ChangePhotoUseCase] run that did not fail.
@@ -39,7 +43,7 @@ class ChangePhotoUseCase
     extends UseCase<PhotoChangeOutcome, ChangePhotoParams> {
   ChangePhotoUseCase(this._selector, this._repository, this._changes);
 
-  /// The largest photo the backend takes.
+  /// The largest photo a service is expected to take.
   static const maxBytes = 10 * 1024 * 1024;
 
   static const _allowedTypes = {'image/jpeg', 'image/png', 'image/heic'};
@@ -50,7 +54,10 @@ class ChangePhotoUseCase
 
   @override
   FutureEither<PhotoChangeOutcome> call(ChangePhotoParams params) async {
-    final selected = await _selector.select(editorTitle: params.editorTitle);
+    final selected = await _selector.select(
+      source: params.source,
+      editorTitle: params.editorTitle,
+    );
     return selected.fold<FutureEither<PhotoChangeOutcome>>(
       (failure) async => _failed(failure),
       (file) async {

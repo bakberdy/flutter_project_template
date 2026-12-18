@@ -9,28 +9,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The signed-in user's own profile: avatar and name, with loading,
-/// offline and error states and Retry. Needs an [OwnProfileBloc] above it.
+/// The signed-in user's own profile: avatar, name and how the account signs
+/// in, with loading, offline and error states and Retry. Needs an
+/// [OwnProfileBloc] above it.
 ///
 /// It is a plain column, so a screen can place it in any scroll view; pull
 /// to refresh is [refresh]. A refresh that fails keeps the profile on
 /// screen and tells the failure.
 class OwnProfileView extends StatelessWidget with UiFailureHandlerMixin {
-  const OwnProfileView({
-    this.onSettings,
-    this.onEdit,
-    this.photos,
-    super.key,
-  });
-
-  /// The Settings action in the header.
-  final VoidCallback? onSettings;
-
-  /// The Edit action next to the avatar.
-  final VoidCallback? onEdit;
+  const OwnProfileView({this.photos = const OwnProfilePhotos(), super.key});
 
   /// The photo actions; see [OwnProfilePhotos].
-  final OwnProfilePhotos? photos;
+  final OwnProfilePhotos photos;
 
   /// Loads the profile again; completes when the request ends.
   static Future<void> refresh(BuildContext context) {
@@ -59,13 +49,7 @@ class OwnProfileView extends StatelessWidget with UiFailureHandlerMixin {
       builder: (context, state) {
         final profile = state.profile;
         if (profile != null) {
-          return OwnProfileContent(
-            profile: profile,
-            onSettings: onSettings,
-            onEdit: onEdit,
-            photos: photos,
-            refreshing: state.status.isLoading,
-          );
+          return OwnProfileContent(profile: profile, photos: photos);
         }
         return OwnProfileLoadState(
           failure: switch (state.status) {

@@ -4,12 +4,15 @@ import 'package:design_system/ui_mobile.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What the user chose in the photo action sheet.
-enum PhotoAction { change, describe, remove }
+enum PhotoAction { library, camera, remove }
 
-/// The action sheet of the avatar: change, describe, remove. Pops with the
-/// chosen [PhotoAction].
+/// The action sheet of the avatar: choose from the library, take a photo,
+/// and, when there is a photo, remove it. Pops with the chosen [PhotoAction].
 abstract final class PhotoActionSheet {
-  static Future<PhotoAction?> show(BuildContext context) {
+  static Future<PhotoAction?> show(
+    BuildContext context, {
+    required bool hasPhoto,
+  }) {
     final l10n = context.l10n;
     return DsBottomSheet.show<PhotoAction>(
       context,
@@ -20,24 +23,25 @@ abstract final class PhotoActionSheet {
           mainAxisSize: MainAxisSize.min,
           children: [
             DsListAction(
-              title: l10n.photoChange,
+              title: l10n.photoFromLibrary,
               icon: DsIcons.image,
               onPressed: () =>
-                  Navigator.of(sheetContext).pop(PhotoAction.change),
+                  Navigator.of(sheetContext).pop(PhotoAction.library),
             ),
             DsListAction(
-              title: l10n.photoDescribe,
-              icon: DsIcons.text,
+              title: l10n.photoFromCamera,
+              icon: DsIcons.camera,
               onPressed: () =>
-                  Navigator.of(sheetContext).pop(PhotoAction.describe),
+                  Navigator.of(sheetContext).pop(PhotoAction.camera),
             ),
-            DsListAction(
-              title: l10n.photoRemove,
-              icon: DsIcons.trash,
-              tone: DsActionTone.destructive,
-              onPressed: () =>
-                  Navigator.of(sheetContext).pop(PhotoAction.remove),
-            ),
+            if (hasPhoto)
+              DsListAction(
+                title: l10n.photoRemove,
+                icon: DsIcons.trash,
+                tone: DsActionTone.destructive,
+                onPressed: () =>
+                    Navigator.of(sheetContext).pop(PhotoAction.remove),
+              ),
           ],
         ),
       ),

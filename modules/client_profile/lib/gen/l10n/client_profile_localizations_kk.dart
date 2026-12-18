@@ -12,9 +12,6 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
   ClientProfileLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
-  String get logout => 'Шығу';
-
-  @override
   String get dismiss => 'Жабу';
 
   @override
@@ -28,20 +25,17 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
   String get profileEditDiscardChangesTitle => 'Сақтамай шығасыз ба?';
 
   @override
-  String get profileEditLogout => 'Шығу';
-
-  @override
   String get profileEditTitle => 'Профильді өңдеу';
 
   @override
-  String get revokeSession => 'Алып тастау';
+  String get revokeSession => 'Сеансты аяқтау';
 
   @override
   String get revokeSessionDialogMessage =>
-      'Бұл құрылғыға қайта кіру қажет болады.';
+      'Ол құрылғыда қайта кіру керек болады.';
 
   @override
-  String get revokeSessionDialogTitle => 'Бұл сеанс алып тасталсын ба?';
+  String get revokeSessionDialogTitle => 'Бұл сеанс аяқталсын ба?';
 
   @override
   String get sessionsRetry => 'Қайталау';
@@ -59,10 +53,6 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
 
   @override
   String get accountRestrictedBannedTitle => 'Аккаунтыңыз бұғатталды';
-
-  @override
-  String get accountRestrictedGenericReason =>
-      'Модератор аккаунтыңызды шектеді.';
 
   @override
   String accountRestrictedUntil(DateTime date) {
@@ -126,9 +116,6 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
   String get ownProfileRetry => 'Қайталау';
 
   @override
-  String get ownProfileEdit => 'Өзгерту';
-
-  @override
   String get profileEditorSaved => 'Сақталды';
 
   @override
@@ -156,16 +143,13 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
 
   @override
   String get profileEditorNameNotAllowed =>
-      'Бұл атқа қауымдастық ережелері рұқсат етпейді. Басқасын таңдаңыз.';
+      'Бұл атты пайдалануға болмайды. Басқасын таңдаңыз.';
 
   @override
   String get photoSheetAvatarTitle => 'Профиль суреті';
 
   @override
   String get photoChange => 'Суретті өзгерту';
-
-  @override
-  String get photoDescribe => 'Сурет сипаттамасы';
 
   @override
   String get photoRemove => 'Суретті жою';
@@ -180,23 +164,6 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
   String get photoRemoved => 'Сурет жойылды';
 
   @override
-  String get photoUndo => 'Болдырмау';
-
-  @override
-  String get photoDescriptionLabel => 'Сипаттама';
-
-  @override
-  String photoDescriptionHelper(int max) {
-    return '$max таңбаға дейін. Оны экранды оқу бағдарламалары дауыстап оқиды.';
-  }
-
-  @override
-  String get photoDescriptionSave => 'Сақтау';
-
-  @override
-  String get photoDescriptionSaved => 'Сипаттама сақталды';
-
-  @override
   String get photoErrorTooLarge =>
       'Сурет 10 МБ-тан үлкен. Кішірек файл таңдаңыз.';
 
@@ -205,11 +172,11 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
       'JPEG, PNG немесе HEIC форматындағы суретті пайдаланыңыз.';
 
   @override
-  String get photoAccessTitle => 'Суреттерге рұқсат беріңіз';
+  String get photoAccessTitle => 'Рұқсат беріңіз';
 
   @override
   String get photoAccessDescription =>
-      'Сурет қою үшін қолданбаға құрылғыдағы суреттерге қол жеткізу керек. Профиль өзгерген жоқ.';
+      'Профиль суретін қою үшін қолданбаға суреттерге немесе камераға қол жеткізу керек. Профиль өзгерген жоқ.';
 
   @override
   String get photoAccessOpenSettings => 'Параметрлерді ашу';
@@ -222,9 +189,6 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
 
   @override
   String get sessionsPlatformAndroid => 'Android';
-
-  @override
-  String get sessionsPlatformWeb => 'Веб';
 
   @override
   String get sessionsOthersEmptyTitle => 'Басқа құрылғылар жоқ';
@@ -269,12 +233,12 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
 
   @override
   String deleteAccountErasure(int days) {
-    return 'Жеке деректеріңіз ең кеш дегенде $days жұмыс күні ішінде жойылады. Сіз бірден шығасыз және қайта кіре алмайсыз.';
+    return 'Жеке деректеріңіз ең кеш дегенде $days күн ішінде жойылады. Сіз бірден шығасыз және қайта кіре алмайсыз.';
   }
 
   @override
   String get deleteAccountDeletedUser =>
-      'Басқа адамдар профиліңізді «Жойылған пайдаланушы» ретінде көреді.';
+      'Профиль, сурет және құрылғылар тізімі жойылады.';
 
   @override
   String get deleteAccountAction => 'Аккаунтты жою';
@@ -299,7 +263,7 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
 
   @override
   String get dataExportIntro =>
-      'Деректеріңіздің көшірмесін алуға болады: профиль және келісімдер. Көшірме файл болып дайындалады, әдетте бір тәулік ішінде, ең кеш дегенде 15 жұмыс күнінде.';
+      'Деректеріңіздің көшірмесін алуға болады. Көшірме файл болып дайындалады, бұл біраз уақыт алуы мүмкін.';
 
   @override
   String dataExportPreparing(String requested, String due) {
@@ -308,7 +272,7 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
 
   @override
   String dataExportReady(String expires) {
-    return 'Дайын. Қолданбадағы сілтеме $expires дейін жарамды.';
+    return 'Дайын. $expires дейін жүктеп алуға болады.';
   }
 
   @override
@@ -348,7 +312,7 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
   String get dataExportContentsHeader => 'Файлда не болады';
 
   @override
-  String get dataExportContentProfile => 'Профиль және келісімдер';
+  String get dataExportContentProfile => 'Профиль және аккаунт деректері';
 
   @override
   String get dataExportContentsFooter =>
@@ -390,4 +354,48 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
 
   @override
   String get profileSettings => 'Баптаулар';
+
+  @override
+  String get accountSignedInWithApple => 'Apple арқылы кірдіңіз';
+
+  @override
+  String get accountSignedInWithGoogle => 'Google арқылы кірдіңіз';
+
+  @override
+  String get accountEditProfile => 'Профильді өзгерту';
+
+  @override
+  String get accountSignOut => 'Шығу';
+
+  @override
+  String get accountSignOutDialogTitle => 'Шығасыз ба?';
+
+  @override
+  String get accountSignOutDialogMessage =>
+      'Аккаунтты пайдалану үшін қайта кіру керек болады.';
+
+  @override
+  String get photoFromLibrary => 'Галереядан таңдау';
+
+  @override
+  String get photoFromCamera => 'Суретке түсіру';
+
+  @override
+  String photoUploading(int percent) {
+    return 'Сурет жүктелуде, $percent%';
+  }
+
+  @override
+  String get accountRestrictedMessage =>
+      'Аккаунтқа қол жеткізу қазір шектелген.';
+
+  @override
+  String get accountRestrictedContactSupport => 'Қолдау қызметіне хабарласу';
+
+  @override
+  String get accountRestrictedContactFailed =>
+      'Байланысты ашу мүмкін болмады. Кейінірек қайталап көріңіз.';
+
+  @override
+  String get sessionsPlatformOther => 'Басқа құрылғы';
 }

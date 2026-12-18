@@ -72,13 +72,24 @@ class _Host extends StatelessWidget {
         UserStatus.suspended || UserStatus.banned => AccountRestrictedScreen(
           restriction:
               user.restriction ?? AccountRestriction(status: user.status),
-        ),
+        ).wrappedRoute(context),
         UserStatus.deletionRequested => const AccountDeletionScreen(),
         UserStatus.deleted => const AccountDeletionScreen(isDeleted: true),
         UserStatus.active => const SizedBox.shrink(key: Key('main-shell')),
       };
     },
   );
+}
+
+/// The restricted page with the cubit its route provides.
+class _Restricted extends StatelessWidget {
+  const _Restricted({required this.restriction});
+
+  final AccountRestriction restriction;
+
+  @override
+  Widget build(BuildContext context) =>
+      AccountRestrictedScreen(restriction: restriction).wrappedRoute(context);
 }
 
 final _hostRoutes = <AutoRoute>[
@@ -127,16 +138,10 @@ final _matrix = <ShownWhen<ClientViewer>>[
     finder: () => find.text(_en.accountRestrictedBannedTitle),
   ),
   ShownWhen(
-    'the reason the moderator gave',
+    'the neutral message, whatever the reason was',
     brq: 'Account states',
-    when: {_suspendedDetailed},
-    finder: () => find.text('Repeated spam in event chats'),
-  ),
-  ShownWhen(
-    'the generic reason when the reason is not known',
-    brq: 'Account states',
-    when: {_suspendedBare, _bannedBare},
-    finder: () => find.text(_en.accountRestrictedGenericReason),
+    when: _restricted,
+    finder: () => find.text(_en.accountRestrictedMessage),
   ),
   ShownWhen(
     'the end date of a suspension',
@@ -253,7 +258,7 @@ void main() {
           AutoRoute(
             page: PageInfo(
               'BannedWithDate',
-              builder: (_) => AccountRestrictedScreen(
+              builder: (_) => _Restricted(
                 restriction: AccountRestriction(
                   status: UserStatus.banned,
                   reason: 'Fraud',
@@ -283,7 +288,7 @@ void main() {
           AutoRoute(
             page: PageInfo(
               'EndedSuspension',
-              builder: (_) => AccountRestrictedScreen(
+              builder: (_) => _Restricted(
                 restriction: AccountRestriction(
                   status: UserStatus.suspended,
                   reason: 'Old reason',
@@ -299,7 +304,7 @@ void main() {
         path: '/state',
       );
       expect(find.text('Old reason'), findsNothing);
-      expect(find.text(_en.accountRestrictedGenericReason), findsOneWidget);
+      expect(find.text(_en.accountRestrictedMessage), findsOneWidget);
       expect(
         find.textContaining(_untilPrefix()),
         findsNothing,
@@ -464,7 +469,7 @@ void main() {
           AutoRoute(
             page: PageInfo(
               'LongReason',
-              builder: (_) => AccountRestrictedScreen(
+              builder: (_) => _Restricted(
                 restriction: AccountRestriction(
                   status: UserStatus.suspended,
                   reason:

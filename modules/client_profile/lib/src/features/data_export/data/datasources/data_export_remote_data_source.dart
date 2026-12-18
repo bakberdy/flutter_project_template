@@ -1,44 +1,24 @@
-import 'package:client_profile/src/features/data_export/data/api/data_export_api.dart';
-import 'package:core/core.dart';
-import 'package:injectable/injectable.dart';
+import 'package:client_profile/src/features/data_export/data/models/data_export_record.dart';
 
-/// The data export operations. The request goes through [ApiClient]: it
-/// answers 202 (a new export) or 200 (the export of the last 24 h) with the
-/// same body, and the generated client accepts one status.
+/// The export of the personal data of the account.
+///
+/// Every operation needs a signed-in session and throws an exception the
+/// repository maps with `toFailure` when the request fails: an `ApiException`
+/// for a refused or lost request. Where the description names an error code,
+/// the exception is a bad response whose body carries that `error_code`.
 abstract interface class DataExportRemoteDataSource {
-  Future<UserDataExportResponse> request();
+  /// Asks for a copy of the data. While an earlier request is still
+  /// preparing, or was made recently enough that a new one is not accepted,
+  /// returns that export instead of a new one.
+  Future<DataExportRecord> request();
 
-  Future<UserDataExportResponse> get(String exportId);
+  /// The export [exportId]. Throws `DATA_EXPORT_NOT_FOUND` when the server does
+  /// not know it.
+  Future<DataExportRecord> get(String exportId);
 
-  Future<UserDataExportDownloadResponse> download(String exportId);
-}
-
-@Singleton(as: DataExportRemoteDataSource)
-class DataExportRemoteDataSourceImpl implements DataExportRemoteDataSource {
-  DataExportRemoteDataSourceImpl(
-    @Named('protectedApiClient') this._apiClient,
-    this._api,
-  );
-
-  static const requestPath = '/v1/users/me/data-exports';
-
-  final ApiClient _apiClient;
-  final DataExportApi _api;
-
-  @override
-  Future<UserDataExportResponse> request() async {
-    final response = await _apiClient.post<Map<String, dynamic>>(requestPath);
-    return UserDataExportResponse.fromJson(
-      response.data ??
-          (throw const FormatException('Missing data export response')),
-    );
-  }
-
-  @override
-  Future<UserDataExportResponse> get(String exportId) =>
-      _api.users.usersGetDataExport(exportId: exportId);
-
-  @override
-  Future<UserDataExportDownloadResponse> download(String exportId) =>
-      _api.users.usersGetDataExportDownload(exportId: exportId);
+  /// A fresh, short-lived link to the file of the ready export [exportId].
+  /// Throws `DATA_EXPORT_NOT_READY` while the file is being prepared,
+  /// `DATA_EXPORT_EXPIRED` once the file was removed and
+  /// `DATA_EXPORT_NOT_FOUND` for an unknown id.
+  Future<Uri> downloadLink(String exportId);
 }

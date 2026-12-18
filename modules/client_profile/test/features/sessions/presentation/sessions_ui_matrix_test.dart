@@ -1,6 +1,5 @@
-// UI matrix of the devices and sessions screen,
-// on the real screen, bloc, use cases and repository; only the remote data
-// source is a fake.
+// UI matrix of the devices and sessions screen, on the real screen, bloc,
+// use cases, repository and sample data source.
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:client_profile/src/features/sessions/presentation/widgets/session_list_item.dart';
@@ -9,6 +8,8 @@ import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/session_fixtures.dart';
 
 const _guest = ClientViewer.guest;
 const _member = ClientViewer.signedIn();
@@ -71,11 +72,11 @@ Future<ClientTestRouter> _pump(
   WidgetTester tester,
   ClientViewer viewer, {
   Locale locale = const Locale('en'),
-  void Function(FakeSessionsRemoteDataSource fake)? seed,
+  void Function()? seed,
 }) async {
   final env = await ClientFakeEnvironment.create(viewer: viewer);
   addTearDown(env.dispose);
-  seed?.call(sl<FakeSessionsRemoteDataSource>());
+  seed?.call();
   return pumpClientRoutes(
     tester,
     routes: _routes,
@@ -117,9 +118,9 @@ void main() {
       final l10n = await loadProfileL10n(const Locale('en'));
       expect(_rows(), findsNWidgets(3));
       expect(find.textContaining(l10n.sessionsThisDevice), findsOneWidget);
-      expect(find.textContaining('Pixel 9'), findsOneWidget);
+      expect(find.textContaining('Tablet'), findsOneWidget);
       expect(find.textContaining(l10n.sessionsPlatformIos), findsOneWidget);
-      expect(find.textContaining(l10n.sessionsPlatformWeb), findsOneWidget);
+      expect(find.textContaining(l10n.sessionsPlatformAndroid), findsWidgets);
       expect(find.textContaining('other-1'), findsNothing);
     });
 
@@ -132,7 +133,7 @@ void main() {
         for (final row in tester.widgetList<SessionListItem>(_rows()))
           (row.key as ValueKey<String>?)?.value,
       ];
-      expect(keys, ['this', 'other-2', 'other-1']);
+      expect(keys, ['session-this-device', 'session-tablet', 'session-phone']);
       expect(l10n.sessionsThisDevice, isNotEmpty);
     });
 
@@ -142,7 +143,7 @@ void main() {
       await _pump(
         tester,
         _member,
-        seed: (fake) => fake.seed([fake.session(id: 'this', current: true)]),
+        seed: () => seedSessions([sessionRecord(id: 'this', current: true)]),
       );
       final l10n = await loadProfileL10n(const Locale('en'));
       expect(find.text(l10n.sessionsOthersEmptyTitle), findsOneWidget);
@@ -174,19 +175,19 @@ void main() {
       await settleClient(tester);
       expect(find.text(l10n.revokeSessionDialogTitle), findsOneWidget);
       expect(
-        FakeCallControl.instance.calls(FakeSessionsRemoteDataSource.revokeOp),
+        FakeCallControl.instance.calls(SampleSessionsRemoteDataSource.revokeOp),
         0,
       );
       await tester.tap(find.widgetWithText(DsButton, l10n.revokeSession));
       await settleClient(tester);
       expect(
-        FakeCallControl.instance.calls(FakeSessionsRemoteDataSource.revokeOp),
+        FakeCallControl.instance.calls(SampleSessionsRemoteDataSource.revokeOp),
         1,
       );
       expect(_rows(), findsNWidgets(2));
-      expect(sl<FakeSessionsRemoteDataSource>().sessions.map((s) => s.id), [
-        'this',
-        'other-1',
+      expect(sl<SampleAccountState>().sessions.map((s) => s.id), [
+        'session-this-device',
+        'session-phone',
       ]);
     });
 
@@ -201,18 +202,18 @@ void main() {
       await settleClient(tester);
       expect(find.text(l10n.revokeSessionDialogTitle), findsNothing);
       expect(
-        FakeCallControl.instance.calls(FakeSessionsRemoteDataSource.revokeOp),
+        FakeCallControl.instance.calls(SampleSessionsRemoteDataSource.revokeOp),
         0,
       );
       expect(_rows(), findsNWidgets(3));
-      expect(sl<FakeSessionsRemoteDataSource>().sessions, hasLength(3));
+      expect(sl<SampleAccountState>().sessions, hasLength(3));
     });
 
     testWidgets('a failed revoke keeps the row', (tester) async {
       await _pump(tester, _member);
       final l10n = await loadProfileL10n(const Locale('en'));
       FakeCallControl.instance.failNext(
-        FakeSessionsRemoteDataSource.revokeOp,
+        SampleSessionsRemoteDataSource.revokeOp,
       );
       await tester.drag(_rows().at(1), const Offset(-300, 0));
       await tester.pump(const Duration(milliseconds: 400));
@@ -221,7 +222,7 @@ void main() {
       await tester.tap(find.widgetWithText(DsButton, l10n.revokeSession));
       await settleClient(tester);
       expect(_rows(), findsNWidgets(3));
-      expect(sl<FakeSessionsRemoteDataSource>().sessions, hasLength(3));
+      expect(sl<SampleAccountState>().sessions, hasLength(3));
     });
 
     testWidgets(
@@ -238,7 +239,7 @@ void main() {
         expect(find.text(l10n.revokeCurrentDialogTitle), findsOneWidget);
         expect(shell.signOutRequested, isFalse);
         await tester.tap(
-          find.widgetWithText(DsButton, l10n.profileEditLogout),
+          find.widgetWithText(DsButton, l10n.accountSignOut),
         );
         await settleClient(tester);
         expect(shell.signOutRequested, isTrue);
@@ -258,11 +259,11 @@ void main() {
       await tester.tap(find.widgetWithText(DsButton, l10n.revokeOthers));
       await settleClient(tester);
       expect(
-        FakeCallControl.instance.calls(FakeSessionsRemoteDataSource.revokeOp),
+        FakeCallControl.instance.calls(SampleSessionsRemoteDataSource.revokeOp),
         2,
       );
-      expect(sl<FakeSessionsRemoteDataSource>().sessions.map((s) => s.id), [
-        'this',
+      expect(sl<SampleAccountState>().sessions.map((s) => s.id), [
+        'session-this-device',
       ]);
       expect(find.text(l10n.sessionsOthersEmptyTitle), findsOneWidget);
       expect(_rows(), findsOneWidget);
@@ -276,7 +277,7 @@ void main() {
       await tester.tap(find.widgetWithText(DsButton, l10n.dismiss));
       await settleClient(tester);
       expect(
-        FakeCallControl.instance.calls(FakeSessionsRemoteDataSource.revokeOp),
+        FakeCallControl.instance.calls(SampleSessionsRemoteDataSource.revokeOp),
         0,
       );
       expect(_rows(), findsNWidgets(3));
@@ -288,7 +289,7 @@ void main() {
       final env = await ClientFakeEnvironment.create(viewer: _member);
       addTearDown(env.dispose);
       FakeCallControl.instance.failNextOffline(
-        FakeSessionsRemoteDataSource.listOp,
+        SampleSessionsRemoteDataSource.listOp,
       );
       await pumpClientRoutes(tester, routes: _routes, path: '/devices');
       final l10n = await loadProfileL10n(const Locale('en'));
@@ -300,7 +301,7 @@ void main() {
     testWidgets('a server error: the error state with Retry', (tester) async {
       final env = await ClientFakeEnvironment.create(viewer: _member);
       addTearDown(env.dispose);
-      FakeCallControl.instance.failNext(FakeSessionsRemoteDataSource.listOp);
+      FakeCallControl.instance.failNext(SampleSessionsRemoteDataSource.listOp);
       await pumpClientRoutes(tester, routes: _routes, path: '/devices');
       final l10n = await loadProfileL10n(const Locale('en'));
       expect(find.text(l10n.sessionsErrorTitle), findsOneWidget);
@@ -310,11 +311,11 @@ void main() {
     testWidgets('first load shows the loading state', (tester) async {
       final env = await ClientFakeEnvironment.create(viewer: _member);
       addTearDown(env.dispose);
-      FakeCallControl.instance.hold(FakeSessionsRemoteDataSource.listOp);
+      FakeCallControl.instance.hold(SampleSessionsRemoteDataSource.listOp);
       await pumpClientRoutes(tester, routes: _routes, path: '/devices');
       expect(find.byType(DsAnswerPage), findsOneWidget);
       expect(_rows(), findsNothing);
-      FakeCallControl.instance.release(FakeSessionsRemoteDataSource.listOp);
+      FakeCallControl.instance.release(SampleSessionsRemoteDataSource.listOp);
       await settleClient(tester);
       expect(_rows(), findsNWidgets(3));
     });
@@ -324,16 +325,15 @@ void main() {
     testClientLayouts('devices with long labels', (tester, layout) async {
       final env = await ClientFakeEnvironment.create(viewer: _member);
       addTearDown(env.dispose);
-      final fake = sl<FakeSessionsRemoteDataSource>();
-      fake.seed([
-        fake.session(
+      seedSessions([
+        sessionRecord(
           id: 'this',
           current: true,
           label: 'Samsung Galaxy S24 Ultra of Aigerim Nurlanbekkyzy',
           appVersion: '1.4.0-beta.12+4021',
         ),
-        fake.session(id: 'o1', label: 'Очень длинное название устройства'),
-        fake.session(id: 'o2', label: 'Өте ұзын құрылғы атауы Алматы'),
+        sessionRecord(id: 'o1', label: 'Очень длинное название устройства'),
+        sessionRecord(id: 'o2', label: 'Өте ұзын құрылғы атауы Алматы'),
       ]);
       await layout.pump(tester, routes: _routes, path: '/devices');
       expect(_rows(), findsNWidgets(3));

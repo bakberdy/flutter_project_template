@@ -4,9 +4,7 @@ import 'package:client_profile/src/features/profile_photos/domain/failures/photo
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/change_photo_use_case.dart';
-import 'package:client_profile/src/features/profile_photos/domain/usecases/describe_photo_use_case.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/remove_photo_use_case.dart';
-import 'package:client_profile/src/features/profile_photos/domain/usecases/restore_photo_use_case.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +33,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(_file());
+    registerFallbackValue(PhotoSource.library);
     registerFallbackValue(const AnalyticsEvent(name: 'fallback'));
   });
 
@@ -54,10 +53,12 @@ void main() {
   group('ChangePhotoUseCase', () {
     late ChangePhotoUseCase useCase;
     final progress = <double>[];
+    var source = PhotoSource.library;
 
     setUp(() {
       useCase = ChangePhotoUseCase(selector, repo, changes);
       progress.clear();
+      source = PhotoSource.library;
       when(
         () => repo.upload(
           file: any(named: 'file'),
@@ -67,11 +68,18 @@ void main() {
     });
 
     void picked(AppPickedFile? file) => when(
-      () => selector.select(editorTitle: any(named: 'editorTitle')),
+      () => selector.select(
+        source: any(named: 'source'),
+        editorTitle: any(named: 'editorTitle'),
+      ),
     ).thenAnswer((_) async => Right(file));
 
     Future<Either<Failure, PhotoChangeOutcome>> run() => useCase(
-      ChangePhotoParams(editorTitle: 'Crop', onProgress: progress.add),
+      ChangePhotoParams(
+        source: source,
+        editorTitle: 'Crop',
+        onProgress: progress.add,
+      ),
     );
 
     test('a picked photo is uploaded and tells the own profile', () async {
@@ -85,6 +93,20 @@ void main() {
         () => repo.upload(
           file: any(named: 'file'),
           onProgress: any(named: 'onProgress'),
+        ),
+      ).called(1);
+    });
+
+    test('the source the user chose reaches the picker', () async {
+      picked(_file());
+      source = PhotoSource.camera;
+
+      await run();
+
+      verify(
+        () => selector.select(
+          source: PhotoSource.camera,
+          editorTitle: 'Crop',
         ),
       ).called(1);
     });
@@ -139,7 +161,10 @@ void main() {
 
     test('denied library access is passed on', () async {
       when(
-        () => selector.select(editorTitle: any(named: 'editorTitle')),
+        () => selector.select(
+          source: any(named: 'source'),
+          editorTitle: any(named: 'editorTitle'),
+        ),
       ).thenAnswer(
         (_) async => const Left(PhotoAccessDeniedFailure(source: 't')),
       );
@@ -167,7 +192,7 @@ void main() {
     });
   });
 
-  group('RemovePhotoUseCase and RestorePhotoUseCase', () {
+  group('RemovePhotoUseCase', () {
     test('a removal tells the own profile', () async {
       when(repo.remove).thenAnswer((_) async => const Right(unit));
 
@@ -187,60 +212,6 @@ void main() {
 
       expect(result.isLeft(), isTrue);
       expect(notified, 0);
-    });
-
-    test('Undo puts the previous media object back', () async {
-      when(
-        () => repo.restore(any()),
-      ).thenAnswer((_) async => const Right(unit));
-
-      final result = await RestorePhotoUseCase(repo, changes)('m-1');
-
-      expect(result.isRight(), isTrue);
-      expect(notified, 1);
-      verify(() => repo.restore('m-1')).called(1);
-    });
-  });
-
-  group('DescribePhotoUseCase', () {
-    late DescribePhotoUseCase useCase;
-
-    setUp(() {
-      useCase = DescribePhotoUseCase(repo, changes);
-      when(
-        () => repo.describe(
-          mediaId: any(named: 'mediaId'),
-          description: any(named: 'description'),
-        ),
-      ).thenAnswer((_) async => const Right(unit));
-    });
-
-    String? sent() =>
-        verify(
-              () => repo.describe(
-                mediaId: 'm-1',
-                description: captureAny(named: 'description'),
-              ),
-            ).captured.single
-            as String?;
-
-    test('the text is trimmed and saved', () async {
-      await useCase(const DescribePhotoParams(mediaId: 'm-1', text: '  Me  '));
-
-      expect(sent(), 'Me');
-      expect(notified, 1);
-    });
-
-    test('an empty text clears the description', () async {
-      await useCase(const DescribePhotoParams(mediaId: 'm-1', text: '   '));
-
-      expect(sent(), isNull);
-    });
-
-    test('a text over 120 characters is cut to 120', () async {
-      await useCase(DescribePhotoParams(mediaId: 'm-1', text: 'a' * 130));
-
-      expect(sent()?.length, 120);
     });
   });
 }

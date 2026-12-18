@@ -9,6 +9,7 @@ import 'package:client_profile/src/profile_tab/presentation/screens/user_profile
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -104,10 +105,12 @@ Future<ClientTestRouter> _pumpTab(
               ),
       ),
       page('ProfileEditorRoute', '/editor'),
-      page('SettingsRoute', '/settings'),
+      page('SettingsRoute', '/${ClientPreferencesPaths.settings}'),
+      page('DataExportRoute', ClientProfilePaths.dataExport),
+      page('DeleteAccountRoute', ClientProfilePaths.deleteAccount),
       page('AppearanceRoute', '/appearance'),
       page('LocaleRoute', '/locale'),
-      page('SessionsRoute', '/devices'),
+      page('SessionsRoute', ClientProfilePaths.devices),
       page('NotificationSettingsRoute', ClientNotificationsPaths.settings),
     ],
   );
@@ -157,31 +160,41 @@ void main() {
   });
 
   group('loaded profile', () {
-    testWidgets('Edit and Settings open their pages', (tester) async {
+    for (final (title, path) in [
+      ('Edit profile', '/editor'),
+      ('Devices', ClientProfilePaths.devices),
+      ('Settings', '/${ClientPreferencesPaths.settings}'),
+      ('Download my data', ClientProfilePaths.dataExport),
+    ]) {
+      testWidgets('"$title" opens its page', (tester) async {
+        final shell = await _pumpTab(tester);
+
+        await tester.tap(find.text(title));
+        await tester.pump();
+
+        expect(shell.pushedPaths, [path]);
+      });
+    }
+
+    testWidgets('deleting the account opens its page', (tester) async {
       final shell = await _pumpTab(tester);
 
-      await tester.tap(find.text('Edit'));
-      await tester.pump();
-      await tester.tap(find.bySemanticsLabel('Settings').first);
+      await tester.tap(find.text('Delete account'));
       await tester.pump();
 
-      expect(shell.pushedPaths, ['/editor', '/settings']);
+      expect(shell.pushedPaths, [ClientProfilePaths.deleteAccountFor()]);
     });
 
-    testWidgets('shows the person only: settings are elsewhere', (
-      tester,
-    ) async {
-      await _pumpTab(tester);
+    testWidgets('signing out asks first, then signs out', (tester) async {
+      final shell = await _pumpTab(tester);
 
-      for (final row in [
-        'Notifications and sounds',
-        'Appearance',
-        'Language',
-        'Devices',
-        'Log out',
-      ]) {
-        expect(find.text(row), findsNothing, reason: row);
-      }
+      await tester.tap(find.text('Sign out'));
+      await tester.pumpAndSettle();
+      expect(shell.signOutRequested, isFalse);
+      await tester.tap(find.widgetWithText(DsButton, 'Sign out'));
+      await tester.pumpAndSettle();
+
+      expect(shell.signOutRequested, isTrue);
     });
 
     testWidgets('wrappedRoute builds the bloc from DI and starts it', (

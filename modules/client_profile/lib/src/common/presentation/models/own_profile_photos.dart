@@ -1,20 +1,24 @@
 import 'package:flutter/widgets.dart';
-import 'package:shared/shared.dart';
 
-/// The avatar actions of the own profile, given by the Profile tab: the tap
-/// opens the action sheet, or the picker when there is no photo.
+/// The avatar actions of the own profile, given by the account page: the
+/// button that changes the photo and what it shows while a photo uploads.
 class OwnProfilePhotos {
   const OwnProfilePhotos({
-    this.upload = ProfileUpload.none,
+    this.uploading = false,
     this.uploadProgress,
     this.hideAvatar = false,
-    this.onAvatarTap,
+    this.onChangeTap,
   });
 
-  final ProfileUpload upload;
+  /// The photo is uploading: the button shows its loading state.
+  final bool uploading;
+
+  /// Share (0..1) of the bytes sent, null before the first byte.
   final double? uploadProgress;
 
   /// The avatar was removed: initials show at once.
   final bool hideAvatar;
-  final VoidCallback? onAvatarTap;
+
+  /// Opens the photo actions; null while an action runs.
+  final VoidCallback? onChangeTap;
 }

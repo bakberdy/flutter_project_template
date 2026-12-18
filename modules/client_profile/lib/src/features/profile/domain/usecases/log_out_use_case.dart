@@ -7,7 +7,7 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-/// Signs out on this device (`auth_sign_out`, scope `this_device`). The
+/// Signs out on this device. The
 /// local tokens are cleared whatever the request answers, so the outcome is
 /// always a signed-out guest; a remote failure is only tracked, never
 /// returned. The [SignOutHooks] of other modules run first,

@@ -1,13 +1,13 @@
 // The own profile is hosted in an app tab (`UserProfileScreen` of
 // `lib/src/profile_tab`), whose route needs the tab around it. This is the same
 // composition, test-only: the blocs the tab creates, the photo actions, the
-// own profile and pull to refresh, behind a route the pump can open. Edit and
-// Settings go through the router like in the app.
+// own profile and pull to refresh, behind a route the pump can open, with a
+// button that opens the editor like the entry of the account page does.
 import 'package:auto_route/auto_route.dart';
+import 'package:client_profile/client_profile.dart';
 import 'package:client_profile/src/features/own_profile/presentation/blocs/own_profile/own_profile_bloc.dart';
 import 'package:client_profile/src/features/own_profile/presentation/widgets/own_profile_view.dart';
 import 'package:client_profile/src/features/profile_editor/presentation/screens/profile_editor_screen.dart';
-import 'package:client_profile/src/features/profile_photos/domain/entities/profile_photo.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/widgets/profile_photos_host.dart';
 import 'package:design_system/design_system.dart';
@@ -15,12 +15,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// Where the Profile tab sends Edit and Settings (the editor opens for real,
-/// Settings is recorded by the shell as an unknown path).
+/// The paths of the hosts.
 abstract final class OwnProfileTestPaths {
   static const host = '/own-profile-host';
   static const editor = '/profile-editor-host';
-  static const settings = '/settings-host';
 }
 
 final NamedRouteDef ownProfileHostRoute = NamedRouteDef(
@@ -45,17 +43,6 @@ class OwnProfileHost extends StatelessWidget implements AutoRouteWrapper {
     child: this,
   );
 
-  static ProfilePhoto? _photoOf(BuildContext context) {
-    final image = context.read<OwnProfileBloc>().state.profile?.avatar;
-    return image == null
-        ? null
-        : ProfilePhoto(
-            url: image.url,
-            mediaId: image.mediaId,
-            altText: image.altText,
-          );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -66,16 +53,19 @@ class OwnProfileHost extends StatelessWidget implements AutoRouteWrapper {
           slivers: [
             SliverToBoxAdapter(
               child: ProfilePhotosHost(
-                photoOf: () => _photoOf(context),
-                builder: (context, photos) => OwnProfileView(
-                  onSettings: () => context.router.pushPath(
-                    OwnProfileTestPaths.settings,
-                  ),
-                  onEdit: () => context.router.pushPath(
-                    OwnProfileTestPaths.editor,
-                  ),
-                  photos: photos,
-                ),
+                hasPhoto: () =>
+                    context.read<OwnProfileBloc>().state.profile?.avatarUrl !=
+                    null,
+                builder: (context, photos) => OwnProfileView(photos: photos),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: DsButton(
+                label: ClientProfileLocalizations.of(
+                  context,
+                ).accountEditProfile,
+                onPressed: () =>
+                    context.router.pushPath(OwnProfileTestPaths.editor),
               ),
             ),
           ],

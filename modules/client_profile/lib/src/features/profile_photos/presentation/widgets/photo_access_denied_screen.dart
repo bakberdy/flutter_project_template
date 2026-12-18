@@ -4,8 +4,8 @@ import 'package:design_system/ui_mobile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The full-screen state shown when access to the photo library is denied
-/// why access is needed, "Open settings", and a way back. The
+/// The full-screen state shown when access to the photo library or the camera
+/// is denied: why access is needed, "Open settings", and a way back. The
 /// profile is unchanged.
 class PhotoAccessDeniedScreen extends StatelessWidget {
   const PhotoAccessDeniedScreen({required this.onOpenSettings, super.key});

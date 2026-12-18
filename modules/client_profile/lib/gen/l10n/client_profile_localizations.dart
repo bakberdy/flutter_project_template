@@ -104,12 +104,6 @@ abstract class ClientProfileLocalizations {
     Locale('ru'),
   ];
 
-  /// No description provided for @logout.
-  ///
-  /// In en, this message translates to:
-  /// **'Log out'**
-  String get logout;
-
   /// No description provided for @dismiss.
   ///
   /// In en, this message translates to:
@@ -134,12 +128,6 @@ abstract class ClientProfileLocalizations {
   /// **'Leave without saving?'**
   String get profileEditDiscardChangesTitle;
 
-  /// No description provided for @profileEditLogout.
-  ///
-  /// In en, this message translates to:
-  /// **'Log out'**
-  String get profileEditLogout;
-
   /// No description provided for @profileEditTitle.
   ///
   /// In en, this message translates to:
@@ -149,19 +137,19 @@ abstract class ClientProfileLocalizations {
   /// No description provided for @revokeSession.
   ///
   /// In en, this message translates to:
-  /// **'Revoke'**
+  /// **'End session'**
   String get revokeSession;
 
   /// No description provided for @revokeSessionDialogMessage.
   ///
   /// In en, this message translates to:
-  /// **'This device will need to sign in again.'**
+  /// **'That device will need to sign in again.'**
   String get revokeSessionDialogMessage;
 
   /// No description provided for @revokeSessionDialogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Revoke this session?'**
+  /// **'End this session?'**
   String get revokeSessionDialogTitle;
 
   /// No description provided for @sessionsRetry.
@@ -191,14 +179,8 @@ abstract class ClientProfileLocalizations {
   /// No description provided for @accountRestrictedBannedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your account is banned'**
+  /// **'Your account is blocked'**
   String get accountRestrictedBannedTitle;
-
-  /// No description provided for @accountRestrictedGenericReason.
-  ///
-  /// In en, this message translates to:
-  /// **'A moderator restricted your account.'**
-  String get accountRestrictedGenericReason;
 
   /// No description provided for @accountRestrictedUntil.
   ///
@@ -296,12 +278,6 @@ abstract class ClientProfileLocalizations {
   /// **'Try again'**
   String get ownProfileRetry;
 
-  /// Edit action of the own profile header; opens the profile editor.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get ownProfileEdit;
-
   /// Snackbar after the profile changes were saved.
   ///
   /// In en, this message translates to:
@@ -341,7 +317,7 @@ abstract class ClientProfileLocalizations {
   /// Inline error when the name breaks the Community Rules.
   ///
   /// In en, this message translates to:
-  /// **'This name is not allowed by the community rules. Choose another one.'**
+  /// **'This name cannot be used. Choose another one.'**
   String get profileEditorNameNotAllowed;
 
   /// Title of the action sheet of the avatar.
@@ -355,12 +331,6 @@ abstract class ClientProfileLocalizations {
   /// In en, this message translates to:
   /// **'Change photo'**
   String get photoChange;
-
-  /// Avatar action: edit the description read by screen readers.
-  ///
-  /// In en, this message translates to:
-  /// **'Photo description'**
-  String get photoDescribe;
 
   /// Avatar action: remove the photo.
   ///
@@ -386,36 +356,6 @@ abstract class ClientProfileLocalizations {
   /// **'Photo removed'**
   String get photoRemoved;
 
-  /// Action of the removal Snackbar.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get photoUndo;
-
-  /// Label of the description field.
-  ///
-  /// In en, this message translates to:
-  /// **'Description'**
-  String get photoDescriptionLabel;
-
-  /// Helper of the description field; {max} is the limit.
-  ///
-  /// In en, this message translates to:
-  /// **'Up to {max} characters. Screen readers read it aloud.'**
-  String photoDescriptionHelper(int max);
-
-  /// Saves the description.
-  ///
-  /// In en, this message translates to:
-  /// **'Save'**
-  String get photoDescriptionSave;
-
-  /// Snackbar after the description was saved.
-  ///
-  /// In en, this message translates to:
-  /// **'Description saved'**
-  String get photoDescriptionSaved;
-
   /// Reason shown when the photo is over 10 MB.
   ///
   /// In en, this message translates to:
@@ -431,13 +371,13 @@ abstract class ClientProfileLocalizations {
   /// Title of the state shown when library access is denied.
   ///
   /// In en, this message translates to:
-  /// **'Allow access to your photos'**
+  /// **'Allow access'**
   String get photoAccessTitle;
 
   /// Explanation of the denied-access state.
   ///
   /// In en, this message translates to:
-  /// **'The app needs access to your photo library to set a photo. Your profile has not changed.'**
+  /// **'The app needs access to your photos or camera to set a profile photo. Your profile has not changed.'**
   String get photoAccessDescription;
 
   /// Opens the system settings of the app.
@@ -463,12 +403,6 @@ abstract class ClientProfileLocalizations {
   /// In en, this message translates to:
   /// **'Android'**
   String get sessionsPlatformAndroid;
-
-  /// Platform name in the devices list.
-  ///
-  /// In en, this message translates to:
-  /// **'Web'**
-  String get sessionsPlatformWeb;
 
   /// Empty state when the user is signed in on this device only.
   ///
@@ -542,16 +476,16 @@ abstract class ClientProfileLocalizations {
   /// **'Before you continue, here is what will happen:'**
   String get deleteAccountIntro;
 
-  /// Consequence: erasure within 15 working days; {days} is the number of working days.
+  /// Consequence: the personal data is erased within {days} days at the latest.
   ///
   /// In en, this message translates to:
-  /// **'Your personal data is erased within {days} working days at the latest. You are signed out at once and cannot sign in again.'**
+  /// **'Your personal data is erased within {days, plural, =1{1 day} other{{days} days}} at the latest. You are signed out at once and cannot sign in again.'**
   String deleteAccountErasure(int days);
 
   /// Consequence: the profile shows as Deleted user.
   ///
   /// In en, this message translates to:
-  /// **'Other people will see your profile as \"Deleted user\".'**
+  /// **'Your profile, photo and device list are deleted.'**
   String get deleteAccountDeletedUser;
 
   /// Destructive button that opens the confirmation.
@@ -599,7 +533,7 @@ abstract class ClientProfileLocalizations {
   /// Introduction of the data export screen.
   ///
   /// In en, this message translates to:
-  /// **'You can get a copy of your data: your profile and consents. It is prepared as a file, usually within a day and at the latest in 15 working days.'**
+  /// **'You can get a copy of your data. It is prepared as a file, which can take a while.'**
   String get dataExportIntro;
 
   /// Status Preparing; {requested} is a date and time, {due} a date.
@@ -611,7 +545,7 @@ abstract class ClientProfileLocalizations {
   /// Status Ready; {expires} is a date and time.
   ///
   /// In en, this message translates to:
-  /// **'Ready. The link in the app works until {expires}.'**
+  /// **'Ready. You can download it until {expires}.'**
   String dataExportReady(String expires);
 
   /// Status Expired.
@@ -683,7 +617,7 @@ abstract class ClientProfileLocalizations {
   /// Export contents row.
   ///
   /// In en, this message translates to:
-  /// **'Profile and consents'**
+  /// **'Profile and account details'**
   String get dataExportContentProfile;
 
   /// Footer of the export contents list.
@@ -745,6 +679,84 @@ abstract class ClientProfileLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get profileSettings;
+
+  /// How the account signs in when it has no phone number.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with Apple'**
+  String get accountSignedInWithApple;
+
+  /// How the account signs in when it has no phone number.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with Google'**
+  String get accountSignedInWithGoogle;
+
+  /// No description provided for @accountEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get accountEditProfile;
+
+  /// No description provided for @accountSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOut;
+
+  /// No description provided for @accountSignOutDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get accountSignOutDialogTitle;
+
+  /// No description provided for @accountSignOutDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need to sign in again to use your account.'**
+  String get accountSignOutDialogMessage;
+
+  /// No description provided for @photoFromLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from library'**
+  String get photoFromLibrary;
+
+  /// No description provided for @photoFromCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get photoFromCamera;
+
+  /// Read aloud by screen readers while a photo uploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo, {percent}%'**
+  String photoUploading(int percent);
+
+  /// The neutral message of a blocked or restricted account.
+  ///
+  /// In en, this message translates to:
+  /// **'Access to this account is limited for now.'**
+  String get accountRestrictedMessage;
+
+  /// Shown only when the app has a support contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get accountRestrictedContactSupport;
+
+  /// No description provided for @accountRestrictedContactFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the contact. Try again later.'**
+  String get accountRestrictedContactFailed;
+
+  /// No description provided for @sessionsPlatformOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other device'**
+  String get sessionsPlatformOther;
 }
 
 class _ClientProfileLocalizationsDelegate

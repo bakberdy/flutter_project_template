@@ -2,8 +2,9 @@
 // the real screen, bloc, use cases and repository; only the remote data
 // source and the system browser (a plugin) are fakes.
 import 'package:client_profile/client_profile.dart';
-import 'package:client_profile/src/features/data_export/data/api/exports.dart';
+import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_test_support/client_test_support.dart';
+import 'package:clock/clock.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
@@ -43,7 +44,7 @@ final _viewerMatrix = <ShownWhen<ClientViewer>>[
 
 /// Where the export is: none, preparing, ready (link valid 7 days) or
 /// expired; one request per 24 h.
-enum _Export { none, preparing, ready, expiredWithin24h, expiredAfter24h }
+enum _Export { none, preparing, ready, expiredCoolingDown, expiredRequestable }
 
 Finder _text(String text) => find.textContaining(text);
 
@@ -83,19 +84,19 @@ final _statusMatrix = <ShownWhen<_Export>>[
   ShownWhen(
     'the Expired line',
     brq: 'Data export',
-    when: {_Export.expiredWithin24h, _Export.expiredAfter24h},
+    when: {_Export.expiredCoolingDown, _Export.expiredRequestable},
     finder: () => find.text(_en.dataExportExpired),
   ),
   ShownWhen(
     'the Request a new copy action',
     brq: 'Data export',
-    when: {_Export.expiredWithin24h, _Export.expiredAfter24h},
+    when: {_Export.expiredCoolingDown, _Export.expiredRequestable},
     finder: () => find.widgetWithText(DsButton, _en.dataExportRequestNew),
   ),
   ShownWhen(
     'the time a new request is possible again',
     brq: 'Data export',
-    when: {_Export.expiredWithin24h},
+    when: {_Export.expiredCoolingDown},
     finder: () =>
         _text(_en.dataExportNextRequest('\u0000').split('\u0000').first),
   ),
@@ -106,22 +107,14 @@ Future<void> _seed(_Export export) async {
     case _Export.none:
       break;
     case _Export.preparing:
-      await seedDataExport(UserDataExportStatus.preparing);
+      await seedDataExport(DataExportStatus.preparing);
     case _Export.ready:
-      await seedDataExport(UserDataExportStatus.ready);
-    case _Export.expiredWithin24h:
-      await seedDataExport(
-        UserDataExportStatus.expired,
-        requestedAgo: const Duration(days: 8),
-        readyAgo: const Duration(days: 8),
-        nextRequestIn: const Duration(hours: 5),
-      );
-    case _Export.expiredAfter24h:
-      await seedDataExport(
-        UserDataExportStatus.expired,
-        requestedAgo: const Duration(days: 9),
-        readyAgo: const Duration(days: 8),
-      );
+      await seedDataExport(DataExportStatus.ready);
+    case _Export.expiredCoolingDown:
+      sampleDataExport.cooldown = const Duration(days: 1);
+      await seedDataExport(DataExportStatus.expired);
+    case _Export.expiredRequestable:
+      await seedDataExport(DataExportStatus.expired);
   }
 }
 
@@ -182,7 +175,7 @@ void main() {
           final enabled = _actionButton(tester).onPressed != null;
           expect(
             enabled,
-            export != _Export.expiredWithin24h,
+            export != _Export.expiredCoolingDown,
             reason:
                 'Request a new copy is off inside the 24 h window and '
                 'every other action is on',
@@ -206,19 +199,19 @@ void main() {
       await _pump(tester, _member);
       await tester.tap(find.text(_en.dataExportRequest));
       await settleClient(tester);
-      expect(_calls.calls(FakeDataExportRemoteDataSource.requestOp), 1);
+      expect(_calls.calls(SampleDataExportRemoteDataSource.requestOp), 1);
       expectShownWhen(_statusMatrix, _Export.preparing);
     });
 
     testWidgets(
-      'a second request within 24 h shows the existing export',
+      'a second request while the export is ready shows the existing export',
       (tester) async {
         // Another device: the export exists on the server, this one has no id.
         final env = await ClientFakeEnvironment.create(viewer: _member);
         addTearDown(env.dispose);
-        sl<FakeDataExportRemoteDataSource>().seed(
-          UserDataExportStatus.ready,
-          requestedAgo: const Duration(hours: 3),
+        sl<SampleAccountState>().exportRequest = SampleExportRequest(
+          id: 'export-other-device',
+          requestedAt: clock.now().subtract(const Duration(minutes: 1)),
         );
         await pumpClientRoutes(
           tester,
@@ -229,27 +222,29 @@ void main() {
         await tester.tap(find.text(_en.dataExportRequest));
         await settleClient(tester);
         expectShownWhen(_statusMatrix, _Export.ready);
-        expect(_calls.calls(FakeDataExportRemoteDataSource.requestOp), 1);
+        expect(_calls.calls(SampleDataExportRemoteDataSource.requestOp), 1);
       },
     );
 
-    testWidgets('Request a new copy after 24 h starts a new export', (
+    testWidgets('Request a new copy once allowed starts a new export', (
       tester,
     ) async {
-      await _pump(tester, _member, export: _Export.expiredAfter24h);
+      await _pump(tester, _member, export: _Export.expiredRequestable);
       await tester.tap(find.text(_en.dataExportRequestNew));
       await settleClient(tester);
       expectShownWhen(_statusMatrix, _Export.preparing);
     });
 
-    testWidgets('Request a new copy inside 24 h sends nothing', (tester) async {
-      await _pump(tester, _member, export: _Export.expiredWithin24h);
+    testWidgets('Request a new copy before it is allowed sends nothing', (
+      tester,
+    ) async {
+      await _pump(tester, _member, export: _Export.expiredCoolingDown);
       await tester.tap(
         find.text(_en.dataExportRequestNew),
         warnIfMissed: false,
       );
       await settleClient(tester);
-      expect(_calls.calls(FakeDataExportRemoteDataSource.requestOp), 0);
+      expect(_calls.calls(SampleDataExportRemoteDataSource.requestOp), 0);
     });
 
     testWidgets('a failed request: reason in a Snackbar, state unchanged', (
@@ -257,7 +252,7 @@ void main() {
     ) async {
       await _pump(tester, _member);
       _calls.failNext(
-        FakeDataExportRemoteDataSource.requestOp,
+        SampleDataExportRemoteDataSource.requestOp,
       );
       await tester.tap(find.text(_en.dataExportRequest));
       await settleClient(tester);
@@ -273,9 +268,9 @@ void main() {
       await _pump(tester, _member, export: _Export.ready);
       await tester.tap(find.text(_en.dataExportDownload));
       await settleClient(tester);
-      expect(_calls.calls(FakeDataExportRemoteDataSource.downloadOp), 1);
-      expect(sl<FakeDataExportLauncher>().opened, [
-        Uri.parse(sl<FakeDataExportRemoteDataSource>().downloadUrl),
+      expect(_calls.calls(SampleDataExportRemoteDataSource.downloadOp), 1);
+      expect(sl<FakeExternalLinkLauncher>().opened, [
+        Uri.parse('https://example.com/data-exports/export-seeded.zip'),
       ]);
     });
 
@@ -283,18 +278,18 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _member, export: _Export.ready);
-      sl<FakeDataExportRemoteDataSource>().expire();
+      sampleDataExport.availableFor = Duration.zero;
       await tester.tap(find.text(_en.dataExportDownload));
       await settleClient(tester);
       expect(find.byType(SnackBar), findsOneWidget);
-      expect(sl<FakeDataExportLauncher>().opened, isEmpty);
+      expect(sl<FakeExternalLinkLauncher>().opened, isEmpty);
       expect(find.text(_en.dataExportExpired), findsOneWidget);
       expect(find.text(_en.dataExportDownload), findsNothing);
     });
 
     testWidgets('a link the system cannot open is reported', (tester) async {
       await _pump(tester, _member, export: _Export.ready);
-      sl<FakeDataExportLauncher>().canOpen = false;
+      sl<FakeExternalLinkLauncher>().canOpen = false;
       await tester.tap(find.text(_en.dataExportDownload));
       await settleClient(tester);
       expect(find.byType(SnackBar), findsOneWidget);
@@ -305,7 +300,7 @@ void main() {
   group('refreshing a preparing export', () {
     testWidgets('the file turns ready and Download appears', (tester) async {
       await _pump(tester, _member, export: _Export.preparing);
-      sl<FakeDataExportRemoteDataSource>().finish();
+      sampleDataExport.prepareFor = Duration.zero;
       await tester.tap(find.text(_en.dataExportRefresh));
       await settleClient(tester);
       expectShownWhen(_statusMatrix, _Export.ready);
@@ -316,8 +311,8 @@ void main() {
     testWidgets('offline: the state with Retry and no export', (tester) async {
       final env = await ClientFakeEnvironment.create(viewer: _member);
       addTearDown(env.dispose);
-      await tester.runAsync(() => seedDataExport(UserDataExportStatus.ready));
-      _calls.failNextOffline(FakeDataExportRemoteDataSource.getOp);
+      await tester.runAsync(() => seedDataExport(DataExportStatus.ready));
+      _calls.failNextOffline(SampleDataExportRemoteDataSource.getOp);
       await pumpClientRoutes(
         tester,
         routes: clientProfilePublicRoutes,
@@ -331,8 +326,8 @@ void main() {
     testWidgets('a server error: the error state with Retry', (tester) async {
       final env = await ClientFakeEnvironment.create(viewer: _member);
       addTearDown(env.dispose);
-      await tester.runAsync(() => seedDataExport(UserDataExportStatus.ready));
-      _calls.failNext(FakeDataExportRemoteDataSource.getOp);
+      await tester.runAsync(() => seedDataExport(DataExportStatus.ready));
+      _calls.failNext(SampleDataExportRemoteDataSource.getOp);
       await pumpClientRoutes(
         tester,
         routes: clientProfilePublicRoutes,
@@ -347,8 +342,8 @@ void main() {
     ) async {
       final env = await ClientFakeEnvironment.create(viewer: _member);
       addTearDown(env.dispose);
-      await tester.runAsync(() => seedDataExport(UserDataExportStatus.ready));
-      sl<FakeDataExportRemoteDataSource>().clear();
+      await tester.runAsync(() => seedDataExport(DataExportStatus.ready));
+      sl<SampleAccountState>().exportRequest = null;
       await pumpClientRoutes(
         tester,
         routes: clientProfilePublicRoutes,
@@ -362,8 +357,8 @@ void main() {
     ) async {
       final env = await ClientFakeEnvironment.create(viewer: _member);
       addTearDown(env.dispose);
-      await tester.runAsync(() => seedDataExport(UserDataExportStatus.ready));
-      _calls.hold(FakeDataExportRemoteDataSource.getOp);
+      await tester.runAsync(() => seedDataExport(DataExportStatus.ready));
+      _calls.hold(SampleDataExportRemoteDataSource.getOp);
       await pumpClientRoutes(
         tester,
         routes: clientProfilePublicRoutes,
@@ -371,14 +366,14 @@ void main() {
       );
       expect(find.byType(DsAnswerPage), findsOneWidget);
       expect(_action(), findsNothing);
-      _calls.release(FakeDataExportRemoteDataSource.getOp);
+      _calls.release(SampleDataExportRemoteDataSource.getOp);
       await settleClient(tester);
       expectShownWhen(_statusMatrix, _Export.ready);
     });
   });
 
   group('layout', () {
-    for (final export in [_Export.none, _Export.expiredWithin24h]) {
+    for (final export in [_Export.none, _Export.expiredCoolingDown]) {
       testClientLayouts('download my data, ${export.name}', (
         tester,
         layout,

@@ -1,4 +1,3 @@
-import 'package:client_profile/src/features/profile_photos/data/api/profile_photos_api.dart';
 import 'package:client_profile/src/features/profile_photos/data/datasources/profile_photos_remote_data_source.dart';
 import 'package:client_profile/src/features/profile_photos/data/repositories/profile_photos_repository_impl.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
@@ -17,8 +16,8 @@ final _file = AppPickedFile(
   contentType: 'image/jpeg',
 );
 
-DioException _backend(int status, String code) {
-  final request = RequestOptions(path: '/v1/media');
+DioException _rejected(int status, String code) {
+  final request = RequestOptions(path: '/avatar');
   return DioException(
     requestOptions: request,
     type: DioExceptionType.badResponse,
@@ -34,91 +33,41 @@ DioException _backend(int status, String code) {
   );
 }
 
-MediaUploadResponse _reserved() => MediaUploadResponse.fromJson({
-  'media_id': 'm-1',
-  'upload_url': 'https://storage.example/put',
-  'upload_method': 'PUT',
-  'upload_headers': {'Content-Type': 'image/jpeg'},
-  'upload_expires_at': '2026-12-01T10:15:00Z',
-});
-
 void main() {
+  setUpAll(() => registerFallbackValue(_file));
+
   late _MockRemote remote;
   late ProfilePhotosRepositoryImpl repository;
-  late List<String> calls;
 
   setUp(() {
     remote = _MockRemote();
     repository = ProfilePhotosRepositoryImpl(remote);
-    calls = [];
-    when(
-      () => remote.createUpload(
-        contentType: any(named: 'contentType'),
-        sizeBytes: any(named: 'sizeBytes'),
-      ),
-    ).thenAnswer((_) async {
-      calls.add('create');
-      return _reserved();
-    });
-    when(
-      () => remote.putBytes(
-        url: any(named: 'url'),
-        headers: any(named: 'headers'),
-        bytes: any(named: 'bytes'),
-        onProgress: any(named: 'onProgress'),
-      ),
-    ).thenAnswer((_) async => calls.add('put'));
-    when(() => remote.completeUpload(any())).thenAnswer((_) async {
-      calls.add('complete');
-      return MediaObjectResponse.fromJson({
-        'media_id': 'm-1',
-        'purpose': 'avatar',
-        'status': 'ready',
-        'rejection_reason': null,
-        'visibility': 'visible',
-        'image': null,
-        'created_at': '2026-12-01T10:00:00Z',
-      });
-    });
-    when(() => remote.attach(any())).thenAnswer((_) async {
-      calls.add('attach');
-    });
   });
 
-  test('upload reserves, sends, completes, then attaches, in order', () async {
-    final result = await repository.upload(
-      file: _file,
-      onProgress: (_) {},
-    );
+  test('upload hands the file and the progress callback on', () async {
+    void onProgress(double progress) {}
+    when(
+      () => remote.uploadAvatar(
+        file: any(named: 'file'),
+        onProgress: any(named: 'onProgress'),
+      ),
+    ).thenAnswer((_) async {});
+
+    final result = await repository.upload(file: _file, onProgress: onProgress);
 
     expect(result.isRight(), isTrue);
-    expect(calls, ['create', 'put', 'complete', 'attach']);
-    verify(() => remote.attach('m-1')).called(1);
+    verify(
+      () => remote.uploadAvatar(file: _file, onProgress: onProgress),
+    ).called(1);
   });
 
-  test('a failed send attaches nothing: the previous photo stays', () async {
+  test('a rejected file maps to the reason of the data source', () async {
     when(
-      () => remote.putBytes(
-        url: any(named: 'url'),
-        headers: any(named: 'headers'),
-        bytes: any(named: 'bytes'),
+      () => remote.uploadAvatar(
+        file: any(named: 'file'),
         onProgress: any(named: 'onProgress'),
       ),
-    ).thenAnswer((_) async => throw _backend(403, 'X'));
-
-    final result = await repository.upload(
-      file: _file,
-      onProgress: (_) {},
-    );
-
-    expect(result.isLeft(), isTrue);
-    verifyNever(() => remote.attach(any()));
-  });
-
-  test('a rejected file maps to the reason of the server', () async {
-    when(() => remote.completeUpload(any())).thenThrow(
-      _backend(422, 'MEDIA_UNSUPPORTED_FORMAT'),
-    );
+    ).thenThrow(_rejected(422, 'MEDIA_UNSUPPORTED_FORMAT'));
     final format = (await repository.upload(
       file: _file,
       onProgress: (_) {},
@@ -126,11 +75,11 @@ void main() {
     expect(format, isA<PhotoUnsupportedFormatFailure>());
 
     when(
-      () => remote.createUpload(
-        contentType: any(named: 'contentType'),
-        sizeBytes: any(named: 'sizeBytes'),
+      () => remote.uploadAvatar(
+        file: any(named: 'file'),
+        onProgress: any(named: 'onProgress'),
       ),
-    ).thenThrow(_backend(422, 'MEDIA_TOO_LARGE'));
+    ).thenThrow(_rejected(422, 'MEDIA_TOO_LARGE'));
     final large = (await repository.upload(
       file: _file,
       onProgress: (_) {},
@@ -138,39 +87,27 @@ void main() {
     expect(large, isA<PhotoTooLargeFailure>());
   });
 
-  test('a file without a content type is not sent', () async {
-    final result = await repository.upload(
-      file: const AppPickedFile(
-        bytes: [1],
-        filename: 'a',
-        sourcePath: '/a',
+  test('another failure of the upload stays generic', () async {
+    when(
+      () => remote.uploadAvatar(
+        file: any(named: 'file'),
+        onProgress: any(named: 'onProgress'),
       ),
-      onProgress: (_) {},
-    );
+    ).thenThrow(_rejected(403, 'SOMETHING'));
 
-    expect(result.isLeft(), isTrue);
-    expect(calls, isEmpty);
+    final failure = (await repository.upload(
+      file: _file,
+      onProgress: (_) {},
+    )).swap().toOption().toNullable();
+
+    expect(failure, isNot(isA<PhotoTooLargeFailure>()));
+    expect(failure, isNotNull);
   });
 
-  test('remove, restore and describe go to their operations', () async {
-    when(() => remote.detach()).thenAnswer((_) async {});
-    when(() => remote.setAltText(any(), any())).thenAnswer((_) async {});
+  test('remove asks the data source to remove the avatar', () async {
+    when(() => remote.removeAvatar()).thenAnswer((_) async {});
 
     expect((await repository.remove()).isRight(), isTrue);
-    expect(
-      (await repository.restore('m-2')).isRight(),
-      isTrue,
-    );
-    expect(
-      (await repository.describe(
-        mediaId: 'm-2',
-        description: 'A mountain',
-      )).isRight(),
-      isTrue,
-    );
-
-    verify(() => remote.detach()).called(1);
-    verify(() => remote.attach('m-2')).called(1);
-    verify(() => remote.setAltText('m-2', 'A mountain')).called(1);
+    verify(() => remote.removeAvatar()).called(1);
   });
 }

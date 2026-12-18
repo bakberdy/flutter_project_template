@@ -16,40 +16,13 @@ class ProfilePhotosRepositoryImpl implements ProfilePhotosRepository {
   FutureEither<Unit> upload({
     required AppPickedFile file,
     required void Function(double progress) onProgress,
-  }) => _run('upload', () async {
-    final contentType = file.contentType;
-    if (contentType == null) {
-      throw const FormatException('No content type');
-    }
-    final reserved = await _remoteDataSource.createUpload(
-      contentType: contentType,
-      sizeBytes: file.bytes.length,
-    );
-    await _remoteDataSource.putBytes(
-      url: reserved.uploadUrl,
-      headers: reserved.uploadHeaders,
-      bytes: file.bytes,
-      onProgress: onProgress,
-    );
-    await _remoteDataSource.completeUpload(reserved.mediaId);
-    await _remoteDataSource.attach(reserved.mediaId);
-  });
-
-  @override
-  FutureEither<Unit> remove() => _run('remove', _remoteDataSource.detach);
-
-  @override
-  FutureEither<Unit> restore(String mediaId) =>
-      _run('restore', () => _remoteDataSource.attach(mediaId));
-
-  @override
-  FutureEither<Unit> describe({
-    required String mediaId,
-    required String? description,
   }) => _run(
-    'describe',
-    () => _remoteDataSource.setAltText(mediaId, description),
+    'upload',
+    () => _remoteDataSource.uploadAvatar(file: file, onProgress: onProgress),
   );
+
+  @override
+  FutureEither<Unit> remove() => _run('remove', _remoteDataSource.removeAvatar);
 
   FutureEither<Unit> _run(
     String operation,
@@ -65,13 +38,13 @@ class ProfilePhotosRepositoryImpl implements ProfilePhotosRepository {
         );
         return Left(_typed(failure));
       }
-      // A response that does not match the contract (generated decoders
-      // throw errors, not exceptions).
+      // An answer the data source could not read is an error, not an
+      // exception.
       return Left(InvalidResponseFailure(source: '$runtimeType.$operation'));
     }
   }
 
-  /// The upload reasons by `details.error_code`, never by message text.
+  /// The upload reasons by the error code, never by message text.
   Failure _typed(Failure failure) {
     final details = failure.details;
     if (failure is! BackendFailure || details == null) return failure;
