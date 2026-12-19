@@ -46,13 +46,14 @@ abstract final class PickersFolder {
     TimeOfDay(hour: 20, minute: 0),
   ];
 
-  /// The `Style` knob of the sheet use cases: the platform picker (the
-  /// default) or the design system one.
+  /// The `Style` knob of the sheet use cases: the design system picker the
+  /// catalogue shows first, or the platform one (the default of the API).
   static DsPickerStyle pickerStyle(BuildContext context) =>
       context.knobs.object.dropdown<DsPickerStyle>(
         // Widgetbook knob name. hardcoded-ui-text: allow
         label: 'Style',
         options: DsPickerStyle.values,
+        initialOption: DsPickerStyle.designSystem,
         labelBuilder: (style) => style.name,
       );
 

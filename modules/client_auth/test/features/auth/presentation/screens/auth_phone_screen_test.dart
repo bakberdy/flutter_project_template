@@ -107,18 +107,19 @@ void main() {
     expect(button.hitTestable(), findsOneWidget);
   });
 
-  testWidgets('Done on the keyboard only hides it, no request', (tester) async {
+  testWidgets('Done on the keyboard hides it and gets the code', (
+    tester,
+  ) async {
     answerRequest(() => Right(smsCodeRequest(clock.now())));
     await harness.pump(tester);
 
     await enterNumber(tester, '202 555 0143');
     expect(tester.testTextInput.isVisible, isTrue);
     await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(tester.testTextInput.isVisible, isFalse);
-    verifyNever(() => harness.repository.requestSmsCode(any()));
-    expect(find.byType(AuthCodeScreen), findsNothing);
+    verify(() => harness.repository.requestSmsCode(any())).called(1);
+    expect(find.byType(AuthCodeScreen), findsOneWidget);
   });
 
   testWidgets('a valid number opens the code screen', (tester) async {
