@@ -46,6 +46,16 @@ abstract final class PickersFolder {
     TimeOfDay(hour: 20, minute: 0),
   ];
 
+  /// The `Style` knob of the sheet use cases: the platform picker (the
+  /// default) or the design system one.
+  static DsPickerStyle pickerStyle(BuildContext context) =>
+      context.knobs.object.dropdown<DsPickerStyle>(
+        // Widgetbook knob name. hardcoded-ui-text: allow
+        label: 'Style',
+        options: DsPickerStyle.values,
+        labelBuilder: (style) => style.name,
+      );
+
   /// Weekends are disabled in the `Disabled Days` date picker.
   static bool weekday(DateTime day) =>
       day.weekday != DateTime.saturday && day.weekday != DateTime.sunday;
@@ -94,17 +104,21 @@ abstract final class PickersFolder {
       ),
       WidgetbookUseCase(
         name: 'In a sheet',
-        builder: (context) => OverlayLauncher(
-          label: open,
-          onOpen: (anchor) => DsDatePicker.show(
-            anchor,
-            title: dateTitle,
-            confirmLabel: done,
-            firstDate: firstDate,
-            lastDate: lastDate,
-            currentDate: today,
-          ),
-        ),
+        builder: (context) {
+          final style = pickerStyle(context);
+          return OverlayLauncher(
+            label: open,
+            onOpen: (anchor) => DsDatePicker.show(
+              anchor,
+              title: dateTitle,
+              confirmLabel: done,
+              firstDate: firstDate,
+              lastDate: lastDate,
+              currentDate: today,
+              style: style,
+            ),
+          );
+        },
       ),
     ],
   );
@@ -134,18 +148,22 @@ abstract final class PickersFolder {
       ),
       WidgetbookUseCase(
         name: 'In a sheet',
-        builder: (context) => OverlayLauncher(
-          label: open,
-          onOpen: (anchor) => DsDateRangePicker.show(
-            anchor,
-            title: rangeTitle,
-            applyLabel: apply,
-            cancelLabel: cancel,
-            firstDate: firstDate,
-            lastDate: lastDate,
-            currentDate: today,
-          ),
-        ),
+        builder: (context) {
+          final style = pickerStyle(context);
+          return OverlayLauncher(
+            label: open,
+            onOpen: (anchor) => DsDateRangePicker.show(
+              anchor,
+              title: rangeTitle,
+              applyLabel: apply,
+              cancelLabel: cancel,
+              firstDate: firstDate,
+              lastDate: lastDate,
+              currentDate: today,
+              style: style,
+            ),
+          );
+        },
       ),
     ],
   );
@@ -181,17 +199,21 @@ abstract final class PickersFolder {
       ),
       WidgetbookUseCase(
         name: 'In a sheet',
-        builder: (context) => OverlayLauncher(
-          label: open,
-          onOpen: (anchor) => DsTimePicker.show(
-            anchor,
-            title: timeTitle,
-            confirmLabel: done,
-            minuteStep: 5,
-            quickTimes: quickTimes,
-            timezoneLabel: timezone,
-          ),
-        ),
+        builder: (context) {
+          final style = pickerStyle(context);
+          return OverlayLauncher(
+            label: open,
+            onOpen: (anchor) => DsTimePicker.show(
+              anchor,
+              title: timeTitle,
+              confirmLabel: done,
+              minuteStep: 5,
+              quickTimes: quickTimes,
+              timezoneLabel: timezone,
+              style: style,
+            ),
+          );
+        },
       ),
     ],
   );

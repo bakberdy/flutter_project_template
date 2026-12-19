@@ -237,8 +237,8 @@ class _DsParsedFieldState<V extends Object> extends State<DsParsedField<V>> {
       if (_edited) _read();
     },
     inputFormatters: [DsDigitMaskFormatter(widget.mask)],
+    // No action of its own: Done alone, Next or Done in a `DsFormScope`.
     keyboardType: TextInputType.number,
-    textInputAction: TextInputAction.done,
     autofocus: widget.autofocus,
   );
 }

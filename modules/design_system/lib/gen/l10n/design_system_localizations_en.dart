@@ -108,6 +108,9 @@ class DesignSystemLocalizationsEn extends DesignSystemLocalizations {
   String get pickerChooseYear => 'Choose year';
 
   @override
+  String get pickerCancel => 'Cancel';
+
+  @override
   String get pickerToday => 'Today';
 
   @override

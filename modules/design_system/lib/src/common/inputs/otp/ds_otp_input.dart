@@ -21,7 +21,9 @@ import 'package:material_ui/material_ui.dart';
 /// (`oneTimeCode`) code fills every cell, the keyboard is numeric, leading
 /// zeros are kept, backspace runs back across cells, extra and non-digit
 /// characters are ignored. [onCompleted] fires only when every cell is
-/// filled; an incomplete code is never submitted. The code is kept on
+/// filled; an incomplete code is never submitted. The keyboard action is
+/// always Done, and Done on a full code submits it ([onSubmitted], else
+/// [onCompleted]). The code is kept on
 /// error. While [loading] the input is blocked and a spinner shows.
 class DsOtpInput extends StatefulWidget {
   const DsOtpInput({
@@ -70,7 +72,9 @@ class DsOtpInput extends StatefulWidget {
   /// The full code, once all [length] digits are in.
   final ValueChanged<String>? onCompleted;
 
-  /// The keyboard action on a full code; ignored for an incomplete one.
+  /// The keyboard action (always Done) on a full code; [onCompleted] when
+  /// null, so the Done key submits the code like the completion does. On an
+  /// incomplete code the key does nothing and the keyboard stays open.
   final ValueChanged<String>? onSubmitted;
 
   @override
@@ -159,8 +163,13 @@ class _DsOtpInputState extends State<DsOtpInput> with DsFieldOwner<DsOtpInput> {
   }
 
   void _onSubmitted(String code) {
-    if (code.length == widget.length) widget.onSubmitted?.call(code);
+    if (code.length != widget.length) return;
+    (widget.onSubmitted ?? widget.onCompleted)?.call(code);
   }
+
+  /// Keeps the keyboard open: the code is not done until every cell is
+  /// filled, and the screen moves on once it is.
+  void _onEditingComplete() {}
 
   @override
   Widget build(BuildContext context) {
@@ -239,6 +248,7 @@ class _DsOtpInputState extends State<DsOtpInput> with DsFieldOwner<DsOtpInput> {
                     ],
                     onChanged: _onChanged,
                     onSubmitted: _onSubmitted,
+                    onEditingComplete: _onEditingComplete,
                     style: context.dsText.bodyLarge?.copyWith(
                       color: hidden,
                     ),

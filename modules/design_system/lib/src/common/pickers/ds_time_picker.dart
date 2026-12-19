@@ -1,5 +1,7 @@
 import 'package:design_system/src/common/actions/ds_button.dart';
 import 'package:design_system/src/common/overlays/internal/ds_overlay_route.dart';
+import 'package:design_system/src/common/pickers/ds_picker_style.dart';
+import 'package:design_system/src/common/pickers/internal/ds_native_pickers.dart';
 import 'package:design_system/src/common/pickers/internal/ds_picker_overlay.dart';
 import 'package:design_system/src/common/pickers/internal/ds_picker_surface.dart';
 import 'package:design_system/src/common/pickers/internal/ds_time_wheel.dart';
@@ -80,10 +82,14 @@ class DsTimePicker extends StatefulWidget {
   /// `show` passes true, inline pickers leave it to the user.
   final bool autofocus;
 
-  /// Opens the picker in a bottom sheet and completes with the confirmed time,
-  /// or null when dismissed. Focus returns to the opener when it closes. The
-  /// sheet opens on the nearest navigator unless [useRootNavigator] (as
-  /// `DsBottomSheet.show`).
+  /// Opens a time picker and completes with the confirmed time, or null when
+  /// dismissed. With [style] `DsPickerStyle.native` (the default) it is the
+  /// platform picker: the Cupertino time wheels in a sheet on iOS, the
+  /// Material time dialog elsewhere; the minute is stepped down to
+  /// [minuteStep], and [quickTimes] and [timezoneLabel] are not shown. With
+  /// `DsPickerStyle.designSystem` it is this picker in a bottom sheet. Focus
+  /// returns to the opener when it closes. The picker opens on the nearest
+  /// navigator unless [useRootNavigator] (as `DsBottomSheet.show`).
   static Future<TimeOfDay?> show(
     BuildContext context, {
     required String confirmLabel,
@@ -93,21 +99,34 @@ class DsTimePicker extends StatefulWidget {
     List<TimeOfDay> quickTimes = const [],
     String? timezoneLabel,
     bool useRootNavigator = false,
-  }) => DsPickerOverlay.open<TimeOfDay>(
-    context,
-    useRootNavigator: useRootNavigator,
-    builder: (overlay) => DsTimePicker(
-      title: title,
-      confirmLabel: confirmLabel,
-      initialTime: initialTime,
-      minuteStep: minuteStep,
-      quickTimes: quickTimes,
-      timezoneLabel: timezoneLabel,
-      framed: false,
-      autofocus: true,
-      onConfirm: (time) => DsOverlayRoute.close<TimeOfDay>(overlay, time),
-    ),
-  );
+    DsPickerStyle style = DsPickerStyle.native,
+  }) {
+    if (style == DsPickerStyle.native) {
+      return DsNativePickers.time(
+        context,
+        confirmLabel: confirmLabel,
+        title: title,
+        initialTime: initialTime,
+        minuteStep: minuteStep,
+        useRootNavigator: useRootNavigator,
+      );
+    }
+    return DsPickerOverlay.open<TimeOfDay>(
+      context,
+      useRootNavigator: useRootNavigator,
+      builder: (overlay) => DsTimePicker(
+        title: title,
+        confirmLabel: confirmLabel,
+        initialTime: initialTime,
+        minuteStep: minuteStep,
+        quickTimes: quickTimes,
+        timezoneLabel: timezoneLabel,
+        framed: false,
+        autofocus: true,
+        onConfirm: (time) => DsOverlayRoute.close<TimeOfDay>(overlay, time),
+      ),
+    );
+  }
 
   @override
   State<DsTimePicker> createState() => _DsTimePickerState();

@@ -1,5 +1,6 @@
 import 'package:design_system/src/common/actions/ds_button.dart';
 import 'package:design_system/src/common/overlays/internal/ds_overlay_route.dart';
+import 'package:design_system/src/common/pickers/ds_picker_style.dart';
 import 'package:design_system/src/common/pickers/internal/ds_calendar_dates.dart';
 import 'package:design_system/src/common/pickers/internal/ds_calendar_focus.dart';
 import 'package:design_system/src/common/pickers/internal/ds_calendar_grid.dart';
@@ -7,6 +8,7 @@ import 'package:design_system/src/common/pickers/internal/ds_calendar_navigator.
 import 'package:design_system/src/common/pickers/internal/ds_calendar_text.dart';
 import 'package:design_system/src/common/pickers/internal/ds_month_navigation.dart';
 import 'package:design_system/src/common/pickers/internal/ds_month_swipe.dart';
+import 'package:design_system/src/common/pickers/internal/ds_native_pickers.dart';
 import 'package:design_system/src/common/pickers/internal/ds_picker_overlay.dart';
 import 'package:design_system/src/common/pickers/internal/ds_picker_surface.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
@@ -78,9 +80,12 @@ class DsDateRangePicker extends StatefulWidget {
   /// passes true, inline pickers leave it to the user.
   final bool autofocus;
 
-  /// Opens the picker in a bottom sheet with one month and completes with the
-  /// applied period, or null for Cancel or a dismissal. Focus returns to the
-  /// opener when it closes. The sheet opens on the nearest navigator unless
+  /// Opens a date range picker and completes with the applied period, or null
+  /// for Cancel or a dismissal. With [style] `DsPickerStyle.native` (the
+  /// default) it is the Material date range picker, except on iOS, which has
+  /// no native one: there, as with `DsPickerStyle.designSystem`, it is this
+  /// picker in a bottom sheet with one month. Focus returns to the opener
+  /// when it closes. The picker opens on the nearest navigator unless
   /// [useRootNavigator] (as `DsBottomSheet.show`: the picker belongs to the
   /// page of its field).
   static Future<DateTimeRange?> show(
@@ -94,11 +99,26 @@ class DsDateRangePicker extends StatefulWidget {
     DateTime? currentDate,
     SelectableDayPredicate? selectableDayPredicate,
     bool useRootNavigator = false,
-  }) => DsPickerOverlay.open<DateTimeRange>(
-    context,
-    useRootNavigator: useRootNavigator,
-    builder: (overlay) {
-      return DsDateRangePicker(
+    DsPickerStyle style = DsPickerStyle.native,
+  }) {
+    if (style == DsPickerStyle.native && !DsNativePickers.cupertino) {
+      return DsNativePickers.dateRange(
+        context,
+        applyLabel: applyLabel,
+        cancelLabel: cancelLabel,
+        firstDate: firstDate,
+        lastDate: lastDate,
+        title: title,
+        initialRange: initialRange,
+        currentDate: currentDate,
+        selectableDayPredicate: selectableDayPredicate,
+        useRootNavigator: useRootNavigator,
+      );
+    }
+    return DsPickerOverlay.open<DateTimeRange>(
+      context,
+      useRootNavigator: useRootNavigator,
+      builder: (overlay) => DsDateRangePicker(
         title: title,
         applyLabel: applyLabel,
         cancelLabel: cancelLabel,
@@ -110,9 +130,9 @@ class DsDateRangePicker extends StatefulWidget {
         framed: false,
         autofocus: true,
         onApply: (range) => DsOverlayRoute.close<DateTimeRange>(overlay, range),
-      );
-    },
-  );
+      ),
+    );
+  }
 
   @override
   State<DsDateRangePicker> createState() => _DsDateRangePickerState();
