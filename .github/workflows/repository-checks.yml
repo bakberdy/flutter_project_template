@@ -53,31 +53,57 @@ jobs:
           BASE_SHA: ${{ inputs.base_sha }}
         run: git diff --check "${BASE_SHA}...HEAD"
 
+      # A change that touches only documentation (Markdown files, `docs/`,
+      # LICENSE) cannot affect analysis, formatting, the code validators or
+      # the tests, so those steps are skipped for it. Whitespace and brand
+      # words are still checked, since both apply to documentation too.
+      - name: Decide whether the change touches code
+        id: scope
+        env:
+          BASE_SHA: ${{ inputs.base_sha }}
+        run: |
+          set -euo pipefail
+          docs_pattern='(\.(md|mdx)$|^docs/|^LICENSE$)'
+          changed="$(git diff --name-only "${BASE_SHA}...HEAD")"
+          if grep -Evq "${docs_pattern}" <<< "${changed}"; then
+            echo "code=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "code=false" >> "${GITHUB_OUTPUT}"
+            echo "Only documentation changed; code checks and tests are skipped."
+          fi
+
       - name: Set up Flutter workspace once
         uses: ./.github/actions/setup-flutter
 
       - name: Check generated config is current
+        if: steps.scope.outputs.code == 'true'
         run: dart run tool/generation/apply_config.dart --check
 
       - name: Check brand words are only in config/
         run: dart run tool/validation/check_brand.dart
 
       - name: Check workspace formatting
+        if: steps.scope.outputs.code == 'true'
         run: dart format --output=none --set-exit-if-changed .
 
       - name: Analyze workspace
+        if: steps.scope.outputs.code == 'true'
         run: dart analyze
 
       - name: Validate hardcoded UI text
+        if: steps.scope.outputs.code == 'true'
         run: dart run tool/validation/check_hardcoded_ui_strings.dart
 
       - name: Check design tokens
+        if: steps.scope.outputs.code == 'true'
         run: dart run tool/validation/check_design_tokens.dart
 
       - name: Check no API description or generated client is kept
+        if: steps.scope.outputs.code == 'true'
         run: dart run tool/validation/check_leftovers.dart
 
       - name: Check design_system barrels are current
+        if: steps.scope.outputs.code == 'true'
         working-directory: modules/design_system
         run: |
           dart run index_generator
@@ -89,6 +115,7 @@ jobs:
       # the design system or `shared` changed, and the root tests when tools,
       # configuration or the packages the module generator builds on changed.
       - name: Run tests for changed packages
+        if: steps.scope.outputs.code == 'true'
         env:
           BASE_SHA: ${{ inputs.base_sha }}
         run: |
