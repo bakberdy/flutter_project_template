@@ -53,7 +53,11 @@ jobs:
           # its tools, the native files, the apps, the shared module
           # (it reads BrandConfig), dependencies and the workflows.
           pattern='^(config/|tool/|test/fixtures/brand/|Makefile$|pubspec\.(yaml|lock)$|\.github/|apps/|modules/shared/)|(^|/)(android|ios)/'
-          if git diff --name-only "${BASE_SHA}...HEAD" | grep -Eq "${pattern}"; then
+          # Documentation (Markdown files, `docs/`) never affects the build.
+          docs_pattern='(\.(md|mdx)$|^docs/)'
+          code_files="$(git diff --name-only "${BASE_SHA}...HEAD" |
+            grep -Ev "${docs_pattern}" || true)"
+          if grep -Eq "${pattern}" <<< "${code_files}"; then
             echo "relevant=true" >> "${GITHUB_OUTPUT}"
           else
             echo "relevant=false" >> "${GITHUB_OUTPUT}"

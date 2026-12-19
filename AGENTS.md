@@ -261,6 +261,24 @@ times are entered only with `DsDateField`, `DsDateRangeField` and
 `DsTimeField`; `onChanged(null)` means the field holds no valid value, so a
 form keeps null and does not submit the previous one.
 
+### Mobile only, no web components
+
+The apps target Android and iOS only. Do not build web or desktop components in
+Flutter, even when the Figma file shows them:
+
+- Do not add a `web/`, `windows/`, `macos/` or `linux/` platform folder, and
+  do not import `dart:html`, `dart:js_interop` or `package:web`.
+- Do not branch on `kIsWeb` or on desktop platforms in feature or UI code.
+- Do not build hover-only behaviour: no `MouseRegion`, `onHover` or tooltip
+  that appears only on hover, and no layout that depends on a pointer.
+  Skip the Figma `Interaction=Hovered` variants. Keep the default hover
+  styling Flutter applies for free, but add none of your own.
+- Do not build web-style components: no data tables with sortable column
+  headers, no sidebars or menu bars, no right-click menus, and no breakpoints
+  for desktop widths. A screen is laid out for a phone, from 360 dp wide.
+- `Interaction=Focused` and `Pressed` stay: focus serves keyboard and
+  switch-access users on mobile, and pressed is the touch feedback.
+
 ### Architecture of a feature
 
 - The use case is the main business-logic component. Orchestration lives in use
