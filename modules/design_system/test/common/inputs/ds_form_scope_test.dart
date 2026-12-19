@@ -120,6 +120,31 @@ void main() {
     expect(input(tester, 'Alone').textInputAction, isNull);
   });
 
+  testWidgets('focusFirstError focuses the first field showing an error', (
+    tester,
+  ) async {
+    final form = GlobalKey<DsFormScopeState>();
+    Widget build({required bool errors}) => DsFormScope(
+      key: form,
+      child: Column(
+        children: [
+          const DsTextField(label: 'First'),
+          DsTextField(label: 'Second', errorText: errors ? 'Wrong' : null),
+          DsTextField(label: 'Third', errorText: errors ? 'Wrong' : null),
+        ],
+      ),
+    );
+    await pumpField(tester, build(errors: false));
+    await tester.pump();
+    expect(form.currentState?.focusFirstError(), isFalse);
+
+    await pumpField(tester, build(errors: true));
+    await tester.pump();
+    expect(form.currentState?.focusFirstError(), isTrue);
+    await tester.pump();
+    expect(input(tester, 'Second').focusNode?.hasFocus, isTrue);
+  });
+
   testWidgets('the scope is an autofill group', (tester) async {
     await pumpForm(tester);
     expect(

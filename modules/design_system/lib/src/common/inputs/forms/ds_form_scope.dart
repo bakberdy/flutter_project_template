@@ -11,6 +11,10 @@ import 'package:material_ui/material_ui.dart';
 /// submits the form like its main button. A field's own `onSubmitted`
 /// still runs. Fields that cannot take focus (disabled) are skipped.
 ///
+/// After a failed submit, [DsFormScopeState.focusFirstError] moves the
+/// focus to the first field that shows an error: the keyboard opens on it,
+/// it scrolls into view, and a screen reader reads its name and error.
+///
 /// The scope is also an [AutofillGroup], so the platform fills related
 /// fields (a name, an e-mail and a password) together, and saves them when
 /// the form goes away.
@@ -37,6 +41,7 @@ class DsFormScope extends StatefulWidget {
 /// screen and is refreshed after each frame in which a field came or went.
 class DsFormScopeState extends State<DsFormScope> {
   final _fields = <FocusNode>[];
+  final _invalid = <FocusNode>{};
   final _order = ValueNotifier<List<FocusNode>>(const []);
   bool _refreshScheduled = false;
 
@@ -50,8 +55,31 @@ class DsFormScopeState extends State<DsFormScope> {
   }
 
   void unregister(FocusNode field) {
+    _invalid.remove(field);
     if (!_fields.remove(field)) return;
     _scheduleRefresh();
+  }
+
+  /// Records whether [field] shows an error now.
+  void reportError(FocusNode field, {required bool invalid}) {
+    if (invalid) {
+      _invalid.add(field);
+    } else {
+      _invalid.remove(field);
+    }
+  }
+
+  /// Focuses the first field in keyboard order that shows an error; false
+  /// when none does. Call it after the frame that shows the errors.
+  bool focusFirstError() {
+    _refresh();
+    for (final field in _order.value) {
+      if (_invalid.contains(field) && _focusable(field)) {
+        field.requestFocus();
+        return true;
+      }
+    }
+    return false;
   }
 
   /// Next for every field but the last one that can take focus; Done for

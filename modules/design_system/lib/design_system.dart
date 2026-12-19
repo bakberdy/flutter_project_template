@@ -37,6 +37,7 @@ export 'src/common/display/ds_image.dart';
 export 'src/common/display/ds_status_label.dart';
 export 'src/common/feedback/ds_answer_page.dart';
 export 'src/common/feedback/ds_banner.dart';
+export 'src/common/feedback/ds_haptics.dart';
 export 'src/common/feedback/ds_progress.dart';
 export 'src/common/feedback/ds_refresh_indicator.dart';
 export 'src/common/feedback/ds_shimmer_scope.dart';

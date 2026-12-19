@@ -270,7 +270,12 @@ form's main button does: the keyboard then shows Next on each field and
 Done on the last, and Done submits. Leave `textInputAction` unset on fields
 in a scope. Give each field the `keyboardType` and `autofillHints` of its
 value (name, e-mail, phone, new or current password). `DsOtpInput` always
-uses Done, and Done on a full code submits it.
+uses Done, and Done on a full code submits it. After a submit that comes back with
+field errors, call `focusFirstError()` on the scope (through a
+`GlobalKey<DsFormScopeState>`, after the frame that shows the errors), so the
+keyboard opens on the first wrong field and a screen reader reads its error.
+Feedback for a changed choice goes through `DsHaptics`; the selection
+controls of the design system already call it.
 
 ### Mobile only, no web components
 
