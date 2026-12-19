@@ -60,7 +60,7 @@ void main() {
       );
       final container = tester.getRect(find.byType(DsSegmentedControl));
       expect(container.width, 440);
-      expect(container.height, 48 + 2 * 4);
+      expect(container.height, 40 + 2 * 4);
       final items = tester
           .widgetList(find.byType(DsActionFrame))
           .map((item) => tester.getRect(find.byWidget(item)))
@@ -71,7 +71,7 @@ void main() {
       const width = (440 - 2 * 4 - 2 * 4) / 3;
       for (final item in items) {
         expect(item.width, moreOrLessEquals(width));
-        expect(item.height, 48);
+        expect(item.height, 40);
       }
     });
 

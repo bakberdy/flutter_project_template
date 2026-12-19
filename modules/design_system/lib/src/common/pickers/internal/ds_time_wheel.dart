@@ -1,19 +1,15 @@
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/tokens/ds_focus.dart';
 import 'package:design_system/src/foundation/tokens/ds_shape.dart';
-import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
+import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Opacity of the neighbour values of the time wheel (Figma 50 %).
-const double dsTimeWheelNeighbourOpacity = 0.5;
-
-/// One column of the `Shared/TimePicker` wheel (hours or minutes): the
-/// value before, the chosen value (`display/medium` `On Surface`, 8 above
-/// and below) and the value after (`headline/small` `On Surface Variant`
-/// at 50 %), 8 apart. The band behind the chosen value belongs to the
-/// picker.
+/// One column of the `TimePicker` wheel (hours or minutes): two values
+/// before, the chosen value (`headline/small` `On Secondary Container`)
+/// and two values after (`title/large` `On Surface Variant`), each in a
+/// 96 × 44 row. The band behind the chosen value belongs to the picker.
 ///
 /// It is one adjustable control named [label]: semantics increase /
 /// decrease, Arrow Up / Arrow Down, a vertical drag (one step per neighbour
@@ -21,7 +17,7 @@ const double dsTimeWheelNeighbourOpacity = 0.5;
 /// [values], wrapping at the ends. Every "down" input (Arrow Down, a
 /// drag down, the wheel scrolled down, a tap on the value above) goes to
 /// the previous value; every "up" input to the next. The keyboard focus
-/// ring (2 dp `Primary`, Corner/Large) surrounds the chosen value.
+/// ring (2 dp `Primary`, Corner/Medium) surrounds the chosen value.
 class DsTimeWheel extends StatefulWidget {
   const DsTimeWheel({
     required this.label,
@@ -116,19 +112,19 @@ class _DsTimeWheelState extends State<DsTimeWheel> {
     final text = context.dsText;
     final values = widget.values;
     String at(int delta) => DsTimeWheel.format(values[_wrapped(delta)]);
-    final neighbour = text.headlineSmall?.copyWith(
-      color: scheme.onSurfaceVariant.withValues(
-        alpha: dsTimeWheelNeighbourOpacity,
-      ),
+    final neighbour = text.titleLarge?.copyWith(
+      color: scheme.onSurfaceVariant,
     );
     final ring =
         _node.hasFocus &&
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
-    // One neighbour row and its gap: the drag distance of one step.
-    final rowExtent =
-        MediaQuery.textScalerOf(context).scale(neighbour?.fontSize ?? 0) *
-            (neighbour?.height ?? 1) +
-        DsSpacing.spacing8;
+    // One row: the drag distance of one step.
+    final rowExtent = DsTimeWheelRow.extent(context);
+
+    Widget neighbourRow(int delta) => GestureDetector(
+      onTap: () => _step(delta),
+      child: DsTimeWheelRow(child: Text(at(delta), style: neighbour)),
+    );
 
     return Semantics(
       label: widget.label,
@@ -151,16 +147,14 @@ class _DsTimeWheelState extends State<DsTimeWheel> {
             onVerticalDragUpdate: (details) => _onDrag(details, rowExtent),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              spacing: DsSpacing.spacing8,
               children: [
-                GestureDetector(
-                  onTap: () => _step(-1),
-                  child: Text(at(-1), style: neighbour),
-                ),
+                neighbourRow(-2),
+                neighbourRow(-1),
                 DecoratedBox(
+                  position: DecorationPosition.foreground,
                   decoration: ShapeDecoration(
                     shape: RoundedRectangleBorder(
-                      borderRadius: DsShape.radiusLarge,
+                      borderRadius: DsShape.radiusMedium,
                       side: ring
                           ? BorderSide(
                               color: scheme.primary,
@@ -169,22 +163,17 @@ class _DsTimeWheelState extends State<DsTimeWheel> {
                           : BorderSide.none,
                     ),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: DsSpacing.spacing8,
-                    ),
+                  child: DsTimeWheelRow(
                     child: Text(
                       at(0),
-                      style: text.displayMedium?.copyWith(
-                        color: scheme.onSurface,
+                      style: text.headlineSmall?.copyWith(
+                        color: scheme.onSecondaryContainer,
                       ),
                     ),
                   ),
                 ),
-                GestureDetector(
-                  onTap: () => _step(1),
-                  child: Text(at(1), style: neighbour),
-                ),
+                neighbourRow(1),
+                neighbourRow(2),
               ],
             ),
           ),
@@ -192,4 +181,28 @@ class _DsTimeWheelState extends State<DsTimeWheel> {
       ),
     );
   }
+}
+
+/// One row of the wheel (`.Internal/TimeSegment`): at least 96 × 44 with
+/// the value centred; it grows with the text scale.
+class DsTimeWheelRow extends StatelessWidget {
+  const DsTimeWheelRow({required this.child, super.key});
+
+  /// The height of a row at the current text scale.
+  static double extent(BuildContext context) {
+    final style = context.dsText.headlineSmall;
+    final line =
+        MediaQuery.textScalerOf(context).scale(style?.fontSize ?? 0) *
+        (style?.height ?? 1);
+    return line > DsSize.timeWheelRowHeight ? line : DsSize.timeWheelRowHeight;
+  }
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: DsSize.timeWheelRowWidth,
+    height: extent(context),
+    child: Center(child: child),
+  );
 }

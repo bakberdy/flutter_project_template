@@ -31,9 +31,9 @@ class DsSurface extends StatelessWidget {
     final fill =
         background ??
         switch (appearance) {
-          DsContainerAppearance.filled => scheme.surfaceContainerLow,
+          DsContainerAppearance.filled => scheme.surfaceContainerHighest,
           DsContainerAppearance.outlined => scheme.surface,
-          DsContainerAppearance.elevated => scheme.surface,
+          DsContainerAppearance.elevated => scheme.surfaceContainerLow,
         };
 
     return DecoratedBox(

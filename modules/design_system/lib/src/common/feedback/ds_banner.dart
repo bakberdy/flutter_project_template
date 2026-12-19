@@ -9,7 +9,6 @@ import 'package:design_system/src/foundation/icons/ds_icons.dart';
 import 'package:design_system/src/foundation/tokens/ds_shape.dart';
 import 'package:design_system/src/foundation/tokens/ds_size.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
-import 'package:design_system/src/foundation/tokens/ds_state.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -54,10 +53,11 @@ enum DsBannerLayout {
 /// and never goes away by itself. Results of an action are snackbars,
 /// decisions are dialogs.
 ///
-/// A `Brand` 8 % tint (the colour of the tone for an error)
-/// behind a 20 dp tone icon, the [title] (`body/medium`
-/// `On Surface`), the optional [message] (`body/medium` `On Surface
-/// Variant`) and up to two text actions (`Shared/Button/Text` Small); texts
+/// The container of the tone (Info `Secondary Container`, Warning
+/// `Tertiary Container`, Error `Error Container`, Success `Surface
+/// Container Highest`, Offline `Surface Container High`) behind a 20 dp
+/// tone icon, the [title] and the optional [message] (`body/medium`, the
+/// matching `On …` colour) and up to two text actions (`Shared/Button/Text` Small); texts
 /// wrap and are never cut. Without a message (`Content=Title`) it is one
 /// row of at least 48 with the actions at the end; when the title does not
 /// fit on one line beside the actions, it takes the full width and the
@@ -130,6 +130,23 @@ class DsBanner extends StatelessWidget {
       DsBannerTone.success => scheme.primary,
       DsBannerTone.offline => scheme.onSurfaceVariant,
     };
+    // Figma `Background Tint` and the text on it, one container per tone.
+    final (background, onBackground) = switch (tone) {
+      DsBannerTone.info => (
+        scheme.secondaryContainer,
+        scheme.onSecondaryContainer,
+      ),
+      DsBannerTone.warning => (
+        scheme.tertiaryContainer,
+        scheme.onTertiaryContainer,
+      ),
+      DsBannerTone.error => (scheme.errorContainer, scheme.onErrorContainer),
+      DsBannerTone.success => (
+        scheme.surfaceContainerHighest,
+        scheme.onSurface,
+      ),
+      DsBannerTone.offline => (scheme.surfaceContainerHigh, scheme.onSurface),
+    };
 
     final iconBadge = showIcon
         ? SizedBox.square(
@@ -145,7 +162,7 @@ class DsBanner extends StatelessWidget {
         : null;
     final titleText = Text(
       title,
-      style: text.bodyMedium?.copyWith(color: scheme.onSurface),
+      style: text.bodyMedium?.copyWith(color: onBackground),
     );
     final close = onClose == null
         ? null
@@ -252,7 +269,7 @@ class DsBanner extends StatelessWidget {
                         Text(
                           message,
                           style: text.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
+                            color: onBackground,
                           ),
                         ),
                       ],
@@ -269,7 +286,6 @@ class DsBanner extends StatelessWidget {
     }
 
     final inline = layout == DsBannerLayout.inline;
-    final tint = context.dsBrand.brand;
     return DsFiniteWidth(
       fallback: DsSize.bannerDefaultWidth,
       child: Semantics(
@@ -283,7 +299,7 @@ class DsBanner extends StatelessWidget {
           child: ClipRRect(
             borderRadius: inline ? DsShape.radiusLarge : DsShape.radiusNone,
             child: ColoredBox(
-              color: tint.withValues(alpha: DsState.tint),
+              color: background,
               child: content,
             ),
           ),
