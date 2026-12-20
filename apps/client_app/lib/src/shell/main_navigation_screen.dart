@@ -156,8 +156,9 @@ class _NotificationsBadge extends StatelessWidget {
     final signedIn = context.select<CurrentUserBloc, bool>(
       (bloc) => bloc.state.user != null,
     );
-    return ListenableBuilder(
-      listenable: tracker,
+    return StreamBuilder<int>(
+      stream: tracker.changes,
+      initialData: tracker.count,
       builder: (context, _) =>
           builder(context, signedIn ? tracker.count : null),
     );

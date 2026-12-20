@@ -152,8 +152,9 @@ void main() {
         textDirection: TextDirection.ltr,
         child: Column(
           children: [
-            ListenableBuilder(
-              listenable: tracker,
+            StreamBuilder<int>(
+              stream: tracker.changes,
+              initialData: tracker.count,
               builder: (context, _) => Text('unread ${tracker.count}'),
             ),
             ValueListenableBuilder(
