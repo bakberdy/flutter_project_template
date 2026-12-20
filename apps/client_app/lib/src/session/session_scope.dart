@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/router/client_app_router.dart';
-import 'package:client_app/src/session/account_state_coordinator.dart';
 import 'package:client_app/src/session/app_account_deletion_handler.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
 import 'package:client_app/src/session/session_end_coordinator.dart';

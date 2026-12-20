@@ -1,12 +1,10 @@
 import 'dart:async';
 
-import 'package:client_profile/client_profile.dart';
+import 'package:client_profile/src/features/current_user/domain/current_user_domain.dart';
 import 'package:core/core.dart';
-import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:shared/shared.dart';
 
-/// What the app does when the API layer reports the state of the account
-///.
+/// What the app does when the API layer reports the state of the account.
 ///
 /// - A restriction (the `account_restriction` of a refresh, or a refused
 ///   operation of a restricted session) is kept in the
@@ -35,7 +33,7 @@ class AccountStateCoordinator {
   final AccountRestrictionHolder restrictionHolder;
 
   /// Removes the sign-in flow and the registration from the root stack.
-  final VoidCallback closeFlows;
+  final void Function() closeFlows;
 
   /// Opens a path above the current screen.
   final void Function(String path) openPath;
@@ -76,8 +74,8 @@ class AccountStateCoordinator {
     }
   }
 
-  /// How long a pending notice waits for the user to settle. The user bloc
-  /// ends every load within 10 seconds.
+  /// How long a pending notice waits for the user to settle. Every load of
+  /// the user ends within 10 seconds.
   static const _noticeTimeout = Duration(seconds: 15);
 
   StreamSubscription<CurrentUserState>? _noticeWait;

@@ -5,7 +5,6 @@ import 'package:client_app/src/session/splash_screen.dart';
 import 'package:client_app/src/shell/home_tab_screen.dart';
 import 'package:client_app/src/shell/main_navigation_screen.dart';
 import 'package:client_app/src/shell/notifications_tab_screen.dart';
-import 'package:client_app/src/shell/profile_tab_screen.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_preferences/client_preferences.dart';

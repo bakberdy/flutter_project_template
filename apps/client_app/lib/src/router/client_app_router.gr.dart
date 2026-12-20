@@ -59,22 +59,6 @@ class NotificationsTabRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [ProfileTabScreen]
-class ProfileTabRoute extends PageRouteInfo<void> {
-  const ProfileTabRoute({List<PageRouteInfo>? children})
-    : super(ProfileTabRoute.name, initialChildren: children);
-
-  static const String name = 'ProfileTabRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const ProfileTabScreen();
-    },
-  );
-}
-
-/// generated route for
 /// [RootNavigationScreen]
 class RootNavigationRoute extends PageRouteInfo<void> {
   const RootNavigationRoute({List<PageRouteInfo>? children})

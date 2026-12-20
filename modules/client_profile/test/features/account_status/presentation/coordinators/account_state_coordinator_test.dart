@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:client_app/src/session/account_state_coordinator.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/src/core/sample/sample_api_error_interpreter.dart';
 import 'package:client_test_support/src/core/sample/sample_session_refresher.dart';

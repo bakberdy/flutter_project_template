@@ -110,7 +110,7 @@ modules:
         - shared
         - brand
     features:
-      account_status: [support_contact]
+      account_status: [current_user, support_contact]
       current_user: []
       data_export: []
       delete_account: []
@@ -118,7 +118,7 @@ modules:
       own_profile: [profile_photos]
       profile_editor: []
       profile_photos: []
-      profile_tab: [own_profile]
+      profile_tab: [current_user, own_profile]
       sessions: []
       support_contact: []
 
