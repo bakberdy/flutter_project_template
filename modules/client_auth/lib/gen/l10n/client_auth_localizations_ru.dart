@@ -392,4 +392,28 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
 
   @override
   String get authDocuments => 'Правовые документы';
+
+  @override
+  String get authPasswordLink => 'Войти по паролю';
+
+  @override
+  String get authPasswordTitle => 'Вход по паролю';
+
+  @override
+  String get authPasswordHeadline => 'С возвращением';
+
+  @override
+  String get authPasswordDescription => 'Введите имя пользователя и пароль.';
+
+  @override
+  String get authPasswordUsernameLabel => 'Имя пользователя';
+
+  @override
+  String get authPasswordLabel => 'Пароль';
+
+  @override
+  String get authPasswordSubmit => 'Войти';
+
+  @override
+  String get authPasswordInvalid => 'Неверное имя пользователя или пароль';
 }

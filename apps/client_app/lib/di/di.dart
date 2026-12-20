@@ -1,6 +1,7 @@
 import 'package:client_app/di/di.config.dart';
 import 'package:client_app/di/sample_session.dart';
 import 'package:client_app/di/session_module.dart';
+import 'package:client_app/di/use_dummy_json.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_preferences/client_preferences.dart';
@@ -31,6 +32,7 @@ const appRemoteDataSources = <Type>[
 )
 Future<void> configureDependencies() async {
   await sl.init();
+  if (hasBackend) await useDummyJson(sl);
   sl<ApiClientFactory>().registerHeadersProvider(
     sl<AcceptLanguageHeadersProvider>(),
   );

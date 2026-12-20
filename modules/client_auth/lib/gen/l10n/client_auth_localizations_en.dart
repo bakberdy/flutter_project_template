@@ -378,4 +378,28 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
 
   @override
   String get authDocuments => 'Legal documents';
+
+  @override
+  String get authPasswordLink => 'Sign in with password';
+
+  @override
+  String get authPasswordTitle => 'Sign in with password';
+
+  @override
+  String get authPasswordHeadline => 'Welcome back';
+
+  @override
+  String get authPasswordDescription => 'Enter your username and password.';
+
+  @override
+  String get authPasswordUsernameLabel => 'Username';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authPasswordSubmit => 'Sign in';
+
+  @override
+  String get authPasswordInvalid => 'Wrong username or password';
 }

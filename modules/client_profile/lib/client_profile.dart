@@ -4,6 +4,7 @@ export 'gen/l10n/client_profile_localizations.dart';
 export 'src/common/config/di/client_profile_data_sources.dart';
 export 'src/common/config/di/client_profile_di.dart';
 export 'src/common/config/di/client_profile_di.module.dart';
+export 'src/common/config/di/use_http_profile.dart';
 export 'src/common/config/router/client_profile_router.dart';
 export 'src/features/account_status/presentation/illustrations/account_status_illustration.dart';
 export 'src/features/profile/presentation/blocs/user/settled_user.dart';

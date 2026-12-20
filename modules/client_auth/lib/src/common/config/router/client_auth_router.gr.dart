@@ -71,6 +71,22 @@ class AuthCodeRouteArgs {
 }
 
 /// generated route for
+/// [AuthPasswordScreen]
+class AuthPasswordRoute extends PageRouteInfo<void> {
+  const AuthPasswordRoute({List<PageRouteInfo>? children})
+    : super(AuthPasswordRoute.name, initialChildren: children);
+
+  static const String name = 'AuthPasswordRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return WrappedRoute(child: const AuthPasswordScreen());
+    },
+  );
+}
+
+/// generated route for
 /// [AuthPhoneScreen]
 class AuthPhoneRoute extends PageRouteInfo<void> {
   const AuthPhoneRoute({List<PageRouteInfo>? children})

@@ -4,6 +4,7 @@ import 'package:client_auth/src/features/auth/domain/entities/phone_number.dart'
 import 'package:client_auth/src/features/auth/domain/entities/phone_verification_outcome.dart';
 import 'package:client_auth/src/features/auth/domain/entities/sms_code_request.dart';
 import 'package:client_auth/src/features/auth/presentation/screens/auth_code_screen.dart';
+import 'package:client_auth/src/features/auth/presentation/screens/auth_password_screen.dart';
 import 'package:client_auth/src/features/auth/presentation/screens/auth_phone_screen.dart';
 import 'package:client_auth/src/features/auth/presentation/screens/auth_wrapper_screen.dart';
 import 'package:client_auth/src/features/auth/presentation/screens/phone_verification_code_screen.dart';
@@ -40,7 +41,8 @@ final List<AutoRoute> registrationRoutes = [
   ),
 ];
 
-/// The steps of the sign-in flow under `AuthWrapperRoute`.
+/// The steps of the sign-in flow under `AuthWrapperRoute`: the phone and the
+/// code, and the password as the other way in.
 final List<AutoRoute> _signInSteps = [
   AutoRoute(
     page: AuthPhoneRoute.page,
@@ -48,6 +50,10 @@ final List<AutoRoute> _signInSteps = [
     initial: true,
   ),
   AutoRoute(page: AuthCodeRoute.page, path: ClientAuthNavigationPaths.code),
+  AutoRoute(
+    page: AuthPasswordRoute.page,
+    path: ClientAuthNavigationPaths.password,
+  ),
 ];
 
 /// The sign-in flow and the registration as routes of the app's root router,

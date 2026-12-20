@@ -127,5 +127,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "authPasswordLink": "Войти по паролю",
+  "authPasswordTitle": "Вход по паролю",
+  "authPasswordHeadline": "С возвращением",
+  "authPasswordDescription": "Введите имя пользователя и пароль.",
+  "authPasswordUsernameLabel": "Имя пользователя",
+  "authPasswordLabel": "Пароль",
+  "authPasswordSubmit": "Войти",
+  "authPasswordInvalid": "Неверное имя пользователя или пароль"
 }

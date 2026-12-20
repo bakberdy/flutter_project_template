@@ -631,6 +631,54 @@ abstract class ClientAuthLocalizations {
   /// In en, this message translates to:
   /// **'Legal documents'**
   String get authDocuments;
+
+  /// Text button of the phone sign-in screen that opens the sign-in with a username and a password.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with password'**
+  String get authPasswordLink;
+
+  /// Title of the screen that signs in with a username and a password.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with password'**
+  String get authPasswordTitle;
+
+  /// Headline of the password sign-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get authPasswordHeadline;
+
+  /// Description under the headline of the password sign-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username and password.'**
+  String get authPasswordDescription;
+
+  /// Label of the username field.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get authPasswordUsernameLabel;
+
+  /// Label of the password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPasswordLabel;
+
+  /// Button that signs in with the username and the password.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authPasswordSubmit;
+
+  /// Error under the password field when the username or the password is wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong username or password'**
+  String get authPasswordInvalid;
 }
 
 class _ClientAuthLocalizationsDelegate

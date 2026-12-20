@@ -416,5 +416,37 @@
         "type": "String"
       }
     }
+  },
+  "authPasswordLink": "Sign in with password",
+  "@authPasswordLink": {
+    "description": "Text button of the phone sign-in screen that opens the sign-in with a username and a password."
+  },
+  "authPasswordTitle": "Sign in with password",
+  "@authPasswordTitle": {
+    "description": "Title of the screen that signs in with a username and a password."
+  },
+  "authPasswordHeadline": "Welcome back",
+  "@authPasswordHeadline": {
+    "description": "Headline of the password sign-in screen."
+  },
+  "authPasswordDescription": "Enter your username and password.",
+  "@authPasswordDescription": {
+    "description": "Description under the headline of the password sign-in screen."
+  },
+  "authPasswordUsernameLabel": "Username",
+  "@authPasswordUsernameLabel": {
+    "description": "Label of the username field."
+  },
+  "authPasswordLabel": "Password",
+  "@authPasswordLabel": {
+    "description": "Label of the password field."
+  },
+  "authPasswordSubmit": "Sign in",
+  "@authPasswordSubmit": {
+    "description": "Button that signs in with the username and the password."
+  },
+  "authPasswordInvalid": "Wrong username or password",
+  "@authPasswordInvalid": {
+    "description": "Error under the password field when the username or the password is wrong."
   }
 }

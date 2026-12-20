@@ -2,17 +2,21 @@ import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_auth/src/features/auth/data/storage/in_memory_registration_token_holder.dart';
 import 'package:client_auth/src/features/auth/domain/entities/apple_credential.dart';
+import 'package:client_auth/src/features/auth/domain/entities/password_credentials.dart';
 import 'package:client_auth/src/features/auth/domain/entities/phone_number.dart';
 import 'package:client_auth/src/features/auth/domain/entities/sms_code_request.dart';
 import 'package:client_auth/src/features/auth/domain/entities/verify_sms_code_params.dart';
 import 'package:client_auth/src/features/auth/domain/providers/apple_identity_provider.dart';
 import 'package:client_auth/src/features/auth/domain/providers/google_identity_provider.dart';
 import 'package:client_auth/src/features/auth/domain/repositories/auth_repository.dart';
+import 'package:client_auth/src/features/auth/domain/repositories/password_auth_repository.dart';
 import 'package:client_auth/src/features/auth/domain/usecases/request_sms_code_use_case.dart';
 import 'package:client_auth/src/features/auth/domain/usecases/sign_in_with_apple_use_case.dart';
 import 'package:client_auth/src/features/auth/domain/usecases/sign_in_with_google_use_case.dart';
+import 'package:client_auth/src/features/auth/domain/usecases/sign_in_with_password_use_case.dart';
 import 'package:client_auth/src/features/auth/domain/usecases/verify_sms_code_use_case.dart';
 import 'package:client_auth/src/features/auth/presentation/blocs/auth_code/auth_code_bloc.dart';
+import 'package:client_auth/src/features/auth/presentation/blocs/auth_password/auth_password_bloc.dart';
 import 'package:client_auth/src/features/auth/presentation/blocs/auth_phone/auth_phone_bloc.dart';
 import 'package:client_auth/src/features/auth/presentation/blocs/auth_provider/auth_provider_bloc.dart';
 import 'package:core/core.dart';
@@ -26,6 +30,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
+
+class MockPasswordAuthRepository extends Mock
+    implements PasswordAuthRepository {}
 
 class MockAccountRestrictionHolder extends Mock
     implements AccountRestrictionHolder {}
@@ -98,6 +105,15 @@ class AuthHarness {
     );
     GetIt.instance
       ..registerFactory<AuthPhoneBloc>(() => AuthPhoneBloc(requestSmsCode))
+      ..registerFactory<AuthPasswordBloc>(
+        () => AuthPasswordBloc(
+          SignInWithPasswordUseCase(
+            passwordRepository,
+            tokenHolder,
+            restrictionHolder,
+          ),
+        ),
+      )
       ..registerFactory<AuthProviderBloc>(
         () => AuthProviderBloc(
           SignInWithAppleUseCase(
@@ -123,6 +139,8 @@ class AuthHarness {
   }
 
   final MockAuthRepository repository = MockAuthRepository();
+  final MockPasswordAuthRepository passwordRepository =
+      MockPasswordAuthRepository();
   final MockAppleIdentityProvider apple = MockAppleIdentityProvider();
   final MockGoogleIdentityProvider google = MockGoogleIdentityProvider();
   final RegistrationTokenHolder tokenHolder = InMemoryRegistrationTokenHolder();
@@ -136,6 +154,9 @@ class AuthHarness {
 
   static void setUpAll() {
     registerFallbackValue(kzPhone);
+    registerFallbackValue(
+      const PasswordCredentials(username: 'user', password: 'pass'),
+    );
     registerFallbackValue(
       const AccountRestriction(status: UserStatus.suspended),
     );
@@ -206,6 +227,7 @@ class AuthTestRouter extends RootStackRouter {
       children: [
         AutoRoute(page: AuthPhoneRoute.page, path: 'phone', initial: true),
         AutoRoute(page: AuthCodeRoute.page, path: 'code'),
+        AutoRoute(page: AuthPasswordRoute.page, path: 'password'),
       ],
     ),
   ];

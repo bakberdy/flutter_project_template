@@ -1,6 +1,4 @@
 import 'package:client_auth/src/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:client_auth/src/features/auth/data/models/account_restriction_model.dart';
-import 'package:client_auth/src/features/auth/data/models/sign_in_result.dart';
 import 'package:client_auth/src/features/auth/data/repositories/auth_session_support.dart';
 import 'package:client_auth/src/features/auth/domain/entities/apple_credential.dart';
 import 'package:client_auth/src/features/auth/domain/entities/identity_provider.dart';
@@ -12,7 +10,6 @@ import 'package:client_auth/src/features/auth/domain/repositories/auth_repositor
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
-import 'package:shared/shared.dart';
 
 @Singleton(as: AuthRepository)
 class AuthRepositoryImpl implements AuthRepository {
@@ -52,7 +49,7 @@ class AuthRepositoryImpl implements AuthRepository {
         code: params.code,
         device: await _session.device(),
       );
-      return await _outcome(response);
+      return await _session.outcome(response);
     } on Object catch (error) {
       return Left(
         await AuthSessionSupport.failure(error, '$runtimeType.verifySmsCode'),
@@ -70,7 +67,7 @@ class AuthRepositoryImpl implements AuthRepository {
         nonce: credential.nonce,
         device: await _session.device(),
       );
-      return await _outcome(response);
+      return await _session.outcome(response);
     } on Object catch (error) {
       return Left(
         await AuthSessionSupport.failure(
@@ -89,7 +86,7 @@ class AuthRepositoryImpl implements AuthRepository {
         idToken: idToken,
         device: await _session.device(),
       );
-      return await _outcome(response);
+      return await _session.outcome(response);
     } on Object catch (error) {
       return Left(
         await AuthSessionSupport.failure(
@@ -98,52 +95,6 @@ class AuthRepositoryImpl implements AuthRepository {
           provider: IdentityProvider.google,
         ),
       );
-    }
-  }
-
-  /// A sign-in stores the tokens before it returns; a new identity keeps
-  /// its registration token.
-  Future<Either<Failure, SignInOutcome>> _outcome(
-    SignInResult response,
-  ) async {
-    switch (response) {
-      case SignedInResult(
-        :final userId,
-        :final tokens,
-        :final consentRequired,
-        :final restriction,
-      ):
-        if (!await _session.saveTokens(tokens)) {
-          return Left(UnknownFailure(source: '$runtimeType.saveTokens'));
-        }
-        return Right(
-          SignedIn(
-            userId: userId,
-            consentRequired: consentRequired,
-            restriction: restriction == null
-                ? null
-                : AccountRestriction(
-                    status: switch (restriction.kind) {
-                      RestrictionKind.suspended => UserStatus.suspended,
-                      RestrictionKind.banned => UserStatus.banned,
-                    },
-                    reason: restriction.reason,
-                    blockedUntil: restriction.blockedUntil,
-                  ),
-          ),
-        );
-      case RegistrationRequiredResult(
-        :final registrationToken,
-        :final expiresAt,
-      ):
-        return Right(
-          RegistrationRequired(
-            token: RegistrationToken(
-              value: registrationToken,
-              expiresAt: expiresAt,
-            ),
-          ),
-        );
     }
   }
 }

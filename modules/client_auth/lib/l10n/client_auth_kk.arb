@@ -127,5 +127,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "authPasswordLink": "Құпиясөзбен кіру",
+  "authPasswordTitle": "Құпиясөзбен кіру",
+  "authPasswordHeadline": "Қайта қош келдіңіз",
+  "authPasswordDescription": "Пайдаланушы атын және құпиясөзді енгізіңіз.",
+  "authPasswordUsernameLabel": "Пайдаланушы аты",
+  "authPasswordLabel": "Құпиясөз",
+  "authPasswordSubmit": "Кіру",
+  "authPasswordInvalid": "Пайдаланушы аты немесе құпиясөз қате"
 }

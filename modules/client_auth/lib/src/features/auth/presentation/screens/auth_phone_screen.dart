@@ -25,7 +25,8 @@ import 'package:shared/shared.dart';
 
 /// Sign-in, step 1: the phone number, with the default country preselected, or
 /// "Continue with Apple / Google": a provider sign-in is routed like the SMS
-/// one; a cancel or failure stays here with a Snackbar. The legal documents
+/// one; a cancel or failure stays here with a Snackbar. "Sign in with
+/// password" opens the password step. The legal documents
 /// open from here without signing in
 @RoutePage()
 class AuthPhoneScreen extends StatefulWidget implements AutoRouteWrapper {
@@ -234,6 +235,16 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
                       ),
                       onGoogle: () => context.read<AuthProviderBloc>().add(
                         const AuthProviderEvent.googleRequested(),
+                      ),
+                    ),
+                    Center(
+                      child: DsLink(
+                        label: l10n.authPasswordLink,
+                        onPressed: providerRunning || state.status.isLoading
+                            ? null
+                            : () => unawaited(
+                                context.router.push(const AuthPasswordRoute()),
+                              ),
                       ),
                     ),
                     Center(

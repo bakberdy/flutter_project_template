@@ -1,5 +1,6 @@
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
 import 'package:client_auth/src/features/auth/domain/failures/account_link_not_allowed_failure.dart';
+import 'package:client_auth/src/features/auth/domain/failures/invalid_credentials_failure.dart';
 import 'package:client_auth/src/features/auth/domain/failures/invalid_phone_number_failure.dart';
 import 'package:client_auth/src/features/auth/domain/failures/link_token_invalid_failure.dart';
 import 'package:client_auth/src/features/auth/domain/failures/otp_code_invalid_failure.dart';
@@ -12,7 +13,8 @@ import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The localized text of a failure of the sign-in (SMS, Apple, Google)
+/// The localized text of a failure of the sign-in (SMS, password, Apple,
+/// Google)
 /// and of the phone verification.
 extension AuthFailureTextX on Failure {
   /// The message of this failure; a backend error code this flow does not
@@ -22,6 +24,7 @@ extension AuthFailureTextX on Failure {
     final l10n = context.l10n;
     return switch (this) {
       InvalidPhoneNumberFailure() => l10n.authPhoneInvalid,
+      InvalidCredentialsFailure() => l10n.authPasswordInvalid,
       OtpDeliveryFailedFailure() => l10n.authDeliveryFailed,
       OtpCodeInvalidFailure(:final attemptsLeft) =>
         attemptsLeft == null

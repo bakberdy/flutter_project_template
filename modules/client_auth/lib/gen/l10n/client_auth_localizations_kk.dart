@@ -375,4 +375,29 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
 
   @override
   String get authDocuments => 'Құқықтық құжаттар';
+
+  @override
+  String get authPasswordLink => 'Құпиясөзбен кіру';
+
+  @override
+  String get authPasswordTitle => 'Құпиясөзбен кіру';
+
+  @override
+  String get authPasswordHeadline => 'Қайта қош келдіңіз';
+
+  @override
+  String get authPasswordDescription =>
+      'Пайдаланушы атын және құпиясөзді енгізіңіз.';
+
+  @override
+  String get authPasswordUsernameLabel => 'Пайдаланушы аты';
+
+  @override
+  String get authPasswordLabel => 'Құпиясөз';
+
+  @override
+  String get authPasswordSubmit => 'Кіру';
+
+  @override
+  String get authPasswordInvalid => 'Пайдаланушы аты немесе құпиясөз қате';
 }

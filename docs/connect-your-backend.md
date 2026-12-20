@@ -53,6 +53,47 @@ planned?" through `AppConfigRemoteDataSource`. The example is
 Both files are marked as the example in their doc comments. Delete them when
 you have your own data sources.
 
+## The DummyJSON demo backend
+
+The app can run against the public demo server <https://dummyjson.com>, so the
+whole path (sign-in, token refresh, current user, profile) works on a real
+API. Put the address into `API_URL` of `config/env/client/config.<flavor>.json`:
+
+```json
+{ "API_URL": "https://dummyjson.com" }
+```
+
+With a real `API_URL` (not empty, not `YOUR_API_URL`) `configureDependencies`
+calls `useDummyJson` (`apps/client_app/lib/di/use_dummy_json.dart`), which
+replaces these samples:
+
+| What | Replaced by |
+| --- | --- |
+| `ApiErrorInterpreter` | `DummyJsonApiErrorInterpreter`: reads `{"message": ...}`; a refused sign-in gets the code `INVALID_CREDENTIALS` |
+| `SessionRefresher` | `DummyJsonSessionRefresher`: `POST /auth/refresh` |
+| `PasswordAuthRemoteDataSource` | `HttpPasswordAuthRemoteDataSource`: `POST /auth/login` |
+| `OwnProfileRemoteDataSource`, `UserProfileRemoteDataSource` | `GET /auth/me` |
+| `ProfileEditorRemoteDataSource` | `GET /auth/me`, `PUT /users/{id}` |
+
+Sign in from the phone screen with "Sign in with password". The server's test
+users are listed at <https://dummyjson.com/users> (for example `emilys` /
+`emilyspass`). Without a backend the same screen accepts `sample` / `sample`.
+
+Limits of the demo server:
+
+- It has no phone codes, Apple or Google sign-in, registration, notifications,
+  settings, sessions, photos, data export or account deletion. Those stay on
+  their samples, so a production build still needs `ALLOW_SAMPLE_DATA`.
+- `PUT /users/{id}` is answered but not stored. The profile editor keeps the
+  saved name in memory (`BackendUserReader`) until the app restarts.
+- It has no account status, phone verification or creation date: the account is
+  active with a verified phone.
+
+A repository is a singleton created at `init` over the sample, so replacing a
+data source after `init` also registers the repository again (see
+`useHttpPasswordAuth` and `useHttpProfile`), and must happen before anything
+resolves it.
+
 ## What is left
 
 `appRemoteDataSources` in `apps/client_app/lib/di/di.dart` lists every data

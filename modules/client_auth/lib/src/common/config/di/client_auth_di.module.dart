@@ -62,10 +62,14 @@ import 'package:client_auth/src/features/app_update/presentation/blocs/maintenan
     as _i131;
 import 'package:client_auth/src/features/auth/data/datasources/auth_remote_data_source.dart'
     as _i279;
+import 'package:client_auth/src/features/auth/data/datasources/password_auth_remote_data_source.dart'
+    as _i934;
 import 'package:client_auth/src/features/auth/data/datasources/phone_verification_remote_data_source.dart'
     as _i644;
 import 'package:client_auth/src/features/auth/data/datasources/sample_auth_data_source.dart'
     as _i530;
+import 'package:client_auth/src/features/auth/data/datasources/sample_password_auth_data_source.dart'
+    as _i492;
 import 'package:client_auth/src/features/auth/data/datasources/sample_phone_verification_data_source.dart'
     as _i324;
 import 'package:client_auth/src/features/auth/data/di/identity_provider_module.dart'
@@ -74,6 +78,8 @@ import 'package:client_auth/src/features/auth/data/providers/google_client_ids.d
     as _i927;
 import 'package:client_auth/src/features/auth/data/repositories/auth_repository_impl.dart'
     as _i201;
+import 'package:client_auth/src/features/auth/data/repositories/password_auth_repository_impl.dart'
+    as _i549;
 import 'package:client_auth/src/features/auth/data/repositories/phone_verification_repository_impl.dart'
     as _i239;
 import 'package:client_auth/src/features/auth/data/storage/in_memory_registration_token_holder.dart'
@@ -90,6 +96,8 @@ import 'package:client_auth/src/features/auth/domain/providers/google_identity_p
     as _i509;
 import 'package:client_auth/src/features/auth/domain/repositories/auth_repository.dart'
     as _i296;
+import 'package:client_auth/src/features/auth/domain/repositories/password_auth_repository.dart'
+    as _i920;
 import 'package:client_auth/src/features/auth/domain/repositories/phone_verification_repository.dart'
     as _i903;
 import 'package:client_auth/src/features/auth/domain/usecases/confirm_account_link_use_case.dart'
@@ -102,12 +110,16 @@ import 'package:client_auth/src/features/auth/domain/usecases/sign_in_with_apple
     as _i631;
 import 'package:client_auth/src/features/auth/domain/usecases/sign_in_with_google_use_case.dart'
     as _i773;
+import 'package:client_auth/src/features/auth/domain/usecases/sign_in_with_password_use_case.dart'
+    as _i866;
 import 'package:client_auth/src/features/auth/domain/usecases/verify_phone_use_case.dart'
     as _i971;
 import 'package:client_auth/src/features/auth/domain/usecases/verify_sms_code_use_case.dart'
     as _i1036;
 import 'package:client_auth/src/features/auth/presentation/blocs/auth_code/auth_code_bloc.dart'
     as _i216;
+import 'package:client_auth/src/features/auth/presentation/blocs/auth_password/auth_password_bloc.dart'
+    as _i37;
 import 'package:client_auth/src/features/auth/presentation/blocs/auth_phone/auth_phone_bloc.dart'
     as _i710;
 import 'package:client_auth/src/features/auth/presentation/blocs/auth_provider/auth_provider_bloc.dart'
@@ -237,6 +249,9 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i494.Talker>(),
       ),
     );
+    gh.singleton<_i934.PasswordAuthRemoteDataSource>(
+      () => _i492.SamplePasswordAuthDataSource(gh<_i917.SampleAccounts>()),
+    );
     gh.lazySingleton<_i1044.LoadAppUpdateUseCase>(
       () => _i1044.LoadAppUpdateUseCase(
         gh<_i75.AppConfigRepository>(),
@@ -259,6 +274,13 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     );
     gh.lazySingleton<_i39.ResolveOutageUseCase>(
       () => _i39.ResolveOutageUseCase(gh<_i766.LoadMaintenanceUseCase>()),
+    );
+    gh.singleton<_i920.PasswordAuthRepository>(
+      () => _i549.PasswordAuthRepositoryImpl(
+        gh<_i934.PasswordAuthRemoteDataSource>(),
+        gh<_i494.TokenStorage>(),
+        gh<_i494.DeviceInfoService>(),
+      ),
     );
     gh.lazySingleton<_i65.LoadLegalDocumentTextUseCase>(
       () => _i65.LoadLegalDocumentTextUseCase(
@@ -314,6 +336,13 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i494.DeviceInfoService>(),
       ),
     );
+    gh.lazySingleton<_i866.SignInWithPasswordUseCase>(
+      () => _i866.SignInWithPasswordUseCase(
+        gh<_i920.PasswordAuthRepository>(),
+        gh<_i811.RegistrationTokenHolder>(),
+        gh<_i811.AccountRestrictionHolder>(),
+      ),
+    );
     gh.lazySingleton<_i207.RegisterUserUseCase>(
       () => _i207.RegisterUserUseCase(
         gh<_i961.RegistrationRepository>(),
@@ -332,6 +361,9 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i494.TokenStorage>(),
         gh<_i494.DeviceInfoService>(),
       ),
+    );
+    gh.factory<_i37.AuthPasswordBloc>(
+      () => _i37.AuthPasswordBloc(gh<_i866.SignInWithPasswordUseCase>()),
     );
     gh.lazySingleton<_i858.RequestSmsCodeUseCase>(
       () => _i858.RequestSmsCodeUseCase(gh<_i296.AuthRepository>()),
