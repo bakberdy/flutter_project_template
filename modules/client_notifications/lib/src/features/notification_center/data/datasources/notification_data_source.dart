@@ -3,11 +3,10 @@ import 'package:client_notifications/src/features/notification_center/data/model
 /// The notifications of the signed-in user.
 ///
 /// An app connects its backend by implementing this interface and registering
-/// the implementation in place of `SampleNotificationDataSource`. Every
-/// method throws an `ApiException` of `core` for an expected failure (no
-/// connection, timeout, an error answer); the repository maps it to a
-/// `Failure`. The unread count that mark methods return is the count after
-/// the change.
+/// the implementation in its dependency injection. Every method throws an
+/// `ApiException` of `core` for an expected failure (no connection, timeout, an
+/// error answer); the repository maps it to a `Failure`. The unread count that
+/// mark methods return is the count after the change.
 abstract interface class NotificationDataSource {
   /// One page of notifications, newest first, with texts in [languageCode]
   /// (`ru`, `kk` or `en`). [cursor] is null for the first page, otherwise the

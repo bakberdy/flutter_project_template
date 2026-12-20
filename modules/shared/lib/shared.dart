@@ -1,6 +1,10 @@
 library;
 
 export 'gen/l10n/shared_localizations.dart';
+export 'src/common/config/di/shared_di.dart';
+export 'src/common/config/di/shared_di.module.dart';
+export 'src/common/domain/failures/get_app_info_failure.dart';
+export 'src/common/domain/failures/get_device_info_failure.dart';
 export 'src/common/extensions/di_context_x.dart';
 export 'src/common/extensions/string_x.dart';
 export 'src/common/localization/supported_locale_resolver.dart';
@@ -30,6 +34,8 @@ export 'src/common/presentation/widgets/route_entry_input_blocker.dart';
 export 'src/common/presentation/widgets/screen_return_listener.dart';
 export 'src/common/presentation/widgets/system_brightness_observer.dart';
 export 'src/common/presentation/widgets/viewer_change_listener.dart';
+export 'src/features/app_info/domain/repositories/device_info_repository.dart';
+export 'src/features/app_info/domain/usecases/get_app_info_use_case.dart';
 export 'src/features/auth/domain/contracts/account_deletion_handler.dart';
 export 'src/features/auth/domain/contracts/account_restriction_holder.dart';
 export 'src/features/auth/domain/contracts/current_user_reader.dart';
@@ -49,6 +55,7 @@ export 'src/features/preferences/domain/entities/user_preferences.dart';
 export 'src/features/shell/domain/contracts/main_tab_reselection.dart';
 export 'src/features/shell/domain/contracts/pending_action_registry.dart';
 export 'src/features/shell/domain/contracts/pending_intent_store.dart';
+export 'src/features/shell/presentation/blocs/core_navigation/core_navigation_bloc.dart';
 export 'src/features/shell/presentation/navigation/core_navigation_listener.dart';
 export 'src/features/shell/presentation/widgets/common/guest_wall.dart';
 export 'src/features/shell/presentation/widgets/common/registration_wall.dart';

@@ -21,6 +21,7 @@ import 'package:client_auth/src/features/auth/domain/failures/otp_code_invalid_f
 import 'package:client_auth/src/features/auth/domain/failures/phone_already_verified_failure.dart';
 import 'package:client_auth/src/features/auth/domain/failures/provider_sign_in_failure.dart';
 import 'package:client_test_support/client_test_support.dart';
+import 'package:client_test_support/src/core/sample/sample_world.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';

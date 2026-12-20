@@ -7,6 +7,10 @@ import 'package:client_test_support/src/client_notifications/client_notification
 import 'package:client_test_support/src/client_preferences/client_preferences_fakes.dart';
 import 'package:client_test_support/src/client_profile/account_fakes.dart';
 import 'package:client_test_support/src/client_profile/profile_fakes.dart';
+import 'package:client_test_support/src/core/sample/sample_api_error_interpreter.dart';
+import 'package:client_test_support/src/core/sample/sample_calls.dart';
+import 'package:client_test_support/src/core/sample/sample_session_refresher.dart';
+import 'package:client_test_support/src/core/sample/sample_world.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_aware_get_it_helper.dart';
 import 'package:client_test_support/src/testing/fake_call_control.dart';
@@ -71,6 +75,14 @@ class ClientFakeEnvironment {
     // ignore: invalid_use_of_visible_for_testing_member
     FlutterSecureStorage.setMockInitialValues(<String, String>{});
 
+    // What the app supplies to core: the samples stand in for a backend.
+    sl
+      ..registerSingleton<SampleWorld>(SampleWorld())
+      ..registerSingleton<ApiErrorInterpreter>(
+        const SampleApiErrorInterpreter(),
+      )
+      ..registerSingleton<SessionRefresher>(SampleSessionRefresher());
+
     final gh = FakeAwareGetItHelper(sl);
     await CorePackageModule().init(gh);
 
@@ -90,6 +102,7 @@ class ClientFakeEnvironment {
     await registerClientNotificationsFakes(sl);
 
     // The order of `apps/client_app/lib/di/di.config.dart`.
+    await SharedPackageModule().init(gh);
     await ClientAuthPackageModule().init(gh);
     await ClientProfilePackageModule().init(gh);
     await ClientPreferencesPackageModule().init(gh);

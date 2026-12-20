@@ -9,21 +9,21 @@ navigation paths must not be exported from the package barrel.
 
 ## Data sources
 
-The features talk to Dart interfaces in `data/datasources/`. The template
-registers an in-memory `Sample...` implementation of each, marked with
-`SampleDataSource`, so the app runs without a server (and refuses a production
-start while one is registered). An app replaces a sample with an
-implementation of its own in the dependency injection. Each interface
-documents what a real implementation must do, return and throw.
+The features talk to Dart interfaces in `data/datasources/`. The module ships
+no implementation of them: the app registers its own in the dependency
+injection (the module lists them in `clientNotificationsRemoteDataSources`,
+and the app refuses to start while one is missing). Each interface documents
+what a real implementation must do, return and throw. For tests,
+`packages/client_test_support` holds an in-memory sample of each.
 
-| Interface | Sample | Purpose |
+| Interface | Sample (tests only) | Purpose |
 | --- | --- | --- |
 | `NotificationDataSource` | `SampleNotificationDataSource` | list with paging, read one, read all, unread count |
 | `NotificationSettingsDataSource` | `SampleNotificationSettingsDataSource` | which kinds of notification are on |
 | `PushTokenDataSource` | `SamplePushTokenDataSource` | registers the push token of this device |
 
-Every sample has `calls` (a `SampleCalls` of `core`) to add a delay, hold a
-call or fail the next one, which is how tests and the screens are exercised.
+Every sample has `calls` (a `SampleCalls`) to add a delay, hold a call or
+fail the next one, which is how tests exercise the screens.
 
 ## Kinds and targets
 

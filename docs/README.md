@@ -12,7 +12,7 @@ app under your own brand. [`AGENTS.md`](../AGENTS.md) holds the working rules.
 - [Repository tools](../tool/README.md) — generators, validators and the
   dummy-brand check.
 
-## Backend and sample data
+## Backend
 
 - [Connect your backend](connect-your-backend.md) — what `core` expects from an
   app, the worked example of one feature on HTTP, and what is left.

@@ -2,23 +2,23 @@
 // ignore_for_file: implementation_imports
 
 import 'package:client_notifications/src/features/notification_center/data/datasources/notification_data_source.dart';
-import 'package:client_notifications/src/features/notification_center/data/datasources/sample_notification_data_source.dart';
 import 'package:client_notifications/src/features/notification_settings/data/datasources/notification_settings_data_source.dart';
-import 'package:client_notifications/src/features/notification_settings/data/datasources/sample_notification_settings_data_source.dart';
 import 'package:client_notifications/src/features/push/data/datasources/push_token_data_source.dart';
-import 'package:client_notifications/src/features/push/data/datasources/sample_push_token_data_source.dart';
 import 'package:client_notifications/src/features/push/domain/contracts/device_locale_reader.dart';
 import 'package:client_notifications/src/features/push/domain/gateways/push_gateway.dart';
 import 'package:client_test_support/src/client_notifications/fake_device_locale_reader.dart';
 import 'package:client_test_support/src/client_notifications/fake_push_gateway.dart';
+import 'package:client_test_support/src/client_notifications/sample/sample_notification_data_source.dart';
+import 'package:client_test_support/src/client_notifications/sample/sample_notification_settings_data_source.dart';
+import 'package:client_test_support/src/client_notifications/sample/sample_push_token_data_source.dart';
 import 'package:client_test_support/src/testing/fake_aware_get_it_helper.dart';
 import 'package:get_it/get_it.dart';
 
-export 'package:client_notifications/src/features/notification_center/data/datasources/sample_notification_data_source.dart';
-export 'package:client_notifications/src/features/notification_settings/data/datasources/sample_notification_settings_data_source.dart';
-export 'package:client_notifications/src/features/push/data/datasources/sample_push_token_data_source.dart';
 export 'package:client_test_support/src/client_notifications/fake_device_locale_reader.dart';
 export 'package:client_test_support/src/client_notifications/fake_push_gateway.dart';
+export 'package:client_test_support/src/client_notifications/sample/sample_notification_data_source.dart';
+export 'package:client_test_support/src/client_notifications/sample/sample_notification_settings_data_source.dart';
+export 'package:client_test_support/src/client_notifications/sample/sample_push_token_data_source.dart';
 
 /// Registers the data sources of `client_notifications` and its device side
 /// for tests:

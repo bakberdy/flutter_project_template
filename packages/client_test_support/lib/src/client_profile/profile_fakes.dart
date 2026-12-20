@@ -1,29 +1,44 @@
 // The contracts of the services live in the module's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_profile/src/common/data/sample/sample_account_state.dart';
-import 'package:client_profile/src/common/data/sample/sample_avatar_files.dart';
+import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart';
+import 'package:client_profile/src/features/delete_account/data/datasources/account_deletion_remote_data_source.dart';
+import 'package:client_profile/src/features/own_profile/data/datasources/own_profile_remote_data_source.dart';
+import 'package:client_profile/src/features/profile/data/datasources/user_profile_remote_data_source.dart';
+import 'package:client_profile/src/features/profile_editor/data/datasources/profile_editor_remote_data_source.dart';
+import 'package:client_profile/src/features/profile_photos/data/datasources/profile_photos_remote_data_source.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
+import 'package:client_profile/src/features/sessions/data/datasources/sessions_remote_data_source.dart';
 import 'package:client_test_support/src/client_profile/in_memory_avatar_files.dart';
 import 'package:client_test_support/src/client_profile/profile/fake_app_settings_opener.dart';
 import 'package:client_test_support/src/client_profile/profile/fake_photo_selector.dart';
+import 'package:client_test_support/src/client_profile/sample/sample_account_deletion_remote_data_source.dart';
+import 'package:client_test_support/src/client_profile/sample/sample_account_state.dart';
+import 'package:client_test_support/src/client_profile/sample/sample_avatar_files.dart';
+import 'package:client_test_support/src/client_profile/sample/sample_data_export_remote_data_source.dart';
+import 'package:client_test_support/src/client_profile/sample/sample_own_profile_remote_data_source.dart';
+import 'package:client_test_support/src/client_profile/sample/sample_profile_editor_remote_data_source.dart';
+import 'package:client_test_support/src/client_profile/sample/sample_profile_photos_remote_data_source.dart';
+import 'package:client_test_support/src/client_profile/sample/sample_sessions_remote_data_source.dart';
+import 'package:client_test_support/src/client_profile/sample/sample_user_profile_remote_data_source.dart';
 import 'package:client_test_support/src/client_profile/test_sample_calls.dart';
+import 'package:client_test_support/src/core/sample/sample_calls.dart';
+import 'package:client_test_support/src/core/sample/sample_world.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_aware_get_it_helper.dart';
-import 'package:core/core.dart' show SampleCalls;
 import 'package:get_it/get_it.dart';
 
-export 'package:client_profile/src/common/data/sample/sample_account_state.dart';
-export 'package:client_profile/src/features/data_export/data/datasources/sample_data_export_remote_data_source.dart';
-export 'package:client_profile/src/features/delete_account/data/datasources/sample_account_deletion_remote_data_source.dart';
-export 'package:client_profile/src/features/own_profile/data/datasources/sample_own_profile_remote_data_source.dart';
-export 'package:client_profile/src/features/profile/data/datasources/sample_user_profile_remote_data_source.dart';
-export 'package:client_profile/src/features/profile_editor/data/datasources/sample_profile_editor_remote_data_source.dart';
-export 'package:client_profile/src/features/profile_photos/data/datasources/sample_profile_photos_remote_data_source.dart';
-export 'package:client_profile/src/features/sessions/data/datasources/sample_sessions_remote_data_source.dart';
 export 'package:client_test_support/src/client_profile/in_memory_avatar_files.dart';
 export 'package:client_test_support/src/client_profile/profile/fake_app_settings_opener.dart';
 export 'package:client_test_support/src/client_profile/profile/fake_photo_selector.dart';
+export 'package:client_test_support/src/client_profile/sample/sample_account_deletion_remote_data_source.dart';
+export 'package:client_test_support/src/client_profile/sample/sample_account_state.dart';
+export 'package:client_test_support/src/client_profile/sample/sample_data_export_remote_data_source.dart';
+export 'package:client_test_support/src/client_profile/sample/sample_own_profile_remote_data_source.dart';
+export 'package:client_test_support/src/client_profile/sample/sample_profile_editor_remote_data_source.dart';
+export 'package:client_test_support/src/client_profile/sample/sample_profile_photos_remote_data_source.dart';
+export 'package:client_test_support/src/client_profile/sample/sample_sessions_remote_data_source.dart';
+export 'package:client_test_support/src/client_profile/sample/sample_user_profile_remote_data_source.dart';
 export 'package:client_test_support/src/client_profile/test_sample_calls.dart';
 
 /// Registers what `client_profile` needs around its sample data sources.
@@ -49,14 +64,43 @@ Future<void> registerProfileFakes(GetIt sl) async {
     ..registerSingleton<FakePhotoSelector>(selector)
     ..registerSingleton<FakeAppSettingsOpener>(settings)
     ..registerSingleton<InMemoryAvatarFiles>(avatars);
-  await registerFake<SampleCalls>(
-    sl,
-    TestSampleCalls(
-      sl<ClientViewerSession>(),
-      () => sl<SampleAccountState>(),
-    ),
-  );
+  final account = SampleAccountState(sl<SampleWorld>());
+  sl.registerSingleton<SampleAccountState>(account);
+  final calls = TestSampleCalls(sl<ClientViewerSession>(), () => account);
+  await registerFake<SampleCalls>(sl, calls);
   await registerFake<SampleAvatarFiles>(sl, avatars);
+
+  final dataExport = SampleDataExportRemoteDataSource(account, calls);
+  sl.registerSingleton<SampleDataExportRemoteDataSource>(dataExport);
+  await registerFake<DataExportRemoteDataSource>(sl, dataExport);
+
+  final deletion = SampleAccountDeletionRemoteDataSource(
+    account,
+    avatars,
+    calls,
+  );
+  sl.registerSingleton<SampleAccountDeletionRemoteDataSource>(deletion);
+  await registerFake<AccountDeletionRemoteDataSource>(sl, deletion);
+
+  final ownProfile = SampleOwnProfileRemoteDataSource(account, calls);
+  sl.registerSingleton<SampleOwnProfileRemoteDataSource>(ownProfile);
+  await registerFake<OwnProfileRemoteDataSource>(sl, ownProfile);
+
+  final userProfile = SampleUserProfileRemoteDataSource(account, calls);
+  sl.registerSingleton<SampleUserProfileRemoteDataSource>(userProfile);
+  await registerFake<UserProfileRemoteDataSource>(sl, userProfile);
+
+  final editor = SampleProfileEditorRemoteDataSource(account, calls);
+  sl.registerSingleton<SampleProfileEditorRemoteDataSource>(editor);
+  await registerFake<ProfileEditorRemoteDataSource>(sl, editor);
+
+  final photos = SampleProfilePhotosRemoteDataSource(account, avatars, calls);
+  sl.registerSingleton<SampleProfilePhotosRemoteDataSource>(photos);
+  await registerFake<ProfilePhotosRemoteDataSource>(sl, photos);
+
+  final sessions = SampleSessionsRemoteDataSource(account, calls);
+  sl.registerSingleton<SampleSessionsRemoteDataSource>(sessions);
+  await registerFake<SessionsRemoteDataSource>(sl, sessions);
   await registerFake<PhotoSelector>(sl, selector);
   await registerFake<AppSettingsOpener>(sl, settings);
 }

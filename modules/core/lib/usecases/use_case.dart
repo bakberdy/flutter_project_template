@@ -1,5 +1,3 @@
-//ignore_for_file: document_ignores, one_member_abstracts
-
 import 'package:core/utils/typedef.dart';
 
 abstract class UseCase<T, Params> {

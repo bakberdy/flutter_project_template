@@ -101,7 +101,7 @@ void main() {
   });
 
   test(
-    'creates a data source interface with a sample implementation',
+    'creates a data source interface and no implementation of it',
     () async {
       final result = await run([
         'client_orders',
@@ -117,8 +117,18 @@ void main() {
         contains('abstract interface class ItemsDataSource'),
       );
       expect(
-        read('$feature/data/datasources/items_sample_data_source.dart'),
-        contains('implements ItemsDataSource, SampleDataSource'),
+        File(
+          '${root.path}/$feature/data/datasources/'
+          'items_sample_data_source.dart',
+        ).existsSync(),
+        isFalse,
+      );
+      expect(
+        read(
+          'modules/client_orders/lib/src/common/config/di/'
+          'client_orders_di.dart',
+        ),
+        contains('ignoreUnregisteredTypes: clientOrdersRemoteDataSources'),
       );
       expect(
         read('$feature/domain/repositories/items_repository.dart'),

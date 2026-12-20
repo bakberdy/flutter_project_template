@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:client_app/di/connect_backend_example.dart';
 import 'package:client_auth/client_auth.dart';
+import 'package:client_test_support/src/core/sample/sample_session_refresher.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';

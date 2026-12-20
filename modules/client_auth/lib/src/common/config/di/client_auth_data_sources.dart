@@ -7,10 +7,10 @@ import 'package:client_auth/src/features/auth/domain/providers/google_identity_p
 import 'package:client_auth/src/features/registration/data/datasources/legal_documents_remote_data_source.dart';
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart';
 
-/// The interfaces of the data sources of this module, for
-/// `ensureNoSampleDataInProduction`: the app passes the lists of every module,
-/// and a production build refuses to start while one of these is still a
-/// `SampleDataSource`. Add a new data source interface here.
+/// The interfaces of the data sources of this module. The module ships no
+/// implementation of them: the app registers its own, and checks at start
+/// that each one is (`ensureRemoteDataSourcesRegistered`). Add a new data
+/// source interface here.
 const clientAuthRemoteDataSources = <Type>[
   AuthRemoteDataSource,
   PhoneVerificationRemoteDataSource,

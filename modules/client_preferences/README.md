@@ -12,17 +12,17 @@ The public localization configuration is the single locale source of truth for t
 
 ## Data sources
 
-Two data sources talk to a backend. Each is a Dart interface in `data/datasources/` that documents what an implementation must do, return and throw, and each has one implementation that answers from memory (`Sample...`, marked with `SampleDataSource` from `core`):
+Two data sources talk to a backend. Each is a Dart interface in `data/datasources/` that documents what an implementation must do, return and throw. The module ships no implementation of them: the app registers its own (the module lists them in `clientPreferencesRemoteDataSources`, and the app refuses to start while one is missing). For tests, `packages/client_test_support` holds a sample of each that answers from memory:
 
-| Interface | Sample | What it answers |
+| Interface | Sample (tests only) | What it answers |
 | --- | --- | --- |
 | `SettingsDataSource` | `SampleSettingsDataSource` | three consents (terms fixed, two optional and off), the chosen interface language |
 | `LegalDocumentsDataSource` | `SampleDocumentsDataSource` | two placeholder documents in ru, kk and en |
 
-When someone is signed in, the consents of `SettingsDataSource` are those of the signed-in `SampleIdentity` (`SampleWorld` in `core`), the same account the profile module shows; otherwise they are held locally. The module lists its interfaces in `clientPreferencesRemoteDataSources`.
+In tests, when someone is signed in, the consents of the sample are those of the signed-in `SampleIdentity` (`SampleWorld`), the same account the profile samples show.
 
-A sample has `calls` (a `SampleCalls` of `core`) to delay answers, hold them, and make the next call fail with no connection, a timeout or an error answer.
+A sample has `calls` (a `SampleCalls`) to delay answers, hold them, and make the next call fail with no connection, a timeout or an error answer.
 
-To connect a backend, write an implementation of the interface, register it in the dependency injection of the app in place of the sample, and leave domain and presentation as they are. Failures are `ApiException`s of `core`; the repositories map them to failures.
+To connect a backend, write an implementation of the interface, register it in the dependency injection of the app, and leave domain and presentation as they are. Failures are `ApiException`s of `core`; the repositories map them to failures.
 
 `AcceptLanguageHeadersProvider` adds the interface language to the requests of the app's API client, for a backend that writes its texts in it.

@@ -97,6 +97,7 @@ void _createScaffold({
   required String assetGetter,
   required String description,
 }) {
+  final listName = _remoteDataSourcesListName(moduleName);
   final directories = [
     'assets/$moduleName/icons',
     'assets/$moduleName/images',
@@ -284,9 +285,10 @@ extension ${moduleClass}ContextX on BuildContext {
     '''
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
+import 'package:$moduleName/src/common/config/di/${moduleName}_data_sources.dart';
 import 'package:$moduleName/src/common/config/di/${moduleName}_di.module.dart';
 
-@InjectableInit.microPackage()
+@InjectableInit.microPackage(ignoreUnregisteredTypes: $listName)
 Future<void> configure${moduleClass}Dependencies() async =>
     ${moduleClass}PackageModule().init(GetItHelper(GetIt.instance));
 ''',
@@ -336,10 +338,9 @@ void main() {
   }
 }
 
-/// The first vertical slice of the feature: a data source interface with a
-/// sample implementation that answers from memory (marked `SampleDataSource`),
-/// a repository that returns `Either`, and a use case. An app connects its
-/// backend by registering its own implementation of the data source.
+/// The first vertical slice of the feature: a data source interface, a
+/// repository that returns `Either`, and a use case. The module ships no
+/// implementation of the data source: the app registers its own.
 void _createFeatureSlice({
   required Directory moduleDirectory,
   required String moduleName,
@@ -355,44 +356,24 @@ void _createFeatureSlice({
     '''
 /// Reads the items of the $featureName feature from the server.
 ///
-/// Write an implementation that calls your backend and register it in place of
-/// the sample one.
+/// Write an implementation that calls your backend and register it in the app.
 abstract interface class ${feature}DataSource {
   Future<List<String>> loadItems();
 }
 ''',
   );
-  final listName =
-      '${_toPascalCase(moduleName).substring(0, 1).toLowerCase()}'
-      '${_toPascalCase(moduleName).substring(1)}RemoteDataSources';
+  final listName = _remoteDataSourcesListName(moduleName);
   _write(
     moduleDirectory,
     'lib/src/common/config/di/${moduleName}_data_sources.dart',
     '''
 import '$import/data/datasources/${featureName}_data_source.dart';
 
-/// The data source interfaces of this module that have a sample behind them.
-/// The app adds this list to `appRemoteDataSources` (`apps/client_app/lib/di/di.dart`),
-/// so a production build refuses to start while one of them is still answered
-/// by a `SampleDataSource`. Add every new data source interface here.
+/// The interfaces of the data sources of this module. The module ships no
+/// implementation of them: the app registers its own, and adds this list to
+/// `appRemoteDataSources` (`apps/client_app/lib/di/di.dart`), so it refuses to
+/// start while one is missing. Add every new data source interface here.
 const $listName = <Type>[${feature}DataSource];
-''',
-  );
-  _write(
-    moduleDirectory,
-    '$base/data/datasources/${featureName}_sample_data_source.dart',
-    '''
-import 'package:core/core.dart';
-import '$import/data/datasources/${featureName}_data_source.dart';
-import 'package:injectable/injectable.dart';
-
-/// Answers from memory, so the app runs without a server.
-@LazySingleton(as: ${feature}DataSource)
-class ${feature}SampleDataSource
-    implements ${feature}DataSource, SampleDataSource {
-  @override
-  Future<List<String>> loadItems() async => const ['First item', 'Second item'];
-}
 ''',
   );
   _write(
@@ -456,22 +437,20 @@ class Get${feature}ItemsUseCase extends UseCase<List<String>, NoParams> {
     moduleDirectory,
     'test/features/$featureName/data/${featureName}_repository_impl_test.dart',
     '''
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import '$import/data/datasources/${featureName}_data_source.dart';
-import '$import/data/datasources/${featureName}_sample_data_source.dart';
 import '$import/data/repositories/${featureName}_repository_impl.dart';
 
 class _MockDataSource extends Mock implements ${feature}DataSource {}
 
 void main() {
-  test('the sample data source is marked as sample data', () {
-    expect(${feature}SampleDataSource(), isA<SampleDataSource>());
-  });
-
   test('returns the items of the data source', () async {
-    final repository = ${feature}RepositoryImpl(${feature}SampleDataSource());
+    final dataSource = _MockDataSource();
+    when(
+      dataSource.loadItems,
+    ).thenAnswer((_) async => ['First item', 'Second item']);
+    final repository = ${feature}RepositoryImpl(dataSource);
 
     final result = await repository.getItems();
 
@@ -489,6 +468,14 @@ void main() {
 }
 ''',
   );
+}
+
+/// The name of the module's list of data source interfaces, for example
+/// `clientOrdersRemoteDataSources`.
+String _remoteDataSourcesListName(String moduleName) {
+  final pascal = _toPascalCase(moduleName);
+  return '${pascal.substring(0, 1).toLowerCase()}${pascal.substring(1)}'
+      'RemoteDataSources';
 }
 
 void _write(Directory root, String path, String contents) {

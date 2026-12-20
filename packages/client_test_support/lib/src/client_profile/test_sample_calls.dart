@@ -1,11 +1,8 @@
-// The sample classes live in the module's src/.
-// ignore_for_file: implementation_imports
-
-import 'package:client_profile/src/common/data/sample/sample_account_state.dart';
+import 'package:client_test_support/src/client_profile/sample/sample_account_state.dart';
+import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:client_test_support/src/testing/client_api_error.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_call_control.dart';
-import 'package:core/core.dart' show SampleCalls;
 import 'package:shared/shared.dart';
 
 /// The switches of the sample data sources with the call control of the test

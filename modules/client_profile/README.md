@@ -14,15 +14,17 @@ internal unless exported.
 
 Every remote data source is a Dart interface in a feature's
 `data/datasources/`. Its comments say what a real implementation must do,
-return and throw. Each interface has a `Sample<Name>` next to it that
-implements it on an in-memory account (`SampleAccountState`, which follows the signed-in `SampleIdentity` of `SampleWorld` in `core`; the module lists its interfaces in `clientProfileRemoteDataSources`), so the module
-runs without a server. Replace a sample by registering your own class under
-the interface type.
+return and throw. The module ships no implementation of them: the app
+registers its own class under the interface type (the module lists them in
+`clientProfileRemoteDataSources`, and the app refuses to start while one is
+missing).
 
-Switches of the samples (core's `SampleCalls`): `delay`, `failNext`,
-`failNextOffline`, `failNextTimeout`, `hold(operation)` /
-`release(operation)` and `calls(operation)`. The avatar picture stays on the device
-(`SampleAvatarFiles`).
+For tests, `packages/client_test_support` holds a `Sample<Name>` of each that
+works on an in-memory account (`SampleAccountState`, which follows the
+signed-in `SampleIdentity` of `SampleWorld`). Switches of the samples
+(`SampleCalls`): `delay`, `failNext`, `failNextOffline`, `failNextTimeout`,
+`hold(operation)` / `release(operation)` and `calls(operation)`. The avatar
+picture of the sample stays on the device (`SampleAvatarFiles`).
 
 The support contact on the restricted-account screen comes from the
 `SUPPORT_CONTACT` define (an e-mail address, a web address or a phone

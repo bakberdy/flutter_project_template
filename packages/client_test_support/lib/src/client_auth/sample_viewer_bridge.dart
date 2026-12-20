@@ -1,10 +1,10 @@
 // The sample accounts live in the module's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_auth/src/common/data/sample/sample_accounts.dart';
 import 'package:client_auth/src/features/auth/domain/entities/identity_provider.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_accounts.dart';
+import 'package:client_test_support/src/core/sample/sample_world.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
-import 'package:core/core.dart' show SampleAccountStatus;
 
 /// Keeps the signed-in account of `SampleAccounts` and the viewer of the
 /// environment in step: the viewer is what the environment, the profile data

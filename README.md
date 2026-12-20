@@ -3,8 +3,9 @@
 A Flutter workspace for a mobile app that you ship under your own brand. It has
 a design system with a catalogue, sign-in, settings, notifications and a
 profile, strict architecture rules that the analyzer enforces, and pull
-request and store delivery workflows. It runs on built-in sample data, so you
-need no server to start.
+request and store delivery workflows. It ships no backend and no sample data:
+the app starts once you register your own implementation of every remote data
+source (see "Connect your backend").
 
 The app ships with a placeholder brand. Everything that names the app lives in
 `config/`; you change only that folder to make the app yours.
@@ -38,14 +39,16 @@ cp config/env/client/config.example.json config/env/client/config.development.js
 cp config/env/client/config.example.json config/env/client/config.production.json
 ```
 
-In `config.production.json` set `"FLAVOR": "production"`; the flavor decides
-whether the production safety rule below applies. The sample data needs no API
-address. Leave the other values of the example as they are until you connect a
-backend.
+In `config.production.json` set `"FLAVOR": "production"`. Set `API_URL` to the
+address of your backend; leave the other values of the example as they are
+until you need them.
 
 ## First start
 
-Start an iOS simulator or an Android emulator, then:
+The app refuses to start until every remote data source has an implementation
+(see "Connect your backend"): without one it stops at once with a
+`MissingRemoteDataSourceError` that names the missing interfaces. Once they are
+registered, start an iOS simulator or an Android emulator, then:
 
 ```bash
 make client-dev
@@ -57,7 +60,7 @@ with `fvm flutter devices` and run `make client-dev DEVICE=<id>`.
 The app starts under the placeholder brand of `config/brand/brand.development.json`
 with the tabs Home, Notifications and
 Profile. Home is an empty start screen that says where to begin; sign in from
-the Profile tab with a sample phone number and code (see "Sample data").
+the Profile tab with a phone number your backend accepts.
 
 `make client-prod` runs the production flavor, `make widgetbook` runs the
 catalogue of the design system, and `make help` lists every command.
@@ -110,8 +113,8 @@ dart run tool/generation/create_feature_module.dart client_orders
 ```
 
 The generator creates `modules/client_orders` with the canonical structure, a
-data source interface with an in-memory sample implementation, a repository
-that returns `Either`, a use case and tests; registers the module in the
+data source interface (the app implements it), a repository that returns
+`Either`, a use case and tests; registers the module in the
 workspace and in `architecture.yaml`; and runs the code generators. The module
 passes format, analysis, the validators and its own tests without a change.
 [`docs/architecture/feature-module-structure.md`](docs/architecture/feature-module-structure.md)
@@ -130,59 +133,22 @@ Add the module to the app:
 4. Add its screens to the router in `apps/client_app/lib/src/router/`, using
    paths from a const class in `shared` (see `AGENTS.md`, "Navigation paths").
 
-## Sample data
-
-Every remote data source has an in-memory sample, so the app runs with no
-server. The samples form one small world: the account that signs in is the
-profile account, its consents are the settings consents, and deleting the
-account ends the session. The world is `SampleWorld` in `modules/core`; the
-sample data sources of the auth, profile and preferences modules read and write
-it, and the modules never import each other. The signed-in person is kept on the device with the session tokens, so after a
-restart the app is signed in as the same person; signing out, or deleting the
-account, forgets them. If the tokens outlive the person (the app data was
-cleared), the session ends and the app starts signed out. Other sample state
-(sessions, the data export request) starts over. The country of the phone field
-comes from the device region and falls back to `DsCountry.fallback`.
-
-| What | Value |
-| --- | --- |
-| Code for any phone number | `123456` |
-| Any valid phone number (E.164) | signs in to a new or an existing account; a new number goes through registration |
-| `+15550000100` | an active account |
-| `+15550000101` | an active account; a new consent version must be accepted |
-| `+15550000102` | an account suspended for seven days |
-| `+15550000103` | a blocked account |
-| `+15550000104` | refused: the account waits for its deletion |
-| `+15550000105` | the code that is sent has already expired |
-| `+15550000106` | the SMS cannot be delivered |
-| `+15550000107` | owned by another account: verifying it offers to link |
-| `--dart-define=SAMPLE_APP_STATE=requiredUpdate` | `normal` (default), `optionalUpdate`, `requiredUpdate`, `maintenanceSoon`, `maintenanceNow` |
-
-[`modules/client_auth/README.md`](modules/client_auth/README.md) describes the
-samples in detail.
-
-### Production safety
-
-A sample must never reach a release. At start the app asks the container for
-every data source the modules list (`appRemoteDataSources` in
-`apps/client_app/lib/di/di.dart`). A build with `FLAVOR` `production` that
-finds one answering from a `SampleDataSource` throws
-`SampleDataInProductionError`, whose message names the data sources and says
-what to do. The one way around it is to set `"ALLOW_SAMPLE_DATA": true` in
-`config.production.json` (a demo build). The release workflows never pass that
-key, so a store build cannot start on sample data.
-
 ## Connect your backend
 
 The template prescribes no backend: no API contract, no generated client and no
 server path. Every remote data source is a Dart interface in the
-`data/datasources/` folder of its feature, and the template registers one
-in-memory implementation, marked `SampleDataSource`, for each. `core` knows
-nothing of your server either: it asks the app for three things through
-interfaces (see [`docs/connect-your-backend.md`](docs/connect-your-backend.md)):
+`data/datasources/` folder of its feature, and the template ships no
+implementation of it. `core` knows nothing of your server either: it asks the
+app for three things through interfaces (see
+[`docs/connect-your-backend.md`](docs/connect-your-backend.md)):
 `ApiErrorInterpreter` (what an error answer means), `SessionRefresher` (how a
-token is renewed) and request headers (`ApiRequestHeadersProvider`). The
-template supplies sample ones.
+token is renewed) and request headers (`ApiRequestHeadersProvider`).
+
+At start the app checks that every interface the modules list
+(`appRemoteDataSources` in `apps/client_app/lib/di/di.dart`) is registered, and
+throws `MissingRemoteDataSourceError`, naming the missing ones, when one is
+not. In-memory samples of every data source exist only for tests, in
+`packages/client_test_support`.
 
 **The worked example** is one feature end to end: the app configuration (the
 update gate and the maintenance notice) of the `client_auth` module.
@@ -190,8 +156,8 @@ update gate and the maintenance notice) of the `client_auth` module.
 - `modules/client_auth/lib/src/features/app_update/data/datasources/http_app_config_remote_data_source.dart`
   implements `AppConfigRemoteDataSource` over HTTP with the public client of
   `core`.
-- `apps/client_app/lib/di/connect_backend_example.dart` registers it in place
-  of the sample (`await useHttpAppConfig(sl)` in `configureDependencies`).
+- `apps/client_app/lib/di/connect_backend_example.dart` registers it
+  (`await useHttpAppConfig(sl)` in `configureDependencies`).
 - `apps/client_app/test/di/connect_backend_example_test.dart` tests it against
   a stub server on the loopback address.
 

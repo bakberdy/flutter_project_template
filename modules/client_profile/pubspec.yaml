@@ -36,7 +36,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   material_ui: ^1.11.1
-  path_provider: ^2.1.5
 
 dev_dependencies:
   client_test_support:

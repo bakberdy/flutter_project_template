@@ -4,8 +4,8 @@ const _usage = '''
 Fail when the repository holds an API description or a generated API client.
 
 The template prescribes no backend: every remote data source is a Dart
-interface with an in-memory sample implementation. An app writes its own data
-sources by hand or generates them in its own repository.
+interface, and the app registers its own implementation, written by hand or
+generated in its own repository.
 
 Usage:
   dart run tool/validation/check_leftovers.dart [options]
@@ -107,8 +107,7 @@ void main(List<String> arguments) {
     ..writeln(violations.map((violation) => '  $violation').join('\n'))
     ..writeln(
       'The template prescribes no backend. Delete them and write the data '
-      'source of the feature as a Dart interface with a sample '
-      'implementation.',
+      'source of the feature as a Dart interface that the app implements.',
     );
   exitCode = 1;
 }

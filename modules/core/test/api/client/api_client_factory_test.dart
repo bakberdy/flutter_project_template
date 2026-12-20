@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../support/posting_session_refresher.dart';
+import '../../support/sample_api_error_interpreter.dart';
 
 void main() {
   late _MockTokenStorage tokenStorage;

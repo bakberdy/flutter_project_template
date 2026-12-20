@@ -33,7 +33,7 @@ works without it. Connect a provider in these steps.
    top-level handler. The center is the record of notifications: a push should
    carry the id of its item so a tap marks it read.
 5. **Implement `PushTokenDataSource`** against the backend and register it in
-   place of `SamplePushTokenDataSource`. It receives the token, the platform,
+   the dependency injection of the app. It receives the token, the platform,
    the interface language and the permission answer.
 6. **Resolve targets.** Register a `NotificationTargetResolver` that returns
    the path of each screen a push or a notification may open.

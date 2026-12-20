@@ -1,10 +1,10 @@
 import 'package:client_auth/src/features/app_update/data/datasources/app_config_remote_data_source.dart';
-import 'package:client_auth/src/features/app_update/data/datasources/sample_app_config_data_source.dart';
 import 'package:client_auth/src/features/app_update/data/models/app_config_model.dart';
 import 'package:client_auth/src/features/app_update/data/repositories/maintenance_repository_impl.dart';
 import 'package:client_auth/src/features/app_update/data/storage/local_maintenance_dismissal_store.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/features/app_update/domain/failures/app_update_storage_failure.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_app_config_data_source.dart';
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';

@@ -18,7 +18,7 @@ class RefreshedSession {
 
 /// Exchanges the refresh token for a new token pair. The call, its path and
 /// the shape of its answer belong to the backend, so the app supplies the
-/// implementation; the template registers `SampleSessionRefresher`.
+/// implementation and registers it in dependency injection.
 ///
 /// Throw the `DioException` of a refused call: a 401 or 403 ends the session,
 /// any other failure keeps it. `core` writes the rotated tokens.

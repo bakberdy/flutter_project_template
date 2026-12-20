@@ -13,6 +13,7 @@ import 'package:client_app/src/shell/pending_tab_selection.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_auth/testing.dart';
 import 'package:client_profile/client_profile.dart';
+import 'package:client_test_support/src/core/sample/sample_api_error_interpreter.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';

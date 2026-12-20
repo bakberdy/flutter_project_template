@@ -1,11 +1,8 @@
-// The sample data sources live in the module's src/.
-// ignore_for_file: implementation_imports
-
 import 'package:client_auth/client_auth.dart';
-import 'package:client_auth/src/common/data/sample/sample_accounts.dart';
-import 'package:client_auth/src/features/auth/data/datasources/sample_otp.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
 import 'package:client_test_support/src/client_app/client_app_shell_finders.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_accounts.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_otp.dart';
 import 'package:client_test_support/src/client_auth/sample_viewer_bridge.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:core/core.dart';
@@ -13,6 +10,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared/shared.dart';
 
 /// The digits of the phone [signInThroughTheApp] types, in the country the
 /// field starts with.
