@@ -91,9 +91,9 @@ main checkout.
   apps, never by `core` or `design_system` (the `brand` group in
   `architecture.yaml`); anything those two need from the brand is passed in as
   a parameter.
-- `core` and `design_system` depend on no local package, including each
-  other. `shared` never depends on a feature module, and no foundational
-  package depends on an app.
+- `core` and `design_system` depend on no local package: never on `shared`,
+  `brand`, a feature module, an app or each other. `shared` never depends on a
+  feature module or an app.
 - Never add a dependency between two feature modules. Apps compose the modules
   through their public barrels.
 - Import another package only through its public barrel, never its `src/`
