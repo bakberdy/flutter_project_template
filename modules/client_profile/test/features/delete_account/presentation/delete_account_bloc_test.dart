@@ -48,23 +48,25 @@ void main() {
 
     expect(bloc.state.preview, preview);
     expect(bloc.state.requested, isNull);
+    expect(bloc.state.deleteButton, ButtonStatus.enabled);
   });
 
-  test('a failed preview shows the error; started again retries', () async {
+  test('a failed preview shows the error; Retry loads again', () async {
     when(
       () => load(any()),
     ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
     final bloc = build()..add(const DeleteAccountEvent.started());
     await settle();
-    expect(bloc.state.previewStatus, isA<ErrorStateStatus>());
+    expect(bloc.state.status, isA<ErrorStateStatus>());
+    expect(bloc.state.deleteButton, ButtonStatus.disabled);
 
     when(() => load(any())).thenAnswer((_) async => const Right(preview));
-    bloc.add(const DeleteAccountEvent.started());
+    bloc.add(const DeleteAccountEvent.retried());
     await settle();
     expect(bloc.state.preview, preview);
   });
 
-  test('a retry keeps the failure while it loads; success clears it', () async {
+  test('Retry loads with the failure on screen', () async {
     when(
       () => load(any()),
     ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
@@ -73,14 +75,15 @@ void main() {
 
     final pending = Completer<Either<Failure, DeletionPreview>>();
     when(() => load(any())).thenAnswer((_) => pending.future);
-    bloc.add(const DeleteAccountEvent.started());
+    bloc.add(const DeleteAccountEvent.retried());
     await settle();
-    expect(bloc.state.previewStatus.isLoading, isTrue);
-    expect(bloc.state.previewFailure, isA<NoConnectionFailure>());
+    expect(bloc.state.retryButton, ButtonStatus.loading);
+    expect(bloc.state.status, isA<ErrorStateStatus>());
 
     pending.complete(const Right(preview));
     await settle();
-    expect(bloc.state.previewFailure, isNull);
+    expect(bloc.state.retryButton, ButtonStatus.enabled);
+    expect(bloc.state.status.isSuccess, isTrue);
   });
 
   test('nothing is requested before the consequences are loaded', () async {
@@ -99,6 +102,7 @@ void main() {
     await settle();
 
     expect(bloc.state.requested, requested);
+    expect(bloc.state.deleteButton, ButtonStatus.disabled);
     verify(() => submit(DeletionReason.consentWithdrawn)).called(1);
   });
 
@@ -111,7 +115,8 @@ void main() {
 
     bloc.add(const DeleteAccountEvent.confirmed());
     await settle();
-    expect(bloc.state.requestStatus, isA<ErrorStateStatus>());
+    expect(bloc.state.status, isA<ErrorStateStatus>());
+    expect(bloc.state.deleteButton, ButtonStatus.enabled);
     expect(bloc.state.requested, isNull);
 
     when(() => submit(any())).thenAnswer((_) async => Right(requested));

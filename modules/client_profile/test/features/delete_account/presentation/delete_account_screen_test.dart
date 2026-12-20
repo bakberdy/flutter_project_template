@@ -75,7 +75,8 @@ void main() {
   }
 
   const loaded = DeleteAccountState(
-    previewStatus: StateStatus.success(),
+    status: StateStatus.success(),
+    deleteButton: ButtonStatus.enabled,
     preview: preview,
   );
 
@@ -120,7 +121,13 @@ void main() {
   ) async {
     await pump(tester, loaded);
 
-    final done = loaded.copyWith(requested: requested);
+    final requesting = loaded.copyWith(deleteButton: ButtonStatus.loading);
+    states.add(requesting);
+    await tester.pump();
+    final done = loaded.copyWith(
+      requested: requested,
+      deleteButton: ButtonStatus.disabled,
+    );
     when(() => bloc.state).thenReturn(done);
     states.add(done);
     await tester.pump();
@@ -133,8 +140,10 @@ void main() {
   testWidgets('a failed request says why and the screen stays', (tester) async {
     await pump(tester, loaded);
 
+    states.add(loaded.copyWith(deleteButton: ButtonStatus.loading));
+    await tester.pump();
     final failed = loaded.copyWith(
-      requestStatus: const StateStatus.error(NoConnectionFailure(source: 't')),
+      status: const StateStatus.error(NoConnectionFailure(source: 't')),
     );
     when(() => bloc.state).thenReturn(failed);
     states.add(failed);
@@ -149,7 +158,7 @@ void main() {
     await pump(
       tester,
       const DeleteAccountState(
-        previewStatus: StateStatus.error(NoConnectionFailure(source: 't')),
+        status: StateStatus.error(NoConnectionFailure(source: 't')),
       ),
     );
 
@@ -158,7 +167,7 @@ void main() {
 
     expect(
       verify(() => bloc.add(captureAny())).captured.single,
-      const DeleteAccountEvent.started(),
+      const DeleteAccountEvent.retried(),
     );
   });
 
@@ -168,8 +177,8 @@ void main() {
     await pump(
       tester,
       const DeleteAccountState(
-        previewStatus: StateStatus.loading(),
-        previewFailure: NoConnectionFailure(source: 't'),
+        status: StateStatus.error(NoConnectionFailure(source: 't')),
+        retryButton: ButtonStatus.loading,
       ),
     );
 

@@ -78,6 +78,38 @@ String toString() {
 /// @nodoc
 
 
+class _Retried implements DeleteAccountEvent {
+  const _Retried();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Retried);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'DeleteAccountEvent.retried()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
 class _Confirmed implements DeleteAccountEvent {
   const _Confirmed();
   
@@ -110,11 +142,13 @@ String toString() {
 /// @nodoc
 mixin _$DeleteAccountState {
 
- StateStatus get previewStatus;/// The consequences; null until loaded.
- DeletionPreview? get preview;/// The last failed load. Kept while a retry runs, so the error view stays
-/// on screen with Retry loading; cleared by a successful load.
- Failure? get previewFailure;/// The deletion request.
- StateStatus get requestStatus;/// Set once the deletion is requested: the latest date of erasure.
+/// The screen: loading the consequences, or the last failure of the
+/// load or of the request.
+ StateStatus get status;/// The consequences; null until loaded.
+ DeletionPreview? get preview;/// Retry after a failed load. While it loads the error stays on screen.
+ ButtonStatus get retryButton;/// "Delete" in the confirmation: enabled once the consequences are
+/// loaded, loading while the request runs, disabled once it went through.
+ ButtonStatus get deleteButton;/// Set once the deletion is requested: the latest date of erasure.
  DeletionRequested? get requested;
 /// Create a copy of DeleteAccountState
 /// with the given fields replaced by the non-null parameter values.
@@ -127,20 +161,20 @@ $DeleteAccountStateCopyWith<DeleteAccountState> get copyWith => _$DeleteAccountS
 @override
 bool operator ==(Object other) {
   final _this = this as DeleteAccountState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeleteAccountState&&(identical(other.previewStatus, _this.previewStatus) || other.previewStatus == _this.previewStatus)&&(identical(other.preview, _this.preview) || other.preview == _this.preview)&&(identical(other.previewFailure, _this.previewFailure) || other.previewFailure == _this.previewFailure)&&(identical(other.requestStatus, _this.requestStatus) || other.requestStatus == _this.requestStatus)&&(identical(other.requested, _this.requested) || other.requested == _this.requested));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeleteAccountState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.preview, _this.preview) || other.preview == _this.preview)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&(identical(other.deleteButton, _this.deleteButton) || other.deleteButton == _this.deleteButton)&&(identical(other.requested, _this.requested) || other.requested == _this.requested));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DeleteAccountState;
-  return Object.hash(runtimeType,_this.previewStatus,_this.preview,_this.previewFailure,_this.requestStatus,_this.requested);
+  return Object.hash(runtimeType,_this.status,_this.preview,_this.retryButton,_this.deleteButton,_this.requested);
 }
 
 @override
 String toString() {
   final _this = this as DeleteAccountState;
-  return 'DeleteAccountState(previewStatus: ${_this.previewStatus}, preview: ${_this.preview}, previewFailure: ${_this.previewFailure}, requestStatus: ${_this.requestStatus}, requested: ${_this.requested})';
+  return 'DeleteAccountState(status: ${_this.status}, preview: ${_this.preview}, retryButton: ${_this.retryButton}, deleteButton: ${_this.deleteButton}, requested: ${_this.requested})';
 }
 
 
@@ -151,11 +185,11 @@ abstract mixin class $DeleteAccountStateCopyWith<$Res>  {
   factory $DeleteAccountStateCopyWith(DeleteAccountState value, $Res Function(DeleteAccountState) _then) = _$DeleteAccountStateCopyWithImpl;
 @useResult
 $Res call({
- StateStatus previewStatus, DeletionPreview? preview, Failure? previewFailure, StateStatus requestStatus, DeletionRequested? requested
+ StateStatus status, DeletionPreview? preview, ButtonStatus retryButton, ButtonStatus deleteButton, DeletionRequested? requested
 });
 
 
-$StateStatusCopyWith<$Res> get previewStatus;$StateStatusCopyWith<$Res> get requestStatus;
+$StateStatusCopyWith<$Res> get status;
 
 }
 /// @nodoc
@@ -168,13 +202,13 @@ class _$DeleteAccountStateCopyWithImpl<$Res>
 
 /// Create a copy of DeleteAccountState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? previewStatus = null,Object? preview = freezed,Object? previewFailure = freezed,Object? requestStatus = null,Object? requested = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? preview = freezed,Object? retryButton = null,Object? deleteButton = null,Object? requested = freezed,}) {
   return _then(DeleteAccountState(
-previewStatus: null == previewStatus ? _self.previewStatus : previewStatus // ignore: cast_nullable_to_non_nullable
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as StateStatus,preview: freezed == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
-as DeletionPreview?,previewFailure: freezed == previewFailure ? _self.previewFailure : previewFailure // ignore: cast_nullable_to_non_nullable
-as Failure?,requestStatus: null == requestStatus ? _self.requestStatus : requestStatus // ignore: cast_nullable_to_non_nullable
-as StateStatus,requested: freezed == requested ? _self.requested : requested // ignore: cast_nullable_to_non_nullable
+as DeletionPreview?,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,deleteButton: null == deleteButton ? _self.deleteButton : deleteButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,requested: freezed == requested ? _self.requested : requested // ignore: cast_nullable_to_non_nullable
 as DeletionRequested?,
   ));
 }
@@ -182,19 +216,10 @@ as DeletionRequested?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$StateStatusCopyWith<$Res> get previewStatus {
+$StateStatusCopyWith<$Res> get status {
   
-  return $StateStatusCopyWith<$Res>(_self.previewStatus, (value) {
-    return _then(_self.copyWith(previewStatus: value));
-  });
-}/// Create a copy of DeleteAccountState
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$StateStatusCopyWith<$Res> get requestStatus {
-  
-  return $StateStatusCopyWith<$Res>(_self.requestStatus, (value) {
-    return _then(_self.copyWith(requestStatus: value));
+  return $StateStatusCopyWith<$Res>(_self.status, (value) {
+    return _then(_self.copyWith(status: value));
   });
 }
 }
@@ -205,17 +230,19 @@ $StateStatusCopyWith<$Res> get requestStatus {
 
 
 class _DeleteAccountState implements DeleteAccountState {
-  const _DeleteAccountState({this.previewStatus = const StateStatus.initial(), this.preview, this.previewFailure, this.requestStatus = const StateStatus.initial(), this.requested});
+  const _DeleteAccountState({this.status = const StateStatus.initial(), this.preview, this.retryButton = ButtonStatus.enabled, this.deleteButton = ButtonStatus.disabled, this.requested});
   
 
-@override@JsonKey() final  StateStatus previewStatus;
+/// The screen: loading the consequences, or the last failure of the
+/// load or of the request.
+@override@JsonKey() final  StateStatus status;
 /// The consequences; null until loaded.
 @override final  DeletionPreview? preview;
-/// The last failed load. Kept while a retry runs, so the error view stays
-/// on screen with Retry loading; cleared by a successful load.
-@override final  Failure? previewFailure;
-/// The deletion request.
-@override@JsonKey() final  StateStatus requestStatus;
+/// Retry after a failed load. While it loads the error stays on screen.
+@override@JsonKey() final  ButtonStatus retryButton;
+/// "Delete" in the confirmation: enabled once the consequences are
+/// loaded, loading while the request runs, disabled once it went through.
+@override@JsonKey() final  ButtonStatus deleteButton;
 /// Set once the deletion is requested: the latest date of erasure.
 @override final  DeletionRequested? requested;
 
@@ -229,18 +256,18 @@ _$DeleteAccountStateCopyWith<_DeleteAccountState> get copyWith => __$DeleteAccou
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeleteAccountState&&(identical(other.previewStatus, previewStatus) || other.previewStatus == previewStatus)&&(identical(other.preview, preview) || other.preview == preview)&&(identical(other.previewFailure, previewFailure) || other.previewFailure == previewFailure)&&(identical(other.requestStatus, requestStatus) || other.requestStatus == requestStatus)&&(identical(other.requested, requested) || other.requested == requested));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeleteAccountState&&(identical(other.status, status) || other.status == status)&&(identical(other.preview, preview) || other.preview == preview)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&(identical(other.deleteButton, deleteButton) || other.deleteButton == deleteButton)&&(identical(other.requested, requested) || other.requested == requested));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,previewStatus,preview,previewFailure,requestStatus,requested);
+    return Object.hash(runtimeType,status,preview,retryButton,deleteButton,requested);
 }
 
 @override
 String toString() {
-    return 'DeleteAccountState(previewStatus: $previewStatus, preview: $preview, previewFailure: $previewFailure, requestStatus: $requestStatus, requested: $requested)';
+    return 'DeleteAccountState(status: $status, preview: $preview, retryButton: $retryButton, deleteButton: $deleteButton, requested: $requested)';
 }
 
 
@@ -251,11 +278,11 @@ abstract mixin class _$DeleteAccountStateCopyWith<$Res> implements $DeleteAccoun
   factory _$DeleteAccountStateCopyWith(_DeleteAccountState value, $Res Function(_DeleteAccountState) _then) = __$DeleteAccountStateCopyWithImpl;
 @override @useResult
 $Res call({
- StateStatus previewStatus, DeletionPreview? preview, Failure? previewFailure, StateStatus requestStatus, DeletionRequested? requested
+ StateStatus status, DeletionPreview? preview, ButtonStatus retryButton, ButtonStatus deleteButton, DeletionRequested? requested
 });
 
 
-@override $StateStatusCopyWith<$Res> get previewStatus;@override $StateStatusCopyWith<$Res> get requestStatus;
+@override $StateStatusCopyWith<$Res> get status;
 
 }
 /// @nodoc
@@ -268,13 +295,13 @@ class __$DeleteAccountStateCopyWithImpl<$Res>
 
 /// Create a copy of DeleteAccountState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? previewStatus = null,Object? preview = freezed,Object? previewFailure = freezed,Object? requestStatus = null,Object? requested = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? preview = freezed,Object? retryButton = null,Object? deleteButton = null,Object? requested = freezed,}) {
   return _then(_DeleteAccountState(
-previewStatus: null == previewStatus ? _self.previewStatus : previewStatus // ignore: cast_nullable_to_non_nullable
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as StateStatus,preview: freezed == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
-as DeletionPreview?,previewFailure: freezed == previewFailure ? _self.previewFailure : previewFailure // ignore: cast_nullable_to_non_nullable
-as Failure?,requestStatus: null == requestStatus ? _self.requestStatus : requestStatus // ignore: cast_nullable_to_non_nullable
-as StateStatus,requested: freezed == requested ? _self.requested : requested // ignore: cast_nullable_to_non_nullable
+as DeletionPreview?,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,deleteButton: null == deleteButton ? _self.deleteButton : deleteButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,requested: freezed == requested ? _self.requested : requested // ignore: cast_nullable_to_non_nullable
 as DeletionRequested?,
   ));
 }
@@ -283,19 +310,10 @@ as DeletionRequested?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$StateStatusCopyWith<$Res> get previewStatus {
+$StateStatusCopyWith<$Res> get status {
   
-  return $StateStatusCopyWith<$Res>(_self.previewStatus, (value) {
-    return _then(_self.copyWith(previewStatus: value));
-  });
-}/// Create a copy of DeleteAccountState
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$StateStatusCopyWith<$Res> get requestStatus {
-  
-  return $StateStatusCopyWith<$Res>(_self.requestStatus, (value) {
-    return _then(_self.copyWith(requestStatus: value));
+  return $StateStatusCopyWith<$Res>(_self.status, (value) {
+    return _then(_self.copyWith(status: value));
   });
 }
 }

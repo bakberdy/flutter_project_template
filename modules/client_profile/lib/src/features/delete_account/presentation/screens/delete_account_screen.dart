@@ -45,9 +45,9 @@ class DeleteAccountScreen extends StatelessWidget implements AutoRouteWrapper {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return BlocConsumer<DeleteAccountBloc, DeleteAccountState>(
+      // The request ended: it went through or failed.
       listenWhen: (previous, current) =>
-          previous.requested != current.requested ||
-          previous.requestStatus != current.requestStatus,
+          previous.deleteButton.isLoading && !current.deleteButton.isLoading,
       listener: (context, state) {
         final requested = state.requested;
         if (requested != null) {
@@ -58,7 +58,7 @@ class DeleteAccountScreen extends StatelessWidget implements AutoRouteWrapper {
           );
           return;
         }
-        final status = state.requestStatus;
+        final status = state.status;
         if (status is ErrorStateStatus) {
           DsSnackbar.show(
             context,
@@ -81,12 +81,11 @@ class DeleteAccountScreen extends StatelessWidget implements AutoRouteWrapper {
           body: SafeArea(
             child: preview == null
                 ? _PreviewState(
-                    failure: switch (state.previewStatus) {
+                    failure: switch (state.status) {
                       ErrorStateStatus(:final failure) => failure,
-                      LoadingStateStatus() => state.previewFailure,
                       _ => null,
                     },
-                    retrying: state.previewStatus.isLoading,
+                    retrying: state.retryButton.isLoading,
                   )
                 : _Consequences(preview: preview),
           ),
@@ -126,7 +125,7 @@ class _PreviewState extends StatelessWidget {
       description: failure.messageTextOrDefault(context),
       primaryActionLabel: l10n.sessionsRetry,
       onPrimaryAction: () => context.read<DeleteAccountBloc>().add(
-        const DeleteAccountEvent.started(),
+        const DeleteAccountEvent.retried(),
       ),
       primaryActionLoading: retrying,
     );

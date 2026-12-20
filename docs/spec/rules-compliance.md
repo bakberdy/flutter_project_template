@@ -24,7 +24,7 @@ Line numbers below refer to the audited revision.
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
 | WP2 | Done: every module is split into one-job features (D1 and D2 included) |
-| WP3 | Both Cubits are Blocs; `ThemeBloc`, `LocaleBloc`, `OwnProfileBloc`, `UserProfileBloc`, `SettingsBloc`, `AppUpdateBloc`, `MaintenanceBloc` and the legal document Blocs done; the rest is open |
+| WP3 | Both Cubits are Blocs; `ThemeBloc`, `LocaleBloc`, `OwnProfileBloc`, `UserProfileBloc`, `SettingsBloc`, `AppUpdateBloc`, `MaintenanceBloc`, `DeleteAccountBloc` and the legal document Blocs done; the rest is open |
 | WP4 to WP8 | Open |
 
 ## Decisions
@@ -216,7 +216,7 @@ Per Bloc (paths shortened to module/feature):
 | `SettingsBloc` | Done: `SetConsentUseCase(consents, code, granted)` finds the consent and returns the updated list; event `retried` and `ButtonStatus retryButton` replace the kept `loadFailure`. Open: one `ButtonStatus` per consent instead of `saving` (WP4, with `settings_content.dart:146`) |
 | `ThemeBloc` | Done: `ResolveAppliedThemeUseCase` picks the applied theme; the public methods are events; a system change emits the resolved state and the Bloc drops an equal one |
 | `DataExportBloc` | New `DownloadDataExportUseCase` checks readiness, opens and reloads on expired or not ready (removes the second call at L93 and L81, L91-92); three action `ButtonStatus` and retry; move `canRequestAgain` out of the screen |
-| `DeleteAccountBloc` | The guard at L64 goes into the submit use case; `ButtonStatus deleteButton`, `retryButton` |
+| `DeleteAccountBloc` | Done: `ButtonStatus deleteButton` (enabled once the consequences load, disabled once requested) replaces the guard and `requestStatus`; event `retried` and `retryButton` replace the kept `previewFailure`; one screen `status` |
 | `OwnProfileBloc` | Done: `ButtonStatus retryButton` replaces the kept `failure`; a retry or refresh keeps the last status on screen |
 | `UserBloc` | Done per D1: the user lives in `CurrentUserHolder` (`current_user/domain/contracts`, in memory in `data/storage`); `RefreshCurrentUserUseCase` owns the load, its timeout, cancellation and dropping a stale answer; `WatchCurrentUserUseCase` and `ClearCurrentUserUseCase` read and forget it; `CurrentUserBloc` is created per widget and only follows the holder. The shell screens still share the one `CurrentUserBloc` that `SessionScope` provides. |
 | `UserProfileBloc` | Done: `GetAppBuildDetailsUseCase` (profile_tab domain) returns the app info and whether its details are shown |
