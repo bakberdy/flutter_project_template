@@ -2,6 +2,7 @@ import 'package:design_system/gen/l10n/design_system_localizations.dart';
 import 'package:design_system/src/common/inputs/ds_field_availability.dart';
 import 'package:design_system/src/common/inputs/internal/ds_digit_mask_formatter.dart';
 import 'package:design_system/src/common/inputs/internal/ds_parsed_field.dart';
+import 'package:design_system/src/common/pickers/ds_picker_style.dart';
 import 'package:design_system/src/common/pickers/ds_time_picker.dart';
 import 'package:design_system/src/common/pickers/internal/ds_calendar_text.dart';
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
@@ -37,6 +38,7 @@ class DsTimeField extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.useRootNavigator = false,
+    this.pickerStyle = DsPickerStyle.native,
     super.key,
   }) : assert(label != '', 'A time field needs a label');
 
@@ -65,6 +67,10 @@ class DsTimeField extends StatefulWidget {
   final bool autofocus;
   final bool useRootNavigator;
 
+  /// The picker the field opens: the platform one by default (see
+  /// [DsPickerStyle]).
+  final DsPickerStyle pickerStyle;
+
   @override
   State<DsTimeField> createState() => _DsTimeFieldState();
 }
@@ -83,6 +89,7 @@ class _DsTimeFieldState extends State<DsTimeField> {
         quickTimes: widget.quickTimes,
         timezoneLabel: widget.timezoneLabel,
         useRootNavigator: widget.useRootNavigator,
+        style: widget.pickerStyle,
       );
 
   DsParseResult<TimeOfDay> _parse(BuildContext context, String text) {

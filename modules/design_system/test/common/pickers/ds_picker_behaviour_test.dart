@@ -330,6 +330,7 @@ void main() {
             firstDate: pickerFirst,
             lastDate: pickerLast,
             currentDate: pickerToday,
+            style: DsPickerStyle.designSystem,
           ),
         );
         await expectFocusReturns(
@@ -342,12 +343,17 @@ void main() {
             firstDate: pickerFirst,
             lastDate: pickerLast,
             currentDate: pickerToday,
+            style: DsPickerStyle.designSystem,
           ),
         );
         await expectFocusReturns(
           tester,
           width: width,
-          (context) => DsTimePicker.show(context, confirmLabel: 'Готово'),
+          (context) => DsTimePicker.show(
+            context,
+            confirmLabel: 'Готово',
+            style: DsPickerStyle.designSystem,
+          ),
         );
       });
     }
@@ -366,6 +372,7 @@ void main() {
           firstDate: pickerFirst,
           lastDate: pickerLast,
           currentDate: pickerToday,
+          style: DsPickerStyle.designSystem,
         ),
       );
       await tester.tap(find.text('open'));
@@ -388,6 +395,7 @@ void main() {
           firstDate: pickerFirst,
           lastDate: pickerLast,
           currentDate: pickerToday,
+          style: DsPickerStyle.designSystem,
         ),
       );
       await tester.tap(find.text('open'));

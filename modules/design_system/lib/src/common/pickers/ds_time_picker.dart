@@ -1,5 +1,7 @@
 import 'package:design_system/src/common/actions/ds_button.dart';
 import 'package:design_system/src/common/overlays/internal/ds_overlay_route.dart';
+import 'package:design_system/src/common/pickers/ds_picker_style.dart';
+import 'package:design_system/src/common/pickers/internal/ds_native_pickers.dart';
 import 'package:design_system/src/common/pickers/internal/ds_picker_overlay.dart';
 import 'package:design_system/src/common/pickers/internal/ds_picker_surface.dart';
 import 'package:design_system/src/common/pickers/internal/ds_time_wheel.dart';
@@ -12,8 +14,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// `Shared/TimePicker` (wheel): a 24-hour time —
 /// padding 16, gap 24: the optional [title], the wheel (hours ":" minutes,
-/// the chosen values in `display/medium` on a `Surface Container High`
-/// band, one neighbour above and below at 50 %), the optional quick-time
+/// the chosen values in `headline/small` on a `Secondary Container` band,
+/// two neighbours above and below in `title/large`), the optional quick-time
 /// chips (`Chip/Filter`, 8 apart), the optional [timezoneLabel]
 /// (`body/small` `On Surface Variant`, centred) and Done (`Button/Primary`
 /// Medium, full width).
@@ -80,10 +82,14 @@ class DsTimePicker extends StatefulWidget {
   /// `show` passes true, inline pickers leave it to the user.
   final bool autofocus;
 
-  /// Opens the picker in a bottom sheet and completes with the confirmed time,
-  /// or null when dismissed. Focus returns to the opener when it closes. The
-  /// sheet opens on the nearest navigator unless [useRootNavigator] (as
-  /// `DsBottomSheet.show`).
+  /// Opens a time picker and completes with the confirmed time, or null when
+  /// dismissed. With [style] `DsPickerStyle.native` (the default) it is the
+  /// platform picker: the Cupertino time wheels in a sheet on iOS, the
+  /// Material time dialog elsewhere; the minute is stepped down to
+  /// [minuteStep], and [quickTimes] and [timezoneLabel] are not shown. With
+  /// `DsPickerStyle.designSystem` it is this picker in a bottom sheet. Focus
+  /// returns to the opener when it closes. The picker opens on the nearest
+  /// navigator unless [useRootNavigator] (as `DsBottomSheet.show`).
   static Future<TimeOfDay?> show(
     BuildContext context, {
     required String confirmLabel,
@@ -93,21 +99,34 @@ class DsTimePicker extends StatefulWidget {
     List<TimeOfDay> quickTimes = const [],
     String? timezoneLabel,
     bool useRootNavigator = false,
-  }) => DsPickerOverlay.open<TimeOfDay>(
-    context,
-    useRootNavigator: useRootNavigator,
-    builder: (overlay) => DsTimePicker(
-      title: title,
-      confirmLabel: confirmLabel,
-      initialTime: initialTime,
-      minuteStep: minuteStep,
-      quickTimes: quickTimes,
-      timezoneLabel: timezoneLabel,
-      framed: false,
-      autofocus: true,
-      onConfirm: (time) => DsOverlayRoute.close<TimeOfDay>(overlay, time),
-    ),
-  );
+    DsPickerStyle style = DsPickerStyle.native,
+  }) {
+    if (style == DsPickerStyle.native) {
+      return DsNativePickers.time(
+        context,
+        confirmLabel: confirmLabel,
+        title: title,
+        initialTime: initialTime,
+        minuteStep: minuteStep,
+        useRootNavigator: useRootNavigator,
+      );
+    }
+    return DsPickerOverlay.open<TimeOfDay>(
+      context,
+      useRootNavigator: useRootNavigator,
+      builder: (overlay) => DsTimePicker(
+        title: title,
+        confirmLabel: confirmLabel,
+        initialTime: initialTime,
+        minuteStep: minuteStep,
+        quickTimes: quickTimes,
+        timezoneLabel: timezoneLabel,
+        framed: false,
+        autofocus: true,
+        onConfirm: (time) => DsOverlayRoute.close<TimeOfDay>(overlay, time),
+      ),
+    );
+  }
 
   @override
   State<DsTimePicker> createState() => _DsTimePickerState();
@@ -193,7 +212,7 @@ class _DsTimePickerState extends State<DsTimePicker> {
                     const Positioned.fill(child: _WheelBand()),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      spacing: DsSpacing.spacing24,
+                      spacing: DsSpacing.spacing8,
                       children: [
                         DsTimeWheel(
                           label: l10n.timePickerHours,
@@ -206,7 +225,7 @@ class _DsTimePickerState extends State<DsTimePicker> {
                         ExcludeSemantics(
                           child: Text(
                             ':',
-                            style: text.displayMedium?.copyWith(
+                            style: text.titleLarge?.copyWith(
                               color: scheme.onSurface,
                             ),
                           ),
@@ -258,42 +277,25 @@ class _DsTimePickerState extends State<DsTimePicker> {
   }
 }
 
-/// `Selection band`: the full-width `Surface Container High` strip
-/// (Corner/Large) behind the chosen values, sized by invisible copies of
-/// the wheel rows so it follows the text scale.
+/// `Selection band`: the full-width `Secondary Container` strip
+/// (Corner/Medium) behind the chosen values, as high as a wheel row and
+/// centred between the two rows above and below.
 class _WheelBand extends StatelessWidget {
   const _WheelBand();
 
   @override
-  Widget build(BuildContext context) {
-    final text = context.dsText;
-    const sample = '00';
-    return ExcludeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: DsSpacing.spacing8,
-        children: [
-          Visibility.maintain(
-            visible: false,
-            child: Text(sample, style: text.headlineSmall),
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Center(
+      child: SizedBox(
+        height: DsTimeWheelRow.extent(context),
+        width: double.infinity,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.dsColors.secondaryContainer,
+            borderRadius: DsShape.radiusMedium,
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: context.dsColors.surfaceContainerHigh,
-              borderRadius: DsShape.radiusLarge,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: DsSpacing.spacing8,
-              ),
-              child: Visibility.maintain(
-                visible: false,
-                child: Text(sample, style: text.displayMedium),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
-    );
-  }
+    ),
+  );
 }

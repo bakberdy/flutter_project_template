@@ -3,6 +3,7 @@ import 'package:design_system/src/common/inputs/ds_field_availability.dart';
 import 'package:design_system/src/common/inputs/internal/ds_digit_mask_formatter.dart';
 import 'package:design_system/src/common/inputs/internal/ds_parsed_field.dart';
 import 'package:design_system/src/common/pickers/ds_date_picker.dart';
+import 'package:design_system/src/common/pickers/ds_picker_style.dart';
 import 'package:design_system/src/common/pickers/internal/ds_calendar_text.dart';
 import 'package:design_system/src/foundation/icons/ds_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,6 +52,7 @@ class DsDateField extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.useRootNavigator = false,
+    this.pickerStyle = DsPickerStyle.native,
     super.key,
   }) : assert(label != '', 'A date field needs a label'),
        assert(
@@ -105,6 +107,10 @@ class DsDateField extends StatefulWidget {
   final bool autofocus;
   final bool useRootNavigator;
 
+  /// The picker the field opens: the platform one by default (see
+  /// [DsPickerStyle]).
+  final DsPickerStyle pickerStyle;
+
   @override
   State<DsDateField> createState() => _DsDateFieldState();
 }
@@ -130,6 +136,7 @@ class _DsDateFieldState extends State<DsDateField> {
       currentDate: widget.currentDate,
       selectableDayPredicate: widget.selectableDayPredicate,
       useRootNavigator: widget.useRootNavigator,
+      style: widget.pickerStyle,
     );
   }
 

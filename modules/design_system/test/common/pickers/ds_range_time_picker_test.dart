@@ -198,7 +198,7 @@ void main() {
         width: 320,
         child: _time(onConfirm: confirmed.add),
       );
-      for (final value in ['17', '18', '19', '29', '30', '31']) {
+      for (final value in ['16', '17', '18', '19', '20', '28', '30', '32']) {
         expect(find.text(value), findsOneWidget);
       }
       expect(find.text('Время Алматы'), findsOneWidget);
@@ -207,7 +207,7 @@ void main() {
             widget is DecoratedBox &&
             widget.decoration is BoxDecoration &&
             (widget.decoration as BoxDecoration).color ==
-                DsTheme.light().colorScheme.surfaceContainerHigh,
+                DsTheme.light().colorScheme.secondaryContainer,
       );
       expect(tester.getSize(band).width, 288);
       expect(
@@ -252,7 +252,7 @@ void main() {
       await tester.pump();
       expect(_wheelValue(tester, 'Hours'), '00');
       // A drag up by one row (after the touch slop) moves one step.
-      await tester.drag(_wheel('Minutes'), const Offset(0, -60));
+      await tester.drag(_wheel('Minutes'), const Offset(0, -70));
       await tester.pump();
       expect(_wheelValue(tester, 'Minutes'), '31');
       semantics.dispose();
@@ -274,7 +274,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await expectMinutes('29');
       // A drag down by one row.
-      await tester.drag(_wheel('Minutes'), const Offset(0, 60));
+      await tester.drag(_wheel('Minutes'), const Offset(0, 70));
       await expectMinutes('28');
       // The mouse wheel scrolled down.
       final center = tester.getCenter(_wheel('Minutes'));
@@ -383,6 +383,7 @@ void main() {
             lastDate: pickerLast,
             initialDate: DateTime(2026, 10, 14),
             currentDate: pickerToday,
+            style: DsPickerStyle.designSystem,
           );
         });
         expect(find.byType(overlay), findsOneWidget);
@@ -411,6 +412,7 @@ void main() {
             firstDate: pickerFirst,
             lastDate: pickerLast,
             currentDate: pickerToday,
+            style: DsPickerStyle.designSystem,
           );
           closed = true;
         });
@@ -441,6 +443,7 @@ void main() {
           firstDate: pickerFirst,
           lastDate: pickerLast,
           currentDate: pickerToday,
+          style: DsPickerStyle.designSystem,
         );
       });
       await tester.tap(dayCell(3));
@@ -465,6 +468,7 @@ void main() {
             context,
             confirmLabel: 'Готово',
             initialTime: const TimeOfDay(hour: 10, minute: 0),
+            style: DsPickerStyle.designSystem,
           );
           closed = true;
         });
@@ -483,6 +487,7 @@ void main() {
           context,
           confirmLabel: 'Готово',
           initialTime: const TimeOfDay(hour: 10, minute: 15),
+          style: DsPickerStyle.designSystem,
         );
       });
       await tester.tap(find.text('Готово'));
@@ -501,6 +506,7 @@ void main() {
           context,
           confirmLabel: 'Готово',
           initialTime: const TimeOfDay(hour: 10, minute: 15),
+          style: DsPickerStyle.designSystem,
         ),
       );
       await tester.tap(find.text('open'));

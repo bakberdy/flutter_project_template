@@ -108,6 +108,9 @@ class DesignSystemLocalizationsKk extends DesignSystemLocalizations {
   String get pickerChooseYear => 'Жылды таңдау';
 
   @override
+  String get pickerCancel => 'Бас тарту';
+
+  @override
   String get pickerToday => 'Бүгін';
 
   @override

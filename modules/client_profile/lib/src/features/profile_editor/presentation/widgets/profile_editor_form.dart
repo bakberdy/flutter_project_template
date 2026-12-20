@@ -6,18 +6,23 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The field of the profile editor; Save is in the app bar.
+/// The field of the profile editor; Save is in the app bar, and Done on the
+/// keyboard saves too ([onSubmit]).
 class ProfileEditorForm extends StatefulWidget {
   const ProfileEditorForm({
     required this.draft,
     required this.saving,
     this.nameError,
+    this.onSubmit,
     super.key,
   });
 
   final EditableProfile draft;
   final bool saving;
   final String? nameError;
+
+  /// Saves the draft; null while there is nothing to save.
+  final VoidCallback? onSubmit;
 
   @override
   State<ProfileEditorForm> createState() => _ProfileEditorFormState();
@@ -44,26 +49,30 @@ class _ProfileEditorFormState extends State<ProfileEditorForm> {
       // announce.
       excludeFromSemantics: true,
       onTap: () => FocusScope.of(context).unfocus(),
-      child: ListView(
-        padding: const EdgeInsets.all(DsSpacing.spacing16),
-        children: [
-          DsTextField(
-            label: l10n.profileEditorNameLabel,
-            controller: _name,
-            required: true,
-            helperText: l10n.profileEditorNameHelper(
-              DisplayNameRule.minLength,
-              DisplayNameRule.maxLength,
+      child: DsFormScope(
+        onSubmit: widget.onSubmit,
+        child: ListView(
+          padding: const EdgeInsets.all(DsSpacing.spacing16),
+          children: [
+            DsTextField(
+              label: l10n.profileEditorNameLabel,
+              controller: _name,
+              required: true,
+              helperText: l10n.profileEditorNameHelper(
+                DisplayNameRule.minLength,
+                DisplayNameRule.maxLength,
+              ),
+              errorText: widget.nameError,
+              maxLength: DisplayNameRule.maxLength,
+              showCounter: true,
+              textCapitalization: TextCapitalization.words,
+              autocorrect: false,
+              autofillHints: const [AutofillHints.name],
+              onChanged: (name) =>
+                  bloc.add(ProfileEditorEvent.nameChanged(name)),
             ),
-            errorText: widget.nameError,
-            maxLength: DisplayNameRule.maxLength,
-            showCounter: true,
-            textCapitalization: TextCapitalization.words,
-            autocorrect: false,
-            textInputAction: TextInputAction.done,
-            onChanged: (name) => bloc.add(ProfileEditorEvent.nameChanged(name)),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -90,7 +90,7 @@ void main() {
         expect(shape.borderRadius, DsShape.radiusLarge);
         switch (appearance) {
           case DsContainerAppearance.filled:
-            expect(surface.color, scheme.surfaceContainerLow);
+            expect(surface.color, scheme.surfaceContainerHighest);
             expect(shape.side, BorderSide.none);
             expect(surface.shadows, isEmpty);
           case DsContainerAppearance.outlined:
@@ -100,7 +100,7 @@ void main() {
             expect(stroke?.color, scheme.outlineVariant);
             expect(stroke?.width, 1);
           case DsContainerAppearance.elevated:
-            expect(surface.color, scheme.surface);
+            expect(surface.color, scheme.surfaceContainerLow);
             expect(
               surface.shadows,
               tester.element(find.byType(DsContainer)).dsElevations.level1,
@@ -202,20 +202,24 @@ void main() {
         layout: _stretched,
       );
       final scheme = _scheme(tester);
-      expect(_surface(tester, DsCard).color, scheme.surfaceContainerLow);
+      Color layered(double alpha) => Color.alphaBlend(
+        scheme.onSurface.withValues(alpha: alpha),
+        scheme.surfaceContainerHighest,
+      );
+      expect(_surface(tester, DsCard).color, scheme.surfaceContainerHighest);
 
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       addTearDown(mouse.removePointer);
       await mouse.addPointer(location: Offset.zero);
       await mouse.moveTo(tester.getCenter(find.byType(DsCard)));
       await tester.pump();
-      expect(_surface(tester, DsCard).color, scheme.surfaceContainerHigh);
+      expect(_surface(tester, DsCard).color, layered(DsState.hover));
 
       final press = await tester.startGesture(
         tester.getCenter(find.byType(DsCard)),
       );
       await tester.pump(const Duration(milliseconds: 200));
-      expect(_surface(tester, DsCard).color, scheme.surfaceContainerHighest);
+      expect(_surface(tester, DsCard).color, layered(DsState.pressed));
       await press.up();
       await tester.pump();
     });
@@ -501,7 +505,7 @@ void main() {
           );
           final scheme = _scheme(tester);
           final compact = size == DsCalloutSize.compact;
-          final padding = compact ? 16.0 : 32.0;
+          final padding = compact ? 20.0 : 40.0;
           final box = tester.getRect(find.byType(DsCallout));
           final decoration =
               tester
@@ -543,14 +547,14 @@ void main() {
           final secondary = tester.getRect(buttons.last);
           expect(
             primary.top - tester.getRect(find.text(description)).bottom,
-            compact ? 12 : 16,
+            compact ? 20 : 24,
           );
           if (compact) {
             expect(primary.width, box.width - 2 * padding);
-            expect(secondary.top - primary.bottom, 8);
+            expect(secondary.top - primary.bottom, 12);
           } else {
             expect(primary.width, lessThan(box.width - 2 * padding));
-            expect(secondary.left - primary.right, 8);
+            expect(secondary.left - primary.right, 12);
             expect(secondary.top, primary.top);
           }
           expect(box.bottom - secondary.bottom, padding);
@@ -567,7 +571,7 @@ void main() {
       expect(find.text(overline), findsNothing);
       expect(find.byType(DsButton), findsNothing);
       final box = tester.getRect(find.byType(DsCallout));
-      expect(box.height, tester.getSize(find.text(title)).height + 32);
+      expect(box.height, tester.getSize(find.text(title)).height + 40);
     });
   });
 

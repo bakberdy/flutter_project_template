@@ -284,6 +284,12 @@ abstract class DesignSystemLocalizations {
   /// **'Choose year'**
   String get pickerChooseYear;
 
+  /// Closes a native date or time picker sheet without choosing a value.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get pickerCancel;
+
   /// Accessibility hint added to the current date in a calendar grid.
   ///
   /// In en, this message translates to:

@@ -108,6 +108,9 @@ class DesignSystemLocalizationsRu extends DesignSystemLocalizations {
   String get pickerChooseYear => 'Выбрать год';
 
   @override
+  String get pickerCancel => 'Отмена';
+
+  @override
   String get pickerToday => 'Сегодня';
 
   @override

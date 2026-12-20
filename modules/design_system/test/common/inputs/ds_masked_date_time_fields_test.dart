@@ -151,6 +151,7 @@ void main() {
         currentDate: pickerToday,
         selectableDayPredicate: predicate,
         confirmLabel: 'Done',
+        pickerStyle: DsPickerStyle.designSystem,
       ),
     );
 
@@ -247,6 +248,7 @@ void main() {
           firstDate: pickerFirst,
           lastDate: pickerLast,
           confirmLabel: 'Done',
+          pickerStyle: DsPickerStyle.designSystem,
         ),
       );
       await tester.enterText(find.byType(EditableText), '');
@@ -312,6 +314,7 @@ void main() {
             currentDate: pickerToday,
             pickerInitialDisplayDate: displayDate,
             confirmLabel: 'Done',
+            pickerStyle: DsPickerStyle.designSystem,
           ),
         );
 
@@ -362,6 +365,7 @@ void main() {
         selectableDayPredicate: predicate,
         applyLabel: 'Apply',
         cancelLabel: 'Cancel',
+        pickerStyle: DsPickerStyle.designSystem,
       ),
     );
 
@@ -446,6 +450,7 @@ void main() {
       currentDate: pickerToday,
       confirmLabel: 'Выбрать дату',
       helperText: helperText,
+      pickerStyle: DsPickerStyle.designSystem,
     );
 
     testWidgets('numeric keyboard, the calendar icon at the end', (
@@ -546,6 +551,7 @@ void main() {
       onCompleted: onCompleted,
       confirmLabel: 'Готово',
       errorText: errorText,
+      pickerStyle: DsPickerStyle.designSystem,
     );
 
     testWidgets('the mask writes the colon; a complete time completes', (
@@ -608,6 +614,7 @@ void main() {
           focusNode: focus,
           onChanged: changes.add,
           confirmLabel: 'Готово',
+          pickerStyle: DsPickerStyle.designSystem,
         ),
       );
       focus.requestFocus();
@@ -630,6 +637,7 @@ void main() {
           onChanged: changes.add,
           confirmLabel: 'Готово',
           minuteStep: 5,
+          pickerStyle: DsPickerStyle.designSystem,
         ),
       );
       await tester.enterText(find.byType(EditableText), '08:07');

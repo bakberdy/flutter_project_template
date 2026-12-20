@@ -205,16 +205,20 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
-                    DsPhoneField(
-                      label: l10n.authPhoneLabel,
-                      country: _country,
-                      onCountryPressed: () => unawaited(_pickCountry()),
-                      controller: _controller,
-                      placeholder: l10n.authPhonePlaceholder,
-                      errorText: invalid ? l10n.authPhoneInvalid : null,
-                      textInputAction: TextInputAction.done,
-                      onChanged: (_) => _edited(),
-                      scrollPadding: _getCodeVisible,
+                    DsFormScope(
+                      onSubmit: state.status.isLoading || providerRunning
+                          ? null
+                          : _submit,
+                      child: DsPhoneField(
+                        label: l10n.authPhoneLabel,
+                        country: _country,
+                        onCountryPressed: () => unawaited(_pickCountry()),
+                        controller: _controller,
+                        placeholder: l10n.authPhonePlaceholder,
+                        errorText: invalid ? l10n.authPhoneInvalid : null,
+                        onChanged: (_) => _edited(),
+                        scrollPadding: _getCodeVisible,
+                      ),
                     ),
                     DsButton(
                       label: l10n.authGetCode,

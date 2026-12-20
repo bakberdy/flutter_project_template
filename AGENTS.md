@@ -259,7 +259,18 @@ possible. Strict, no exceptions except `build`, builder callbacks (`builder:`,
 Pull to refresh uses one widget everywhere: `DsRefreshIndicator`. Dates and
 times are entered only with `DsDateField`, `DsDateRangeField` and
 `DsTimeField`; `onChanged(null)` means the field holds no valid value, so a
-form keeps null and does not submit the previous one.
+form keeps null and does not submit the previous one. Their pickers, and
+`DsDatePicker.show`, `DsTimePicker.show` and `DsDateRangePicker.show`, open
+the platform picker by default (`DsPickerStyle.native`: the Cupertino wheels
+on iOS, the Material dialogs on Android); pass `DsPickerStyle.designSystem`
+only where a screen needs the design system one.
+
+The fields of one form go in a `DsFormScope` whose `onSubmit` does what the
+form's main button does: the keyboard then shows Next on each field and
+Done on the last, and Done submits. Leave `textInputAction` unset on fields
+in a scope. Give each field the `keyboardType` and `autofillHints` of its
+value (name, e-mail, phone, new or current password). `DsOtpInput` always
+uses Done, and Done on a full code submits it.
 
 ### Mobile only, no web components
 
