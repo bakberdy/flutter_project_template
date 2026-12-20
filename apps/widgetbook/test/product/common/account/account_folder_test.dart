@@ -44,12 +44,17 @@ void main() {
   });
 
   testWidgets('variants map to the component properties', (tester) async {
-    for (final MapEntry(key: name, value: signingOut)
+    for (final MapEntry(key: name, value: (here, everywhere, cancel))
         in AccountFolder.logoutVariants.entries) {
       await pumpCatalogue(tester, '/?path=${path('LogoutOptions', name)}');
+      final options = first<LogoutOptions>(tester);
       expect(
-        first<LogoutOptions>(tester).signingOut,
-        signingOut,
+        (
+          options.thisDeviceButton,
+          options.allDevicesButton,
+          options.cancelButton,
+        ),
+        (here, everywhere, cancel),
         reason: name,
       );
       await tester.pumpWidget(const SizedBox.shrink());
@@ -63,7 +68,11 @@ void main() {
     for (final MapEntry(key: name, value: ready)
         in AccountFolder.otpVariants.entries) {
       await pumpCatalogue(tester, '/?path=${path('OtpLimitDialog', name)}');
-      expect(first<OtpLimitDialog>(tester).ready, ready, reason: name);
+      expect(
+        first<OtpLimitDialog>(tester).retryButton.isEnabled,
+        ready,
+        reason: name,
+      );
       await tester.pumpWidget(const SizedBox.shrink());
     }
   });

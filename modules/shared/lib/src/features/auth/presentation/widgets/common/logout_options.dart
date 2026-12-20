@@ -1,9 +1,7 @@
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/src/common/presentation/widgets/internal/product_fallback_width.dart';
-
-/// Which sign-out is running.
-enum LogoutScope { thisDevice, allDevices }
 
 /// The sign-out choices of the Profile tab.
 ///
@@ -13,8 +11,8 @@ enum LogoutScope { thisDevice, allDevices }
 /// (`Person`) and [allDevicesLabel] (`Close`, in `Error`: it signs out
 /// everywhere) — then the full-width `Button/Secondary` [cancelLabel].
 /// The consequences are in the descriptions; every text is the screen's.
-/// [signingOut] shows the tapped option loading and disables the other
-/// option and Cancel until the screen closes the sheet.
+/// Each option and Cancel render their own `ButtonStatus` from the
+/// screen's Bloc: [thisDeviceButton], [allDevicesButton], [cancelButton].
 /// Without a width bound it takes the Figma 408.
 class LogoutOptions extends StatelessWidget {
   const LogoutOptions({
@@ -26,7 +24,9 @@ class LogoutOptions extends StatelessWidget {
     required this.onCancel,
     this.thisDeviceDescription,
     this.allDevicesDescription,
-    this.signingOut,
+    this.thisDeviceButton = ButtonStatus.enabled,
+    this.allDevicesButton = ButtonStatus.enabled,
+    this.cancelButton = ButtonStatus.enabled,
     super.key,
   });
 
@@ -48,8 +48,14 @@ class LogoutOptions extends StatelessWidget {
   final String cancelLabel;
   final VoidCallback onCancel;
 
-  /// The sign-out in progress, or null.
-  final LogoutScope? signingOut;
+  /// The state of the «this device» option.
+  final ButtonStatus thisDeviceButton;
+
+  /// The state of the «all devices» option.
+  final ButtonStatus allDevicesButton;
+
+  /// The state of Cancel.
+  final ButtonStatus cancelButton;
 
   @override
   Widget build(BuildContext context) {
@@ -70,8 +76,8 @@ class LogoutOptions extends StatelessWidget {
                 description: thisDeviceDescription,
                 leadingIcon: DsIcons.person,
                 accessory: DsSettingsAccessory.none,
-                loading: signingOut == LogoutScope.thisDevice,
-                enabled: signingOut != LogoutScope.allDevices,
+                loading: thisDeviceButton.isLoading,
+                enabled: thisDeviceButton != ButtonStatus.disabled,
                 onTap: onThisDevice,
               ),
               DsSettingsRow(
@@ -80,15 +86,16 @@ class LogoutOptions extends StatelessWidget {
                 leadingIcon: DsIcons.close,
                 accessory: DsSettingsAccessory.none,
                 tone: DsActionTone.destructive,
-                loading: signingOut == LogoutScope.allDevices,
-                enabled: signingOut != LogoutScope.thisDevice,
+                loading: allDevicesButton.isLoading,
+                enabled: allDevicesButton != ButtonStatus.disabled,
                 onTap: onAllDevices,
               ),
             ],
           ),
           DsButton(
             label: cancelLabel,
-            onPressed: signingOut == null ? onCancel : null,
+            loading: cancelButton.isLoading,
+            onPressed: cancelButton.isEnabled ? onCancel : null,
             type: DsButtonType.secondary,
           ),
         ],

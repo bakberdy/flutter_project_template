@@ -260,7 +260,7 @@ WP3 defines it.
 - Kept: `settings_screen.dart` reads whether a user is signed in from the app's `CurrentUserReader` (a primitive the app supplies) and shows the chosen language by its localized name; both are rendering, not a business rule.
 
 **`shared` and the app**
-- `logout_options.dart:73-74, 83-84, 91` and `otp_limit_dialog.dart:168`: take a `ButtonStatus`.
+- Done: `LogoutOptions` takes `thisDeviceButton`, `allDevicesButton` and `cancelButton` (the `LogoutScope` enum is gone) and `OtpLimitDialog` takes `retryButton` instead of `ready`; the catalogue now depends on `core` for `ButtonStatus`.
 - `apps/client_app/lib/src/session/root_navigation_screen.dart:25-53, 104, 118-127, 143`: the session history and the retry failure move out of the State (with D1).
 
 **Done when:** no widget computes `loading`, `enabled` or `onPressed` from anything but its own `ButtonStatus`, and no `setState` holds what a Bloc owns. Only local layout state remains in `debug_overlay.dart` and `overscroll_pin.dart`.

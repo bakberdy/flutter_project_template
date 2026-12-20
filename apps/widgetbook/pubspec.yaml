@@ -12,6 +12,7 @@ dependencies:
   flutter:
     sdk: flutter
 
+  core: ^0.1.0
   design_system: ^0.1.0
   material_ui: ^1.11.1
   shared: ^0.1.0

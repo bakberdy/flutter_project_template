@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,13 +25,13 @@ enum OtpLimitLayout {
 /// 28 `Error` glyph, [title] (`headline/small`, panel only, a header),
 /// [message] (`body/medium`) and [timer] (`label/large`), both `On Surface
 /// Variant`, wrapping, never truncated. In the panel layout the full-width
-/// `Button/Primary` [retryLabel] is enabled only when [ready] (the Figma
+/// `Button/Primary` [retryLabel] renders [retryButton] (enabled is the Figma
 /// `State=Ready`), and the `Button/Text` [backLabel] returns to the phone
-/// number. The screen ticks [timer] from the server time and decides
-/// [ready]; the copy is the screen's (decision O1).
+/// number. The screen's Bloc ticks [timer] and decides [retryButton]; the
+/// copy is the screen's (decision O1).
 ///
 /// Announcements: [timer] is not a live region (it changes every second);
-/// when [ready] turns true the dialog announces the new [timer] text once.
+/// when [retryButton] turns enabled the dialog announces the new [timer] text once.
 /// The `content` layout asserts that no title or action is passed (the
 /// dialog gives them). Without a width bound it takes the Figma 392.
 class OtpLimitDialog extends StatefulWidget {
@@ -39,7 +40,7 @@ class OtpLimitDialog extends StatefulWidget {
     required this.timer,
     this.layout = OtpLimitLayout.panel,
     this.title,
-    this.ready = false,
+    this.retryButton = ButtonStatus.disabled,
     this.retryLabel,
     this.onRetry,
     this.backLabel,
@@ -66,8 +67,9 @@ class OtpLimitDialog extends StatefulWidget {
   /// Figma `Timer`, for example «Повторить через 59:12».
   final String timer;
 
-  /// Figma `State=Ready`: the wait is over.
-  final bool ready;
+  /// The state of Retry; enabled is the Figma `State=Ready`: the wait is
+  /// over.
+  final ButtonStatus retryButton;
 
   /// «Повторить» (panel only); hidden without [onRetry].
   final String? retryLabel;
@@ -85,7 +87,7 @@ class _OtpLimitDialogState extends State<OtpLimitDialog> {
   @override
   void didUpdateWidget(OtpLimitDialog oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.ready && !oldWidget.ready) {
+    if (widget.retryButton.isEnabled && !oldWidget.retryButton.isEnabled) {
       unawaited(
         SemanticsService.sendAnnouncement(
           View.of(context),
@@ -165,7 +167,8 @@ class _OtpLimitDialogState extends State<OtpLimitDialog> {
                     onRetry != null)
                   DsButton(
                     label: retryLabel,
-                    onPressed: widget.ready ? onRetry : null,
+                    loading: widget.retryButton.isLoading,
+                    onPressed: widget.retryButton.isEnabled ? onRetry : null,
                   ),
                 if (backLabel != null && backLabel.isNotEmpty && onBack != null)
                   DsButton(

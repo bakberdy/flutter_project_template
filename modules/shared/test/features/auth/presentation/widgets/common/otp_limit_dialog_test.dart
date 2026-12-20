@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +20,7 @@ OtpLimitDialog _dialog({
             'Новый код можно запросить через час. '
             'Уже отправленный код больше не действует.',
         timer: ready ? 'Можно повторить' : 'Повторить через 59:12',
-        ready: ready,
+        retryButton: ButtonStatus.fromEnabled(enabled: ready),
       )
     : OtpLimitDialog(
         layout: layout,
@@ -28,7 +29,7 @@ OtpLimitDialog _dialog({
             'Новый код можно запросить через час. '
             'Уже отправленный код больше не действует.',
         timer: ready ? 'Можно повторить' : 'Повторить через 59:12',
-        ready: ready,
+        retryButton: ButtonStatus.fromEnabled(enabled: ready),
         retryLabel: 'Повторить',
         onRetry: onRetry ?? () {},
         backLabel: 'Назад к вводу номера',

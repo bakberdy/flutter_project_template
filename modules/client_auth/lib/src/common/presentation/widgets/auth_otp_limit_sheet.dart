@@ -4,6 +4,7 @@ import 'package:client_auth/src/common/domain/failures/otp_limit_failure.dart';
 import 'package:client_auth/src/common/presentation/extensions/auth_failure_text_x.dart';
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
 import 'package:clock/clock.dart';
+import 'package:core/core.dart';
 import 'package:design_system/ui_mobile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
@@ -94,7 +95,7 @@ class _AuthOtpLimitSheetState extends State<AuthOtpLimitSheet> {
       timer: ready
           ? l10n.authLimitReady
           : l10n.authLimitTimer(authCountdown(remaining)),
-      ready: ready,
+      retryButton: ButtonStatus.fromEnabled(enabled: ready),
       retryLabel: l10n.authLimitRetry,
       onRetry: () => _close(widget.onRetry),
       backLabel: l10n.authLimitBack,

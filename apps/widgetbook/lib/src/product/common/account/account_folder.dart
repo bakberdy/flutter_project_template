@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:design_system_widgetbook/src/base/common/actions/action_knobs.dart';
 import 'package:design_system_widgetbook/src/base/common/actions/action_stage.dart';
 import 'package:design_system_widgetbook/src/base/common/selection/selection_value_host.dart';
@@ -28,11 +29,25 @@ abstract final class AccountFolder {
       'You will need to sign in again everywhere';
   static const String cancelLabel = 'Cancel';
 
-  /// The `signingOut` state of the logout use cases, by use case name.
-  static const Map<String, LogoutScope?> logoutVariants = {
-    'Default': null,
-    'Signing Out This Device': LogoutScope.thisDevice,
-    'Signing Out All Devices': LogoutScope.allDevices,
+  /// The `thisDeviceButton`, `allDevicesButton` and `cancelButton` of the
+  /// logout use cases, by use case name.
+  static const Map<String, (ButtonStatus, ButtonStatus, ButtonStatus)>
+  logoutVariants = {
+    'Default': (
+      ButtonStatus.enabled,
+      ButtonStatus.enabled,
+      ButtonStatus.enabled,
+    ),
+    'Signing Out This Device': (
+      ButtonStatus.loading,
+      ButtonStatus.disabled,
+      ButtonStatus.disabled,
+    ),
+    'Signing Out All Devices': (
+      ButtonStatus.disabled,
+      ButtonStatus.loading,
+      ButtonStatus.disabled,
+    ),
   };
 
   static const String notificationTitle = 'Order shipped';
@@ -86,7 +101,7 @@ abstract final class AccountFolder {
   static WidgetbookComponent _logoutOptions() => WidgetbookComponent(
     name: 'LogoutOptions',
     useCases: [
-      for (final MapEntry(key: variant, value: signingOut)
+      for (final MapEntry(key: variant, value: (here, everywhere, cancel))
           in logoutVariants.entries)
         WidgetbookUseCase(
           name: variant,
@@ -101,7 +116,9 @@ abstract final class AccountFolder {
               onAllDevices: () {},
               cancelLabel: cancelLabel,
               onCancel: () {},
-              signingOut: signingOut,
+              thisDeviceButton: here,
+              allDevicesButton: everywhere,
+              cancelButton: cancel,
             ),
           ),
         ),
@@ -153,7 +170,7 @@ abstract final class AccountFolder {
               title: otpTitle,
               message: otpMessage,
               timer: ready ? otpReadyTimer : otpWaitingTimer,
-              ready: ready,
+              retryButton: ButtonStatus.fromEnabled(enabled: ready),
               retryLabel: otpRetryLabel,
               onRetry: () {},
               backLabel: otpBackLabel,
