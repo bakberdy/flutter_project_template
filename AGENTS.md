@@ -245,7 +245,9 @@ this section applies to the features of `shared` too.
 - Data owns I/O, models, mapping and implementations, and converts exceptions
   to typed `Failure` objects.
 - Domain owns entities, contracts, use cases, services and analytics events,
-  and imports neither Flutter, data nor presentation.
+  and imports neither Flutter (not even `package:flutter/foundation.dart`:
+  use a `Stream` instead of a `ValueListenable` or `ChangeNotifier`), data
+  nor presentation.
 - Presentation imports domain, never data.
 
 ### Use cases
@@ -290,6 +292,12 @@ this section applies to the features of `shared` too.
   `loading: status.isLoading`, `onPressed: status.isEnabled ? ... : null`.
 - A widget only renders the state: it derives nothing from it and keeps no
   `setState` copy of anything the Bloc owns.
+- A Bloc belongs to one screen or one self-contained widget and is never a
+  singleton. State that the whole app reads (the current user, for example)
+  lives in a domain holder that use cases read and update.
+- A host widget with no visible state of its own (a push listener, a badge
+  sync) may call a use case directly for a background effect; it needs no
+  Bloc.
 
 ### Models
 
@@ -339,7 +347,8 @@ and tablets) in portrait and landscape.
 
 - On Android, `gms`/`nogms` is a second build setting next to the environment
   (development, production). The `nogms` build contains no Google services
-  code.
+  code and no store SDK: it offers only what needs no Google services (no
+  Google sign-in, no push until a store gateway is added).
 - A screen is laid out for a phone from 360 dp wide and adapts to tablet
   widths and to landscape.
 - Never build web or desktop components, even when the Figma file shows them.
@@ -462,12 +471,20 @@ Navigation is path-based, where a path makes sense.
 - The app router reads these constants for its `path:` values; never write a
   second copy of a path in the router.
 - Cross-module navigation uses paths, not route objects.
+- Inside one module, a step of a flow that carries the flow's entities (a
+  phone number with its pending request, for example) may push its route
+  object. A page reachable from outside the module, or that needs only
+  primitives, is opened by its path.
+- Navigation started outside a widget's own `context` (a session change, a
+  push message) goes through `NavigationController` in `shared`, which takes
+  paths. It is a service, not a Bloc.
 
 ## Testing
 
-- Use `flutter_test` and `mocktail`. A mocktail `Mock` class may be declared
-  in any test; every other fake or test implementation lives in
-  `packages/client_test_support`.
+- Use `flutter_test` and `mocktail`. A mocktail `Mock` or `Fake` class may be
+  declared in any test; every other fake or test implementation lives in
+  `packages/client_test_support`. `core` and `design_system`, which cannot
+  depend on it, keep theirs in their own `test/support/`.
 - Name files `*_test.dart` and mirror source paths where practical.
 - Test changed Blocs, repositories, models, routes and widgets.
 - Golden images are generated and compared on Linux only (the CI platform). On

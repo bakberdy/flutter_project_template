@@ -11,17 +11,26 @@ codebase follows the rules completely.
 - **Audited revision:** `main` at `a0031bd` (after the rules change).
 - **Method:** by reading the code and searching it. Three separate audits
   covered the 28 Blocs and the presentation code of every module and the app.
-- **Not run:** the Dart toolchain was not available, so `dart analyze`,
-  `make check` and the test suites did not run. Work package 0 runs them
-  first; anything they report joins this list.
+- **Checks:** WP0 ran them on Flutter 3.50.0 (the version in `.fvmrc`); the
+  results are under WP0.
 
 Line numbers below refer to the audited revision.
 
-## Decisions needed before the work starts
+## Progress
 
-Some findings are not clear violations: they need a rule decision first. Each
-one has a recommendation; once decided, the answer goes into `AGENTS.md`, not
-into this file.
+| Package | State |
+| --- | --- |
+| Decisions | Done: each takes its recommendation and is written into `AGENTS.md` |
+| WP0 | Done |
+| WP1 | Done, except `--depends-on` (dropped, see WP1) |
+| WP2 | `profile_tab` is a feature; the splits are open |
+| WP3 | Both Cubits are Blocs; the rest is open |
+| WP4 to WP8 | Open |
+
+## Decisions
+
+Some findings were not clear violations and needed a rule decision first. Each
+was decided as recommended below, and the answer is in `AGENTS.md`.
 
 | # | Question | Found in | Recommendation |
 | --- | --- | --- | --- |
@@ -45,6 +54,24 @@ the folders that WP3 to WP6 edit.
 
 **Done when:** the results are recorded and every new gap has a work package.
 
+**Results:**
+- `dart analyze`: no errors or warnings; 25 infos (line length, initializing
+  formals, `check_brand.dart` members). They are not errors in CI and stay out
+  of scope.
+- `make check`, `check_leftovers.dart`, `dart format` and `dart test test/tool`:
+  pass. `make check` needs `DART=dart` without fvm, as in CI.
+- Package tests: pass in every package run from its own folder, which is how CI
+  runs them. `./tool/scripts/run_all_tests.sh` runs them from the root, where 6
+  golden tests of `shared` failed: `auth_hero_test.dart` and
+  `registration_wall_test.dart` served the design system's assets only, so the
+  `shared` illustration was missing. Fixed: `shared`'s
+  `test/support/package_assets.dart` serves both packages' assets and the two
+  tests use it.
+- Flutter 3.50.3 writes the generated l10n files differently from 3.50.0. Use
+  the `.fvmrc` version, so generated files match CI.
+- The analysis server can keep results from an earlier version of the lint
+  plugin; after a change to `packages/project_lints`, clear `~/.dartServer`.
+
 ### WP1: Foundations (core, tooling, configuration)
 
 1. **`ButtonStatus`.** Add `enum ButtonStatus { enabled, disabled, loading }` with `isEnabled` and `isLoading` in `modules/core/lib/bloc/button_status/button_status.dart`. Export it from the `core` barrel and test it.
@@ -56,7 +83,7 @@ the folders that WP3 to WP6 edit.
    - New: a Bloc may not inject a type from `domain/repositories`, `data/` or a data source, and may not call `Analytics.track`.
    - New: reject a loop in a module's `features` map (in the architecture policy).
    - Update [`packages/project_lints/README.md`](../../packages/project_lints/README.md).
-4. **Generator.** `create_feature_module.dart` writes the `features` map for the new module, and `--feature` adds a feature with `--depends-on <features>`. Update [`tool/README.md`](../../tool/README.md).
+4. **Generator.** `create_feature_module.dart` writes the `features` map for the new module. ~~`--feature` adds a feature with `--depends-on <features>`.~~ Dropped: the generator creates a module with one feature, which has nothing to depend on. Update [`tool/README.md`](../../tool/README.md).
 5. **Workflow comment.** In `.github/workflows/widgetbook-pages.yml`, correct the header comment that says the catalogue has no `web/` folder.
 
 **Done when:** the new lints fail on the current code where the packages below say they should, and pass on a fixture that follows the rules.
@@ -122,7 +149,8 @@ the importer needs: `domain/<feature>_domain.dart` and/or
 entities, enums, failures and self-contained widgets.
 
 **Also in this package:**
-- `apps/client_app/lib/src/shell/profile_tab_screen.dart` imports only `client_profile` and `shared`: move it into `client_profile` (`profile_tab` feature). The router keeps only the path.
+- `apps/client_app/lib/src/shell/profile_tab_screen.dart` imports only `client_profile` and `shared`: move it into `client_profile` (`profile_tab` feature). The router keeps only the path. It reads `UserBloc`, so it moves with D1.
+- Done: `profile_tab` is `features/profile_tab` with `UserProfileScreen`, the `UserProfileBloc` (it now creates it; `ProfileScope` is gone) and `ProfileGuestWall`. It depends on `own_profile`, whose `OwnProfilePage` builds the page with the profile and the photo actions; `own_profile` depends on `profile_photos`, whose `ProfilePhotosHost` creates its own Bloc.
 - `apps/client_app/lib/src/session/account_state_coordinator.dart` imports only `client_profile`, `core` and `shared`: move it into `client_profile`, keeping the app actions as callbacks.
 - Mirror every move in the tests, the DI registrations, the routers and the module barrels.
 
@@ -141,8 +169,8 @@ Per Bloc (paths shortened to module/feature):
 
 | Bloc | Change |
 | --- | --- |
-| client_auth common `LegalDocumentTextCubit` | Becomes `LegalDocumentTextBloc` (event `started`, state `{StateStatus, LegalDocumentText?}`), three files; show the failure instead of a `null` text |
-| client_profile `SupportContactCubit` | Becomes `SupportContactBloc` (events `started`, `contactPressed`); `ButtonStatus contactButton` |
+| client_auth common `LegalDocumentTextCubit` | Done: `LegalDocumentTextBloc` (event `started`, state `{StateStatus, LegalDocumentText?}`), three files. Open: show the failure instead of the title only |
+| client_profile `SupportContactCubit` | Done: `SupportContactBloc` (events `started`, `contactPressed`); `ButtonStatus contactButton` |
 | `AppUpdateBloc` | `DismissAppUpdateUseCase(AppUpdate)` and `OpenStoreUseCase(AppUpdate)` decide themselves (remove the `is!` check and the `switch` at L55, L66-71); `ButtonStatus updateButton` |
 | `MaintenanceBloc` | `LoadMaintenanceUseCase` and `ResolveOutageUseCase` return `MaintenanceStatus {notice, blocking, window}`; the dismiss use case takes the notice; remove L45-77 logic and the `_load.window` reads; `ButtonStatus retryButton` |
 | `AuthCodeBloc`, `AuthPhoneBloc`, `PhoneVerificationLinkBloc` | Add `FieldState` and `ButtonStatus` (`resendButton`, `submitButton`, `confirmButton`) |
@@ -331,7 +359,7 @@ double is left outside the places D4 allows.
 
 The codebase follows `AGENTS.md` completely when:
 
-- [ ] Decisions D1 to D7 are written into `AGENTS.md`.
+- [x] Decisions D1 to D7 are written into `AGENTS.md`.
 - [ ] `dart analyze` reports nothing with the new lints enabled, and `make check`, `check_leftovers.dart`, every package's tests and `dart test test/tool` pass.
 - [ ] Every feature of every module and of `shared` is listed in `architecture.yaml`, does one job, and imports another feature only through a declared dependency's layer files.
 - [ ] No `Cubit` is left; every Bloc holds only `StateStatus`, `FieldState`, returned data and one `ButtonStatus` per button; no Bloc holds business logic.
