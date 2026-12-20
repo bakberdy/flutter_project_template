@@ -7,25 +7,20 @@ import 'package:client_test_support/src/core/sample/sample_session_refresher.dar
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:mocktail/mocktail.dart';
 
-class _MemoryTokens implements TokenStorage {
-  @override
-  Future<String?> getAccessToken() async => null;
+class _MockTokens extends Mock implements TokenStorage {}
 
-  @override
-  Future<String?> getRefreshToken() async => null;
+/// The sample data source the example replaces; never asked.
+class _MockAppConfigSource extends Mock implements AppConfigRemoteDataSource {}
 
-  @override
-  Future<bool> containsRefreshToken() async => false;
-
-  @override
-  Future<void> saveAccessToken(String token) async {}
-
-  @override
-  Future<void> saveRefreshToken(String token) async {}
-
-  @override
-  Future<void> clearTokens() async {}
+/// No user is signed in: no token is stored.
+TokenStorage _noTokens() {
+  final tokens = _MockTokens();
+  when(tokens.getAccessToken).thenAnswer((_) async => null);
+  when(tokens.getRefreshToken).thenAnswer((_) async => null);
+  when(tokens.containsRefreshToken).thenAnswer((_) async => false);
+  return tokens;
 }
 
 /// The worked example of "Connect your backend": the app configuration read
@@ -55,7 +50,7 @@ void main() {
       await request.response.close();
     });
     final factory = ApiClientFactory(
-      tokenStorage: _MemoryTokens(),
+      tokenStorage: _noTokens(),
       talker: Talker(),
       refresher: SampleSessionRefresher(),
       errors: const StatusApiErrorInterpreter(),
@@ -67,9 +62,7 @@ void main() {
         ),
         instanceName: 'publicApiClient',
       )
-      ..registerSingleton<AppConfigRemoteDataSource>(
-        _SampleStandIn(),
-      );
+      ..registerSingleton<AppConfigRemoteDataSource>(_MockAppConfigSource());
     await useHttpAppConfig(container);
   });
 
@@ -132,9 +125,3 @@ void main() {
 
 Future<AppConfigModel> _read(GetIt container) =>
     container<AppConfigRemoteDataSource>().getConfig();
-
-class _SampleStandIn implements AppConfigRemoteDataSource {
-  @override
-  Future<AppConfigModel> getConfig({bool force = false}) async =>
-      const AppConfigModel();
-}

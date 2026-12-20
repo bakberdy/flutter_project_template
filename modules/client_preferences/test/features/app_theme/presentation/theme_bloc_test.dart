@@ -83,7 +83,12 @@ void main() {
     bloc.add(const ThemeEvent.modeChanged(UserTheme.light));
     await bloc.stream.firstWhere((s) => s.status.isError);
 
-    expect(bloc.state.themeButtons[UserTheme.dark], ButtonStatus.enabled);
-    expect(bloc.state.themeButtons[UserTheme.system], ButtonStatus.enabled);
+    // The pressed row stops loading and stays the chosen one; the others
+    // can be pressed again.
+    expect(bloc.state.themeButtons, {
+      UserTheme.system: ButtonStatus.enabled,
+      UserTheme.light: ButtonStatus.disabled,
+      UserTheme.dark: ButtonStatus.enabled,
+    });
   });
 }

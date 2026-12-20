@@ -17,6 +17,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
+import '../../../../../../design_system/test/support/accessibility_guidelines.dart';
+
 PopScope<Object?> _popScope(WidgetTester tester) =>
     tester.widget<PopScope<Object?>>(
       find.byWidgetPredicate(
@@ -26,12 +28,7 @@ PopScope<Object?> _popScope(WidgetTester tester) =>
 
 class _MockStackRouter extends Mock implements StackRouter {}
 
-class _Source implements SupportContactSource {
-  String? value;
-
-  @override
-  FutureEither<String?> read() async => Right(value);
-}
+class _MockSource extends Mock implements SupportContactSource {}
 
 /// The restricted page.
 class _Restricted extends StatelessWidget {
@@ -47,11 +44,12 @@ class _Restricted extends StatelessWidget {
 void main() {
   late RecordingNavigationController navigation;
   late _MockStackRouter router;
-  late _Source source;
+  late _MockSource source;
   late FakeExternalLinkLauncher launcher;
 
   setUp(() {
-    source = _Source();
+    source = _MockSource();
+    when(source.read).thenAnswer((_) async => const Right(null));
     launcher = FakeExternalLinkLauncher();
     sl.registerFactory(
       () => SupportContactBloc(
@@ -147,7 +145,9 @@ void main() {
     });
 
     testWidgets('with a support contact the entry opens it', (tester) async {
-      source.value = 'help@example.com';
+      when(
+        source.read,
+      ).thenAnswer((_) async => const Right('help@example.com'));
       await pump(
         tester,
         restricted(const AccountRestriction(status: UserStatus.suspended)),
@@ -160,7 +160,9 @@ void main() {
     });
 
     testWidgets('a contact that cannot be opened says so', (tester) async {
-      source.value = 'help@example.com';
+      when(
+        source.read,
+      ).thenAnswer((_) async => const Right('help@example.com'));
       launcher.canOpen = false;
       await pump(
         tester,
@@ -372,5 +374,51 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  group('accessibility', () {
+    final screens = <String, Widget Function()>{
+      'AccountRestrictedScreen': () => _Restricted(
+        restriction: AccountRestriction(
+          status: UserStatus.suspended,
+          blockedUntil: DateTime(2099, 12, 12, 12),
+        ),
+      ),
+      'DeletionNoticeScreen': () =>
+          const DeletionNoticeScreen(dueOn: '2026-12-27'),
+      'AccountDeletionScreen': () =>
+          AccountDeletionScreen(dueOn: DateTime(2026, 12, 27)),
+    };
+
+    for (final MapEntry(key: name, value: screen) in screens.entries) {
+      testWidgets('$name meets the tap-target, label and contrast guidelines', (
+        tester,
+      ) async {
+        when(
+          source.read,
+        ).thenAnswer((_) async => const Right('help@example.com'));
+        await pump(tester, screen());
+        await tester.pump();
+
+        await expectAccessibilityGuidelines(tester);
+      });
+
+      testWidgets('$name reflows without clipping at 200 % text on a phone', (
+        tester,
+      ) async {
+        when(
+          source.read,
+        ).thenAnswer((_) async => const Right('help@example.com'));
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pump(tester, screen());
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

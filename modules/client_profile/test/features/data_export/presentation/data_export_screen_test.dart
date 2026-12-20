@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
+import '../../../../../design_system/test/support/accessibility_guidelines.dart';
 import '../../../../../design_system/test/support/package_assets.dart';
 import '../support/export_fixtures.dart';
 
@@ -38,10 +39,11 @@ void main() {
     WidgetTester tester,
     DataExportState state, {
     String locale = 'en',
+    Size size = const Size(600, 1800),
     DateTime? now,
   }) async {
     when(() => bloc.state).thenReturn(state);
-    tester.view.physicalSize = const Size(600, 1800);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await withClock(
@@ -200,5 +202,29 @@ void main() {
       await pump(tester, loaded(), locale: locale);
       expect(find.text(title), findsOneWidget);
     }
+  });
+
+  group('accessibility', () {
+    testWidgets('meets the tap-target, label and contrast guidelines', (
+      tester,
+    ) async {
+      await pump(tester, loaded(exportOf(DataExportStatus.ready)));
+
+      await expectAccessibilityGuidelines(tester);
+    });
+
+    testWidgets('reflows without clipping at 200 % text on a phone width', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(
+        tester,
+        loaded(exportOf(DataExportStatus.ready)),
+        size: const Size(360, 800),
+      );
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }

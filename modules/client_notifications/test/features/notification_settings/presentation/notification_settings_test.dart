@@ -6,19 +6,22 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
+import '../../../../../design_system/test/support/accessibility_guidelines.dart';
+
 SampleNotificationSettingsDataSource get _server =>
     sl<SampleNotificationSettingsDataSource>();
 
 Future<ClientNotificationsLocalizations> _l10n() =>
     ClientNotificationsLocalizations.delegate.load(const Locale('en'));
 
-Future<void> _start(WidgetTester tester) async {
+Future<void> _start(WidgetTester tester, {double textScale = 1}) async {
   final env = await ClientFakeEnvironment.create();
   addTearDown(env.dispose);
   await pumpClientRoutes(
     tester,
     routes: clientNotificationsRoutes,
     path: ClientNotificationsPaths.settings,
+    textScale: textScale,
   );
 }
 
@@ -53,5 +56,23 @@ void main() {
     await settleClient(tester);
     expect(find.text(l10n.notificationSettingsSaveFailed), findsOneWidget);
     expect(_server.updates, isEmpty);
+  });
+
+  group('accessibility', () {
+    testWidgets('meets the tap-target, label and contrast guidelines', (
+      tester,
+    ) async {
+      await _start(tester);
+
+      await expectAccessibilityGuidelines(tester);
+    });
+
+    testWidgets('reflows without clipping at 200 % text on a phone width', (
+      tester,
+    ) async {
+      await _start(tester, textScale: 2);
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }

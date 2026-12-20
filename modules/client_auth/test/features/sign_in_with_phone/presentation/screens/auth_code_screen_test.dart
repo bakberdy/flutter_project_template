@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
+import '../../../../../../design_system/test/support/accessibility_guidelines.dart';
 import '../../../../../../design_system/test/support/package_assets.dart';
 import '../../../../support/auth_harness.dart';
 
@@ -296,5 +297,29 @@ void main() {
     await enterCode(tester, '000000');
 
     expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+  });
+
+  group('sign-in code step accessibility', () {
+    testWidgets('AuthCodeScreen meets the accessibility guidelines', (
+      tester,
+    ) async {
+      await pumpCode(tester);
+
+      await expectAccessibilityGuidelines(tester);
+    });
+
+    testWidgets(
+      'AuthCodeScreen reflows at 200 % text on a phone width',
+      (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpCode(tester);
+
+        tester.view.physicalSize = Size(360, tester.view.physicalSize.height);
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
@@ -136,6 +138,24 @@ void main() {
     expect(bloc.state.outcome, const PhotoOutcome.removed());
     expect(bloc.state.removeButton, ButtonStatus.enabled);
   });
+
+  test(
+    'Remove loads while it runs, with Change off, then both are enabled',
+    () async {
+      final pending = Completer<Either<Failure, Unit>>();
+      when(() => remove(any())).thenAnswer((_) => pending.future);
+
+      bloc.add(const ProfilePhotosEvent.removeRequested());
+      await settle();
+      expect(bloc.state.removeButton, ButtonStatus.loading);
+      expect(bloc.state.changeButton, ButtonStatus.disabled);
+
+      pending.complete(const Left(NoConnectionFailure(source: 't')));
+      await settle();
+      expect(bloc.state.removeButton, ButtonStatus.enabled);
+      expect(bloc.state.changeButton, ButtonStatus.enabled);
+    },
+  );
 
   test('a failed removal brings the photo back', () async {
     when(() => remove(any())).thenAnswer(

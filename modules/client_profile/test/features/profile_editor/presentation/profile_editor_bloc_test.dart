@@ -122,6 +122,26 @@ void main() {
     verify(() => save(edited)).called(1);
   });
 
+  test(
+    'Save loads while it runs and is enabled again after a failure',
+    () async {
+      await opened();
+      bloc.add(const ProfileEditorEvent.nameChanged('Aida'));
+      await settle();
+      final pending = Completer<Either<Failure, EditableProfile>>();
+      when(() => save(any())).thenAnswer((_) => pending.future);
+
+      bloc.add(const ProfileEditorEvent.saved());
+      await settle();
+      expect(bloc.state.saveButton, ButtonStatus.loading);
+
+      pending.complete(const Left(NoConnectionFailure(source: 't')));
+      await settle();
+      expect(bloc.state.saveButton, ButtonStatus.enabled);
+      expect(bloc.state.status, isA<ErrorStateStatus>());
+    },
+  );
+
   test('an invalid name fails the save and keeps the draft', () async {
     await opened();
     bloc.add(const ProfileEditorEvent.nameChanged('A'));

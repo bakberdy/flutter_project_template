@@ -165,4 +165,51 @@ void main() {
     expect(bloc.state.retryButton, ButtonStatus.enabled);
     expect(bloc.state.loadStatus, isA<SuccessStateStatus>());
   });
+
+  test(
+    'Request loads while it runs and is enabled again after a failure',
+    () async {
+      await opened();
+      final pending = Completer<Either<Failure, DataExport>>();
+      when(() => request(any())).thenAnswer((_) => pending.future);
+
+      bloc.add(const DataExportEvent.requested());
+      await settle();
+      expect(bloc.state.requestButton, ButtonStatus.loading);
+
+      pending.complete(const Left(NoConnectionFailure(source: 't')));
+      await settle();
+      expect(bloc.state.requestButton, ButtonStatus.enabled);
+    },
+  );
+
+  group('Refresh', () {
+    test('loads while it runs and shows the export when done', () async {
+      await opened();
+      final pending = Completer<Either<Failure, DataExport?>>();
+      when(() => load(any())).thenAnswer((_) => pending.future);
+
+      bloc.add(const DataExportEvent.refreshed());
+      await settle();
+      expect(bloc.state.refreshButton, ButtonStatus.loading);
+
+      pending.complete(Right(exportOf(DataExportStatus.ready)));
+      await settle();
+      expect(bloc.state.refreshButton, ButtonStatus.enabled);
+      expect(bloc.state.export?.status, DataExportStatus.ready);
+    });
+
+    test('is enabled again after a failure, which is reported', () async {
+      await opened();
+      when(
+        () => load(any()),
+      ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
+
+      bloc.add(const DataExportEvent.refreshed());
+      await settle();
+
+      expect(bloc.state.refreshButton, ButtonStatus.enabled);
+      expect(bloc.state.failureSerial, 1);
+    });
+  });
 }

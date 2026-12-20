@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
+import '../../../../../../../design_system/test/support/accessibility_guidelines.dart';
 import '../../../../../../../design_system/test/support/package_assets.dart';
 
 class MockStackRouter extends Mock implements StackRouter {}
@@ -218,13 +219,8 @@ void main() {
   });
 
   testWidgets('meets the accessibility guidelines', (tester) async {
-    final handle = tester.ensureSemantics();
     await pumpWall(tester, showBackBar: true);
 
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
-    handle.dispose();
+    await expectAccessibilityGuidelines(tester);
   });
 }

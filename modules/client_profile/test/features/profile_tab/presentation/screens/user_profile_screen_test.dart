@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
+import '../../../../../../design_system/test/support/accessibility_guidelines.dart';
 import '../../../../../../design_system/test/support/package_assets.dart';
 
 class _MockUserProfileBloc extends Mock implements UserProfileBloc {}
@@ -64,6 +65,7 @@ Future<ClientTestRouter> _pumpTab(
   WidgetTester tester, {
   OwnProfileBloc? own,
   Size size = const Size(600, 3000),
+  double textScale = 1,
   Future<void> Function()? registerDi,
 }) async {
   final env = await ClientFakeEnvironment.create();
@@ -91,6 +93,7 @@ Future<ClientTestRouter> _pumpTab(
   final shell = await pumpClientRoutes(
     tester,
     size: size,
+    textScale: textScale,
     path: '/profile-tab',
     routes: [
       NamedRouteDef(
@@ -211,6 +214,26 @@ void main() {
 
       verify(() => useCase(any())).called(1);
       expect(find.text('Aida Nur'), findsOneWidget);
+    });
+  });
+
+  group('accessibility', () {
+    testWidgets('meets the tap-target, label and contrast guidelines', (
+      tester,
+    ) async {
+      await _pumpTab(tester);
+      await tester.pumpAndSettle();
+
+      await expectAccessibilityGuidelines(tester);
+    });
+
+    testWidgets('reflows without clipping at 200 % text on a phone width', (
+      tester,
+    ) async {
+      await _pumpTab(tester, size: const Size(360, 800), textScale: 2);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
     });
   });
 }

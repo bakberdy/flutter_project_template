@@ -12,10 +12,20 @@ class HomeTabScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MainTabTickerMode(
     child: SafeArea(
-      child: DsStateView(
-        title: context.l10n.homeTitle,
-        description: context.l10n.homeDescription,
-        illustration: StatusIllustration.empty,
+      // Scrolls when large text makes the view taller than the tab.
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: DsStateView(
+                title: context.l10n.homeTitle,
+                description: context.l10n.homeDescription,
+                illustration: StatusIllustration.empty,
+              ),
+            ),
+          ),
+        ),
       ),
     ),
   );

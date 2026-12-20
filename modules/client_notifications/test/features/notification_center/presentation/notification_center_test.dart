@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
+import '../../../../../design_system/test/support/accessibility_guidelines.dart';
 import '../../../support/notification_center_host.dart';
 
 SampleNotificationDataSource get _server => sl<SampleNotificationDataSource>();
@@ -136,5 +137,23 @@ void main() {
       textScale: 2,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  group('accessibility', () {
+    testWidgets('meets the tap-target, label and contrast guidelines', (
+      tester,
+    ) async {
+      await _start(tester);
+
+      await expectAccessibilityGuidelines(tester);
+    });
+
+    testWidgets('reflows without clipping at 200 % text on a phone width', (
+      tester,
+    ) async {
+      await _start(tester, textScale: 2);
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }

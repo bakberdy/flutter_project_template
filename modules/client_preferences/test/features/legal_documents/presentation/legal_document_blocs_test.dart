@@ -62,6 +62,20 @@ void main() {
       expect(bloc.state.list, isNotNull);
       await bloc.close();
     });
+
+    test('a Retry that fails again gives the button back', () async {
+      when(() => load(any())).thenAnswer((_) async => const Left(_failure));
+      final bloc = LegalDocumentsBloc(load)
+        ..add(const LegalDocumentsEvent.started(languageCode: 'en'));
+      await bloc.stream.firstWhere((s) => s.status.isError);
+
+      bloc.add(const LegalDocumentsEvent.retried(languageCode: 'en'));
+      await bloc.stream.firstWhere((s) => s.retryButton.isLoading);
+      await bloc.stream.firstWhere((s) => !s.retryButton.isLoading);
+      expect(bloc.state.retryButton, ButtonStatus.enabled);
+      expect(bloc.state.status.isError, isTrue);
+      await bloc.close();
+    });
   });
 
   group('LegalDocumentBloc', () {
@@ -90,6 +104,24 @@ void main() {
       await bloc.stream.firstWhere((s) => s.status.isSuccess);
       expect(bloc.state.retryButton, ButtonStatus.enabled);
       expect(bloc.state.details, _details('en'));
+      await bloc.close();
+    });
+
+    test('a Retry that fails again gives the button back', () async {
+      when(() => load(any())).thenAnswer((_) async => const Left(_failure));
+      final bloc = LegalDocumentBloc(load)
+        ..add(
+          const LegalDocumentEvent.started(code: 'terms', languageCode: 'en'),
+        );
+      await bloc.stream.firstWhere((s) => s.status.isError);
+
+      bloc.add(
+        const LegalDocumentEvent.retried(code: 'terms', languageCode: 'en'),
+      );
+      await bloc.stream.firstWhere((s) => s.retryButton.isLoading);
+      await bloc.stream.firstWhere((s) => !s.retryButton.isLoading);
+      expect(bloc.state.retryButton, ButtonStatus.enabled);
+      expect(bloc.state.status.isError, isTrue);
       await bloc.close();
     });
 

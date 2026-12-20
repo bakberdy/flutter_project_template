@@ -68,6 +68,24 @@ void main() {
     expect(bloc.state.consents, [_consent]);
   });
 
+  test('a Retry that fails again gives the button back', () async {
+    when(() => load(any())).thenAnswer(
+      (_) async => const Left(NoConnectionFailure(source: 'test')),
+    );
+    bloc.add(const SettingsEvent.started(languageCode: 'en'));
+    await bloc.stream.firstWhere((s) => s.loadStatus.isError);
+
+    final pending = Completer<Either<Failure, List<Consent>>>();
+    when(() => load(any())).thenAnswer((_) => pending.future);
+    bloc.add(const SettingsEvent.retried(languageCode: 'en'));
+    await bloc.stream.firstWhere((s) => s.retryButton.isLoading);
+
+    pending.complete(const Left(NoConnectionFailure(source: 'test')));
+    await bloc.stream.firstWhere((s) => !s.retryButton.isLoading);
+    expect(bloc.state.retryButton, ButtonStatus.enabled);
+    expect(bloc.state.loadStatus.isError, isTrue);
+  });
+
   test('a change shows the list the use case returns', () async {
     when(() => load(any())).thenAnswer((_) async => const Right([_consent]));
     const granted = Consent(

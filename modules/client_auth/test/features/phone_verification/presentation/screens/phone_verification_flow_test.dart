@@ -22,6 +22,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
+import '../../../../../../design_system/test/support/accessibility_guidelines.dart';
 import '../../../../../../design_system/test/support/package_assets.dart';
 import '../../../../support/auth_harness.dart';
 import '../../../../support/phone_verification_harness.dart';
@@ -379,5 +380,102 @@ void main() {
       expect(await result, isFalse);
       expect(refreshedUser(harness), isFalse);
     });
+  });
+
+  group('phone verification accessibility', () {
+    testWidgets(
+      'PhoneVerificationPhoneScreen meets the accessibility guidelines',
+      (tester) async {
+        await harness.pump(tester);
+        unawaited(harness.gate.ensureVerified());
+        await tester.pumpAndSettle();
+
+        await expectAccessibilityGuidelines(tester);
+      },
+    );
+
+    testWidgets(
+      'PhoneVerificationPhoneScreen reflows at 200 % text on a phone width',
+      (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await harness.pump(tester);
+        unawaited(harness.gate.ensureVerified());
+        await tester.pumpAndSettle();
+
+        tester.view.physicalSize = Size(360, tester.view.physicalSize.height);
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'PhoneVerificationCodeScreen meets the accessibility guidelines',
+      (tester) async {
+        answerRequest();
+        await harness.pump(tester);
+        unawaited(harness.gate.ensureVerified());
+        await tester.pumpAndSettle();
+        await enterNumber(tester);
+
+        await expectAccessibilityGuidelines(tester);
+      },
+    );
+
+    testWidgets(
+      'PhoneVerificationCodeScreen reflows at 200 % text on a phone width',
+      (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        answerRequest();
+        await harness.pump(tester);
+        unawaited(harness.gate.ensureVerified());
+        await tester.pumpAndSettle();
+        await enterNumber(tester);
+
+        tester.view.physicalSize = Size(360, tester.view.physicalSize.height);
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'PhoneVerificationLinkScreen meets the accessibility guidelines',
+      (tester) async {
+        answerRequest();
+        answerVerify(Right(link));
+        await harness.pump(tester);
+        unawaited(harness.gate.ensureVerified());
+        await tester.pumpAndSettle();
+        await enterNumber(tester);
+        await enterCode(tester, '000000');
+        await tester.pumpAndSettle();
+
+        await expectAccessibilityGuidelines(tester);
+      },
+    );
+
+    testWidgets(
+      'PhoneVerificationLinkScreen reflows at 200 % text on a phone width',
+      (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        answerRequest();
+        answerVerify(Right(link));
+        await harness.pump(tester);
+        unawaited(harness.gate.ensureVerified());
+        await tester.pumpAndSettle();
+        await enterNumber(tester);
+        await enterCode(tester, '000000');
+        await tester.pumpAndSettle();
+
+        tester.view.physicalSize = Size(360, tester.view.physicalSize.height);
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

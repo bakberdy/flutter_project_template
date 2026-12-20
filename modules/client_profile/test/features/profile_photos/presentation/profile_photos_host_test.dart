@@ -21,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
+import '../../../../../design_system/test/support/accessibility_guidelines.dart';
 import '../../../../../design_system/test/support/package_assets.dart';
 
 class _MockBloc extends Mock implements ProfilePhotosBloc {}
@@ -62,8 +63,11 @@ void main() {
     await states.close();
   });
 
-  Future<void> pump(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(600, 1600);
+  Future<void> pump(
+    WidgetTester tester, {
+    Size size = const Size(600, 1600),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final router = RootStackRouter.build(
@@ -286,5 +290,39 @@ void main() {
     await tester.tap(find.text('Dismiss'));
     await tester.pumpAndSettle();
     expect(find.byType(PhotoAccessDeniedScreen), findsNothing);
+  });
+
+  group('PhotoAccessDeniedScreen accessibility', () {
+    Future<void> showDenied(WidgetTester tester) async {
+      await emit(
+        tester,
+        const ProfilePhotosState(
+          outcome: PhotoOutcome.accessDenied(),
+          outcomeSerial: 1,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PhotoAccessDeniedScreen), findsOneWidget);
+    }
+
+    testWidgets('meets the tap-target, label and contrast guidelines', (
+      tester,
+    ) async {
+      await pump(tester);
+      await showDenied(tester);
+
+      await expectAccessibilityGuidelines(tester);
+    });
+
+    testWidgets('reflows without clipping at 200 % text on a phone width', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(tester, size: const Size(360, 800));
+      await showDenied(tester);
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }

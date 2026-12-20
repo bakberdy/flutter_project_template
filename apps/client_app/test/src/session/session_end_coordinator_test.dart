@@ -30,17 +30,22 @@ import '../../support/route_stack.dart';
 
 /// Asks the test server, which refuses everything: the refresh fails and the
 /// session ends.
-class _ServerSessionRefresher implements SessionRefresher {
-  const _ServerSessionRefresher();
+class _MockSessionRefresher extends Mock implements SessionRefresher {}
 
-  @override
-  Future<RefreshedSession> refresh({
-    required Dio dio,
-    required String refreshToken,
-  }) async {
+/// A refresher that asks the test server, which refuses every request.
+SessionRefresher _serverSessionRefresher() {
+  final refresher = _MockSessionRefresher();
+  when(
+    () => refresher.refresh(
+      dio: any(named: 'dio'),
+      refreshToken: any(named: 'refreshToken'),
+    ),
+  ).thenAnswer((invocation) async {
+    final dio = invocation.namedArguments[#dio] as Dio;
     await dio.post<void>('/session/refresh');
     throw StateError('The test server refuses every request');
-  }
+  });
+  return refresher;
 }
 
 class _MockWatchUser extends Mock implements WatchCurrentUserUseCase {}
@@ -49,16 +54,14 @@ class _MockRefreshUser extends Mock implements RefreshCurrentUserUseCase {}
 
 class _MockLogOut extends Mock implements LogOutUseCase {}
 
-class _StateUserReader implements CurrentUserReader {
-  _StateUserReader(this._state);
+class _MockUserReader extends Mock implements CurrentUserReader {}
 
-  final CurrentUserState Function() _state;
-
-  @override
-  String? get userId => _state().user?.id;
-
-  @override
-  String? get displayName => _state().user?.displayName;
+/// A reader of the user in [state], whatever it is when asked.
+CurrentUserReader _stateUserReader(CurrentUserState Function() state) {
+  final reader = _MockUserReader();
+  when(() => reader.userId).thenAnswer((_) => state().user?.id);
+  when(() => reader.displayName).thenAnswer((_) => state().user?.displayName);
+  return reader;
 }
 
 class _MockPendingWriter extends Mock implements PendingIntentWriter {}
@@ -91,6 +94,8 @@ final _signedIn = _signedInAs('user-1');
 final _otherUser = _signedIn.loaded(_signedInAs('user-2').user);
 
 void main() {
+  setUpAll(() => registerFallbackValue(Dio()));
+
   usePackageAssets();
 
   late _MockWatchUser watchUser;
@@ -205,7 +210,7 @@ void main() {
     factory = ApiClientFactory(
       tokenStorage: tokenStorage,
       talker: Talker(),
-      refresher: const _ServerSessionRefresher(),
+      refresher: _serverSessionRefresher(),
       errors: const SampleApiErrorInterpreter(),
     );
     coordinator = SessionEndCoordinator(
@@ -222,7 +227,7 @@ void main() {
       MultiRepositoryProvider(
         providers: [
           RepositoryProvider<CurrentUserReader>.value(
-            value: _StateUserReader(() => userState),
+            value: _stateUserReader(() => userState),
           ),
           RepositoryProvider<PendingIntentWriter>.value(value: pendingWriter),
           RepositoryProvider.value(value: pendingTabs),

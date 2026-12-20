@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../../../design_system/test/support/accessibility_guidelines.dart';
 import '../../../../../../design_system/test/support/package_assets.dart';
 import '../../../../support/auth_harness.dart';
 import '../../../../support/keyboard.dart';
@@ -245,6 +246,30 @@ void main() {
 
     expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     expect(find.text('Backend message'), findsNothing);
+  });
+
+  group('sign-in phone step accessibility', () {
+    testWidgets('AuthPhoneScreen meets the accessibility guidelines', (
+      tester,
+    ) async {
+      await harness.pump(tester);
+
+      await expectAccessibilityGuidelines(tester);
+    });
+
+    testWidgets(
+      'AuthPhoneScreen reflows at 200 % text on a phone width',
+      (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await harness.pump(tester);
+
+        tester.view.physicalSize = Size(360, tester.view.physicalSize.height);
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
 

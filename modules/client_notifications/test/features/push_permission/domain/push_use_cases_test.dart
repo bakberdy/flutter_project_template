@@ -25,70 +25,9 @@ class _MockTokens extends Mock implements PushTokenRepository {}
 
 class _MockNotifications extends Mock implements NotificationReadState {}
 
-class _FakeGateway implements PushGateway {
-  PushPermission current = PushPermission.notAsked;
-  PushPermission answer = PushPermission.granted;
-  String? deviceToken = 'device-token-0001';
-  PushMessage? initial;
-  final opened = StreamController<Either<Failure, PushMessage>>();
-  int requests = 0;
+class _MockGateway extends Mock implements PushGateway {}
 
-  @override
-  FutureEither<PushPermission> permission() async => Right(current);
-
-  @override
-  FutureEither<PushPermission> requestPermission() async {
-    requests++;
-    return Right(current = answer);
-  }
-
-  @override
-  FutureEither<String?> token() async => Right(deviceToken);
-
-  @override
-  FutureEither<Unit> deleteToken() async {
-    deviceToken = null;
-    return const Right(unit);
-  }
-
-  @override
-  StreamEither<String> get tokenRefreshes => const Stream.empty();
-
-  @override
-  StreamEither<PushMessage> get foregroundMessages => const Stream.empty();
-
-  @override
-  StreamEither<PushMessage> get openedMessages => opened.stream;
-
-  @override
-  FutureEither<PushMessage?> initialMessage() async => Right(initial);
-
-  @override
-  FutureEither<Unit> openSettings() async => const Right(unit);
-}
-
-class _MemoryStore implements PushPromptStore {
-  bool explained = false;
-  bool dismissed = false;
-
-  @override
-  FutureEither<bool> explanationShown() async => Right(explained);
-
-  @override
-  FutureEither<Unit> markExplanationShown() async {
-    explained = true;
-    return const Right(unit);
-  }
-
-  @override
-  FutureEither<bool> deniedBannerDismissed() async => Right(dismissed);
-
-  @override
-  FutureEither<Unit> markDeniedBannerDismissed() async {
-    dismissed = true;
-    return const Right(unit);
-  }
-}
+class _MockStore extends Mock implements PushPromptStore {}
 
 const _settingsTarget = NotificationTarget(
   type: NotificationTarget.notificationSettings,
@@ -101,15 +40,61 @@ PushMessage _push(String id, [NotificationTarget? target]) => PushMessage(
 );
 
 void main() {
-  late _FakeGateway gateway;
-  late _MemoryStore store;
+  late _MockGateway gateway;
+  late _MockStore store;
   late _MockTokens tokens;
+  // The OS permission now, and what its dialog answers.
+  late PushPermission current;
+  late PushPermission answer;
+  late PushMessage? initial;
+  late StreamController<Either<Failure, PushMessage>> taps;
+  // What the prompt store holds.
+  late bool explained;
+  late bool dismissed;
 
   setUpAll(() => registerFallbackValue(PushPermission.granted));
 
   setUp(() {
-    gateway = _FakeGateway();
-    store = _MemoryStore();
+    current = PushPermission.notAsked;
+    answer = PushPermission.granted;
+    initial = null;
+    taps = StreamController<Either<Failure, PushMessage>>();
+    // Unawaited: a stream nobody listened to never reports its close.
+    addTearDown(() => unawaited(taps.close()));
+    explained = false;
+    dismissed = false;
+
+    gateway = _MockGateway();
+    when(gateway.permission).thenAnswer((_) async => Right(current));
+    when(
+      gateway.requestPermission,
+    ).thenAnswer((_) async => Right(current = answer));
+    when(
+      gateway.token,
+    ).thenAnswer((_) async => const Right('device-token-0001'));
+    when(gateway.initialMessage).thenAnswer((_) async => Right(initial));
+    when(() => gateway.openedMessages).thenAnswer((_) => taps.stream);
+    when(
+      () => gateway.tokenRefreshes,
+    ).thenAnswer((_) => const Stream.empty());
+    when(
+      () => gateway.foregroundMessages,
+    ).thenAnswer((_) => const Stream.empty());
+
+    store = _MockStore();
+    when(store.explanationShown).thenAnswer((_) async => Right(explained));
+    when(store.markExplanationShown).thenAnswer((_) async {
+      explained = true;
+      return const Right(unit);
+    });
+    when(
+      store.deniedBannerDismissed,
+    ).thenAnswer((_) async => Right(dismissed));
+    when(store.markDeniedBannerDismissed).thenAnswer((_) async {
+      dismissed = true;
+      return const Right(unit);
+    });
+
     tokens = _MockTokens();
     when(
       () => tokens.register(
@@ -124,19 +109,19 @@ void main() {
 
     test('explains once before the user was ever asked', () async {
       expect(await prompt(), PushPrompt.explain);
-      store.explained = true;
+      explained = true;
       expect(await prompt(), PushPrompt.none);
     });
 
     test('shows the denied banner until it is closed', () async {
-      gateway.current = PushPermission.denied;
+      current = PushPermission.denied;
       expect(await prompt(), PushPrompt.denied);
-      store.dismissed = true;
+      dismissed = true;
       expect(await prompt(), PushPrompt.none);
     });
 
     test('shows nothing while push is allowed', () async {
-      gateway.current = PushPermission.provisional;
+      current = PushPermission.provisional;
       expect(await prompt(), PushPrompt.none);
     });
   });
@@ -150,8 +135,8 @@ void main() {
 
     test('asks the OS, registers the token and shows nothing more', () async {
       expect(await enable()(), PushPrompt.none);
-      expect(gateway.requests, 1);
-      expect(store.explained, isTrue);
+      verify(gateway.requestPermission).called(1);
+      expect(explained, isTrue);
       verify(
         () => tokens.register(
           token: 'device-token-0001',
@@ -162,7 +147,7 @@ void main() {
 
     test('a refusal still registers the device and turns to the denied '
         'banner', () async {
-      gateway.answer = PushPermission.denied;
+      answer = PushPermission.denied;
 
       expect(await enable()(), PushPrompt.denied);
       verify(
@@ -191,7 +176,7 @@ void main() {
     });
 
     test('registers a rotated token with the current permission', () async {
-      gateway.current = PushPermission.granted;
+      current = PushPermission.granted;
 
       final result = await SyncPushTokenUseCase(
         gateway,
@@ -222,7 +207,7 @@ void main() {
 
     test('opens the push that started the app, then later taps, marking '
         'them read', () async {
-      gateway.initial = _push(
+      initial = _push(
         'n-1',
         _settingsTarget,
       );
@@ -239,7 +224,7 @@ void main() {
                 (r) => r.fold((_) {}, opened.add),
               );
 
-      gateway.opened.add(
+      taps.add(
         Right(
           _push(
             'n-2',
@@ -274,7 +259,7 @@ void main() {
                 (r) => r.fold((_) {}, opened.add),
               );
 
-      gateway.opened
+      taps
         ..add(
           Right(
             _push(
