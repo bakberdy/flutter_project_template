@@ -30,6 +30,7 @@
             "cwd": "apps/widgetbook",
             "request": "launch",
             "type": "dart",
+            "deviceId": "chrome",
             "toolArgs": [
                 "--dart-define-from-file=../../config/brand/brand.development.json"
             ]

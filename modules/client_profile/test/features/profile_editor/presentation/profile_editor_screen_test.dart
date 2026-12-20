@@ -119,6 +119,39 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('The name must be at least 2 characters'), findsOneWidget);
+    // The field with the error takes the focus, so the keyboard opens on it
+    // and a screen reader reads the error.
+    await tester.pump();
+    expect(
+      tester
+          .widget<TextField>(
+            find.descendant(
+              of: field('Name'),
+              matching: find.byType(TextField),
+            ),
+          )
+          .focusNode
+          ?.hasFocus,
+      isTrue,
+    );
+  });
+
+  testWidgets('Done on the keyboard saves like the Done button', (
+    tester,
+  ) async {
+    when(() => save(any())).thenAnswer(
+      (_) async => const Left(
+        DisplayNameTooShortFailure(minLength: 2, source: 't'),
+      ),
+    );
+    await pump(tester);
+
+    await tester.enterText(field('Name'), 'A');
+    await tester.pump();
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(find.text('The name must be at least 2 characters'), findsOneWidget);
   });
 
   testWidgets('leaving with unsaved changes asks; keep editing stays', (

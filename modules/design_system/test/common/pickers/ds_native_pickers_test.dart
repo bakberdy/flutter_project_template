@@ -2,11 +2,48 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoDatePicker, CupertinoDatePickerMode;
 import 'package:design_system/design_system.dart';
 import 'package:design_system/src/common/pickers/internal/ds_cupertino_picker_sheet.dart';
+import 'package:design_system/src/common/pickers/internal/native/messages.g.dart';
+import 'package:design_system/src/common/pickers/internal/native/native_pickers.dart';
 import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'picker_harness.dart';
+
+/// A host that answers like the operating system and records the request.
+class _SystemPickers extends NativePickersHostApi {
+  NativePickerStyle? style;
+  NativeDay? first;
+  NativeDay? initial;
+  NativeTime? time;
+  int? minuteInterval;
+
+  @override
+  Future<NativeDay?> pickDate(
+    NativePickerStyle style,
+    NativeDay first,
+    NativeDay last,
+    NativeDay? initial,
+  ) async {
+    this.style = style;
+    this.first = first;
+    this.initial = initial;
+    return NativeDay(year: 2026, month: 10, day: 20);
+  }
+
+  @override
+  Future<NativeTime?> pickTime(
+    NativePickerStyle style,
+    NativeTime initial,
+    int minuteInterval,
+    bool use24Hour,
+  ) async {
+    this.style = style;
+    time = initial;
+    this.minuteInterval = minuteInterval;
+    return NativeTime(hour: 9, minute: 47);
+  }
+}
 
 void main() {
   Future<void> open(
@@ -19,25 +56,32 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('Android: the Material dialogs', () {
-    testWidgets('DatePicker: the date dialog, confirm returns the day', (
+  group('Android: the design system pickers', () {
+    testWidgets('DatePicker: the design system sheet, no system picker', (
       tester,
     ) async {
+      final host = _SystemPickers();
       DateTime? result;
-      await open(tester, (context) async {
-        result = await DsDatePicker.show(
-          context,
-          confirmLabel: 'Done',
-          title: 'Birthday',
-          firstDate: pickerFirst,
-          lastDate: pickerLast,
-          initialDate: DateTime(2026, 10, 14),
-          currentDate: pickerToday,
-        );
-      });
-      expect(find.byType(DatePickerDialog), findsOneWidget);
-      expect(find.byType(DsBottomSheet<DateTime>), findsNothing);
-      expect(find.text('Birthday'), findsOneWidget);
+      await pumpPickerApp(
+        tester,
+        open: (context) async {
+          result = await DsDatePicker.show(
+            context,
+            confirmLabel: 'Done',
+            title: 'Birthday',
+            firstDate: pickerFirst,
+            lastDate: pickerLast,
+            initialDate: DateTime(2026, 10, 14),
+            currentDate: pickerToday,
+          );
+        },
+      );
+      NativePickers.useHostApi(host);
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DsBottomSheet<DateTime>), findsOneWidget);
+      expect(find.byType(DatePickerDialog), findsNothing);
+      expect(host.style, isNull);
       await tester.tap(find.text('20'));
       await tester.pump();
       await tester.tap(find.text('Done'));
@@ -45,61 +89,39 @@ void main() {
       expect(result, DateTime(2026, 10, 20));
     });
 
-    testWidgets('TimePicker: the time dialog; the minute steps down', (
+    testWidgets('TimePicker: the design system sheet, no system picker', (
       tester,
     ) async {
-      TimeOfDay? result;
-      await open(tester, (context) async {
-        result = await DsTimePicker.show(
+      final host = _SystemPickers();
+      await pumpPickerApp(
+        tester,
+        open: (context) => DsTimePicker.show(
           context,
           confirmLabel: 'Done',
-          initialTime: const TimeOfDay(hour: 9, minute: 7),
+          initialTime: const TimeOfDay(hour: 9, minute: 5),
           minuteStep: 5,
-        );
-      });
-      expect(find.byType(TimePickerDialog), findsOneWidget);
-      await tester.tap(find.text('Done'));
+        ),
+      );
+      NativePickers.useHostApi(host);
+      await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      expect(result, const TimeOfDay(hour: 9, minute: 5));
+      expect(find.byType(DsBottomSheet<TimeOfDay>), findsOneWidget);
+      expect(find.byType(TimePickerDialog), findsNothing);
+      expect(host.style, isNull);
     });
 
-    testWidgets('DateRangePicker: the range dialog; Cancel returns null', (
-      tester,
-    ) async {
-      var closed = false;
-      DateTimeRange? result;
+    testWidgets('DateRangePicker: the design system sheet', (tester) async {
       await open(tester, (context) async {
-        result = await DsDateRangePicker.show(
+        await DsDateRangePicker.show(
           context,
           applyLabel: 'Apply',
           cancelLabel: 'Cancel',
           firstDate: pickerFirst,
           lastDate: pickerLast,
-          currentDate: pickerToday,
-        );
-        closed = true;
-        // The test font is wider than any real one: the headline of the
-        // full-screen dialog needs more than a phone width.
-      }, width: 600);
-      expect(find.byType(DateRangePickerDialog), findsOneWidget);
-      await tester.tap(find.byType(CloseButton));
-      await tester.pumpAndSettle();
-      expect(closed, isTrue);
-      expect(result, isNull);
-    });
-
-    testWidgets('designSystem keeps the design system sheet', (tester) async {
-      await open(tester, (context) async {
-        await DsDatePicker.show(
-          context,
-          confirmLabel: 'Done',
-          firstDate: pickerFirst,
-          lastDate: pickerLast,
-          style: DsPickerStyle.designSystem,
         );
       });
-      expect(find.byType(DsBottomSheet<DateTime>), findsOneWidget);
-      expect(find.byType(DatePickerDialog), findsNothing);
+      expect(find.byType(DsBottomSheet<DateTimeRange>), findsOneWidget);
+      expect(find.byType(DateRangePickerDialog), findsNothing);
     });
   });
 
@@ -230,6 +252,88 @@ void main() {
       );
       final done = tester.widget<Text>(find.text('Done'));
       expect(done.style?.color, context.dsColors.primary);
+    }, variant: iOS);
+  });
+
+  group('iOS: the system pickers', () {
+    final iOS = TargetPlatformVariant.only(TargetPlatform.iOS);
+
+    testWidgets(
+      'DatePicker: the operating system draws it, no Flutter dialog',
+      (
+        tester,
+      ) async {
+        DateTime? result;
+        await pumpPickerApp(
+          tester,
+          open: (context) async {
+            result = await DsDatePicker.show(
+              context,
+              confirmLabel: 'Done',
+              title: 'Birthday',
+              firstDate: pickerFirst,
+              lastDate: pickerLast,
+              initialDate: DateTime(2026, 10, 14),
+            );
+          },
+        );
+        final host = _SystemPickers();
+        NativePickers.useHostApi(host);
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        expect(find.byType(DatePickerDialog), findsNothing);
+        expect(find.byType(DsBottomSheet<DateTime>), findsNothing);
+        expect(result, DateTime(2026, 10, 20));
+        expect(host.style?.confirmLabel, 'Done');
+        expect(host.style?.title, 'Birthday');
+        expect(host.first?.year, 2026);
+        expect(host.initial?.day, 14);
+      },
+      variant: iOS,
+    );
+
+    testWidgets('TimePicker: snaps the system answer to the minute step', (
+      tester,
+    ) async {
+      TimeOfDay? result;
+      await pumpPickerApp(
+        tester,
+        open: (context) async {
+          result = await DsTimePicker.show(
+            context,
+            confirmLabel: 'Done',
+            minuteStep: 5,
+            initialTime: const TimeOfDay(hour: 8, minute: 30),
+          );
+        },
+      );
+      final host = _SystemPickers();
+      NativePickers.useHostApi(host);
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsNothing);
+      expect(result, const TimeOfDay(hour: 9, minute: 45));
+      expect(host.minuteInterval, 5);
+    }, variant: iOS);
+
+    testWidgets('a day predicate keeps the Flutter wheels', (tester) async {
+      final host = _SystemPickers();
+      await pumpPickerApp(
+        tester,
+        open: (context) => DsDatePicker.show(
+          context,
+          confirmLabel: 'Done',
+          firstDate: pickerFirst,
+          lastDate: pickerLast,
+          initialDate: DateTime(2026, 10, 14),
+          selectableDayPredicate: (day) => day.weekday != DateTime.sunday,
+        ),
+      );
+      NativePickers.useHostApi(host);
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DsCupertinoPickerSheet), findsOneWidget);
+      expect(host.style, isNull);
     }, variant: iOS);
   });
 }

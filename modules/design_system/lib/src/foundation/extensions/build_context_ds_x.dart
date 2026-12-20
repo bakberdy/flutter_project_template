@@ -12,6 +12,13 @@ extension BuildContextDsX on BuildContext {
 
   TextTheme get dsText => Theme.of(this).textTheme;
 
+  /// Whether the theme is light or dark.
+  Brightness get dsBrightness => Theme.of(this).brightness;
+
+  /// The platform whose look the theme asks for: the host platform, unless
+  /// the catalogue (a device frame) or a test overrides it.
+  TargetPlatform get dsPlatform => Theme.of(this).platform;
+
   DsEmphasizedTextTheme get dsTextEmphasized =>
       _dsExtension('DsEmphasizedTextTheme');
 

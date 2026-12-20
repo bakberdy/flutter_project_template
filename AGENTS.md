@@ -10,12 +10,14 @@ code. [`docs/README.md`](docs/README.md) indexes the guides.
 
 Executable targets live in `apps/client_app` and `apps/widgetbook`; reusable
 packages live under `modules/` and `packages/`. `apps/widgetbook` (package
-`design_system_widgetbook`) is the catalogue of the design system, an Android
-and iOS app: every change that adds or alters a component registers its use
+`design_system_widgetbook`) is the catalogue of the design system, a web app
+that shows every use case in iPhone, Android phone and iPad frames: every change that adds or alters a component registers its use
 case there.
 
 - `core`: infrastructure and foundational technical abstractions only.
 - `design_system`: themes, tokens, assets, and reusable visual components only.
+  It is also a Flutter plugin for iOS: `ios/` holds the native code of the
+  system date and time pickers (Pigeon contract in `pigeon/messages.dart`).
 - `shared`: reusable presentation and integration code combining core and UI.
 - `client_*`: self-contained business feature packages.
 - `apps/*`: bootstrap, root DI/navigation, providers, localization, and theme.
@@ -163,7 +165,7 @@ uncommitted files, and check only what those files can affect.
 - `make client-dev`: run the app with the development config
   (`config/env/client/config.development.json` and
   `config/brand/brand.development.json`).
-- `make widgetbook`: run the design system catalogue on the selected device.
+- `make widgetbook`: run the design system catalogue in Chrome.
 - `make config`: write the generated files from the brand files, the colour
   export and the font files (idempotent). Run it after editing any of them and
   commit the result. Run and build targets warn when it is stale; CI fails on
@@ -261,16 +263,23 @@ times are entered only with `DsDateField`, `DsDateRangeField` and
 `DsTimeField`; `onChanged(null)` means the field holds no valid value, so a
 form keeps null and does not submit the previous one. Their pickers, and
 `DsDatePicker.show`, `DsTimePicker.show` and `DsDateRangePicker.show`, open
-the platform picker by default (`DsPickerStyle.native`: the Cupertino wheels
-on iOS, the Material dialogs on Android); pass `DsPickerStyle.designSystem`
-only where a screen needs the design system one.
+the iOS system picker for dates and times by default (`DsPickerStyle.native`:
+`UIDatePicker` in a sheet) and the design system picker on Android; the date
+range picker is the design system one on both. Pass
+`DsPickerStyle.designSystem` only where an iOS screen needs the design system
+date or time picker.
 
 The fields of one form go in a `DsFormScope` whose `onSubmit` does what the
 form's main button does: the keyboard then shows Next on each field and
 Done on the last, and Done submits. Leave `textInputAction` unset on fields
 in a scope. Give each field the `keyboardType` and `autofillHints` of its
 value (name, e-mail, phone, new or current password). `DsOtpInput` always
-uses Done, and Done on a full code submits it.
+uses Done, and Done on a full code submits it. After a submit that comes back with
+field errors, call `focusFirstError()` on the scope (through a
+`GlobalKey<DsFormScopeState>`, after the frame that shows the errors), so the
+keyboard opens on the first wrong field and a screen reader reads its error.
+Feedback for a changed choice goes through `DsHaptics`; the selection
+controls of the design system already call it.
 
 ### Mobile only, no web components
 

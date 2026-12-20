@@ -1,5 +1,6 @@
 import 'package:design_system/src/common/actions/internal/ds_action_frame.dart';
 import 'package:design_system/src/common/actions/internal/ds_action_style.dart';
+import 'package:design_system/src/common/feedback/ds_haptics.dart';
 import 'package:design_system/src/common/selection/ds_segment.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/icons/ds_icon.dart';
@@ -99,7 +100,9 @@ class _DsSegmentedControlState extends State<DsSegmentedControl> {
       widget.enabled && widget.segments[index].enabled;
 
   void _select(int index) {
-    if (index != widget.selectedIndex) widget.onChanged(index);
+    if (index == widget.selectedIndex) return;
+    DsHaptics.selection();
+    widget.onChanged(index);
   }
 
   /// Selects the next enabled segment in reading order ([step] 1) or the

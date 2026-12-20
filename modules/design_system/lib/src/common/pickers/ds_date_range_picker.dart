@@ -8,7 +8,6 @@ import 'package:design_system/src/common/pickers/internal/ds_calendar_navigator.
 import 'package:design_system/src/common/pickers/internal/ds_calendar_text.dart';
 import 'package:design_system/src/common/pickers/internal/ds_month_navigation.dart';
 import 'package:design_system/src/common/pickers/internal/ds_month_swipe.dart';
-import 'package:design_system/src/common/pickers/internal/ds_native_pickers.dart';
 import 'package:design_system/src/common/pickers/internal/ds_picker_overlay.dart';
 import 'package:design_system/src/common/pickers/internal/ds_picker_surface.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
@@ -81,10 +80,9 @@ class DsDateRangePicker extends StatefulWidget {
   final bool autofocus;
 
   /// Opens a date range picker and completes with the applied period, or null
-  /// for Cancel or a dismissal. With [style] `DsPickerStyle.native` (the
-  /// default) it is the Material date range picker, except on iOS, which has
-  /// no native one: there, as with `DsPickerStyle.designSystem`, it is this
-  /// picker in a bottom sheet with one month. Focus returns to the opener
+  /// for Cancel or a dismissal: this picker in a bottom sheet with one month,
+  /// on every platform and with either [style] (no operating system has a
+  /// date range picker the design system uses). Focus returns to the opener
   /// when it closes. The picker opens on the nearest navigator unless
   /// [useRootNavigator] (as `DsBottomSheet.show`: the picker belongs to the
   /// page of its field).
@@ -101,20 +99,6 @@ class DsDateRangePicker extends StatefulWidget {
     bool useRootNavigator = false,
     DsPickerStyle style = DsPickerStyle.native,
   }) {
-    if (style == DsPickerStyle.native && !DsNativePickers.cupertino) {
-      return DsNativePickers.dateRange(
-        context,
-        applyLabel: applyLabel,
-        cancelLabel: cancelLabel,
-        firstDate: firstDate,
-        lastDate: lastDate,
-        title: title,
-        initialRange: initialRange,
-        currentDate: currentDate,
-        selectableDayPredicate: selectableDayPredicate,
-        useRootNavigator: useRootNavigator,
-      );
-    }
     return DsPickerOverlay.open<DateTimeRange>(
       context,
       useRootNavigator: useRootNavigator,

@@ -27,6 +27,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_gen_runner: ^5.13.0+1
   index_generator: ^4.1.2
+  pigeon: ^29.0.1
 
 index_generator:
   exclude:
@@ -49,6 +50,12 @@ index_generator:
 
 flutter:
   generate: true
+  # The iOS date and time pickers (`DsPickerStyle.native`) are native code:
+  # Swift in ios/.
+  plugin:
+    platforms:
+      ios:
+        pluginClass: NativePickersPlugin
   assets:
     - assets/brand/
     - assets/icons/country_flags/

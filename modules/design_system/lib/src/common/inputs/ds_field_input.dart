@@ -122,15 +122,14 @@ class DsFieldInput extends StatelessWidget {
     // A placeholder that only repeats the name is drawn, not read, so a
     // screen reader does not say the name twice.
     final repeatsLabel = placeholder == label;
-    final scope =
-        textInputAction == null && singleLine && !availability.isDisabled
-        ? DsFormScope.maybeOf(context)
-        : null;
+    final scope = availability.isDisabled ? null : DsFormScope.maybeOf(context);
 
     return _FormScopeAction(
       scope: scope,
       focusNode: focusNode,
       action: textInputAction,
+      scopeAction: textInputAction == null && singleLine,
+      invalid: invalid,
       builder: (context, action, onEditingComplete) => Semantics(
         label: label,
         hint: hint,
@@ -197,21 +196,26 @@ class DsFieldInput extends StatelessWidget {
   }
 }
 
-/// Registers [focusNode] with [scope] while built and hands the builder the
-/// action the scope gives it, with the editing-complete callback that moves
-/// on or submits. Without a scope it hands [action] and no callback, so the
-/// platform default applies.
+/// Registers [focusNode] with [scope] while built, with whether it shows an
+/// error. When [scopeAction], hands the builder the action the scope gives
+/// it, with the editing-complete callback that moves on or submits;
+/// otherwise (or without a scope) it hands [action] and no callback, so the
+/// field's own action or the platform default applies.
 class _FormScopeAction extends StatefulWidget {
   const _FormScopeAction({
     required this.scope,
     required this.focusNode,
     required this.action,
+    required this.scopeAction,
+    required this.invalid,
     required this.builder,
   });
 
   final DsFormScopeState? scope;
   final FocusNode focusNode;
   final TextInputAction? action;
+  final bool scopeAction;
+  final bool invalid;
   final Widget Function(
     BuildContext context,
     TextInputAction? action,
@@ -227,18 +231,20 @@ class _FormScopeActionState extends State<_FormScopeAction> {
   @override
   void initState() {
     super.initState();
-    widget.scope?.register(widget.focusNode);
+    widget.scope
+      ?..register(widget.focusNode)
+      ..reportError(widget.focusNode, invalid: widget.invalid);
   }
 
   @override
   void didUpdateWidget(_FormScopeAction oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (identical(oldWidget.scope, widget.scope) &&
-        identical(oldWidget.focusNode, widget.focusNode)) {
-      return;
+    if (!identical(oldWidget.scope, widget.scope) ||
+        !identical(oldWidget.focusNode, widget.focusNode)) {
+      oldWidget.scope?.unregister(oldWidget.focusNode);
+      widget.scope?.register(widget.focusNode);
     }
-    oldWidget.scope?.unregister(oldWidget.focusNode);
-    widget.scope?.register(widget.focusNode);
+    widget.scope?.reportError(widget.focusNode, invalid: widget.invalid);
   }
 
   @override
@@ -250,7 +256,9 @@ class _FormScopeActionState extends State<_FormScopeAction> {
   @override
   Widget build(BuildContext context) {
     final scope = widget.scope;
-    if (scope == null) return widget.builder(context, widget.action, null);
+    if (scope == null || !widget.scopeAction) {
+      return widget.builder(context, widget.action, null);
+    }
     return ValueListenableBuilder<List<FocusNode>>(
       valueListenable: scope.order,
       builder: (context, _, _) => widget.builder(

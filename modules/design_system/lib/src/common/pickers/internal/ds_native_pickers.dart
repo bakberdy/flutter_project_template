@@ -2,17 +2,32 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoDatePickerMode, showCupertinoModalPopup;
 import 'package:design_system/gen/l10n/design_system_localizations.dart';
 import 'package:design_system/src/common/pickers/internal/ds_cupertino_picker_sheet.dart';
+import 'package:design_system/src/common/pickers/internal/native/native_pickers.dart';
+import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The platform pickers behind `DsPickerStyle.native`: the Cupertino wheels
-/// in a sheet on iOS, the Material dialogs elsewhere. Each keeps the
-/// arguments of the design system picker it stands for; what a platform
-/// picker cannot show (quick times, a time zone label, the initially shown
-/// month without a selection) is left out.
+/// The iOS date and time pickers behind `DsPickerStyle.native`: the
+/// `UIDatePicker` wheels the operating system draws in a sheet (through the
+/// plugin part of the design system). Where the system picker is not there
+/// (the catalogue's iPhone frames on the web, tests) or cannot do the job (a
+/// day predicate), the Cupertino wheels in a Flutter sheet stand in. Other
+/// platforms, and the date range on every platform, use the design system
+/// pickers instead. Each keeps the arguments of the design system picker it
+/// stands for; what the wheels cannot show (quick times, a time zone label,
+/// the initially shown month without a selection) is left out.
 abstract final class DsNativePickers {
-  /// Whether the native pickers of this platform are the Cupertino wheels.
-  static bool get cupertino => defaultTargetPlatform == TargetPlatform.iOS;
+  /// Whether the operating system draws the picker: the app runs on iOS and
+  /// the theme platform is the real one (the catalogue overrides it to show
+  /// the iPhone look on the web).
+  static bool _system(BuildContext context) =>
+      NativePickers.isSupported && context.dsPlatform == defaultTargetPlatform;
+
+  /// Whether `DsPickerStyle.native` means the iOS wheels for [context]: the
+  /// theme platform is iOS. It reads the theme platform, which is the host
+  /// platform unless a test or the catalogue overrides it.
+  static bool appliesTo(BuildContext context) =>
+      context.dsPlatform == TargetPlatform.iOS;
 
   /// How many days around the wanted day the iOS date wheels look for one
   /// that [SelectableDayPredicate] accepts.
@@ -32,18 +47,23 @@ abstract final class DsNativePickers {
   }) async {
     final first = DateUtils.dateOnly(firstDate);
     final last = DateUtils.dateOnly(lastDate);
-    if (!cupertino) {
-      return showDatePicker(
-        context: context,
-        firstDate: first,
-        lastDate: last,
-        initialDate: initialDate,
-        currentDate: currentDate,
-        selectableDayPredicate: selectableDayPredicate,
-        helpText: title,
-        confirmText: confirmLabel,
-        useRootNavigator: useRootNavigator,
-      );
+    if (_system(context) && selectableDayPredicate == null) {
+      try {
+        return await NativePickers.pickDate(
+          firstDate: first,
+          lastDate: last,
+          // The wheels have no empty selection: they start on a day.
+          initialDate: initialDate ?? initialDisplayDate ?? currentDate,
+          title: title,
+          confirmLabel: confirmLabel,
+          cancelLabel: DesignSystemLocalizations.of(context).pickerCancel,
+          brightness: context.dsBrightness,
+          tint: context.dsColors.primary,
+        );
+      } on NativePickersUnavailable {
+        // No system picker after all: use the Flutter wheels below.
+      }
+      if (!context.mounted) return null;
     }
     final day = DateUtils.dateOnly(
       initialDate ?? initialDisplayDate ?? currentDate ?? DateTime.now(),
@@ -82,15 +102,28 @@ abstract final class DsNativePickers {
   }) async {
     final now = TimeOfDay.now();
     final initial = _snap(initialTime ?? now, minuteStep);
-    if (!cupertino) {
-      final picked = await showTimePicker(
-        context: context,
-        initialTime: initial,
-        helpText: title,
-        confirmText: confirmLabel,
-        useRootNavigator: useRootNavigator,
-      );
-      return picked == null ? null : _snap(picked, minuteStep);
+    if (_system(context)) {
+      try {
+        final picked = await NativePickers.pickTime(
+          initialTime: (hour: initial.hour, minute: initial.minute),
+          minuteInterval: _wheelInterval(minuteStep),
+          use24Hour: MediaQuery.alwaysUse24HourFormatOf(context),
+          title: title,
+          confirmLabel: confirmLabel,
+          cancelLabel: DesignSystemLocalizations.of(context).pickerCancel,
+          brightness: context.dsBrightness,
+          tint: context.dsColors.primary,
+        );
+        return picked == null
+            ? null
+            : _snap(
+                TimeOfDay(hour: picked.hour, minute: picked.minute),
+                minuteStep,
+              );
+      } on NativePickersUnavailable {
+        // No system picker after all: use the Flutter wheels below.
+      }
+      if (!context.mounted) return null;
     }
     final today = DateUtils.dateOnly(DateTime.now());
     final picked = await showCupertinoModalPopup<DateTime>(
@@ -113,34 +146,6 @@ abstract final class DsNativePickers {
         ? null
         : _snap(TimeOfDay.fromDateTime(picked), minuteStep);
   }
-
-  /// The Material date range picker; iOS has no native one, so callers keep
-  /// the design system picker there.
-  static Future<DateTimeRange?> dateRange(
-    BuildContext context, {
-    required String applyLabel,
-    required String cancelLabel,
-    required DateTime firstDate,
-    required DateTime lastDate,
-    required bool useRootNavigator,
-    String? title,
-    DateTimeRange? initialRange,
-    DateTime? currentDate,
-    SelectableDayPredicate? selectableDayPredicate,
-  }) => showDateRangePicker(
-    context: context,
-    firstDate: DateUtils.dateOnly(firstDate),
-    lastDate: DateUtils.dateOnly(lastDate),
-    initialDateRange: initialRange,
-    currentDate: currentDate,
-    selectableDayPredicate: selectableDayPredicate == null
-        ? null
-        : (day, _, _) => selectableDayPredicate(day),
-    helpText: title,
-    saveText: applyLabel,
-    cancelText: cancelLabel,
-    useRootNavigator: useRootNavigator,
-  );
 
   /// The minute down to a multiple of [step], as the design system wheel
   /// steps it.

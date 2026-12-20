@@ -1,3 +1,4 @@
+import 'package:design_system/src/common/feedback/ds_haptics.dart';
 import 'package:design_system/src/common/inputs/ds_field_availability.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/tokens/ds_size.dart';
@@ -96,7 +97,10 @@ class _DsSelectionControlState extends State<DsSelectionControl> {
   bool get _enabled => widget.availability.isEnabled;
 
   void _activate() {
-    if (_enabled) widget.onActivate?.call();
+    final activate = widget.onActivate;
+    if (!_enabled || activate == null) return;
+    DsHaptics.selection();
+    activate();
   }
 
   void _setPressed(bool pressed) {

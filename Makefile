@@ -63,7 +63,7 @@ help:
 	@echo "  make client-ios-deploy-dev|prod       Upload IPA to TestFlight with Fastlane (SPM)"
 	@echo ""
 	@echo "Design system"
-	@echo "  make widgetbook       Run the Widgetbook catalogue on the selected device"
+	@echo "  make widgetbook       Run the Widgetbook catalogue in Chrome (phone and iPad frames)"
 
 config:
 	$(DART) run tool/generation/apply_config.dart
@@ -141,4 +141,4 @@ client-ios-deploy-prod: check
 
 widgetbook:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(WIDGETBOOK_APP) && $(FLUTTER) run --dart-define-from-file=$(BRAND_DEVELOPMENT)
+	cd $(WIDGETBOOK_APP) && $(FLUTTER) run -d chrome --dart-define-from-file=$(BRAND_DEVELOPMENT)

@@ -1,3 +1,4 @@
+import 'package:design_system/src/common/feedback/ds_haptics.dart';
 import 'package:design_system/src/common/inputs/ds_field_availability.dart';
 import 'package:design_system/src/common/selection/internal/ds_selection_control.dart';
 import 'package:design_system/src/common/selection/internal/ds_switch_track.dart';
@@ -61,6 +62,11 @@ class _DsSwitchState extends State<DsSwitch> {
 
   double _dragOffset = 0;
 
+  void _toggle() {
+    DsHaptics.selection();
+    widget.onChanged(!widget.selected);
+  }
+
   @override
   Widget build(BuildContext context) => DsSelectionControl(
     availability: widget.availability,
@@ -68,8 +74,8 @@ class _DsSwitchState extends State<DsSwitch> {
     onDragUpdate: (distance) => setState(() => _dragOffset = distance),
     onDragEnd: (distance) {
       // Toggle only past half the thumb travel, away from the current side.
-      if (!widget.selected && distance >= _halfTravel) widget.onChanged(true);
-      if (widget.selected && distance <= -_halfTravel) widget.onChanged(false);
+      if (!widget.selected && distance >= _halfTravel) _toggle();
+      if (widget.selected && distance <= -_halfTravel) _toggle();
     },
     indicator: DsSwitchTrack(
       selected: widget.selected,

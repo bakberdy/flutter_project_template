@@ -53,7 +53,7 @@ registered in dependency injection.
 Tests mirror `lib/`.
 
 `apps/widgetbook` (package `design_system_widgetbook`) is the Widgetbook
-catalogue of the design system, an Android and iOS app. It depends on
+catalogue of the design system, a web app with phone and iPad frames. It depends on
 `design_system` only and has no localization. Each component registers its use
 case there; a test fails when a public component is missing from the
 catalogue.

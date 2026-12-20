@@ -1,7 +1,7 @@
 # Design system Widgetbook
 
 Catalogue of the design system and of the product components of `shared`,
-browsable in the light and the dark theme. It is an Android and iOS app for a
+browsable in the light and the dark theme. It is a web app for a
 developer, not product UI: English labels, no localization of its own. It
 shows the token pages (palette, type scale, spacing, shape, elevation with the
 focus indicator, icons) and a use case for every public component.
@@ -11,7 +11,7 @@ the name of its `widgetbook` dependency.
 
 ## Run
 
-From the repository root, with a simulator or an emulator running:
+From the repository root:
 
 ```sh
 make widgetbook
@@ -20,12 +20,18 @@ make widgetbook
 or from this directory:
 
 ```sh
-flutter run --dart-define-from-file=../../config/brand/brand.development.json
+flutter run -d chrome --dart-define-from-file=../../config/brand/brand.development.json
 ```
+
+The catalogue is web only; there are no Android or iOS folders. Every use
+case is drawn in the frame of a phone or a tablet (iPhone 17, iPhone SE,
+Galaxy S25, Pixel 9, iPad, ...). Pick the device in the **Viewport** addon: the
+size, the safe areas and the platform follow it, so the native date and time
+pickers show the iOS wheels or the Material dialogs.
 
 The theme switch (Light / Dark) is the **Theme** addon of the Widgetbook
 panel. It renders the use case under `DsTheme.light()` or `DsTheme.dark()`.
-Large text comes from the system settings of the device.
+Large text comes from the **Text scale** addon or the browser settings.
 
 ## Structure
 

@@ -1,4 +1,5 @@
 import 'package:design_system/src/common/actions/internal/ds_action_style.dart';
+import 'package:design_system/src/common/feedback/ds_haptics.dart';
 import 'package:design_system/src/common/selection/internal/ds_chip_frame.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/icons/ds_icon.dart';
@@ -96,7 +97,14 @@ class DsChoiceChip extends StatelessWidget {
       // The selected chip keeps a no-op handler so it stays focusable,
       // hoverable and announced as enabled: it is still part of the set,
       // only a repeated tap must not change anything.
-      onTap: enabled ? (selected ? (onReselected ?? () {}) : onSelected) : null,
+      onTap: enabled
+          ? (selected
+                ? (onReselected ?? () {})
+                : () {
+                    DsHaptics.selection();
+                    onSelected();
+                  })
+          : null,
       leading: selected ? const DsIcon(DsIcons.check) : null,
     );
   }

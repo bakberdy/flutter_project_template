@@ -101,6 +101,13 @@ void main() {
         tester.getRect(band.last).right,
         moreOrLessEquals(tester.getCenter(dayCell(18)).dx, epsilon: 1),
       );
+      // The band is as tall as the days it lies under, so it can be seen.
+      for (final rect in [
+        tester.getRect(band.first),
+        tester.getRect(band.last),
+      ]) {
+        expect(rect.height, tester.getSize(dayCell(13)).height);
+      }
       await tester.tap(find.text('Применить'));
       expect(applied.single.start, DateTime(2026, 11, 12));
       expect(applied.single.end, DateTime(2026, 11, 18));

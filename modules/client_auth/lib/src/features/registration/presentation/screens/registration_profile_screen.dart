@@ -32,6 +32,7 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
   late final TextEditingController _name = TextEditingController(
     text: context.read<RegistrationBloc>().state.displayName,
   );
+  final _form = GlobalKey<DsFormScopeState>();
 
   @override
   void dispose() {
@@ -53,9 +54,11 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
         final bloc = context.read<RegistrationBloc>();
         final languageCode = Localizations.localeOf(context).languageCode;
         switch (failure) {
-          // Shown under the name field.
+          // Shown under the name field, which takes the focus.
           case DisplayNameFailure():
-            break;
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) => _form.currentState?.focusFirstError(),
+            );
           // The token is used up: back to the phone step.
           case RegistrationTokenInvalidFailure() ||
               IdentityAlreadyRegisteredFailure() ||
@@ -116,6 +119,7 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
           ),
           children: [
             DsFormScope(
+              key: _form,
               onSubmit: data == null || submitting ? null : _submit,
               child: DsTextField(
                 label: l10n.registrationNameLabel,
