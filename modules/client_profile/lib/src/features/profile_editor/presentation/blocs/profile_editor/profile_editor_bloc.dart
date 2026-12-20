@@ -1,5 +1,6 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_profile/src/features/profile_editor/domain/entities/editable_profile.dart';
+import 'package:client_profile/src/features/profile_editor/domain/failures/display_name_failure.dart';
 import 'package:client_profile/src/features/profile_editor/domain/usecases/load_profile_editor_use_case.dart';
 import 'package:client_profile/src/features/profile_editor/domain/usecases/save_profile_use_case.dart';
 import 'package:client_profile/src/features/profile_editor/domain/usecases/update_profile_draft_use_case.dart';
@@ -46,7 +47,8 @@ class ProfileEditorBloc extends Bloc<ProfileEditorEvent, ProfileEditorState> {
     emit(
       state.copyWith(
         draft: updated.value,
-        dirty: updated.dirty,
+        name: FieldState(value: event.name, isDirty: true),
+        leaveFreely: !updated.dirty,
         saveButton: ButtonStatus.fromEnabled(enabled: updated.dirty),
         status: const StateStatus.success(),
       ),
@@ -71,6 +73,7 @@ class ProfileEditorBloc extends Bloc<ProfileEditorEvent, ProfileEditorState> {
           status: const StateStatus.success(),
           saved: profile,
           draft: profile,
+          name: FieldState(value: profile.displayName),
         ),
       ),
     );
@@ -79,20 +82,30 @@ class ProfileEditorBloc extends Bloc<ProfileEditorEvent, ProfileEditorState> {
   Future<void> _onSaved(_Saved event, Emitter<ProfileEditorState> emit) async {
     final draft = state.draft;
     if (draft == null || !state.saveButton.isEnabled) return;
-    emit(state.copyWith(saveButton: ButtonStatus.loading));
+    emit(state.copyWith(saveButton: ButtonStatus.loading, leaveFreely: true));
     final result = await _save(draft);
     result.fold(
       (failure) => emit(
         state.copyWith(
           status: StateStatus.error(failure),
           saveButton: ButtonStatus.enabled,
+          leaveFreely: false,
+          // A rejected name shows under its field.
+          name: switch (failure) {
+            DisplayNameFailure() => state.name.copyWith(
+              status: FieldStatus.invalid,
+              failure: failure,
+            ),
+            _ => state.name,
+          },
         ),
       ),
       (saved) => emit(
         state.copyWith(
           saved: saved,
           draft: saved,
-          dirty: false,
+          name: FieldState(value: saved.displayName),
+          leaveFreely: true,
           saveButton: ButtonStatus.disabled,
           status: const StateStatus.success(),
         ),

@@ -59,7 +59,7 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
         context.router.pop(true);
       case ErrorStateStatus(:final failure):
         // A name problem shows under the field, nothing else to say.
-        if (failure.displayNameMessage(context) != null) return;
+        if (state.name.isInvalid) return;
         DsSnackbar.show(
           context,
           message: failure.messageTextOrDefault(context),
@@ -86,7 +86,7 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
               )
             : null;
         return PopScope(
-          canPop: !state.dirty || saving,
+          canPop: state.leaveFreely,
           onPopInvokedWithResult: (didPop, result) async {
             if (didPop) return;
             final discard = await _confirmDiscard(context);
@@ -114,11 +114,9 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
                   : ProfileEditorForm(
                       draft: draft,
                       saving: saving,
-                      nameError: switch (state.status) {
-                        ErrorStateStatus(:final failure) =>
-                          failure.displayNameMessage(context),
-                        _ => null,
-                      },
+                      nameError: state.name.failure?.displayNameMessage(
+                        context,
+                      ),
                       onSubmit: saving ? null : save,
                     ),
             ),

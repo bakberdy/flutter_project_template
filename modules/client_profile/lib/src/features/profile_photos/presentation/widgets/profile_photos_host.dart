@@ -128,7 +128,7 @@ class _ProfilePhotosHostView extends StatelessWidget {
         return builder(
           context,
           OwnProfilePhotos(
-            uploading: state.changeButton.isLoading,
+            changeButton: state.changeButton,
             uploadProgress: state.progress,
             hideAvatar: state.hidden,
             onChangeTap: () => unawaited(_onTap(context)),

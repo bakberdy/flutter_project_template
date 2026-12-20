@@ -52,7 +52,7 @@ void main() {
 
     expect(bloc.state.status, isA<SuccessStateStatus>());
     expect(bloc.state.draft, savedProfile);
-    expect(bloc.state.dirty, isFalse);
+    expect(bloc.state.leaveFreely, isTrue);
     expect(bloc.state.saveButton, ButtonStatus.disabled);
     verify(() => load(any())).called(1);
   });
@@ -96,13 +96,13 @@ void main() {
     bloc.add(const ProfileEditorEvent.nameChanged('Aida'));
     await settle();
 
-    expect(bloc.state.dirty, isTrue);
+    expect(bloc.state.leaveFreely, isFalse);
     expect(bloc.state.saveButton, ButtonStatus.enabled);
 
     bloc.add(const ProfileEditorEvent.nameChanged('Aida Nur'));
     await settle();
 
-    expect(bloc.state.dirty, isFalse);
+    expect(bloc.state.leaveFreely, isTrue);
     expect(bloc.state.saveButton, ButtonStatus.disabled);
   });
 
@@ -117,7 +117,7 @@ void main() {
     await settle();
 
     expect(bloc.state.status, isA<SuccessStateStatus>());
-    expect(bloc.state.dirty, isFalse);
+    expect(bloc.state.leaveFreely, isTrue);
     expect(bloc.state.saveButton, ButtonStatus.disabled);
     verify(() => save(edited)).called(1);
   });
@@ -144,13 +144,16 @@ void main() {
       ),
     );
     expect(bloc.state.draft?.displayName, 'A');
-    expect(bloc.state.dirty, isTrue);
+    expect(bloc.state.name.isInvalid, isTrue);
+    expect(bloc.state.name.failure, isA<DisplayNameTooShortFailure>());
+    expect(bloc.state.leaveFreely, isFalse);
     expect(bloc.state.saveButton, ButtonStatus.enabled);
 
     // The next edit clears the error.
     bloc.add(const ProfileEditorEvent.nameChanged('Ai'));
     await settle();
     expect(bloc.state.status, isA<SuccessStateStatus>());
+    expect(bloc.state.name.isInvalid, isFalse);
   });
 
   test('a second tap on Save while it runs is dropped', () async {

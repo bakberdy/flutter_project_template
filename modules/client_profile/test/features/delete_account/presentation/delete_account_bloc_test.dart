@@ -136,8 +136,12 @@ void main() {
     bloc
       ..add(const DeleteAccountEvent.confirmed())
       ..add(const DeleteAccountEvent.confirmed());
+    await settle();
+    expect(bloc.state.deleteButton, ButtonStatus.loading);
+    expect(bloc.state.cancelButton, ButtonStatus.disabled);
     await Future<void>.delayed(const Duration(milliseconds: 60));
 
     verify(() => submit(any())).called(1);
+    expect(bloc.state.cancelButton, ButtonStatus.enabled);
   });
 }

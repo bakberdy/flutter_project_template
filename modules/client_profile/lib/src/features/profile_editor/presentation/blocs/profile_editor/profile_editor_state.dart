@@ -13,9 +13,12 @@ sealed class ProfileEditorState with _$ProfileEditorState {
     /// The values on screen; null until loaded.
     EditableProfile? draft,
 
-    /// The draft differs from the saved profile (a Dialog asks before
-    /// leaving).
-    @Default(false) bool dirty,
+    /// The display name field; its failure is a rejected name.
+    @Default(FieldState<String>(value: '')) FieldState<String> name,
+
+    /// The screen can be left without asking: nothing changed, or the
+    /// change is being saved.
+    @Default(true) bool leaveFreely,
 
     /// Retry after a failed load. While it loads the error stays on screen.
     @Default(ButtonStatus.enabled) ButtonStatus retryButton,

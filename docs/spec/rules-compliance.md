@@ -248,13 +248,12 @@ WP3 defines it.
 - Done: `NotificationList.today` and `earlier` group the items (`AppNotification.isFromDayOf`); `nextPageButton` says when the end of the list reads the next page (disabled after a failure) and "Load more" is its own event and `loadMoreButton`; "Read all" is pressable only while `markAllButton` is enabled.
 
 **`client_profile`**
-- `profile_editor_screen.dart:81-88, 101, 107-112, 123`.
-- The retry `switch` plus `retrying` pattern in `data_export_screen.dart:52-57`, `sessions_screen.dart:54-59`, `delete_account_screen.dart:84-89` and `own_profile_view.dart:55-60`.
-- `data_export_screen.dart:129-131, 172-199`.
-- `sessions_screen.dart:48, 132-136, 181, 253`, `sessions_state.dart:32` and `session_confirm_sheet.dart:72-73, 78`.
-- `delete_account_confirm_sheet.dart:45, 55-56, 61`.
-- `account_header.dart:84, 88`, `profile_photos_host.dart:47, 50`, `user_profile_screen.dart:68-74`.
-- `account_restricted_screen.dart:46, 49`: `banned` and `ended` computed with `DateTime.now()`.
+- Done: the profile editor keeps the name in a `FieldState<String>` (its `failure` is a `DisplayNameFailure` after a refused save; `FieldState` in `core` now holds a typed `Failure` instead of an error string) and `leaveFreely` for the back gesture; the screen shows the field's failure and no snackbar for it.
+- Done: the load states of the own profile, editor, sessions, data export and delete account screens take the `StateStatus` and the retry `ButtonStatus` instead of a `switch` and a `retrying` flag.
+- Done: `CanRequestDataExportUseCase` decides whether a new export can be asked for (`requestButton`); `SessionsState` holds `listShown`, one `ButtonStatus` per session (`revokeButtons`) and the confirm sheet's `cancelButton`; `DeleteAccountState.cancelButton` is disabled while the deletion runs.
+- Done: `AccountHeader` and `OwnProfilePhotos` take the photo `changeButton` instead of an `uploading` flag.
+- Done: `AccountRestriction.isBan` and `endShownAt(now)` replace the `banned` and `ended` checks in `account_restricted_screen.dart`.
+- Kept: `profile_photos_host.dart` combines the Bloc's `hidden` with the page's `hasPhoto()` callback, a primitive its parent supplies; `user_profile_screen.dart` already renders only the Bloc's state.
 
 **`client_preferences`**
 - Done: `SettingsBloc` holds one `ButtonStatus` per consent (`consentButtons`, disabled when the consent cannot be withdrawn, loading while it is saved); `ThemeBloc` and `LocaleBloc` hold one per row (`themeButtons`, `languageButtons`; `ThemeSelection` and `LanguageSelection` in the domain say which rows can be chosen); `LegalDocumentBloc` holds the `selectedLanguage` of the chips (they stay selectable while a language loads, by design, so they need no `ButtonStatus`); the load states take the `StateStatus` and the retry `ButtonStatus` instead of a failure and a `retrying` flag.

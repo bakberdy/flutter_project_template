@@ -30,7 +30,7 @@ class OwnProfileContent extends StatelessWidget {
             ),
       phoneNumber: profile.phoneNumber,
       linkedProvider: profile.linkedProvider,
-      uploading: photos.uploading,
+      changeButton: photos.changeButton,
       uploadProgress: photos.uploadProgress,
       onChangePhoto: photos.onChangeTap,
     );

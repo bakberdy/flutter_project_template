@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:client_profile/src/features/account_status/presentation/illustrations/account_status_illustration.dart';
 import 'package:client_profile/src/features/support_contact/presentation/support_contact_presentation.dart';
+import 'package:clock/clock.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,10 +28,7 @@ class AccountRestrictedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final banned = restriction.status == UserStatus.banned;
-    final blockedUntil = restriction.blockedUntil;
-    // An end date in the past says nothing: show no date.
-    final ended = blockedUntil != null && blockedUntil.isBefore(DateTime.now());
+    final until = restriction.endShownAt(clock.now());
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -40,13 +38,13 @@ class AccountRestrictedScreen extends StatelessWidget {
               child: DsAnswerPage(
                 status: DsAnswerPageStatus.error,
                 illustration: AccountStatusIllustration.blocked,
-                title: banned
+                title: restriction.isBan
                     ? l10n.accountRestrictedBannedTitle
                     : l10n.accountRestrictedSuspendedTitle,
                 description: l10n.accountRestrictedMessage,
-                details: !banned && blockedUntil != null && !ended
-                    ? l10n.accountRestrictedUntil(blockedUntil.toLocal())
-                    : null,
+                details: until == null
+                    ? null
+                    : l10n.accountRestrictedUntil(until.toLocal()),
                 primaryActionLabel: l10n.accountRestrictedSignOut,
                 onPrimaryAction: () => _signOut(context),
               ),

@@ -17,6 +17,10 @@ sealed class DeleteAccountState with _$DeleteAccountState {
     /// loaded, loading while the request runs, disabled once it went through.
     @Default(ButtonStatus.disabled) ButtonStatus deleteButton,
 
+    /// The cancel button of the confirmation sheet: disabled while the
+    /// deletion is requested.
+    @Default(ButtonStatus.enabled) ButtonStatus cancelButton,
+
     /// Set once the deletion is requested: the latest date of erasure.
     DeletionRequested? requested,
   }) = _DeleteAccountState;

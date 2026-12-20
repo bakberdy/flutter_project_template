@@ -167,7 +167,7 @@ void main() {
       ),
     );
 
-    expect(photos?.uploading, isTrue);
+    expect(photos?.changeButton, ButtonStatus.loading);
     expect(photos?.uploadProgress, 0.4);
     expect(photos?.hideAvatar, isTrue);
   });

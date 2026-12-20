@@ -41,7 +41,6 @@ class _Content extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        final busy = state.deleteButton.isLoading;
         return DsBottomSheet<void>(
           type: DsBottomSheetType.alert,
           title: l10n.deleteAccountDialogTitle,
@@ -51,13 +50,13 @@ class _Content extends StatelessWidget {
             label: l10n.deleteAccountConfirm,
             destructive: true,
             closes: false,
-            loading: busy,
+            loading: state.deleteButton.isLoading,
             enabled: state.deleteButton.isEnabled,
             onPressed: () => bloc.add(const DeleteAccountEvent.confirmed()),
           ),
           secondaryAction: DsOverlayAction<void>(
             label: l10n.dismiss,
-            enabled: !busy,
+            enabled: state.cancelButton.isEnabled,
           ),
         );
       },

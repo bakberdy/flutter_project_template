@@ -1,3 +1,4 @@
+import 'package:core/domain/failures/failure.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'field_state.freezed.dart';
@@ -9,7 +10,9 @@ sealed class FieldState<T> with _$FieldState<T> {
   const factory FieldState({
     required T value,
     @Default(FieldStatus.pure) FieldStatus status,
-    String? error, // present when invalid
+
+    /// Why the value is invalid; the widget shows its localized text.
+    Failure? failure,
     @Default(false)
     bool isDirty, // true when the field has been interacted with
     @Default(true) bool enabled, // true when the field is enabled

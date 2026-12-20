@@ -214,9 +214,10 @@ mixin _$ProfileEditorState {
 /// of the save.
  StateStatus get status;/// The saved profile; null until loaded.
  EditableProfile? get saved;/// The values on screen; null until loaded.
- EditableProfile? get draft;/// The draft differs from the saved profile (a Dialog asks before
-/// leaving).
- bool get dirty;/// Retry after a failed load. While it loads the error stays on screen.
+ EditableProfile? get draft;/// The display name field; its failure is a rejected name.
+ FieldState<String> get name;/// The screen can be left without asking: nothing changed, or the
+/// change is being saved.
+ bool get leaveFreely;/// Retry after a failed load. While it loads the error stays on screen.
  ButtonStatus get retryButton;/// "Done": enabled while the draft differs from the saved profile.
  ButtonStatus get saveButton;
 /// Create a copy of ProfileEditorState
@@ -230,20 +231,20 @@ $ProfileEditorStateCopyWith<ProfileEditorState> get copyWith => _$ProfileEditorS
 @override
 bool operator ==(Object other) {
   final _this = this as ProfileEditorState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileEditorState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.saved, _this.saved) || other.saved == _this.saved)&&(identical(other.draft, _this.draft) || other.draft == _this.draft)&&(identical(other.dirty, _this.dirty) || other.dirty == _this.dirty)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&(identical(other.saveButton, _this.saveButton) || other.saveButton == _this.saveButton));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileEditorState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.saved, _this.saved) || other.saved == _this.saved)&&(identical(other.draft, _this.draft) || other.draft == _this.draft)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.leaveFreely, _this.leaveFreely) || other.leaveFreely == _this.leaveFreely)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&(identical(other.saveButton, _this.saveButton) || other.saveButton == _this.saveButton));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ProfileEditorState;
-  return Object.hash(runtimeType,_this.status,_this.saved,_this.draft,_this.dirty,_this.retryButton,_this.saveButton);
+  return Object.hash(runtimeType,_this.status,_this.saved,_this.draft,_this.name,_this.leaveFreely,_this.retryButton,_this.saveButton);
 }
 
 @override
 String toString() {
   final _this = this as ProfileEditorState;
-  return 'ProfileEditorState(status: ${_this.status}, saved: ${_this.saved}, draft: ${_this.draft}, dirty: ${_this.dirty}, retryButton: ${_this.retryButton}, saveButton: ${_this.saveButton})';
+  return 'ProfileEditorState(status: ${_this.status}, saved: ${_this.saved}, draft: ${_this.draft}, name: ${_this.name}, leaveFreely: ${_this.leaveFreely}, retryButton: ${_this.retryButton}, saveButton: ${_this.saveButton})';
 }
 
 
@@ -254,11 +255,11 @@ abstract mixin class $ProfileEditorStateCopyWith<$Res>  {
   factory $ProfileEditorStateCopyWith(ProfileEditorState value, $Res Function(ProfileEditorState) _then) = _$ProfileEditorStateCopyWithImpl;
 @useResult
 $Res call({
- StateStatus status, EditableProfile? saved, EditableProfile? draft, bool dirty, ButtonStatus retryButton, ButtonStatus saveButton
+ StateStatus status, EditableProfile? saved, EditableProfile? draft, FieldState<String> name, bool leaveFreely, ButtonStatus retryButton, ButtonStatus saveButton
 });
 
 
-$StateStatusCopyWith<$Res> get status;
+$StateStatusCopyWith<$Res> get status;$FieldStateCopyWith<String, $Res> get name;
 
 }
 /// @nodoc
@@ -271,12 +272,13 @@ class _$ProfileEditorStateCopyWithImpl<$Res>
 
 /// Create a copy of ProfileEditorState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? saved = freezed,Object? draft = freezed,Object? dirty = null,Object? retryButton = null,Object? saveButton = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? saved = freezed,Object? draft = freezed,Object? name = null,Object? leaveFreely = null,Object? retryButton = null,Object? saveButton = null,}) {
   return _then(ProfileEditorState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as StateStatus,saved: freezed == saved ? _self.saved : saved // ignore: cast_nullable_to_non_nullable
 as EditableProfile?,draft: freezed == draft ? _self.draft : draft // ignore: cast_nullable_to_non_nullable
-as EditableProfile?,dirty: null == dirty ? _self.dirty : dirty // ignore: cast_nullable_to_non_nullable
+as EditableProfile?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as FieldState<String>,leaveFreely: null == leaveFreely ? _self.leaveFreely : leaveFreely // ignore: cast_nullable_to_non_nullable
 as bool,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
 as ButtonStatus,saveButton: null == saveButton ? _self.saveButton : saveButton // ignore: cast_nullable_to_non_nullable
 as ButtonStatus,
@@ -291,6 +293,15 @@ $StateStatusCopyWith<$Res> get status {
   return $StateStatusCopyWith<$Res>(_self.status, (value) {
     return _then(_self.copyWith(status: value));
   });
+}/// Create a copy of ProfileEditorState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$FieldStateCopyWith<String, $Res> get name {
+  
+  return $FieldStateCopyWith<String, $Res>(_self.name, (value) {
+    return _then(_self.copyWith(name: value));
+  });
 }
 }
 
@@ -300,7 +311,7 @@ $StateStatusCopyWith<$Res> get status {
 
 
 class _ProfileEditorState implements ProfileEditorState {
-  const _ProfileEditorState({this.status = const StateStatus.initial(), this.saved, this.draft, this.dirty = false, this.retryButton = ButtonStatus.enabled, this.saveButton = ButtonStatus.disabled});
+  const _ProfileEditorState({this.status = const StateStatus.initial(), this.saved, this.draft, this.name = const FieldState<String>(value: ''), this.leaveFreely = true, this.retryButton = ButtonStatus.enabled, this.saveButton = ButtonStatus.disabled});
   
 
 /// The screen: loading the profile, or the last failure of the load or
@@ -310,9 +321,11 @@ class _ProfileEditorState implements ProfileEditorState {
 @override final  EditableProfile? saved;
 /// The values on screen; null until loaded.
 @override final  EditableProfile? draft;
-/// The draft differs from the saved profile (a Dialog asks before
-/// leaving).
-@override@JsonKey() final  bool dirty;
+/// The display name field; its failure is a rejected name.
+@override@JsonKey() final  FieldState<String> name;
+/// The screen can be left without asking: nothing changed, or the
+/// change is being saved.
+@override@JsonKey() final  bool leaveFreely;
 /// Retry after a failed load. While it loads the error stays on screen.
 @override@JsonKey() final  ButtonStatus retryButton;
 /// "Done": enabled while the draft differs from the saved profile.
@@ -328,18 +341,18 @@ _$ProfileEditorStateCopyWith<_ProfileEditorState> get copyWith => __$ProfileEdit
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileEditorState&&(identical(other.status, status) || other.status == status)&&(identical(other.saved, saved) || other.saved == saved)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.dirty, dirty) || other.dirty == dirty)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&(identical(other.saveButton, saveButton) || other.saveButton == saveButton));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileEditorState&&(identical(other.status, status) || other.status == status)&&(identical(other.saved, saved) || other.saved == saved)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.name, name) || other.name == name)&&(identical(other.leaveFreely, leaveFreely) || other.leaveFreely == leaveFreely)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&(identical(other.saveButton, saveButton) || other.saveButton == saveButton));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,saved,draft,dirty,retryButton,saveButton);
+    return Object.hash(runtimeType,status,saved,draft,name,leaveFreely,retryButton,saveButton);
 }
 
 @override
 String toString() {
-    return 'ProfileEditorState(status: $status, saved: $saved, draft: $draft, dirty: $dirty, retryButton: $retryButton, saveButton: $saveButton)';
+    return 'ProfileEditorState(status: $status, saved: $saved, draft: $draft, name: $name, leaveFreely: $leaveFreely, retryButton: $retryButton, saveButton: $saveButton)';
 }
 
 
@@ -350,11 +363,11 @@ abstract mixin class _$ProfileEditorStateCopyWith<$Res> implements $ProfileEdito
   factory _$ProfileEditorStateCopyWith(_ProfileEditorState value, $Res Function(_ProfileEditorState) _then) = __$ProfileEditorStateCopyWithImpl;
 @override @useResult
 $Res call({
- StateStatus status, EditableProfile? saved, EditableProfile? draft, bool dirty, ButtonStatus retryButton, ButtonStatus saveButton
+ StateStatus status, EditableProfile? saved, EditableProfile? draft, FieldState<String> name, bool leaveFreely, ButtonStatus retryButton, ButtonStatus saveButton
 });
 
 
-@override $StateStatusCopyWith<$Res> get status;
+@override $StateStatusCopyWith<$Res> get status;@override $FieldStateCopyWith<String, $Res> get name;
 
 }
 /// @nodoc
@@ -367,12 +380,13 @@ class __$ProfileEditorStateCopyWithImpl<$Res>
 
 /// Create a copy of ProfileEditorState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? saved = freezed,Object? draft = freezed,Object? dirty = null,Object? retryButton = null,Object? saveButton = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? saved = freezed,Object? draft = freezed,Object? name = null,Object? leaveFreely = null,Object? retryButton = null,Object? saveButton = null,}) {
   return _then(_ProfileEditorState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as StateStatus,saved: freezed == saved ? _self.saved : saved // ignore: cast_nullable_to_non_nullable
 as EditableProfile?,draft: freezed == draft ? _self.draft : draft // ignore: cast_nullable_to_non_nullable
-as EditableProfile?,dirty: null == dirty ? _self.dirty : dirty // ignore: cast_nullable_to_non_nullable
+as EditableProfile?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as FieldState<String>,leaveFreely: null == leaveFreely ? _self.leaveFreely : leaveFreely // ignore: cast_nullable_to_non_nullable
 as bool,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
 as ButtonStatus,saveButton: null == saveButton ? _self.saveButton : saveButton // ignore: cast_nullable_to_non_nullable
 as ButtonStatus,
@@ -387,6 +401,15 @@ $StateStatusCopyWith<$Res> get status {
   
   return $StateStatusCopyWith<$Res>(_self.status, (value) {
     return _then(_self.copyWith(status: value));
+  });
+}/// Create a copy of ProfileEditorState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$FieldStateCopyWith<String, $Res> get name {
+  
+  return $FieldStateCopyWith<String, $Res>(_self.name, (value) {
+    return _then(_self.copyWith(name: value));
   });
 }
 }

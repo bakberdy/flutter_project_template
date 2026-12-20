@@ -28,4 +28,42 @@ void main() {
       throwsA(isA<AssertionError>()),
     );
   });
+
+  group('the end shown', () {
+    final now = DateTime.utc(2026, 12, 20);
+
+    test('a suspension shows an end still to come', () {
+      final until = DateTime.utc(2026, 12, 25);
+      expect(
+        AccountRestriction(
+          status: UserStatus.suspended,
+          blockedUntil: until,
+        ).endShownAt(now),
+        until,
+      );
+    });
+
+    test('an end that passed, or none, shows nothing', () {
+      expect(
+        AccountRestriction(
+          status: UserStatus.suspended,
+          blockedUntil: DateTime.utc(2026, 12),
+        ).endShownAt(now),
+        isNull,
+      );
+      expect(
+        const AccountRestriction(status: UserStatus.suspended).endShownAt(now),
+        isNull,
+      );
+    });
+
+    test('a ban shows no end', () {
+      final ban = AccountRestriction(
+        status: UserStatus.banned,
+        blockedUntil: DateTime.utc(2026, 12, 25),
+      );
+      expect(ban.isBan, isTrue);
+      expect(ban.endShownAt(now), isNull);
+    });
+  });
 }

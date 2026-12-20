@@ -72,13 +72,19 @@ class DeleteAccountBloc extends Bloc<DeleteAccountEvent, DeleteAccountState> {
     Emitter<DeleteAccountState> emit,
   ) async {
     if (!state.deleteButton.isEnabled) return;
-    emit(state.copyWith(deleteButton: ButtonStatus.loading));
+    emit(
+      state.copyWith(
+        deleteButton: ButtonStatus.loading,
+        cancelButton: ButtonStatus.disabled,
+      ),
+    );
     final result = await _request(reason);
     result.fold(
       (failure) => emit(
         state.copyWith(
           status: StateStatus.error(failure),
           deleteButton: ButtonStatus.enabled,
+          cancelButton: ButtonStatus.enabled,
         ),
       ),
       (DeletionRequested requested) => emit(
@@ -86,6 +92,7 @@ class DeleteAccountBloc extends Bloc<DeleteAccountEvent, DeleteAccountState> {
           status: const StateStatus.success(),
           requested: requested,
           deleteButton: ButtonStatus.disabled,
+          cancelButton: ButtonStatus.enabled,
         ),
       ),
     );
