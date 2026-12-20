@@ -1,4 +1,4 @@
-import 'package:client_notifications/src/features/notification_center/data/models/notification_model.dart';
+import 'package:client_notifications/src/features/notification_center/data/models/notification_page_model/notification_page_model.dart';
 
 /// The notifications of the signed-in user.
 ///

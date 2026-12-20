@@ -65,19 +65,19 @@ class _ReloadOnPush extends StatefulWidget {
 }
 
 class _ReloadOnPushState extends State<_ReloadOnPush> {
-  PushReceivedSignal? _signal;
+  StreamSubscription<void>? _pushes;
 
   @override
   void initState() {
     super.initState();
     if (sl.isRegistered<PushReceivedSignal>()) {
-      _signal = sl<PushReceivedSignal>()..addListener(_reload);
+      _pushes = sl<PushReceivedSignal>().received.listen((_) => _reload());
     }
   }
 
   @override
   void dispose() {
-    _signal?.removeListener(_reload);
+    unawaited(_pushes?.cancel());
     super.dispose();
   }
 

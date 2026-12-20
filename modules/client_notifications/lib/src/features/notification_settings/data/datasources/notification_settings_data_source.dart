@@ -1,4 +1,4 @@
-import 'package:client_notifications/src/features/notification_settings/data/models/notification_setting_model.dart';
+import 'package:client_notifications/src/features/notification_settings/data/models/notification_setting_model/notification_setting_model.dart';
 
 /// Which kinds of notification the signed-in user receives.
 ///

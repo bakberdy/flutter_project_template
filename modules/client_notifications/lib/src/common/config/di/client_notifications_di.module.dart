@@ -107,6 +107,7 @@ class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
     );
     gh.lazySingleton<_i151.PushReceivedSignal>(
       () => _i151.PushReceivedSignal(),
+      dispose: (i) => i.dispose(),
     );
     gh.lazySingleton<_i349.PushGateway>(() => _i617.UnavailablePushGateway());
     gh.singleton<_i745.NotificationCache>(

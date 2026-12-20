@@ -1,6 +1,6 @@
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
 import 'package:client_notifications/src/features/notification_settings/data/datasources/notification_settings_data_source.dart';
-import 'package:client_notifications/src/features/notification_settings/data/models/notification_setting_model.dart';
+import 'package:client_notifications/src/features/notification_settings/data/models/notification_setting_model/notification_setting_model.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/entities/notification_setting.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/repositories/notification_settings_repository.dart';
 import 'package:core/core.dart';
@@ -33,12 +33,7 @@ class NotificationSettingsRepositoryImpl
     List<NotificationSettingModel> models,
   ) => [
     for (final model in models)
-      if (NotificationKind.tryFromKey(model.kind) case final kind?)
-        NotificationSetting(
-          kind: kind,
-          enabled: model.enabled,
-          canDisable: model.canDisable,
-        ),
+      if (model.isKnownKind) model,
   ];
 
   FutureEither<T> _run<T>(String operation, Future<T> Function() body) async {

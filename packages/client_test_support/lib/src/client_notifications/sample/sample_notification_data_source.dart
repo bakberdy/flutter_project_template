@@ -1,8 +1,11 @@
 // The contracts this sample implements live in the module's src/.
 // ignore_for_file: implementation_imports
 
+import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
+import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/features/notification_center/data/datasources/notification_data_source.dart';
-import 'package:client_notifications/src/features/notification_center/data/models/notification_model.dart';
+import 'package:client_notifications/src/features/notification_center/data/models/notification_model/notification_model.dart';
+import 'package:client_notifications/src/features/notification_center/data/models/notification_page_model/notification_page_model.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:clock/clock.dart';
 
@@ -247,12 +250,15 @@ class _Entry {
     final text = texts[languageCode] ?? texts['en'];
     return NotificationModel(
       id: id,
-      kind: kind,
+      kind: NotificationKind.fromKey(kind),
       title: text?.title ?? '',
       message: text?.message ?? '',
       createdAt: createdAt,
       isRead: isRead,
-      targetType: targetType,
+      target: switch (targetType) {
+        final type? => NotificationTarget(type: type),
+        null => null,
+      },
     );
   }
 }
