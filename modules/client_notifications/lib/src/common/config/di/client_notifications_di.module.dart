@@ -34,6 +34,8 @@ import 'package:client_notifications/src/features/notification_center/domain/rep
     as _i745;
 import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_repository.dart'
     as _i143;
+import 'package:client_notifications/src/features/notification_center/domain/usecases/load_next_notifications_use_case.dart'
+    as _i518;
 import 'package:client_notifications/src/features/notification_center/domain/usecases/load_notifications_use_case.dart'
     as _i841;
 import 'package:client_notifications/src/features/notification_center/domain/usecases/mark_all_notifications_read_use_case.dart'
@@ -199,6 +201,11 @@ class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
         gh<_i40.SetNotificationKindUseCase>(),
       ),
     );
+    gh.lazySingleton<_i518.LoadNextNotificationsUseCase>(
+      () => _i518.LoadNextNotificationsUseCase(
+        gh<_i143.NotificationRepository>(),
+      ),
+    );
     gh.lazySingleton<_i220.RefreshNotificationBadgeUseCase>(
       () => _i220.RefreshNotificationBadgeUseCase(
         gh<_i643.NotificationReadState>(),
@@ -209,17 +216,6 @@ class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
       () => _i622.WatchPushTokenRotationUseCase(
         gh<_i349.PushGateway>(),
         gh<_i240.SyncPushTokenUseCase>(),
-      ),
-    );
-    gh.factoryParam<_i677.NotificationCenterBloc, String, dynamic>(
-      (
-        userId,
-        _,
-      ) => _i677.NotificationCenterBloc(
-        userId,
-        gh<_i841.LoadNotificationsUseCase>(),
-        gh<_i1069.OpenNotificationUseCase>(),
-        gh<_i24.MarkAllNotificationsReadUseCase>(),
       ),
     );
     gh.lazySingleton<_i263.WatchPushOpensUseCase>(
@@ -243,6 +239,18 @@ class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
         gh<_i349.PushGateway>(),
         gh<_i455.PushPromptStore>(),
         gh<_i1019.SyncPushTokenUseCase>(),
+      ),
+    );
+    gh.factoryParam<_i677.NotificationCenterBloc, String, dynamic>(
+      (
+        userId,
+        _,
+      ) => _i677.NotificationCenterBloc(
+        userId,
+        gh<_i841.LoadNotificationsUseCase>(),
+        gh<_i518.LoadNextNotificationsUseCase>(),
+        gh<_i1069.OpenNotificationUseCase>(),
+        gh<_i24.MarkAllNotificationsReadUseCase>(),
       ),
     );
     gh.factory<_i300.PushPromptBloc>(

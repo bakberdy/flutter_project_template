@@ -11,23 +11,19 @@ class LoadNotificationsParams extends Equatable {
   const LoadNotificationsParams({
     required this.userId,
     required this.languageCode,
-    this.cursor,
   });
 
   final String userId;
   final String languageCode;
 
-  /// Null reads the first page; otherwise the cursor of the next page.
-  final String? cursor;
-
   @override
-  List<Object?> get props => [userId, languageCode, cursor];
+  List<Object?> get props => [userId, languageCode];
 }
 
-/// Reads a page of the notification center, newest first. The first page is
-/// kept on the device; when the data source cannot be reached the kept page
-/// is returned, marked [NotificationList.fromCache]. Reading the first page
-/// also refreshes the Notifications tab badge.
+/// Reads the first page of the notification center, newest first. It is kept
+/// on the device; when the data source cannot be reached the kept page is
+/// returned, marked [NotificationList.fromCache]. It also refreshes the
+/// Notifications tab badge.
 @lazySingleton
 class LoadNotificationsUseCase
     extends UseCase<NotificationList, LoadNotificationsParams> {
@@ -39,11 +35,7 @@ class LoadNotificationsUseCase
 
   @override
   FutureEither<NotificationList> call(LoadNotificationsParams params) async {
-    final result = await _repository.page(
-      languageCode: params.languageCode,
-      cursor: params.cursor,
-    );
-    if (params.cursor != null) return result;
+    final result = await _repository.page(languageCode: params.languageCode);
     final page = result.fold<NotificationList?>((_) => null, (v) => v);
     if (page != null) {
       // A cache that cannot be written only costs the offline copy.

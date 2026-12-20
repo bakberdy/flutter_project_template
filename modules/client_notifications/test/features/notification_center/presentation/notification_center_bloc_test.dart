@@ -1,0 +1,172 @@
+import 'dart:async';
+
+import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
+import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
+import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
+import 'package:client_notifications/src/features/notification_center/domain/entities/opened_notification.dart';
+import 'package:client_notifications/src/features/notification_center/domain/usecases/load_next_notifications_use_case.dart';
+import 'package:client_notifications/src/features/notification_center/domain/usecases/load_notifications_use_case.dart';
+import 'package:client_notifications/src/features/notification_center/domain/usecases/mark_all_notifications_read_use_case.dart';
+import 'package:client_notifications/src/features/notification_center/domain/usecases/open_notification_use_case.dart';
+import 'package:client_notifications/src/features/notification_center/presentation/blocs/notification_center_bloc.dart';
+import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockLoad extends Mock implements LoadNotificationsUseCase {}
+
+class _MockNext extends Mock implements LoadNextNotificationsUseCase {}
+
+class _MockOpen extends Mock implements OpenNotificationUseCase {}
+
+class _MockMarkAll extends Mock implements MarkAllNotificationsReadUseCase {}
+
+final _unread = AppNotification(
+  id: 'n1',
+  kind: NotificationKind.general,
+  title: 't',
+  message: 'm',
+  createdAt: DateTime(2026),
+  isRead: false,
+);
+final _page = NotificationList(items: [_unread], nextCursor: 'c');
+final _read = NotificationList(items: [_unread.asRead()], nextCursor: 'c');
+const _failure = NoConnectionFailure(source: 't');
+
+void main() {
+  late _MockLoad load;
+  late _MockNext next;
+  late _MockOpen open;
+  late _MockMarkAll markAll;
+  late NotificationCenterBloc bloc;
+
+  setUpAll(() {
+    registerFallbackValue(
+      const LoadNotificationsParams(userId: '', languageCode: ''),
+    );
+    registerFallbackValue(
+      const LoadNextNotificationsParams(
+        shown: NotificationList(items: []),
+        languageCode: '',
+      ),
+    );
+    registerFallbackValue(
+      OpenNotificationParams(shown: _page, tapped: _unread),
+    );
+    registerFallbackValue(const NotificationList(items: []));
+  });
+
+  setUp(() {
+    load = _MockLoad();
+    next = _MockNext();
+    open = _MockOpen();
+    markAll = _MockMarkAll();
+    when(() => load(any())).thenAnswer((_) async => Right(_page));
+    bloc = NotificationCenterBloc('u-1', load, next, open, markAll);
+  });
+
+  tearDown(() => bloc.close());
+
+  Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+  Future<void> started() async {
+    bloc.add(const NotificationCenterStarted(languageCode: 'en'));
+    await settle();
+  }
+
+  test('started shows the list and enables "Read all"', () async {
+    await started();
+
+    expect(bloc.state.status.isSuccess, isTrue);
+    expect(bloc.state.list, _page);
+    expect(bloc.state.markAllButton, ButtonStatus.enabled);
+  });
+
+  test('a retry keeps the failure while Retry loads', () async {
+    when(() => load(any())).thenAnswer((_) async => const Left(_failure));
+    await started();
+    expect(bloc.state.status, const StateStatus.error(_failure));
+
+    final pending = Completer<Either<Failure, NotificationList>>();
+    when(() => load(any())).thenAnswer((_) => pending.future);
+    bloc.add(const NotificationCenterRetried(languageCode: 'en'));
+    await settle();
+    expect(bloc.state.status, const StateStatus.error(_failure));
+    expect(bloc.state.retryButton, ButtonStatus.loading);
+
+    pending.complete(Right(_page));
+    await settle();
+    expect(bloc.state.status.isSuccess, isTrue);
+    expect(bloc.state.retryButton, ButtonStatus.enabled);
+  });
+
+  test('a silent refresh that fails keeps the list', () async {
+    await started();
+    when(() => load(any())).thenAnswer((_) async => const Left(_failure));
+
+    bloc.add(
+      const NotificationCenterRefreshed(languageCode: 'en', silent: true),
+    );
+    await settle();
+
+    expect(bloc.state.status.isSuccess, isTrue);
+    expect(bloc.state.list, _page);
+  });
+
+  test('"Read all" loads, then is disabled with nothing unread', () async {
+    final pending = Completer<Either<Failure, NotificationList>>();
+    when(() => markAll(any())).thenAnswer((_) => pending.future);
+    await started();
+
+    bloc.add(const NotificationsMarkAllPressed());
+    await settle();
+    expect(bloc.state.markAllButton, ButtonStatus.loading);
+
+    pending.complete(Right(_read));
+    await settle();
+    expect(bloc.state.list, _read);
+    expect(bloc.state.markAllButton, ButtonStatus.disabled);
+  });
+
+  test('a failed "Read all" is shown once and stays enabled', () async {
+    when(() => markAll(any())).thenAnswer((_) async => const Left(_failure));
+    await started();
+
+    bloc.add(const NotificationsMarkAllPressed());
+    await settle();
+    expect(bloc.state.markAllFailure, _failure);
+    expect(bloc.state.markAllButton, ButtonStatus.enabled);
+
+    bloc.add(const NotificationMarkAllNoticeShown());
+    await settle();
+    expect(bloc.state.markAllFailure, isNull);
+  });
+
+  test('a tap shows the item read and opens its screen once', () async {
+    when(() => open(any())).thenAnswer(
+      (_) async => Right(OpenedNotification(list: _read, path: '/settings')),
+    );
+    await started();
+
+    bloc.add(NotificationTapped(_unread));
+    await settle();
+    expect(bloc.state.list, _read);
+    expect(bloc.state.opening, '/settings');
+
+    bloc.add(const NotificationOpenHandled());
+    await settle();
+    expect(bloc.state.opening, isNull);
+  });
+
+  test('a failed next page keeps the list', () async {
+    when(() => next(any())).thenAnswer((_) async => const Left(_failure));
+    await started();
+
+    bloc.add(const NotificationNextPageRequested(languageCode: 'en'));
+    await settle();
+
+    expect(bloc.state.list, _page);
+    expect(bloc.state.nextPageStatus, const StateStatus.error(_failure));
+  });
+}

@@ -17,6 +17,30 @@ class NotificationList extends Equatable {
   /// The page is the copy kept on the device because the network failed.
   final bool fromCache;
 
+  /// A next page can be read: there is one and the list is not the copy
+  /// kept on the device.
+  bool get canLoadMore => nextCursor != null && !fromCache;
+
+  /// Some item is unread: "Read all" has something to do.
+  bool get hasUnread => items.any((item) => !item.isRead);
+
+  /// The list with the item [id] read.
+  NotificationList withRead(String id) => NotificationList(
+    items: [
+      for (final item in items)
+        if (item.id == id) item.asRead() else item,
+    ],
+    nextCursor: nextCursor,
+    fromCache: fromCache,
+  );
+
+  /// The list with every item read.
+  NotificationList allRead() => NotificationList(
+    items: [for (final item in items) item.asRead()],
+    nextCursor: nextCursor,
+    fromCache: fromCache,
+  );
+
   @override
   List<Object?> get props => [items, nextCursor, fromCache];
 }

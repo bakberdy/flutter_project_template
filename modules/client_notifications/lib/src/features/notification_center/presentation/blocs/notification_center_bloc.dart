@@ -1,5 +1,7 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
+import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
+import 'package:client_notifications/src/features/notification_center/domain/usecases/load_next_notifications_use_case.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/load_notifications_use_case.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/mark_all_notifications_read_use_case.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/open_notification_use_case.dart';
@@ -19,10 +21,35 @@ class NotificationCenterBloc
   NotificationCenterBloc(
     @factoryParam this.userId,
     this._load,
+    this._loadNext,
     this._open,
     this._markAll,
   ) : super(const NotificationCenterState()) {
-    on<NotificationCenterStarted>(_onStarted, transformer: restartable());
+    on<NotificationCenterStarted>(
+      (event, emit) => _onLoad(
+        emit,
+        state.copyWith(status: const StateStatus.loading()),
+        event.languageCode,
+      ),
+      transformer: restartable(),
+    );
+    on<NotificationCenterRefreshed>(
+      (event, emit) => _onLoad(
+        emit,
+        state,
+        event.languageCode,
+        keepOnFailure: event.silent,
+      ),
+      transformer: restartable(),
+    );
+    on<NotificationCenterRetried>(
+      (event, emit) => _onLoad(
+        emit,
+        state.copyWith(retryButton: ButtonStatus.loading),
+        event.languageCode,
+      ),
+      transformer: restartable(),
+    );
     on<NotificationNextPageRequested>(_onNextPage, transformer: droppable());
     on<NotificationTapped>(_onTapped, transformer: droppable());
     on<NotificationsMarkAllPressed>(_onMarkAll, transformer: droppable());
@@ -30,50 +57,38 @@ class NotificationCenterBloc
       (event, emit) => emit(state.copyWith(clearOpening: true)),
     );
     on<NotificationMarkAllNoticeShown>(
-      (event, emit) => emit(state.copyWith(markAllFailed: false)),
+      (event, emit) => emit(state.copyWith(clearMarkAllFailure: true)),
     );
   }
 
   final String userId;
   final LoadNotificationsUseCase _load;
+  final LoadNextNotificationsUseCase _loadNext;
   final OpenNotificationUseCase _open;
   final MarkAllNotificationsReadUseCase _markAll;
 
-  Future<void> _onStarted(
-    NotificationCenterStarted event,
+  Future<void> _onLoad(
     Emitter<NotificationCenterState> emit,
-  ) async {
-    if (state.status == NotificationCenterStatus.failed) {
-      // A retry keeps the error on screen (its Retry button shows the
-      // loading state) until the answer replaces it.
-      emit(state.copyWith(status: NotificationCenterStatus.loading));
-    } else if (state.items.isEmpty && !event.silent) {
-      emit(const NotificationCenterState());
-    }
-    final keepOnFailure =
-        event.silent && state.status == NotificationCenterStatus.ready;
+    NotificationCenterState loading,
+    String languageCode, {
+    bool keepOnFailure = false,
+  }) async {
+    emit(loading);
     final result = await _load(
-      LoadNotificationsParams(userId: userId, languageCode: event.languageCode),
+      LoadNotificationsParams(userId: userId, languageCode: languageCode),
     );
     result.fold(
-      (failure) {
-        if (keepOnFailure) return;
-        emit(
-          state.copyWith(
-            status: NotificationCenterStatus.failed,
-            failure: failure,
-          ),
-        );
-      },
-      (list) => emit(
+      (failure) => emit(
         state.copyWith(
-          status: NotificationCenterStatus.ready,
-          items: list.items,
-          nextCursor: list.nextCursor,
-          clearNextCursor: list.nextCursor == null,
-          loadingMore: false,
-          loadMoreFailed: false,
-          fromCache: list.fromCache,
+          status: keepOnFailure ? state.status : StateStatus.error(failure),
+          retryButton: ButtonStatus.enabled,
+        ),
+      ),
+      (list) => emit(
+        _shown(list).copyWith(
+          status: const StateStatus.success(),
+          nextPageStatus: const StateStatus.initial(),
+          retryButton: ButtonStatus.enabled,
         ),
       ),
     );
@@ -83,29 +98,18 @@ class NotificationCenterBloc
     NotificationNextPageRequested event,
     Emitter<NotificationCenterState> emit,
   ) async {
-    final cursor = state.nextCursor;
-    if (cursor == null ||
-        state.status != NotificationCenterStatus.ready ||
-        state.fromCache) {
-      return;
-    }
-    emit(state.copyWith(loadingMore: true, loadMoreFailed: false));
-    final result = await _load(
-      LoadNotificationsParams(
-        userId: userId,
+    emit(state.copyWith(nextPageStatus: const StateStatus.loading()));
+    final result = await _loadNext(
+      LoadNextNotificationsParams(
+        shown: state.list,
         languageCode: event.languageCode,
-        cursor: cursor,
       ),
     );
     result.fold(
-      (_) => emit(state.copyWith(loadingMore: false, loadMoreFailed: true)),
+      (failure) =>
+          emit(state.copyWith(nextPageStatus: StateStatus.error(failure))),
       (list) => emit(
-        state.copyWith(
-          items: [...state.items, ...list.items],
-          nextCursor: list.nextCursor,
-          clearNextCursor: list.nextCursor == null,
-          loadingMore: false,
-        ),
+        _shown(list).copyWith(nextPageStatus: const StateStatus.success()),
       ),
     );
   }
@@ -114,16 +118,12 @@ class NotificationCenterBloc
     NotificationTapped event,
     Emitter<NotificationCenterState> emit,
   ) async {
-    final tapped = event.notification;
-    final result = await _open(tapped);
-    emit(
-      state.copyWith(
-        items: [
-          for (final item in state.items)
-            if (item.id == tapped.id) item.asRead() else item,
-        ],
-        opening: result.fold((_) => null, (path) => path),
-      ),
+    final result = await _open(
+      OpenNotificationParams(shown: state.list, tapped: event.notification),
+    );
+    result.fold(
+      (_) {},
+      (opened) => emit(_shown(opened.list).copyWith(opening: opened.path)),
     );
   }
 
@@ -131,16 +131,21 @@ class NotificationCenterBloc
     NotificationsMarkAllPressed event,
     Emitter<NotificationCenterState> emit,
   ) async {
-    emit(state.copyWith(markingAll: true));
-    final result = await _markAll(const NoParams());
+    emit(state.copyWith(markAllButton: ButtonStatus.loading));
+    final result = await _markAll(state.list);
     result.fold(
-      (_) => emit(state.copyWith(markingAll: false, markAllFailed: true)),
-      (_) => emit(
+      (failure) => emit(
         state.copyWith(
-          markingAll: false,
-          items: [for (final item in state.items) item.asRead()],
+          markAllButton: ButtonStatus.enabled,
+          markAllFailure: failure,
         ),
       ),
+      (list) => emit(_shown(list)),
     );
   }
+
+  NotificationCenterState _shown(NotificationList list) => state.copyWith(
+    list: list,
+    markAllButton: ButtonStatus.fromEnabled(enabled: list.hasUnread),
+  );
 }
