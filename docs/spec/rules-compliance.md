@@ -26,7 +26,8 @@ Line numbers below refer to the audited revision.
 | WP2 | Done: every module is split into one-job features (D1 and D2 included) |
 | WP3 | Done: no Cubit is left and every Bloc holds one `ButtonStatus` per button. The items marked WP4 in its table (`FieldState`, per-row buttons, splits in widgets) are left to WP4 |
 | WP4 | Done: widgets render the `StateStatus`, `FieldState` and `ButtonStatus` values of their Blocs; the root stack's session history lives in `CurrentUserState` |
-| WP5 to WP8 | Open |
+| WP5 | Done: paths come from the path classes, settings and the photo access page open by path, and the declarative root stack keeps its route objects (D2) |
+| WP6 to WP8 | Open |
 
 ## Decisions
 
@@ -267,12 +268,12 @@ WP3 defines it.
 
 ### WP5: Navigation
 
-- **App router paths.** `client_app_router.dart:43-75` has literal paths (`'/'`, `'splash'`, `'home'`, `''`, `'notifications'`, `'profile'`, `'editor'`). Move them to an app path class; read `'profile'` and `'editor'` from the existing `ClientProfileNavigationPaths`. The `'showBottomNav'` meta key (router :57-73 and `bottom_nav_visibility_observer.dart:28`) becomes one constant.
-- **Cross-module paths.** The app opens `client_profile` pages with route objects: `client_root_route_resolver.dart:28-49` (with an `AccountRestriction` entity) and `root_navigation_screen.dart:60-61` (`DeletionNoticeRoute.name`). Switch to paths with primitive arguments, or keep the declarative root stack under the D2 decision.
+- Done: **app router paths.** `ClientAppPaths` holds the app's paths and `ClientAppRouteMeta.showBottomNav` the meta key that `bottom_nav_visibility_observer.dart` reads. The profile editor comes from `clientProfileTabRoutes`, so its path stays in `ClientProfileNavigationPaths`; that class lost the unused `profile` entry.
+- Kept: **the declarative root stack.** `client_root_route_resolver.dart` builds `MainNavigationRoute`, `AccountRestrictedRoute` and `AccountDeletionRoute`, and `root_navigation_screen.dart` reads `DeletionNoticeRoute.name`. `AutoRouter.declarative` takes route objects only, and this is the app's root composition from the session state, not navigation a person starts, so it stays under D2.
 - Done: **`CoreNavigationEvent`** took `PageRouteInfo`; its replacement, `NavigationController`, takes paths only (D2).
-- **`settings_screen.dart:78, 81`** pushes route objects although `ClientPreferencesPaths.locale` and `.appearance` exist: use the paths.
-- **Imperative `MaterialPageRoute`** in `profile_photos_host.dart:76-84` and `ui_failure_handler_mixin.dart:81-99`: give the pages a route and a path. `debug_overlay.dart` is a developer tool and may stay.
-- **In-module route objects with entities** in `client_auth` (D5): keep or change according to the decision.
+- Done: **`settings_screen.dart`** opens `ClientPreferencesPaths.locale` and `.appearance` by path.
+- Done: **imperative `MaterialPageRoute`.** `PhotoAccessDeniedScreen` is a `@RoutePage` in `profile_photos`, opened at `ClientProfileNavigationPaths.photoAccessDenied` through `clientProfileOverlayRoutes`; it opens the app settings through `OpenAppSettingsUseCase`, so `ProfilePhotosBloc` lost `settingsRequested`. The failure mixin's full-screen state is a full-screen dialog (`showDialog` with `Dialog.fullscreen`), not a page. `debug_overlay.dart` is a developer tool and stays.
+- Done: **in-module route objects** in `client_auth` (D5). The registration consents step opens the profile step by its path. `PhoneVerificationLinkRoute(link:)` carries the pending link entity, a step of one flow, and stays.
 
 **Done when:** no literal path is left outside the path classes, and no module or the app navigates to another module's page with a route object.
 

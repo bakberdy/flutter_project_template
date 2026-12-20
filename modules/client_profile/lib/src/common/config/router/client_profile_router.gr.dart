@@ -251,6 +251,22 @@ class DeletionNoticeRouteArgs {
 }
 
 /// generated route for
+/// [PhotoAccessDeniedScreen]
+class PhotoAccessDeniedRoute extends PageRouteInfo<void> {
+  const PhotoAccessDeniedRoute({List<PageRouteInfo>? children})
+    : super(PhotoAccessDeniedRoute.name, initialChildren: children);
+
+  static const String name = 'PhotoAccessDeniedRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const PhotoAccessDeniedScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [ProfileEditorScreen]
 class ProfileEditorRoute extends PageRouteInfo<void> {
   const ProfileEditorRoute({List<PageRouteInfo>? children})

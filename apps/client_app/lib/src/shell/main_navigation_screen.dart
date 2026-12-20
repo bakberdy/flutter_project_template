@@ -12,7 +12,8 @@ import 'package:shared/shared.dart';
 
 /// The main shell: the three-item navigation over the tabs, for guests and
 /// users alike. Re-tapping the active tab scrolls its root to the top; a route
-/// without `showBottomNav: true` hides the bar. Signing out lands on Home.
+/// without `ClientAppRouteMeta.showBottomNav` hides the bar. Signing out lands
+/// on Home.
 @RoutePage()
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});

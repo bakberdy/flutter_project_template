@@ -1,5 +1,7 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:client_app/src/router/client_app_paths.dart';
 import 'package:client_app/src/router/client_app_route_guard.dart';
+import 'package:client_app/src/router/client_app_route_meta.dart';
 import 'package:client_app/src/session/root_navigation_screen.dart';
 import 'package:client_app/src/session/splash_screen.dart';
 import 'package:client_app/src/shell/home_tab_screen.dart';
@@ -31,6 +33,8 @@ class ClientAppRouter extends RootStackRouter {
     ...clientNotificationsRoutes,
     // Account pages opened by path (`ClientProfilePaths`).
     ...clientProfilePublicRoutes,
+    // Over the whole app, opened by `client_profile` itself.
+    ...clientProfileOverlayRoutes,
     // Over the whole app, opened by path (`ClientPreferencesPaths`): the legal
     // documents, for guests and users.
     ...clientPreferencesLegalRoutes,
@@ -39,39 +43,39 @@ class ClientAppRouter extends RootStackRouter {
     ...clientAuthFlowRoutes,
     AutoRoute(
       page: RootNavigationRoute.page,
-      path: '/',
+      path: ClientAppPaths.root,
       initial: true,
       children: [
-        AutoRoute(page: SplashRoute.page, path: 'splash'),
+        AutoRoute(page: SplashRoute.page, path: ClientAppPaths.splash),
         ...clientProfileRootRoutes,
         // Home · Notifications · Profile, in the order of `ClientMainTab`.
         AutoRoute(
           page: MainNavigationRoute.page,
-          path: 'home',
+          path: ClientAppPaths.home,
           children: [
             AutoRoute(
               page: HomeTabRoute.page,
-              path: '',
+              path: ClientAppPaths.tabStart,
               initial: true,
-              meta: const {'showBottomNav': true},
+              meta: const {ClientAppRouteMeta.showBottomNav: true},
             ),
             AutoRoute(
               page: NotificationsTabRoute.page,
-              path: 'notifications',
-              meta: const {'showBottomNav': true},
+              path: ClientAppPaths.notifications,
+              meta: const {ClientAppRouteMeta.showBottomNav: true},
             ),
             AutoRoute(
               page: ProfileTabRoute.page,
-              path: 'profile',
-              meta: const {'showBottomNav': true},
+              path: ClientAppPaths.profile,
+              meta: const {ClientAppRouteMeta.showBottomNav: true},
               children: [
                 AutoRoute(
                   page: UserProfileRoute.page,
-                  path: '',
+                  path: ClientAppPaths.tabStart,
                   initial: true,
-                  meta: const {'showBottomNav': true},
+                  meta: const {ClientAppRouteMeta.showBottomNav: true},
                 ),
-                AutoRoute(page: ProfileEditorRoute.page, path: 'editor'),
+                ...clientProfileTabRoutes,
                 ...clientPreferencesRoutes,
               ],
             ),

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:auto_route/auto_route.dart';
+import 'package:client_profile/src/common/config/constants/client_profile_navigation_paths.dart';
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:client_profile/src/common/presentation/models/own_profile_photos.dart';
 import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
@@ -7,7 +9,6 @@ import 'package:client_profile/src/features/profile_photos/domain/failures/photo
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
-import 'package:client_profile/src/features/profile_photos/presentation/widgets/photo_access_denied_screen.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/widgets/photo_action_sheet.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
@@ -77,7 +78,6 @@ class _ProfilePhotosHostView extends StatelessWidget {
 
   void _onOutcome(BuildContext context, ProfilePhotosState state) {
     final l10n = context.l10n;
-    final bloc = context.read<ProfilePhotosBloc>();
     switch (state.outcome) {
       case PhotoUpdated():
         DsSnackbar.show(
@@ -88,14 +88,9 @@ class _ProfilePhotosHostView extends StatelessWidget {
       case PhotoRemoved():
         DsSnackbar.show(context, message: l10n.photoRemoved);
       case PhotoAccessDenied():
-        Navigator.of(context, rootNavigator: true).push<void>(
-          MaterialPageRoute<void>(
-            fullscreenDialog: true,
-            builder: (_) => PhotoAccessDeniedScreen(
-              onOpenSettings: () => bloc.add(
-                const ProfilePhotosEvent.settingsRequested(),
-              ),
-            ),
+        unawaited(
+          context.router.root.pushPath(
+            ClientProfileNavigationPaths.photoAccessDenied,
           ),
         );
       case PhotoFailed(:final failure):

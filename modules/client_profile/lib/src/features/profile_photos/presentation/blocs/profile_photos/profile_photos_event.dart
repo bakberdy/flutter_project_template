@@ -13,7 +13,4 @@ sealed class ProfilePhotosEvent with _$ProfilePhotosEvent {
 
   /// "Remove photo".
   const factory ProfilePhotosEvent.removeRequested() = _RemoveRequested;
-
-  /// "Open settings" in the photo-access state.
-  const factory ProfilePhotosEvent.settingsRequested() = _SettingsRequested;
 }

@@ -367,7 +367,6 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
       () => _i29.ProfilePhotosBloc(
         gh<_i691.ChangePhotoUseCase>(),
         gh<_i1013.RemovePhotoUseCase>(),
-        gh<_i116.OpenAppSettingsUseCase>(),
       ),
     );
     gh.factory<_i707.OwnProfileBloc>(

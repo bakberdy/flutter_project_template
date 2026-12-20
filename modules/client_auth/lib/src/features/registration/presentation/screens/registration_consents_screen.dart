@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:brand/brand_config.dart';
-import 'package:client_auth/src/common/config/router/client_auth_router.dart';
+import 'package:client_auth/src/common/config/constants/client_auth_navigation_paths.dart';
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
 import 'package:client_auth/src/common/presentation/widgets/legal_document_link.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_data.dart';
@@ -75,7 +75,9 @@ class _ConsentsStep extends StatelessWidget {
         onPressed: continueButton.isEnabled
             ? () => unawaited(
                 // Navigate, not push: a double tap opens it once.
-                context.router.navigate(const RegistrationProfileRoute()),
+                context.router.navigatePath(
+                  ClientAuthNavigationPaths.registrationProfile,
+                ),
               )
             : null,
       ),

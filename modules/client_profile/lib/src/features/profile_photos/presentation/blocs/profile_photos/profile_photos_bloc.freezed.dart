@@ -214,38 +214,6 @@ String toString() {
 
 
 /// @nodoc
-
-
-class _SettingsRequested implements ProfilePhotosEvent {
-  const _SettingsRequested();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsRequested);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'ProfilePhotosEvent.settingsRequested()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
 mixin _$ProfilePhotosState {
 
 /// "Change photo": loading while the photo is picked and uploaded.

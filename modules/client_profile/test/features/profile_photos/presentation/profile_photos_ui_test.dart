@@ -33,7 +33,7 @@ Future<ClientTestRouter> _pump(
   picker?.call(sl<FakePhotoSelector>());
   return pumpClientRoutes(
     tester,
-    routes: [ownProfileHostRoute],
+    routes: [ownProfileHostRoute, ...clientProfileOverlayRoutes],
     path: OwnProfileTestPaths.host,
     locale: locale,
     size: size,
@@ -324,7 +324,7 @@ void main() {
         ..avatarUrl = 'https://cdn.fake.test/avatar.jpg';
       await layout.pump(
         tester,
-        routes: [ownProfileHostRoute],
+        routes: [ownProfileHostRoute, ...clientProfileOverlayRoutes],
         path: OwnProfileTestPaths.host,
       );
       await tester.tap(find.byType(DsButton).first);

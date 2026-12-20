@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:client_preferences/src/common/config/constants/client_preferences_constants.dart';
-import 'package:client_preferences/src/common/config/router/client_preferences_router.dart';
 import 'package:client_preferences/src/common/presentation/extensions/client_preferences_context_x.dart';
 import 'package:client_preferences/src/features/settings/presentation/blocs/settings/settings_bloc.dart';
 import 'package:client_preferences/src/features/settings/presentation/widgets/settings_content.dart';
@@ -75,10 +74,10 @@ class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
                 ),
               ),
               onLanguageTap: () => unawaited(
-                context.router.push(const UserPreferencesLocaleRoute()),
+                context.router.pushPath(ClientPreferencesPaths.locale),
               ),
               onAppearanceTap: () => unawaited(
-                context.router.push(const UserPreferencesAppearanceRoute()),
+                context.router.pushPath(ClientPreferencesPaths.appearance),
               ),
               onNotificationsTap: () => unawaited(
                 context.router.pushPath(ClientNotificationsPaths.settings),

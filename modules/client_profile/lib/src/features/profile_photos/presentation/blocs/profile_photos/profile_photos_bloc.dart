@@ -2,7 +2,6 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/change_photo_use_case.dart';
-import 'package:client_profile/src/features/profile_photos/domain/usecases/open_app_settings_use_case.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/remove_photo_use_case.dart';
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,7 +17,7 @@ part 'profile_photos_state.dart';
 /// is dropped.
 @injectable
 class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
-  ProfilePhotosBloc(this._change, this._remove, this._openSettings)
+  ProfilePhotosBloc(this._change, this._remove)
     : super(const ProfilePhotosState()) {
     on<_ChangeRequested>(_onChange, transformer: droppable());
     // Progress arrives while the change runs: its own, concurrent handler.
@@ -28,12 +27,10 @@ class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
       }
     });
     on<_RemoveRequested>(_onRemove, transformer: droppable());
-    on<_SettingsRequested>((event, emit) => _openSettings(const NoParams()));
   }
 
   final ChangePhotoUseCase _change;
   final RemovePhotoUseCase _remove;
-  final OpenAppSettingsUseCase _openSettings;
 
   ProfilePhotosState _withOutcome(
     PhotoOutcome outcome, {

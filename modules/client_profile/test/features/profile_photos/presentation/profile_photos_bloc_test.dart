@@ -2,7 +2,6 @@ import 'package:client_profile/src/features/profile_photos/domain/entities/photo
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/change_photo_use_case.dart';
-import 'package:client_profile/src/features/profile_photos/domain/usecases/open_app_settings_use_case.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/remove_photo_use_case.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
 import 'package:core/core.dart';
@@ -14,12 +13,9 @@ class _MockChange extends Mock implements ChangePhotoUseCase {}
 
 class _MockRemove extends Mock implements RemovePhotoUseCase {}
 
-class _MockSettings extends Mock implements OpenAppSettingsUseCase {}
-
 void main() {
   late _MockChange change;
   late _MockRemove remove;
-  late _MockSettings settings;
   late ProfilePhotosBloc bloc;
 
   setUpAll(() {
@@ -36,8 +32,7 @@ void main() {
   setUp(() {
     change = _MockChange();
     remove = _MockRemove();
-    settings = _MockSettings();
-    bloc = ProfilePhotosBloc(change, remove, settings);
+    bloc = ProfilePhotosBloc(change, remove);
   });
 
   tearDown(() => bloc.close());
@@ -152,14 +147,5 @@ void main() {
 
     expect(bloc.state.hidden, isFalse);
     expect(bloc.state.outcome, isA<PhotoFailed>());
-  });
-
-  test('Open settings calls its use case', () async {
-    when(() => settings(any())).thenAnswer((_) async => const Right(unit));
-
-    bloc.add(const ProfilePhotosEvent.settingsRequested());
-    await settle();
-
-    verify(() => settings(any())).called(1);
   });
 }
