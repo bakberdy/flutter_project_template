@@ -21,8 +21,8 @@ user's state, dispatch `CoreNavigationEvent.refreshUser()` through
 ## Opening sign-in, registration and the deletion notice
 
 Three paths are ordinary routes of the root router, always above the root
-stack. Open them with a path from the const class in `shared`, never with a
-route object or a flag:
+stack. Open them by path, like every cross-module page (see "Navigation" in
+[`AGENTS.md`](../../AGENTS.md)), never with a flag:
 
 | Path | Constant | Opens for |
 |---|---|---|
