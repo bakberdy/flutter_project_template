@@ -2,6 +2,7 @@ import 'package:client_notifications/src/common/presentation/extensions/client_n
 import 'package:client_notifications/src/features/notification_settings/domain/entities/notification_setting.dart';
 import 'package:client_notifications/src/features/notification_settings/presentation/blocs/notification_settings_bloc.dart';
 import 'package:client_notifications/src/features/notification_settings/presentation/helpers/notification_kind_label.dart';
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,8 +18,8 @@ class NotificationSettingsContent extends StatelessWidget {
         builder: (context, state) {
           final l10n = context.l10n;
           final settings = state.settings;
-          if (settings == null) {
-            return state.loadFailure != null
+          if (!state.status.isSuccess) {
+            return state.status.isError
                 ? DsStateView(
                     illustration: StatusIllustration.serverError,
                     title: l10n.notificationsLoadFailedTitle,
@@ -26,10 +27,9 @@ class NotificationSettingsContent extends StatelessWidget {
                     actionLabel: l10n.notificationsRetry,
                     onAction: () =>
                         context.read<NotificationSettingsBloc>().add(
-                          const NotificationSettingsStarted(),
+                          const NotificationSettingsRetried(),
                         ),
-                    actionLoading:
-                        state.status == NotificationSettingsStatus.loading,
+                    actionLoading: state.retryButton.isLoading,
                   )
                 : const Center(
                     child: DsProgress(type: DsProgressType.circular),
@@ -51,7 +51,9 @@ class NotificationSettingsContent extends StatelessWidget {
                         for (final setting in optional)
                           _OptionalRow(
                             setting: setting,
-                            saving: state.saving.contains(setting.kind),
+                            button:
+                                state.toggleButtons[setting.kind] ??
+                                ButtonStatus.enabled,
                           ),
                       ],
                     ),
@@ -78,17 +80,17 @@ class NotificationSettingsContent extends StatelessWidget {
 }
 
 class _OptionalRow extends StatelessWidget {
-  const _OptionalRow({required this.setting, required this.saving});
+  const _OptionalRow({required this.setting, required this.button});
 
   final NotificationSetting setting;
-  final bool saving;
+  final ButtonStatus button;
 
   @override
   Widget build(BuildContext context) => DsSettingsRow(
     title: notificationKindLabel(context.l10n, setting.kind),
     accessory: DsSettingsAccessory.toggle,
     selected: setting.enabled,
-    loading: saving,
+    loading: button.isLoading,
     onSwitchChanged: (enabled) => context.read<NotificationSettingsBloc>().add(
       NotificationKindToggled(setting, enabled: enabled),
     ),

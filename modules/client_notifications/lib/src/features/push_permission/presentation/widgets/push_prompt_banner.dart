@@ -74,10 +74,10 @@ class _PromptBodyState extends State<_PromptBody> with WidgetsBindingObserver {
                 message: l10n.pushExplainMessage(BrandConfig.appName),
                 icon: DsIcons.bell,
                 primaryActionLabel: l10n.pushExplainEnable,
-                primaryActionLoading: state.busy,
+                primaryActionLoading: state.enableButton.isLoading,
                 onPrimaryAction: () => bloc.add(const PushEnablePressed()),
                 secondaryActionLabel: l10n.pushExplainLater,
-                onSecondaryAction: state.busy
+                onSecondaryAction: !state.dismissButton.isEnabled
                     ? null
                     : () => bloc.add(const PushPromptDismissed()),
               ),
@@ -89,7 +89,7 @@ class _PromptBodyState extends State<_PromptBody> with WidgetsBindingObserver {
                 message: l10n.pushDeniedMessage,
                 tone: DsBannerTone.warning,
                 primaryActionLabel: l10n.pushDeniedOpenSettings,
-                primaryActionLoading: state.busy,
+                primaryActionLoading: state.settingsButton.isLoading,
                 onPrimaryAction: () => bloc.add(const PushSettingsPressed()),
                 onClose: () => bloc.add(const PushPromptDismissed()),
               ),

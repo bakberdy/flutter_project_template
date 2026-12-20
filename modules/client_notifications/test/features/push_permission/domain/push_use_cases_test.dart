@@ -120,10 +120,7 @@ void main() {
   });
 
   group('GetPushPromptUseCase', () {
-    Future<PushPrompt> prompt() async => (await GetPushPromptUseCase(
-      gateway,
-      store,
-    )(const NoParams())).getOrElse(() => throw StateError('failed'));
+    Future<PushPrompt> prompt() => GetPushPromptUseCase(gateway, store)();
 
     test('explains once before the user was ever asked', () async {
       expect(await prompt(), PushPrompt.explain);
@@ -152,9 +149,7 @@ void main() {
     );
 
     test('asks the OS, registers the token and shows nothing more', () async {
-      final result = await enable()(const NoParams());
-
-      expect(result, const Right<Failure, PushPrompt>(PushPrompt.none));
+      expect(await enable()(), PushPrompt.none);
       expect(gateway.requests, 1);
       expect(store.explained, isTrue);
       verify(
@@ -169,9 +164,7 @@ void main() {
         'banner', () async {
       gateway.answer = PushPermission.denied;
 
-      final result = await enable()(const NoParams());
-
-      expect(result, const Right<Failure, PushPrompt>(PushPrompt.denied));
+      expect(await enable()(), PushPrompt.denied);
       verify(
         () => tokens.register(
           token: 'device-token-0001',

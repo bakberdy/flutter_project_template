@@ -33,17 +33,20 @@ class PushPromptBloc extends Bloc<PushPromptEvent, PushPromptState> {
     PushPromptChecked event,
     Emitter<PushPromptState> emit,
   ) async {
-    final result = await _get(const NoParams());
-    emit(PushPromptState(prompt: result.getOrElse(() => PushPrompt.none)));
+    emit(PushPromptState(prompt: await _get()));
   }
 
   Future<void> _onEnable(
     PushEnablePressed event,
     Emitter<PushPromptState> emit,
   ) async {
-    emit(state.copyWith(busy: true));
-    final result = await _enable(const NoParams());
-    emit(PushPromptState(prompt: result.getOrElse(() => PushPrompt.none)));
+    emit(
+      state.copyWith(
+        enableButton: ButtonStatus.loading,
+        dismissButton: ButtonStatus.disabled,
+      ),
+    );
+    emit(PushPromptState(prompt: await _enable()));
   }
 
   Future<void> _onDismissed(
@@ -59,8 +62,8 @@ class PushPromptBloc extends Bloc<PushPromptEvent, PushPromptState> {
     PushSettingsPressed event,
     Emitter<PushPromptState> emit,
   ) async {
-    emit(state.copyWith(busy: true));
+    emit(state.copyWith(settingsButton: ButtonStatus.loading));
     await _openSettings(const NoParams());
-    emit(state.copyWith(busy: false));
+    emit(state.copyWith(settingsButton: ButtonStatus.enabled));
   }
 }
