@@ -5,5 +5,8 @@ sealed class PhoneVerificationLinkState with _$PhoneVerificationLinkState {
   const factory PhoneVerificationLinkState({
     required PhoneLinkRequired link,
     @Default(StateStatus.initial()) StateStatus status,
+
+    /// "Link and sign in": loads while it runs, disabled once linked.
+    @Default(ButtonStatus.enabled) ButtonStatus confirmButton,
   }) = _PhoneVerificationLinkState;
 }

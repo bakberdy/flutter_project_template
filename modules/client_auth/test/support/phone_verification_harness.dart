@@ -8,6 +8,7 @@ import 'package:client_auth/src/common/domain/repositories/phone_verification_re
 import 'package:client_auth/src/features/account_link/domain/usecases/confirm_account_link_use_case.dart';
 import 'package:client_auth/src/features/account_link/presentation/blocs/phone_verification_link/phone_verification_link_bloc.dart';
 import 'package:client_auth/src/features/phone_verification/domain/usecases/request_phone_verification_code_use_case.dart';
+import 'package:client_auth/src/features/phone_verification/domain/usecases/resend_phone_verification_code_use_case.dart';
 import 'package:client_auth/src/features/phone_verification/domain/usecases/verify_phone_use_case.dart';
 import 'package:client_auth/src/features/phone_verification/presentation/blocs/phone_verification_code/phone_verification_code_bloc.dart';
 import 'package:client_auth/src/features/phone_verification/presentation/blocs/phone_verification_phone/phone_verification_phone_bloc.dart';
@@ -52,7 +53,7 @@ class PhoneVerificationHarness {
       >(
         (phone, request) => PhoneVerificationCodeBloc(
           VerifyPhoneUseCase(repository),
-          requestCode,
+          ResendPhoneVerificationCodeUseCase(requestCode),
           phone,
           request,
         ),

@@ -78,7 +78,8 @@ String toString() {
 /// @nodoc
 mixin _$PhoneVerificationLinkState {
 
- PhoneLinkRequired get link; StateStatus get status;
+ PhoneLinkRequired get link; StateStatus get status;/// "Link and sign in": loads while it runs, disabled once linked.
+ ButtonStatus get confirmButton;
 /// Create a copy of PhoneVerificationLinkState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -90,20 +91,20 @@ $PhoneVerificationLinkStateCopyWith<PhoneVerificationLinkState> get copyWith => 
 @override
 bool operator ==(Object other) {
   final _this = this as PhoneVerificationLinkState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PhoneVerificationLinkState&&(identical(other.link, _this.link) || other.link == _this.link)&&(identical(other.status, _this.status) || other.status == _this.status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PhoneVerificationLinkState&&(identical(other.link, _this.link) || other.link == _this.link)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.confirmButton, _this.confirmButton) || other.confirmButton == _this.confirmButton));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PhoneVerificationLinkState;
-  return Object.hash(runtimeType,_this.link,_this.status);
+  return Object.hash(runtimeType,_this.link,_this.status,_this.confirmButton);
 }
 
 @override
 String toString() {
   final _this = this as PhoneVerificationLinkState;
-  return 'PhoneVerificationLinkState(link: ${_this.link}, status: ${_this.status})';
+  return 'PhoneVerificationLinkState(link: ${_this.link}, status: ${_this.status}, confirmButton: ${_this.confirmButton})';
 }
 
 
@@ -114,7 +115,7 @@ abstract mixin class $PhoneVerificationLinkStateCopyWith<$Res>  {
   factory $PhoneVerificationLinkStateCopyWith(PhoneVerificationLinkState value, $Res Function(PhoneVerificationLinkState) _then) = _$PhoneVerificationLinkStateCopyWithImpl;
 @useResult
 $Res call({
- PhoneLinkRequired link, StateStatus status
+ PhoneLinkRequired link, StateStatus status, ButtonStatus confirmButton
 });
 
 
@@ -131,11 +132,12 @@ class _$PhoneVerificationLinkStateCopyWithImpl<$Res>
 
 /// Create a copy of PhoneVerificationLinkState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? link = null,Object? status = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? link = null,Object? status = null,Object? confirmButton = null,}) {
   return _then(PhoneVerificationLinkState(
 link: null == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
 as PhoneLinkRequired,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as StateStatus,
+as StateStatus,confirmButton: null == confirmButton ? _self.confirmButton : confirmButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,
   ));
 }
 /// Create a copy of PhoneVerificationLinkState
@@ -156,11 +158,13 @@ $StateStatusCopyWith<$Res> get status {
 
 
 class _PhoneVerificationLinkState implements PhoneVerificationLinkState {
-  const _PhoneVerificationLinkState({required this.link, this.status = const StateStatus.initial()});
+  const _PhoneVerificationLinkState({required this.link, this.status = const StateStatus.initial(), this.confirmButton = ButtonStatus.enabled});
   
 
 @override final  PhoneLinkRequired link;
 @override@JsonKey() final  StateStatus status;
+/// "Link and sign in": loads while it runs, disabled once linked.
+@override@JsonKey() final  ButtonStatus confirmButton;
 
 /// Create a copy of PhoneVerificationLinkState
 /// with the given fields replaced by the non-null parameter values.
@@ -172,18 +176,18 @@ _$PhoneVerificationLinkStateCopyWith<_PhoneVerificationLinkState> get copyWith =
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PhoneVerificationLinkState&&(identical(other.link, link) || other.link == link)&&(identical(other.status, status) || other.status == status));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PhoneVerificationLinkState&&(identical(other.link, link) || other.link == link)&&(identical(other.status, status) || other.status == status)&&(identical(other.confirmButton, confirmButton) || other.confirmButton == confirmButton));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,link,status);
+    return Object.hash(runtimeType,link,status,confirmButton);
 }
 
 @override
 String toString() {
-    return 'PhoneVerificationLinkState(link: $link, status: $status)';
+    return 'PhoneVerificationLinkState(link: $link, status: $status, confirmButton: $confirmButton)';
 }
 
 
@@ -194,7 +198,7 @@ abstract mixin class _$PhoneVerificationLinkStateCopyWith<$Res> implements $Phon
   factory _$PhoneVerificationLinkStateCopyWith(_PhoneVerificationLinkState value, $Res Function(_PhoneVerificationLinkState) _then) = __$PhoneVerificationLinkStateCopyWithImpl;
 @override @useResult
 $Res call({
- PhoneLinkRequired link, StateStatus status
+ PhoneLinkRequired link, StateStatus status, ButtonStatus confirmButton
 });
 
 
@@ -211,11 +215,12 @@ class __$PhoneVerificationLinkStateCopyWithImpl<$Res>
 
 /// Create a copy of PhoneVerificationLinkState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? link = null,Object? status = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? link = null,Object? status = null,Object? confirmButton = null,}) {
   return _then(_PhoneVerificationLinkState(
 link: null == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
 as PhoneLinkRequired,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as StateStatus,
+as StateStatus,confirmButton: null == confirmButton ? _self.confirmButton : confirmButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,
   ));
 }
 

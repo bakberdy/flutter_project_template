@@ -60,13 +60,21 @@ class _PhoneVerificationCodeScreenState
     super.dispose();
   }
 
-  void _submit(String code) => context.read<PhoneVerificationCodeBloc>().add(
-    PhoneVerificationCodeEvent.submitted(code),
-  );
+  /// A verified code is used up: a re-completed field sends nothing.
+  void _submit(String code) {
+    final bloc = context.read<PhoneVerificationCodeBloc>();
+    if (bloc.state.submitButton.isEnabled) {
+      bloc.add(PhoneVerificationCodeEvent.submitted(code));
+    }
+  }
 
-  void _resend() => context.read<PhoneVerificationCodeBloc>().add(
-    const PhoneVerificationCodeEvent.resendRequested(),
-  );
+  /// Nothing is sent while the code is checked or the flow goes on.
+  void _resend() {
+    final bloc = context.read<PhoneVerificationCodeBloc>();
+    if (bloc.state.resendButton.isEnabled) {
+      bloc.add(const PhoneVerificationCodeEvent.resendRequested());
+    }
+  }
 
   Future<void> _openLink(BuildContext context, PhoneLinkRequired link) async {
     final bloc = context.read<PhoneVerificationCodeBloc>();
@@ -76,27 +84,34 @@ class _PhoneVerificationCodeScreenState
     }
   }
 
+  /// How the flow goes on, after a verified code or a new code that found
+  /// the phone verified already.
+  void _onOutcomeChanged(
+    BuildContext context,
+    PhoneVerificationCodeState state,
+  ) {
+    switch (state.outcome) {
+      case PhoneAlreadyVerified():
+        context.finishPhoneVerification(verified: true);
+      case PhoneVerified():
+        DsSnackbar.show(
+          context,
+          message: context.l10n.phoneVerificationDone,
+          tone: DsSnackbarTone.success,
+        );
+        context.finishPhoneVerification(verified: true);
+      case final PhoneLinkRequired link:
+        unawaited(_openLink(context, link));
+      case null:
+        break;
+    }
+  }
+
   void _onVerifyChanged(
     BuildContext context,
     PhoneVerificationCodeState state,
   ) {
     switch (state.status) {
-      case SuccessStateStatus():
-        switch (state.outcome) {
-          case PhoneAlreadyVerified():
-            context.finishPhoneVerification(verified: true);
-          case PhoneVerified():
-            DsSnackbar.show(
-              context,
-              message: context.l10n.phoneVerificationDone,
-              tone: DsSnackbarTone.success,
-            );
-            context.finishPhoneVerification(verified: true);
-          case final PhoneLinkRequired link:
-            unawaited(_openLink(context, link));
-          case null:
-            break;
-        }
       case ErrorStateStatus(:final failure):
         switch (failure) {
           // Shown under the field; the wrong code is cleared.
@@ -159,6 +174,11 @@ class _PhoneVerificationCodeScreenState
         ),
         BlocListener<PhoneVerificationCodeBloc, PhoneVerificationCodeState>(
           listenWhen: (previous, current) =>
+              previous.outcome != current.outcome,
+          listener: _onOutcomeChanged,
+        ),
+        BlocListener<PhoneVerificationCodeBloc, PhoneVerificationCodeState>(
+          listenWhen: (previous, current) =>
               previous.resendStatus != current.resendStatus,
           listener: _onResendChanged,
         ),
@@ -170,7 +190,7 @@ class _PhoneVerificationCodeScreenState
             _ => null,
           };
           final unusable = failure is OtpCodeUnusableFailure;
-          final verifying = state.status.isLoading;
+          final verifying = state.submitButton.isLoading;
           final codeLength = state.request.codeLength;
           return Scaffold(
             appBar: DsAppBar(title: l10n.authCodeTitle),
@@ -207,7 +227,7 @@ class _PhoneVerificationCodeScreenState
                     ),
                     AuthResendCountdown(
                       availableAt: state.request.resendAvailableAt,
-                      sending: state.resendStatus.isLoading,
+                      sending: state.resendButton.isLoading,
                       ready: unusable,
                       errorText: switch (state.resendStatus) {
                         ErrorStateStatus(:final failure)
@@ -222,7 +242,10 @@ class _PhoneVerificationCodeScreenState
                       builder: (context, value, _) => DsButton(
                         label: l10n.authCodeSubmit,
                         loading: verifying,
-                        onPressed: value.text.length == codeLength && !unusable
+                        onPressed:
+                            state.submitButton.isEnabled &&
+                                value.text.length == codeLength &&
+                                !unusable
                             ? () => _submit(value.text)
                             : null,
                       ),

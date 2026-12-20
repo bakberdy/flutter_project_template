@@ -178,10 +178,12 @@ String toString() {
 /// @nodoc
 mixin _$PhoneVerificationPhoneState {
 
- StateStatus get status;/// The number of the last sent code.
- PhoneNumber? get phone;/// The last sent code; a new value opens the code step.
- SmsCodeRequest? get request;/// The phone is verified already: the flow ends, no code was sent.
- bool get alreadyVerified;
+ StateStatus get status;/// The number of the last request.
+ PhoneNumber? get phone;/// What the last request did: a code was sent (the code step opens) or
+/// the phone is verified already (the flow ends).
+ PhoneCodeRequestOutcome? get outcome;/// "Get code": loads while it is sent, disabled while the code step is
+/// open.
+ ButtonStatus get getCodeButton;
 /// Create a copy of PhoneVerificationPhoneState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -193,20 +195,20 @@ $PhoneVerificationPhoneStateCopyWith<PhoneVerificationPhoneState> get copyWith =
 @override
 bool operator ==(Object other) {
   final _this = this as PhoneVerificationPhoneState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PhoneVerificationPhoneState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.request, _this.request) || other.request == _this.request)&&(identical(other.alreadyVerified, _this.alreadyVerified) || other.alreadyVerified == _this.alreadyVerified));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PhoneVerificationPhoneState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.outcome, _this.outcome) || other.outcome == _this.outcome)&&(identical(other.getCodeButton, _this.getCodeButton) || other.getCodeButton == _this.getCodeButton));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PhoneVerificationPhoneState;
-  return Object.hash(runtimeType,_this.status,_this.phone,_this.request,_this.alreadyVerified);
+  return Object.hash(runtimeType,_this.status,_this.phone,_this.outcome,_this.getCodeButton);
 }
 
 @override
 String toString() {
   final _this = this as PhoneVerificationPhoneState;
-  return 'PhoneVerificationPhoneState(status: ${_this.status}, phone: ${_this.phone}, request: ${_this.request}, alreadyVerified: ${_this.alreadyVerified})';
+  return 'PhoneVerificationPhoneState(status: ${_this.status}, phone: ${_this.phone}, outcome: ${_this.outcome}, getCodeButton: ${_this.getCodeButton})';
 }
 
 
@@ -217,7 +219,7 @@ abstract mixin class $PhoneVerificationPhoneStateCopyWith<$Res>  {
   factory $PhoneVerificationPhoneStateCopyWith(PhoneVerificationPhoneState value, $Res Function(PhoneVerificationPhoneState) _then) = _$PhoneVerificationPhoneStateCopyWithImpl;
 @useResult
 $Res call({
- StateStatus status, PhoneNumber? phone, SmsCodeRequest? request, bool alreadyVerified
+ StateStatus status, PhoneNumber? phone, PhoneCodeRequestOutcome? outcome, ButtonStatus getCodeButton
 });
 
 
@@ -234,13 +236,13 @@ class _$PhoneVerificationPhoneStateCopyWithImpl<$Res>
 
 /// Create a copy of PhoneVerificationPhoneState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? phone = freezed,Object? request = freezed,Object? alreadyVerified = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? phone = freezed,Object? outcome = freezed,Object? getCodeButton = null,}) {
   return _then(PhoneVerificationPhoneState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as StateStatus,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
-as PhoneNumber?,request: freezed == request ? _self.request : request // ignore: cast_nullable_to_non_nullable
-as SmsCodeRequest?,alreadyVerified: null == alreadyVerified ? _self.alreadyVerified : alreadyVerified // ignore: cast_nullable_to_non_nullable
-as bool,
+as PhoneNumber?,outcome: freezed == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
+as PhoneCodeRequestOutcome?,getCodeButton: null == getCodeButton ? _self.getCodeButton : getCodeButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,
   ));
 }
 /// Create a copy of PhoneVerificationPhoneState
@@ -261,16 +263,18 @@ $StateStatusCopyWith<$Res> get status {
 
 
 class _PhoneVerificationPhoneState implements PhoneVerificationPhoneState {
-  const _PhoneVerificationPhoneState({this.status = const StateStatus.initial(), this.phone, this.request, this.alreadyVerified = false});
+  const _PhoneVerificationPhoneState({this.status = const StateStatus.initial(), this.phone, this.outcome, this.getCodeButton = ButtonStatus.enabled});
   
 
 @override@JsonKey() final  StateStatus status;
-/// The number of the last sent code.
+/// The number of the last request.
 @override final  PhoneNumber? phone;
-/// The last sent code; a new value opens the code step.
-@override final  SmsCodeRequest? request;
-/// The phone is verified already: the flow ends, no code was sent.
-@override@JsonKey() final  bool alreadyVerified;
+/// What the last request did: a code was sent (the code step opens) or
+/// the phone is verified already (the flow ends).
+@override final  PhoneCodeRequestOutcome? outcome;
+/// "Get code": loads while it is sent, disabled while the code step is
+/// open.
+@override@JsonKey() final  ButtonStatus getCodeButton;
 
 /// Create a copy of PhoneVerificationPhoneState
 /// with the given fields replaced by the non-null parameter values.
@@ -282,18 +286,18 @@ _$PhoneVerificationPhoneStateCopyWith<_PhoneVerificationPhoneState> get copyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PhoneVerificationPhoneState&&(identical(other.status, status) || other.status == status)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.request, request) || other.request == request)&&(identical(other.alreadyVerified, alreadyVerified) || other.alreadyVerified == alreadyVerified));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PhoneVerificationPhoneState&&(identical(other.status, status) || other.status == status)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.outcome, outcome) || other.outcome == outcome)&&(identical(other.getCodeButton, getCodeButton) || other.getCodeButton == getCodeButton));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,phone,request,alreadyVerified);
+    return Object.hash(runtimeType,status,phone,outcome,getCodeButton);
 }
 
 @override
 String toString() {
-    return 'PhoneVerificationPhoneState(status: $status, phone: $phone, request: $request, alreadyVerified: $alreadyVerified)';
+    return 'PhoneVerificationPhoneState(status: $status, phone: $phone, outcome: $outcome, getCodeButton: $getCodeButton)';
 }
 
 
@@ -304,7 +308,7 @@ abstract mixin class _$PhoneVerificationPhoneStateCopyWith<$Res> implements $Pho
   factory _$PhoneVerificationPhoneStateCopyWith(_PhoneVerificationPhoneState value, $Res Function(_PhoneVerificationPhoneState) _then) = __$PhoneVerificationPhoneStateCopyWithImpl;
 @override @useResult
 $Res call({
- StateStatus status, PhoneNumber? phone, SmsCodeRequest? request, bool alreadyVerified
+ StateStatus status, PhoneNumber? phone, PhoneCodeRequestOutcome? outcome, ButtonStatus getCodeButton
 });
 
 
@@ -321,13 +325,13 @@ class __$PhoneVerificationPhoneStateCopyWithImpl<$Res>
 
 /// Create a copy of PhoneVerificationPhoneState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? phone = freezed,Object? request = freezed,Object? alreadyVerified = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? phone = freezed,Object? outcome = freezed,Object? getCodeButton = null,}) {
   return _then(_PhoneVerificationPhoneState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as StateStatus,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
-as PhoneNumber?,request: freezed == request ? _self.request : request // ignore: cast_nullable_to_non_nullable
-as SmsCodeRequest?,alreadyVerified: null == alreadyVerified ? _self.alreadyVerified : alreadyVerified // ignore: cast_nullable_to_non_nullable
-as bool,
+as PhoneNumber?,outcome: freezed == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
+as PhoneCodeRequestOutcome?,getCodeButton: null == getCodeButton ? _self.getCodeButton : getCodeButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,
   ));
 }
 

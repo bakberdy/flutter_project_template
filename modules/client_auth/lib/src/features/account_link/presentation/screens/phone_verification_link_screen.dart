@@ -72,7 +72,7 @@ class PhoneVerificationLinkScreen extends StatelessWidget
       listenWhen: (previous, current) => previous.status != current.status,
       listener: _onStateChanged,
       builder: (context, state) {
-        final linking = state.status.isLoading || state.status.isSuccess;
+        final linking = !state.confirmButton.isEnabled;
         return Scaffold(
           appBar: DsAppBar(title: l10n.phoneVerificationLinkTitle),
           body: SafeArea(
@@ -126,7 +126,7 @@ class PhoneVerificationLinkScreen extends StatelessWidget
                   ),
                   DsButton(
                     label: l10n.phoneVerificationLinkConfirm,
-                    loading: state.status.isLoading,
+                    loading: state.confirmButton.isLoading,
                     onPressed: linking
                         ? null
                         : () => context.read<PhoneVerificationLinkBloc>().add(

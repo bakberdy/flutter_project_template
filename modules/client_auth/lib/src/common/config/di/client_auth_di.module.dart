@@ -88,6 +88,8 @@ import 'package:client_auth/src/features/pending_intent/domain/usecases/save_pen
     as _i517;
 import 'package:client_auth/src/features/phone_verification/domain/usecases/request_phone_verification_code_use_case.dart'
     as _i419;
+import 'package:client_auth/src/features/phone_verification/domain/usecases/resend_phone_verification_code_use_case.dart'
+    as _i653;
 import 'package:client_auth/src/features/phone_verification/domain/usecases/verify_phone_use_case.dart'
     as _i250;
 import 'package:client_auth/src/features/phone_verification/presentation/blocs/phone_verification_code/phone_verification_code_bloc.dart'
@@ -349,6 +351,11 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i664.OpenStoreUseCase>(),
       ),
     );
+    gh.lazySingleton<_i653.ResendPhoneVerificationCodeUseCase>(
+      () => _i653.ResendPhoneVerificationCodeUseCase(
+        gh<_i419.RequestPhoneVerificationCodeUseCase>(),
+      ),
+    );
     gh.factory<_i29.PhoneVerificationPhoneBloc>(
       () => _i29.PhoneVerificationPhoneBloc(
         gh<_i419.RequestPhoneVerificationCodeUseCase>(),
@@ -375,7 +382,7 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         request,
       ) => _i473.PhoneVerificationCodeBloc(
         gh<_i250.VerifyPhoneUseCase>(),
-        gh<_i419.RequestPhoneVerificationCodeUseCase>(),
+        gh<_i653.ResendPhoneVerificationCodeUseCase>(),
         phone,
         request,
       ),

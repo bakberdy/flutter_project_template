@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/src/common/config/router/client_auth_router.dart';
+import 'package:client_auth/src/common/domain/entities/phone_code_request_outcome.dart';
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';
 import 'package:client_auth/src/common/domain/failures/invalid_phone_number_failure.dart';
 import 'package:client_auth/src/common/domain/failures/otp_limit_failure.dart';
@@ -79,17 +80,19 @@ class _PhoneVerificationPhoneScreenState
     switch (state.status) {
       case SuccessStateStatus():
         final phone = state.phone;
-        final request = state.request;
-        if (state.alreadyVerified) {
-          context.finishPhoneVerification(verified: true);
-        } else if (phone != null && request != null) {
-          final bloc = context.read<PhoneVerificationPhoneBloc>();
-          await context.router.push(
-            PhoneVerificationCodeRoute(phone: phone, request: request),
-          );
-          if (!bloc.isClosed) {
-            bloc.add(const PhoneVerificationPhoneEvent.codeStepClosed());
-          }
+        switch (state.outcome) {
+          case PhoneCodeAlreadyVerified():
+            context.finishPhoneVerification(verified: true);
+          case PhoneCodeSent(:final request) when phone != null:
+            final bloc = context.read<PhoneVerificationPhoneBloc>();
+            await context.router.push(
+              PhoneVerificationCodeRoute(phone: phone, request: request),
+            );
+            if (!bloc.isClosed) {
+              bloc.add(const PhoneVerificationPhoneEvent.codeStepClosed());
+            }
+          case _:
+            break;
         }
       case ErrorStateStatus(:final failure):
         switch (failure) {
@@ -143,8 +146,8 @@ class _PhoneVerificationPhoneScreenState
           bottomNavigationBar: AuthBottomAction(
             child: DsButton(
               label: l10n.authGetCode,
-              loading: state.status.isLoading,
-              onPressed: _submit,
+              loading: state.getCodeButton.isLoading,
+              onPressed: state.getCodeButton.isEnabled ? _submit : null,
             ),
           ),
           body: SafeArea(
@@ -171,7 +174,7 @@ class _PhoneVerificationPhoneScreenState
                     ),
                   ),
                   DsFormScope(
-                    onSubmit: state.status.isLoading ? null : _submit,
+                    onSubmit: state.getCodeButton.isEnabled ? _submit : null,
                     child: DsPhoneField(
                       label: l10n.authPhoneLabel,
                       country: _country,

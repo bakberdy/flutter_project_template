@@ -14,7 +14,16 @@ sealed class PhoneVerificationCodeState with _$PhoneVerificationCodeState {
     /// Sending a new code.
     @Default(StateStatus.initial()) StateStatus resendStatus,
 
-    /// Set once the code is verified.
+    /// How the flow goes on: set once the code is verified, or when a new
+    /// code finds the phone verified already.
     PhoneVerificationOutcome? outcome,
+
+    /// Continue: loads while the code is checked, disabled while a new code
+    /// is sent and while the flow goes on.
+    @Default(ButtonStatus.enabled) ButtonStatus submitButton,
+
+    /// "Send a new code": loads while it is sent, disabled while the code is
+    /// checked and while the flow goes on.
+    @Default(ButtonStatus.enabled) ButtonStatus resendButton,
   }) = _PhoneVerificationCodeState;
 }

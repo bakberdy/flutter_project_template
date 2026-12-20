@@ -9,7 +9,9 @@ import 'package:client_auth/src/common/domain/entities/verify_sms_code_params.da
 import 'package:client_auth/src/common/domain/failures/invalid_phone_number_failure.dart';
 import 'package:client_auth/src/common/domain/failures/phone_already_verified_failure.dart';
 import 'package:client_auth/src/common/domain/failures/provider_sign_in_failure.dart';
+import 'package:client_auth/src/features/phone_verification/domain/entities/phone_code_step.dart';
 import 'package:client_auth/src/features/phone_verification/domain/usecases/request_phone_verification_code_use_case.dart';
+import 'package:client_auth/src/features/phone_verification/domain/usecases/resend_phone_verification_code_use_case.dart';
 import 'package:client_auth/src/features/phone_verification/domain/usecases/verify_phone_use_case.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/get_auth_providers_use_case.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/sign_in_with_provider_use_case.dart';
@@ -227,6 +229,58 @@ void main() {
           PhoneCodeAlreadyVerified(),
         ),
       );
+    });
+  });
+
+  group('ResendPhoneVerificationCodeUseCase', () {
+    final shown = smsCodeRequest(DateTime.utc(2026));
+
+    test('a new code replaces the shown one', () async {
+      final phoneRepository = MockPhoneVerificationRepository();
+      final sent = smsCodeRequest(DateTime.utc(2026, 1, 2));
+      when(
+        () => phoneRepository.requestCode(kzPhone),
+      ).thenAnswer((_) async => Right(sent));
+
+      final result = await ResendPhoneVerificationCodeUseCase(
+        RequestPhoneVerificationCodeUseCase(phoneRepository),
+      )(ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown));
+
+      expect(
+        result,
+        Right<Failure, PhoneCodeStep>(PhoneCodeStep(request: sent)),
+      );
+    });
+
+    test('a phone verified meanwhile ends the flow as verified', () async {
+      final phoneRepository = MockPhoneVerificationRepository();
+      when(() => phoneRepository.requestCode(kzPhone)).thenAnswer(
+        (_) async => const Left(PhoneAlreadyVerifiedFailure(source: 'test')),
+      );
+
+      final result = await ResendPhoneVerificationCodeUseCase(
+        RequestPhoneVerificationCodeUseCase(phoneRepository),
+      )(ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown));
+
+      expect(
+        result,
+        Right<Failure, PhoneCodeStep>(
+          PhoneCodeStep(request: shown, outcome: const PhoneAlreadyVerified()),
+        ),
+      );
+    });
+
+    test('a failure stays a failure', () async {
+      final phoneRepository = MockPhoneVerificationRepository();
+      when(() => phoneRepository.requestCode(kzPhone)).thenAnswer(
+        (_) async => const Left(NoConnectionFailure(source: 'test')),
+      );
+
+      final result = await ResendPhoneVerificationCodeUseCase(
+        RequestPhoneVerificationCodeUseCase(phoneRepository),
+      )(ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown));
+
+      expect(result.isLeft(), isTrue);
     });
   });
 
