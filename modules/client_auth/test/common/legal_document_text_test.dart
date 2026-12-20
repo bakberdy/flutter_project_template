@@ -106,6 +106,30 @@ void main() {
     });
   });
 
+  group('LegalDocumentText', () {
+    test('the content is the summary, then the full text', () {
+      expect(
+        const LegalDocumentText(title: 'T', summary: 'S', body: 'B').content,
+        'S\n\nB',
+      );
+      expect(
+        const LegalDocumentText(title: 'T', summary: '', body: 'B').content,
+        'B',
+      );
+    });
+
+    test('a document with no title takes the fallback', () {
+      expect(
+        const LegalDocumentText(title: '', summary: '', body: '').titleOr('F'),
+        'F',
+      );
+      expect(
+        const LegalDocumentText(title: 'T', summary: '', body: '').titleOr('F'),
+        'T',
+      );
+    });
+  });
+
   group('LoadLegalDocumentTextUseCase', () {
     late _MockRepository repository;
     late LoadLegalDocumentTextUseCase useCase;

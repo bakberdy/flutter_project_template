@@ -6,7 +6,7 @@ sealed class LegalDocumentTextState with _$LegalDocumentTextState {
     @Default(StateStatus.initial()) StateStatus status,
 
     /// The loaded text; null until loaded or when the load failed (the sheet
-    /// then shows its title only).
+    /// then shows the error of [status]).
     LegalDocumentText? text,
   }) = _LegalDocumentTextState;
 }

@@ -199,7 +199,7 @@ Per Bloc (paths shortened to module/feature):
 
 | Bloc | Change |
 | --- | --- |
-| client_auth common `LegalDocumentTextCubit` | Done: `LegalDocumentTextBloc` (event `started`, state `{StateStatus, LegalDocumentText?}`), three files. Open: show the failure instead of the title only |
+| client_auth common `LegalDocumentTextCubit` | Done: `LegalDocumentTextBloc` (event `started`, state `{StateStatus, LegalDocumentText?}`), three files. The sheet shows the failure message; the text and the title fallback come from `LegalDocumentText` (`content`, `titleOr`) |
 | client_profile `SupportContactCubit` | Done: `SupportContactBloc` (events `started`, `contactPressed`); `ButtonStatus contactButton` |
 | `AppUpdateBloc` | Done: `DismissAppUpdateUseCase(AppUpdate)` returns the notice left and `OpenStoreUseCase(AppUpdate)` finds the URL; `ButtonStatus updateButton` loads while the store opens. Open: `OpenStoreUseCase` reads `defaultTargetPlatform` from Flutter in the domain |
 | `MaintenanceBloc` | Done: `LoadMaintenanceUseCase` and `ResolveOutageUseCase(shown)` return `MaintenanceStatus {notice, blocking, window}`; `DismissMaintenanceBannerUseCase` takes the notice and returns the one left; `ButtonStatus retryButton` replaces `retrying` |

@@ -154,7 +154,7 @@ as String,
 mixin _$LegalDocumentTextState {
 
  StateStatus get status;/// The loaded text; null until loaded or when the load failed (the sheet
-/// then shows its title only).
+/// then shows the error of [status]).
  LegalDocumentText? get text;
 /// Create a copy of LegalDocumentTextState
 /// with the given fields replaced by the non-null parameter values.
@@ -238,7 +238,7 @@ class _LegalDocumentTextState implements LegalDocumentTextState {
 
 @override@JsonKey() final  StateStatus status;
 /// The loaded text; null until loaded or when the load failed (the sheet
-/// then shows its title only).
+/// then shows the error of [status]).
 @override final  LegalDocumentText? text;
 
 /// Create a copy of LegalDocumentTextState

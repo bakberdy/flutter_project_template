@@ -7,6 +7,7 @@ import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared/shared.dart' show SharedLocalizations;
 
 import '../../../support/auth_ui_support.dart';
 import '../../../support/registration_ui_support.dart';
@@ -155,8 +156,8 @@ void main() {
       }
     }
 
-    testWidgets('a text that cannot be loaded shows the failure state and '
-        'Retry loads it', (tester) async {
+    testWidgets('a text that cannot be loaded shows the error in the '
+        'sheet', (tester) async {
       await openRegistration(tester);
       final l10n = await l10nOf(const Locale('en'));
       sl<SampleLegalDocumentTextDataSource>().behavior.failNextOffline(
@@ -172,6 +173,16 @@ void main() {
           SampleLegalDocumentTextDataSource.getCurrentOp,
         ),
         1,
+      );
+      final sharedL10n = await SharedLocalizations.delegate.load(
+        const Locale('en'),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(DsBottomSheet<void>),
+          matching: find.text(sharedL10n.errorNoConnection),
+        ),
+        findsOneWidget,
       );
     });
   });
