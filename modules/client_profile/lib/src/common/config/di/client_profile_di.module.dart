@@ -57,6 +57,8 @@ import 'package:client_profile/src/features/data_export/data/repositories/data_e
     as _i946;
 import 'package:client_profile/src/features/data_export/domain/repositories/data_export_repository.dart'
     as _i210;
+import 'package:client_profile/src/features/data_export/domain/usecases/can_request_data_export_use_case.dart'
+    as _i689;
 import 'package:client_profile/src/features/data_export/domain/usecases/download_data_export_use_case.dart'
     as _i287;
 import 'package:client_profile/src/features/data_export/domain/usecases/load_data_export_use_case.dart'
@@ -161,6 +163,9 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     final signOutHooksModule = _$SignOutHooksModule();
     gh.lazySingleton<_i122.OwnProfileChanges>(() => _i122.OwnProfileChanges());
+    gh.lazySingleton<_i689.CanRequestDataExportUseCase>(
+      () => _i689.CanRequestDataExportUseCase(),
+    );
     gh.lazySingleton<_i811.SignOutHooks>(
       () => signOutHooksModule.signOutHooks(),
     );
@@ -388,6 +393,7 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i263.LoadDataExportUseCase>(),
         gh<_i343.RequestDataExportUseCase>(),
         gh<_i287.DownloadDataExportUseCase>(),
+        gh<_i689.CanRequestDataExportUseCase>(),
       ),
     );
     gh.factory<_i907.CurrentUserBloc>(

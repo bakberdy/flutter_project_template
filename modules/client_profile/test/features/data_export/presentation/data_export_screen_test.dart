@@ -123,8 +123,9 @@ void main() {
   ) async {
     await pump(
       tester,
-      loaded(exportOf(DataExportStatus.expired)),
-      now: DateTime.utc(2026, 11, 29, 20),
+      loaded(
+        exportOf(DataExportStatus.expired),
+      ).copyWith(requestButton: ButtonStatus.disabled),
     );
 
     expect(find.textContaining('expired'), findsOneWidget);
@@ -138,11 +139,7 @@ void main() {
   testWidgets('expired and 24 h passed: a new request is possible', (
     tester,
   ) async {
-    await pump(
-      tester,
-      loaded(exportOf(DataExportStatus.expired)),
-      now: DateTime.utc(2026, 12, 10),
-    );
+    await pump(tester, loaded(exportOf(DataExportStatus.expired)));
 
     expect(
       tester.widget<DsButton>(button('Request a new copy')).onPressed,

@@ -208,7 +208,8 @@ mixin _$DataExportState {
 
  StateStatus get loadStatus;/// Retry after a failed load. While it loads the error stays on screen.
  ButtonStatus get retryButton;/// The last export; null when none was requested.
- DataExport? get export;/// "Request a copy" (or "Request a new copy").
+ DataExport? get export;/// "Request a copy" (or "Request a new copy"): disabled while the
+/// cooldown of an expired copy runs.
  ButtonStatus get requestButton;/// "Refresh status" of a preparing export.
  ButtonStatus get refreshButton;/// "Download" of a ready export.
  ButtonStatus get downloadButton;/// The last failed request or download, shown once.
@@ -304,7 +305,8 @@ class _DataExportState implements DataExportState {
 @override@JsonKey() final  ButtonStatus retryButton;
 /// The last export; null when none was requested.
 @override final  DataExport? export;
-/// "Request a copy" (or "Request a new copy").
+/// "Request a copy" (or "Request a new copy"): disabled while the
+/// cooldown of an expired copy runs.
 @override@JsonKey() final  ButtonStatus requestButton;
 /// "Refresh status" of a preparing export.
 @override@JsonKey() final  ButtonStatus refreshButton;

@@ -99,9 +99,13 @@ class SessionsBloc extends Bloc<SessionsEvent, SessionsState> {
 
   SessionsState _running() => state.copyWith(
     transientActionFailure: null,
-    revokeButton: ButtonStatus.disabled,
+    revokeButtons: {
+      for (final session in state.sessions.all)
+        session.id: ButtonStatus.disabled,
+    },
     revokeOthersButton: ButtonStatus.disabled,
     confirmButton: ButtonStatus.loading,
+    cancelButton: ButtonStatus.disabled,
   );
 
   SessionsState _changed(SessionsChange change) =>
@@ -113,11 +117,15 @@ class SessionsBloc extends Bloc<SessionsEvent, SessionsState> {
   SessionsState _shown(SessionList sessions) => state.copyWith(
     sessions: sessions,
     listStatus: const StateStatus.success(),
+    listShown: true,
     retryButton: ButtonStatus.enabled,
-    revokeButton: ButtonStatus.enabled,
+    revokeButtons: {
+      for (final session in sessions.all) session.id: ButtonStatus.enabled,
+    },
     revokeOthersButton: ButtonStatus.fromEnabled(
       enabled: sessions.canRevokeOthers,
     ),
     confirmButton: ButtonStatus.enabled,
+    cancelButton: ButtonStatus.enabled,
   );
 }

@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_profile/src/features/data_export/presentation/blocs/data_export/data_export_bloc.dart';
-import 'package:clock/clock.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
@@ -125,7 +124,7 @@ class _ExportBody extends StatelessWidget {
         },
       if (export != null &&
           export.status == DataExportStatus.expired &&
-          !export.canRequestAgain(clock.now()))
+          state.requestButton == ButtonStatus.disabled)
         l10n.dataExportNextRequest(when(export.nextRequestAvailableAt)),
     ];
     return ListView(
@@ -193,7 +192,7 @@ class _ExportAction extends StatelessWidget {
             DataExportStatus.expired => DsBottomAction(
               label: l10n.dataExportRequestNew,
               loading: state.requestButton.isLoading,
-              onPressed: export.canRequestAgain(clock.now()) ? request : null,
+              onPressed: request,
             ),
           };
     return DsBottomActionBar(primary: action);

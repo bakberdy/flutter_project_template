@@ -67,7 +67,11 @@ void main() {
     final list = SessionList(sessions);
     return SessionsState(
       listStatus: const StateStatus.success(),
+      listShown: true,
       sessions: list,
+      revokeButtons: {
+        for (final session in sessions) session.id: ButtonStatus.enabled,
+      },
       revokeOthersButton: ButtonStatus.fromEnabled(
         enabled: list.canRevokeOthers,
       ),
@@ -122,7 +126,10 @@ void main() {
     await pump(
       tester,
       loaded([thisDevice, tablet]).copyWith(
-        revokeButton: ButtonStatus.disabled,
+        revokeButtons: {
+          thisDevice.id: ButtonStatus.disabled,
+          tablet.id: ButtonStatus.disabled,
+        },
         revokeOthersButton: ButtonStatus.disabled,
         confirmButton: ButtonStatus.loading,
       ),

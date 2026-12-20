@@ -76,7 +76,7 @@ class _Content extends StatelessWidget {
         ),
         secondaryAction: DsOverlayAction<void>(
           label: context.l10n.dismiss,
-          enabled: !state.confirmButton.isLoading,
+          enabled: state.cancelButton.isEnabled,
         ),
       ),
     );

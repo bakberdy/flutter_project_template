@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export_download.dart';
+import 'package:client_profile/src/features/data_export/domain/usecases/can_request_data_export_use_case.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/download_data_export_use_case.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/load_data_export_use_case.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/request_data_export_use_case.dart';
@@ -35,7 +36,12 @@ void main() {
     request = _MockRequest();
     download = _MockDownload();
     when(() => load(any())).thenAnswer((_) async => const Right(null));
-    bloc = DataExportBloc(load, request, download);
+    bloc = DataExportBloc(
+      load,
+      request,
+      download,
+      CanRequestDataExportUseCase(),
+    );
   });
 
   tearDown(() => bloc.close());
@@ -52,6 +58,21 @@ void main() {
 
     expect(bloc.state.loadStatus, isA<SuccessStateStatus>());
     expect(bloc.state.export, isNull);
+    expect(bloc.state.requestButton, ButtonStatus.enabled);
+  });
+
+  test('an expired copy in its cooldown disables a new request', () async {
+    when(() => load(any())).thenAnswer(
+      (_) async => Right(
+        exportOf(
+          DataExportStatus.expired,
+          nextRequestAvailableAt: DateTime.now().add(const Duration(hours: 1)),
+        ),
+      ),
+    );
+    await opened();
+
+    expect(bloc.state.requestButton, ButtonStatus.disabled);
   });
 
   test('a request shows the export as preparing', () async {
@@ -64,7 +85,8 @@ void main() {
     await settle();
 
     expect(bloc.state.export?.status, DataExportStatus.preparing);
-    expect(bloc.state.requestButton, ButtonStatus.enabled);
+    // A copy is being prepared: no second request.
+    expect(bloc.state.requestButton, ButtonStatus.disabled);
   });
 
   test('a failed request keeps the screen and reports the failure', () async {

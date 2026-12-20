@@ -11,7 +11,8 @@ sealed class DataExportState with _$DataExportState {
     /// The last export; null when none was requested.
     DataExport? export,
 
-    /// "Request a copy" (or "Request a new copy").
+    /// "Request a copy" (or "Request a new copy"): disabled while the
+    /// cooldown of an expired copy runs.
     @Default(ButtonStatus.enabled) ButtonStatus requestButton,
 
     /// "Refresh status" of a preparing export.

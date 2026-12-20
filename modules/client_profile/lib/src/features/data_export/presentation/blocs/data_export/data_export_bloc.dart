@@ -1,5 +1,6 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
+import 'package:client_profile/src/features/data_export/domain/usecases/can_request_data_export_use_case.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/download_data_export_use_case.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/load_data_export_use_case.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/request_data_export_use_case.dart';
@@ -17,7 +18,7 @@ part 'data_export_state.dart';
 /// calls one use case. One action at a time.
 @injectable
 class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
-  DataExportBloc(this._load, this._request, this._download)
+  DataExportBloc(this._load, this._request, this._download, this._canRequest)
     : super(const DataExportState()) {
     on<_Started>(
       (event, emit) => _onLoad(
@@ -39,6 +40,13 @@ class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
   final LoadDataExportUseCase _load;
   final RequestDataExportUseCase _request;
   final DownloadDataExportUseCase _download;
+  final CanRequestDataExportUseCase _canRequest;
+
+  /// [export] on screen; "Request" is enabled once a copy can be requested.
+  DataExportState _shown(DataExport? export) => state.copyWith(
+    export: export,
+    requestButton: ButtonStatus.fromEnabled(enabled: _canRequest(export)),
+  );
 
   Future<void> _onLoad(
     Emitter<DataExportState> emit,
@@ -54,9 +62,8 @@ class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
         ),
       ),
       (export) => emit(
-        state.copyWith(
+        _shown(export).copyWith(
           loadStatus: const StateStatus.success(),
-          export: export,
           retryButton: ButtonStatus.enabled,
         ),
       ),
@@ -73,9 +80,8 @@ class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
       (failure) => emit(
         _failed(failure).copyWith(refreshButton: ButtonStatus.enabled),
       ),
-      (export) => emit(
-        state.copyWith(refreshButton: ButtonStatus.enabled, export: export),
-      ),
+      (export) =>
+          emit(_shown(export).copyWith(refreshButton: ButtonStatus.enabled)),
     );
   }
 
@@ -89,9 +95,7 @@ class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
       (failure) => emit(
         _failed(failure).copyWith(requestButton: ButtonStatus.enabled),
       ),
-      (export) => emit(
-        state.copyWith(requestButton: ButtonStatus.enabled, export: export),
-      ),
+      (export) => emit(_shown(export)),
     );
   }
 
@@ -109,10 +113,9 @@ class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
       ),
       (download) {
         final failure = download.failure;
-        final done = state.copyWith(
-          export: download.export,
-          downloadButton: ButtonStatus.enabled,
-        );
+        final done = _shown(
+          download.export,
+        ).copyWith(downloadButton: ButtonStatus.enabled);
         emit(
           failure == null
               ? done

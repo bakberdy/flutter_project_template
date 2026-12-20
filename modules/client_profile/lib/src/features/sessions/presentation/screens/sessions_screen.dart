@@ -42,13 +42,12 @@ class SessionsScreen extends StatelessWidget
           (!previous.signedOutThisDevice && current.signedOutThisDevice) ||
           (!previous.listStatus.isError &&
               current.listStatus.isError &&
-              !current.sessions.isEmpty),
+              current.listShown),
       listener: _onChanged,
       builder: (context, state) {
-        final loaded = state.listStatus.isSuccess || !state.sessions.isEmpty;
         return Scaffold(
           appBar: DsAppBar(title: context.l10n.sessionsTitle),
-          body: loaded
+          body: state.listShown
               ? _SessionsList(state: state)
               : _LoadState(
                   status: state.listStatus,
@@ -141,7 +140,9 @@ class _SessionsList extends StatelessWidget {
                 for (final session in current)
                   _SessionRow(
                     session: session,
-                    button: state.revokeButton,
+                    button:
+                        state.revokeButtons[session.id] ??
+                        ButtonStatus.disabled,
                     onRevoke: _confirmCurrent,
                   ),
               ],
@@ -159,7 +160,9 @@ class _SessionsList extends StatelessWidget {
                 for (final session in others)
                   _SessionRow(
                     session: session,
-                    button: state.revokeButton,
+                    button:
+                        state.revokeButtons[session.id] ??
+                        ButtonStatus.disabled,
                     onRevoke: _confirmOther,
                   ),
             ],

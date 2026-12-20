@@ -57,7 +57,9 @@ void main() {
 
     expect(bloc.state.sessions, all);
     expect(bloc.state.listStatus.isSuccess, isTrue);
-    expect(bloc.state.revokeButton, ButtonStatus.enabled);
+    expect(bloc.state.listShown, isTrue);
+    expect(bloc.state.revokeButtons.values, everyElement(ButtonStatus.enabled));
+    expect(bloc.state.revokeButtons.keys, all.all.map((s) => s.id));
     expect(bloc.state.revokeOthersButton, ButtonStatus.enabled);
   });
 
@@ -76,6 +78,7 @@ void main() {
     ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
     await opened();
     expect(bloc.state.listStatus, isA<ErrorStateStatus>());
+    expect(bloc.state.listShown, isFalse);
 
     final pending = Completer<Either<Failure, SessionList>>();
     when(() => get(any())).thenAnswer((_) => pending.future);
@@ -99,7 +102,11 @@ void main() {
     bloc.add(const SessionsEvent.sessionRevokeRequested('s-2'));
     await settle();
     expect(bloc.state.confirmButton, ButtonStatus.loading);
-    expect(bloc.state.revokeButton, ButtonStatus.disabled);
+    expect(bloc.state.cancelButton, ButtonStatus.disabled);
+    expect(
+      bloc.state.revokeButtons.values,
+      everyElement(ButtonStatus.disabled),
+    );
     expect(bloc.state.revokeOthersButton, ButtonStatus.disabled);
 
     pending.complete(
@@ -108,7 +115,11 @@ void main() {
     await settle();
     expect(bloc.state.sessions, SessionList([thisDevice, browser]));
     expect(bloc.state.confirmButton, ButtonStatus.enabled);
-    expect(bloc.state.revokeButton, ButtonStatus.enabled);
+    expect(bloc.state.cancelButton, ButtonStatus.enabled);
+    expect(bloc.state.revokeButtons, {
+      thisDevice.id: ButtonStatus.enabled,
+      browser.id: ButtonStatus.enabled,
+    });
     expect(bloc.state.signedOutThisDevice, isFalse);
   });
 
