@@ -3,9 +3,11 @@ import 'package:client_auth/src/common/domain/entities/identity_provider.dart';
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
 import 'package:client_auth/src/common/domain/entities/sms_code_request.dart';
+import 'package:client_auth/src/common/domain/failures/invalid_phone_number_failure.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/domain/sign_in_with_phone_domain.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/sign_in_with_provider_domain.dart';
 import 'package:core/core.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
@@ -23,7 +25,18 @@ class SignInBloc extends Bloc<SignInEvent, SignInState> {
     : super(const SignInState()) {
     on<_Started>(_onStarted);
     on<_CodeRequested>(_onCodeRequested, transformer: droppable());
-    on<_PhoneEdited>(_onPhoneEdited);
+    on<_CountryChanged>(
+      (event, emit) => emit(_edited(state.copyWith(country: event.country))),
+    );
+    on<_NumberChanged>(
+      (event, emit) => emit(
+        _edited(
+          state.copyWith(
+            number: FieldState(value: event.text, isDirty: true),
+          ),
+        ),
+      ),
+    );
     on<_CodeStepClosed>(
       (event, emit) =>
           emit(_idle().copyWith(codeStatus: const StateStatus.initial())),
@@ -45,6 +58,7 @@ class SignInBloc extends Bloc<SignInEvent, SignInState> {
 
   void _onStarted(_Started event, Emitter<SignInState> emit) => emit(
     state.copyWith(
+      country: DsCountry.forRegion(event.region),
       providerButtons: {
         for (final provider in _getProviders()) provider: ButtonStatus.enabled,
       },
@@ -61,15 +75,30 @@ class SignInBloc extends Bloc<SignInEvent, SignInState> {
         getCodeButton: ButtonStatus.loading,
       ),
     );
-    final result = await _requestSmsCode(event.phone);
+    final country = state.country;
+    final phone = PhoneNumber(
+      dialCode: country.dialCode,
+      nationalNumber: country.nationalDigits(state.number.value),
+      nationalLength: country.nationalLength,
+    );
+    final result = await _requestSmsCode(phone);
     result.fold(
-      (failure) =>
-          emit(_idle().copyWith(codeStatus: StateStatus.error(failure))),
+      (failure) => emit(
+        _idle().copyWith(
+          codeStatus: StateStatus.error(failure),
+          number: failure is InvalidPhoneNumberFailure
+              ? state.number.copyWith(
+                  status: FieldStatus.invalid,
+                  failure: failure,
+                )
+              : state.number,
+        ),
+      ),
       // The code step opens; the buttons stay disabled until it closes.
       (request) => emit(
         _busy().copyWith(
           codeStatus: const StateStatus.success(),
-          phone: event.phone,
+          phone: phone,
           request: request,
         ),
       ),
@@ -78,12 +107,11 @@ class SignInBloc extends Bloc<SignInEvent, SignInState> {
 
   /// The edited number: an error shown for the previous one no longer
   /// applies.
-  void _onPhoneEdited(_PhoneEdited event, Emitter<SignInState> emit) => emit(
-    state.copyWith(
-      codeStatus: state.codeStatus.isError
-          ? const StateStatus.initial()
-          : state.codeStatus,
-    ),
+  SignInState _edited(SignInState edited) => edited.copyWith(
+    number: edited.number.copyWith(status: FieldStatus.pure, failure: null),
+    codeStatus: edited.codeStatus.isError
+        ? const StateStatus.initial()
+        : edited.codeStatus,
   );
 
   Future<void> _onProviderRequested(

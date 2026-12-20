@@ -5,6 +5,12 @@ sealed class PhoneVerificationPhoneState with _$PhoneVerificationPhoneState {
   const factory PhoneVerificationPhoneState({
     @Default(StateStatus.initial()) StateStatus status,
 
+    /// The country of the number field.
+    @Default(DsCountry.fallback) DsCountry country,
+
+    /// The number as typed; invalid with the failure of a refused number.
+    @Default(FieldState<String>(value: '')) FieldState<String> number,
+
     /// The number of the last request.
     PhoneNumber? phone,
 

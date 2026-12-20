@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/src/common/config/router/client_auth_router.dart';
-import 'package:client_auth/src/common/domain/entities/phone_number.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
 import 'package:client_auth/src/common/domain/failures/invalid_phone_number_failure.dart';
 import 'package:client_auth/src/common/domain/failures/otp_limit_failure.dart';
@@ -32,8 +31,12 @@ class AuthPhoneScreen extends StatefulWidget implements AutoRouteWrapper {
 
   @override
   Widget wrappedRoute(BuildContext context) => BlocProvider(
-    create: (context) =>
-        context.di<SignInBloc>()..add(const SignInEvent.started()),
+    create: (context) => context.di<SignInBloc>()
+      ..add(
+        SignInEvent.started(
+          region: WidgetsBinding.instance.platformDispatcher.locale.countryCode,
+        ),
+      ),
     child: this,
   );
 
@@ -50,9 +53,6 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
   );
 
   final TextEditingController _controller = TextEditingController();
-  DsCountry _country = DsCountry.forRegion(
-    WidgetsBinding.instance.platformDispatcher.locale.countryCode,
-  );
 
   @override
   void dispose() {
@@ -60,23 +60,13 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
     super.dispose();
   }
 
-  PhoneNumber get _phone => PhoneNumber(
-    dialCode: _country.dialCode,
-    nationalNumber: _country.nationalDigits(_controller.text),
-    nationalLength: _country.nationalLength,
-  );
-
   void _submit() =>
-      context.read<SignInBloc>().add(SignInEvent.codeRequested(_phone));
+      context.read<SignInBloc>().add(const SignInEvent.codeRequested());
 
-  void _edited() =>
-      context.read<SignInBloc>().add(const SignInEvent.phoneEdited());
-
-  Future<void> _pickCountry() async {
-    final picked = await pickAuthCountry(context, selected: _country);
-    if (picked == null || picked == _country || !mounted) return;
-    setState(() => _country = picked);
-    _edited();
+  Future<void> _pickCountry(DsCountry selected) async {
+    final picked = await pickAuthCountry(context, selected: selected);
+    if (picked == null || picked == selected || !mounted) return;
+    context.read<SignInBloc>().add(SignInEvent.countryChanged(picked));
   }
 
   void _onProviderChanged(BuildContext context, SignInState state) {
@@ -165,11 +155,6 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
             previous.codeStatus != current.codeStatus,
         listener: _onStateChanged,
         builder: (context, state) {
-          final invalid = switch (state.codeStatus) {
-            ErrorStateStatus(:final failure) =>
-              failure is InvalidPhoneNumberFailure,
-            _ => false,
-          };
           return Scaffold(
             appBar: DsAppBar(
               title: l10n.authTitle,
@@ -203,12 +188,17 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
                       onSubmit: state.getCodeButton.isEnabled ? _submit : null,
                       child: DsPhoneField(
                         label: l10n.authPhoneLabel,
-                        country: _country,
-                        onCountryPressed: () => unawaited(_pickCountry()),
+                        country: state.country,
+                        onCountryPressed: () =>
+                            unawaited(_pickCountry(state.country)),
                         controller: _controller,
                         placeholder: l10n.authPhonePlaceholder,
-                        errorText: invalid ? l10n.authPhoneInvalid : null,
-                        onChanged: (_) => _edited(),
+                        errorText: state.number.isInvalid
+                            ? l10n.authPhoneInvalid
+                            : null,
+                        onChanged: (text) => context.read<SignInBloc>().add(
+                          SignInEvent.numberChanged(text),
+                        ),
                         scrollPadding: _getCodeVisible,
                       ),
                     ),

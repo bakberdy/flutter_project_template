@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:client_auth/src/common/domain/entities/identity_provider.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
+import 'package:client_auth/src/common/domain/failures/invalid_phone_number_failure.dart';
 import 'package:client_auth/src/features/sign_in/presentation/blocs/sign_in/sign_in_bloc.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/request_sms_code_use_case.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/get_auth_providers_use_case.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/sign_in_with_provider_use_case.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
@@ -58,8 +60,9 @@ void main() {
     ).thenAnswer((_) => pending.future);
 
     bloc
-      ..add(const SignInEvent.codeRequested(kzPhone))
-      ..add(const SignInEvent.codeRequested(kzPhone));
+      ..add(SignInEvent.numberChanged(kzPhone.nationalNumber))
+      ..add(const SignInEvent.codeRequested())
+      ..add(const SignInEvent.codeRequested());
     await pumpEventQueue();
     expect(bloc.state.getCodeButton, ButtonStatus.loading);
     expect(
@@ -69,8 +72,9 @@ void main() {
 
     pending.complete(Right(smsCodeRequest(DateTime.utc(2026))));
     await pumpEventQueue();
-    verify(() => repository.requestSmsCode(any())).called(1);
+    verify(() => repository.requestSmsCode(kzPhone)).called(1);
     expect(bloc.state.codeStatus, const StateStatus.success());
+    expect(bloc.state.phone, kzPhone);
     // The code step is open: the buttons stay disabled until it closes.
     expect(bloc.state.getCodeButton, ButtonStatus.disabled);
 
@@ -91,16 +95,39 @@ void main() {
         () => repository.requestSmsCode(any()),
       ).thenAnswer((_) async => const Left(failure));
 
-      bloc.add(const SignInEvent.codeRequested(kzPhone));
+      bloc
+        ..add(SignInEvent.numberChanged(kzPhone.nationalNumber))
+        ..add(const SignInEvent.codeRequested());
       await pumpEventQueue();
       expect(bloc.state.codeStatus, const StateStatus.error(failure));
       expect(bloc.state.getCodeButton, ButtonStatus.enabled);
 
-      bloc.add(const SignInEvent.phoneEdited());
+      bloc.add(const SignInEvent.numberChanged('202'));
       await pumpEventQueue();
       expect(bloc.state.codeStatus, const StateStatus.initial());
     },
   );
+
+  test('the device region picks the country; a short number is invalid '
+      'until it is edited', () async {
+    bloc.add(const SignInEvent.started(region: 'KZ'));
+    await pumpEventQueue();
+    expect(bloc.state.country, DsCountry.kazakhstan);
+
+    bloc
+      ..add(const SignInEvent.countryChanged(DsCountry.unitedKingdom))
+      ..add(const SignInEvent.numberChanged('7700'))
+      ..add(const SignInEvent.codeRequested());
+    await pumpEventQueue();
+    expect(bloc.state.country, DsCountry.unitedKingdom);
+    expect(bloc.state.number.isInvalid, isTrue);
+    expect(bloc.state.number.failure, isA<InvalidPhoneNumberFailure>());
+    verifyNever(() => repository.requestSmsCode(any()));
+
+    bloc.add(const SignInEvent.numberChanged('77009'));
+    await pumpEventQueue();
+    expect(bloc.state.number.isInvalid, isFalse);
+  });
 
   test('a provider sign-in loads its button and disables the others', () async {
     final pending = Completer<Either<Failure, SignInOutcome>>();
