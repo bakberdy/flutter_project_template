@@ -57,9 +57,17 @@ class LegalDocumentScreen extends StatelessWidget implements AutoRouteWrapper {
             final details = state.details;
             if (details == null) {
               return LegalDocumentsLoadState(
-                failure: state.failure,
-                retrying: state.status.isLoading,
-                onRetry: () => bloc.add(_load(context)),
+                failure: switch (state.status) {
+                  ErrorStateStatus(:final failure) => failure,
+                  _ => null,
+                },
+                retrying: state.retryButton.isLoading,
+                onRetry: () => bloc.add(
+                  LegalDocumentEvent.retried(
+                    code: code,
+                    languageCode: context.l10n.localeName,
+                  ),
+                ),
               );
             }
             return LegalDocumentContent(

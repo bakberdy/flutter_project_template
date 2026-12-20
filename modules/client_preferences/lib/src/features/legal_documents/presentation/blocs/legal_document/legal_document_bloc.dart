@@ -14,32 +14,48 @@ part 'legal_document_state.dart';
 @injectable
 class LegalDocumentBloc extends Bloc<LegalDocumentEvent, LegalDocumentState> {
   LegalDocumentBloc(this._load) : super(const LegalDocumentState()) {
-    on<_Started>(_onStarted, transformer: droppable());
+    on<_Started>(
+      (event, emit) => _onLoad(
+        emit,
+        event.code,
+        event.languageCode,
+        loading: state.copyWith(status: const StateStatus.loading()),
+      ),
+      transformer: droppable(),
+    );
+    on<_Retried>(
+      (event, emit) => _onLoad(
+        emit,
+        event.code,
+        event.languageCode,
+        loading: state.copyWith(retryButton: ButtonStatus.loading),
+      ),
+      transformer: droppable(),
+    );
     on<_LanguageSelected>(_onLanguageSelected, transformer: restartable());
   }
 
   final LoadLegalDocumentUseCase _load;
 
-  Future<void> _onStarted(
-    _Started event,
+  Future<void> _onLoad(
     Emitter<LegalDocumentState> emit,
-  ) async {
-    emit(state.copyWith(status: const StateStatus.loading()));
+    String code,
+    String languageCode, {
+    required LegalDocumentState loading,
+  }) async {
+    emit(loading);
     final result = await _load(
-      LoadLegalDocumentParams(
-        code: event.code,
-        languageCode: event.languageCode,
-      ),
+      LoadLegalDocumentParams(code: code, languageCode: languageCode),
     );
     emit(
       result.fold(
         (failure) => state.copyWith(
           status: StateStatus.error(failure),
-          failure: failure,
+          retryButton: ButtonStatus.enabled,
         ),
         (details) => state.copyWith(
           status: const StateStatus.success(),
-          failure: null,
+          retryButton: ButtonStatus.enabled,
           details: details,
         ),
       ),
@@ -50,18 +66,16 @@ class LegalDocumentBloc extends Bloc<LegalDocumentEvent, LegalDocumentState> {
     _LanguageSelected event,
     Emitter<LegalDocumentState> emit,
   ) async {
-    final document = state.details?.document;
-    if (document == null) return;
-    if (event.languageCode == document.language) {
-      // Back to the document shown: the load of the other one is dropped.
-      emit(state.copyWith(loadingLanguage: null));
-      return;
-    }
+    final shown = state.details;
+    if (shown == null) return;
+    // A restartable handler: picking the shown language again drops the
+    // load of the other one, and the use case answers with the shown one.
     emit(state.copyWith(loadingLanguage: event.languageCode));
     final result = await _load(
       LoadLegalDocumentParams(
-        code: document.code,
+        code: shown.document.code,
         languageCode: event.languageCode,
+        shown: shown,
       ),
     );
     if (emit.isDone) return;

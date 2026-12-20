@@ -24,7 +24,7 @@ Line numbers below refer to the audited revision.
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
 | WP2 | Done: every module is split into one-job features (D1 and D2 included) |
-| WP3 | Both Cubits are Blocs; `ThemeBloc`, `LocaleBloc`, `OwnProfileBloc` and `UserProfileBloc` done; the rest is open |
+| WP3 | Both Cubits are Blocs; `ThemeBloc`, `LocaleBloc`, `OwnProfileBloc`, `UserProfileBloc` and the legal document Blocs done; the rest is open |
 | WP4 to WP8 | Open |
 
 ## Decisions
@@ -210,8 +210,8 @@ Per Bloc (paths shortened to module/feature):
 | `NotificationCenterBloc` | Load and next-page use cases return the merged list and cursor; open and mark-all use cases return the updated list; remove L46-54, L87-91, L104, L121-125, L141 and the logic in the state's `copyWith`; `ButtonStatus markAllButton` |
 | `NotificationSettingsBloc` | `StateStatus`; `ButtonStatus retryButton` and one per kind |
 | `PushPromptBloc` | The use cases resolve to `PushPrompt.none` themselves (L37, L46); `ButtonStatus enableButton`, `settingsButton` |
-| `LegalDocumentBloc` | `LoadLegalDocumentUseCase` handles "same language" (L55-59); `ButtonStatus retryButton` and one per language |
-| `LegalDocumentsBloc` | `ButtonStatus retryButton` |
+| `LegalDocumentBloc` | Done: `LoadLegalDocumentUseCase` returns the shown document for its own language; event `retried` and `ButtonStatus retryButton` replace the kept `failure`. Open: one `ButtonStatus` per language (WP4, with `LegalDocumentContent`) |
+| `LegalDocumentsBloc` | Done: event `retried` and `ButtonStatus retryButton` replace the kept `failure` |
 | `LocaleBloc` | Done: `SetUserLanguageUseCase` takes the raw code (null is "system default") and fails on an unsupported one; `setLocale` is gone |
 | `SettingsBloc` | `SetConsentUseCase(code, granted)` returns the updated list (L50-53, L74-77); `ButtonStatus` per consent and for retry |
 | `ThemeBloc` | Done: `ResolveAppliedThemeUseCase` picks the applied theme; the public methods are events; a system change emits the resolved state and the Bloc drops an equal one |

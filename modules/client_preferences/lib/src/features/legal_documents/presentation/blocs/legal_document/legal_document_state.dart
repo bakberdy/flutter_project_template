@@ -5,9 +5,9 @@ sealed class LegalDocumentState with _$LegalDocumentState {
   const factory LegalDocumentState({
     @Default(StateStatus.initial()) StateStatus status,
 
-    /// The last failed first load. Kept while a retry runs, so the error view
-    /// stays on screen with Retry loading; cleared by a successful load.
-    Failure? failure,
+    /// Retry after the first load failed. While it loads the error stays on
+    /// screen.
+    @Default(ButtonStatus.enabled) ButtonStatus retryButton,
 
     /// The document shown; null until loaded.
     LegalDocumentDetails? details,
