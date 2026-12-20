@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsValidationResult;
 
 import 'package:design_system/src/common/inputs/ds_field_availability.dart';
+import 'package:design_system/src/common/inputs/forms/ds_form_scope.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/tokens/ds_spacing.dart';
 import 'package:flutter/foundation.dart';
@@ -14,6 +15,11 @@ import 'package:material_ui/material_ui.dart';
 /// Semantics: named by [label], described by [hint] (the helper, error or
 /// success message), marked invalid while [invalid] and required while
 /// [required].
+///
+/// Keyboard action: [textInputAction] when set. Otherwise a single-line
+/// input inside a `DsFormScope` takes Next or Done from the scope (Next
+/// moves to the following field, Done submits the form); elsewhere it gets
+/// the platform default (Done for one line, a new line for several).
 ///
 /// Public only as the bare input of product components that draw their own
 /// own frame around it (a message composer). Screens and
@@ -88,16 +94,20 @@ class DsFieldInput extends StatelessWidget {
   /// The space kept visible around the caret when the keyboard opens.
   final EdgeInsets scrollPadding;
 
-  /// The number pads of iOS have no action key, so a field that ends the
-  /// page ([TextInputAction.done]) could never hide the keyboard. There it
-  /// uses the number keyboard that has the key.
-  TextInputType? get _keyboardType {
+  /// The number pads of iOS have no action key, so a field whose action
+  /// ends or moves on (Done, Next, …) could never hide the keyboard or go to
+  /// the next field. There it uses the number keyboard that has the key.
+  TextInputType? _keyboardTypeFor(TextInputAction? action) {
     final type = keyboardType;
     final pad =
         type?.index == TextInputType.number.index ||
         type?.index == TextInputType.phone.index;
+    final effective =
+        action ??
+        (maxLines == 1 ? TextInputAction.done : TextInputAction.newline);
     if (!pad ||
-        textInputAction != TextInputAction.done ||
+        effective == TextInputAction.newline ||
+        effective == TextInputAction.none ||
         defaultTargetPlatform != TargetPlatform.iOS) {
       return type;
     }
@@ -112,66 +122,141 @@ class DsFieldInput extends StatelessWidget {
     // A placeholder that only repeats the name is drawn, not read, so a
     // screen reader does not say the name twice.
     final repeatsLabel = placeholder == label;
+    final scope =
+        textInputAction == null && singleLine && !availability.isDisabled
+        ? DsFormScope.maybeOf(context)
+        : null;
 
-    return Semantics(
-      label: label,
-      hint: hint,
-      isRequired: required,
-      expanded: expanded,
-      validationResult: invalid
-          ? SemanticsValidationResult.invalid
-          : SemanticsValidationResult.none,
-      child: TextField(
-        controller: controller,
-        focusNode: focusNode,
-        enabled: !availability.isDisabled,
-        readOnly: availability.isReadOnly,
-        onChanged: onChanged,
-        onSubmitted: onSubmitted,
-        keyboardType: _keyboardType,
-        textInputAction: textInputAction,
-        textCapitalization: textCapitalization,
-        textDirection: textDirection,
-        autocorrect: autocorrect,
-        enableSuggestions: enableSuggestions,
-        autofocus: autofocus,
-        obscureText: obscureText,
-        inputFormatters: inputFormatters,
-        autofillHints: availability.isEnabled ? autofillHints : null,
-        maxLength: maxLength,
-        // The counter is the Figma `Counter` text under the field.
-        maxLengthEnforcement: MaxLengthEnforcement.enforced,
-        maxLines: obscureText ? 1 : maxLines,
-        minLines: minLines,
-        scrollPadding: scrollPadding,
-        style: style?.copyWith(color: inputColor),
-        cursorColor: context.dsColors.primary,
-        decoration: InputDecoration(
-          isCollapsed: true,
-          filled: false,
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          disabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          errorBorder: InputBorder.none,
-          focusedErrorBorder: InputBorder.none,
-          contentPadding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
-          counterText: '',
-          hintText: repeatsLabel ? null : placeholder,
-          hint: repeatsLabel
-              ? ExcludeSemantics(
-                  child: Text(
-                    label,
-                    maxLines: singleLine ? 1 : null,
-                    overflow: singleLine ? TextOverflow.ellipsis : null,
-                    style: style?.copyWith(color: placeholderColor),
-                  ),
-                )
-              : null,
-          hintMaxLines: singleLine ? 1 : null,
-          hintStyle: style?.copyWith(color: placeholderColor),
+    return _FormScopeAction(
+      scope: scope,
+      focusNode: focusNode,
+      action: textInputAction,
+      builder: (context, action, onEditingComplete) => Semantics(
+        label: label,
+        hint: hint,
+        isRequired: required,
+        expanded: expanded,
+        validationResult: invalid
+            ? SemanticsValidationResult.invalid
+            : SemanticsValidationResult.none,
+        child: TextField(
+          controller: controller,
+          focusNode: focusNode,
+          enabled: !availability.isDisabled,
+          readOnly: availability.isReadOnly,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          onEditingComplete: onEditingComplete,
+          keyboardType: _keyboardTypeFor(action),
+          textInputAction: action,
+          textCapitalization: textCapitalization,
+          textDirection: textDirection,
+          autocorrect: autocorrect,
+          enableSuggestions: enableSuggestions,
+          autofocus: autofocus,
+          obscureText: obscureText,
+          inputFormatters: inputFormatters,
+          autofillHints: availability.isEnabled ? autofillHints : null,
+          maxLength: maxLength,
+          // The counter is the Figma `Counter` text under the field.
+          maxLengthEnforcement: MaxLengthEnforcement.enforced,
+          maxLines: obscureText ? 1 : maxLines,
+          minLines: minLines,
+          scrollPadding: scrollPadding,
+          style: style?.copyWith(color: inputColor),
+          cursorColor: context.dsColors.primary,
+          decoration: InputDecoration(
+            isCollapsed: true,
+            filled: false,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            disabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            errorBorder: InputBorder.none,
+            focusedErrorBorder: InputBorder.none,
+            contentPadding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            counterText: '',
+            hintText: repeatsLabel ? null : placeholder,
+            hint: repeatsLabel
+                ? ExcludeSemantics(
+                    child: Text(
+                      label,
+                      maxLines: singleLine ? 1 : null,
+                      overflow: singleLine ? TextOverflow.ellipsis : null,
+                      style: style?.copyWith(color: placeholderColor),
+                    ),
+                  )
+                : null,
+            hintMaxLines: singleLine ? 1 : null,
+            hintStyle: style?.copyWith(color: placeholderColor),
+          ),
         ),
+      ),
+    );
+  }
+}
+
+/// Registers [focusNode] with [scope] while built and hands the builder the
+/// action the scope gives it, with the editing-complete callback that moves
+/// on or submits. Without a scope it hands [action] and no callback, so the
+/// platform default applies.
+class _FormScopeAction extends StatefulWidget {
+  const _FormScopeAction({
+    required this.scope,
+    required this.focusNode,
+    required this.action,
+    required this.builder,
+  });
+
+  final DsFormScopeState? scope;
+  final FocusNode focusNode;
+  final TextInputAction? action;
+  final Widget Function(
+    BuildContext context,
+    TextInputAction? action,
+    VoidCallback? onEditingComplete,
+  )
+  builder;
+
+  @override
+  State<_FormScopeAction> createState() => _FormScopeActionState();
+}
+
+class _FormScopeActionState extends State<_FormScopeAction> {
+  @override
+  void initState() {
+    super.initState();
+    widget.scope?.register(widget.focusNode);
+  }
+
+  @override
+  void didUpdateWidget(_FormScopeAction oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (identical(oldWidget.scope, widget.scope) &&
+        identical(oldWidget.focusNode, widget.focusNode)) {
+      return;
+    }
+    oldWidget.scope?.unregister(oldWidget.focusNode);
+    widget.scope?.register(widget.focusNode);
+  }
+
+  @override
+  void dispose() {
+    widget.scope?.unregister(widget.focusNode);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = widget.scope;
+    if (scope == null) return widget.builder(context, widget.action, null);
+    return ValueListenableBuilder<List<FocusNode>>(
+      valueListenable: scope.order,
+      builder: (context, _, _) => widget.builder(
+        context,
+        scope.actionFor(widget.focusNode),
+        () => scope.advance(widget.focusNode),
       ),
     );
   }

@@ -389,4 +389,8 @@ abstract final class DsSize {
 
   /// Welcome art frame of a sign-in screen.
   static const Size authHero = Size(392, 340);
+
+  /// Height of the iOS date and time wheels in the native picker sheet, as
+  /// the platform draws them under a keyboard-sized sheet.
+  static const double nativePickerWheel = 216;
 }

@@ -171,12 +171,17 @@ void main() {
     });
 
     for (final (action, type) in [
-      // The phone pad of iOS has no Done key.
+      // The phone pad of iOS has no action key: Done and Next take the
+      // number keyboard that has one; a new line keeps the pad.
       (
         TextInputAction.done,
         const TextInputType.numberWithOptions(signed: true),
       ),
-      (TextInputAction.next, TextInputType.phone),
+      (
+        TextInputAction.next,
+        const TextInputType.numberWithOptions(signed: true),
+      ),
+      (TextInputAction.newline, TextInputType.phone),
     ]) {
       testWidgets('on iOS ${action.name} uses $type', (tester) async {
         await pumpField(

@@ -79,6 +79,11 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
       builder: (context, state) {
         final draft = state.draft;
         final saving = state.saveStatus.isLoading;
+        final save = state.dirty && draft != null
+            ? () => context.read<ProfileEditorBloc>().add(
+                const ProfileEditorEvent.saved(),
+              )
+            : null;
         return PopScope(
           canPop: !state.dirty || saving,
           onPopInvokedWithResult: (didPop, result) async {
@@ -94,11 +99,7 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
               cancelLabel: l10n.profileEditorCancel,
               confirmLabel: l10n.profileEditorDone,
               confirmLoading: saving,
-              onConfirm: state.dirty && draft != null
-                  ? () => context.read<ProfileEditorBloc>().add(
-                      const ProfileEditorEvent.saved(),
-                    )
-                  : null,
+              onConfirm: save,
             ),
             body: SafeArea(
               child: draft == null
@@ -119,6 +120,7 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
                       nameError: state.saveFailure?.displayNameMessage(
                         context,
                       ),
+                      onSubmit: saving ? null : save,
                     ),
             ),
           ),

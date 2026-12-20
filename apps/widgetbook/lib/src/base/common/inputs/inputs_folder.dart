@@ -4,6 +4,7 @@ import 'package:design_system_widgetbook/src/base/common/actions/action_stage.da
 import 'package:design_system_widgetbook/src/base/common/inputs/input_knobs.dart';
 import 'package:design_system_widgetbook/src/base/common/inputs/selection_field_use_cases.dart';
 import 'package:design_system_widgetbook/src/base/common/inputs/slider_use_cases.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 /// `Base / Common / Inputs`: the input components, one use case per variant.
@@ -24,6 +25,7 @@ abstract final class InputsFolder {
     'OTP/Resend',
     'FormField',
     'FormGroup',
+    'FormScope',
     'CountryList',
     ...SelectionFieldUseCases.families,
     ...SliderUseCases.families,
@@ -62,6 +64,7 @@ abstract final class InputsFolder {
       _otpResend(),
       _formField(),
       _formGroup(),
+      _formScope(),
       _countryList(),
       ...SelectionFieldUseCases.components(),
       ...SliderUseCases.components(),
@@ -310,6 +313,42 @@ abstract final class InputsFolder {
                 placeholder: InputKnobs.phonePlaceholder,
               ),
             ],
+          ),
+        ),
+      ),
+    ],
+  );
+
+  /// A name, a phone and a password in one scope: Next moves down the
+  /// fields, Done on the password submits (here it only hides the keyboard).
+  static WidgetbookComponent _formScope() => WidgetbookComponent(
+    name: 'FormScope',
+    useCases: [
+      WidgetbookUseCase(
+        name: 'Default',
+        builder: (context) => ActionStage(
+          width: ActionKnobs.width(context),
+          child: DsFormScope(
+            onSubmit: () {},
+            child: const DsFormGroup(
+              title: InputKnobs.groupTitle,
+              description: InputKnobs.groupDescription,
+              children: [
+                DsTextField(
+                  label: InputKnobs.shortLabel,
+                  placeholder: InputKnobs.placeholder,
+                  autofillHints: [AutofillHints.name],
+                ),
+                DsPhoneField(
+                  label: InputKnobs.phoneLabel,
+                  placeholder: InputKnobs.phonePlaceholder,
+                ),
+                DsPasswordField(
+                  label: InputKnobs.passwordLabel,
+                  helperText: InputKnobs.passwordHelper,
+                ),
+              ],
+            ),
           ),
         ),
       ),

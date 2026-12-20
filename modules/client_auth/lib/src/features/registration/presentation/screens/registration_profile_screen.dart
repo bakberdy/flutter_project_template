@@ -115,22 +115,25 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
             onPressed: data == null ? null : _submit,
           ),
           children: [
-            DsTextField(
-              label: l10n.registrationNameLabel,
-              controller: _name,
-              required: true,
-              helperText: l10n.registrationNameHelper(
-                DisplayNameRule.minLength,
-                DisplayNameRule.maxLength,
+            DsFormScope(
+              onSubmit: data == null || submitting ? null : _submit,
+              child: DsTextField(
+                label: l10n.registrationNameLabel,
+                controller: _name,
+                required: true,
+                helperText: l10n.registrationNameHelper(
+                  DisplayNameRule.minLength,
+                  DisplayNameRule.maxLength,
+                ),
+                errorText: nameError,
+                maxLength: DisplayNameRule.maxLength,
+                showCounter: true,
+                textCapitalization: TextCapitalization.words,
+                autocorrect: false,
+                autofillHints: const [AutofillHints.name],
+                onChanged: (name) =>
+                    bloc.add(RegistrationEvent.displayNameChanged(name)),
               ),
-              errorText: nameError,
-              maxLength: DisplayNameRule.maxLength,
-              showCounter: true,
-              textCapitalization: TextCapitalization.words,
-              autocorrect: false,
-              textInputAction: TextInputAction.done,
-              onChanged: (name) =>
-                  bloc.add(RegistrationEvent.displayNameChanged(name)),
             ),
           ],
         );

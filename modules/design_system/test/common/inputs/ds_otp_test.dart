@@ -146,6 +146,30 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       expect(submitted, ['1234']);
     });
+
+    testWidgets('Done always: an incomplete code keeps the keyboard; '
+        'without onSubmitted Done submits through onCompleted', (
+      tester,
+    ) async {
+      final completed = <String>[];
+      await pumpField(
+        tester,
+        DsOtpInput(length: 4, autofocus: true, onCompleted: completed.add),
+      );
+      final input = tester.widget<TextField>(find.byType(TextField));
+      expect(input.textInputAction, TextInputAction.done);
+
+      await tester.enterText(find.byType(EditableText), '12');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(input.focusNode?.hasFocus, isTrue);
+      expect(completed, isEmpty);
+
+      await tester.enterText(find.byType(EditableText), '1234');
+      expect(completed, ['1234']);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      expect(completed, ['1234', '1234']);
+    });
     testWidgets('text set in code is cut to digits and the length', (
       tester,
     ) async {

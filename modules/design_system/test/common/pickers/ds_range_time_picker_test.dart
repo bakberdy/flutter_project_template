@@ -383,6 +383,7 @@ void main() {
             lastDate: pickerLast,
             initialDate: DateTime(2026, 10, 14),
             currentDate: pickerToday,
+            style: DsPickerStyle.designSystem,
           );
         });
         expect(find.byType(overlay), findsOneWidget);
@@ -411,6 +412,7 @@ void main() {
             firstDate: pickerFirst,
             lastDate: pickerLast,
             currentDate: pickerToday,
+            style: DsPickerStyle.designSystem,
           );
           closed = true;
         });
@@ -441,6 +443,7 @@ void main() {
           firstDate: pickerFirst,
           lastDate: pickerLast,
           currentDate: pickerToday,
+          style: DsPickerStyle.designSystem,
         );
       });
       await tester.tap(dayCell(3));
@@ -465,6 +468,7 @@ void main() {
             context,
             confirmLabel: 'Готово',
             initialTime: const TimeOfDay(hour: 10, minute: 0),
+            style: DsPickerStyle.designSystem,
           );
           closed = true;
         });
@@ -483,6 +487,7 @@ void main() {
           context,
           confirmLabel: 'Готово',
           initialTime: const TimeOfDay(hour: 10, minute: 15),
+          style: DsPickerStyle.designSystem,
         );
       });
       await tester.tap(find.text('Готово'));
@@ -501,6 +506,7 @@ void main() {
           context,
           confirmLabel: 'Готово',
           initialTime: const TimeOfDay(hour: 10, minute: 15),
+          style: DsPickerStyle.designSystem,
         ),
       );
       await tester.tap(find.text('open'));

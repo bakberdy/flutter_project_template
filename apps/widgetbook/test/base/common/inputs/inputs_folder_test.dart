@@ -37,6 +37,7 @@ void main() {
     'OTP/Resend': DsOtpResend,
     'FormField': DsFormField,
     'FormGroup': DsFormGroup,
+    'FormScope': DsFormScope,
     'CountryList': DsCountryList,
     'SelectField': DsSelectField<String>,
     'Combobox': DsCombobox<String>,

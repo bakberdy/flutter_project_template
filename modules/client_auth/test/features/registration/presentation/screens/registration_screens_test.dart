@@ -63,7 +63,7 @@ void main() {
   }
 
   group('keyboard', () {
-    testWidgets('"Create account" sits on the keyboard; Done only hides it', (
+    testWidgets('"Create account" sits on the keyboard; Done creates it', (
       tester,
     ) async {
       await harness.pump(tester);
@@ -77,7 +77,7 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
       expect(tester.testTextInput.isVisible, isFalse);
-      verifyNever(() => harness.repository.register(any()));
+      verify(() => harness.repository.register(any())).called(1);
     });
   });
 

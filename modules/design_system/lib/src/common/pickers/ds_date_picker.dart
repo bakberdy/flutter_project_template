@@ -1,5 +1,6 @@
 import 'package:design_system/src/common/actions/ds_button.dart';
 import 'package:design_system/src/common/overlays/internal/ds_overlay_route.dart';
+import 'package:design_system/src/common/pickers/ds_picker_style.dart';
 import 'package:design_system/src/common/pickers/internal/ds_calendar_dates.dart';
 import 'package:design_system/src/common/pickers/internal/ds_calendar_focus.dart';
 import 'package:design_system/src/common/pickers/internal/ds_calendar_grid.dart';
@@ -7,6 +8,7 @@ import 'package:design_system/src/common/pickers/internal/ds_calendar_navigator.
 import 'package:design_system/src/common/pickers/internal/ds_calendar_text.dart';
 import 'package:design_system/src/common/pickers/internal/ds_month_navigation.dart';
 import 'package:design_system/src/common/pickers/internal/ds_month_swipe.dart';
+import 'package:design_system/src/common/pickers/internal/ds_native_pickers.dart';
 import 'package:design_system/src/common/pickers/internal/ds_picker_overlay.dart';
 import 'package:design_system/src/common/pickers/internal/ds_picker_surface.dart';
 import 'package:design_system/src/common/pickers/internal/ds_year_grid.dart';
@@ -91,11 +93,15 @@ class DsDatePicker extends StatefulWidget {
   /// passes true, inline pickers leave it to the user.
   final bool autofocus;
 
-  /// Opens the picker in a bottom sheet and completes with the confirmed day,
-  /// or null when it is dismissed. Focus moves into the picker and returns to
-  /// the opener when it closes. As in `DsBottomSheet.show`, the sheet opens on
-  /// the nearest navigator unless [useRootNavigator] (a picker belongs to the
-  /// page of its field).
+  /// Opens a date picker and completes with the confirmed day, or null when
+  /// it is dismissed. With [style] `DsPickerStyle.native` (the default) it is
+  /// the platform picker: the Cupertino date wheels in a sheet on iOS (Cancel
+  /// and [confirmLabel]; the wheels always show a day, so Done returns it),
+  /// the Material date dialog elsewhere. With `DsPickerStyle.designSystem` it
+  /// is this picker in a bottom sheet. Focus moves into the picker and
+  /// returns to the opener when it closes. As in `DsBottomSheet.show`, the
+  /// picker opens on the nearest navigator unless [useRootNavigator] (a
+  /// picker belongs to the page of its field).
   static Future<DateTime?> show(
     BuildContext context, {
     required String confirmLabel,
@@ -107,7 +113,22 @@ class DsDatePicker extends StatefulWidget {
     DateTime? currentDate,
     SelectableDayPredicate? selectableDayPredicate,
     bool useRootNavigator = false,
+    DsPickerStyle style = DsPickerStyle.native,
   }) {
+    if (style == DsPickerStyle.native) {
+      return DsNativePickers.date(
+        context,
+        confirmLabel: confirmLabel,
+        firstDate: firstDate,
+        lastDate: lastDate,
+        title: title,
+        initialDate: initialDate,
+        initialDisplayDate: initialDisplayDate,
+        currentDate: currentDate,
+        selectableDayPredicate: selectableDayPredicate,
+        useRootNavigator: useRootNavigator,
+      );
+    }
     return DsPickerOverlay.open<DateTime>(
       context,
       useRootNavigator: useRootNavigator,
