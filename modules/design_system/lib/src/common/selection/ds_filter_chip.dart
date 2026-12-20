@@ -1,4 +1,5 @@
 import 'package:design_system/src/common/actions/internal/ds_action_style.dart';
+import 'package:design_system/src/common/feedback/ds_haptics.dart';
 import 'package:design_system/src/common/selection/internal/ds_chip_frame.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/tokens/ds_size.dart';
@@ -71,7 +72,12 @@ class DsFilterChip extends StatelessWidget {
       label: label,
       enabled: enabled,
       selected: selected,
-      onTap: enabled ? () => onSelected(!selected) : null,
+      onTap: enabled
+          ? () {
+              DsHaptics.selection();
+              onSelected(!selected);
+            }
+          : null,
     );
   }
 }

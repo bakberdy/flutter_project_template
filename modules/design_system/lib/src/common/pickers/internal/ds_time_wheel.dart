@@ -1,3 +1,4 @@
+import 'package:design_system/src/common/feedback/ds_haptics.dart';
 import 'package:design_system/src/foundation/extensions/build_context_ds_x.dart';
 import 'package:design_system/src/foundation/tokens/ds_focus.dart';
 import 'package:design_system/src/foundation/tokens/ds_shape.dart';
@@ -71,7 +72,10 @@ class _DsTimeWheelState extends State<DsTimeWheel> {
 
   int _wrapped(int delta) => (widget.index + delta) % widget.values.length;
 
-  void _step(int delta) => widget.onChanged(_wrapped(delta));
+  void _step(int delta) {
+    DsHaptics.selection();
+    widget.onChanged(_wrapped(delta));
+  }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;

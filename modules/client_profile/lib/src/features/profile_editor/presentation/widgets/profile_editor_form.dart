@@ -7,7 +7,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The field of the profile editor; Save is in the app bar, and Done on the
-/// keyboard saves too ([onSubmit]).
+/// keyboard saves too ([onSubmit]). When a save brings a name error, the
+/// field takes the focus.
 class ProfileEditorForm extends StatefulWidget {
   const ProfileEditorForm({
     required this.draft,
@@ -33,6 +34,18 @@ class _ProfileEditorFormState extends State<ProfileEditorForm> {
     text: widget.draft.displayName,
   );
 
+  final _form = GlobalKey<DsFormScopeState>();
+
+  @override
+  void didUpdateWidget(ProfileEditorForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.nameError == null && widget.nameError != null) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _form.currentState?.focusFirstError(),
+      );
+    }
+  }
+
   @override
   void dispose() {
     _name.dispose();
@@ -50,6 +63,7 @@ class _ProfileEditorFormState extends State<ProfileEditorForm> {
       excludeFromSemantics: true,
       onTap: () => FocusScope.of(context).unfocus(),
       child: DsFormScope(
+        key: _form,
         onSubmit: widget.onSubmit,
         child: ListView(
           padding: const EdgeInsets.all(DsSpacing.spacing16),
