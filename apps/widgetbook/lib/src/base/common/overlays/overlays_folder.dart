@@ -165,14 +165,17 @@ abstract final class OverlaysFolder {
           in viewerVariants.entries)
         WidgetbookUseCase(
           name: variant,
-          builder: (context) => SizedBox(
+          builder: (context) => ActionStage(
             width: DsSize.referenceWidthMobile,
-            height: DsSize.referenceWidthMobile * 2,
-            child: DsImageViewer(
-              title: titled ? viewerTitle : null,
-              images: photos(status),
-              errorIllustration: StatusIllustration.serverError,
-              onClose: () {},
+            child: SizedBox(
+              width: double.infinity,
+              height: DsSize.referenceWidthMobile * 2,
+              child: DsImageViewer(
+                title: titled ? viewerTitle : null,
+                images: photos(status),
+                errorIllustration: StatusIllustration.serverError,
+                onClose: () {},
+              ),
             ),
           ),
         ),

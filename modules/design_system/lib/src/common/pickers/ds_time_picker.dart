@@ -84,10 +84,11 @@ class DsTimePicker extends StatefulWidget {
 
   /// Opens a time picker and completes with the confirmed time, or null when
   /// dismissed. With [style] `DsPickerStyle.native` (the default) it is the
-  /// platform picker: the Cupertino time wheels in a sheet on iOS, the
-  /// Material time dialog elsewhere; the minute is stepped down to
-  /// [minuteStep], and [quickTimes] and [timezoneLabel] are not shown. With
-  /// `DsPickerStyle.designSystem` it is this picker in a bottom sheet. Focus
+  /// iOS time wheels in a sheet on iOS (the minute is stepped down to
+  /// [minuteStep]; [quickTimes] and [timezoneLabel] are not shown) and this
+  /// picker in a bottom sheet on other platforms. With
+  /// `DsPickerStyle.designSystem` it is this picker in a bottom sheet
+  /// everywhere. Focus
   /// returns to the opener when it closes. The picker opens on the nearest
   /// navigator unless [useRootNavigator] (as `DsBottomSheet.show`).
   static Future<TimeOfDay?> show(
@@ -101,7 +102,7 @@ class DsTimePicker extends StatefulWidget {
     bool useRootNavigator = false,
     DsPickerStyle style = DsPickerStyle.native,
   }) {
-    if (style == DsPickerStyle.native) {
+    if (style == DsPickerStyle.native && DsNativePickers.appliesTo(context)) {
       return DsNativePickers.time(
         context,
         confirmLabel: confirmLabel,

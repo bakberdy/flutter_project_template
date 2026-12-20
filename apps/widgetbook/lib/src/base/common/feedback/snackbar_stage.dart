@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,27 +54,35 @@ class _SnackbarStageState extends State<SnackbarStage> {
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: widget.width,
-    height: SnackbarStage.height,
-    child: MediaQuery(
-      data: MediaQuery.of(
-        context,
-      ).copyWith(size: Size(widget.width, SnackbarStage.height)),
-      child: Scaffold(
-        body: Builder(
-          builder: (context) {
-            _scaffoldContext = context;
-            return Center(
-              child: DsButton(
-                label: widget.showLabel,
-                onPressed: _show,
-                expand: false,
-              ),
-            );
-          },
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      // Never wider than the space the stage is given on a narrow phone.
+      final width = constraints.hasBoundedWidth
+          ? math.min(widget.width, constraints.maxWidth)
+          : widget.width;
+      return SizedBox(
+        width: width,
+        height: SnackbarStage.height,
+        child: MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(size: Size(width, SnackbarStage.height)),
+          child: Scaffold(
+            body: Builder(
+              builder: (context) {
+                _scaffoldContext = context;
+                return Center(
+                  child: DsButton(
+                    label: widget.showLabel,
+                    onPressed: _show,
+                    expand: false,
+                  ),
+                );
+              },
+            ),
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }

@@ -95,10 +95,10 @@ class DsDatePicker extends StatefulWidget {
 
   /// Opens a date picker and completes with the confirmed day, or null when
   /// it is dismissed. With [style] `DsPickerStyle.native` (the default) it is
-  /// the platform picker: the Cupertino date wheels in a sheet on iOS (Cancel
-  /// and [confirmLabel]; the wheels always show a day, so Done returns it),
-  /// the Material date dialog elsewhere. With `DsPickerStyle.designSystem` it
-  /// is this picker in a bottom sheet. Focus moves into the picker and
+  /// the iOS date wheels in a sheet on iOS (Cancel and [confirmLabel]; the
+  /// wheels always show a day, so Done returns it) and this picker in a
+  /// bottom sheet on other platforms. With `DsPickerStyle.designSystem` it is
+  /// this picker in a bottom sheet everywhere. Focus moves into the picker and
   /// returns to the opener when it closes. As in `DsBottomSheet.show`, the
   /// picker opens on the nearest navigator unless [useRootNavigator] (a
   /// picker belongs to the page of its field).
@@ -115,7 +115,7 @@ class DsDatePicker extends StatefulWidget {
     bool useRootNavigator = false,
     DsPickerStyle style = DsPickerStyle.native,
   }) {
-    if (style == DsPickerStyle.native) {
+    if (style == DsPickerStyle.native && DsNativePickers.appliesTo(context)) {
       return DsNativePickers.date(
         context,
         confirmLabel: confirmLabel,
