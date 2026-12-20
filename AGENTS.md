@@ -133,7 +133,8 @@ main checkout.
 ### Features inside a module
 
 A feature module covers one business area and can do many jobs. A feature
-inside it (`lib/src/features/<feature>/`) does exactly one job.
+inside it (`lib/src/features/<feature>/`) does exactly one job. Every rule of
+this section applies to the features of `shared` too.
 
 - One job can be said in one sentence without "and": "sign in with a provider"
   is one feature, "sign in with a provider and edit the profile" is two.
@@ -214,8 +215,8 @@ inside it (`lib/src/features/<feature>/`) does exactly one job.
   the illustration contract and recolouring widget, and extensions. It imports
   no component folder or barrel.
 - `shared` is laid out like a feature module (`lib/src/features/<feature>/` plus
-  `lib/src/common/`). Its features never import each other; a contract two of
-  them need moves to `common`. Route contracts live in
+  `lib/src/common/`), and its features import each other only as "Features
+  inside a module" allows. Route contracts live in
   `presentation/navigation/`, trackers, gates and hooks in
   `domain/contracts/`.
 - `internal/` folders sit next to the components that own them. Internals used
