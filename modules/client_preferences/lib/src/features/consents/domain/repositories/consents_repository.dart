@@ -1,4 +1,4 @@
-import 'package:client_preferences/src/features/consents/domain/entities/consent.dart';
+import 'package:client_preferences/src/common/domain/entities/consent.dart';
 import 'package:core/core.dart';
 
 /// Reads and changes the consents the app asks for.

@@ -57,7 +57,7 @@ class LegalDocumentBloc extends Bloc<LegalDocumentEvent, LegalDocumentState> {
           status: const StateStatus.success(),
           retryButton: ButtonStatus.enabled,
           details: details,
-          selectedLanguage: details.document.language,
+          selectedLanguage: details.language,
         ),
       ),
     );
@@ -89,13 +89,13 @@ class LegalDocumentBloc extends Bloc<LegalDocumentEvent, LegalDocumentState> {
       result.fold(
         (failure) => state.copyWith(
           loadingLanguage: null,
-          selectedLanguage: shown.document.language,
+          selectedLanguage: shown.language,
           languageFailure: failure,
           failureSerial: state.failureSerial + 1,
         ),
         (details) => state.copyWith(
           loadingLanguage: null,
-          selectedLanguage: details.document.language,
+          selectedLanguage: details.language,
           details: details,
         ),
       ),

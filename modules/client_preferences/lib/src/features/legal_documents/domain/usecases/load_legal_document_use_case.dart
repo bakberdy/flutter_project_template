@@ -40,7 +40,7 @@ class LoadLegalDocumentUseCase
     LoadLegalDocumentParams params,
   ) async {
     final shown = params.shown;
-    if (shown != null && shown.document.language == params.languageCode) {
+    if (shown != null && shown.language == params.languageCode) {
       return Right(shown);
     }
     final result = await _repository.document(

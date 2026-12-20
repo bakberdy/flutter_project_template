@@ -1,10 +1,8 @@
 import 'package:client_preferences/src/features/legal_documents/data/datasources/legal_documents_data_source.dart';
 import 'package:client_preferences/src/features/legal_documents/data/datasources/legal_documents_local_data_source.dart';
-import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_model.dart';
-import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_summary_model.dart';
-import 'package:client_preferences/src/features/legal_documents/domain/entities/legal_document.dart';
+import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_model/legal_document_model.dart';
+import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_summary_model/legal_document_summary_model.dart';
 import 'package:client_preferences/src/features/legal_documents/domain/entities/legal_document_details.dart';
-import 'package:client_preferences/src/features/legal_documents/domain/entities/legal_document_summary.dart';
 import 'package:client_preferences/src/features/legal_documents/domain/entities/legal_documents_list.dart';
 import 'package:client_preferences/src/features/legal_documents/domain/repositories/legal_documents_repository.dart';
 import 'package:core/core.dart';
@@ -31,10 +29,8 @@ class LegalDocumentsRepositoryImpl implements LegalDocumentsRepository {
         decode: (json, {required isSaved}) => LegalDocumentsList(
           documents: [
             for (final item in json['items'] as List<dynamic>)
-              _summary(
-                LegalDocumentSummaryModel.fromJson(
-                  item as Map<String, dynamic>,
-                ),
+              LegalDocumentSummaryModel.fromJson(
+                item as Map<String, dynamic>,
               ),
           ],
           isSaved: isSaved,
@@ -52,7 +48,8 @@ class LegalDocumentsRepositoryImpl implements LegalDocumentsRepository {
     fetch: () async =>
         (await _remote.get(code: code, languageCode: languageCode)).toJson(),
     decode: (json, {required isSaved}) => LegalDocumentDetails(
-      document: _document(LegalDocumentModel.fromJson(json), languageCode),
+      document: LegalDocumentModel.fromJson(json),
+      language: languageCode,
       isSaved: isSaved,
     ),
     save: (json) =>
@@ -60,25 +57,6 @@ class LegalDocumentsRepositoryImpl implements LegalDocumentsRepository {
     readSaved: () =>
         _local.readDocument(code: code, languageCode: languageCode),
   );
-
-  static LegalDocumentSummary _summary(LegalDocumentSummaryModel model) =>
-      LegalDocumentSummary(
-        code: model.code,
-        version: model.version,
-        title: model.title,
-        effectiveAt: model.effectiveAt,
-      );
-
-  static LegalDocument _document(LegalDocumentModel model, String language) =>
-      LegalDocument(
-        code: model.code,
-        language: language,
-        version: model.version,
-        title: model.title,
-        summary: model.summary,
-        body: model.body,
-        effectiveAt: model.effectiveAt,
-      );
 
   /// Downloads and saves; without a connection answers with what was saved.
   FutureEither<T> _load<T>(

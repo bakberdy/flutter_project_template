@@ -1,5 +1,5 @@
-import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_model.dart';
-import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_summary_model.dart';
+import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_model/legal_document_model.dart';
+import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_summary_model/legal_document_summary_model.dart';
 
 /// The legal documents in force. They are public: no sign-in is needed.
 ///

@@ -1,4 +1,5 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:client_preferences/src/common/domain/entities/consent.dart';
 import 'package:client_preferences/src/features/app_language/domain/app_language_domain.dart';
 import 'package:client_preferences/src/features/consents/domain/consents_domain.dart';
 import 'package:core/core.dart';

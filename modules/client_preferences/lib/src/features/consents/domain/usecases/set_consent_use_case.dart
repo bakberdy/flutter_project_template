@@ -1,7 +1,7 @@
 import 'dart:async';
 
+import 'package:client_preferences/src/common/domain/entities/consent.dart';
 import 'package:client_preferences/src/features/consents/domain/analytics/consents_events.dart';
-import 'package:client_preferences/src/features/consents/domain/entities/consent.dart';
 import 'package:client_preferences/src/features/consents/domain/repositories/consents_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';

@@ -1,5 +1,5 @@
 // The consent use cases on the sample data source.
-import 'package:client_preferences/src/features/consents/domain/entities/consent.dart';
+import 'package:client_preferences/src/common/domain/entities/consent.dart';
 import 'package:client_preferences/src/features/consents/domain/usecases/load_consents_use_case.dart';
 import 'package:client_preferences/src/features/consents/domain/usecases/set_consent_use_case.dart';
 import 'package:client_test_support/client_test_support.dart';

@@ -11,13 +11,13 @@ class _MockRepository extends Mock implements LegalDocumentsRepository {}
 LegalDocumentDetails _details(String language) => LegalDocumentDetails(
   document: LegalDocument(
     code: 'terms',
-    language: language,
     version: '1',
     title: 'Terms',
     summary: '',
     body: '',
     effectiveAt: DateTime.utc(2026),
   ),
+  language: language,
 );
 
 void main() {

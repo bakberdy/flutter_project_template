@@ -1,7 +1,7 @@
 import 'dart:async';
 
+import 'package:client_preferences/src/common/domain/entities/consent.dart';
 import 'package:client_preferences/src/features/app_language/domain/usecases/watch_user_language_use_case.dart';
-import 'package:client_preferences/src/features/consents/domain/entities/consent.dart';
 import 'package:client_preferences/src/features/consents/domain/usecases/load_consents_use_case.dart';
 import 'package:client_preferences/src/features/consents/domain/usecases/set_consent_use_case.dart';
 import 'package:client_preferences/src/features/settings/presentation/blocs/settings/settings_bloc.dart';

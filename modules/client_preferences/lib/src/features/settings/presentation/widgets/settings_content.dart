@@ -1,5 +1,5 @@
+import 'package:client_preferences/src/common/domain/entities/consent.dart';
 import 'package:client_preferences/src/common/presentation/extensions/client_preferences_context_x.dart';
-import 'package:client_preferences/src/features/consents/domain/consents_domain.dart';
 import 'package:client_preferences/src/features/settings/presentation/blocs/settings/settings_bloc.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';

@@ -2,7 +2,7 @@
 // ignore_for_file: implementation_imports
 
 import 'package:client_preferences/src/common/data/datasources/settings_data_source.dart';
-import 'package:client_preferences/src/common/data/models/consent_model.dart';
+import 'package:client_preferences/src/common/data/models/consent_model/consent_model.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:client_test_support/src/core/sample/sample_world.dart';
 

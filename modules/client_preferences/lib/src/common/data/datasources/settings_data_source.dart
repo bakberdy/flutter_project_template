@@ -1,4 +1,4 @@
-import 'package:client_preferences/src/common/data/models/consent_model.dart';
+import 'package:client_preferences/src/common/data/models/consent_model/consent_model.dart';
 
 /// The user's settings that live on a server: the consents the app asks for
 /// and the interface language the user chose.
