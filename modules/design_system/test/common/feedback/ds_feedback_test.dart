@@ -428,7 +428,7 @@ void main() {
 
     for (final tone in DsBannerTone.values) {
       for (final layout in DsBannerLayout.values) {
-        testWidgets('${tone.name} ${layout.name}: icon, tint, corners', (
+        testWidgets('${tone.name} ${layout.name}: icon, fill, corners', (
           tester,
         ) async {
           final handle = tester.ensureSemantics();
@@ -474,7 +474,22 @@ void main() {
                       .first,
                 )
                 .color,
-            context.dsBrand.brand.withValues(alpha: DsState.tint),
+            switch (tone) {
+              DsBannerTone.info => scheme.secondaryContainer,
+              DsBannerTone.warning => scheme.tertiaryContainer,
+              DsBannerTone.error => scheme.errorContainer,
+              DsBannerTone.success => scheme.surfaceContainerHighest,
+              DsBannerTone.offline => scheme.surfaceContainerHigh,
+            },
+          );
+          expect(
+            tester.widget<Text>(find.text(title)).style?.color,
+            switch (tone) {
+              DsBannerTone.info => scheme.onSecondaryContainer,
+              DsBannerTone.warning => scheme.onTertiaryContainer,
+              DsBannerTone.error => scheme.onErrorContainer,
+              DsBannerTone.success || DsBannerTone.offline => scheme.onSurface,
+            },
           );
           expect(
             tester.widget<ClipRRect>(find.byType(ClipRRect).first).borderRadius,

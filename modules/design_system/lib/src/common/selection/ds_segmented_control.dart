@@ -16,7 +16,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// The container fills its parent (min 240) on `Surface Container High`
 /// with padding 4, gap 4 and Corner/Medium; the 2 to 5 [segments] share
-/// the width equally. Items keep the Figma minimum of 80 × 48 while it
+/// the width equally. Items keep the Figma minimum of 80 × 40 (a 48 high
+/// target; the selected one on `Surface Bright` with Elevation/1) while it
 /// fits; when it does not (for example 5 segments at 320), equal sharing
 /// wins and the labels ellipsize instead of overflowing. A tap, Space or
 /// Enter on an unselected segment calls [onChanged] with its index; a
@@ -196,16 +197,15 @@ class _SegmentItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.dsColors;
-    final color = selected
-        ? scheme.onSecondaryContainer
-        : scheme.onSurfaceVariant;
+    final color = selected ? scheme.onSurface : scheme.onSurfaceVariant;
     final content = enabled
         ? color
         : color.withValues(alpha: DsState.disabledContent);
     final icon = segment.icon;
     return DsActionFrame(
       style: DsActionStyle(
-        background: selected ? scheme.surfaceContainerLowest : null,
+        background: selected ? scheme.surfaceBright : null,
+        shadows: selected && enabled ? context.dsElevations.level1 : const [],
         content: content,
         stateLayer: scheme.onSurface,
         focusRing: scheme.primary,
@@ -216,14 +216,13 @@ class _SegmentItem extends StatelessWidget {
       selected: selected,
       inMutuallyExclusiveGroup: true,
       focusNode: focusNode,
-      minSize: const Size(
+      // A 40 segment inside the 48 track; the target stays 48 high.
+      minSize: const Size(DsSize.segmentMinWidth, DsSize.buttonSmall),
+      touchTarget: const Size(
         DsSize.segmentMinWidth,
-        DsSize.buttonMedium,
+        DsSize.touchTargetMobile,
       ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: DsSpacing.spacing8,
-        vertical: DsSpacing.spacing12,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: DsSpacing.spacing8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -237,7 +236,11 @@ class _SegmentItem extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: context.dsText.labelLarge?.copyWith(color: content),
+              style:
+                  (selected
+                          ? context.dsTextEmphasized.labelLarge
+                          : context.dsText.labelLarge)
+                      ?.copyWith(color: content),
             ),
           ),
         ],

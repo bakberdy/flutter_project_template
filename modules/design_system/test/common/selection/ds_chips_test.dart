@@ -60,8 +60,8 @@ void main() {
       expect(unselected.style.content, scheme.onSurfaceVariant);
       expect(unselected.style.border?.color, scheme.outline);
       final selected = await frame(selected: true);
-      expect(selected.style.background, scheme.onSurface);
-      expect(selected.style.content, scheme.surfaceContainerLowest);
+      expect(selected.style.background, scheme.inverseSurface);
+      expect(selected.style.content, scheme.onInverseSurface);
       expect(find.byType(DsIcon), findsNothing);
     });
 

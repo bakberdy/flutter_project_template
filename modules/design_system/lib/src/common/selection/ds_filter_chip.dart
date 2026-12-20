@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// `Shared/Chip/Filter`: toggles one filter, for example a category on the
 /// feed. No icon.
 ///
-/// Selected is `On Surface` with a `Surface Container Lowest` label;
+/// Selected is `Inverse Surface` with an `Inverse On Surface` label;
 /// unselected is outlined (`Outline`, `Outline Variant` while disabled)
 /// with an `On Surface Variant` label. A tap, Space or Enter calls
 /// [onSelected] with the opposite of [selected].
@@ -48,10 +48,10 @@ class DsFilterChip extends StatelessWidget {
     if (selected) {
       style = DsActionStyle(
         background: enabled
-            ? scheme.onSurface
+            ? scheme.inverseSurface
             : scheme.onSurface.withValues(alpha: DsState.disabledContainer),
-        content: enabled ? scheme.surfaceContainerLowest : disabledContent,
-        stateLayer: scheme.surfaceContainerLowest,
+        content: enabled ? scheme.onInverseSurface : disabledContent,
+        stateLayer: scheme.onInverseSurface,
         focusRing: scheme.primary,
       );
     } else {
