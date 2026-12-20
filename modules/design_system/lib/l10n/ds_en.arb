@@ -141,6 +141,10 @@
   "@pickerChooseYear": {
     "description": "Accessible name of the month label of Shared/DatePicker, which opens the list of years."
   },
+  "pickerCancel": "Cancel",
+  "@pickerCancel": {
+    "description": "Closes a native date or time picker sheet without choosing a value."
+  },
   "pickerToday": "Today",
   "@pickerToday": {
     "description": "Accessibility hint added to the current date in a calendar grid."
