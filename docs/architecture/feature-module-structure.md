@@ -77,70 +77,19 @@ Create only folders that contain code.
 
 ## Rules
 
-- Modules depend only on `core`, `design_system`, and `shared`; no business
-  module or internal feature depends on another.
-- Apps compose public barrels; shared packages never depend on business modules.
-- `common` is module-internal shared code, imports no feature, and uses the same
-  layers. Code used once stays in its feature.
-- A module may hold one composition folder beside `common` and `features`
-  (`client_profile/lib/src/profile_tab/`: the Profile tab screen, built from
-  the module's features); it may import the module's features, and no feature
-  and no `common` code imports it.
-- Data owns I/O, models, mapping, and implementations; it converts exceptions
-  to typed `Failure` objects.
-- Domain owns entities, contracts, use cases, services, and analytics events;
-  it imports neither Flutter, data, nor presentation.
-- Use cases hold business logic only, never data-layer logic: no
-  `try`/`catch`, exception mapping, caching, retries, serialization, storage,
-  or direct I/O. Repository contracts return `Either` and never throw; use
-  cases express business fallbacks on the result (`fold`, `getOrElse`).
-  Contracts with no I/O that cannot fail (in-memory holders, current-state
-  getters and streams) keep plain return types.
-- Presentation imports domain, never data. BLoCs never call `Analytics.track`;
-  use cases track operation results.
-- Keep configuration in `common/config/{constants,di,router}` with one module
-  constants and path file. The template holds no server path: a remote data
-  source is an interface the app implements (see "Data sources" below).
-- Use constructor injection, `injectable`, and `@InjectableInit.microPackage`;
-  the app installs the generated module.
-- Use AutoRoute and `@RoutePage()`; root route composition stays in the app.
-- Name screens `*_screen.dart`/`*Screen`, routes `*Route`, and other files with
-  standard Dart conventions.
-- `<ModuleName>ContextX` provides internal `context.l10n` and `context.assets`;
-  feature-only extensions stay in their feature.
-- Use public `context.design*` extensions and static tokens, not `Theme.of`,
-  when a design-system role exists.
-- Models live in `data/models/<model_name>/`, use the `Model` suffix, extend
-  their corresponding domain entity, and use `@JsonSerializable`.
-- Entity-to-model conversion belongs in a `Model.fromEntity(...)` factory on
-  the model itself. Do not create mapper classes or extensions for
-  entity/model conversion.
-- Every model exposes generated `fromJson` and `toJson` entry points; their
-  bodies only delegate to `_$ModelFromJson` and `_$ModelToJson`. Never
-  handwrite JSON conversion logic; mapping stays out of screens, BLoCs, and
-  data sources.
-- Configure snake-case model fields once through `json_serializable` in the
-  package `build.yaml`; do not repeat `fieldRename` on model annotations.
-  `@JsonEnum(fieldRename: FieldRename.snake)` is allowed for enum wire values.
-- Use `presentation/blocs`, `Bloc<Event, State>`, `StateStatus`, and
-  `FieldState<T>`; split Bloc, event, and state files.
-- Access module assets through FlutterGen and user-facing ARB text through
-  `context.l10n`; every locale has the same keys.
-- Export only required localization, DI, routes, public contracts, and
-  app-composition widgets. Keep internals private.
-- Use `resolution: workspace`, declare only used dependencies, generate all
-  derived code, and never edit generated files.
+Every rule for a feature module is in [`AGENTS.md`](../../AGENTS.md):
+"Feature modules" and "Features inside a module" (ownership, `common`, one job
+per feature, declared feature dependencies, per-layer public files) and
+"Feature architecture" (layers, use cases, Blocs and `ButtonStatus`, models,
+data sources, DI and routing). This guide shows the layout and the checklist.
 
 ## Data sources
 
-A remote data source is an interface in `data/datasources/` that speaks in the
-models of its module. The module ships no implementation of it: list the
-interface in `common/config/di/<module>_data_sources.dart`, which the module's
-`@InjectableInit` ignores and the app adds to `appRemoteDataSources`; the app
-registers its own implementation and refuses to start while one is missing.
-An in-memory sample for tests goes in `packages/client_test_support`, never in
-the module's `lib/`. The module generator creates this slice (data source,
-repository, use case, tests) for the first feature.
+The data source rules are under "Data sources and backend" in
+[`AGENTS.md`](../../AGENTS.md). The module generator creates the first slice
+for the first feature: a data source interface listed in
+`common/config/di/<module>_data_sources.dart`, a repository, a use case and
+tests. An in-memory sample for tests goes in `packages/client_test_support`.
 
 ## Validation
 
@@ -158,12 +107,16 @@ their sources change.
 
 ## Module acceptance criteria
 
+A review checklist drawn from the rules in [`AGENTS.md`](../../AGENTS.md).
+
 - [ ] The module owns its features, configuration, assets, localization, and
       tests.
-- [ ] It depends only on `core`, `design_system`, and `shared`.
+- [ ] It depends only on `core`, `design_system`, `shared` and `brand`.
 - [ ] It has no imports or dependencies on another business module.
 - [ ] `common` contains only shared internal code and imports no feature.
-- [ ] Internal features do not import each other.
+- [ ] Each feature does one job, is listed in `architecture.yaml`, and
+      imports another feature only through a declared dependency's layer
+      files.
 - [ ] Data, domain, and presentation dependencies point in the correct
       direction.
 - [ ] Every remote data source is an interface listed in

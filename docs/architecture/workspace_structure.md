@@ -40,15 +40,9 @@ only if the app has code for it:
   example the tabs.
 - `src/links/`: handling of incoming links.
 
-Do not add a `common/` or a `features/` folder to an app: code that needs only
-one module plus `shared` belongs in that module. Code stays in the app only if
-it must know several modules or controls the whole app; a module gets what it
-lacks from the app as primitives or callbacks (`signedIn`, `userId`).
-
-In `client_app` each area with startup or cleanup has a scope: a widget that
-creates, starts and disposes its own objects. `app.dart` only lists the router,
-the scopes and `MaterialApp.router`. Objects that outlive a widget are
-registered in dependency injection.
+What may and may not live in an app, and how its scopes work, is in
+[`AGENTS.md`](../../AGENTS.md#apps) ("Apps"). In short, an app keeps only code
+that must know several modules or controls the whole app.
 
 Tests mirror `lib/`.
 
@@ -88,8 +82,8 @@ and the apps, and not from `core` or `design_system` (the `brand` group in
 ## modules/
 
 Reusable application modules: `core`, `design_system`, `shared` and the feature
-modules. Icons live in `design_system`: SVG files under `assets/icons/ds/`,
-rendered with `DsIcon(DsIcons.x)`; Material `Icons` are not used.
+modules. Icons live in `design_system` as SVG files under `assets/icons/ds/`
+(see "Icons, images and assets" in [`AGENTS.md`](../../AGENTS.md)).
 
 ## packages/
 
