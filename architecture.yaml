@@ -85,8 +85,11 @@ modules:
         - shared
         - brand
     features:
+      app_language: []
+      app_theme: []
+      consents: []
       legal_documents: []
-      user_preferences: []
+      settings: [app_language, consents]
 
   client_profile:
     path: modules/client_profile

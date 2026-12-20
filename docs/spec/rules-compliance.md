@@ -23,7 +23,7 @@ Line numbers below refer to the audited revision.
 | Decisions | Done: each takes its recommendation and is written into `AGENTS.md` |
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
-| WP2 | `profile_tab` is a feature; the splits are open |
+| WP2 | `profile_tab` is a feature; `client_preferences` is split; the other splits are open |
 | WP3 | Both Cubits are Blocs; the rest is open |
 | WP4 to WP8 | Open |
 
@@ -125,6 +125,13 @@ the target; confirm or rename them in review before the moves start.
 | `legal_documents` | unchanged | — |
 | `user_preferences` (theme, language, consents, settings screen) | `app_theme`, `app_language`, `consents` | — |
 | | `settings`: `SettingsScreen` | `app_theme`, `app_language`, `consents` |
+
+Done. `settings` depends on `app_language` and `consents` only: it opens the
+appearance screen by its route, which needs no import of `app_theme`. It reads
+the chosen language through `WatchUserLanguageUseCase` (an `AppLanguageHolder`
+that the language use cases update) instead of `LocaleBloc`. The remote
+`SettingsDataSource`, the local key-value source and the language sync are in
+`common/data`, since more than one feature uses them.
 
 **`client_profile`**
 
