@@ -6,6 +6,8 @@ import 'package:client_auth/src/common/domain/entities/phone_number.dart';
 import 'package:client_auth/src/common/domain/entities/sms_code_request.dart';
 import 'package:client_auth/src/common/domain/entities/verify_sms_code_params.dart';
 import 'package:client_auth/src/common/domain/repositories/auth_repository.dart';
+import 'package:client_auth/src/common/domain/usecases/watch_countdown_use_case.dart';
+import 'package:client_auth/src/common/presentation/blocs/countdown/countdown_bloc.dart';
 import 'package:client_auth/src/features/sign_in/presentation/blocs/sign_in/sign_in_bloc.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/request_sms_code_use_case.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/verify_sms_code_use_case.dart';
@@ -97,6 +99,9 @@ class AuthHarness {
       restrictionHolder,
     );
     GetIt.instance
+      ..registerFactoryParam<CountdownBloc, DateTime, void>(
+        (until, _) => CountdownBloc(const WatchCountdownUseCase(), until),
+      )
       ..registerFactory<SignInBloc>(
         () => SignInBloc(
           GetAuthProvidersUseCase(apple, google),

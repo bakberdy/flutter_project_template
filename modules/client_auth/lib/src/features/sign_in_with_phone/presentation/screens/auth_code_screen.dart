@@ -164,8 +164,9 @@ class _AuthCodeScreenState extends State<AuthCodeScreen> {
                       onCompleted: (_) => _submit(),
                     ),
                     AuthResendCountdown(
+                      key: ValueKey(state.request.resendAvailableAt),
                       availableAt: state.request.resendAvailableAt,
-                      sending: state.resendButton.isLoading,
+                      resendButton: state.resendButton,
                       ready: !state.code.enabled,
                       errorText: switch (state.resendStatus) {
                         ErrorStateStatus(:final failure)

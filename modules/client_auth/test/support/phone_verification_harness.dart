@@ -5,6 +5,8 @@ import 'package:client_auth/src/common/domain/entities/phone_verification_outcom
 import 'package:client_auth/src/common/domain/entities/sms_code_request.dart';
 import 'package:client_auth/src/common/domain/entities/verify_sms_code_params.dart';
 import 'package:client_auth/src/common/domain/repositories/phone_verification_repository.dart';
+import 'package:client_auth/src/common/domain/usecases/watch_countdown_use_case.dart';
+import 'package:client_auth/src/common/presentation/blocs/countdown/countdown_bloc.dart';
 import 'package:client_auth/src/features/account_link/domain/usecases/confirm_account_link_use_case.dart';
 import 'package:client_auth/src/features/account_link/presentation/blocs/phone_verification_link/phone_verification_link_bloc.dart';
 import 'package:client_auth/src/features/phone_verification/domain/usecases/request_phone_verification_code_use_case.dart';
@@ -43,6 +45,9 @@ class PhoneVerificationHarness {
   PhoneVerificationHarness() {
     final requestCode = RequestPhoneVerificationCodeUseCase(repository);
     GetIt.instance
+      ..registerFactoryParam<CountdownBloc, DateTime, void>(
+        (until, _) => CountdownBloc(const WatchCountdownUseCase(), until),
+      )
       ..registerFactory<PhoneVerificationPhoneBloc>(
         () => PhoneVerificationPhoneBloc(requestCode),
       )

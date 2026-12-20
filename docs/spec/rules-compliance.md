@@ -25,7 +25,8 @@ Line numbers below refer to the audited revision.
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
 | WP2 | Done: every module is split into one-job features (D1 and D2 included) |
 | WP3 | Done: no Cubit is left and every Bloc holds one `ButtonStatus` per button. The items marked WP4 in its table (`FieldState`, per-row buttons, splits in widgets) are left to WP4 |
-| WP4 to WP8 | Open |
+| WP4 | Done: widgets render the `StateStatus`, `FieldState` and `ButtonStatus` values of their Blocs; the root stack's session history lives in `CurrentUserState` |
+| WP5 to WP8 | Open |
 
 ## Decisions
 
@@ -238,7 +239,7 @@ WP3 defines it.
 - Done: `AuthCodeBloc` and `PhoneVerificationCodeBloc` keep the code as a `FieldState<String>` (cleared and invalid after a wrong code, no longer enabled after an unusable one until a new code comes); `SmsCodeRequest.accepts` decides when Continue is enabled; the Blocs drop a submit or resend their button does not allow, so the screens send events without reading the state.
 - Done: `PhoneVerificationLinkState.cancelButton` is disabled while the link runs and once it is done; the screen renders `confirmButton` and `cancelButton`.
 - Done: `RegistrationState.name` is a `FieldState<String>` that a `DisplayNameFailure` marks invalid; the consents load state takes the `StateStatus` and the retry `ButtonStatus`.
-- `auth_otp_limit_sheet.dart:62-64, 86` and `auth_resend_countdown.dart:66-68, 77-83`: the countdown and the resend state come from the Bloc, ticking through an event.
+- Done: `WatchCountdownUseCase` ticks a `Countdown` once a second by the clock; `AuthOtpLimitSheet` and `AuthResendCountdown` each create a `CountdownBloc` whose `actionButton` is enabled once it is over (a new code gives the countdown a new key); neither widget keeps a timer.
 - Done: `maintenance_overlay.dart` renders the Bloc's `retryButton`.
 
 **`client_notifications`**

@@ -1,18 +1,20 @@
-import 'dart:async';
-
+import 'package:client_auth/src/common/presentation/blocs/countdown/countdown_bloc.dart';
 import 'package:client_auth/src/common/presentation/extensions/auth_failure_text_x.dart';
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
-import 'package:clock/clock.dart';
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared/shared.dart';
 
-/// `Shared/OTP/Resend` with its countdown: disabled until [availableAt]
-///, then ready.
-class AuthResendCountdown extends StatefulWidget {
+/// `Shared/OTP/Resend` with its countdown: disabled until [availableAt],
+/// then ready. Its own `CountdownBloc` ticks; give it a key of
+/// [availableAt] so that a new code starts a new countdown.
+class AuthResendCountdown extends StatelessWidget {
   const AuthResendCountdown({
     required this.availableAt,
+    required this.resendButton,
     required this.onPressed,
-    this.sending = false,
     this.ready = false,
     this.errorText,
     super.key,
@@ -21,10 +23,10 @@ class AuthResendCountdown extends StatefulWidget {
   /// From when a new code may be requested (server time).
   final DateTime availableAt;
 
-  final VoidCallback onPressed;
+  /// "Send a new code" of the screen's Bloc: loading while it is sent.
+  final ButtonStatus resendButton;
 
-  /// A new code is being requested.
-  final bool sending;
+  final VoidCallback onPressed;
 
   /// Ready regardless of the countdown, for example once the code can no
   /// longer be used.
@@ -34,59 +36,31 @@ class AuthResendCountdown extends StatefulWidget {
   final String? errorText;
 
   @override
-  State<AuthResendCountdown> createState() => _AuthResendCountdownState();
-}
-
-class _AuthResendCountdownState extends State<AuthResendCountdown> {
-  Timer? _timer;
-
-  Duration get _remaining => widget.availableAt.difference(clock.now());
-
-  @override
-  void initState() {
-    super.initState();
-    _start();
-  }
-
-  @override
-  void didUpdateWidget(AuthResendCountdown oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.availableAt != widget.availableAt) _start();
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  void _start() {
-    _timer?.cancel();
-    if (_remaining <= Duration.zero) return;
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_remaining <= Duration.zero) timer.cancel();
-      setState(() {});
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final remaining = _remaining;
-    final errorText = widget.errorText;
-    final status = widget.sending
-        ? DsOtpResendStatus.sending
-        : errorText != null
-        ? DsOtpResendStatus.error
-        : widget.ready || remaining <= Duration.zero
-        ? DsOtpResendStatus.ready
-        : DsOtpResendStatus.cooldown;
-    return DsOtpResend(
-      status: status,
-      label: l10n.authResend,
-      cooldownLabel: l10n.authResendIn(authCountdown(remaining)),
-      errorText: errorText,
-      onPressed: widget.onPressed,
-    );
-  }
+  Widget build(BuildContext context) => BlocProvider(
+    create: (context) =>
+        context.di<CountdownBloc>(param1: availableAt)
+          ..add(const CountdownEvent.started()),
+    child: BlocBuilder<CountdownBloc, CountdownState>(
+      builder: (context, state) {
+        final l10n = context.l10n;
+        final errorText = this.errorText;
+        final status = resendButton.isLoading
+            ? DsOtpResendStatus.sending
+            : errorText != null
+            ? DsOtpResendStatus.error
+            : ready || state.actionButton.isEnabled
+            ? DsOtpResendStatus.ready
+            : DsOtpResendStatus.cooldown;
+        return DsOtpResend(
+          status: status,
+          label: l10n.authResend,
+          cooldownLabel: l10n.authResendIn(
+            authCountdown(state.countdown.remaining),
+          ),
+          errorText: errorText,
+          onPressed: onPressed,
+        );
+      },
+    ),
+  );
 }

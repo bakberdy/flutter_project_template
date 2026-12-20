@@ -36,6 +36,10 @@ import 'package:client_auth/src/common/domain/repositories/phone_verification_re
     as _i712;
 import 'package:client_auth/src/common/domain/usecases/load_legal_document_text_use_case.dart'
     as _i65;
+import 'package:client_auth/src/common/domain/usecases/watch_countdown_use_case.dart'
+    as _i565;
+import 'package:client_auth/src/common/presentation/blocs/countdown/countdown_bloc.dart'
+    as _i401;
 import 'package:client_auth/src/common/presentation/blocs/legal_document_text/legal_document_text_bloc.dart'
     as _i344;
 import 'package:client_auth/src/features/account_link/domain/usecases/confirm_account_link_use_case.dart'
@@ -153,6 +157,9 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i959.AppleIdentityProvider>(
       () => identityProviderModule.appleIdentityProvider(),
     );
+    gh.lazySingleton<_i565.WatchCountdownUseCase>(
+      () => const _i565.WatchCountdownUseCase(),
+    );
     gh.lazySingleton<_i103.UpdateRegistrationConsentsUseCase>(
       () => _i103.UpdateRegistrationConsentsUseCase(),
     );
@@ -199,6 +206,15 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     );
     gh.lazySingleton<_i664.OpenStoreUseCase>(
       () => _i664.OpenStoreUseCase(gh<_i482.StoreOpener>()),
+    );
+    gh.factoryParam<_i401.CountdownBloc, DateTime, dynamic>(
+      (
+        until,
+        _,
+      ) => _i401.CountdownBloc(
+        gh<_i565.WatchCountdownUseCase>(),
+        until,
+      ),
     );
     gh.lazySingleton<_i162.ClearPendingIntentUseCase>(
       () => _i162.ClearPendingIntentUseCase(gh<_i811.PendingIntentStore>()),
