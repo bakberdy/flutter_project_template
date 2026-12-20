@@ -1,8 +1,8 @@
 // The contracts this sample implements live in the module's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_auth/src/features/app_update/data/datasources/app_config_remote_data_source.dart';
-import 'package:client_auth/src/features/app_update/data/models/app_config_model.dart';
+import 'package:client_auth/src/common/data/datasources/app_config_remote_data_source.dart';
+import 'package:client_auth/src/common/data/models/app_config_model.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:clock/clock.dart';
 

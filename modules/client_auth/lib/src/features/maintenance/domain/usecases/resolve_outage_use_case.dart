@@ -1,4 +1,4 @@
-import 'package:client_auth/src/features/app_update/domain/usecases/load_maintenance_use_case.dart';
+import 'package:client_auth/src/features/maintenance/domain/usecases/load_maintenance_use_case.dart';
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';

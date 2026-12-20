@@ -4,12 +4,12 @@
 // config data source and the store opener are not real. The banner and the
 // full-screen overlays that render these states are hosted and tested in
 // `apps/client_app`.
-import 'package:client_auth/src/features/app_update/data/models/app_config_model.dart';
+import 'package:client_auth/src/common/data/models/app_config_model.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/app_update.dart';
-import 'package:client_auth/src/features/app_update/domain/entities/maintenance_notice.dart';
-import 'package:client_auth/src/features/app_update/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/features/app_update/presentation/blocs/app_update/app_update_bloc.dart';
-import 'package:client_auth/src/features/app_update/presentation/blocs/maintenance/maintenance_bloc.dart';
+import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_notice.dart';
+import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
+import 'package:client_auth/src/features/maintenance/presentation/blocs/maintenance/maintenance_bloc.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';

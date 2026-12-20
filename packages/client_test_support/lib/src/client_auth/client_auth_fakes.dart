@@ -1,8 +1,8 @@
 // The contracts and samples of the module live in its src/.
 // ignore_for_file: implementation_imports
 
+import 'package:client_auth/src/common/data/datasources/app_config_remote_data_source.dart';
 import 'package:client_auth/src/common/data/datasources/legal_document_text_remote_data_source.dart';
-import 'package:client_auth/src/features/app_update/data/datasources/app_config_remote_data_source.dart';
 import 'package:client_auth/src/features/app_update/domain/repositories/store_opener.dart';
 import 'package:client_auth/src/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:client_auth/src/features/auth/data/datasources/phone_verification_remote_data_source.dart';

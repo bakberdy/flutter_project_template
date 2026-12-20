@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:client_auth/src/features/app_update/presentation/blocs/maintenance/maintenance_bloc.dart';
+import 'package:client_auth/src/features/maintenance/presentation/blocs/maintenance/maintenance_bloc.dart';
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';

@@ -1,4 +1,4 @@
-import 'package:client_auth/src/features/app_update/presentation/helpers/maintenance_time_format.dart';
+import 'package:client_auth/src/features/maintenance/presentation/helpers/maintenance_time_format.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 

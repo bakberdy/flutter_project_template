@@ -1,4 +1,4 @@
-import 'package:client_auth/src/features/app_update/data/models/app_config_model.dart';
+import 'package:client_auth/src/common/data/models/app_config_model.dart';
 
 /// Where the app learns whether it must be updated and whether maintenance
 /// is planned.

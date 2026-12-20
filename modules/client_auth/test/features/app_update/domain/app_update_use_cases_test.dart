@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:client_auth/src/common/domain/failures/app_update_storage_failure.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/app_update.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/app_version_gate.dart';
 import 'package:client_auth/src/features/app_update/domain/failures/app_store_unavailable_failure.dart';
-import 'package:client_auth/src/features/app_update/domain/failures/app_update_storage_failure.dart';
 import 'package:client_auth/src/features/app_update/domain/repositories/app_config_repository.dart';
 import 'package:client_auth/src/features/app_update/domain/repositories/app_update_dismissal_store.dart';
 import 'package:client_auth/src/features/app_update/domain/repositories/store_opener.dart';

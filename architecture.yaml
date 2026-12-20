@@ -60,6 +60,7 @@ modules:
     features:
       app_update: []
       auth: []
+      maintenance: []
       pending_intent: []
       registration: []
 

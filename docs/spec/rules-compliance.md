@@ -23,7 +23,7 @@ Line numbers below refer to the audited revision.
 | Decisions | Done: each takes its recommendation and is written into `AGENTS.md` |
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
-| WP2 | `profile_tab` is a feature; `client_preferences` and `client_notifications` are split; the other splits are open |
+| WP2 | `profile_tab` is a feature; `client_preferences`, `client_notifications` and `app_update` are split; `auth`, `client_profile` and `shared` are open |
 | WP3 | Both Cubits are Blocs; the rest is open |
 | WP4 to WP8 | Open |
 
@@ -106,6 +106,9 @@ the target; confirm or rename them in review before the moves start.
 | | `maintenance`: load maintenance, dismiss the banner, resolve an outage | — |
 | `pending_intent` | unchanged | — |
 | `registration` | unchanged | — |
+
+`app_update` and `maintenance`: done. The app config data source and model, the
+storage failure and the illustration both overlays show are in `common`.
 
 **`client_notifications`**
 

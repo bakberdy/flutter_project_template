@@ -1,6 +1,6 @@
-import 'package:client_auth/src/features/app_update/data/datasources/app_config_remote_data_source.dart';
-import 'package:client_auth/src/features/app_update/domain/entities/maintenance_window.dart';
-import 'package:client_auth/src/features/app_update/domain/repositories/maintenance_repository.dart';
+import 'package:client_auth/src/common/data/datasources/app_config_remote_data_source.dart';
+import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
+import 'package:client_auth/src/features/maintenance/domain/repositories/maintenance_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';

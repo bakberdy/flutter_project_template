@@ -1,9 +1,9 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
-import 'package:client_auth/src/features/app_update/domain/entities/maintenance_notice.dart';
-import 'package:client_auth/src/features/app_update/domain/entities/maintenance_window.dart';
-import 'package:client_auth/src/features/app_update/domain/usecases/dismiss_maintenance_banner_use_case.dart';
-import 'package:client_auth/src/features/app_update/domain/usecases/load_maintenance_use_case.dart';
-import 'package:client_auth/src/features/app_update/domain/usecases/resolve_outage_use_case.dart';
+import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_notice.dart';
+import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
+import 'package:client_auth/src/features/maintenance/domain/usecases/dismiss_maintenance_banner_use_case.dart';
+import 'package:client_auth/src/features/maintenance/domain/usecases/load_maintenance_use_case.dart';
+import 'package:client_auth/src/features/maintenance/domain/usecases/resolve_outage_use_case.dart';
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';

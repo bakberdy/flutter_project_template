@@ -1,14 +1,14 @@
 // The app config types live in client_auth's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_auth/src/features/app_update/data/models/app_config_model.dart';
+import 'package:client_auth/src/common/data/models/app_config_model.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
 import 'package:client_test_support/src/client_app/session_end_http_adapter.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_app_config_data_source.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-export 'package:client_auth/src/features/app_update/data/models/app_config_model.dart'
+export 'package:client_auth/src/common/data/models/app_config_model.dart'
     show AppConfigModel, MaintenanceModel, UpdatePolicy, VersionGateModel;
 
 /// What the configuration says about the app version and maintenance:

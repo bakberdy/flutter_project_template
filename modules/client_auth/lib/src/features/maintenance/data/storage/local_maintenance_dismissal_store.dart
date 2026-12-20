@@ -1,5 +1,5 @@
-import 'package:client_auth/src/features/app_update/domain/failures/app_update_storage_failure.dart';
-import 'package:client_auth/src/features/app_update/domain/repositories/maintenance_repository.dart';
+import 'package:client_auth/src/common/domain/failures/app_update_storage_failure.dart';
+import 'package:client_auth/src/features/maintenance/domain/repositories/maintenance_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';

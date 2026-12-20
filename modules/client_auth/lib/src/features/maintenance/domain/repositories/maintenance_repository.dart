@@ -1,4 +1,4 @@
-import 'package:client_auth/src/features/app_update/domain/entities/maintenance_window.dart';
+import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 

@@ -1,7 +1,7 @@
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
-import 'package:client_auth/src/features/app_update/presentation/blocs/maintenance/maintenance_bloc.dart';
-import 'package:client_auth/src/features/app_update/presentation/helpers/maintenance_time_format.dart';
-import 'package:client_auth/src/features/app_update/presentation/illustrations/app_update_illustration.dart';
+import 'package:client_auth/src/common/presentation/illustrations/app_update_illustration.dart';
+import 'package:client_auth/src/features/maintenance/presentation/blocs/maintenance/maintenance_bloc.dart';
+import 'package:client_auth/src/features/maintenance/presentation/helpers/maintenance_time_format.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
