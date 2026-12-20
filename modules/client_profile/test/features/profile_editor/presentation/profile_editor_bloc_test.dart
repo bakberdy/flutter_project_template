@@ -4,6 +4,7 @@ import 'package:client_profile/src/features/profile_editor/domain/entities/edita
 import 'package:client_profile/src/features/profile_editor/domain/failures/display_name_failure.dart';
 import 'package:client_profile/src/features/profile_editor/domain/usecases/load_profile_editor_use_case.dart';
 import 'package:client_profile/src/features/profile_editor/domain/usecases/save_profile_use_case.dart';
+import 'package:client_profile/src/features/profile_editor/domain/usecases/update_profile_draft_use_case.dart';
 import 'package:client_profile/src/features/profile_editor/presentation/blocs/profile_editor/profile_editor_bloc.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -30,7 +31,11 @@ void main() {
     load = _MockLoad();
     save = _MockSave();
     when(() => load(any())).thenAnswer((_) async => const Right(savedProfile));
-    bloc = ProfileEditorBloc(load, save);
+    bloc = ProfileEditorBloc(
+      load,
+      save,
+      const UpdateProfileDraftUseCase(),
+    );
   });
 
   tearDown(() => bloc.close());
@@ -45,9 +50,10 @@ void main() {
   test('started loads the profile into the draft, not dirty', () async {
     await opened();
 
-    expect(bloc.state.loadStatus, isA<SuccessStateStatus>());
+    expect(bloc.state.status, isA<SuccessStateStatus>());
     expect(bloc.state.draft, savedProfile);
     expect(bloc.state.dirty, isFalse);
+    expect(bloc.state.saveButton, ButtonStatus.disabled);
     verify(() => load(any())).called(1);
   });
 
@@ -56,15 +62,16 @@ void main() {
       (_) async => const Left(NoConnectionFailure(source: 't')),
     );
     await opened();
-    expect(bloc.state.loadStatus, isA<ErrorStateStatus>());
+    expect(bloc.state.status, isA<ErrorStateStatus>());
     expect(bloc.state.draft, isNull);
 
     when(() => load(any())).thenAnswer((_) async => const Right(savedProfile));
-    await opened();
+    bloc.add(const ProfileEditorEvent.retried());
+    await settle();
     expect(bloc.state.draft, savedProfile);
   });
 
-  test('a retry keeps the failure while it loads; success clears it', () async {
+  test('Retry loads with the failure on screen', () async {
     when(() => load(any())).thenAnswer(
       (_) async => const Left(NoConnectionFailure(source: 't')),
     );
@@ -72,13 +79,15 @@ void main() {
 
     final pending = Completer<Either<Failure, EditableProfile>>();
     when(() => load(any())).thenAnswer((_) => pending.future);
-    await opened();
-    expect(bloc.state.loadStatus.isLoading, isTrue);
-    expect(bloc.state.loadFailure, isA<NoConnectionFailure>());
+    bloc.add(const ProfileEditorEvent.retried());
+    await settle();
+    expect(bloc.state.retryButton, ButtonStatus.loading);
+    expect(bloc.state.status, isA<ErrorStateStatus>());
 
     pending.complete(const Right(savedProfile));
     await settle();
-    expect(bloc.state.loadFailure, isNull);
+    expect(bloc.state.retryButton, ButtonStatus.enabled);
+    expect(bloc.state.status, isA<SuccessStateStatus>());
   });
 
   test('an edit makes the draft dirty; undoing it makes it clean', () async {
@@ -88,11 +97,13 @@ void main() {
     await settle();
 
     expect(bloc.state.dirty, isTrue);
+    expect(bloc.state.saveButton, ButtonStatus.enabled);
 
     bloc.add(const ProfileEditorEvent.nameChanged('Aida Nur'));
     await settle();
 
     expect(bloc.state.dirty, isFalse);
+    expect(bloc.state.saveButton, ButtonStatus.disabled);
   });
 
   test('save stores the result and the draft is clean again', () async {
@@ -105,8 +116,9 @@ void main() {
     bloc.add(const ProfileEditorEvent.saved());
     await settle();
 
-    expect(bloc.state.saveStatus, isA<SuccessStateStatus>());
+    expect(bloc.state.status, isA<SuccessStateStatus>());
     expect(bloc.state.dirty, isFalse);
+    expect(bloc.state.saveButton, ButtonStatus.disabled);
     verify(() => save(edited)).called(1);
   });
 
@@ -123,14 +135,22 @@ void main() {
     bloc.add(const ProfileEditorEvent.saved());
     await settle();
 
-    expect(bloc.state.saveFailure, isA<DisplayNameTooShortFailure>());
+    expect(
+      bloc.state.status,
+      isA<ErrorStateStatus>().having(
+        (s) => s.failure,
+        'failure',
+        isA<DisplayNameTooShortFailure>(),
+      ),
+    );
     expect(bloc.state.draft?.displayName, 'A');
     expect(bloc.state.dirty, isTrue);
+    expect(bloc.state.saveButton, ButtonStatus.enabled);
 
     // The next edit clears the error.
     bloc.add(const ProfileEditorEvent.nameChanged('Ai'));
     await settle();
-    expect(bloc.state.saveFailure, isNull);
+    expect(bloc.state.status, isA<SuccessStateStatus>());
   });
 
   test('a second tap on Save while it runs is dropped', () async {

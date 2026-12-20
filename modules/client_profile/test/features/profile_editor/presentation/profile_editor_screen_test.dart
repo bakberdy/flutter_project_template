@@ -5,6 +5,7 @@ import 'package:client_profile/src/features/profile_editor/domain/entities/edita
 import 'package:client_profile/src/features/profile_editor/domain/failures/display_name_failure.dart';
 import 'package:client_profile/src/features/profile_editor/domain/usecases/load_profile_editor_use_case.dart';
 import 'package:client_profile/src/features/profile_editor/domain/usecases/save_profile_use_case.dart';
+import 'package:client_profile/src/features/profile_editor/domain/usecases/update_profile_draft_use_case.dart';
 import 'package:client_profile/src/features/profile_editor/presentation/blocs/profile_editor/profile_editor_bloc.dart';
 import 'package:client_profile/src/features/profile_editor/presentation/screens/profile_editor_screen.dart';
 import 'package:core/core.dart';
@@ -48,8 +49,11 @@ void main() {
     tester.view.physicalSize = const Size(600, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final bloc = ProfileEditorBloc(load, save)
-      ..add(const ProfileEditorEvent.started());
+    final bloc = ProfileEditorBloc(
+      load,
+      save,
+      const UpdateProfileDraftUseCase(),
+    )..add(const ProfileEditorEvent.started());
     // Closing inside the fake-async test zone is not awaited: it would hang.
     addTearDown(() => unawaited(bloc.close()));
     await tester.pumpWidget(

@@ -103,6 +103,8 @@ import 'package:client_profile/src/features/profile_editor/domain/usecases/load_
     as _i336;
 import 'package:client_profile/src/features/profile_editor/domain/usecases/save_profile_use_case.dart'
     as _i455;
+import 'package:client_profile/src/features/profile_editor/domain/usecases/update_profile_draft_use_case.dart'
+    as _i346;
 import 'package:client_profile/src/features/profile_editor/presentation/blocs/profile_editor/profile_editor_bloc.dart'
     as _i47;
 import 'package:client_profile/src/features/profile_photos/data/datasources/profile_photos_remote_data_source.dart'
@@ -159,6 +161,9 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i122.OwnProfileChanges>(() => _i122.OwnProfileChanges());
     gh.lazySingleton<_i811.SignOutHooks>(
       () => signOutHooksModule.signOutHooks(),
+    );
+    gh.lazySingleton<_i346.UpdateProfileDraftUseCase>(
+      () => const _i346.UpdateProfileDraftUseCase(),
     );
     gh.singleton<_i632.AppSettingsOpener>(
       () => const _i124.AppSettingsOpenerImpl(),
@@ -297,12 +302,6 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i811.SignOutHooks>(),
       ),
     );
-    gh.factory<_i47.ProfileEditorBloc>(
-      () => _i47.ProfileEditorBloc(
-        gh<_i336.LoadProfileEditorUseCase>(),
-        gh<_i455.SaveProfileUseCase>(),
-      ),
-    );
     gh.lazySingleton<_i956.GetSessionsUseCase>(
       () => _i956.GetSessionsUseCase(gh<_i481.SessionsRepository>()),
     );
@@ -333,6 +332,13 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i956.GetSessionsUseCase>(),
         gh<_i764.RevokeSessionUseCase>(),
         gh<_i685.RevokeOtherSessionsUseCase>(),
+      ),
+    );
+    gh.factory<_i47.ProfileEditorBloc>(
+      () => _i47.ProfileEditorBloc(
+        gh<_i336.LoadProfileEditorUseCase>(),
+        gh<_i455.SaveProfileUseCase>(),
+        gh<_i346.UpdateProfileDraftUseCase>(),
       ),
     );
     gh.lazySingleton<_i263.LoadDataExportUseCase>(

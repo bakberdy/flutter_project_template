@@ -43,8 +43,9 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
     ),
   );
 
-  void _onSaveChanged(BuildContext context, ProfileEditorState state) {
-    final status = state.saveStatus;
+  /// The save ended: it went through or failed.
+  void _onSaveEnded(BuildContext context, ProfileEditorState state) {
+    final status = state.status;
     final l10n = context.l10n;
     switch (status) {
       case SuccessStateStatus():
@@ -74,12 +75,12 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
     final l10n = context.l10n;
     return BlocConsumer<ProfileEditorBloc, ProfileEditorState>(
       listenWhen: (previous, current) =>
-          previous.saveStatus != current.saveStatus,
-      listener: _onSaveChanged,
+          previous.saveButton.isLoading && !current.saveButton.isLoading,
+      listener: _onSaveEnded,
       builder: (context, state) {
         final draft = state.draft;
-        final saving = state.saveStatus.isLoading;
-        final save = state.dirty && draft != null
+        final saving = state.saveButton.isLoading;
+        final save = state.saveButton.isEnabled
             ? () => context.read<ProfileEditorBloc>().add(
                 const ProfileEditorEvent.saved(),
               )
@@ -104,22 +105,23 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
             body: SafeArea(
               child: draft == null
                   ? ProfileEditorLoadState(
-                      failure: switch (state.loadStatus) {
+                      failure: switch (state.status) {
                         ErrorStateStatus(:final failure) => failure,
-                        LoadingStateStatus() => state.loadFailure,
                         _ => null,
                       },
-                      retrying: state.loadStatus.isLoading,
+                      retrying: state.retryButton.isLoading,
                       onRetry: () => context.read<ProfileEditorBloc>().add(
-                        const ProfileEditorEvent.started(),
+                        const ProfileEditorEvent.retried(),
                       ),
                     )
                   : ProfileEditorForm(
                       draft: draft,
                       saving: saving,
-                      nameError: state.saveFailure?.displayNameMessage(
-                        context,
-                      ),
+                      nameError: switch (state.status) {
+                        ErrorStateStatus(:final failure) =>
+                          failure.displayNameMessage(context),
+                        _ => null,
+                      },
                       onSubmit: saving ? null : save,
                     ),
             ),
