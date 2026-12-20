@@ -1,16 +1,15 @@
 import 'package:client_auth/src/common/data/datasources/auth_remote_data_source.dart';
 import 'package:client_auth/src/common/data/datasources/phone_verification_remote_data_source.dart';
-import 'package:client_auth/src/common/data/models/device_description.dart';
-import 'package:client_auth/src/common/data/models/linked_account_model.dart';
-import 'package:client_auth/src/common/data/models/phone_verification_result.dart';
-import 'package:client_auth/src/common/data/models/session_tokens.dart';
-import 'package:client_auth/src/common/data/models/sign_in_result.dart';
-import 'package:client_auth/src/common/data/models/sms_code_challenge.dart';
+import 'package:client_auth/src/common/data/models/device_description_model/device_description_model.dart';
+import 'package:client_auth/src/common/data/models/linked_account_model/linked_account_model.dart';
+import 'package:client_auth/src/common/data/models/phone_verification_result_model/phone_verification_result_model.dart';
+import 'package:client_auth/src/common/data/models/session_tokens_model/session_tokens_model.dart';
+import 'package:client_auth/src/common/data/models/sign_in_result_model/sign_in_result_model.dart';
+import 'package:client_auth/src/common/data/models/sms_code_request_model/sms_code_request_model.dart';
 import 'package:client_auth/src/common/data/repositories/auth_repository_impl.dart';
 import 'package:client_auth/src/common/data/repositories/phone_verification_repository_impl.dart';
 import 'package:client_auth/src/common/domain/entities/apple_credential.dart';
 import 'package:client_auth/src/common/domain/entities/identity_provider.dart';
-import 'package:client_auth/src/common/domain/entities/linked_account.dart';
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';
 import 'package:client_auth/src/common/domain/entities/phone_verification_outcome.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
@@ -73,13 +72,16 @@ DioException _dioError(int status, String errorCode) {
 Failure? _failureOf<T>(Either<Failure, T> result) =>
     result.fold((failure) => failure, (_) => null);
 
-const _tokens = SessionTokens(accessToken: 'access', refreshToken: 'refresh');
+const _tokens = SessionTokensModel(
+  accessToken: 'access',
+  refreshToken: 'refresh',
+);
 
 void main() {
   setUp(useSampleApiErrors);
   setUpAll(
     () => registerFallbackValue(
-      const DeviceDescription(platform: DevicePlatform.other),
+      const DeviceDescriptionModel(platform: DevicePlatform.other),
     ),
   );
 
@@ -126,7 +128,8 @@ void main() {
           device: any(named: 'device'),
         ),
       ).thenAnswer(
-        (_) async => const SignedInResult(userId: 'user-1', tokens: _tokens),
+        (_) async =>
+            const SignedInResultModel(userId: 'user-1', tokens: _tokens),
       );
 
       final result = await auth.signInWithApple(credential);
@@ -143,7 +146,7 @@ void main() {
                   device: captureAny(named: 'device'),
                 ),
               ).captured.single
-              as DeviceDescription;
+              as DeviceDescriptionModel;
       expect(captured.label, 'iPhone 15');
       verifyInOrder([
         () => tokens.saveRefreshToken('refresh'),
@@ -160,7 +163,7 @@ void main() {
             device: any(named: 'device'),
           ),
         ).thenAnswer(
-          (_) async => RegistrationRequiredResult(
+          (_) async => RegistrationRequiredResultModel(
             registrationToken: 'registration',
             expiresAt: DateTime.utc(2026, 11, 27, 10, 30),
           ),
@@ -265,7 +268,7 @@ void main() {
 
     test('requests a code for the E.164 number', () async {
       when(() => phoneRemote.requestCode(any())).thenAnswer(
-        (_) async => SmsCodeChallenge(
+        (_) async => SmsCodeRequestModel(
           otpRequestId: 'otp-1',
           codeLength: 6,
           expiresAt: DateTime.utc(2026, 11, 27, 10, 5),
@@ -294,7 +297,7 @@ void main() {
           otpRequestId: any(named: 'otpRequestId'),
           code: any(named: 'code'),
         ),
-      ).thenAnswer((_) async => const PhoneVerifiedResult());
+      ).thenAnswer((_) async => PhoneVerifiedResultModel());
 
       final result = await phone.verify(params);
 
@@ -317,7 +320,7 @@ void main() {
           code: any(named: 'code'),
         ),
       ).thenAnswer(
-        (_) async => PhoneLinkRequiredResult(
+        (_) async => PhoneLinkRequiredResultModel(
           linkToken: 'link',
           linkExpiresAt: DateTime.utc(2026, 11, 27, 10, 12),
           existingAccount: const LinkedAccountModel(
@@ -335,11 +338,10 @@ void main() {
         PhoneLinkRequired(
           linkToken: 'link',
           linkExpiresAt: DateTime.utc(2026, 11, 27, 10, 12),
-          existingAccount: const LinkedAccount(
+          existingAccount: const LinkedAccountModel(
             userId: 'user-a',
             displayName: 'Aigerim',
             avatarUrl: '/media/avatar.jpg',
-            isDeleted: false,
           ),
         ),
       );

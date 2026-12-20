@@ -1,6 +1,6 @@
-import 'package:client_auth/src/common/data/models/device_description.dart';
-import 'package:client_auth/src/common/data/models/sign_in_result.dart';
-import 'package:client_auth/src/common/data/models/sms_code_challenge.dart';
+import 'package:client_auth/src/common/data/models/device_description_model/device_description_model.dart';
+import 'package:client_auth/src/common/data/models/sign_in_result_model/sign_in_result_model.dart';
+import 'package:client_auth/src/common/data/models/sms_code_request_model/sms_code_request_model.dart';
 
 /// The operations of signing in, which need no session.
 ///
@@ -23,27 +23,27 @@ import 'package:client_auth/src/common/data/models/sms_code_challenge.dart';
 /// carries the restriction.
 abstract interface class AuthRemoteDataSource {
   /// Sends a code by SMS to [phone] (E.164, for example `+15550000000`).
-  Future<SmsCodeChallenge> requestSmsCode(String phone);
+  Future<SmsCodeRequestModel> requestSmsCode(String phone);
 
   /// Checks the code of the request [otpRequestId]. A phone with an account
   /// signs in; any other starts a registration. A code is used once.
-  Future<SignInResult> verifySmsCode({
+  Future<SignInResultModel> verifySmsCode({
     required String otpRequestId,
     required String code,
-    required DeviceDescription device,
+    required DeviceDescriptionModel device,
   });
 
   /// Signs in with the identity token of Apple and the raw [nonce] it was
   /// requested with. An identity without an account starts a registration.
-  Future<SignInResult> signInWithApple({
+  Future<SignInResultModel> signInWithApple({
     required String identityToken,
     required String nonce,
-    required DeviceDescription device,
+    required DeviceDescriptionModel device,
   });
 
   /// Signs in with a Google ID token.
-  Future<SignInResult> signInWithGoogle({
+  Future<SignInResultModel> signInWithGoogle({
     required String idToken,
-    required DeviceDescription device,
+    required DeviceDescriptionModel device,
   });
 }

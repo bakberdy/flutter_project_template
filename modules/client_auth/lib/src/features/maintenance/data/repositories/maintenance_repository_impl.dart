@@ -1,5 +1,5 @@
 import 'package:client_auth/src/common/data/datasources/app_config_remote_data_source.dart';
-import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
+import 'package:client_auth/src/common/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/features/maintenance/domain/repositories/maintenance_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -17,13 +17,11 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
       final maintenance = (await _remoteDataSource.getConfig(force: force))
           .maintenance;
       if (maintenance == null) return const Right(null);
-      final startsAt = maintenance.startsAt;
-      final endsAt = maintenance.endsAt;
       // An empty window is no window.
-      if (!endsAt.isAfter(startsAt)) return const Right(null);
-      return Right(
-        MaintenanceWindow(startsAt: startsAt.toUtc(), endsAt: endsAt.toUtc()),
-      );
+      if (!maintenance.endsAt.isAfter(maintenance.startsAt)) {
+        return const Right(null);
+      }
+      return Right(maintenance);
     } on Object catch (error) {
       if (error is Exception) {
         return Left(await error.toFailure(source: '$runtimeType.window'));

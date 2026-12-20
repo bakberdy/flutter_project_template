@@ -1,5 +1,5 @@
+import 'package:client_auth/src/common/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_notice.dart';
-import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
 import 'package:equatable/equatable.dart';
 
 /// Everything the app shows about planned maintenance.

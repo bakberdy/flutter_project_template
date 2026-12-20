@@ -1,10 +1,10 @@
 import 'package:characters/characters.dart';
 import 'package:client_auth/src/common/data/datasources/auth_remote_data_source.dart';
-import 'package:client_auth/src/common/data/models/account_restriction_model.dart';
-import 'package:client_auth/src/common/data/models/device_description.dart';
-import 'package:client_auth/src/common/data/models/session_tokens.dart';
-import 'package:client_auth/src/common/data/models/sign_in_result.dart';
-import 'package:client_auth/src/common/data/models/sms_code_challenge.dart';
+import 'package:client_auth/src/common/data/models/account_restriction_model/account_restriction_model.dart';
+import 'package:client_auth/src/common/data/models/device_description_model/device_description_model.dart';
+import 'package:client_auth/src/common/data/models/session_tokens_model/session_tokens_model.dart';
+import 'package:client_auth/src/common/data/models/sign_in_result_model/sign_in_result_model.dart';
+import 'package:client_auth/src/common/data/models/sms_code_request_model/sms_code_request_model.dart';
 import 'package:client_auth/src/common/data/repositories/auth_repository_impl.dart';
 import 'package:client_auth/src/common/domain/entities/apple_credential.dart';
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';
@@ -59,7 +59,7 @@ void main() {
   setUp(useSampleApiErrors);
   setUpAll(
     () => registerFallbackValue(
-      const DeviceDescription(platform: DevicePlatform.other),
+      const DeviceDescriptionModel(platform: DevicePlatform.other),
     ),
   );
 
@@ -92,12 +92,12 @@ void main() {
     code: SampleOtp.validCode,
   );
 
-  const tokenPair = SessionTokens(
+  const tokenPair = SessionTokensModel(
     accessToken: 'access',
     refreshToken: 'refresh',
   );
 
-  void stubResult(SignInResult result) => when(
+  void stubResult(SignInResultModel result) => when(
     () => remote.verifySmsCode(
       otpRequestId: any(named: 'otpRequestId'),
       code: any(named: 'code'),
@@ -105,10 +105,11 @@ void main() {
     ),
   ).thenAnswer((_) async => result);
 
-  void stubSignedIn() =>
-      stubResult(const SignedInResult(userId: 'user-1', tokens: tokenPair));
+  void stubSignedIn() => stubResult(
+    const SignedInResultModel(userId: 'user-1', tokens: tokenPair),
+  );
 
-  DeviceDescription sentDeviceOf() =>
+  DeviceDescriptionModel sentDeviceOf() =>
       verify(
             () => remote.verifySmsCode(
               otpRequestId: any(named: 'otpRequestId'),
@@ -116,11 +117,11 @@ void main() {
               device: captureAny(named: 'device'),
             ),
           ).captured.single
-          as DeviceDescription;
+          as DeviceDescriptionModel;
 
   test('requests a code for the E.164 number', () async {
     when(() => remote.requestSmsCode(any())).thenAnswer(
-      (_) async => SmsCodeChallenge(
+      (_) async => SmsCodeRequestModel(
         otpRequestId: 'otp-1',
         codeLength: 6,
         expiresAt: DateTime.utc(2026, 11, 27, 10, 5),
@@ -132,7 +133,7 @@ void main() {
 
     expect(
       result.getOrElse(() => throw StateError('failed')),
-      SmsCodeRequest(
+      SmsCodeRequestModel(
         otpRequestId: 'otp-1',
         codeLength: 6,
         expiresAt: DateTime.utc(2026, 11, 27, 10, 5),
@@ -178,11 +179,11 @@ void main() {
 
   test('a restricted session carries its restriction', () async {
     stubResult(
-      SignedInResult(
+      SignedInResultModel(
         userId: 'user-1',
         tokens: tokenPair,
         restriction: AccountRestrictionModel(
-          kind: RestrictionKind.suspended,
+          status: UserStatus.suspended,
           reason: 'Spam',
           blockedUntil: DateTime.utc(2026, 12, 12),
         ),
@@ -196,7 +197,7 @@ void main() {
       SignedIn(
         userId: 'user-1',
         consentRequired: false,
-        restriction: AccountRestriction(
+        restriction: AccountRestrictionModel(
           status: UserStatus.suspended,
           reason: 'Spam',
           blockedUntil: DateTime.utc(2026, 12, 12),
@@ -208,11 +209,11 @@ void main() {
 
   test('a ban has no end date', () async {
     stubResult(
-      const SignedInResult(
+      const SignedInResultModel(
         userId: 'user-1',
         tokens: tokenPair,
         restriction: AccountRestrictionModel(
-          kind: RestrictionKind.banned,
+          status: UserStatus.banned,
           reason: 'Fraud',
         ),
       ),
@@ -223,7 +224,7 @@ void main() {
     final outcome = result.getOrElse(() => throw StateError('failed'));
     expect(
       (outcome as SignedIn).restriction,
-      const AccountRestriction(status: UserStatus.banned, reason: 'Fraud'),
+      const AccountRestrictionModel(status: UserStatus.banned, reason: 'Fraud'),
     );
   });
 
@@ -251,7 +252,9 @@ void main() {
   group('device info', () {
     tearDown(() => debugDefaultTargetPlatformOverride = null);
 
-    Future<DeviceDescription> sentDevice({String model = 'iPhone 15'}) async {
+    Future<DeviceDescriptionModel> sentDevice({
+      String model = 'iPhone 15',
+    }) async {
       when(deviceInfo.getDeviceInfo).thenAnswer(
         (_) async => AppDeviceInfo(
           deviceId: 'hardware-id',
@@ -296,7 +299,7 @@ void main() {
 
   test('a registration answer returns the token, stores nothing', () async {
     stubResult(
-      RegistrationRequiredResult(
+      RegistrationRequiredResultModel(
         registrationToken: 'r' * 40,
         expiresAt: DateTime.utc(2026, 11, 27, 10, 30),
       ),

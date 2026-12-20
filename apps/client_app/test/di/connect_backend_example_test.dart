@@ -87,21 +87,21 @@ void main() {
 
   test('it reads the version gate and the maintenance notice', () async {
     answer = {
-      'versionGate': {
-        'update': 'required',
-        'latestVersion': '2.0.0',
-        'storeUrl': 'https://store.example/app',
+      'version_gate': {
+        'kind': 'required',
+        'latest_version': '2.0.0',
+        'store_url': 'https://store.example/app',
       },
       'maintenance': {
-        'startsAt': '2026-03-01T10:00:00Z',
-        'endsAt': '2026-03-01T12:00:00Z',
+        'starts_at': '2026-03-01T10:00:00Z',
+        'ends_at': '2026-03-01T12:00:00Z',
       },
     };
 
     final config = await _read(container);
 
     expect(requested, ['GET /app-config']);
-    expect(config.versionGate?.update, UpdatePolicy.required);
+    expect(config.versionGate?.kind, AppUpdateKind.mandatory);
     expect(config.versionGate?.latestVersion, '2.0.0');
     expect(config.versionGate?.storeUrl, 'https://store.example/app');
     expect(config.maintenance?.startsAt, DateTime.utc(2026, 3, 1, 10));
@@ -117,7 +117,7 @@ void main() {
 
   test('an answer that cannot be read is a format error', () async {
     answer = {
-      'versionGate': {'update': 'sometimes', 'latestVersion': '2.0.0'},
+      'version_gate': {'kind': 'sometimes', 'latest_version': '2.0.0'},
     };
 
     await expectLater(_read(container), throwsFormatException);

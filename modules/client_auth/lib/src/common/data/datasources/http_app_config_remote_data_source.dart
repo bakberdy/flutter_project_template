@@ -1,23 +1,23 @@
 import 'package:client_auth/src/common/data/datasources/app_config_remote_data_source.dart';
-import 'package:client_auth/src/common/data/models/app_config_model.dart';
+import 'package:client_auth/src/common/data/models/app_config_model/app_config_model.dart';
 import 'package:core/core.dart';
 
 /// THE WORKED EXAMPLE of "Connect your backend": [AppConfigRemoteDataSource]
 /// over HTTP, with the client of `core`.
 ///
 /// It asks `GET {path}` and reads this JSON (the example contract: change
-/// [fromJson] to the shape of your own server):
+/// `AppConfigModel` to the shape of your own server):
 ///
 /// ```json
 /// {
-///   "versionGate": {
-///     "update": "none | optional | required",
-///     "latestVersion": "1.4.0",
-///     "storeUrl": "https://example.com/app"
+///   "version_gate": {
+///     "kind": "none | optional | required",
+///     "latest_version": "1.4.0",
+///     "store_url": "https://example.com/app"
 ///   },
 ///   "maintenance": {
-///     "startsAt": "2026-01-01T10:00:00Z",
-///     "endsAt": "2026-01-01T12:00:00Z"
+///     "starts_at": "2026-01-01T10:00:00Z",
+///     "ends_at": "2026-01-01T12:00:00Z"
 ///   }
 /// }
 /// ```
@@ -28,7 +28,8 @@ import 'package:core/core.dart';
 ///
 /// A failed request throws an [ApiException]; the repositories turn it into a
 /// typed failure, with the [ApiErrorInterpreter] the app registered. An
-/// answer that cannot be read throws a [FormatException].
+/// answer that cannot be read throws a [FormatException] (an unknown kind,
+/// a malformed date) or a [TypeError] (a missing field).
 class HttpAppConfigRemoteDataSource implements AppConfigRemoteDataSource {
   HttpAppConfigRemoteDataSource(this._client, {this.path = '/app-config'});
 
@@ -46,45 +47,6 @@ class HttpAppConfigRemoteDataSource implements AppConfigRemoteDataSource {
     if (body == null) {
       throw const FormatException('The app configuration has no body.');
     }
-    return fromJson(body);
+    return AppConfigModel.fromJson(body);
   }
-
-  /// Reads the JSON of the example contract.
-  static AppConfigModel fromJson(Map<String, dynamic> json) {
-    final gate = json['versionGate'];
-    final maintenance = json['maintenance'];
-    return AppConfigModel(
-      versionGate: gate == null ? null : _gate(_map(gate)),
-      maintenance: maintenance == null ? null : _maintenance(_map(maintenance)),
-    );
-  }
-
-  static VersionGateModel _gate(Map<String, dynamic> json) {
-    final latestVersion = json['latestVersion'];
-    if (latestVersion is! String) {
-      throw const FormatException('versionGate.latestVersion is missing.');
-    }
-    final storeUrl = json['storeUrl'];
-    return VersionGateModel(
-      update:
-          UpdatePolicy.values.asNameMap()[json['update']] ??
-          (throw const FormatException('versionGate.update is unknown.')),
-      latestVersion: latestVersion,
-      storeUrl: storeUrl is String ? storeUrl : null,
-    );
-  }
-
-  static MaintenanceModel _maintenance(Map<String, dynamic> json) {
-    final startsAt = DateTime.tryParse('${json['startsAt']}');
-    final endsAt = DateTime.tryParse('${json['endsAt']}');
-    if (startsAt == null || endsAt == null) {
-      throw const FormatException('maintenance needs startsAt and endsAt.');
-    }
-    return MaintenanceModel(startsAt: startsAt, endsAt: endsAt);
-  }
-
-  static Map<String, dynamic> _map(Object? value) =>
-      value is Map<String, dynamic>
-      ? value
-      : throw const FormatException('An object was expected.');
 }

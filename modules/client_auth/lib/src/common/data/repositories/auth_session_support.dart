@@ -1,7 +1,7 @@
 import 'package:characters/characters.dart';
 import 'package:client_auth/src/common/data/mappers/auth_failure_mapper.dart';
-import 'package:client_auth/src/common/data/models/device_description.dart';
-import 'package:client_auth/src/common/data/models/session_tokens.dart';
+import 'package:client_auth/src/common/data/models/device_description_model/device_description_model.dart';
+import 'package:client_auth/src/common/data/models/session_tokens_model/session_tokens_model.dart';
 import 'package:client_auth/src/common/domain/entities/identity_provider.dart';
 import 'package:core/core.dart';
 
@@ -15,7 +15,7 @@ class AuthSessionSupport {
 
   /// Stores the pair, refresh token first; on any write failure clears
   /// both, so no half-written session is left behind.
-  Future<bool> saveTokens(SessionTokens tokens) async {
+  Future<bool> saveTokens(SessionTokensModel tokens) async {
     try {
       await _tokenStorage.saveRefreshToken(tokens.refreshToken);
       await _tokenStorage.saveAccessToken(tokens.accessToken);
@@ -31,10 +31,10 @@ class AuthSessionSupport {
   }
 
   /// The session-list label only: platform and model, no identifier.
-  Future<DeviceDescription> device() async {
+  Future<DeviceDescriptionModel> device() async {
     final info = await _deviceInfoService.getDeviceInfo();
     final model = info.model.trim();
-    return DeviceDescription(
+    return DeviceDescriptionModel(
       platform: switch (ClientPlatform.name) {
         'ios' => DevicePlatform.ios,
         'android' => DevicePlatform.android,
@@ -43,7 +43,9 @@ class AuthSessionSupport {
       // By characters, so a surrogate pair or emoji is never split.
       label: model.isEmpty
           ? null
-          : model.characters.take(DeviceDescription.maxLabelLength).toString(),
+          : model.characters
+                .take(DeviceDescriptionModel.maxLabelLength)
+                .toString(),
     );
   }
 

@@ -1,7 +1,7 @@
+import 'package:client_auth/src/common/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/common/domain/failures/app_update_storage_failure.dart';
 import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_notice.dart';
 import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_status.dart';
-import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/features/maintenance/domain/repositories/maintenance_repository.dart';
 import 'package:client_auth/src/features/maintenance/domain/usecases/dismiss_maintenance_banner_use_case.dart';
 import 'package:client_auth/src/features/maintenance/domain/usecases/load_maintenance_use_case.dart';

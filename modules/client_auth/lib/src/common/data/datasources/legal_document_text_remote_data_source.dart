@@ -1,4 +1,4 @@
-import 'package:client_auth/src/common/data/models/legal_document_text_model.dart';
+import 'package:client_auth/src/common/data/models/legal_document_text_model/legal_document_text_model.dart';
 
 /// The text of the current version of a consent document, as a link in the
 /// registration or in the settings opens it.

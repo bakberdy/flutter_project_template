@@ -6,7 +6,7 @@ enum AppUpdateKind { none, optional, mandatory }
 
 /// The version gate of the app config. The client trusts [kind] and uses
 /// [latestVersion] only as the dismissal key.
-final class AppVersionGate extends Equatable {
+class AppVersionGate extends Equatable {
   const AppVersionGate({
     required this.kind,
     required this.latestVersion,

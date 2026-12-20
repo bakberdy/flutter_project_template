@@ -2,7 +2,7 @@
 // ignore_for_file: implementation_imports
 
 import 'package:client_auth/src/common/data/datasources/legal_document_text_remote_data_source.dart';
-import 'package:client_auth/src/common/data/models/legal_document_text_model.dart';
+import 'package:client_auth/src/common/data/models/legal_document_text_model/legal_document_text_model.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_consent_catalog.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 

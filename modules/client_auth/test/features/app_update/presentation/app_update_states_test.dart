@@ -4,11 +4,14 @@
 // config data source and the store opener are not real. The banner and the
 // full-screen overlays that render these states are hosted and tested in
 // `apps/client_app`.
-import 'package:client_auth/src/common/data/models/app_config_model.dart';
+import 'package:client_auth/src/common/data/models/app_config_model/app_config_model.dart';
+import 'package:client_auth/src/common/data/models/app_version_gate_model/app_version_gate_model.dart';
+import 'package:client_auth/src/common/data/models/maintenance_window_model/maintenance_window_model.dart';
+import 'package:client_auth/src/common/domain/entities/app_version_gate.dart';
+import 'package:client_auth/src/common/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/app_update.dart';
 import 'package:client_auth/src/features/app_update/presentation/blocs/app_update/app_update_bloc.dart';
 import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_notice.dart';
-import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/features/maintenance/presentation/blocs/maintenance/maintenance_bloc.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:clock/clock.dart';
@@ -17,26 +20,26 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// The version gate the data source answers for [update] (`none`,
 /// `optional`, `mandatory`).
-VersionGateModel _gate(
+AppVersionGateModel _gate(
   String update, {
   String latest = '1.4.0',
   String? storeUrl = 'https://apps.example/app',
-}) => VersionGateModel(
+}) => AppVersionGateModel(
   latestVersion: latest,
-  update: switch (update) {
-    'optional' => UpdatePolicy.optional,
-    'mandatory' => UpdatePolicy.required,
-    _ => UpdatePolicy.none,
+  kind: switch (update) {
+    'optional' => AppUpdateKind.optional,
+    'mandatory' => AppUpdateKind.mandatory,
+    _ => AppUpdateKind.none,
   },
   storeUrl: storeUrl,
 );
 
 final DateTime _now = DateTime.utc(2026, 12, 10, 12);
 
-MaintenanceModel _window({
+MaintenanceWindowModel _window({
   required Duration startsIn,
   Duration lasts = const Duration(hours: 2),
-}) => MaintenanceModel(
+}) => MaintenanceWindowModel(
   startsAt: _now.add(startsIn),
   endsAt: _now.add(startsIn).add(lasts),
 );
@@ -61,7 +64,7 @@ void main() {
 
   Future<void> settle() => pumpEventQueue(times: 50);
 
-  Future<AppUpdateBloc> updateBloc({VersionGateModel? gate}) async {
+  Future<AppUpdateBloc> updateBloc({AppVersionGateModel? gate}) async {
     env = await ClientFakeEnvironment.create();
     config().config = AppConfigModel(versionGate: gate);
     final bloc = sl<AppUpdateBloc>();
@@ -70,8 +73,8 @@ void main() {
   }
 
   Future<MaintenanceBloc> maintenanceBloc({
-    MaintenanceModel? window,
-    VersionGateModel? gate,
+    MaintenanceWindowModel? window,
+    AppVersionGateModel? gate,
   }) async {
     env = await ClientFakeEnvironment.create();
     config().config = AppConfigModel(
@@ -262,10 +265,11 @@ void main() {
       return bloc;
     }
 
-    MaintenanceWindow expectedWindow(Duration startsIn) => MaintenanceWindow(
-      startsAt: _now.add(startsIn),
-      endsAt: _now.add(startsIn).add(const Duration(hours: 2)),
-    );
+    MaintenanceWindow expectedWindow(Duration startsIn) =>
+        MaintenanceWindowModel(
+          startsAt: _now.add(startsIn),
+          endsAt: _now.add(startsIn).add(const Duration(hours: 2)),
+        );
 
     scenario('no window: nothing is shown', () async {
       final bloc = await maintenanceBloc();

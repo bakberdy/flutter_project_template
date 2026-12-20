@@ -1,4 +1,4 @@
-import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
+import 'package:client_auth/src/common/domain/entities/maintenance_window.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'maintenance_notice.freezed.dart';

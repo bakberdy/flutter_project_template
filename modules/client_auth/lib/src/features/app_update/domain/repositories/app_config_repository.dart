@@ -1,4 +1,4 @@
-import 'package:client_auth/src/features/app_update/domain/entities/app_version_gate.dart';
+import 'package:client_auth/src/common/domain/entities/app_version_gate.dart';
 import 'package:core/core.dart';
 
 /// Reads the app config (`app_configs_get_config`).

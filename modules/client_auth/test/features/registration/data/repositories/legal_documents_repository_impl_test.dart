@@ -1,7 +1,6 @@
 import 'package:client_auth/src/features/registration/data/datasources/legal_documents_remote_data_source.dart';
-import 'package:client_auth/src/features/registration/data/models/consent_model.dart';
+import 'package:client_auth/src/features/registration/data/models/consent_document_model/consent_document_model.dart';
 import 'package:client_auth/src/features/registration/data/repositories/legal_documents_repository_impl.dart';
-import 'package:client_auth/src/features/registration/domain/entities/consent_document.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_consent_catalog.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_legal_documents_data_source.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,13 +20,13 @@ void main() {
   test('maps every consent the data source lists', () async {
     when(() => remote.listConsents(languageCode: 'ru')).thenAnswer(
       (_) async => const [
-        ConsentModel(
+        ConsentDocumentModel(
           id: 'terms',
           version: '2.1',
           title: 'Соглашение',
           isRequired: true,
         ),
-        ConsentModel(
+        ConsentDocumentModel(
           id: 'news',
           version: '1.0',
           title: 'Новости',
@@ -39,13 +38,13 @@ void main() {
     final result = await repository.currentConsents(languageCode: 'ru');
 
     expect(result.getOrElse(() => throw StateError('failed')), const [
-      ConsentDocument(
+      ConsentDocumentModel(
         id: 'terms',
         title: 'Соглашение',
         version: '2.1',
         isRequired: true,
       ),
-      ConsentDocument(
+      ConsentDocumentModel(
         id: 'news',
         title: 'Новости',
         version: '1.0',
@@ -119,7 +118,7 @@ void main() {
       )).getOrElse(() => throw StateError('failed'));
 
       expect(consents, const [
-        ConsentDocument(
+        ConsentDocumentModel(
           id: 'only',
           title: 'Only',
           version: '3.0',

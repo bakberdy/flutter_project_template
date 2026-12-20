@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:client_auth/src/common/domain/entities/app_version_gate.dart';
 import 'package:client_auth/src/features/app_update/domain/analytics/app_update_events.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/app_update.dart';
-import 'package:client_auth/src/features/app_update/domain/entities/app_version_gate.dart';
 import 'package:client_auth/src/features/app_update/domain/repositories/app_config_repository.dart';
 import 'package:client_auth/src/features/app_update/domain/repositories/app_update_dismissal_store.dart';
 import 'package:clock/clock.dart';

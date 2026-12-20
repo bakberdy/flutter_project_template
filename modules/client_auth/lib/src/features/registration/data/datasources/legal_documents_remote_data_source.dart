@@ -1,4 +1,4 @@
-import 'package:client_auth/src/features/registration/data/models/consent_model.dart';
+import 'package:client_auth/src/features/registration/data/models/consent_document_model/consent_document_model.dart';
 
 /// The consents the registration asks for.
 ///
@@ -11,5 +11,7 @@ import 'package:client_auth/src/features/registration/data/models/consent_model.
 abstract interface class LegalDocumentsRemoteDataSource {
   /// The current consents with titles in [languageCode] (`ru`, `kk` or
   /// `en`).
-  Future<List<ConsentModel>> listConsents({required String languageCode});
+  Future<List<ConsentDocumentModel>> listConsents({
+    required String languageCode,
+  });
 }

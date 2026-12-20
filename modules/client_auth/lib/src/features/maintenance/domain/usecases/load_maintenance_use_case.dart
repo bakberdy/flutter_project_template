@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:client_auth/src/common/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/features/maintenance/domain/analytics/maintenance_events.dart';
 import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_notice.dart';
 import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_status.dart';
-import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/features/maintenance/domain/repositories/maintenance_repository.dart';
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';

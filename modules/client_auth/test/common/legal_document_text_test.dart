@@ -1,5 +1,5 @@
 import 'package:client_auth/src/common/data/datasources/legal_document_text_remote_data_source.dart';
-import 'package:client_auth/src/common/data/models/legal_document_text_model.dart';
+import 'package:client_auth/src/common/data/models/legal_document_text_model/legal_document_text_model.dart';
 import 'package:client_auth/src/common/data/repositories/legal_document_text_repository_impl.dart';
 import 'package:client_auth/src/common/domain/entities/legal_document_text.dart';
 import 'package:client_auth/src/common/domain/repositories/legal_document_text_repository.dart';
@@ -46,7 +46,7 @@ void main() {
 
       expect(
         result.getOrElse(() => throw StateError('failed')),
-        const LegalDocumentText(title: 'T', summary: 'S', body: 'B'),
+        const LegalDocumentTextModel(title: 'T', summary: 'S', body: 'B'),
       );
     });
   });

@@ -1,9 +1,10 @@
 import 'package:client_auth/src/common/data/datasources/app_config_remote_data_source.dart';
-import 'package:client_auth/src/common/data/models/app_config_model.dart';
+import 'package:client_auth/src/common/data/models/app_config_model/app_config_model.dart';
+import 'package:client_auth/src/common/data/models/maintenance_window_model/maintenance_window_model.dart';
+import 'package:client_auth/src/common/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/common/domain/failures/app_update_storage_failure.dart';
 import 'package:client_auth/src/features/maintenance/data/repositories/maintenance_repository_impl.dart';
 import 'package:client_auth/src/features/maintenance/data/storage/local_maintenance_dismissal_store.dart';
-import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_app_config_data_source.dart';
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';
@@ -15,7 +16,7 @@ class _MockRemote extends Mock implements AppConfigRemoteDataSource {}
 
 class _MockStorage extends Mock implements LocalStorage {}
 
-AppConfigModel _config([MaintenanceModel? maintenance]) =>
+AppConfigModel _config([MaintenanceWindowModel? maintenance]) =>
     AppConfigModel(maintenance: maintenance);
 
 void main() {
@@ -31,7 +32,7 @@ void main() {
     test('maps the window to UTC', () async {
       when(() => remote.getConfig(force: any(named: 'force'))).thenAnswer(
         (_) async => _config(
-          MaintenanceModel(
+          MaintenanceWindowModel(
             startsAt: DateTime.parse('2026-12-01T20:00:00+05:00'),
             endsAt: DateTime.parse('2026-12-01T22:00:00+05:00'),
           ),
@@ -48,7 +49,7 @@ void main() {
       expect((await repository.window()).toOption().toNullable(), isNull);
       when(() => remote.getConfig(force: any(named: 'force'))).thenAnswer(
         (_) async => _config(
-          MaintenanceModel(
+          MaintenanceWindowModel(
             startsAt: DateTime.utc(2026, 12, 1, 20),
             endsAt: DateTime.utc(2026, 12, 1, 20),
           ),

@@ -37,7 +37,7 @@ Finder _banner() => find.byType(DsBanner);
 Finder _button(String label) => find.widgetWithText(DsButton, label);
 
 /// A window that starts in [startsIn] and lasts [lasts].
-MaintenanceModel _window(Duration startsIn, Duration lasts) {
+MaintenanceWindowModel _window(Duration startsIn, Duration lasts) {
   final start = DateTime.now().toUtc().add(startsIn);
   return maintenanceWindow(startsAt: start, endsAt: start.add(lasts));
 }

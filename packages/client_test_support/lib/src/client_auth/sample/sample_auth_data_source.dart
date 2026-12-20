@@ -2,16 +2,17 @@
 // ignore_for_file: implementation_imports
 
 import 'package:client_auth/src/common/data/datasources/auth_remote_data_source.dart';
-import 'package:client_auth/src/common/data/models/account_restriction_model.dart';
-import 'package:client_auth/src/common/data/models/device_description.dart';
-import 'package:client_auth/src/common/data/models/session_tokens.dart';
-import 'package:client_auth/src/common/data/models/sign_in_result.dart';
-import 'package:client_auth/src/common/data/models/sms_code_challenge.dart';
+import 'package:client_auth/src/common/data/models/account_restriction_model/account_restriction_model.dart';
+import 'package:client_auth/src/common/data/models/device_description_model/device_description_model.dart';
+import 'package:client_auth/src/common/data/models/session_tokens_model/session_tokens_model.dart';
+import 'package:client_auth/src/common/data/models/sign_in_result_model/sign_in_result_model.dart';
+import 'package:client_auth/src/common/data/models/sms_code_request_model/sms_code_request_model.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_accounts.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_otp.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:client_test_support/src/core/sample/sample_world.dart';
 import 'package:clock/clock.dart';
+import 'package:shared/shared.dart';
 
 /// [AuthRemoteDataSource] on memory, with the rules of [SampleOtp].
 ///
@@ -40,16 +41,16 @@ class SampleAuthDataSource implements AuthRemoteDataSource {
   final SampleOtpDesk codes = SampleOtpDesk(idPrefix: 'otp');
 
   @override
-  Future<SmsCodeChallenge> requestSmsCode(String phone) async {
+  Future<SmsCodeRequestModel> requestSmsCode(String phone) async {
     await behavior.enter(requestSmsCodeOp);
     return codes.request(phone);
   }
 
   @override
-  Future<SignInResult> verifySmsCode({
+  Future<SignInResultModel> verifySmsCode({
     required String otpRequestId,
     required String code,
-    required DeviceDescription device,
+    required DeviceDescriptionModel device,
   }) async {
     await behavior.enter(verifySmsCodeOp);
     final phone = codes.check(
@@ -63,36 +64,36 @@ class SampleAuthDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<SignInResult> signInWithApple({
+  Future<SignInResultModel> signInWithApple({
     required String identityToken,
     required String nonce,
-    required DeviceDescription device,
+    required DeviceDescriptionModel device,
   }) async {
     await behavior.enter(signInWithAppleOp);
     return _providerOutcome(SampleProvider.apple);
   }
 
   @override
-  Future<SignInResult> signInWithGoogle({
+  Future<SignInResultModel> signInWithGoogle({
     required String idToken,
-    required DeviceDescription device,
+    required DeviceDescriptionModel device,
   }) async {
     await behavior.enter(signInWithGoogleOp);
     return _providerOutcome(SampleProvider.google);
   }
 
-  SignInResult _providerOutcome(SampleProvider provider) => _outcome(
+  SignInResultModel _providerOutcome(SampleProvider provider) => _outcome(
     accounts.accountOfProvider(provider),
     newIdentity: () => accounts.issueToken(provider: provider),
   );
 
-  SignInResult _outcome(
+  SignInResultModel _outcome(
     SampleAccount? account, {
     required String Function() newIdentity,
   }) {
     final now = clock.now();
     if (account == null) {
-      return RegistrationRequiredResult(
+      return RegistrationRequiredResultModel(
         registrationToken: newIdentity(),
         expiresAt: now.add(const Duration(minutes: 30)),
       );
@@ -108,18 +109,18 @@ class SampleAuthDataSource implements AuthRemoteDataSource {
     final restricted =
         account.status == SampleAccountStatus.suspended ||
         account.status == SampleAccountStatus.banned;
-    return SignedInResult(
+    return SignedInResultModel(
       userId: account.userId,
-      tokens: const SessionTokens(
+      tokens: const SessionTokensModel(
         accessToken: 'sample-access-token',
         refreshToken: 'sample-refresh-token',
       ),
       consentRequired: account.consentRequired,
       restriction: restricted
           ? AccountRestrictionModel(
-              kind: account.status == SampleAccountStatus.banned
-                  ? RestrictionKind.banned
-                  : RestrictionKind.suspended,
+              status: account.status == SampleAccountStatus.banned
+                  ? UserStatus.banned
+                  : UserStatus.suspended,
               reason: account.restrictionReason,
               blockedUntil: account.blockedUntil,
             )
