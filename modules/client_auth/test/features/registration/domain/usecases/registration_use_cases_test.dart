@@ -1,4 +1,4 @@
-import 'package:client_auth/src/features/auth/data/storage/in_memory_registration_token_holder.dart';
+import 'package:client_auth/src/common/data/storage/in_memory_registration_token_holder.dart';
 import 'package:client_auth/src/features/registration/domain/entities/register_user_params.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_submission.dart';
 import 'package:client_auth/src/features/registration/domain/failures/consent_required_failure.dart';

@@ -23,7 +23,7 @@ Line numbers below refer to the audited revision.
 | Decisions | Done: each takes its recommendation and is written into `AGENTS.md` |
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
-| WP2 | `profile_tab` is a feature; `client_preferences`, `client_notifications` and `app_update` are split; `auth`, `client_profile` and `shared` are open |
+| WP2 | `profile_tab` is a feature; `client_preferences`, `client_notifications` and `client_auth` are split, except one provider use case; `client_profile` and `shared` are open |
 | WP3 | Both Cubits are Blocs; the rest is open |
 | WP4 to WP8 | Open |
 
@@ -106,6 +106,16 @@ the target; confirm or rename them in review before the moves start.
 | | `maintenance`: load maintenance, dismiss the banner, resolve an outage | — |
 | `pending_intent` | unchanged | — |
 | `registration` | unchanged | — |
+
+`auth`: split. `sign_in` depends on `sign_in_with_phone` and
+`sign_in_with_provider` only: it reaches the other flows by route. Its screen
+keeps `AuthPhoneBloc` and `AuthProviderBloc`, which call the two features' use
+cases through their domain files; WP3 merges them into one Bloc with a
+`ButtonStatus` per button. The data sources, repositories, entities, failures
+and the helpers several flows share are in `common`. The phone number check is
+`PhoneNumber.isComplete`, so `phone_verification` does not need
+`sign_in_with_phone`. Open: one `SignInWithProviderUseCase(SignInProvider)` in
+place of the Apple and Google use cases.
 
 `app_update` and `maintenance`: done. The app config data source and model, the
 storage failure and the illustration both overlays show are in `common`.

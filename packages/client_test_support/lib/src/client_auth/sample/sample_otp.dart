@@ -1,7 +1,7 @@
 // The contracts this sample implements live in the module's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_auth/src/features/auth/data/models/sms_code_challenge.dart';
+import 'package:client_auth/src/common/data/models/sms_code_challenge.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_accounts.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:clock/clock.dart';

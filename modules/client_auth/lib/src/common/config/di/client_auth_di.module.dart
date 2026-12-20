@@ -8,16 +8,40 @@ import 'dart:async' as _i687;
 
 import 'package:client_auth/src/common/data/datasources/app_config_remote_data_source.dart'
     as _i838;
+import 'package:client_auth/src/common/data/datasources/auth_remote_data_source.dart'
+    as _i663;
 import 'package:client_auth/src/common/data/datasources/legal_document_text_remote_data_source.dart'
     as _i699;
+import 'package:client_auth/src/common/data/datasources/phone_verification_remote_data_source.dart'
+    as _i824;
+import 'package:client_auth/src/common/data/repositories/auth_repository_impl.dart'
+    as _i657;
 import 'package:client_auth/src/common/data/repositories/legal_document_text_repository_impl.dart'
     as _i928;
+import 'package:client_auth/src/common/data/repositories/phone_verification_repository_impl.dart'
+    as _i12;
+import 'package:client_auth/src/common/data/storage/in_memory_registration_token_holder.dart'
+    as _i1073;
+import 'package:client_auth/src/common/domain/entities/phone_number.dart'
+    as _i1040;
+import 'package:client_auth/src/common/domain/entities/phone_verification_outcome.dart'
+    as _i665;
+import 'package:client_auth/src/common/domain/entities/sms_code_request.dart'
+    as _i264;
+import 'package:client_auth/src/common/domain/repositories/auth_repository.dart'
+    as _i760;
 import 'package:client_auth/src/common/domain/repositories/legal_document_text_repository.dart'
     as _i749;
+import 'package:client_auth/src/common/domain/repositories/phone_verification_repository.dart'
+    as _i712;
 import 'package:client_auth/src/common/domain/usecases/load_legal_document_text_use_case.dart'
     as _i65;
 import 'package:client_auth/src/common/presentation/blocs/legal_document_text/legal_document_text_bloc.dart'
     as _i344;
+import 'package:client_auth/src/features/account_link/domain/usecases/confirm_account_link_use_case.dart'
+    as _i970;
+import 'package:client_auth/src/features/account_link/presentation/blocs/phone_verification_link/phone_verification_link_bloc.dart'
+    as _i909;
 import 'package:client_auth/src/features/app_update/data/repositories/app_config_repository_impl.dart'
     as _i755;
 import 'package:client_auth/src/features/app_update/data/services/url_launcher_store_opener.dart'
@@ -38,60 +62,6 @@ import 'package:client_auth/src/features/app_update/domain/usecases/open_store_u
     as _i664;
 import 'package:client_auth/src/features/app_update/presentation/blocs/app_update/app_update_bloc.dart'
     as _i986;
-import 'package:client_auth/src/features/auth/data/datasources/auth_remote_data_source.dart'
-    as _i279;
-import 'package:client_auth/src/features/auth/data/datasources/phone_verification_remote_data_source.dart'
-    as _i644;
-import 'package:client_auth/src/features/auth/data/di/identity_provider_module.dart'
-    as _i470;
-import 'package:client_auth/src/features/auth/data/providers/google_client_ids.dart'
-    as _i927;
-import 'package:client_auth/src/features/auth/data/repositories/auth_repository_impl.dart'
-    as _i201;
-import 'package:client_auth/src/features/auth/data/repositories/phone_verification_repository_impl.dart'
-    as _i239;
-import 'package:client_auth/src/features/auth/data/storage/in_memory_registration_token_holder.dart'
-    as _i445;
-import 'package:client_auth/src/features/auth/domain/entities/phone_number.dart'
-    as _i637;
-import 'package:client_auth/src/features/auth/domain/entities/phone_verification_outcome.dart'
-    as _i869;
-import 'package:client_auth/src/features/auth/domain/entities/sms_code_request.dart'
-    as _i369;
-import 'package:client_auth/src/features/auth/domain/providers/apple_identity_provider.dart'
-    as _i585;
-import 'package:client_auth/src/features/auth/domain/providers/google_identity_provider.dart'
-    as _i509;
-import 'package:client_auth/src/features/auth/domain/repositories/auth_repository.dart'
-    as _i296;
-import 'package:client_auth/src/features/auth/domain/repositories/phone_verification_repository.dart'
-    as _i903;
-import 'package:client_auth/src/features/auth/domain/usecases/confirm_account_link_use_case.dart'
-    as _i261;
-import 'package:client_auth/src/features/auth/domain/usecases/request_phone_verification_code_use_case.dart'
-    as _i309;
-import 'package:client_auth/src/features/auth/domain/usecases/request_sms_code_use_case.dart'
-    as _i858;
-import 'package:client_auth/src/features/auth/domain/usecases/sign_in_with_apple_use_case.dart'
-    as _i631;
-import 'package:client_auth/src/features/auth/domain/usecases/sign_in_with_google_use_case.dart'
-    as _i773;
-import 'package:client_auth/src/features/auth/domain/usecases/verify_phone_use_case.dart'
-    as _i971;
-import 'package:client_auth/src/features/auth/domain/usecases/verify_sms_code_use_case.dart'
-    as _i1036;
-import 'package:client_auth/src/features/auth/presentation/blocs/auth_code/auth_code_bloc.dart'
-    as _i216;
-import 'package:client_auth/src/features/auth/presentation/blocs/auth_phone/auth_phone_bloc.dart'
-    as _i710;
-import 'package:client_auth/src/features/auth/presentation/blocs/auth_provider/auth_provider_bloc.dart'
-    as _i723;
-import 'package:client_auth/src/features/auth/presentation/blocs/phone_verification_code/phone_verification_code_bloc.dart'
-    as _i412;
-import 'package:client_auth/src/features/auth/presentation/blocs/phone_verification_link/phone_verification_link_bloc.dart'
-    as _i474;
-import 'package:client_auth/src/features/auth/presentation/blocs/phone_verification_phone/phone_verification_phone_bloc.dart'
-    as _i964;
 import 'package:client_auth/src/features/maintenance/data/repositories/maintenance_repository_impl.dart'
     as _i618;
 import 'package:client_auth/src/features/maintenance/data/storage/local_maintenance_dismissal_store.dart'
@@ -116,6 +86,14 @@ import 'package:client_auth/src/features/pending_intent/domain/usecases/resolve_
     as _i806;
 import 'package:client_auth/src/features/pending_intent/domain/usecases/save_pending_intent_use_case.dart'
     as _i517;
+import 'package:client_auth/src/features/phone_verification/domain/usecases/request_phone_verification_code_use_case.dart'
+    as _i419;
+import 'package:client_auth/src/features/phone_verification/domain/usecases/verify_phone_use_case.dart'
+    as _i250;
+import 'package:client_auth/src/features/phone_verification/presentation/blocs/phone_verification_code/phone_verification_code_bloc.dart'
+    as _i473;
+import 'package:client_auth/src/features/phone_verification/presentation/blocs/phone_verification_phone/phone_verification_phone_bloc.dart'
+    as _i29;
 import 'package:client_auth/src/features/registration/data/datasources/legal_documents_remote_data_source.dart'
     as _i124;
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart'
@@ -133,7 +111,33 @@ import 'package:client_auth/src/features/registration/domain/usecases/load_regis
 import 'package:client_auth/src/features/registration/domain/usecases/register_user_use_case.dart'
     as _i207;
 import 'package:client_auth/src/features/registration/presentation/blocs/registration/registration_bloc.dart'
-    as _i262;
+    as _i261;
+import 'package:client_auth/src/features/sign_in/presentation/blocs/auth_phone/auth_phone_bloc.dart'
+    as _i983;
+import 'package:client_auth/src/features/sign_in/presentation/blocs/auth_provider/auth_provider_bloc.dart'
+    as _i814;
+import 'package:client_auth/src/features/sign_in_with_phone/domain/sign_in_with_phone_domain.dart'
+    as _i431;
+import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/request_sms_code_use_case.dart'
+    as _i101;
+import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/verify_sms_code_use_case.dart'
+    as _i230;
+import 'package:client_auth/src/features/sign_in_with_phone/presentation/blocs/auth_code/auth_code_bloc.dart'
+    as _i925;
+import 'package:client_auth/src/features/sign_in_with_provider/data/di/identity_provider_module.dart'
+    as _i888;
+import 'package:client_auth/src/features/sign_in_with_provider/data/providers/google_client_ids.dart'
+    as _i794;
+import 'package:client_auth/src/features/sign_in_with_provider/domain/providers/apple_identity_provider.dart'
+    as _i959;
+import 'package:client_auth/src/features/sign_in_with_provider/domain/providers/google_identity_provider.dart'
+    as _i206;
+import 'package:client_auth/src/features/sign_in_with_provider/domain/sign_in_with_provider_domain.dart'
+    as _i315;
+import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/sign_in_with_apple_use_case.dart'
+    as _i152;
+import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/sign_in_with_google_use_case.dart'
+    as _i156;
 import 'package:core/core.dart' as _i494;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared/shared.dart' as _i811;
@@ -143,9 +147,12 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     final identityProviderModule = _$IdentityProviderModule();
-    gh.factory<_i927.GoogleClientIds>(() => _i927.GoogleClientIds.fromEnv());
-    gh.singleton<_i585.AppleIdentityProvider>(
+    gh.factory<_i794.GoogleClientIds>(() => _i794.GoogleClientIds.fromEnv());
+    gh.singleton<_i959.AppleIdentityProvider>(
       () => identityProviderModule.appleIdentityProvider(),
+    );
+    gh.singleton<_i811.RegistrationTokenHolder>(
+      () => _i1073.InMemoryRegistrationTokenHolder(),
     );
     gh.singleton<_i961.RegistrationRepository>(
       () => _i68.RegistrationRepositoryImpl(
@@ -155,6 +162,16 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
       ),
     );
     gh.singleton<_i482.StoreOpener>(() => _i387.UrlLauncherStoreOpener());
+    gh.singleton<_i760.AuthRepository>(
+      () => _i657.AuthRepositoryImpl(
+        gh<_i663.AuthRemoteDataSource>(),
+        gh<_i494.TokenStorage>(),
+        gh<_i494.DeviceInfoService>(),
+      ),
+    );
+    gh.lazySingleton<_i101.RequestSmsCodeUseCase>(
+      () => _i101.RequestSmsCodeUseCase(gh<_i760.AuthRepository>()),
+    );
     gh.singleton<_i811.PendingIntentStore>(
       () => _i966.LocalPendingIntentStore(gh<_i494.LocalStorage>()),
     );
@@ -166,23 +183,19 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i313.MaintenanceDismissalStore>(),
       ),
     );
-    gh.singleton<_i903.PhoneVerificationRepository>(
-      () => _i239.PhoneVerificationRepositoryImpl(
-        gh<_i644.PhoneVerificationRemoteDataSource>(),
-        gh<_i494.TokenStorage>(),
-        gh<_i494.DeviceInfoService>(),
-      ),
-    );
-    gh.singleton<_i509.GoogleIdentityProvider>(
-      () => identityProviderModule.googleIdentityProvider(
-        gh<_i927.GoogleClientIds>(),
-      ),
+    gh.factory<_i983.AuthPhoneBloc>(
+      () => _i983.AuthPhoneBloc(gh<_i431.RequestSmsCodeUseCase>()),
     );
     gh.singleton<_i319.AppUpdateDismissalStore>(
       () => _i580.LocalAppUpdateDismissalStore(gh<_i494.LocalStorage>()),
     );
-    gh.singleton<_i811.RegistrationTokenHolder>(
-      () => _i445.InMemoryRegistrationTokenHolder(),
+    gh.lazySingleton<_i152.SignInWithAppleUseCase>(
+      () => _i152.SignInWithAppleUseCase(
+        gh<_i959.AppleIdentityProvider>(),
+        gh<_i760.AuthRepository>(),
+        gh<_i811.RegistrationTokenHolder>(),
+        gh<_i811.AccountRestrictionHolder>(),
+      ),
     );
     gh.lazySingleton<_i207.RegisterUserUseCase>(
       () => _i207.RegisterUserUseCase(
@@ -193,13 +206,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i664.OpenStoreUseCase>(
       () => _i664.OpenStoreUseCase(gh<_i482.StoreOpener>()),
     );
-    gh.singleton<_i296.AuthRepository>(
-      () => _i201.AuthRepositoryImpl(
-        gh<_i279.AuthRemoteDataSource>(),
-        gh<_i494.TokenStorage>(),
-        gh<_i494.DeviceInfoService>(),
-      ),
-    );
     gh.lazySingleton<_i162.ClearPendingIntentUseCase>(
       () => _i162.ClearPendingIntentUseCase(gh<_i811.PendingIntentStore>()),
     );
@@ -209,31 +215,29 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i517.SavePendingIntentUseCase>(
       () => _i517.SavePendingIntentUseCase(gh<_i811.PendingIntentStore>()),
     );
+    gh.lazySingleton<_i230.VerifySmsCodeUseCase>(
+      () => _i230.VerifySmsCodeUseCase(
+        gh<_i760.AuthRepository>(),
+        gh<_i811.RegistrationTokenHolder>(),
+        gh<_i811.AccountRestrictionHolder>(),
+      ),
+    );
     gh.singleton<_i313.MaintenanceRepository>(
       () => _i618.MaintenanceRepositoryImpl(
         gh<_i838.AppConfigRemoteDataSource>(),
+      ),
+    );
+    gh.singleton<_i712.PhoneVerificationRepository>(
+      () => _i12.PhoneVerificationRepositoryImpl(
+        gh<_i824.PhoneVerificationRemoteDataSource>(),
+        gh<_i494.TokenStorage>(),
+        gh<_i494.DeviceInfoService>(),
       ),
     );
     gh.singleton<_i413.LegalDocumentsRepository>(
       () => _i320.LegalDocumentsRepositoryImpl(
         gh<_i124.LegalDocumentsRemoteDataSource>(),
       ),
-    );
-    gh.lazySingleton<_i858.RequestSmsCodeUseCase>(
-      () => _i858.RequestSmsCodeUseCase(gh<_i296.AuthRepository>()),
-    );
-    gh.lazySingleton<_i261.ConfirmAccountLinkUseCase>(
-      () => _i261.ConfirmAccountLinkUseCase(
-        gh<_i903.PhoneVerificationRepository>(),
-      ),
-    );
-    gh.lazySingleton<_i309.RequestPhoneVerificationCodeUseCase>(
-      () => _i309.RequestPhoneVerificationCodeUseCase(
-        gh<_i903.PhoneVerificationRepository>(),
-      ),
-    );
-    gh.lazySingleton<_i971.VerifyPhoneUseCase>(
-      () => _i971.VerifyPhoneUseCase(gh<_i903.PhoneVerificationRepository>()),
     );
     gh.singleton<_i75.AppConfigRepository>(
       () =>
@@ -250,8 +254,10 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i494.Talker>(),
       ),
     );
-    gh.factory<_i710.AuthPhoneBloc>(
-      () => _i710.AuthPhoneBloc(gh<_i858.RequestSmsCodeUseCase>()),
+    gh.singleton<_i206.GoogleIdentityProvider>(
+      () => identityProviderModule.googleIdentityProvider(
+        gh<_i794.GoogleClientIds>(),
+      ),
     );
     gh.lazySingleton<_i1044.LoadAppUpdateUseCase>(
       () => _i1044.LoadAppUpdateUseCase(
@@ -259,49 +265,37 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i319.AppUpdateDismissalStore>(),
       ),
     );
-    gh.lazySingleton<_i773.SignInWithGoogleUseCase>(
-      () => _i773.SignInWithGoogleUseCase(
-        gh<_i509.GoogleIdentityProvider>(),
-        gh<_i296.AuthRepository>(),
+    gh.lazySingleton<_i156.SignInWithGoogleUseCase>(
+      () => _i156.SignInWithGoogleUseCase(
+        gh<_i206.GoogleIdentityProvider>(),
+        gh<_i760.AuthRepository>(),
         gh<_i811.RegistrationTokenHolder>(),
         gh<_i811.AccountRestrictionHolder>(),
-      ),
-    );
-    gh.lazySingleton<_i631.SignInWithAppleUseCase>(
-      () => _i631.SignInWithAppleUseCase(
-        gh<_i585.AppleIdentityProvider>(),
-        gh<_i296.AuthRepository>(),
-        gh<_i811.RegistrationTokenHolder>(),
-        gh<_i811.AccountRestrictionHolder>(),
-      ),
-    );
-    gh.factory<_i964.PhoneVerificationPhoneBloc>(
-      () => _i964.PhoneVerificationPhoneBloc(
-        gh<_i309.RequestPhoneVerificationCodeUseCase>(),
-      ),
-    );
-    gh.lazySingleton<_i1036.VerifySmsCodeUseCase>(
-      () => _i1036.VerifySmsCodeUseCase(
-        gh<_i296.AuthRepository>(),
-        gh<_i811.RegistrationTokenHolder>(),
-        gh<_i811.AccountRestrictionHolder>(),
-      ),
-    );
-    gh.factoryParam<
-      _i474.PhoneVerificationLinkBloc,
-      _i869.PhoneLinkRequired,
-      dynamic
-    >(
-      (
-        link,
-        _,
-      ) => _i474.PhoneVerificationLinkBloc(
-        gh<_i261.ConfirmAccountLinkUseCase>(),
-        link,
       ),
     );
     gh.lazySingleton<_i1071.DismissAppUpdateUseCase>(
       () => _i1071.DismissAppUpdateUseCase(gh<_i319.AppUpdateDismissalStore>()),
+    );
+    gh.factoryParam<
+      _i925.AuthCodeBloc,
+      _i1040.PhoneNumber,
+      _i264.SmsCodeRequest
+    >(
+      (
+        phone,
+        request,
+      ) => _i925.AuthCodeBloc(
+        gh<_i230.VerifySmsCodeUseCase>(),
+        gh<_i101.RequestSmsCodeUseCase>(),
+        phone,
+        request,
+      ),
+    );
+    gh.factory<_i814.AuthProviderBloc>(
+      () => _i814.AuthProviderBloc(
+        gh<_i315.SignInWithAppleUseCase>(),
+        gh<_i315.SignInWithGoogleUseCase>(),
+      ),
     );
     gh.lazySingleton<_i582.LoadMaintenanceUseCase>(
       () => _i582.LoadMaintenanceUseCase(
@@ -319,35 +313,45 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i413.LegalDocumentsRepository>(),
       ),
     );
-    gh.factoryParam<
-      _i412.PhoneVerificationCodeBloc,
-      _i637.PhoneNumber,
-      _i369.SmsCodeRequest
-    >(
-      (
-        phone,
-        request,
-      ) => _i412.PhoneVerificationCodeBloc(
-        gh<_i971.VerifyPhoneUseCase>(),
-        gh<_i309.RequestPhoneVerificationCodeUseCase>(),
-        phone,
-        request,
+    gh.lazySingleton<_i970.ConfirmAccountLinkUseCase>(
+      () => _i970.ConfirmAccountLinkUseCase(
+        gh<_i712.PhoneVerificationRepository>(),
       ),
     );
-    gh.factory<_i723.AuthProviderBloc>(
-      () => _i723.AuthProviderBloc(
-        gh<_i631.SignInWithAppleUseCase>(),
-        gh<_i773.SignInWithGoogleUseCase>(),
+    gh.lazySingleton<_i419.RequestPhoneVerificationCodeUseCase>(
+      () => _i419.RequestPhoneVerificationCodeUseCase(
+        gh<_i712.PhoneVerificationRepository>(),
       ),
+    );
+    gh.lazySingleton<_i250.VerifyPhoneUseCase>(
+      () => _i250.VerifyPhoneUseCase(gh<_i712.PhoneVerificationRepository>()),
     );
     gh.lazySingleton<_i463.ResolveOutageUseCase>(
       () => _i463.ResolveOutageUseCase(gh<_i582.LoadMaintenanceUseCase>()),
+    );
+    gh.factoryParam<
+      _i909.PhoneVerificationLinkBloc,
+      _i665.PhoneLinkRequired,
+      dynamic
+    >(
+      (
+        link,
+        _,
+      ) => _i909.PhoneVerificationLinkBloc(
+        gh<_i970.ConfirmAccountLinkUseCase>(),
+        link,
+      ),
     );
     gh.factory<_i986.AppUpdateBloc>(
       () => _i986.AppUpdateBloc(
         gh<_i1044.LoadAppUpdateUseCase>(),
         gh<_i1071.DismissAppUpdateUseCase>(),
         gh<_i664.OpenStoreUseCase>(),
+      ),
+    );
+    gh.factory<_i29.PhoneVerificationPhoneBloc>(
+      () => _i29.PhoneVerificationPhoneBloc(
+        gh<_i419.RequestPhoneVerificationCodeUseCase>(),
       ),
     );
     gh.factory<_i432.MaintenanceBloc>(
@@ -362,22 +366,22 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
           _i344.LegalDocumentTextBloc(gh<_i65.LoadLegalDocumentTextUseCase>()),
     );
     gh.factoryParam<
-      _i216.AuthCodeBloc,
-      _i637.PhoneNumber,
-      _i369.SmsCodeRequest
+      _i473.PhoneVerificationCodeBloc,
+      _i1040.PhoneNumber,
+      _i264.SmsCodeRequest
     >(
       (
         phone,
         request,
-      ) => _i216.AuthCodeBloc(
-        gh<_i1036.VerifySmsCodeUseCase>(),
-        gh<_i858.RequestSmsCodeUseCase>(),
+      ) => _i473.PhoneVerificationCodeBloc(
+        gh<_i250.VerifyPhoneUseCase>(),
+        gh<_i419.RequestPhoneVerificationCodeUseCase>(),
         phone,
         request,
       ),
     );
-    gh.factory<_i262.RegistrationBloc>(
-      () => _i262.RegistrationBloc(
+    gh.factory<_i261.RegistrationBloc>(
+      () => _i261.RegistrationBloc(
         gh<_i165.LoadRegistrationDataUseCase>(),
         gh<_i207.RegisterUserUseCase>(),
       ),
@@ -385,4 +389,4 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
   }
 }
 
-class _$IdentityProviderModule extends _i470.IdentityProviderModule {}
+class _$IdentityProviderModule extends _i888.IdentityProviderModule {}

@@ -1,12 +1,12 @@
 // The contracts this sample implements live in the module's src/.
 // ignore_for_file: implementation_imports
 
+import 'package:client_auth/src/common/data/datasources/auth_remote_data_source.dart';
+import 'package:client_auth/src/common/data/models/account_restriction_model.dart';
 import 'package:client_auth/src/common/data/models/device_description.dart';
 import 'package:client_auth/src/common/data/models/session_tokens.dart';
-import 'package:client_auth/src/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:client_auth/src/features/auth/data/models/account_restriction_model.dart';
-import 'package:client_auth/src/features/auth/data/models/sign_in_result.dart';
-import 'package:client_auth/src/features/auth/data/models/sms_code_challenge.dart';
+import 'package:client_auth/src/common/data/models/sign_in_result.dart';
+import 'package:client_auth/src/common/data/models/sms_code_challenge.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_accounts.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_otp.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';

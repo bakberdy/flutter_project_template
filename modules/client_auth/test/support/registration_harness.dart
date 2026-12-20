@@ -1,9 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
+import 'package:client_auth/src/common/data/storage/in_memory_registration_token_holder.dart';
 import 'package:client_auth/src/common/domain/repositories/legal_document_text_repository.dart';
 import 'package:client_auth/src/common/domain/usecases/load_legal_document_text_use_case.dart';
 import 'package:client_auth/src/common/presentation/blocs/legal_document_text/legal_document_text_bloc.dart';
-import 'package:client_auth/src/features/auth/data/storage/in_memory_registration_token_holder.dart';
 import 'package:client_auth/src/features/registration/domain/entities/consent_document.dart';
 import 'package:client_auth/src/features/registration/domain/entities/register_user_params.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_data.dart';
