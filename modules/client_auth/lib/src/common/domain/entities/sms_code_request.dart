@@ -21,6 +21,9 @@ class SmsCodeRequest extends Equatable {
   /// From when a new code may be requested (sent + 60 s).
   final DateTime resendAvailableAt;
 
+  /// Whether [code] is complete and can be sent for verification.
+  bool accepts(String code) => code.length == codeLength;
+
   @override
   List<Object?> get props => [
     otpRequestId,

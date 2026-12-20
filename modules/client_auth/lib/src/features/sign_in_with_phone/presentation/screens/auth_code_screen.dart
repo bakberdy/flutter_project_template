@@ -48,21 +48,11 @@ class _AuthCodeScreenState extends State<AuthCodeScreen> {
     super.dispose();
   }
 
-  /// A verified code is used up: a re-completed field sends nothing.
-  void _submit(String code) {
-    final bloc = context.read<AuthCodeBloc>();
-    if (bloc.state.submitButton.isEnabled) {
-      bloc.add(AuthCodeEvent.submitted(code));
-    }
-  }
+  void _submit() =>
+      context.read<AuthCodeBloc>().add(const AuthCodeEvent.submitted());
 
-  /// Nothing is sent while the code is checked or once it is verified.
-  void _resend() {
-    final bloc = context.read<AuthCodeBloc>();
-    if (bloc.state.resendButton.isEnabled) {
-      bloc.add(const AuthCodeEvent.resendRequested());
-    }
-  }
+  void _resend() =>
+      context.read<AuthCodeBloc>().add(const AuthCodeEvent.resendRequested());
 
   void _onVerifyChanged(BuildContext context, AuthCodeState state) {
     switch (state.status) {
@@ -139,13 +129,6 @@ class _AuthCodeScreenState extends State<AuthCodeScreen> {
       ],
       child: BlocBuilder<AuthCodeBloc, AuthCodeState>(
         builder: (context, state) {
-          final failure = switch (state.status) {
-            ErrorStateStatus(:final failure) => failure,
-            _ => null,
-          };
-          final unusable = failure is OtpCodeUnusableFailure;
-          final verifying = state.submitButton.isLoading;
-          final codeLength = state.request.codeLength;
           final phone = state.phone;
           return Scaffold(
             appBar: DsAppBar(title: l10n.authCodeTitle),
@@ -163,27 +146,27 @@ class _AuthCodeScreenState extends State<AuthCodeScreen> {
                       ),
                     ),
                     DsOtpInput(
-                      length: codeLength,
+                      length: state.request.codeLength,
                       label: l10n.authCodeLabel,
                       controller: _controller,
                       autofocus: true,
-                      errorText: failure?.codeFieldMessage(context),
+                      errorText: state.code.failure?.codeFieldMessage(context),
                       // The load shows on the Continue button alone; the
                       // field only stops taking digits meanwhile.
-                      availability: unusable
+                      availability: !state.code.enabled
                           ? DsFieldAvailability.disabled
-                          : verifying
+                          : state.submitButton.isLoading
                           ? DsFieldAvailability.readOnly
                           : DsFieldAvailability.enabled,
-                      onChanged: (_) => context.read<AuthCodeBloc>().add(
-                        const AuthCodeEvent.edited(),
+                      onChanged: (text) => context.read<AuthCodeBloc>().add(
+                        AuthCodeEvent.codeChanged(text),
                       ),
-                      onCompleted: _submit,
+                      onCompleted: (_) => _submit(),
                     ),
                     AuthResendCountdown(
                       availableAt: state.request.resendAvailableAt,
                       sending: state.resendButton.isLoading,
-                      ready: unusable,
+                      ready: !state.code.enabled,
                       errorText: switch (state.resendStatus) {
                         ErrorStateStatus(:final failure)
                             when failure is OtpDeliveryFailedFailure =>
@@ -192,18 +175,10 @@ class _AuthCodeScreenState extends State<AuthCodeScreen> {
                       },
                       onPressed: _resend,
                     ),
-                    ValueListenableBuilder<TextEditingValue>(
-                      valueListenable: _controller,
-                      builder: (context, value, _) => DsButton(
-                        label: l10n.authCodeSubmit,
-                        loading: verifying,
-                        onPressed:
-                            state.submitButton.isEnabled &&
-                                value.text.length == codeLength &&
-                                !unusable
-                            ? () => _submit(value.text)
-                            : null,
-                      ),
+                    DsButton(
+                      label: l10n.authCodeSubmit,
+                      loading: state.submitButton.isLoading,
+                      onPressed: state.submitButton.isEnabled ? _submit : null,
                     ),
                   ],
                 ),

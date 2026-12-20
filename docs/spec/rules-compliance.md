@@ -235,7 +235,7 @@ WP3 defines it.
 **`client_auth`**
 - Done: `SignInBloc` and `PhoneVerificationPhoneBloc` hold the `country` (from the device region in `started`) and the number as a `FieldState<String>` (invalid with an `InvalidPhoneNumberFailure`, reset by any edit); they build the `PhoneNumber` themselves, and the phone screens keep only their text controller.
 - Done: `AuthProviderButtons` takes one `ButtonStatus` per provider.
-- `auth_code_screen.dart:132-136, 163, 187-193` and `phone_verification_code_screen.dart:172, 198, 224-227`: the code length, `unusable` and `verifying` rules move to the Bloc (`FieldState<String> code`, `ButtonStatus`).
+- Done: `AuthCodeBloc` and `PhoneVerificationCodeBloc` keep the code as a `FieldState<String>` (cleared and invalid after a wrong code, no longer enabled after an unusable one until a new code comes); `SmsCodeRequest.accepts` decides when Continue is enabled; the Blocs drop a submit or resend their button does not allow, so the screens send events without reading the state.
 - `phone_verification_link_screen.dart:75, 129-130, 139-140`: `linking`.
 - `registration_profile_screen.dart:103, 117-118, 123` and `registration_consents_screen.dart:48, 78, 160`.
 - `auth_otp_limit_sheet.dart:62-64, 86` and `auth_resend_countdown.dart:66-68, 77-83`: the countdown and the resend state come from the Bloc, ticking through an event.

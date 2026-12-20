@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:client_auth/src/common/data/storage/in_memory_registration_token_holder.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
+import 'package:client_auth/src/common/domain/failures/otp_code_invalid_failure.dart';
+import 'package:client_auth/src/common/domain/failures/otp_code_unusable_failure.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/request_sms_code_use_case.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/verify_sms_code_use_case.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/presentation/blocs/auth_code/auth_code_bloc.dart';
@@ -40,7 +42,9 @@ void main() {
       when(
         () => repository.verifySmsCode(any()),
       ).thenAnswer((_) => pending.future);
-      final bloc = codeBloc()..add(const AuthCodeEvent.submitted('000000'));
+      final bloc = codeBloc()
+        ..add(const AuthCodeEvent.codeChanged('000000'))
+        ..add(const AuthCodeEvent.submitted());
       await pumpEventQueue();
       expect(bloc.state.submitButton, ButtonStatus.loading);
       expect(bloc.state.resendButton, ButtonStatus.disabled);
@@ -66,7 +70,53 @@ void main() {
       pending.complete(Right(smsCodeRequest(DateTime.utc(2027))));
       await pumpEventQueue();
       expect(bloc.state.resendButton, ButtonStatus.enabled);
+      // The new code starts empty.
+      expect(bloc.state.submitButton, ButtonStatus.disabled);
+      expect(bloc.state.code.value, isEmpty);
+    });
+
+    test('Continue is enabled once the code is complete', () async {
+      final bloc = codeBloc()..add(const AuthCodeEvent.codeChanged('12345'));
+      await pumpEventQueue();
+      expect(bloc.state.submitButton, ButtonStatus.disabled);
+
+      bloc.add(const AuthCodeEvent.codeChanged('123456'));
+      await pumpEventQueue();
       expect(bloc.state.submitButton, ButtonStatus.enabled);
+    });
+
+    test('a wrong code is cleared and shown; an unusable one locks the '
+        'field until a new code', () async {
+      when(() => repository.verifySmsCode(any())).thenAnswer(
+        (_) async =>
+            const Left(OtpCodeInvalidFailure(attemptsLeft: 2, source: 't')),
+      );
+      final bloc = codeBloc()
+        ..add(const AuthCodeEvent.codeChanged('000000'))
+        ..add(const AuthCodeEvent.submitted());
+      await pumpEventQueue();
+      expect(bloc.state.code.value, isEmpty);
+      expect(bloc.state.code.failure, isA<OtpCodeInvalidFailure>());
+      expect(bloc.state.code.enabled, isTrue);
+      expect(bloc.state.submitButton, ButtonStatus.disabled);
+
+      when(() => repository.verifySmsCode(any())).thenAnswer(
+        (_) async => const Left(OtpCodeExpiredFailure(source: 't')),
+      );
+      bloc
+        ..add(const AuthCodeEvent.codeChanged('111111'))
+        ..add(const AuthCodeEvent.submitted());
+      await pumpEventQueue();
+      expect(bloc.state.code.enabled, isFalse);
+      expect(bloc.state.submitButton, ButtonStatus.disabled);
+
+      when(
+        () => repository.requestSmsCode(any()),
+      ).thenAnswer((_) async => Right(smsCodeRequest(DateTime.utc(2027))));
+      bloc.add(const AuthCodeEvent.resendRequested());
+      await pumpEventQueue();
+      expect(bloc.state.code.enabled, isTrue);
+      expect(bloc.state.code.failure, isNull);
     });
 
     test('ignores a second code while one is being verified', () async {
@@ -74,8 +124,9 @@ void main() {
       when(() => repository.verifySmsCode(any()))
           .thenAnswer((_) => pending.future);
       final bloc = codeBloc()
-        ..add(const AuthCodeEvent.submitted('000000'))
-        ..add(const AuthCodeEvent.submitted('111111'));
+        ..add(const AuthCodeEvent.codeChanged('000000'))
+        ..add(const AuthCodeEvent.submitted())
+        ..add(const AuthCodeEvent.submitted());
       await pumpEventQueue();
       pending.complete(
         const Right(SignedIn(userId: 'user-1', consentRequired: false)),

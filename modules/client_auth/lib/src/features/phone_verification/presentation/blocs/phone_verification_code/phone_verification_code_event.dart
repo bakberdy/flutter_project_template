@@ -2,11 +2,13 @@ part of 'phone_verification_code_bloc.dart';
 
 @freezed
 sealed class PhoneVerificationCodeEvent with _$PhoneVerificationCodeEvent {
-  /// Verify the full [code].
-  const factory PhoneVerificationCodeEvent.submitted(String code) = _Submitted;
+  /// Verify the code in the field, when it can be sent.
+  const factory PhoneVerificationCodeEvent.submitted() = _Submitted;
 
-  /// The code changed: the last verification error no longer applies.
-  const factory PhoneVerificationCodeEvent.edited() = _Edited;
+  /// The code now reads [text]: the last verification error no longer
+  /// applies.
+  const factory PhoneVerificationCodeEvent.codeChanged(String text) =
+      _CodeChanged;
 
   /// Send a new code to the same number.
   const factory PhoneVerificationCodeEvent.resendRequested() = _ResendRequested;
