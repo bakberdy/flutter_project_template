@@ -15,10 +15,6 @@ class UserPreferencesAppearanceScreen extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
-    final selectedThemeMode = context.select<ThemeBloc, UserTheme?>(
-      (bloc) => bloc.state.themeMode,
-    );
-
     return BlocListener<ThemeBloc, ThemeState>(
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) async {
@@ -33,9 +29,7 @@ class UserPreferencesAppearanceScreen extends StatelessWidget
             // The selected row and every row while a change runs take no
             // taps, so a request is never repeated or raced.
             builder: (context, state) {
-              final loadingTheme = state.status.isLoading
-                  ? state.themeMode
-                  : null;
+              final bloc = context.read<ThemeBloc>();
               return ListView(
                 children: [
                   DsListView(
@@ -47,18 +41,14 @@ class UserPreferencesAppearanceScreen extends StatelessWidget
                             (UserTheme.light, context.l10n.themeLight),
                             (UserTheme.dark, context.l10n.themeDark),
                           ])
-                            DsSettingsRow(
+                            _ThemeRow(
                               title: title,
-                              accessory: DsSettingsAccessory.check,
-                              selected: selectedThemeMode == theme,
-                              loading: loadingTheme == theme,
-                              onTap:
-                                  selectedThemeMode == theme ||
-                                      state.status.isLoading
-                                  ? null
-                                  : () => context.read<ThemeBloc>().add(
-                                      ThemeEvent.modeChanged(theme),
-                                    ),
+                              selected: state.themeMode == theme,
+                              button:
+                                  state.themeButtons[theme] ??
+                                  ButtonStatus.disabled,
+                              onTap: () =>
+                                  bloc.add(ThemeEvent.modeChanged(theme)),
                             ),
                         ],
                       ),
@@ -72,4 +62,27 @@ class UserPreferencesAppearanceScreen extends StatelessWidget
       ),
     );
   }
+}
+
+class _ThemeRow extends StatelessWidget {
+  const _ThemeRow({
+    required this.title,
+    required this.selected,
+    required this.button,
+    required this.onTap,
+  });
+
+  final String title;
+  final bool selected;
+  final ButtonStatus button;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => DsSettingsRow(
+    title: title,
+    accessory: DsSettingsAccessory.check,
+    selected: selected,
+    loading: button.isLoading,
+    onTap: button.isEnabled ? onTap : null,
+  );
 }

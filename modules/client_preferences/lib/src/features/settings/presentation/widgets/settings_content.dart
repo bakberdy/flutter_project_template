@@ -79,11 +79,8 @@ class SettingsContent extends StatelessWidget {
               SliverToBoxAdapter(child: DsListView(groups: [preferences])),
               SliverFillRemaining(
                 child: _LoadState(
-                  failure: switch (state.loadStatus) {
-                    ErrorStateStatus(:final failure) => failure,
-                    _ => null,
-                  },
-                  retrying: state.retryButton.isLoading,
+                  status: state.loadStatus,
+                  retryButton: state.retryButton,
                   onRetry: () => context.read<SettingsBloc>().add(
                     SettingsEvent.retried(languageCode: l10n.localeName),
                   ),
@@ -98,7 +95,10 @@ class SettingsContent extends StatelessWidget {
           child: DsListView(
             groups: [
               preferences,
-              _ConsentsSection(consents: consents, saving: state.saving),
+              _ConsentsSection(
+                consents: consents,
+                buttons: state.consentButtons,
+              ),
               documents,
             ],
           ),
@@ -110,10 +110,10 @@ class SettingsContent extends StatelessWidget {
 
 /// The consents as checkboxes, never switches.
 class _ConsentsSection extends StatelessWidget {
-  const _ConsentsSection({required this.consents, required this.saving});
+  const _ConsentsSection({required this.consents, required this.buttons});
 
   final List<Consent> consents;
-  final Set<String> saving;
+  final Map<String, ButtonStatus> buttons;
 
   @override
   Widget build(BuildContext context) {
@@ -142,9 +142,10 @@ class _ConsentsSection extends StatelessWidget {
               // is told why.
               if (consent.resetForNewText) l10n.settingsConsentReset,
             ].join('\n'),
-            availability: !consent.withdrawable || saving.contains(consent.code)
-                ? DsFieldAvailability.disabled
-                : DsFieldAvailability.enabled,
+            availability:
+                (buttons[consent.code] ?? ButtonStatus.disabled).isEnabled
+                ? DsFieldAvailability.enabled
+                : DsFieldAvailability.disabled,
             onChanged: (granted) => bloc.add(
               SettingsEvent.consentChanged(
                 code: consent.code,
@@ -160,29 +161,30 @@ class _ConsentsSection extends StatelessWidget {
 
 class _LoadState extends StatelessWidget {
   const _LoadState({
+    required this.status,
+    required this.retryButton,
     required this.onRetry,
-    this.failure,
-    this.retrying = false,
   });
 
-  final Failure? failure;
-  final VoidCallback onRetry;
+  /// The load; anything but an error shows the loading state.
+  final StateStatus status;
 
-  /// A retry runs: the failure stays on screen and Retry shows its loading
-  /// state.
-  final bool retrying;
+  /// Retry; while a retry runs the failure stays on screen and Retry loads.
+  final ButtonStatus retryButton;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final failure = this.failure;
-    if (failure == null) {
+    final status = this.status;
+    if (status is! ErrorStateStatus) {
       return DsAnswerPage(
         status: DsAnswerPageStatus.loading,
         title: l10n.settingsLoadingTitle,
         description: l10n.settingsLoadingDescription,
       );
     }
+    final failure = status.failure;
     final offline = failure is NoConnectionFailure;
     return DsAnswerPage(
       status: offline ? DsAnswerPageStatus.offline : DsAnswerPageStatus.error,
@@ -193,7 +195,7 @@ class _LoadState extends StatelessWidget {
       description: failure.messageTextOrDefault(context),
       primaryActionLabel: l10n.settingsRetry,
       onPrimaryAction: onRetry,
-      primaryActionLoading: retrying,
+      primaryActionLoading: retryButton.isLoading,
     );
   }
 }

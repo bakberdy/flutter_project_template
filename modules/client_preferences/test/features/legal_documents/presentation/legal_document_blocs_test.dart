@@ -100,16 +100,43 @@ void main() {
           const LegalDocumentEvent.started(code: 'terms', languageCode: 'en'),
         );
       await bloc.stream.firstWhere((s) => s.status.isSuccess);
+      expect(bloc.state.selectedLanguage, 'en');
 
-      when(() => load(any())).thenAnswer((_) async => Right(_details('kk')));
+      final pending = Completer<Either<Failure, LegalDocumentDetails>>();
+      when(() => load(any())).thenAnswer((_) => pending.future);
       bloc.add(const LegalDocumentEvent.languageSelected('kk'));
+      await pumpEventQueue();
+      expect(bloc.state.selectedLanguage, 'kk');
+      expect(bloc.state.loadingLanguage, 'kk');
+
+      pending.complete(Right(_details('kk')));
       await bloc.stream.firstWhere((s) => s.loadingLanguage == null);
 
       expect(bloc.state.details, _details('kk'));
+      expect(bloc.state.selectedLanguage, 'kk');
       final params =
           verify(() => load(captureAny())).captured.last
               as LoadLegalDocumentParams;
       expect(params.shown, _details('en'));
+      await bloc.close();
+    });
+
+    test('a language that fails to load selects the shown one again', () async {
+      when(() => load(any())).thenAnswer((_) async => Right(_details('en')));
+      final bloc = LegalDocumentBloc(load)
+        ..add(
+          const LegalDocumentEvent.started(code: 'terms', languageCode: 'en'),
+        );
+      await bloc.stream.firstWhere((s) => s.status.isSuccess);
+
+      when(() => load(any())).thenAnswer(
+        (_) async => const Left(NoConnectionFailure(source: 'test')),
+      );
+      bloc.add(const LegalDocumentEvent.languageSelected('kk'));
+      await bloc.stream.firstWhere((s) => s.failureSerial == 1);
+
+      expect(bloc.state.selectedLanguage, 'en');
+      expect(bloc.state.details, _details('en'));
       await bloc.close();
     });
   });

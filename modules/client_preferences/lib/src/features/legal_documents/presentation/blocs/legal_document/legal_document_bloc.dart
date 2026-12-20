@@ -57,6 +57,7 @@ class LegalDocumentBloc extends Bloc<LegalDocumentEvent, LegalDocumentState> {
           status: const StateStatus.success(),
           retryButton: ButtonStatus.enabled,
           details: details,
+          selectedLanguage: details.document.language,
         ),
       ),
     );
@@ -70,7 +71,12 @@ class LegalDocumentBloc extends Bloc<LegalDocumentEvent, LegalDocumentState> {
     if (shown == null) return;
     // A restartable handler: picking the shown language again drops the
     // load of the other one, and the use case answers with the shown one.
-    emit(state.copyWith(loadingLanguage: event.languageCode));
+    emit(
+      state.copyWith(
+        loadingLanguage: event.languageCode,
+        selectedLanguage: event.languageCode,
+      ),
+    );
     final result = await _load(
       LoadLegalDocumentParams(
         code: shown.document.code,
@@ -83,10 +89,15 @@ class LegalDocumentBloc extends Bloc<LegalDocumentEvent, LegalDocumentState> {
       result.fold(
         (failure) => state.copyWith(
           loadingLanguage: null,
+          selectedLanguage: shown.document.language,
           languageFailure: failure,
           failureSerial: state.failureSerial + 1,
         ),
-        (details) => state.copyWith(loadingLanguage: null, details: details),
+        (details) => state.copyWith(
+          loadingLanguage: null,
+          selectedLanguage: details.document.language,
+          details: details,
+        ),
       ),
     );
   }

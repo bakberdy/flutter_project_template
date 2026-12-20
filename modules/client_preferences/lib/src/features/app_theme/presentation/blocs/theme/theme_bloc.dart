@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:client_preferences/src/features/app_theme/domain/entities/theme_selection.dart';
 import 'package:client_preferences/src/features/app_theme/domain/usecases/load_user_theme_use_case.dart';
 import 'package:client_preferences/src/features/app_theme/domain/usecases/resolve_applied_theme_use_case.dart';
 import 'package:client_preferences/src/features/app_theme/domain/usecases/set_user_theme_use_case.dart';
@@ -19,7 +20,7 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
     this._loadUserThemeUseCase,
     this._setUserThemeUseCase,
     this._resolveAppliedTheme,
-  ) : super(const ThemeState()) {
+  ) : super(ThemeState(themeButtons: _buttons(null))) {
     on<ThemeStarted>(_onStarted);
     on<ThemeModeChanged>(_onModeChanged);
     on<ThemeSystemRefreshed>(_onSystemRefreshed);
@@ -28,15 +29,40 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
   final SetUserThemeUseCase _setUserThemeUseCase;
   final ResolveAppliedThemeUseCase _resolveAppliedTheme;
 
+  /// The buttons once [theme] is the chosen theme.
+  static Map<UserTheme, ButtonStatus> _buttons(UserTheme? theme) {
+    final selection = ThemeSelection(theme);
+    return {
+      for (final choice in UserTheme.values)
+        choice: ButtonStatus.fromEnabled(enabled: selection.canChoose(choice)),
+    };
+  }
+
+  /// The buttons while [theme] is read or stored.
+  static Map<UserTheme, ButtonStatus> _storing(UserTheme? theme) => {
+    for (final choice in UserTheme.values)
+      choice: choice == theme ? ButtonStatus.loading : ButtonStatus.disabled,
+  };
+
   Future<void> _onStarted(ThemeStarted event, Emitter<ThemeState> emit) async {
-    emit(state.copyWith(status: const StateStatus.loading()));
+    emit(
+      state.copyWith(
+        status: const StateStatus.loading(),
+        themeButtons: _storing(state.themeMode),
+      ),
+    );
 
     final result = await _loadUserThemeUseCase(const NoParams());
     if (emit.isDone) return;
 
     result.fold(
       (Failure failure) {
-        emit(state.copyWith(status: StateStatus.error(failure)));
+        emit(
+          state.copyWith(
+            status: StateStatus.error(failure),
+            themeButtons: _buttons(state.themeMode),
+          ),
+        );
       },
       (UserTheme userTheme) {
         emit(
@@ -48,6 +74,7 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
               systemThemeMode: event.systemThemeMode,
             ),
             status: const StateStatus.success(),
+            themeButtons: _buttons(userTheme),
           ),
         );
       },
@@ -67,6 +94,7 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
           systemThemeMode: state.systemThemeMode,
         ),
         status: const StateStatus.loading(),
+        themeButtons: _storing(event.mode),
       ),
     );
 
@@ -76,10 +104,20 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
 
     result.fold(
       (Failure failure) {
-        emit(state.copyWith(status: StateStatus.error(failure)));
+        emit(
+          state.copyWith(
+            status: StateStatus.error(failure),
+            themeButtons: _buttons(state.themeMode),
+          ),
+        );
       },
       (_) {
-        emit(state.copyWith(status: const StateStatus.success()));
+        emit(
+          state.copyWith(
+            status: const StateStatus.success(),
+            themeButtons: _buttons(state.themeMode),
+          ),
+        );
       },
     );
   }

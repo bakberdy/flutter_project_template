@@ -217,9 +217,10 @@ mixin _$LocaleState {
 /// The language the app shows; null follows the device. It changes only
 /// once the choice is stored: every request reads the stored language, so
 /// whoever reloads on this change gets the new one.
- String? get languageCode;/// The choice being stored while [status] is loading; null is "system
-/// default".
- String? get pendingLanguageCode; StateStatus get status;
+ String? get languageCode; StateStatus get status;/// One button per language row, keyed by its code (null is "system
+/// default"). The chosen row is disabled; while a choice is stored its
+/// row loads and the others are disabled.
+ Map<String?, ButtonStatus> get languageButtons;
 /// Create a copy of LocaleState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -231,20 +232,20 @@ $LocaleStateCopyWith<LocaleState> get copyWith => _$LocaleStateCopyWithImpl<Loca
 @override
 bool operator ==(Object other) {
   final _this = this as LocaleState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocaleState&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode)&&(identical(other.pendingLanguageCode, _this.pendingLanguageCode) || other.pendingLanguageCode == _this.pendingLanguageCode)&&(identical(other.status, _this.status) || other.status == _this.status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocaleState&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode)&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.languageButtons, _this.languageButtons));
 }
 
 
 @override
 int get hashCode {
   final _this = this as LocaleState;
-  return Object.hash(runtimeType,_this.languageCode,_this.pendingLanguageCode,_this.status);
+  return Object.hash(runtimeType,_this.languageCode,_this.status,const DeepCollectionEquality().hash(_this.languageButtons));
 }
 
 @override
 String toString() {
   final _this = this as LocaleState;
-  return 'LocaleState(languageCode: ${_this.languageCode}, pendingLanguageCode: ${_this.pendingLanguageCode}, status: ${_this.status})';
+  return 'LocaleState(languageCode: ${_this.languageCode}, status: ${_this.status}, languageButtons: ${_this.languageButtons})';
 }
 
 
@@ -255,7 +256,7 @@ abstract mixin class $LocaleStateCopyWith<$Res>  {
   factory $LocaleStateCopyWith(LocaleState value, $Res Function(LocaleState) _then) = _$LocaleStateCopyWithImpl;
 @useResult
 $Res call({
- String? languageCode, String? pendingLanguageCode, StateStatus status
+ String? languageCode, StateStatus status, Map<String?, ButtonStatus> languageButtons
 });
 
 
@@ -272,12 +273,12 @@ class _$LocaleStateCopyWithImpl<$Res>
 
 /// Create a copy of LocaleState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? languageCode = freezed,Object? pendingLanguageCode = freezed,Object? status = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? languageCode = freezed,Object? status = null,Object? languageButtons = null,}) {
   return _then(LocaleState(
 languageCode: freezed == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
-as String?,pendingLanguageCode: freezed == pendingLanguageCode ? _self.pendingLanguageCode : pendingLanguageCode // ignore: cast_nullable_to_non_nullable
 as String?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as StateStatus,
+as StateStatus,languageButtons: null == languageButtons ? _self.languageButtons : languageButtons // ignore: cast_nullable_to_non_nullable
+as Map<String?, ButtonStatus>,
   ));
 }
 /// Create a copy of LocaleState
@@ -298,17 +299,27 @@ $StateStatusCopyWith<$Res> get status {
 
 
 class _LocaleState implements LocaleState {
-  const _LocaleState({this.languageCode, this.pendingLanguageCode, this.status = const StateStatus.initial()});
+  const _LocaleState({this.languageCode, this.status = const StateStatus.initial(),  Map<String?, ButtonStatus> languageButtons = const <String?, ButtonStatus>{}}): _languageButtons = languageButtons;
   
 
 /// The language the app shows; null follows the device. It changes only
 /// once the choice is stored: every request reads the stored language, so
 /// whoever reloads on this change gets the new one.
 @override final  String? languageCode;
-/// The choice being stored while [status] is loading; null is "system
-/// default".
-@override final  String? pendingLanguageCode;
 @override@JsonKey() final  StateStatus status;
+/// One button per language row, keyed by its code (null is "system
+/// default"). The chosen row is disabled; while a choice is stored its
+/// row loads and the others are disabled.
+ final  Map<String?, ButtonStatus> _languageButtons;
+/// One button per language row, keyed by its code (null is "system
+/// default"). The chosen row is disabled; while a choice is stored its
+/// row loads and the others are disabled.
+@override@JsonKey() Map<String?, ButtonStatus> get languageButtons {
+  if (_languageButtons is EqualUnmodifiableMapView) return _languageButtons;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_languageButtons);
+}
+
 
 /// Create a copy of LocaleState
 /// with the given fields replaced by the non-null parameter values.
@@ -320,18 +331,18 @@ _$LocaleStateCopyWith<_LocaleState> get copyWith => __$LocaleStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LocaleState&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.pendingLanguageCode, pendingLanguageCode) || other.pendingLanguageCode == pendingLanguageCode)&&(identical(other.status, status) || other.status == status));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LocaleState&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.languageButtons, _languageButtons));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,languageCode,pendingLanguageCode,status);
+    return Object.hash(runtimeType,languageCode,status,const DeepCollectionEquality().hash(_languageButtons));
 }
 
 @override
 String toString() {
-    return 'LocaleState(languageCode: $languageCode, pendingLanguageCode: $pendingLanguageCode, status: $status)';
+    return 'LocaleState(languageCode: $languageCode, status: $status, languageButtons: $languageButtons)';
 }
 
 
@@ -342,7 +353,7 @@ abstract mixin class _$LocaleStateCopyWith<$Res> implements $LocaleStateCopyWith
   factory _$LocaleStateCopyWith(_LocaleState value, $Res Function(_LocaleState) _then) = __$LocaleStateCopyWithImpl;
 @override @useResult
 $Res call({
- String? languageCode, String? pendingLanguageCode, StateStatus status
+ String? languageCode, StateStatus status, Map<String?, ButtonStatus> languageButtons
 });
 
 
@@ -359,12 +370,12 @@ class __$LocaleStateCopyWithImpl<$Res>
 
 /// Create a copy of LocaleState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? languageCode = freezed,Object? pendingLanguageCode = freezed,Object? status = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? languageCode = freezed,Object? status = null,Object? languageButtons = null,}) {
   return _then(_LocaleState(
 languageCode: freezed == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
-as String?,pendingLanguageCode: freezed == pendingLanguageCode ? _self.pendingLanguageCode : pendingLanguageCode // ignore: cast_nullable_to_non_nullable
 as String?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as StateStatus,
+as StateStatus,languageButtons: null == languageButtons ? _self._languageButtons : languageButtons // ignore: cast_nullable_to_non_nullable
+as Map<String?, ButtonStatus>,
   ));
 }
 

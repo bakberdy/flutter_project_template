@@ -93,7 +93,9 @@ void main() {
       await settle();
 
       expect(bloc.state.languageCode, isNull);
-      expect(bloc.state.pendingLanguageCode, 'ru');
+      expect(bloc.state.languageButtons['ru'], ButtonStatus.loading);
+      expect(bloc.state.languageButtons['en'], ButtonStatus.disabled);
+      expect(bloc.state.languageButtons[null], ButtonStatus.disabled);
       expect(bloc.state.status.isLoading, isTrue);
 
       storing.complete(const Right(null));
@@ -101,6 +103,9 @@ void main() {
 
       expect(bloc.state.languageCode, 'ru');
       expect(bloc.state.status.isSuccess, isTrue);
+      expect(bloc.state.languageButtons['ru'], ButtonStatus.disabled);
+      expect(bloc.state.languageButtons['en'], ButtonStatus.enabled);
+      expect(bloc.state.languageButtons[null], ButtonStatus.enabled);
     });
 
     test('a choice that is not stored leaves the language', () async {
@@ -111,6 +116,8 @@ void main() {
 
       expect(bloc.state.languageCode, isNull);
       expect(bloc.state.status.isError, isTrue);
+      expect(bloc.state.languageButtons['ru'], ButtonStatus.enabled);
+      expect(bloc.state.languageButtons[null], ButtonStatus.disabled);
     });
 
     test('a read on resume waits for the choice being stored', () async {

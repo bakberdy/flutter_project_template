@@ -8,9 +8,12 @@ sealed class LocaleState with _$LocaleState {
     /// whoever reloads on this change gets the new one.
     String? languageCode,
 
-    /// The choice being stored while [status] is loading; null is "system
-    /// default".
-    String? pendingLanguageCode,
     @Default(StateStatus.initial()) StateStatus status,
+
+    /// One button per language row, keyed by its code (null is "system
+    /// default"). The chosen row is disabled; while a choice is stored its
+    /// row loads and the others are disabled.
+    @Default(<String?, ButtonStatus>{})
+    Map<String?, ButtonStatus> languageButtons,
   }) = _LocaleState;
 }

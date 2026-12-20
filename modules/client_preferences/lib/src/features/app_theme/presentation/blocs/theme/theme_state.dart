@@ -7,5 +7,10 @@ sealed class ThemeState with _$ThemeState {
     UserTheme? systemThemeMode,
     UserTheme? appliedThemeMode,
     @Default(StateStatus.initial()) StateStatus status,
+
+    /// One button per theme row. The chosen row is disabled; while a theme
+    /// is read or stored its row loads and the others are disabled.
+    @Default(<UserTheme, ButtonStatus>{})
+    Map<UserTheme, ButtonStatus> themeButtons,
   }) = _ThemeState;
 }

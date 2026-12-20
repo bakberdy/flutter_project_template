@@ -15,6 +15,10 @@ sealed class LegalDocumentState with _$LegalDocumentState {
     /// The language being loaded after the reader picked it.
     String? loadingLanguage,
 
+    /// The language whose chip is selected: the one being loaded, else the
+    /// one of the document shown.
+    String? selectedLanguage,
+
     /// The last failed change of the language: the document shown stays.
     /// [failureSerial] tells a new failure from the same one.
     Failure? languageFailure,

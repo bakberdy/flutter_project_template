@@ -294,7 +294,9 @@ mixin _$LegalDocumentState {
 /// screen.
  ButtonStatus get retryButton;/// The document shown; null until loaded.
  LegalDocumentDetails? get details;/// The language being loaded after the reader picked it.
- String? get loadingLanguage;/// The last failed change of the language: the document shown stays.
+ String? get loadingLanguage;/// The language whose chip is selected: the one being loaded, else the
+/// one of the document shown.
+ String? get selectedLanguage;/// The last failed change of the language: the document shown stays.
 /// [failureSerial] tells a new failure from the same one.
  Failure? get languageFailure; int get failureSerial;
 /// Create a copy of LegalDocumentState
@@ -308,20 +310,20 @@ $LegalDocumentStateCopyWith<LegalDocumentState> get copyWith => _$LegalDocumentS
 @override
 bool operator ==(Object other) {
   final _this = this as LegalDocumentState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LegalDocumentState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&(identical(other.details, _this.details) || other.details == _this.details)&&(identical(other.loadingLanguage, _this.loadingLanguage) || other.loadingLanguage == _this.loadingLanguage)&&(identical(other.languageFailure, _this.languageFailure) || other.languageFailure == _this.languageFailure)&&(identical(other.failureSerial, _this.failureSerial) || other.failureSerial == _this.failureSerial));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LegalDocumentState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&(identical(other.details, _this.details) || other.details == _this.details)&&(identical(other.loadingLanguage, _this.loadingLanguage) || other.loadingLanguage == _this.loadingLanguage)&&(identical(other.selectedLanguage, _this.selectedLanguage) || other.selectedLanguage == _this.selectedLanguage)&&(identical(other.languageFailure, _this.languageFailure) || other.languageFailure == _this.languageFailure)&&(identical(other.failureSerial, _this.failureSerial) || other.failureSerial == _this.failureSerial));
 }
 
 
 @override
 int get hashCode {
   final _this = this as LegalDocumentState;
-  return Object.hash(runtimeType,_this.status,_this.retryButton,_this.details,_this.loadingLanguage,_this.languageFailure,_this.failureSerial);
+  return Object.hash(runtimeType,_this.status,_this.retryButton,_this.details,_this.loadingLanguage,_this.selectedLanguage,_this.languageFailure,_this.failureSerial);
 }
 
 @override
 String toString() {
   final _this = this as LegalDocumentState;
-  return 'LegalDocumentState(status: ${_this.status}, retryButton: ${_this.retryButton}, details: ${_this.details}, loadingLanguage: ${_this.loadingLanguage}, languageFailure: ${_this.languageFailure}, failureSerial: ${_this.failureSerial})';
+  return 'LegalDocumentState(status: ${_this.status}, retryButton: ${_this.retryButton}, details: ${_this.details}, loadingLanguage: ${_this.loadingLanguage}, selectedLanguage: ${_this.selectedLanguage}, languageFailure: ${_this.languageFailure}, failureSerial: ${_this.failureSerial})';
 }
 
 
@@ -332,7 +334,7 @@ abstract mixin class $LegalDocumentStateCopyWith<$Res>  {
   factory $LegalDocumentStateCopyWith(LegalDocumentState value, $Res Function(LegalDocumentState) _then) = _$LegalDocumentStateCopyWithImpl;
 @useResult
 $Res call({
- StateStatus status, ButtonStatus retryButton, LegalDocumentDetails? details, String? loadingLanguage, Failure? languageFailure, int failureSerial
+ StateStatus status, ButtonStatus retryButton, LegalDocumentDetails? details, String? loadingLanguage, String? selectedLanguage, Failure? languageFailure, int failureSerial
 });
 
 
@@ -349,12 +351,13 @@ class _$LegalDocumentStateCopyWithImpl<$Res>
 
 /// Create a copy of LegalDocumentState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? retryButton = null,Object? details = freezed,Object? loadingLanguage = freezed,Object? languageFailure = freezed,Object? failureSerial = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? retryButton = null,Object? details = freezed,Object? loadingLanguage = freezed,Object? selectedLanguage = freezed,Object? languageFailure = freezed,Object? failureSerial = null,}) {
   return _then(LegalDocumentState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as StateStatus,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
 as ButtonStatus,details: freezed == details ? _self.details : details // ignore: cast_nullable_to_non_nullable
 as LegalDocumentDetails?,loadingLanguage: freezed == loadingLanguage ? _self.loadingLanguage : loadingLanguage // ignore: cast_nullable_to_non_nullable
+as String?,selectedLanguage: freezed == selectedLanguage ? _self.selectedLanguage : selectedLanguage // ignore: cast_nullable_to_non_nullable
 as String?,languageFailure: freezed == languageFailure ? _self.languageFailure : languageFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,failureSerial: null == failureSerial ? _self.failureSerial : failureSerial // ignore: cast_nullable_to_non_nullable
 as int,
@@ -378,7 +381,7 @@ $StateStatusCopyWith<$Res> get status {
 
 
 class _LegalDocumentState implements LegalDocumentState {
-  const _LegalDocumentState({this.status = const StateStatus.initial(), this.retryButton = ButtonStatus.enabled, this.details, this.loadingLanguage, this.languageFailure, this.failureSerial = 0});
+  const _LegalDocumentState({this.status = const StateStatus.initial(), this.retryButton = ButtonStatus.enabled, this.details, this.loadingLanguage, this.selectedLanguage, this.languageFailure, this.failureSerial = 0});
   
 
 @override@JsonKey() final  StateStatus status;
@@ -389,6 +392,9 @@ class _LegalDocumentState implements LegalDocumentState {
 @override final  LegalDocumentDetails? details;
 /// The language being loaded after the reader picked it.
 @override final  String? loadingLanguage;
+/// The language whose chip is selected: the one being loaded, else the
+/// one of the document shown.
+@override final  String? selectedLanguage;
 /// The last failed change of the language: the document shown stays.
 /// [failureSerial] tells a new failure from the same one.
 @override final  Failure? languageFailure;
@@ -404,18 +410,18 @@ _$LegalDocumentStateCopyWith<_LegalDocumentState> get copyWith => __$LegalDocume
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LegalDocumentState&&(identical(other.status, status) || other.status == status)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&(identical(other.details, details) || other.details == details)&&(identical(other.loadingLanguage, loadingLanguage) || other.loadingLanguage == loadingLanguage)&&(identical(other.languageFailure, languageFailure) || other.languageFailure == languageFailure)&&(identical(other.failureSerial, failureSerial) || other.failureSerial == failureSerial));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LegalDocumentState&&(identical(other.status, status) || other.status == status)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&(identical(other.details, details) || other.details == details)&&(identical(other.loadingLanguage, loadingLanguage) || other.loadingLanguage == loadingLanguage)&&(identical(other.selectedLanguage, selectedLanguage) || other.selectedLanguage == selectedLanguage)&&(identical(other.languageFailure, languageFailure) || other.languageFailure == languageFailure)&&(identical(other.failureSerial, failureSerial) || other.failureSerial == failureSerial));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,retryButton,details,loadingLanguage,languageFailure,failureSerial);
+    return Object.hash(runtimeType,status,retryButton,details,loadingLanguage,selectedLanguage,languageFailure,failureSerial);
 }
 
 @override
 String toString() {
-    return 'LegalDocumentState(status: $status, retryButton: $retryButton, details: $details, loadingLanguage: $loadingLanguage, languageFailure: $languageFailure, failureSerial: $failureSerial)';
+    return 'LegalDocumentState(status: $status, retryButton: $retryButton, details: $details, loadingLanguage: $loadingLanguage, selectedLanguage: $selectedLanguage, languageFailure: $languageFailure, failureSerial: $failureSerial)';
 }
 
 
@@ -426,7 +432,7 @@ abstract mixin class _$LegalDocumentStateCopyWith<$Res> implements $LegalDocumen
   factory _$LegalDocumentStateCopyWith(_LegalDocumentState value, $Res Function(_LegalDocumentState) _then) = __$LegalDocumentStateCopyWithImpl;
 @override @useResult
 $Res call({
- StateStatus status, ButtonStatus retryButton, LegalDocumentDetails? details, String? loadingLanguage, Failure? languageFailure, int failureSerial
+ StateStatus status, ButtonStatus retryButton, LegalDocumentDetails? details, String? loadingLanguage, String? selectedLanguage, Failure? languageFailure, int failureSerial
 });
 
 
@@ -443,12 +449,13 @@ class __$LegalDocumentStateCopyWithImpl<$Res>
 
 /// Create a copy of LegalDocumentState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? retryButton = null,Object? details = freezed,Object? loadingLanguage = freezed,Object? languageFailure = freezed,Object? failureSerial = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? retryButton = null,Object? details = freezed,Object? loadingLanguage = freezed,Object? selectedLanguage = freezed,Object? languageFailure = freezed,Object? failureSerial = null,}) {
   return _then(_LegalDocumentState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as StateStatus,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
 as ButtonStatus,details: freezed == details ? _self.details : details // ignore: cast_nullable_to_non_nullable
 as LegalDocumentDetails?,loadingLanguage: freezed == loadingLanguage ? _self.loadingLanguage : loadingLanguage // ignore: cast_nullable_to_non_nullable
+as String?,selectedLanguage: freezed == selectedLanguage ? _self.selectedLanguage : selectedLanguage // ignore: cast_nullable_to_non_nullable
 as String?,languageFailure: freezed == languageFailure ? _self.languageFailure : languageFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,failureSerial: null == failureSerial ? _self.failureSerial : failureSerial // ignore: cast_nullable_to_non_nullable
 as int,

@@ -81,6 +81,8 @@ void main() {
     bloc.add(const SettingsEvent.started(languageCode: 'en'));
     await bloc.stream.firstWhere((s) => s.loadStatus.isSuccess);
 
+    expect(bloc.state.consentButtons, {'diagnostics': ButtonStatus.enabled});
+
     bloc.add(
       const SettingsEvent.consentChanged(
         code: 'diagnostics',
@@ -88,8 +90,64 @@ void main() {
         languageCode: 'en',
       ),
     );
-    await bloc.stream.firstWhere((s) => s.saving.isEmpty);
+    await bloc.stream.firstWhere(
+      (s) => s.consentButtons['diagnostics'] == ButtonStatus.loading,
+    );
+    await bloc.stream.firstWhere(
+      (s) => s.consentButtons['diagnostics'] != ButtonStatus.loading,
+    );
 
     expect(bloc.state.consents, [granted]);
+    expect(bloc.state.consentButtons, {'diagnostics': ButtonStatus.enabled});
   });
+
+  test('a consent that cannot be withdrawn takes no change', () async {
+    const locked = Consent(
+      code: 'terms',
+      version: '1',
+      title: 'Terms',
+      description: '',
+      granted: true,
+      withdrawable: false,
+    );
+    when(() => load(any())).thenAnswer((_) async => const Right([locked]));
+    bloc.add(const SettingsEvent.started(languageCode: 'en'));
+    await bloc.stream.firstWhere((s) => s.loadStatus.isSuccess);
+
+    expect(bloc.state.consentButtons, {'terms': ButtonStatus.disabled});
+    bloc.add(
+      const SettingsEvent.consentChanged(
+        code: 'terms',
+        granted: false,
+        languageCode: 'en',
+      ),
+    );
+    await pumpEventQueue();
+    verifyNever(() => set(any()));
+  });
+
+  test(
+    'a failed change shows the failure and the checkbox works again',
+    () async {
+      when(() => load(any())).thenAnswer((_) async => const Right([_consent]));
+      when(() => set(any())).thenAnswer(
+        (_) async => const Left(NoConnectionFailure(source: 'test')),
+      );
+      bloc.add(const SettingsEvent.started(languageCode: 'en'));
+      await bloc.stream.firstWhere((s) => s.loadStatus.isSuccess);
+
+      bloc.add(
+        const SettingsEvent.consentChanged(
+          code: 'diagnostics',
+          granted: true,
+          languageCode: 'en',
+        ),
+      );
+      await bloc.stream.firstWhere((s) => s.failureSerial == 1);
+
+      expect(bloc.state.saveFailure, isA<NoConnectionFailure>());
+      expect(bloc.state.consents, [_consent]);
+      expect(bloc.state.consentButtons, {'diagnostics': ButtonStatus.enabled});
+    },
+  );
 }

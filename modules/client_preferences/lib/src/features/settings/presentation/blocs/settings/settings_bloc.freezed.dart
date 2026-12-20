@@ -288,8 +288,9 @@ mixin _$SettingsState {
 
  StateStatus get loadStatus;/// Retry after a failed load. While it loads the error stays on screen.
  ButtonStatus get retryButton;/// The consents shown; null until loaded.
- List<Consent>? get consents;/// The codes of the consents being saved (their checkboxes are inert).
- Set<String> get saving;/// The last failed save; [failureSerial] tells a new one from the same.
+ List<Consent>? get consents;/// One button per consent checkbox, keyed by its code: disabled when
+/// the consent cannot be withdrawn, loading while its change is saved.
+ Map<String, ButtonStatus> get consentButtons;/// The last failed save; [failureSerial] tells a new one from the same.
  Failure? get saveFailure; int get failureSerial;/// The interface language the user chose; null is "system default".
  String? get languageCode;
 /// Create a copy of SettingsState
@@ -303,20 +304,20 @@ $SettingsStateCopyWith<SettingsState> get copyWith => _$SettingsStateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as SettingsState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsState&&(identical(other.loadStatus, _this.loadStatus) || other.loadStatus == _this.loadStatus)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&const DeepCollectionEquality().equals(other.consents, _this.consents)&&const DeepCollectionEquality().equals(other.saving, _this.saving)&&(identical(other.saveFailure, _this.saveFailure) || other.saveFailure == _this.saveFailure)&&(identical(other.failureSerial, _this.failureSerial) || other.failureSerial == _this.failureSerial)&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsState&&(identical(other.loadStatus, _this.loadStatus) || other.loadStatus == _this.loadStatus)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&const DeepCollectionEquality().equals(other.consents, _this.consents)&&const DeepCollectionEquality().equals(other.consentButtons, _this.consentButtons)&&(identical(other.saveFailure, _this.saveFailure) || other.saveFailure == _this.saveFailure)&&(identical(other.failureSerial, _this.failureSerial) || other.failureSerial == _this.failureSerial)&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SettingsState;
-  return Object.hash(runtimeType,_this.loadStatus,_this.retryButton,const DeepCollectionEquality().hash(_this.consents),const DeepCollectionEquality().hash(_this.saving),_this.saveFailure,_this.failureSerial,_this.languageCode);
+  return Object.hash(runtimeType,_this.loadStatus,_this.retryButton,const DeepCollectionEquality().hash(_this.consents),const DeepCollectionEquality().hash(_this.consentButtons),_this.saveFailure,_this.failureSerial,_this.languageCode);
 }
 
 @override
 String toString() {
   final _this = this as SettingsState;
-  return 'SettingsState(loadStatus: ${_this.loadStatus}, retryButton: ${_this.retryButton}, consents: ${_this.consents}, saving: ${_this.saving}, saveFailure: ${_this.saveFailure}, failureSerial: ${_this.failureSerial}, languageCode: ${_this.languageCode})';
+  return 'SettingsState(loadStatus: ${_this.loadStatus}, retryButton: ${_this.retryButton}, consents: ${_this.consents}, consentButtons: ${_this.consentButtons}, saveFailure: ${_this.saveFailure}, failureSerial: ${_this.failureSerial}, languageCode: ${_this.languageCode})';
 }
 
 
@@ -327,7 +328,7 @@ abstract mixin class $SettingsStateCopyWith<$Res>  {
   factory $SettingsStateCopyWith(SettingsState value, $Res Function(SettingsState) _then) = _$SettingsStateCopyWithImpl;
 @useResult
 $Res call({
- StateStatus loadStatus, ButtonStatus retryButton, List<Consent>? consents, Set<String> saving, Failure? saveFailure, int failureSerial, String? languageCode
+ StateStatus loadStatus, ButtonStatus retryButton, List<Consent>? consents, Map<String, ButtonStatus> consentButtons, Failure? saveFailure, int failureSerial, String? languageCode
 });
 
 
@@ -344,13 +345,13 @@ class _$SettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? loadStatus = null,Object? retryButton = null,Object? consents = freezed,Object? saving = null,Object? saveFailure = freezed,Object? failureSerial = null,Object? languageCode = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? loadStatus = null,Object? retryButton = null,Object? consents = freezed,Object? consentButtons = null,Object? saveFailure = freezed,Object? failureSerial = null,Object? languageCode = freezed,}) {
   return _then(SettingsState(
 loadStatus: null == loadStatus ? _self.loadStatus : loadStatus // ignore: cast_nullable_to_non_nullable
 as StateStatus,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
 as ButtonStatus,consents: freezed == consents ? _self.consents : consents // ignore: cast_nullable_to_non_nullable
-as List<Consent>?,saving: null == saving ? _self.saving : saving // ignore: cast_nullable_to_non_nullable
-as Set<String>,saveFailure: freezed == saveFailure ? _self.saveFailure : saveFailure // ignore: cast_nullable_to_non_nullable
+as List<Consent>?,consentButtons: null == consentButtons ? _self.consentButtons : consentButtons // ignore: cast_nullable_to_non_nullable
+as Map<String, ButtonStatus>,saveFailure: freezed == saveFailure ? _self.saveFailure : saveFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,failureSerial: null == failureSerial ? _self.failureSerial : failureSerial // ignore: cast_nullable_to_non_nullable
 as int,languageCode: freezed == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -374,7 +375,7 @@ $StateStatusCopyWith<$Res> get loadStatus {
 
 
 class _SettingsState implements SettingsState {
-  const _SettingsState({this.loadStatus = const StateStatus.initial(), this.retryButton = ButtonStatus.enabled,  List<Consent>? consents,  Set<String> saving = const <String>{}, this.saveFailure, this.failureSerial = 0, this.languageCode}): _consents = consents,_saving = saving;
+  const _SettingsState({this.loadStatus = const StateStatus.initial(), this.retryButton = ButtonStatus.enabled,  List<Consent>? consents,  Map<String, ButtonStatus> consentButtons = const <String, ButtonStatus>{}, this.saveFailure, this.failureSerial = 0, this.languageCode}): _consents = consents,_consentButtons = consentButtons;
   
 
 @override@JsonKey() final  StateStatus loadStatus;
@@ -391,13 +392,15 @@ class _SettingsState implements SettingsState {
   return EqualUnmodifiableListView(value);
 }
 
-/// The codes of the consents being saved (their checkboxes are inert).
- final  Set<String> _saving;
-/// The codes of the consents being saved (their checkboxes are inert).
-@override@JsonKey() Set<String> get saving {
-  if (_saving is EqualUnmodifiableSetView) return _saving;
+/// One button per consent checkbox, keyed by its code: disabled when
+/// the consent cannot be withdrawn, loading while its change is saved.
+ final  Map<String, ButtonStatus> _consentButtons;
+/// One button per consent checkbox, keyed by its code: disabled when
+/// the consent cannot be withdrawn, loading while its change is saved.
+@override@JsonKey() Map<String, ButtonStatus> get consentButtons {
+  if (_consentButtons is EqualUnmodifiableMapView) return _consentButtons;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableSetView(_saving);
+  return EqualUnmodifiableMapView(_consentButtons);
 }
 
 /// The last failed save; [failureSerial] tells a new one from the same.
@@ -416,18 +419,18 @@ _$SettingsStateCopyWith<_SettingsState> get copyWith => __$SettingsStateCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsState&&(identical(other.loadStatus, loadStatus) || other.loadStatus == loadStatus)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&const DeepCollectionEquality().equals(other.consents, _consents)&&const DeepCollectionEquality().equals(other.saving, _saving)&&(identical(other.saveFailure, saveFailure) || other.saveFailure == saveFailure)&&(identical(other.failureSerial, failureSerial) || other.failureSerial == failureSerial)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsState&&(identical(other.loadStatus, loadStatus) || other.loadStatus == loadStatus)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&const DeepCollectionEquality().equals(other.consents, _consents)&&const DeepCollectionEquality().equals(other.consentButtons, _consentButtons)&&(identical(other.saveFailure, saveFailure) || other.saveFailure == saveFailure)&&(identical(other.failureSerial, failureSerial) || other.failureSerial == failureSerial)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,loadStatus,retryButton,const DeepCollectionEquality().hash(_consents),const DeepCollectionEquality().hash(_saving),saveFailure,failureSerial,languageCode);
+    return Object.hash(runtimeType,loadStatus,retryButton,const DeepCollectionEquality().hash(_consents),const DeepCollectionEquality().hash(_consentButtons),saveFailure,failureSerial,languageCode);
 }
 
 @override
 String toString() {
-    return 'SettingsState(loadStatus: $loadStatus, retryButton: $retryButton, consents: $consents, saving: $saving, saveFailure: $saveFailure, failureSerial: $failureSerial, languageCode: $languageCode)';
+    return 'SettingsState(loadStatus: $loadStatus, retryButton: $retryButton, consents: $consents, consentButtons: $consentButtons, saveFailure: $saveFailure, failureSerial: $failureSerial, languageCode: $languageCode)';
 }
 
 
@@ -438,7 +441,7 @@ abstract mixin class _$SettingsStateCopyWith<$Res> implements $SettingsStateCopy
   factory _$SettingsStateCopyWith(_SettingsState value, $Res Function(_SettingsState) _then) = __$SettingsStateCopyWithImpl;
 @override @useResult
 $Res call({
- StateStatus loadStatus, ButtonStatus retryButton, List<Consent>? consents, Set<String> saving, Failure? saveFailure, int failureSerial, String? languageCode
+ StateStatus loadStatus, ButtonStatus retryButton, List<Consent>? consents, Map<String, ButtonStatus> consentButtons, Failure? saveFailure, int failureSerial, String? languageCode
 });
 
 
@@ -455,13 +458,13 @@ class __$SettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? loadStatus = null,Object? retryButton = null,Object? consents = freezed,Object? saving = null,Object? saveFailure = freezed,Object? failureSerial = null,Object? languageCode = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? loadStatus = null,Object? retryButton = null,Object? consents = freezed,Object? consentButtons = null,Object? saveFailure = freezed,Object? failureSerial = null,Object? languageCode = freezed,}) {
   return _then(_SettingsState(
 loadStatus: null == loadStatus ? _self.loadStatus : loadStatus // ignore: cast_nullable_to_non_nullable
 as StateStatus,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
 as ButtonStatus,consents: freezed == consents ? _self._consents : consents // ignore: cast_nullable_to_non_nullable
-as List<Consent>?,saving: null == saving ? _self._saving : saving // ignore: cast_nullable_to_non_nullable
-as Set<String>,saveFailure: freezed == saveFailure ? _self.saveFailure : saveFailure // ignore: cast_nullable_to_non_nullable
+as List<Consent>?,consentButtons: null == consentButtons ? _self._consentButtons : consentButtons // ignore: cast_nullable_to_non_nullable
+as Map<String, ButtonStatus>,saveFailure: freezed == saveFailure ? _self.saveFailure : saveFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,failureSerial: null == failureSerial ? _self.failureSerial : failureSerial // ignore: cast_nullable_to_non_nullable
 as int,languageCode: freezed == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
 as String?,

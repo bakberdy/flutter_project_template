@@ -257,10 +257,8 @@ WP3 defines it.
 - `account_restricted_screen.dart:46, 49`: `banned` and `ended` computed with `DateTime.now()`.
 
 **`client_preferences`**
-- `settings_content.dart:82-87, 146-148`.
-- `legal_documents_screen.dart:45`, `legal_document_screen.dart:61`, `legal_document_content.dart:63-66`.
-- `user_preferences_appearance_screen.dart:36-38, 54-61`, `user_preferences_locale_screen.dart:37-38, 49-50, 78-81`.
-- `settings_screen.dart:39-44, 96-108`.
+- Done: `SettingsBloc` holds one `ButtonStatus` per consent (`consentButtons`, disabled when the consent cannot be withdrawn, loading while it is saved); `ThemeBloc` and `LocaleBloc` hold one per row (`themeButtons`, `languageButtons`; `ThemeSelection` and `LanguageSelection` in the domain say which rows can be chosen); `LegalDocumentBloc` holds the `selectedLanguage` of the chips (they stay selectable while a language loads, by design, so they need no `ButtonStatus`); the load states take the `StateStatus` and the retry `ButtonStatus` instead of a failure and a `retrying` flag.
+- Kept: `settings_screen.dart` reads whether a user is signed in from the app's `CurrentUserReader` (a primitive the app supplies) and shows the chosen language by its localized name; both are rendering, not a business rule.
 
 **`shared` and the app**
 - `logout_options.dart:73-74, 83-84, 91` and `otp_limit_dialog.dart:168`: take a `ButtonStatus`.

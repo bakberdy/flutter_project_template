@@ -11,7 +11,7 @@ part 'settings_event.dart';
 part 'settings_state.dart';
 
 /// The consents of the Settings screen. Maps events to states; each event
-/// calls one use case. A checkbox is inert while its own change is saved.
+/// calls one use case. A checkbox loads while its own change is saved.
 @injectable
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   SettingsBloc(this._load, this._setConsent, this._watchLanguage)
@@ -67,18 +67,40 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
           loadStatus: const StateStatus.success(),
           consents: consents,
           retryButton: ButtonStatus.enabled,
+          consentButtons: {
+            for (final consent in consents) consent.code: _button(consent),
+          },
         ),
       ),
     );
   }
+
+  /// A consent that cannot be withdrawn takes no change.
+  static ButtonStatus _button(Consent consent) =>
+      ButtonStatus.fromEnabled(enabled: consent.withdrawable);
+
+  /// The button of [code] once its save ended with [consents] shown.
+  Map<String, ButtonStatus> _settled(List<Consent> consents, String code) => {
+    ...state.consentButtons,
+    for (final consent in consents)
+      if (consent.code == code) code: _button(consent),
+  };
 
   Future<void> _onConsent(
     _ConsentChanged event,
     Emitter<SettingsState> emit,
   ) async {
     final consents = state.consents;
-    if (consents == null || state.saving.contains(event.code)) return;
-    emit(state.copyWith(saving: {...state.saving, event.code}));
+    final button = state.consentButtons[event.code];
+    if (consents == null || button == null || !button.isEnabled) return;
+    emit(
+      state.copyWith(
+        consentButtons: {
+          ...state.consentButtons,
+          event.code: ButtonStatus.loading,
+        },
+      ),
+    );
     final result = await _setConsent(
       SetConsentParams(
         consents: consents,
@@ -87,16 +109,20 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         languageCode: event.languageCode,
       ),
     );
-    final saving = {...state.saving}..remove(event.code);
     result.fold(
       (failure) => emit(
         state.copyWith(
-          saving: saving,
+          consentButtons: _settled(state.consents ?? consents, event.code),
           saveFailure: failure,
           failureSerial: state.failureSerial + 1,
         ),
       ),
-      (consents) => emit(state.copyWith(saving: saving, consents: consents)),
+      (consents) => emit(
+        state.copyWith(
+          consents: consents,
+          consentButtons: _settled(consents, event.code),
+        ),
+      ),
     );
   }
 }

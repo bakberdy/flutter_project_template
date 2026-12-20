@@ -11,8 +11,9 @@ sealed class SettingsState with _$SettingsState {
     /// The consents shown; null until loaded.
     List<Consent>? consents,
 
-    /// The codes of the consents being saved (their checkboxes are inert).
-    @Default(<String>{}) Set<String> saving,
+    /// One button per consent checkbox, keyed by its code: disabled when
+    /// the consent cannot be withdrawn, loading while its change is saved.
+    @Default(<String, ButtonStatus>{}) Map<String, ButtonStatus> consentButtons,
 
     /// The last failed save; [failureSerial] tells a new one from the same.
     Failure? saveFailure,

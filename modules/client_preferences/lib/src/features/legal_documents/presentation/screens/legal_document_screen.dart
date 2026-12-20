@@ -3,7 +3,6 @@ import 'package:client_preferences/src/common/presentation/extensions/client_pre
 import 'package:client_preferences/src/features/legal_documents/presentation/blocs/legal_document/legal_document_bloc.dart';
 import 'package:client_preferences/src/features/legal_documents/presentation/widgets/legal_document_content.dart';
 import 'package:client_preferences/src/features/legal_documents/presentation/widgets/legal_documents_load_state.dart';
-import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -57,11 +56,8 @@ class LegalDocumentScreen extends StatelessWidget implements AutoRouteWrapper {
             final details = state.details;
             if (details == null) {
               return LegalDocumentsLoadState(
-                failure: switch (state.status) {
-                  ErrorStateStatus(:final failure) => failure,
-                  _ => null,
-                },
-                retrying: state.retryButton.isLoading,
+                status: state.status,
+                retryButton: state.retryButton,
                 onRetry: () => bloc.add(
                   LegalDocumentEvent.retried(
                     code: code,
@@ -73,6 +69,7 @@ class LegalDocumentScreen extends StatelessWidget implements AutoRouteWrapper {
             return LegalDocumentContent(
               details: details,
               loadingLanguage: state.loadingLanguage,
+              selectedLanguage: state.selectedLanguage,
               onLanguage: (languageCode) =>
                   bloc.add(LegalDocumentEvent.languageSelected(languageCode)),
             );

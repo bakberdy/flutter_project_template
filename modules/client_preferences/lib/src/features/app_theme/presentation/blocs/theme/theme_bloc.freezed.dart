@@ -250,7 +250,9 @@ as UserTheme,
 /// @nodoc
 mixin _$ThemeState {
 
- UserTheme? get themeMode; UserTheme? get systemThemeMode; UserTheme? get appliedThemeMode; StateStatus get status;
+ UserTheme? get themeMode; UserTheme? get systemThemeMode; UserTheme? get appliedThemeMode; StateStatus get status;/// One button per theme row. The chosen row is disabled; while a theme
+/// is read or stored its row loads and the others are disabled.
+ Map<UserTheme, ButtonStatus> get themeButtons;
 /// Create a copy of ThemeState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -262,20 +264,20 @@ $ThemeStateCopyWith<ThemeState> get copyWith => _$ThemeStateCopyWithImpl<ThemeSt
 @override
 bool operator ==(Object other) {
   final _this = this as ThemeState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeState&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.systemThemeMode, _this.systemThemeMode) || other.systemThemeMode == _this.systemThemeMode)&&(identical(other.appliedThemeMode, _this.appliedThemeMode) || other.appliedThemeMode == _this.appliedThemeMode)&&(identical(other.status, _this.status) || other.status == _this.status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeState&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.systemThemeMode, _this.systemThemeMode) || other.systemThemeMode == _this.systemThemeMode)&&(identical(other.appliedThemeMode, _this.appliedThemeMode) || other.appliedThemeMode == _this.appliedThemeMode)&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.themeButtons, _this.themeButtons));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ThemeState;
-  return Object.hash(runtimeType,_this.themeMode,_this.systemThemeMode,_this.appliedThemeMode,_this.status);
+  return Object.hash(runtimeType,_this.themeMode,_this.systemThemeMode,_this.appliedThemeMode,_this.status,const DeepCollectionEquality().hash(_this.themeButtons));
 }
 
 @override
 String toString() {
   final _this = this as ThemeState;
-  return 'ThemeState(themeMode: ${_this.themeMode}, systemThemeMode: ${_this.systemThemeMode}, appliedThemeMode: ${_this.appliedThemeMode}, status: ${_this.status})';
+  return 'ThemeState(themeMode: ${_this.themeMode}, systemThemeMode: ${_this.systemThemeMode}, appliedThemeMode: ${_this.appliedThemeMode}, status: ${_this.status}, themeButtons: ${_this.themeButtons})';
 }
 
 
@@ -286,7 +288,7 @@ abstract mixin class $ThemeStateCopyWith<$Res>  {
   factory $ThemeStateCopyWith(ThemeState value, $Res Function(ThemeState) _then) = _$ThemeStateCopyWithImpl;
 @useResult
 $Res call({
- UserTheme? themeMode, UserTheme? systemThemeMode, UserTheme? appliedThemeMode, StateStatus status
+ UserTheme? themeMode, UserTheme? systemThemeMode, UserTheme? appliedThemeMode, StateStatus status, Map<UserTheme, ButtonStatus> themeButtons
 });
 
 
@@ -303,13 +305,14 @@ class _$ThemeStateCopyWithImpl<$Res>
 
 /// Create a copy of ThemeState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = freezed,Object? systemThemeMode = freezed,Object? appliedThemeMode = freezed,Object? status = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = freezed,Object? systemThemeMode = freezed,Object? appliedThemeMode = freezed,Object? status = null,Object? themeButtons = null,}) {
   return _then(ThemeState(
 themeMode: freezed == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as UserTheme?,systemThemeMode: freezed == systemThemeMode ? _self.systemThemeMode : systemThemeMode // ignore: cast_nullable_to_non_nullable
 as UserTheme?,appliedThemeMode: freezed == appliedThemeMode ? _self.appliedThemeMode : appliedThemeMode // ignore: cast_nullable_to_non_nullable
 as UserTheme?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as StateStatus,
+as StateStatus,themeButtons: null == themeButtons ? _self.themeButtons : themeButtons // ignore: cast_nullable_to_non_nullable
+as Map<UserTheme, ButtonStatus>,
   ));
 }
 /// Create a copy of ThemeState
@@ -330,13 +333,24 @@ $StateStatusCopyWith<$Res> get status {
 
 
 class _ThemeState implements ThemeState {
-  const _ThemeState({this.themeMode, this.systemThemeMode, this.appliedThemeMode, this.status = const StateStatus.initial()});
+  const _ThemeState({this.themeMode, this.systemThemeMode, this.appliedThemeMode, this.status = const StateStatus.initial(),  Map<UserTheme, ButtonStatus> themeButtons = const <UserTheme, ButtonStatus>{}}): _themeButtons = themeButtons;
   
 
 @override final  UserTheme? themeMode;
 @override final  UserTheme? systemThemeMode;
 @override final  UserTheme? appliedThemeMode;
 @override@JsonKey() final  StateStatus status;
+/// One button per theme row. The chosen row is disabled; while a theme
+/// is read or stored its row loads and the others are disabled.
+ final  Map<UserTheme, ButtonStatus> _themeButtons;
+/// One button per theme row. The chosen row is disabled; while a theme
+/// is read or stored its row loads and the others are disabled.
+@override@JsonKey() Map<UserTheme, ButtonStatus> get themeButtons {
+  if (_themeButtons is EqualUnmodifiableMapView) return _themeButtons;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_themeButtons);
+}
+
 
 /// Create a copy of ThemeState
 /// with the given fields replaced by the non-null parameter values.
@@ -348,18 +362,18 @@ _$ThemeStateCopyWith<_ThemeState> get copyWith => __$ThemeStateCopyWithImpl<_The
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ThemeState&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.systemThemeMode, systemThemeMode) || other.systemThemeMode == systemThemeMode)&&(identical(other.appliedThemeMode, appliedThemeMode) || other.appliedThemeMode == appliedThemeMode)&&(identical(other.status, status) || other.status == status));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ThemeState&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.systemThemeMode, systemThemeMode) || other.systemThemeMode == systemThemeMode)&&(identical(other.appliedThemeMode, appliedThemeMode) || other.appliedThemeMode == appliedThemeMode)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.themeButtons, _themeButtons));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,themeMode,systemThemeMode,appliedThemeMode,status);
+    return Object.hash(runtimeType,themeMode,systemThemeMode,appliedThemeMode,status,const DeepCollectionEquality().hash(_themeButtons));
 }
 
 @override
 String toString() {
-    return 'ThemeState(themeMode: $themeMode, systemThemeMode: $systemThemeMode, appliedThemeMode: $appliedThemeMode, status: $status)';
+    return 'ThemeState(themeMode: $themeMode, systemThemeMode: $systemThemeMode, appliedThemeMode: $appliedThemeMode, status: $status, themeButtons: $themeButtons)';
 }
 
 
@@ -370,7 +384,7 @@ abstract mixin class _$ThemeStateCopyWith<$Res> implements $ThemeStateCopyWith<$
   factory _$ThemeStateCopyWith(_ThemeState value, $Res Function(_ThemeState) _then) = __$ThemeStateCopyWithImpl;
 @override @useResult
 $Res call({
- UserTheme? themeMode, UserTheme? systemThemeMode, UserTheme? appliedThemeMode, StateStatus status
+ UserTheme? themeMode, UserTheme? systemThemeMode, UserTheme? appliedThemeMode, StateStatus status, Map<UserTheme, ButtonStatus> themeButtons
 });
 
 
@@ -387,13 +401,14 @@ class __$ThemeStateCopyWithImpl<$Res>
 
 /// Create a copy of ThemeState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = freezed,Object? systemThemeMode = freezed,Object? appliedThemeMode = freezed,Object? status = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = freezed,Object? systemThemeMode = freezed,Object? appliedThemeMode = freezed,Object? status = null,Object? themeButtons = null,}) {
   return _then(_ThemeState(
 themeMode: freezed == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as UserTheme?,systemThemeMode: freezed == systemThemeMode ? _self.systemThemeMode : systemThemeMode // ignore: cast_nullable_to_non_nullable
 as UserTheme?,appliedThemeMode: freezed == appliedThemeMode ? _self.appliedThemeMode : appliedThemeMode // ignore: cast_nullable_to_non_nullable
 as UserTheme?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as StateStatus,
+as StateStatus,themeButtons: null == themeButtons ? _self._themeButtons : themeButtons // ignore: cast_nullable_to_non_nullable
+as Map<UserTheme, ButtonStatus>,
   ));
 }
 

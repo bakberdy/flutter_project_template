@@ -16,10 +16,6 @@ class UserPreferencesLocaleScreen extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
-    final selectedLanguageCode = context.select<LocaleBloc, String?>(
-      (bloc) => bloc.state.languageCode,
-    );
-
     return BlocListener<LocaleBloc, LocaleState>(
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) async {
@@ -31,11 +27,12 @@ class UserPreferencesLocaleScreen extends StatelessWidget
         appBar: DsAppBar(title: context.l10n.languageTitle),
         body: SafeArea(
           child: BlocBuilder<LocaleBloc, LocaleState>(
-            // The selected row and every row while a change runs take no
-            // taps, so a request is never repeated or raced.
+            // The chosen row and every row while a change runs take no taps,
+            // so a request is never repeated or raced.
             builder: (context, state) {
-              final loading = state.status.isLoading;
-              final pendingCode = state.pendingLanguageCode;
+              final bloc = context.read<LocaleBloc>();
+              final system =
+                  state.languageButtons[null] ?? ButtonStatus.disabled;
               return ListView(
                 children: [
                   DsListView(
@@ -45,13 +42,13 @@ class UserPreferencesLocaleScreen extends StatelessWidget
                           DsSettingsRow(
                             title: context.l10n.languageSystemDefault,
                             accessory: DsSettingsAccessory.check,
-                            selected: selectedLanguageCode == null,
-                            loading: loading && pendingCode == null,
-                            onTap: selectedLanguageCode == null || loading
-                                ? null
-                                : () => context.read<LocaleBloc>().add(
+                            selected: state.languageCode == null,
+                            loading: system.isLoading,
+                            onTap: system.isEnabled
+                                ? () => bloc.add(
                                     const LocaleEvent.systemSelected(),
-                                  ),
+                                  )
+                                : null,
                           ),
                           for (final (code, title, description) in [
                             (
@@ -70,17 +67,14 @@ class UserPreferencesLocaleScreen extends StatelessWidget
                               context.l10n.languageEnglish,
                             ),
                           ])
-                            DsSettingsRow(
+                            _LanguageRow(
                               title: title,
                               description: description,
-                              accessory: DsSettingsAccessory.check,
-                              selected: selectedLanguageCode == code,
-                              loading: loading && pendingCode == code,
-                              onTap: selectedLanguageCode == code || loading
-                                  ? null
-                                  : () => context.read<LocaleBloc>().add(
-                                      LocaleEvent.changed(code),
-                                    ),
+                              selected: state.languageCode == code,
+                              button:
+                                  state.languageButtons[code] ??
+                                  ButtonStatus.disabled,
+                              onTap: () => bloc.add(LocaleEvent.changed(code)),
                             ),
                         ],
                       ),
@@ -94,4 +88,30 @@ class UserPreferencesLocaleScreen extends StatelessWidget
       ),
     );
   }
+}
+
+class _LanguageRow extends StatelessWidget {
+  const _LanguageRow({
+    required this.title,
+    required this.description,
+    required this.selected,
+    required this.button,
+    required this.onTap,
+  });
+
+  final String title;
+  final String description;
+  final bool selected;
+  final ButtonStatus button;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => DsSettingsRow(
+    title: title,
+    description: description,
+    accessory: DsSettingsAccessory.check,
+    selected: selected,
+    loading: button.isLoading,
+    onTap: button.isEnabled ? onTap : null,
+  );
 }
