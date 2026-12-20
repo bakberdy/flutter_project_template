@@ -55,7 +55,7 @@ late ClientProfileLocalizations _en;
 String _untilPrefix() =>
     _en.accountRestrictedUntil(DateTime(2000)).split(' ').take(2).join(' ');
 
-/// The words no UI text may use (CLAUDE.md, main rule 4).
+/// Words no account status text may use: the app makes no such check.
 const _forbidden = ['проверено', 'безопасно', 'checked'];
 
 /// The page the resolver of the app opens for the user the real `UserBloc`
