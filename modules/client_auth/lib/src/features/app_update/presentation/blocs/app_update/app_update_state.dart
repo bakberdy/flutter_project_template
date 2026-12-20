@@ -7,5 +7,8 @@ sealed class AppUpdateState with _$AppUpdateState {
 
     /// The store page could not be opened: the action reads "Try again"
     @Default(false) bool storeFailed,
+
+    /// "Update" or "Try again"; loading while the store page opens.
+    @Default(ButtonStatus.enabled) ButtonStatus updateButton,
   }) = _AppUpdateState;
 }

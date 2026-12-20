@@ -1,17 +1,25 @@
-import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
+import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_notice.dart';
 import 'package:client_auth/src/features/maintenance/domain/repositories/maintenance_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-/// Remembers that the user dismissed the banner of this window; it stays
-/// hidden for that window.
+/// Dismisses the [MaintenanceNotice] shown and returns the notice left.
+/// Only a banner can be dismissed: its window is remembered, so it stays
+/// hidden for that window, and it goes even when that cannot be stored.
 @lazySingleton
-class DismissMaintenanceBannerUseCase extends UseCase<Unit, MaintenanceWindow> {
+class DismissMaintenanceBannerUseCase
+    extends UseCase<MaintenanceNotice, MaintenanceNotice> {
   DismissMaintenanceBannerUseCase(this._store);
 
   final MaintenanceDismissalStore _store;
 
   @override
-  FutureEither<Unit> call(MaintenanceWindow params) => _store.write(params.key);
+  FutureEither<MaintenanceNotice> call(MaintenanceNotice params) async {
+    if (params case MaintenanceNoticeBanner(:final window)) {
+      await _store.write(window.key);
+      return const Right(MaintenanceNotice.none());
+    }
+    return Right(params);
+  }
 }

@@ -24,7 +24,10 @@ const _optional = AppUpdate.optional(
 const _mandatory = AppUpdate.mandatory(storeUrl: 'https://store.example/app');
 
 void main() {
-  setUpAll(() => registerFallbackValue(const NoParams()));
+  setUpAll(() {
+    registerFallbackValue(const NoParams());
+    registerFallbackValue(const AppUpdate.none());
+  });
 
   late _MockLoad load;
   late _MockDismiss dismiss;
@@ -35,7 +38,9 @@ void main() {
     load = _MockLoad();
     dismiss = _MockDismiss();
     openStore = _MockOpenStore();
-    when(() => dismiss(any())).thenAnswer((_) async => const Right(unit));
+    when(
+      () => dismiss(any()),
+    ).thenAnswer((_) async => const Right(AppUpdate.none()));
     when(() => openStore(any())).thenAnswer((_) async => const Right(unit));
     bloc = AppUpdateBloc(load, dismiss, openStore);
     addTearDown(bloc.close);
@@ -106,32 +111,33 @@ void main() {
     verify(() => load(any())).called(2);
   });
 
-  test('dismissing hides the banner and stores the version', () async {
+  test('dismissing shows the notice the use case leaves', () async {
     answer(_optional);
     await add(const AppUpdateEvent.started());
 
     await add(const AppUpdateEvent.dismissed());
 
     expect(bloc.state.update, const AppUpdate.none());
-    verify(() => dismiss('1.4.0')).called(1);
+    verify(() => dismiss(_optional)).called(1);
   });
 
-  test('a dismissal that cannot be stored still hides the banner', () async {
+  test('a notice the use case keeps keeps "Try again"', () async {
     when(
       () => dismiss(any()),
-    ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 'test')));
-    answer(_optional);
+    ).thenAnswer((_) async => const Right(_mandatory));
+    when(() => openStore(any())).thenAnswer(
+      (_) async => const Left(AppStoreUnavailableFailure(source: 'test')),
+    );
+    answer(_mandatory);
     await add(const AppUpdateEvent.started());
+    await add(const AppUpdateEvent.openStoreRequested());
 
     await add(const AppUpdateEvent.dismissed());
 
-    expect(bloc.state.update, const AppUpdate.none());
-  });
-
-  test('dismissing without a banner does nothing', () async {
-    await add(const AppUpdateEvent.dismissed());
-
-    verifyNever(() => dismiss(any()));
+    expect(
+      bloc.state,
+      const AppUpdateState(update: _mandatory, storeFailed: true),
+    );
   });
 
   test('opens the store of a mandatory update', () async {
@@ -140,7 +146,7 @@ void main() {
 
     await add(const AppUpdateEvent.openStoreRequested());
 
-    verify(() => openStore('https://store.example/app')).called(1);
+    verify(() => openStore(_mandatory)).called(1);
     expect(bloc.state, const AppUpdateState(update: _mandatory));
   });
 
@@ -167,23 +173,18 @@ void main() {
     expect(bloc.state.storeFailed, isFalse);
   });
 
-  test('a null store URL is passed on and fails', () async {
-    when(() => openStore(any())).thenAnswer(
-      (_) async => const Left(AppStoreUnavailableFailure(source: 'test')),
-    );
-    answer(const AppUpdate.mandatory(storeUrl: null));
+  test('Update loads while the store page opens', () async {
+    answer(_mandatory);
     await add(const AppUpdateEvent.started());
+    final slow = Completer<Either<Failure, Unit>>();
+    when(() => openStore(any())).thenAnswer((_) => slow.future);
 
     await add(const AppUpdateEvent.openStoreRequested());
+    expect(bloc.state.updateButton, ButtonStatus.loading);
 
-    verify(() => openStore(null)).called(1);
-    expect(bloc.state.storeFailed, isTrue);
-  });
-
-  test('opening the store with nothing to update does nothing', () async {
-    await add(const AppUpdateEvent.openStoreRequested());
-
-    verifyNever(() => openStore(any()));
+    slow.complete(const Right(unit));
+    await pumpEventQueue();
+    expect(bloc.state.updateButton, ButtonStatus.enabled);
   });
 
   test(
@@ -202,7 +203,7 @@ void main() {
       await pumpEventQueue();
 
       expect(bloc.state.update, const AppUpdate.none());
-      verify(() => dismiss('1.4.0')).called(1);
+      verify(() => dismiss(_optional)).called(1);
     },
   );
 

@@ -24,7 +24,7 @@ Line numbers below refer to the audited revision.
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
 | WP2 | Done: every module is split into one-job features (D1 and D2 included) |
-| WP3 | Both Cubits are Blocs; `ThemeBloc`, `LocaleBloc`, `OwnProfileBloc`, `UserProfileBloc`, `SettingsBloc` and the legal document Blocs done; the rest is open |
+| WP3 | Both Cubits are Blocs; `ThemeBloc`, `LocaleBloc`, `OwnProfileBloc`, `UserProfileBloc`, `SettingsBloc`, `AppUpdateBloc`, `MaintenanceBloc` and the legal document Blocs done; the rest is open |
 | WP4 to WP8 | Open |
 
 ## Decisions
@@ -201,8 +201,8 @@ Per Bloc (paths shortened to module/feature):
 | --- | --- |
 | client_auth common `LegalDocumentTextCubit` | Done: `LegalDocumentTextBloc` (event `started`, state `{StateStatus, LegalDocumentText?}`), three files. Open: show the failure instead of the title only |
 | client_profile `SupportContactCubit` | Done: `SupportContactBloc` (events `started`, `contactPressed`); `ButtonStatus contactButton` |
-| `AppUpdateBloc` | `DismissAppUpdateUseCase(AppUpdate)` and `OpenStoreUseCase(AppUpdate)` decide themselves (remove the `is!` check and the `switch` at L55, L66-71); `ButtonStatus updateButton` |
-| `MaintenanceBloc` | `LoadMaintenanceUseCase` and `ResolveOutageUseCase` return `MaintenanceStatus {notice, blocking, window}`; the dismiss use case takes the notice; remove L45-77 logic and the `_load.window` reads; `ButtonStatus retryButton` |
+| `AppUpdateBloc` | Done: `DismissAppUpdateUseCase(AppUpdate)` returns the notice left and `OpenStoreUseCase(AppUpdate)` finds the URL; `ButtonStatus updateButton` loads while the store opens. Open: `OpenStoreUseCase` reads `defaultTargetPlatform` from Flutter in the domain |
+| `MaintenanceBloc` | Done: `LoadMaintenanceUseCase` and `ResolveOutageUseCase(shown)` return `MaintenanceStatus {notice, blocking, window}`; `DismissMaintenanceBannerUseCase` takes the notice and returns the one left; `ButtonStatus retryButton` replaces `retrying` |
 | `AuthCodeBloc`, `AuthPhoneBloc`, `PhoneVerificationLinkBloc` | Add `FieldState` and `ButtonStatus` (`resendButton`, `submitButton`, `confirmButton`) |
 | `AuthProviderBloc` | `GetAuthProvidersUseCase` returns the available providers (not use-case getters read in the constructor); one `ButtonStatus` per provider |
 | `PhoneVerificationCodeBloc`, `PhoneVerificationPhoneBloc` | The use cases return the next step; remove the `switch` on the outcome (L76-87, L36-46); add `ButtonStatus` |

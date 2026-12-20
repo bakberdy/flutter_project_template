@@ -1,5 +1,6 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_notice.dart';
+import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_status.dart';
 import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/features/maintenance/domain/usecases/dismiss_maintenance_banner_use_case.dart';
 import 'package:client_auth/src/features/maintenance/domain/usecases/load_maintenance_use_case.dart';
@@ -33,54 +34,48 @@ class MaintenanceBloc extends Bloc<MaintenanceEvent, MaintenanceState> {
   /// A failed check changes nothing: the known window and notice stay.
   Future<void> _check(Emitter<MaintenanceState> emit) async {
     final result = await _load(const LoadMaintenanceParams());
-    result.fold((_) {}, (notice) => _apply(emit, notice));
+    result.fold((_) {}, (status) => emit(_show(status)));
   }
 
-  void _apply(Emitter<MaintenanceState> emit, MaintenanceNotice notice) {
-    // A read that reached the server means it is up again; and a window
-    // that is over has nothing to block.
-    emit(
-      state.copyWith(
-        notice: notice,
-        blocking: false,
-        window: _load.window,
-        retrying: false,
-      ),
-    );
-  }
+  MaintenanceState _show(MaintenanceStatus status) => state.copyWith(
+    notice: status.notice,
+    blocking: status.blocking,
+    window: status.window,
+  );
 
   Future<void> _onDismissed(
     _Dismissed event,
     Emitter<MaintenanceState> emit,
   ) async {
-    final notice = state.notice;
-    if (notice is! MaintenanceNoticeBanner) return;
-    emit(state.copyWith(notice: const MaintenanceNotice.none()));
-    await _dismiss(notice.window);
+    final result = await _dismiss(state.notice);
+    result.fold((_) {}, (notice) => emit(state.copyWith(notice: notice)));
   }
 
   Future<void> _onServiceUnavailable(
     _ServiceUnavailable event,
     Emitter<MaintenanceState> emit,
   ) async {
-    if (state.blocking) return;
-    final result = await _resolveOutage(const NoParams());
-    final active = result.getOrElse(() => false);
-    if (!active) return;
-    emit(state.copyWith(blocking: true, window: _load.window));
+    final result = await _resolveOutage(
+      MaintenanceStatus(
+        notice: state.notice,
+        blocking: state.blocking,
+        window: state.window,
+      ),
+    );
+    result.fold((_) {}, (status) => emit(_show(status)));
   }
 
   Future<void> _onRetry(
     _RetryRequested event,
     Emitter<MaintenanceState> emit,
   ) async {
-    if (!state.blocking) return;
-    emit(state.copyWith(retrying: true));
+    emit(state.copyWith(retryButton: ButtonStatus.loading));
     final result = await _load(const LoadMaintenanceParams(force: true));
     result.fold(
       // Still down inside the window: the state stays.
-      (_) => emit(state.copyWith(retrying: false)),
-      (notice) => _apply(emit, notice),
+      (_) => emit(state.copyWith(retryButton: ButtonStatus.enabled)),
+      (status) =>
+          emit(_show(status).copyWith(retryButton: ButtonStatus.enabled)),
     );
   }
 }

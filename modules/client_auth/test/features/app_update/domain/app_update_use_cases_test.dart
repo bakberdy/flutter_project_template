@@ -246,20 +246,35 @@ void main() {
       useCase = DismissAppUpdateUseCase(store);
     });
 
-    test('stores the dismissed version', () async {
+    const optional = AppUpdate.optional(
+      latestVersion: '1.4.0',
+      storeUrl: _storeUrl,
+    );
+    const none = Right<Failure, AppUpdate>(AppUpdate.none());
+
+    test('stores the dismissed version and hides the banner', () async {
       when(() => store.write(any())).thenAnswer((_) async => const Right(unit));
 
-      expect(await useCase('1.4.0'), const Right<Failure, Unit>(unit));
+      expect(await useCase(optional), none);
       verify(() => store.write('1.4.0')).called(1);
     });
 
-    test('a write that fails is a storage failure', () async {
-      const failure = Left<Failure, Unit>(
-        AppUpdateStorageFailure(source: 'store'),
+    test('a write that fails still hides the banner', () async {
+      when(() => store.write(any())).thenAnswer(
+        (_) async => const Left(AppUpdateStorageFailure(source: 'store')),
       );
-      when(() => store.write(any())).thenAnswer((_) async => failure);
 
-      expect(await useCase('1.4.0'), failure);
+      expect(await useCase(optional), none);
+    });
+
+    test('a mandatory update or none stays and stores nothing', () async {
+      for (final update in const [
+        AppUpdate.mandatory(storeUrl: _storeUrl),
+        AppUpdate.none(),
+      ]) {
+        expect(await useCase(update), Right<Failure, AppUpdate>(update));
+      }
+      verifyNever(() => store.write(any()));
     });
   });
 
@@ -283,14 +298,30 @@ void main() {
         () => opener.open(any()),
       ).thenAnswer((_) async => const Right(unit));
 
-      expect(await useCase(_storeUrl), const Right<Failure, Unit>(unit));
+      expect(
+        await useCase(
+          const AppUpdate.optional(latestVersion: '2', storeUrl: _storeUrl),
+        ),
+        const Right<Failure, Unit>(unit),
+      );
       verify(() => opener.open(Uri.parse(_storeUrl))).called(1);
+    });
+
+    test('with no update there is nothing to open', () async {
+      expect(
+        await useCase(const AppUpdate.none()),
+        const Right<Failure, Unit>(unit),
+      );
+      verifyNever(() => opener.open(any()));
     });
 
     test('a launch that fails keeps the failure', () async {
       when(() => opener.open(any())).thenAnswer((_) async => refused);
 
-      expect(await useCase(_storeUrl), refused);
+      expect(
+        await useCase(const AppUpdate.mandatory(storeUrl: _storeUrl)),
+        refused,
+      );
     });
 
     test('a null, empty or unsafe URL is never launched', () async {
@@ -303,7 +334,11 @@ void main() {
         'https:///app',
         'https://',
       ]) {
-        expect(await useCase(url), unavailable, reason: '$url');
+        expect(
+          await useCase(AppUpdate.mandatory(storeUrl: url)),
+          unavailable,
+          reason: '$url',
+        );
       }
       verifyNever(() => opener.open(any()));
     });
@@ -321,7 +356,7 @@ void main() {
           debugDefaultTargetPlatformOverride = platform;
           addTearDown(() => debugDefaultTargetPlatformOverride = null);
           expect(
-            await useCase(url),
+            await useCase(AppUpdate.mandatory(storeUrl: url)),
             platform == own ? const Right<Failure, Unit>(unit) : unavailable,
             reason: '$url on $platform',
           );
@@ -381,8 +416,12 @@ void main() {
             .thenAnswer((_) async => Right(_gate(kind)));
         await LoadAppUpdateUseCase(config, dismissal)(const NoParams());
       }
-      await DismissAppUpdateUseCase(dismissal)('1.4.0');
-      await OpenStoreUseCase(_MockOpener())(null);
+      await DismissAppUpdateUseCase(dismissal)(
+        const AppUpdate.optional(latestVersion: '1.4.0', storeUrl: null),
+      );
+      await OpenStoreUseCase(
+        _MockOpener(),
+      )(const AppUpdate.mandatory(storeUrl: null));
       await pumpEventQueue();
 
       verifyNever(() => analytics.track(any()));

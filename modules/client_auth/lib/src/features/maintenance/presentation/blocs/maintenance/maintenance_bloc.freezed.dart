@@ -208,8 +208,8 @@ mixin _$MaintenanceState {
 
  MaintenanceNotice get notice;/// The blocking "under maintenance" state shows; [window] gives the end.
  bool get blocking;/// The window last known, for the text of the blocking state.
- MaintenanceWindow? get window;/// "Try again" is running.
- bool get retrying;
+ MaintenanceWindow? get window;/// "Try again" on the blocking state.
+ ButtonStatus get retryButton;
 /// Create a copy of MaintenanceState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -221,20 +221,20 @@ $MaintenanceStateCopyWith<MaintenanceState> get copyWith => _$MaintenanceStateCo
 @override
 bool operator ==(Object other) {
   final _this = this as MaintenanceState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MaintenanceState&&(identical(other.notice, _this.notice) || other.notice == _this.notice)&&(identical(other.blocking, _this.blocking) || other.blocking == _this.blocking)&&(identical(other.window, _this.window) || other.window == _this.window)&&(identical(other.retrying, _this.retrying) || other.retrying == _this.retrying));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MaintenanceState&&(identical(other.notice, _this.notice) || other.notice == _this.notice)&&(identical(other.blocking, _this.blocking) || other.blocking == _this.blocking)&&(identical(other.window, _this.window) || other.window == _this.window)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton));
 }
 
 
 @override
 int get hashCode {
   final _this = this as MaintenanceState;
-  return Object.hash(runtimeType,_this.notice,_this.blocking,_this.window,_this.retrying);
+  return Object.hash(runtimeType,_this.notice,_this.blocking,_this.window,_this.retryButton);
 }
 
 @override
 String toString() {
   final _this = this as MaintenanceState;
-  return 'MaintenanceState(notice: ${_this.notice}, blocking: ${_this.blocking}, window: ${_this.window}, retrying: ${_this.retrying})';
+  return 'MaintenanceState(notice: ${_this.notice}, blocking: ${_this.blocking}, window: ${_this.window}, retryButton: ${_this.retryButton})';
 }
 
 
@@ -245,7 +245,7 @@ abstract mixin class $MaintenanceStateCopyWith<$Res>  {
   factory $MaintenanceStateCopyWith(MaintenanceState value, $Res Function(MaintenanceState) _then) = _$MaintenanceStateCopyWithImpl;
 @useResult
 $Res call({
- MaintenanceNotice notice, bool blocking, MaintenanceWindow? window, bool retrying
+ MaintenanceNotice notice, bool blocking, MaintenanceWindow? window, ButtonStatus retryButton
 });
 
 
@@ -262,13 +262,13 @@ class _$MaintenanceStateCopyWithImpl<$Res>
 
 /// Create a copy of MaintenanceState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? notice = null,Object? blocking = null,Object? window = freezed,Object? retrying = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? notice = null,Object? blocking = null,Object? window = freezed,Object? retryButton = null,}) {
   return _then(MaintenanceState(
 notice: null == notice ? _self.notice : notice // ignore: cast_nullable_to_non_nullable
 as MaintenanceNotice,blocking: null == blocking ? _self.blocking : blocking // ignore: cast_nullable_to_non_nullable
 as bool,window: freezed == window ? _self.window : window // ignore: cast_nullable_to_non_nullable
-as MaintenanceWindow?,retrying: null == retrying ? _self.retrying : retrying // ignore: cast_nullable_to_non_nullable
-as bool,
+as MaintenanceWindow?,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,
   ));
 }
 /// Create a copy of MaintenanceState
@@ -289,7 +289,7 @@ $MaintenanceNoticeCopyWith<$Res> get notice {
 
 
 class _MaintenanceState implements MaintenanceState {
-  const _MaintenanceState({this.notice = const MaintenanceNotice.none(), this.blocking = false, this.window, this.retrying = false});
+  const _MaintenanceState({this.notice = const MaintenanceNotice.none(), this.blocking = false, this.window, this.retryButton = ButtonStatus.enabled});
   
 
 @override@JsonKey() final  MaintenanceNotice notice;
@@ -297,8 +297,8 @@ class _MaintenanceState implements MaintenanceState {
 @override@JsonKey() final  bool blocking;
 /// The window last known, for the text of the blocking state.
 @override final  MaintenanceWindow? window;
-/// "Try again" is running.
-@override@JsonKey() final  bool retrying;
+/// "Try again" on the blocking state.
+@override@JsonKey() final  ButtonStatus retryButton;
 
 /// Create a copy of MaintenanceState
 /// with the given fields replaced by the non-null parameter values.
@@ -310,18 +310,18 @@ _$MaintenanceStateCopyWith<_MaintenanceState> get copyWith => __$MaintenanceStat
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MaintenanceState&&(identical(other.notice, notice) || other.notice == notice)&&(identical(other.blocking, blocking) || other.blocking == blocking)&&(identical(other.window, window) || other.window == window)&&(identical(other.retrying, retrying) || other.retrying == retrying));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MaintenanceState&&(identical(other.notice, notice) || other.notice == notice)&&(identical(other.blocking, blocking) || other.blocking == blocking)&&(identical(other.window, window) || other.window == window)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,notice,blocking,window,retrying);
+    return Object.hash(runtimeType,notice,blocking,window,retryButton);
 }
 
 @override
 String toString() {
-    return 'MaintenanceState(notice: $notice, blocking: $blocking, window: $window, retrying: $retrying)';
+    return 'MaintenanceState(notice: $notice, blocking: $blocking, window: $window, retryButton: $retryButton)';
 }
 
 
@@ -332,7 +332,7 @@ abstract mixin class _$MaintenanceStateCopyWith<$Res> implements $MaintenanceSta
   factory _$MaintenanceStateCopyWith(_MaintenanceState value, $Res Function(_MaintenanceState) _then) = __$MaintenanceStateCopyWithImpl;
 @override @useResult
 $Res call({
- MaintenanceNotice notice, bool blocking, MaintenanceWindow? window, bool retrying
+ MaintenanceNotice notice, bool blocking, MaintenanceWindow? window, ButtonStatus retryButton
 });
 
 
@@ -349,13 +349,13 @@ class __$MaintenanceStateCopyWithImpl<$Res>
 
 /// Create a copy of MaintenanceState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? notice = null,Object? blocking = null,Object? window = freezed,Object? retrying = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? notice = null,Object? blocking = null,Object? window = freezed,Object? retryButton = null,}) {
   return _then(_MaintenanceState(
 notice: null == notice ? _self.notice : notice // ignore: cast_nullable_to_non_nullable
 as MaintenanceNotice,blocking: null == blocking ? _self.blocking : blocking // ignore: cast_nullable_to_non_nullable
 as bool,window: freezed == window ? _self.window : window // ignore: cast_nullable_to_non_nullable
-as MaintenanceWindow?,retrying: null == retrying ? _self.retrying : retrying // ignore: cast_nullable_to_non_nullable
-as bool,
+as MaintenanceWindow?,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,
   ));
 }
 

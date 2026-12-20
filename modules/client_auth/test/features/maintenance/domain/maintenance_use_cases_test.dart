@@ -1,5 +1,6 @@
 import 'package:client_auth/src/common/domain/failures/app_update_storage_failure.dart';
 import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_notice.dart';
+import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_status.dart';
 import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/features/maintenance/domain/repositories/maintenance_repository.dart';
 import 'package:client_auth/src/features/maintenance/domain/usecases/dismiss_maintenance_banner_use_case.dart';
@@ -69,10 +70,16 @@ void main() {
     Future<Either<Failure, MaintenanceNotice>> at(
       DateTime time, {
       bool force = false,
-    }) => withClock(
-      Clock.fixed(time),
-      () => useCase(LoadMaintenanceParams(force: force)),
-    );
+    }) async {
+      final result = await withClock(
+        Clock.fixed(time),
+        () => useCase(LoadMaintenanceParams(force: force)),
+      );
+      return result.map((status) {
+        expect(status.blocking, isFalse);
+        return status.notice;
+      });
+    }
 
     test('no window shows nothing', () async {
       answer(null);
@@ -142,7 +149,9 @@ void main() {
       final resolve = ResolveOutageUseCase(load);
       Future<bool?> at(DateTime t) => withClock(
         Clock.fixed(t),
-        () async => (await resolve(const NoParams())).toOption().toNullable(),
+        () async => (await resolve(
+          const MaintenanceStatus(),
+        )).toOption().toNullable()?.blocking,
       );
 
       expect(await at(DateTime.utc(2026, 12, 1, 21)), isFalse);
@@ -154,22 +163,60 @@ void main() {
       );
       expect(await at(DateTime.utc(2026, 12, 1, 21)), isTrue);
       expect(await at(DateTime.utc(2026, 12, 1, 23)), isFalse);
+
+      final blocking = MaintenanceStatus(blocking: true, window: _window);
+      expect(
+        await withClock(
+          Clock.fixed(DateTime.utc(2026, 12, 1, 23)),
+          () => resolve(blocking),
+        ),
+        Right<Failure, MaintenanceStatus>(blocking),
+      );
     });
   });
 
-  test('DismissMaintenanceBannerUseCase writes the window key', () async {
-    final store = _MockStore();
-    when(() => store.write(any())).thenAnswer((_) async => const Right(unit));
-    final result = await DismissMaintenanceBannerUseCase(store)(_window);
-    expect(result.isRight(), isTrue);
-    verify(() => store.write(_window.key)).called(1);
+  group('DismissMaintenanceBannerUseCase', () {
+    late _MockStore store;
+    late DismissMaintenanceBannerUseCase useCase;
 
-    when(() => store.write(any())).thenAnswer(
-      (_) async => const Left(AppUpdateStorageFailure(source: 'store')),
-    );
-    expect(
-      (await DismissMaintenanceBannerUseCase(store)(_window)).isLeft(),
-      isTrue,
-    );
+    setUp(() {
+      store = _MockStore();
+      useCase = DismissMaintenanceBannerUseCase(store);
+    });
+
+    test('a banner writes the window key and goes', () async {
+      when(() => store.write(any())).thenAnswer((_) async => const Right(unit));
+
+      final result = await useCase(MaintenanceNotice.banner(_window));
+
+      expect(
+        result,
+        const Right<Failure, MaintenanceNotice>(MaintenanceNotice.none()),
+      );
+      verify(() => store.write(_window.key)).called(1);
+    });
+
+    test('a banner goes even when the write fails', () async {
+      when(() => store.write(any())).thenAnswer(
+        (_) async => const Left(AppUpdateStorageFailure(source: 'store')),
+      );
+
+      final result = await useCase(MaintenanceNotice.banner(_window));
+
+      expect(
+        result,
+        const Right<Failure, MaintenanceNotice>(MaintenanceNotice.none()),
+      );
+    });
+
+    test('no banner writes nothing', () async {
+      final result = await useCase(const MaintenanceNotice.none());
+
+      expect(
+        result,
+        const Right<Failure, MaintenanceNotice>(MaintenanceNotice.none()),
+      );
+      verifyNever(() => store.write(any()));
+    });
   });
 }

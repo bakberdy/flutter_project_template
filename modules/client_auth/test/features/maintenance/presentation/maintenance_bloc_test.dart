@@ -1,4 +1,5 @@
 import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_notice.dart';
+import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_status.dart';
 import 'package:client_auth/src/features/maintenance/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/features/maintenance/domain/usecases/dismiss_maintenance_banner_use_case.dart';
 import 'package:client_auth/src/features/maintenance/domain/usecases/load_maintenance_use_case.dart';
@@ -28,19 +29,28 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const LoadMaintenanceParams());
-    registerFallbackValue(_window);
-    registerFallbackValue(const NoParams());
+    registerFallbackValue(const MaintenanceNotice.none());
+    registerFallbackValue(const MaintenanceStatus());
   });
 
   setUp(() {
     load = _MockLoad();
     dismiss = _MockDismiss();
     outage = _MockOutage();
-    when(() => load.window).thenReturn(_window);
-    when(() => load(any()))
-        .thenAnswer((_) async => Right(MaintenanceNotice.banner(_window)));
-    when(() => dismiss(any())).thenAnswer((_) async => const Right(unit));
-    when(() => outage(any())).thenAnswer((_) async => const Right(true));
+    when(() => load(any())).thenAnswer(
+      (_) async => Right(
+        MaintenanceStatus(
+          notice: MaintenanceNotice.banner(_window),
+          window: _window,
+        ),
+      ),
+    );
+    when(
+      () => dismiss(any()),
+    ).thenAnswer((_) async => const Right(MaintenanceNotice.none()));
+    when(() => outage(any())).thenAnswer(
+      (_) async => Right(MaintenanceStatus(blocking: true, window: _window)),
+    );
     bloc = MaintenanceBloc(load, dismiss, outage);
   });
 
@@ -63,13 +73,13 @@ void main() {
     expect(bloc.state, const MaintenanceState());
   });
 
-  test('dismissing hides the banner and stores the window', () async {
+  test('dismissing shows the notice the use case leaves', () async {
     bloc.add(const MaintenanceEvent.started());
     await settle();
     bloc.add(const MaintenanceEvent.dismissed());
     await settle();
     expect(bloc.state.notice, const MaintenanceNotice.none());
-    verify(() => dismiss(_window)).called(1);
+    verify(() => dismiss(MaintenanceNotice.banner(_window))).called(1);
   });
 
   test('service unavailable inside a window blocks', () async {
@@ -79,11 +89,15 @@ void main() {
     expect(bloc.state.window, _window);
   });
 
-  test('service unavailable without an active window is ignored', () async {
-    when(() => outage(any())).thenAnswer((_) async => const Right(false));
+  test('service unavailable passes the status shown', () async {
+    when(() => outage(any())).thenAnswer(
+      (invocation) async =>
+          Right(invocation.positionalArguments.single as MaintenanceStatus),
+    );
     bloc.add(const MaintenanceEvent.serviceUnavailable());
     await settle();
     expect(bloc.state.blocking, isFalse);
+    verify(() => outage(const MaintenanceStatus())).called(1);
   });
 
   test('try again: still down keeps the state', () async {
@@ -92,9 +106,13 @@ void main() {
     when(() => load(any()))
         .thenAnswer((_) async => const Left(UnknownFailure(source: 't')));
     bloc.add(const MaintenanceEvent.retryRequested());
+    expect(
+      await bloc.stream.first.then((s) => s.retryButton),
+      ButtonStatus.loading,
+    );
     await settle();
     expect(bloc.state.blocking, isTrue);
-    expect(bloc.state.retrying, isFalse);
+    expect(bloc.state.retryButton, ButtonStatus.enabled);
     verify(
       () => load(
         any(
@@ -112,7 +130,7 @@ void main() {
     bloc.add(const MaintenanceEvent.serviceUnavailable());
     await settle();
     when(() => load(any()))
-        .thenAnswer((_) async => const Right(MaintenanceNotice.none()));
+        .thenAnswer((_) async => const Right(MaintenanceStatus()));
     bloc.add(const MaintenanceEvent.retryRequested());
     await settle();
     expect(bloc.state.blocking, isFalse);

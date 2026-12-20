@@ -377,7 +377,7 @@ void main() {
       bloc.add(const MaintenanceEvent.retryRequested());
       await settle();
       expect(bloc.state.blocking, isTrue);
-      expect(bloc.state.retrying, isFalse);
+      expect(bloc.state.retryButton, ButtonStatus.enabled);
     });
 
     scenario(
@@ -404,7 +404,7 @@ void main() {
           ..add(const MaintenanceEvent.retryRequested())
           ..add(const MaintenanceEvent.retryRequested());
         await settle();
-        expect(bloc.state.retrying, isTrue);
+        expect(bloc.state.retryButton, ButtonStatus.loading);
         expect(
           sl<SampleAppConfigDataSource>().behavior.calls(
             SampleAppConfigDataSource.getConfigOp,
@@ -415,7 +415,7 @@ void main() {
           SampleAppConfigDataSource.getConfigOp,
         );
         await settle();
-        expect(bloc.state.retrying, isFalse);
+        expect(bloc.state.retryButton, ButtonStatus.enabled);
       },
     );
 

@@ -51,11 +51,11 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
   }
 
   Future<void> _onDismissed(Emitter<AppUpdateState> emit) async {
-    final update = state.update;
-    if (update is! AppUpdateOptional) return;
-    // The banner goes at once; a write that fails shows it again next time.
-    emit(const AppUpdateState());
-    await _dismiss(update.latestVersion);
+    final shown = state.update;
+    final result = await _dismiss(shown);
+    result.fold((_) {}, (update) {
+      if (update != shown) emit(AppUpdateState(update: update));
+    });
   }
 
   Future<void> _onOpenStoreRequested(
@@ -63,15 +63,18 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
     Emitter<AppUpdateState> emit,
   ) async {
     final update = state.update;
-    final storeUrl = switch (update) {
-      AppUpdateOptional(:final storeUrl) => storeUrl,
-      AppUpdateMandatory(:final storeUrl) => storeUrl,
-      AppUpdateNone() => null,
-    };
-    if (update is AppUpdateNone) return;
-    final result = await _openStore(storeUrl);
+    emit(state.copyWith(updateButton: ButtonStatus.loading));
+    final result = await _openStore(update);
     // A check may have changed or cleared the notice meanwhile.
-    if (state.update != update) return;
-    emit(state.copyWith(storeFailed: result.isLeft()));
+    if (state.update != update) {
+      emit(state.copyWith(updateButton: ButtonStatus.enabled));
+      return;
+    }
+    emit(
+      state.copyWith(
+        storeFailed: result.isLeft(),
+        updateButton: ButtonStatus.enabled,
+      ),
+    );
   }
 }

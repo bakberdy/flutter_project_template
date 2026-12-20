@@ -20,7 +20,8 @@ class AppUpdateBannerHost extends StatelessWidget {
         buildWhen: (previous, current) =>
             (previous.update is AppUpdateOptional) !=
                 (current.update is AppUpdateOptional) ||
-            previous.storeFailed != current.storeFailed,
+            previous.storeFailed != current.storeFailed ||
+            previous.updateButton != current.updateButton,
         builder: (context, state) {
           final showBanner = state.update is AppUpdateOptional;
           // The same tree whether the banner shows or not, so the child
@@ -36,6 +37,7 @@ class AppUpdateBannerHost extends StatelessWidget {
                     primaryActionLabel: state.storeFailed
                         ? context.l10n.updateAndMaintenanceRetry
                         : context.l10n.appUpdateAction,
+                    primaryActionLoading: state.updateButton.isLoading,
                     onPrimaryAction: () => context.read<AppUpdateBloc>().add(
                       const AppUpdateEvent.openStoreRequested(),
                     ),

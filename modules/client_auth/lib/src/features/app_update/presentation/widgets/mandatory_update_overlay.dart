@@ -51,7 +51,8 @@ class _MandatoryUpdateOverlayState extends State<MandatoryUpdateOverlay>
         buildWhen: (previous, current) =>
             (previous.update is AppUpdateMandatory) !=
                 (current.update is AppUpdateMandatory) ||
-            previous.storeFailed != current.storeFailed,
+            previous.storeFailed != current.storeFailed ||
+            previous.updateButton != current.updateButton,
         builder: (context, state) {
           final blocking = state.update is AppUpdateMandatory;
           return Stack(
@@ -78,6 +79,7 @@ class _MandatoryUpdateOverlayState extends State<MandatoryUpdateOverlay>
                     primaryActionLabel: state.storeFailed
                         ? context.l10n.updateAndMaintenanceRetry
                         : context.l10n.appUpdateAction,
+                    primaryActionLoading: state.updateButton.isLoading,
                     onPrimaryAction: () => context.read<AppUpdateBloc>().add(
                       const AppUpdateEvent.openStoreRequested(),
                     ),

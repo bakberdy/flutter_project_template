@@ -49,7 +49,7 @@ class _MaintenanceOverlayState extends State<MaintenanceOverlay>
         buildWhen: (previous, current) =>
             previous.blocking != current.blocking ||
             previous.window != current.window ||
-            previous.retrying != current.retrying,
+            previous.retryButton != current.retryButton,
         builder: (context, state) {
           final blocking = state.blocking;
           final window = state.window;
@@ -76,7 +76,7 @@ class _MaintenanceOverlayState extends State<MaintenanceOverlay>
                     ),
                     description: context.l10n.maintenanceBlockingDescription,
                     primaryActionLabel: context.l10n.updateAndMaintenanceRetry,
-                    primaryActionLoading: state.retrying,
+                    primaryActionLoading: state.retryButton.isLoading,
                     onPrimaryAction: () => context.read<MaintenanceBloc>().add(
                       const MaintenanceEvent.retryRequested(),
                     ),

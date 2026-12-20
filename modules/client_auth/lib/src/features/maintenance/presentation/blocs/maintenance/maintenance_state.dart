@@ -11,7 +11,7 @@ sealed class MaintenanceState with _$MaintenanceState {
     /// The window last known, for the text of the blocking state.
     MaintenanceWindow? window,
 
-    /// "Try again" is running.
-    @Default(false) bool retrying,
+    /// "Try again" on the blocking state.
+    @Default(ButtonStatus.enabled) ButtonStatus retryButton,
   }) = _MaintenanceState;
 }
