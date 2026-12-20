@@ -1,0 +1,77 @@
+name: Deploy Widgetbook
+
+# Publishes the design system catalogue (`apps/widgetbook`) to GitHub Pages.
+# Start it manually:
+#   gh workflow run widgetbook-pages.yml --ref <branch>
+# GitHub Pages must use the "GitHub Actions" source (Settings > Pages).
+#
+# The catalogue is an Android and iOS app and has no `web/` folder in the
+# repository. The web runner is generated inside the CI checkout only and is
+# never committed.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: widgetbook-pages
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  build:
+    name: Build Widgetbook for the web
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter workspace once
+        uses: ./.github/actions/setup-flutter
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Generate the web runner (not committed)
+        working-directory: apps/widgetbook
+        run: flutter create --platforms web --project-name design_system_widgetbook .
+
+      - name: Build
+        working-directory: apps/widgetbook
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          set -euo pipefail
+          base_path="$(echo "${PAGES_URL}" | sed -E 's#^https?://[^/]+##')"
+          flutter build web --release \
+            --base-href "${base_path%/}/" \
+            --dart-define-from-file="${GITHUB_WORKSPACE}/config/brand/brand.production.json"
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: apps/widgetbook/build/web
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
