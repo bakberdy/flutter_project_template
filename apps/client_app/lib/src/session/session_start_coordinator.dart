@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:shared/shared.dart';
 
 /// What the app does once the user signed in or registered: the one sequence
-/// after `CoreNavigationEvent.authenticated()`.
+/// after `NavigationController.authenticated()`.
 ///
 /// - After an expired session the `SessionEndCoordinator` ends the re-sign-in
 ///   ([completeReSignIn]); nothing resumes.

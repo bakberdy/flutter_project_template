@@ -19,7 +19,7 @@ import 'package:shared/shared.dart';
 /// disposes what reacts to the user signing in, out or losing the session,
 /// and provides what screens read from the context.
 ///
-/// - It owns the [CoreNavigationBloc] and its listener, the start, end and
+/// - It owns the [NavigationController] and its listener, the start, end and
 ///   account-state coordinators, the handlers they have on
 ///   [ApiClientFactory], the account deletion handler, and the call that
 ///   tells [IncomingLinks] the user is settled.
@@ -27,8 +27,8 @@ import 'package:shared/shared.dart';
 ///   (`registerSessionObjects`): the router, the gates, the
 ///   registries. It never closes those; the container does, after this scope
 ///   is gone.
-/// - It disposes the coordinators first, then the navigation bloc. A future
-///   that was waiting then ends without touching the router or a bloc.
+/// - It disposes the coordinators first, then the navigation controller. A
+///   future that was waiting then ends without touching the router or a bloc.
 class SessionScope extends StatefulWidget {
   const SessionScope({required this.child, super.key});
 
@@ -47,7 +47,7 @@ class _SessionScopeState extends State<SessionScope> {
   final PendingTabSelection _tabSelection = sl<PendingTabSelection>();
   final PendingActionRegistry _pendingActions = sl<PendingActionRegistry>();
   final PendingIntentWriter _pendingWriter = sl<PendingIntentWriter>();
-  final CoreNavigationBloc _navigation = CoreNavigationBloc();
+  final NavigationController _navigation = NavigationController();
   late final SessionEndCoordinator _sessionEnd = sl<SessionEndCoordinator>();
   late final SessionStartCoordinator _sessionStart = SessionStartCoordinator(
     refreshUser: _refreshUser,
@@ -116,7 +116,7 @@ class _SessionScopeState extends State<SessionScope> {
     _accountState.dispose();
     _sessionStart.dispose();
     _sessionEnd.dispose();
-    unawaited(_navigation.close());
+    unawaited(_navigation.dispose());
     super.dispose();
   }
 
@@ -124,6 +124,7 @@ class _SessionScopeState extends State<SessionScope> {
   Widget build(BuildContext context) => MultiRepositoryProvider(
     providers: [
       RepositoryProvider<CurrentUserReader>.value(value: _currentUser),
+      RepositoryProvider.value(value: _navigation),
       RepositoryProvider<PendingIntentWriter>.value(value: _pendingWriter),
       RepositoryProvider<AccountDeletionHandler>.value(
         value: _accountDeletion,
@@ -134,16 +135,11 @@ class _SessionScopeState extends State<SessionScope> {
         value: sl<PhoneVerificationGate>(),
       ),
     ],
-    child: MultiBlocProvider(
-      providers: [
-        BlocProvider.value(value: _navigation),
-        BlocProvider(
-          create: (context) =>
-              context.di<CurrentUserBloc>()
-                ..add(const CurrentUserEvent.started()),
-        ),
-      ],
-      child: CoreNavigationListener(
+    child: BlocProvider(
+      create: (context) =>
+          context.di<CurrentUserBloc>()..add(const CurrentUserEvent.started()),
+      child: NavigationListener(
+        controller: _navigation,
         router: _router,
         onAuthenticated: () => unawaited(_sessionStart.onAuthenticated()),
         onLoggedOut: () => unawaited(_sessionEnd.signOut()),

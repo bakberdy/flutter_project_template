@@ -47,9 +47,7 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
     switch (state.submitStatus) {
       case SuccessStateStatus():
         // The app closes the flow once the user has loaded.
-        context.read<CoreNavigationBloc>().add(
-          const CoreNavigationEvent.authenticated(),
-        );
+        context.read<NavigationController>().authenticated();
       case ErrorStateStatus(:final failure):
         final bloc = context.read<RegistrationBloc>();
         final languageCode = Localizations.localeOf(context).languageCode;

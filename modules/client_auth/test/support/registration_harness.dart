@@ -13,6 +13,7 @@ import 'package:client_auth/src/features/registration/domain/repositories/regist
 import 'package:client_auth/src/features/registration/domain/usecases/load_registration_data_use_case.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/register_user_use_case.dart';
 import 'package:client_auth/src/features/registration/presentation/blocs/registration/registration_bloc.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:design_system/design_system.dart';
@@ -114,7 +115,8 @@ class RegistrationHarness {
   final MockLegalDocumentsRepository legalDocuments =
       MockLegalDocumentsRepository();
   final RegistrationTokenHolder tokenHolder = InMemoryRegistrationTokenHolder();
-  final CoreNavigationBloc navigation = CoreNavigationBloc();
+  final RecordingNavigationController navigation =
+      RecordingNavigationController();
 
   /// The auth paths the flow pushed, as the app router receives them.
   final List<String> openedPaths = [];
@@ -150,7 +152,7 @@ class RegistrationHarness {
       when(() => repository.register(any())).thenAnswer((_) async => result);
 
   Future<void> dispose() async {
-    await navigation.close();
+    await navigation.dispose();
     await GetIt.instance.reset();
   }
 
@@ -163,7 +165,7 @@ class RegistrationHarness {
     router = RegistrationTestRouter(openedPaths);
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      BlocProvider.value(
+      RepositoryProvider<NavigationController>.value(
         value: navigation,
         child: MaterialApp.router(
           routerConfig: router.config(

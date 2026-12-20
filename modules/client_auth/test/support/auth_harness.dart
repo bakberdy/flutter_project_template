@@ -15,6 +15,7 @@ import 'package:client_auth/src/features/sign_in_with_provider/domain/providers/
 import 'package:client_auth/src/features/sign_in_with_provider/domain/providers/google_identity_provider.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/sign_in_with_apple_use_case.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/sign_in_with_google_use_case.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:design_system/design_system.dart';
@@ -128,7 +129,8 @@ class AuthHarness {
   final RegistrationTokenHolder tokenHolder = InMemoryRegistrationTokenHolder();
   final MockAccountRestrictionHolder restrictionHolder =
       MockAccountRestrictionHolder();
-  final CoreNavigationBloc navigation = CoreNavigationBloc();
+  final RecordingNavigationController navigation =
+      RecordingNavigationController();
 
   /// The auth paths the flow pushed, as the app router receives them.
   final List<String> openedPaths = [];
@@ -148,7 +150,7 @@ class AuthHarness {
   }
 
   Future<void> dispose() async {
-    await navigation.close();
+    await navigation.dispose();
     await GetIt.instance.reset();
   }
 
@@ -167,7 +169,7 @@ class AuthHarness {
     router = AuthTestRouter(openedPaths);
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      BlocProvider.value(
+      RepositoryProvider<NavigationController>.value(
         value: navigation,
         child: MaterialApp.router(
           routerConfig: router.config(

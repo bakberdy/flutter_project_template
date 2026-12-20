@@ -49,9 +49,7 @@ class AccountDeletionScreen extends StatelessWidget {
               ? l10n.userDeletionSignOut
               : l10n.userDeletionBackToApp,
           onPrimaryAction: signedIn
-              ? () => context.read<CoreNavigationBloc>().add(
-                  const CoreNavigationEvent.loggedOut(),
-                )
+              ? () => context.read<NavigationController>().loggedOut()
               : () => Navigator.of(context).maybePop(),
         ),
       ),

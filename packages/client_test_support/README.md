@@ -90,7 +90,8 @@ final shell = await pumpClientRoutes(
 ```
 
 It provides above the router what `app.dart` provides to screens: the real
-`CurrentUserBloc` (loaded), `LocaleBloc`, `ThemeBloc`, `CoreNavigationBloc`;
+`CurrentUserBloc` (loaded), `LocaleBloc`, `ThemeBloc`, a recording
+`NavigationController`;
 `CurrentUserReader`; `PendingIntentWriter` and `AccountDeletionHandler`
 (recording); an empty `PendingActionRegistry`;
 `MainTabReselection`; the real `PhoneVerificationGate`
@@ -106,7 +107,7 @@ handle:
 | `phoneVerificationGate` | the gate screens read from the context, callable from a test |
 | `deletionsRequested` | dates the delete-account flow handed to the shell |
 | `pendingActions` | register a handler to test a resume |
-| `userBloc`, `coreNavigation`, `root`, `tabReselection` | the real bloc, the real root router (e.g. `shell.root.pushPath(...)`), the tab-reselect signal |
+| `currentUser`, `navigation`, `root`, `tabReselection` | the current user as the app sees it, the recording navigation controller (its `sent` commands), the real root router (e.g. `shell.root.pushPath(...)`), the tab-reselect signal |
 | `refreshViewer(tester)` | re-read the viewer after `env.setViewer` |
 
 **What it is not:** the real app router with its guard (the auth walls of

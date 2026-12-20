@@ -136,7 +136,7 @@ void main() {
         dueOn: DateTime(2026, 12, 27).toIso8601String(),
       ),
     ]);
-    expect(harness.navigation.state.nextCommand, isNull);
+    expect(harness.navigation.sent.firstOrNull, isNull);
   });
 
   testWidgets('a wrong code shows the attempts left and is cleared', (
@@ -220,8 +220,8 @@ void main() {
     await enterCode(tester, '000000');
 
     expect(
-      harness.navigation.state.nextCommand,
-      isA<AuthenticatedNavigationCommand>(),
+      harness.navigation.sent.firstOrNull,
+      isA<AuthenticatedCommand>(),
     );
     expect(harness.openedPaths, isEmpty);
   });
@@ -240,7 +240,7 @@ void main() {
 
     expect(harness.openedPaths, [ClientAuthPaths.signUp]);
     expect(harness.tokenHolder.current, token);
-    expect(harness.navigation.state.nextCommand, isNull);
+    expect(harness.navigation.sent.firstOrNull, isNull);
   });
 
   testWidgets('a resend limit opens the sheet; Back returns to the number', (

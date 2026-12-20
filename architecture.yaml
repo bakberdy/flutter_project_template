@@ -45,9 +45,11 @@ modules:
     features:
       app_info: []
       auth: []
+      guest_access: [main_navigation]
+      main_navigation: []
+      navigation: []
       notifications: []
       preferences: []
-      shell: []
 
   client_auth:
     path: modules/client_auth

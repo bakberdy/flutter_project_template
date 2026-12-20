@@ -83,7 +83,7 @@ void main() {
   }
 
   bool refreshedUser(PhoneVerificationHarness harness) =>
-      harness.navigation.state.nextCommand is RefreshUserNavigationCommand;
+      harness.navigation.sent.firstOrNull is RefreshUserCommand;
 
   testWidgets('a verified account passes the gate with no UI', (
     tester,

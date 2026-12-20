@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/loading_button_expectations.dart';
+import 'package:client_test_support/src/testing/recording_navigation_controller.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
@@ -110,7 +111,7 @@ class ClientTestRouter {
     required this.watchUser,
     required this.refreshUser,
     required this.viewerSession,
-    required this.coreNavigation,
+    required this.navigation,
   }) {
     root = ClientTestRootRouter(routes, this);
   }
@@ -132,9 +133,9 @@ class ClientTestRouter {
   /// The viewer the fakes answer for.
   final ClientViewerSession viewerSession;
 
-  /// The real `CoreNavigationBloc` of the shell; read its `state` to see the
-  /// commands a screen sent (authenticated, logged out, refresh user).
-  final CoreNavigationBloc coreNavigation;
+  /// The navigation controller of the shell; its `sent` commands are what a
+  /// screen asked for (authenticated, logged out, refresh user).
+  final RecordingNavigationController navigation;
 
   /// Whether navigations are recorded: false while the first screen opens.
   bool recording = false;

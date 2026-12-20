@@ -8,7 +8,7 @@ import 'package:shared/shared.dart';
 
 /// The entries of the account page: what a person can open or do with the
 /// account. Signing out asks first and hands the sign-out to the shell
-/// through the [CoreNavigationBloc] above.
+/// through the [NavigationController] above.
 class AccountEntries extends StatelessWidget {
   const AccountEntries({
     required this.onEdit,
@@ -36,9 +36,7 @@ class AccountEntries extends StatelessWidget {
       secondaryAction: DsOverlayAction(label: l10n.dismiss, value: false),
     );
     if ((accepted ?? false) && context.mounted) {
-      context.read<CoreNavigationBloc>().add(
-        const CoreNavigationEvent.loggedOut(),
-      );
+      context.read<NavigationController>().loggedOut();
     }
   }
 

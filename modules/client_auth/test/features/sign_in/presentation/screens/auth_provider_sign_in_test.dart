@@ -82,8 +82,8 @@ void main() {
 
     verify(() => harness.repository.signInWithApple(credential)).called(1);
     expect(
-      harness.navigation.state.nextCommand,
-      isA<AuthenticatedNavigationCommand>(),
+      harness.navigation.sent.firstOrNull,
+      isA<AuthenticatedCommand>(),
     );
     expect(harness.openedPaths, isEmpty);
   });
@@ -132,7 +132,7 @@ void main() {
 
     expect(harness.openedPaths, [ClientAuthPaths.signUp]);
     expect(harness.tokenHolder.current, token);
-    expect(harness.navigation.state.nextCommand, isNull);
+    expect(harness.navigation.sent.firstOrNull, isNull);
 
     // Back from the registration the buttons work again.
     await tap(tester, DsGoogleButton);
@@ -166,7 +166,7 @@ void main() {
       findsOneWidget,
     );
     verifyNever(() => harness.repository.signInWithApple(any()));
-    expect(harness.navigation.state.nextCommand, isNull);
+    expect(harness.navigation.sent.firstOrNull, isNull);
 
     await tester.enterText(
       find.descendant(

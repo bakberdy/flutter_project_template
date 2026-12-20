@@ -14,7 +14,7 @@ import 'package:design_system_widgetbook/src/base/mobile/overlays/mobile_overlay
 import 'package:design_system_widgetbook/src/base/mobile/scaffolds/scaffolds_folder.dart';
 import 'package:design_system_widgetbook/src/base/mobile/upload/mobile_upload_folder.dart';
 import 'package:design_system_widgetbook/src/product/common/account/account_folder.dart';
-import 'package:design_system_widgetbook/src/product/mobile/shell/mobile_shell_folder.dart';
+import 'package:design_system_widgetbook/src/product/mobile/main_navigation/mobile_main_navigation_folder.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 /// One component folder of the catalogue tree, mirroring the code layout:
@@ -173,11 +173,11 @@ abstract final class CatalogueTree {
     AccountFolder.families,
   );
 
-  static const CatalogueSection mobileShell = CatalogueSection(
+  static const CatalogueSection mobileMainNavigation = CatalogueSection(
     product,
     mobile,
-    MobileShellFolder.name,
-    MobileShellFolder.families,
+    MobileMainNavigationFolder.name,
+    MobileMainNavigationFolder.families,
   );
 
   /// Every component folder, in catalogue order.
@@ -198,7 +198,7 @@ abstract final class CatalogueTree {
     mobileOverlays,
     mobileUpload,
     account,
-    mobileShell,
+    mobileMainNavigation,
   ];
 
   /// The components of each `root / platform`, by name; built once.
@@ -228,7 +228,7 @@ abstract final class CatalogueTree {
         ...AccountFolder.components(),
       ],
       (product, mobile): [
-        ...MobileShellFolder.components(),
+        ...MobileMainNavigationFolder.components(),
       ],
     }.entries)
       key: indexComponents(key, components),

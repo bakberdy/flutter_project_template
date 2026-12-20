@@ -8,6 +8,7 @@ import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/src/testing/client_test_router.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/loading_button_expectations.dart';
+import 'package:client_test_support/src/testing/recording_navigation_controller.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -50,7 +51,8 @@ const List<LocalizationsDelegate<Object?>> clientTestLocalizationsDelegates = [
 /// - the `RouteEntryInputBlocker` with its gate on every navigator: a tap
 ///   while a route is entering is absorbed;
 /// - the real current user (loaded: the viewer of the `ClientFakeEnvironment`
-///   as the app sees it), `LocaleBloc`, `ThemeBloc` and `CoreNavigationBloc`;
+///   as the app sees it), `LocaleBloc`, `ThemeBloc` and a recording
+///   `NavigationController`;
 /// - `CurrentUserReader`, `PendingIntentWriter` (recording),
 ///   `AccountDeletionHandler` (recording), `PendingActionRegistry` (empty) and
 ///   `MainTabReselection`;
@@ -87,11 +89,11 @@ Future<ClientTestRouter> pumpClientRoutes(
   unawaited(refreshUser());
   final localeBloc = sl<LocaleBloc>();
   final themeBloc = sl<ThemeBloc>();
-  final coreNavigation = CoreNavigationBloc();
+  final navigation = RecordingNavigationController();
   addTearDown(() async {
     await localeBloc.close();
     await themeBloc.close();
-    await coreNavigation.close();
+    await navigation.dispose();
   });
 
   final shell = ClientTestRouter(
@@ -99,7 +101,7 @@ Future<ClientTestRouter> pumpClientRoutes(
     watchUser: sl<WatchCurrentUserUseCase>(),
     refreshUser: refreshUser,
     viewerSession: session,
-    coreNavigation: coreNavigation,
+    navigation: navigation,
   );
   addTearDown(shell.dispose);
   addTearDown(shell.tabReselection.dispose);
@@ -108,6 +110,7 @@ Future<ClientTestRouter> pumpClientRoutes(
 
   final app = MultiRepositoryProvider(
     providers: [
+      RepositoryProvider<NavigationController>.value(value: navigation),
       RepositoryProvider<CurrentUserReader>.value(
         value: sl<CurrentUserReader>(),
       ),
@@ -124,7 +127,6 @@ Future<ClientTestRouter> pumpClientRoutes(
     ],
     child: MultiBlocProvider(
       providers: [
-        BlocProvider.value(value: coreNavigation),
         // Closed with the tree, as in the app.
         BlocProvider(
           create: (_) =>

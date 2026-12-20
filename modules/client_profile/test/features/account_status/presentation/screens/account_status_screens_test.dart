@@ -45,7 +45,7 @@ class _Restricted extends StatelessWidget {
 }
 
 void main() {
-  late CoreNavigationBloc navigation;
+  late RecordingNavigationController navigation;
   late _MockStackRouter router;
   late _Source source;
   late FakeExternalLinkLauncher launcher;
@@ -59,14 +59,14 @@ void main() {
         OpenSupportContactUseCase(source, launcher),
       ),
     );
-    navigation = CoreNavigationBloc();
+    navigation = RecordingNavigationController();
     router = _MockStackRouter();
     when(() => router.pushPath<Object?>(any())).thenAnswer((_) async => null);
   });
 
   tearDown(() async {
     await sl.reset();
-    await navigation.close();
+    await navigation.dispose();
   });
 
   Future<void> pump(
@@ -78,7 +78,7 @@ void main() {
       StackRouterScope(
         controller: router,
         stateHash: 0,
-        child: BlocProvider.value(
+        child: RepositoryProvider<NavigationController>.value(
           value: navigation,
           child: MaterialApp(
             locale: locale,
@@ -185,7 +185,7 @@ void main() {
       await tester.tap(find.text('Sign out'));
       await tester.pump();
 
-      expect(navigation.state.nextCommand, isA<LoggedOutNavigationCommand>());
+      expect(navigation.sent.firstOrNull, isA<LoggedOutCommand>());
     });
 
     testWidgets('Check again refreshes the user', (tester) async {
@@ -197,7 +197,7 @@ void main() {
       await tester.tap(find.text('Check again'));
       await tester.pump();
 
-      expect(navigation.state.nextCommand, isA<RefreshUserNavigationCommand>());
+      expect(navigation.sent.firstOrNull, isA<RefreshUserCommand>());
     });
 
     testWidgets('a past end date shows no date', (tester) async {
@@ -333,7 +333,7 @@ void main() {
       await tester.tap(find.text('Sign out'));
       await tester.pump();
 
-      expect(navigation.state.nextCommand, isA<LoggedOutNavigationCommand>());
+      expect(navigation.sent.firstOrNull, isA<LoggedOutCommand>());
     });
 
     testWidgets('a pending deletion without a date shows no date', (

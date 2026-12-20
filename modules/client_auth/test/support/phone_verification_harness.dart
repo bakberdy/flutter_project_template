@@ -11,6 +11,7 @@ import 'package:client_auth/src/features/phone_verification/domain/usecases/requ
 import 'package:client_auth/src/features/phone_verification/domain/usecases/verify_phone_use_case.dart';
 import 'package:client_auth/src/features/phone_verification/presentation/blocs/phone_verification_code/phone_verification_code_bloc.dart';
 import 'package:client_auth/src/features/phone_verification/presentation/blocs/phone_verification_phone/phone_verification_phone_bloc.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,7 +78,8 @@ class PhoneVerificationHarness {
 
   final MockPhoneVerificationRepository repository =
       MockPhoneVerificationRepository();
-  final CoreNavigationBloc navigation = CoreNavigationBloc();
+  final RecordingNavigationController navigation =
+      RecordingNavigationController();
   final List<String> openedPaths = [];
   late final ClientPhoneVerificationGate gate;
   late PhoneVerificationTestRouter router;
@@ -91,7 +93,7 @@ class PhoneVerificationHarness {
   }
 
   Future<void> dispose() async {
-    await navigation.close();
+    await navigation.dispose();
     await GetIt.instance.reset();
   }
 
@@ -103,7 +105,7 @@ class PhoneVerificationHarness {
     router = PhoneVerificationTestRouter();
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      BlocProvider.value(
+      RepositoryProvider<NavigationController>.value(
         value: navigation,
         child: MaterialApp.router(
           routerConfig: router.config(),

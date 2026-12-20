@@ -23,7 +23,7 @@ Line numbers below refer to the audited revision.
 | Decisions | Done: each takes its recommendation and is written into `AGENTS.md` |
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
-| WP2 | `profile_tab` is a feature; `client_preferences`, `client_notifications` and `client_auth` are split, except one provider use case; `client_profile` has `support_contact`, `current_user` and `log_out` split (D1 done); `shared` is open |
+| WP2 | `profile_tab` is a feature; `client_preferences`, `client_notifications` and `client_auth` are split, except one provider use case; `client_profile` has `support_contact`, `current_user` and `log_out` split (D1 done); `shared` is split (D2 done) |
 | WP3 | Both Cubits are Blocs; the rest is open |
 | WP4 to WP8 | Open |
 
@@ -170,7 +170,7 @@ no longer provides the Bloc.
 
 | Today | Target features | Depends on |
 | --- | --- | --- |
-| `shell` (navigation Bloc and listener, guest and registration walls, bottom navigation, pending action and intent contracts) | `navigation` (see D2), `guest_access` (walls, pending action and intent contracts), `main_navigation` (bottom navigation, tab reselection) | — |
+| `shell` (navigation Bloc and listener, guest and registration walls, bottom navigation, pending action and intent contracts) | Done: `navigation` (see D2), `guest_access` (walls, pending action and intent contracts), `main_navigation` (bottom navigation, tab reselection) | `guest_access`: `main_navigation` |
 | `app_info`, `auth`, `notifications`, `preferences` | unchanged | — |
 
 For every edge in these tables, the feature depended on gets the layer files
@@ -223,7 +223,7 @@ Per Bloc (paths shortened to module/feature):
 | `ProfileEditorBloc` | `UpdateProfileDraftUseCase(saved, name)` returns `FieldState`, `dirty` and the save status (moves the `dirty` getter and the screen's L82 rule); `ButtonStatus saveButton`, `retryButton` |
 | `ProfilePhotosBloc` | `ChangePhotoUseCase` and `RemovePhotoUseCase` return a `PhotoOutcome` (L62-73, L83); `ButtonStatus changeButton`, `removeButton`; `StateStatus` |
 | `SessionsBloc` | `RevokeSessionUseCase` returns the remaining list and whether this device was signed out; `RevokeOtherSessionsUseCase` reloads after a partial failure itself (removes the second call at L105); `GetSessionsUseCase` returns `{current, others}`; remove the `others` and `busy` getters; one `ButtonStatus` per row and `revokeOthersButton` |
-| `CoreNavigationBloc` | Per D2 |
+| `CoreNavigationBloc` | Done per D2: `NavigationController` (`navigation/domain/contracts`) passes `NavigationCommand`s (paths, pop, authenticated, logged out, refresh user) to the app's `NavigationListener`. The route-object commands, the stack copy and the deep-link command had no caller in the app and are gone. |
 
 **Done when:** no Cubit is left, the new Bloc lint passes, and every Bloc test checks the `ButtonStatus` of each button.
 
@@ -272,7 +272,7 @@ WP3 defines it.
 
 - **App router paths.** `client_app_router.dart:43-75` has literal paths (`'/'`, `'splash'`, `'home'`, `''`, `'notifications'`, `'profile'`, `'editor'`). Move them to an app path class; read `'profile'` and `'editor'` from the existing `ClientProfileNavigationPaths`. The `'showBottomNav'` meta key (router :57-73 and `bottom_nav_visibility_observer.dart:28`) becomes one constant.
 - **Cross-module paths.** The app opens `client_profile` pages with route objects: `client_root_route_resolver.dart:28-49` (with an `AccountRestriction` entity) and `root_navigation_screen.dart:60-61` (`DeletionNoticeRoute.name`). Switch to paths with primitive arguments, or keep the declarative root stack under the D2 decision.
-- **`CoreNavigationEvent`** takes `PageRouteInfo` (`core_navigation_event.dart`, `core_navigation_listener.dart:49`); per D2 it takes paths.
+- Done: **`CoreNavigationEvent`** took `PageRouteInfo`; its replacement, `NavigationController`, takes paths only (D2).
 - **`settings_screen.dart:78, 81`** pushes route objects although `ClientPreferencesPaths.locale` and `.appearance` exist: use the paths.
 - **Imperative `MaterialPageRoute`** in `profile_photos_host.dart:76-84` and `ui_failure_handler_mixin.dart:81-99`: give the pages a route and a path. `debug_overlay.dart` is a developer tool and may stay.
 - **In-module route objects with entities** in `client_auth` (D5): keep or change according to the decision.

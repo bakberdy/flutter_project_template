@@ -259,8 +259,8 @@ void main() {
 
       verify(() => harness.repository.register(any())).called(1);
       expect(
-        harness.navigation.state.nextCommand,
-        isA<AuthenticatedNavigationCommand>(),
+        harness.navigation.sent.firstOrNull,
+        isA<AuthenticatedCommand>(),
       );
     });
 
@@ -341,7 +341,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.byType(RegistrationProfileScreen), findsOneWidget);
-        expect(harness.navigation.state.nextCommand, isNull);
+        expect(harness.navigation.sent.firstOrNull, isNull);
       });
     }
 
