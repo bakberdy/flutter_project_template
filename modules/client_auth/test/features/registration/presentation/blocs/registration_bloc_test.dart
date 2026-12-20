@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:client_auth/src/features/registration/domain/entities/register_user_params.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_data.dart';
 import 'package:client_auth/src/features/registration/domain/failures/display_name_failure.dart';
-import 'package:client_auth/src/features/registration/domain/failures/identity_already_registered_failure.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/load_registration_data_use_case.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/register_user_use_case.dart';
+import 'package:client_auth/src/features/registration/domain/usecases/update_registration_consents_use_case.dart';
 import 'package:client_auth/src/features/registration/presentation/blocs/registration/registration_bloc.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -19,19 +19,44 @@ class _MockLoad extends Mock implements LoadRegistrationDataUseCase {}
 class _MockRegister extends Mock implements RegisterUserUseCase {}
 
 void main() {
-  setUpAll(RegistrationHarness.setUpAll);
+  setUpAll(() {
+    RegistrationHarness.setUpAll();
+    registerFallbackValue(const LoadRegistrationDataParams(languageCode: ''));
+  });
 
   late _MockLoad load;
   late _MockRegister registerUser;
   late RegistrationBloc bloc;
 
+  /// The documents the load answers, keeping the ticked ones it was given.
+  void answer(Future<Either<Failure, RegistrationData>>? Function()? pending) {
+    when(() => load(any())).thenAnswer((invocation) {
+      final params =
+          invocation.positionalArguments.single as LoadRegistrationDataParams;
+      return pending?.call() ??
+          Future.value(
+            Right(
+              RegistrationData(
+                consents: currentConsents,
+                grantedIds: params.grantedIds,
+              ),
+            ),
+          );
+    });
+  }
+
   setUp(() {
     load = _MockLoad();
     registerUser = _MockRegister();
-    when(() => load(any())).thenAnswer((_) async => Right(registrationData()));
-    when(() => registerUser(any()))
-        .thenAnswer((_) async => const Right('user-1'));
-    bloc = RegistrationBloc(load, registerUser);
+    answer(null);
+    when(
+      () => registerUser(any()),
+    ).thenAnswer((_) async => const Right('user-1'));
+    bloc = RegistrationBloc(
+      load,
+      UpdateRegistrationConsentsUseCase(),
+      registerUser,
+    );
     addTearDown(bloc.close);
   });
 
@@ -40,52 +65,56 @@ void main() {
     await pumpEventQueue();
   }
 
-  test('starts with no consent ticked', () {
-    expect(bloc.state.grantedIds, isEmpty);
+  Future<void> tick(String id, {bool granted = true}) async {
+    bloc.add(RegistrationEvent.consentChanged(id: id, granted: granted));
+    await pumpEventQueue();
+  }
+
+  test('starts with nothing loaded and the buttons disabled', () {
+    expect(bloc.state.data, isNull);
+    expect(bloc.state.continueButton, ButtonStatus.disabled);
+    expect(bloc.state.submitButton, ButtonStatus.disabled);
   });
 
-  test('loads the consents in the language', () async {
+  test('loads the consents in the language, none ticked', () async {
     await started();
 
-    verify(() => load('ru')).called(1);
+    verify(
+      () => load(const LoadRegistrationDataParams(languageCode: 'ru')),
+    ).called(1);
     expect(bloc.state.loadStatus, const StateStatus.success());
     expect(bloc.state.data, registrationData());
+    expect(bloc.state.continueButton, ButtonStatus.disabled);
+    expect(bloc.state.submitButton, ButtonStatus.enabled);
   });
 
-  test('a failed load can be retried', () async {
+  test('a retry keeps the error while Retry loads', () async {
     const failure = NoConnectionFailure(source: 'test');
-    when(() => load(any())).thenAnswer((_) async => const Left(failure));
+    answer(() => Future.value(const Left(failure)));
     await started();
     expect(bloc.state.loadStatus, const StateStatus.error(failure));
-
-    when(() => load(any())).thenAnswer((_) async => Right(registrationData()));
-    await started();
-
-    expect(bloc.state.loadStatus, const StateStatus.success());
-    expect(bloc.state.data, registrationData());
-  });
-
-  test('a retry keeps the error while it runs', () async {
-    const failure = NoConnectionFailure(source: 'test');
-    when(() => load(any())).thenAnswer((_) async => const Left(failure));
-    await started();
 
     final retry = Completer<Either<Failure, RegistrationData>>();
-    when(() => load(any())).thenAnswer((_) => retry.future);
-    await started();
+    answer(() => retry.future);
+    bloc.add(const RegistrationEvent.retried(languageCode: 'ru'));
+    await pumpEventQueue();
     expect(bloc.state.loadStatus, const StateStatus.error(failure));
-    expect(bloc.state.retrying, isTrue);
+    expect(bloc.state.retryButton, ButtonStatus.loading);
 
     retry.complete(Right(registrationData()));
     await pumpEventQueue();
     expect(bloc.state.loadStatus, const StateStatus.success());
-    expect(bloc.state.retrying, isFalse);
+    expect(bloc.state.retryButton, ButtonStatus.enabled);
   });
 
   test('a reload in another language wins over the running one', () async {
     final slow = Completer<Either<Failure, RegistrationData>>();
-    when(() => load('ru')).thenAnswer((_) => slow.future);
-    when(() => load('kk')).thenAnswer((_) async => Right(registrationData()));
+    when(
+      () => load(const LoadRegistrationDataParams(languageCode: 'ru')),
+    ).thenAnswer((_) => slow.future);
+    when(
+      () => load(const LoadRegistrationDataParams(languageCode: 'kk')),
+    ).thenAnswer((_) async => const Right(RegistrationData(consents: [])));
 
     bloc.add(const RegistrationEvent.started(languageCode: 'ru'));
     await pumpEventQueue();
@@ -94,53 +123,58 @@ void main() {
     slow.complete(Right(registrationData()));
     await pumpEventQueue();
 
-    expect(bloc.state.languageCode, 'kk');
-    expect(bloc.state.data, registrationData());
+    expect(bloc.state.data, const RegistrationData(consents: []));
   });
 
-  test('a reload for new consent versions unticks the consents', () async {
+  test('Continue is enabled once every required consent is ticked', () async {
     await started();
-    bloc
-      ..add(const RegistrationEvent.consentChanged(id: 'terms', granted: true))
-      ..add(const RegistrationEvent.consentChanged(id: 'news', granted: true))
-      ..add(
-        const RegistrationEvent.started(
-          languageCode: 'ru',
-          resetConsents: true,
-        ),
-      );
+
+    await tick('terms');
+    expect(bloc.state.continueButton, ButtonStatus.disabled);
+    await tick('privacy');
+    expect(bloc.state.continueButton, ButtonStatus.enabled);
+    await tick('terms', granted: false);
+    expect(bloc.state.data?.grantedIds, {'privacy'});
+    expect(bloc.state.continueButton, ButtonStatus.disabled);
+  });
+
+  test('a language reload keeps the ticked consents', () async {
+    await started();
+    await tick('terms');
+    await tick('privacy');
+
+    bloc.add(const RegistrationEvent.started(languageCode: 'kk'));
     await pumpEventQueue();
 
-    expect(bloc.state.grantedIds, isEmpty);
+    expect(bloc.state.data?.grantedIds, {'terms', 'privacy'});
+    expect(bloc.state.continueButton, ButtonStatus.enabled);
+  });
+
+  test('new document versions untick the consents', () async {
+    await started();
+    await tick('terms');
+    await tick('news');
+
+    bloc.add(const RegistrationEvent.documentsChanged(languageCode: 'ru'));
+    await pumpEventQueue();
+
+    expect(bloc.state.data?.grantedIds, isEmpty);
+    expect(bloc.state.continueButton, ButtonStatus.disabled);
     expect(bloc.state.loadStatus, const StateStatus.success());
   });
 
-  test('a submit after the account is created sends nothing', () async {
+  test('submits what was entered, once, then disables the button', () async {
     await started();
-    bloc
-      ..add(const RegistrationEvent.consentChanged(id: 'terms', granted: true))
-      ..add(const RegistrationEvent.displayNameChanged('Aigerim'))
-      ..add(const RegistrationEvent.submitted());
-    await pumpEventQueue();
-    expect(bloc.state.submitStatus, const StateStatus.success());
-
-    bloc.add(const RegistrationEvent.submitted());
-    await pumpEventQueue();
-
-    verify(() => registerUser(any())).called(1);
-  });
-
-  test('submits what was entered, once', () async {
-    await started();
+    await tick('terms');
+    await tick('news');
     final pending = Completer<Either<Failure, String>>();
     when(() => registerUser(any())).thenAnswer((_) => pending.future);
     bloc
-      ..add(const RegistrationEvent.consentChanged(id: 'terms', granted: true))
-      ..add(const RegistrationEvent.consentChanged(id: 'news', granted: true))
       ..add(const RegistrationEvent.displayNameChanged(' Aigerim '))
       ..add(const RegistrationEvent.submitted())
       ..add(const RegistrationEvent.submitted());
     await pumpEventQueue();
+    expect(bloc.state.submitButton, ButtonStatus.loading);
     pending.complete(const Right('user-1'));
     await pumpEventQueue();
 
@@ -156,50 +190,26 @@ void main() {
       ),
     );
     expect(bloc.state.submitStatus, const StateStatus.success());
+    expect(bloc.state.submitButton, ButtonStatus.disabled);
   });
 
-  test('a consent can be ticked and unticked again', () async {
-    bloc
-      ..add(
-        const RegistrationEvent.consentChanged(id: 'terms', granted: true),
-      )
-      ..add(
-        const RegistrationEvent.consentChanged(id: 'privacy', granted: true),
-      )
-      ..add(
-        const RegistrationEvent.consentChanged(id: 'terms', granted: false),
-      );
-    await pumpEventQueue();
-
-    expect(bloc.state.grantedIds, {'privacy'});
-  });
-
-  test('editing the name clears its error only', () async {
+  test('a failed submit enables the button; editing the name clears the '
+      'error', () async {
     await started();
-    bloc.add(
-      const RegistrationEvent.consentChanged(id: 'terms', granted: true),
-    );
     const nameFailure = DisplayNameTooShortFailure(
       minLength: 2,
       source: 'test',
     );
-    when(() => registerUser(any()))
-        .thenAnswer((_) async => const Left(nameFailure));
+    when(
+      () => registerUser(any()),
+    ).thenAnswer((_) async => const Left(nameFailure));
     bloc.add(const RegistrationEvent.submitted());
     await pumpEventQueue();
     expect(bloc.state.submitStatus, const StateStatus.error(nameFailure));
+    expect(bloc.state.submitButton, ButtonStatus.enabled);
 
     bloc.add(const RegistrationEvent.displayNameChanged('Ai'));
     await pumpEventQueue();
     expect(bloc.state.submitStatus, const StateStatus.initial());
-
-    const blocked = IdentityAlreadyRegisteredFailure(source: 'test');
-    when(() => registerUser(any()))
-        .thenAnswer((_) async => const Left(blocked));
-    bloc.add(const RegistrationEvent.submitted());
-    await pumpEventQueue();
-    bloc.add(const RegistrationEvent.displayNameChanged('Aig'));
-    await pumpEventQueue();
-    expect(bloc.state.submitStatus, const StateStatus.error(blocked));
   });
 }

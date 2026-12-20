@@ -36,7 +36,7 @@ class RegistrationConsentsScreen extends StatelessWidget {
         if (data != null) {
           return _ConsentsStep(
             data: data,
-            grantedIds: state.grantedIds,
+            continueButton: state.continueButton,
             onClose: close,
           );
         }
@@ -45,7 +45,7 @@ class RegistrationConsentsScreen extends StatelessWidget {
             ErrorStateStatus(:final failure) => failure,
             _ => null,
           },
-          retrying: state.retrying,
+          retrying: state.retryButton.isLoading,
           onClose: close,
         );
       },
@@ -56,12 +56,12 @@ class RegistrationConsentsScreen extends StatelessWidget {
 class _ConsentsStep extends StatelessWidget {
   const _ConsentsStep({
     required this.data,
-    required this.grantedIds,
+    required this.continueButton,
     required this.onClose,
   });
 
   final RegistrationData data;
-  final Set<String> grantedIds;
+  final ButtonStatus continueButton;
   final VoidCallback? onClose;
 
   @override
@@ -75,7 +75,7 @@ class _ConsentsStep extends StatelessWidget {
       onBack: onClose,
       action: DsButton(
         label: l10n.registrationContinue,
-        onPressed: data.requiredGranted(grantedIds)
+        onPressed: continueButton.isEnabled
             ? () => unawaited(
                 // Navigate, not push: a double tap opens it once.
                 context.router.navigate(const RegistrationProfileRoute()),
@@ -89,7 +89,7 @@ class _ConsentsStep extends StatelessWidget {
             spacing: DsSpacing.spacing8,
             children: [
               DsCheckbox(
-                selection: grantedIds.contains(consent.id)
+                selection: data.grantedIds.contains(consent.id)
                     ? DsCheckboxSelection.checked
                     : DsCheckboxSelection.unchecked,
                 label: consent.title,
@@ -159,7 +159,7 @@ class _RegistrationLoadState extends StatelessWidget {
                 primaryActionLabel: l10n.registrationRetry,
                 primaryActionLoading: retrying,
                 onPrimaryAction: () => context.read<RegistrationBloc>().add(
-                  RegistrationEvent.started(
+                  RegistrationEvent.retried(
                     languageCode: Localizations.localeOf(context).languageCode,
                   ),
                 ),

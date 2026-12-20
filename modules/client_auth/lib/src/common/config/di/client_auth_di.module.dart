@@ -110,6 +110,8 @@ import 'package:client_auth/src/features/registration/domain/usecases/load_regis
     as _i165;
 import 'package:client_auth/src/features/registration/domain/usecases/register_user_use_case.dart'
     as _i207;
+import 'package:client_auth/src/features/registration/domain/usecases/update_registration_consents_use_case.dart'
+    as _i103;
 import 'package:client_auth/src/features/registration/presentation/blocs/registration/registration_bloc.dart'
     as _i261;
 import 'package:client_auth/src/features/sign_in/presentation/blocs/auth_phone/auth_phone_bloc.dart'
@@ -148,6 +150,9 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i794.GoogleClientIds>(() => _i794.GoogleClientIds.fromEnv());
     gh.singleton<_i959.AppleIdentityProvider>(
       () => identityProviderModule.appleIdentityProvider(),
+    );
+    gh.lazySingleton<_i103.UpdateRegistrationConsentsUseCase>(
+      () => _i103.UpdateRegistrationConsentsUseCase(),
     );
     gh.singleton<_i811.RegistrationTokenHolder>(
       () => _i1073.InMemoryRegistrationTokenHolder(),
@@ -302,6 +307,13 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i250.VerifyPhoneUseCase>(
       () => _i250.VerifyPhoneUseCase(gh<_i712.PhoneVerificationRepository>()),
     );
+    gh.factory<_i261.RegistrationBloc>(
+      () => _i261.RegistrationBloc(
+        gh<_i165.LoadRegistrationDataUseCase>(),
+        gh<_i103.UpdateRegistrationConsentsUseCase>(),
+        gh<_i207.RegisterUserUseCase>(),
+      ),
+    );
     gh.lazySingleton<_i754.SignInWithProviderUseCase>(
       () => _i754.SignInWithProviderUseCase(
         gh<_i959.AppleIdentityProvider>(),
@@ -363,12 +375,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i419.RequestPhoneVerificationCodeUseCase>(),
         phone,
         request,
-      ),
-    );
-    gh.factory<_i261.RegistrationBloc>(
-      () => _i261.RegistrationBloc(
-        gh<_i165.LoadRegistrationDataUseCase>(),
-        gh<_i207.RegisterUserUseCase>(),
       ),
     );
     gh.factory<_i814.AuthProviderBloc>(

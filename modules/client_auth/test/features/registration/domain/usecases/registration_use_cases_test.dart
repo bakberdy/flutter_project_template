@@ -8,6 +8,7 @@ import 'package:client_auth/src/features/registration/domain/failures/registrati
 import 'package:client_auth/src/features/registration/domain/failures/registration_token_invalid_failure.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/load_registration_data_use_case.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/register_user_use_case.dart';
+import 'package:client_auth/src/features/registration/domain/usecases/update_registration_consents_use_case.dart';
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -35,7 +36,9 @@ void main() {
     });
 
     test('loads the consents in the language', () async {
-      final result = await LoadRegistrationDataUseCase(legalDocuments)('kk');
+      final result = await LoadRegistrationDataUseCase(
+        legalDocuments,
+      )(const LoadRegistrationDataParams(languageCode: 'kk'));
 
       expect(result, Right<Failure, Object>(registrationData()));
     });
@@ -45,9 +48,60 @@ void main() {
       when(() => legalDocuments.currentConsents(languageCode: 'kk'))
           .thenAnswer((_) async => const Left(failure));
 
-      final result = await LoadRegistrationDataUseCase(legalDocuments)('kk');
+      final result = await LoadRegistrationDataUseCase(
+        legalDocuments,
+      )(const LoadRegistrationDataParams(languageCode: 'kk'));
 
       expect(_failure(result), failure);
+    });
+  });
+
+  test(
+    'a load keeps the ticked consents the documents still ask for',
+    () async {
+      final legalDocuments = MockLegalDocumentsRepository();
+      when(
+        () => legalDocuments.currentConsents(languageCode: 'kk'),
+      ).thenAnswer((_) async => const Right(currentConsents));
+
+      final result = await LoadRegistrationDataUseCase(legalDocuments)(
+        const LoadRegistrationDataParams(
+          languageCode: 'kk',
+          grantedIds: {'terms', 'gone'},
+        ),
+      );
+
+      expect(result.getOrElse(() => throw StateError('failed')).grantedIds, {
+        'terms',
+      });
+    },
+  );
+
+  group('UpdateRegistrationConsentsUseCase', () {
+    final update = UpdateRegistrationConsentsUseCase();
+
+    test('ticks and unticks a consent', () {
+      final ticked = update(
+        data: registrationData(),
+        id: 'terms',
+        granted: true,
+      );
+      expect(ticked.grantedIds, {'terms'});
+      expect(ticked.requiredGranted, isFalse);
+
+      final both = update(data: ticked, id: 'privacy', granted: true);
+      expect(both.requiredGranted, isTrue);
+
+      expect(update(data: both, id: 'terms', granted: false).grantedIds, {
+        'privacy',
+      });
+    });
+
+    test('an id the documents do not ask for changes nothing', () {
+      expect(
+        update(data: registrationData(), id: 'gone', granted: true),
+        registrationData(),
+      );
     });
   });
 

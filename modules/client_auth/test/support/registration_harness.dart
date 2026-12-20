@@ -12,6 +12,7 @@ import 'package:client_auth/src/features/registration/domain/repositories/legal_
 import 'package:client_auth/src/features/registration/domain/repositories/registration_repository.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/load_registration_data_use_case.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/register_user_use_case.dart';
+import 'package:client_auth/src/features/registration/domain/usecases/update_registration_consents_use_case.dart';
 import 'package:client_auth/src/features/registration/presentation/blocs/registration/registration_bloc.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
@@ -104,6 +105,7 @@ class RegistrationHarness {
     GetIt.instance.registerFactory<RegistrationBloc>(
       () => RegistrationBloc(
         LoadRegistrationDataUseCase(legalDocuments),
+        UpdateRegistrationConsentsUseCase(),
         RegisterUserUseCase(repository, tokenHolder),
       ),
     );

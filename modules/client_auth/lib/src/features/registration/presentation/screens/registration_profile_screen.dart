@@ -67,10 +67,7 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
           case DocumentVersionNotCurrentFailure():
             _showError(context, failure);
             bloc.add(
-              RegistrationEvent.started(
-                languageCode: languageCode,
-                resetConsents: true,
-              ),
+              RegistrationEvent.documentsChanged(languageCode: languageCode),
             );
             context.router.popUntilRoot();
           default:
@@ -97,8 +94,7 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
           previous.submitStatus != current.submitStatus,
       listener: _onSubmitChanged,
       builder: (context, state) {
-        final data = state.data;
-        final submitting = state.submitStatus.isLoading;
+        final submitButton = state.submitButton;
         final nameError = switch (state.submitStatus) {
           ErrorStateStatus(:final failure) => failure.displayNameMessage(
             context,
@@ -112,13 +108,13 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
           description: l10n.registrationProfileDescription,
           action: DsButton(
             label: l10n.registrationSubmit,
-            loading: submitting,
-            onPressed: data == null ? null : _submit,
+            loading: submitButton.isLoading,
+            onPressed: submitButton.isEnabled ? _submit : null,
           ),
           children: [
             DsFormScope(
               key: _form,
-              onSubmit: data == null || submitting ? null : _submit,
+              onSubmit: submitButton.isEnabled ? _submit : null,
               child: DsTextField(
                 label: l10n.registrationNameLabel,
                 controller: _name,
