@@ -6,6 +6,10 @@
 
 import 'dart:async' as _i687;
 
+import 'package:client_profile/src/common/data/datasources/user_profile_remote_data_source.dart'
+    as _i126;
+import 'package:client_profile/src/common/data/repositories/user_profile_repository_impl.dart'
+    as _i948;
 import 'package:client_profile/src/common/data/services/device_local_account_data.dart'
     as _i702;
 import 'package:client_profile/src/common/data/services/env_support_contact_source.dart'
@@ -13,7 +17,7 @@ import 'package:client_profile/src/common/data/services/env_support_contact_sour
 import 'package:client_profile/src/common/data/services/local_data_export_id_store.dart'
     as _i324;
 import 'package:client_profile/src/common/data/services/url_launcher_external_link_launcher.dart'
-    as _i948;
+    as _i949;
 import 'package:client_profile/src/common/domain/data_export_id_store.dart'
     as _i529;
 import 'package:client_profile/src/common/domain/external_link_launcher.dart'
@@ -22,9 +26,29 @@ import 'package:client_profile/src/common/domain/local_account_data.dart'
     as _i848;
 import 'package:client_profile/src/common/domain/own_profile_changes.dart'
     as _i122;
+import 'package:client_profile/src/common/domain/repositories/user_profile_repository.dart'
+    as _i579;
 import 'package:client_profile/src/common/domain/support_contact.dart' as _i51;
 import 'package:client_profile/src/features/account_status/data/storage/in_memory_account_restriction_holder.dart'
     as _i82;
+import 'package:client_profile/src/features/current_user/data/readers/holder_current_user_reader.dart'
+    as _i507;
+import 'package:client_profile/src/features/current_user/data/storage/in_memory_current_user_holder.dart'
+    as _i145;
+import 'package:client_profile/src/features/current_user/domain/contracts/current_user_holder.dart'
+    as _i786;
+import 'package:client_profile/src/features/current_user/domain/current_user_domain.dart'
+    as _i824;
+import 'package:client_profile/src/features/current_user/domain/usecases/clear_current_user_use_case.dart'
+    as _i922;
+import 'package:client_profile/src/features/current_user/domain/usecases/get_current_user_use_case.dart'
+    as _i694;
+import 'package:client_profile/src/features/current_user/domain/usecases/refresh_current_user_use_case.dart'
+    as _i10;
+import 'package:client_profile/src/features/current_user/domain/usecases/watch_current_user_use_case.dart'
+    as _i393;
+import 'package:client_profile/src/features/current_user/presentation/blocs/current_user/current_user_bloc.dart'
+    as _i907;
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart'
     as _i140;
 import 'package:client_profile/src/features/data_export/data/repositories/data_export_repository_impl.dart'
@@ -53,6 +77,10 @@ import 'package:client_profile/src/features/delete_account/domain/usecases/submi
     as _i981;
 import 'package:client_profile/src/features/delete_account/presentation/blocs/delete_account/delete_account_bloc.dart'
     as _i690;
+import 'package:client_profile/src/features/log_out/data/di/sign_out_hooks_module.dart'
+    as _i245;
+import 'package:client_profile/src/features/log_out/domain/usecases/log_out_use_case.dart'
+    as _i63;
 import 'package:client_profile/src/features/own_profile/data/datasources/own_profile_remote_data_source.dart'
     as _i270;
 import 'package:client_profile/src/features/own_profile/data/repositories/own_profile_repository_impl.dart'
@@ -63,20 +91,6 @@ import 'package:client_profile/src/features/own_profile/domain/usecases/get_own_
     as _i897;
 import 'package:client_profile/src/features/own_profile/presentation/blocs/own_profile/own_profile_bloc.dart'
     as _i707;
-import 'package:client_profile/src/features/profile/data/datasources/user_profile_remote_data_source.dart'
-    as _i694;
-import 'package:client_profile/src/features/profile/data/di/sign_out_hooks_module.dart'
-    as _i347;
-import 'package:client_profile/src/features/profile/data/repositories/user_profile_repository_impl.dart'
-    as _i328;
-import 'package:client_profile/src/features/profile/domain/repositories/user_profile_repository.dart'
-    as _i569;
-import 'package:client_profile/src/features/profile/domain/usecases/get_current_user_use_case.dart'
-    as _i225;
-import 'package:client_profile/src/features/profile/domain/usecases/log_out_use_case.dart'
-    as _i527;
-import 'package:client_profile/src/features/profile/presentation/blocs/user/user_bloc.dart'
-    as _i100;
 import 'package:client_profile/src/features/profile_editor/data/datasources/profile_editor_remote_data_source.dart'
     as _i262;
 import 'package:client_profile/src/features/profile_editor/data/repositories/profile_editor_repository_impl.dart'
@@ -153,6 +167,10 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i632.PhotoSelector>(
       () => const _i503.ImagePickerPhotoSelector(),
     );
+    gh.lazySingleton<_i786.CurrentUserHolder>(
+      () => _i145.InMemoryCurrentUserHolder(),
+      dispose: (i) => i.dispose(),
+    );
     gh.singleton<_i632.ProfilePhotosRepository>(
       () => _i99.ProfilePhotosRepositoryImpl(
         gh<_i372.ProfilePhotosRemoteDataSource>(),
@@ -161,8 +179,14 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i529.DataExportIdStore>(
       () => _i324.LocalDataExportIdStore(gh<_i494.LocalStorage>()),
     );
+    gh.singleton<_i579.UserProfileRepository>(
+      () => _i948.UserProfileRepositoryImpl(
+        gh<_i126.UserProfileRemoteDataSource>(),
+        gh<_i494.TokenStorage>(),
+      ),
+    );
     gh.singleton<_i953.ExternalLinkLauncher>(
-      () => const _i948.UrlLauncherExternalLinkLauncher(),
+      () => const _i949.UrlLauncherExternalLinkLauncher(),
     );
     gh.singleton<_i51.SupportContactSource>(
       () => const _i176.EnvSupportContactSource(),
@@ -176,6 +200,9 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i811.AccountRestrictionHolder>(),
         gh<_i529.DataExportIdStore>(),
       ),
+    );
+    gh.lazySingleton<_i393.WatchCurrentUserUseCase>(
+      () => _i393.WatchCurrentUserUseCase(gh<_i786.CurrentUserHolder>()),
     );
     gh.lazySingleton<_i116.OpenAppSettingsUseCase>(
       () => _i116.OpenAppSettingsUseCase(gh<_i632.AppSettingsOpener>()),
@@ -206,6 +233,9 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.factory<_i505.UserProfileBloc>(
       () => _i505.UserProfileBloc(gh<_i811.GetAppInfoUseCase>()),
     );
+    gh.lazySingleton<_i811.CurrentUserReader>(
+      () => _i507.HolderCurrentUserReader(gh<_i786.CurrentUserHolder>()),
+    );
     gh.singleton<_i363.ProfileEditorRepository>(
       () => _i365.ProfileEditorRepositoryImpl(
         gh<_i262.ProfileEditorRemoteDataSource>(),
@@ -218,12 +248,6 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     );
     gh.lazySingleton<_i897.GetOwnProfileUseCase>(
       () => _i897.GetOwnProfileUseCase(gh<_i525.OwnProfileRepository>()),
-    );
-    gh.singleton<_i569.UserProfileRepository>(
-      () => _i328.UserProfileRepositoryImpl(
-        gh<_i694.UserProfileRemoteDataSource>(),
-        gh<_i494.TokenStorage>(),
-      ),
     );
     gh.lazySingleton<_i455.SaveProfileUseCase>(
       () => _i455.SaveProfileUseCase(
@@ -253,6 +277,12 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i336.LoadProfileEditorUseCase>(
       () => _i336.LoadProfileEditorUseCase(gh<_i363.ProfileEditorRepository>()),
     );
+    gh.lazySingleton<_i694.GetCurrentUserUseCase>(
+      () => _i694.GetCurrentUserUseCase(
+        gh<_i579.UserProfileRepository>(),
+        gh<_i811.AccountRestrictionHolder>(),
+      ),
+    );
     gh.lazySingleton<_i981.SubmitAccountDeletionUseCase>(
       () => _i981.SubmitAccountDeletionUseCase(
         gh<_i555.AccountDeletionRepository>(),
@@ -264,13 +294,6 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
       () => _i47.ProfileEditorBloc(
         gh<_i336.LoadProfileEditorUseCase>(),
         gh<_i455.SaveProfileUseCase>(),
-      ),
-    );
-    gh.lazySingleton<_i527.LogOutUseCase>(
-      () => _i527.LogOutUseCase(
-        gh<_i569.UserProfileRepository>(),
-        gh<_i811.AccountRestrictionHolder>(),
-        gh<_i811.SignOutHooks>(),
       ),
     );
     gh.lazySingleton<_i956.GetSessionsUseCase>(
@@ -296,12 +319,6 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         reason,
         gh<_i705.LoadDeletionPreviewUseCase>(),
         gh<_i981.SubmitAccountDeletionUseCase>(),
-      ),
-    );
-    gh.lazySingleton<_i225.GetCurrentUserUseCase>(
-      () => _i225.GetCurrentUserUseCase(
-        gh<_i569.UserProfileRepository>(),
-        gh<_i811.AccountRestrictionHolder>(),
       ),
     );
     gh.factory<_i186.SessionsBloc>(
@@ -330,12 +347,11 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i122.OwnProfileChanges>(),
       ),
     );
-    gh.lazySingleton<_i100.UserBloc>(
-      () => _i100.UserBloc(
-        gh<_i225.GetCurrentUserUseCase>(),
-        gh<_i527.LogOutUseCase>(),
+    gh.lazySingleton<_i10.RefreshCurrentUserUseCase>(
+      () => _i10.RefreshCurrentUserUseCase(
+        gh<_i694.GetCurrentUserUseCase>(),
+        gh<_i786.CurrentUserHolder>(),
       ),
-      dispose: _i100.disposeUserBloc,
     );
     gh.factory<_i74.DataExportBloc>(
       () => _i74.DataExportBloc(
@@ -344,7 +360,27 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i802.OpenDataExportUseCase>(),
       ),
     );
+    gh.factory<_i907.CurrentUserBloc>(
+      () => _i907.CurrentUserBloc(
+        gh<_i393.WatchCurrentUserUseCase>(),
+        gh<_i10.RefreshCurrentUserUseCase>(),
+      ),
+    );
+    gh.lazySingleton<_i922.ClearCurrentUserUseCase>(
+      () => _i922.ClearCurrentUserUseCase(
+        gh<_i10.RefreshCurrentUserUseCase>(),
+        gh<_i786.CurrentUserHolder>(),
+      ),
+    );
+    gh.lazySingleton<_i63.LogOutUseCase>(
+      () => _i63.LogOutUseCase(
+        gh<_i579.UserProfileRepository>(),
+        gh<_i811.AccountRestrictionHolder>(),
+        gh<_i811.SignOutHooks>(),
+        gh<_i824.ClearCurrentUserUseCase>(),
+      ),
+    );
   }
 }
 
-class _$SignOutHooksModule extends _i347.SignOutHooksModule {}
+class _$SignOutHooksModule extends _i245.SignOutHooksModule {}

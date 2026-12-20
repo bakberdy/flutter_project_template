@@ -36,9 +36,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// - the fakes of the modules are registered first (`registerClient...`),
 ///   then each module starts around them (see `FakeAwareGetItHelper`).
 ///
-/// The viewer is set through the same paths the app learns it from: the
-/// token storage (a signed-in viewer has a refresh token, a guest none), the
-/// sample account (`SampleAccountState`, read by the real `UserBloc`), and
+/// The viewer is set through the same paths the app learns it from: the token
+/// storage (a signed-in viewer has a refresh token, a guest none), the sample
+/// account (`SampleAccountState`, read by the real current-user use cases), and
 /// the real `AccountRestrictionHolder`. Nothing is mocked.
 class ClientFakeEnvironment {
   ClientFakeEnvironment._(this.session, this._offline);

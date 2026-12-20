@@ -1,10 +1,10 @@
 // The contracts of the services live in the module's src/.
 // ignore_for_file: implementation_imports
 
+import 'package:client_profile/src/common/data/datasources/user_profile_remote_data_source.dart';
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart';
 import 'package:client_profile/src/features/delete_account/data/datasources/account_deletion_remote_data_source.dart';
 import 'package:client_profile/src/features/own_profile/data/datasources/own_profile_remote_data_source.dart';
-import 'package:client_profile/src/features/profile/data/datasources/user_profile_remote_data_source.dart';
 import 'package:client_profile/src/features/profile_editor/data/datasources/profile_editor_remote_data_source.dart';
 import 'package:client_profile/src/features/profile_photos/data/datasources/profile_photos_remote_data_source.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';

@@ -1,8 +1,8 @@
 // The contracts this sample implements live in the module's src/.
 // ignore_for_file: implementation_imports
 
+import 'package:client_profile/src/common/data/datasources/user_profile_remote_data_source.dart';
 import 'package:client_profile/src/common/data/models/account_record.dart';
-import 'package:client_profile/src/features/profile/data/datasources/user_profile_remote_data_source.dart';
 import 'package:client_test_support/src/client_profile/sample/sample_account_state.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:core/core.dart';

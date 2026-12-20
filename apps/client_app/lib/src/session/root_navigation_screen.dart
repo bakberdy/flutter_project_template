@@ -8,9 +8,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The declarative root stack: the session decides the screen . It never holds the sign-in flow or the registration; those are
-/// routes of the root router above it. A user appearing closes a deletion
-/// notice that is still open.
+/// The declarative root stack: the session decides the screen. It never holds
+/// the sign-in flow or the registration; those are routes of the root router
+/// above it. A user appearing closes a deletion notice that is still open.
 @RoutePage()
 class RootNavigationScreen extends StatefulWidget {
   const RootNavigationScreen({super.key});
@@ -33,7 +33,7 @@ class _RootNavigationScreenState extends State<RootNavigationScreen> {
 
   /// Folds [state] into the history the stack depends on. It only follows the
   /// states in order, so building twice for one state changes nothing.
-  void _track(UserState state) {
+  void _track(CurrentUserState state) {
     final user = state.user;
     if (user != null) {
       if (_userId != null && _userId != user.id) _accountChanges++;
@@ -53,37 +53,38 @@ class _RootNavigationScreenState extends State<RootNavigationScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocListener<UserBloc, UserState>(
-    listenWhen: (previous, current) =>
-        previous.user == null && current.user != null,
-    // A user who signed in leaves the deletion notice behind.
-    listener: (context, state) => context.router.root.removeWhere(
-      (route) => route.name == DeletionNoticeRoute.name,
-    ),
-    child: BlocBuilder<UserBloc, UserState>(
-      builder: (context, state) {
-        _track(state);
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: KeyedSubtree(
-                key: ValueKey(_accountChanges),
-                child: AutoRouter.declarative(
-                  routes: (_) => clientRoutesForUserState(
-                    state,
-                    lastSettledWasGuest: _lastSettledWasGuest,
+  Widget build(BuildContext context) =>
+      BlocListener<CurrentUserBloc, CurrentUserState>(
+        listenWhen: (previous, current) =>
+            previous.user == null && current.user != null,
+        // A user who signed in leaves the deletion notice behind.
+        listener: (context, state) => context.router.root.removeWhere(
+          (route) => route.name == DeletionNoticeRoute.name,
+        ),
+        child: BlocBuilder<CurrentUserBloc, CurrentUserState>(
+          builder: (context, state) {
+            _track(state);
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: KeyedSubtree(
+                    key: ValueKey(_accountChanges),
+                    child: AutoRouter.declarative(
+                      routes: (_) => clientRoutesForUserState(
+                        state,
+                        lastSettledWasGuest: _lastSettledWasGuest,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-            if (state.user == null &&
-                (state.status.isError || state.status.isLoading))
-              Positioned.fill(child: _SessionLoadFailure(state: state)),
-          ],
-        );
-      },
-    ),
-  );
+                if (state.user == null &&
+                    (state.status.isError || state.status.isLoading))
+                  Positioned.fill(child: _SessionLoadFailure(state: state)),
+              ],
+            );
+          },
+        ),
+      );
 }
 
 /// The session failed to load and there is no user: the error with Retry.
@@ -93,7 +94,7 @@ class _RootNavigationScreenState extends State<RootNavigationScreen> {
 class _SessionLoadFailure extends StatefulWidget {
   const _SessionLoadFailure({required this.state});
 
-  final UserState state;
+  final CurrentUserState state;
 
   @override
   State<_SessionLoadFailure> createState() => _SessionLoadFailureState();
@@ -141,8 +142,9 @@ class _SessionLoadFailureState extends State<_SessionLoadFailure> {
       description: failure.messageTextOrDefault(context),
       primaryActionLabel: context.l10n.retry,
       primaryActionLoading: widget.state.status.isLoading,
-      onPrimaryAction: () =>
-          context.read<UserBloc>().add(const UserEvent.refreshUser()),
+      onPrimaryAction: () => context.read<CurrentUserBloc>().add(
+        const CurrentUserEvent.refreshRequested(),
+      ),
     );
   }
 }

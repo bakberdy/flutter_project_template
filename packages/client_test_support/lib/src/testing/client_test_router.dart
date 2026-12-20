@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
@@ -105,7 +107,8 @@ class RecordingAccountDeletionHandler implements AccountDeletionHandler {
 class ClientTestRouter {
   ClientTestRouter({
     required List<AutoRoute> routes,
-    required this.userBloc,
+    required this.watchUser,
+    required this.refreshUser,
     required this.viewerSession,
     required this.coreNavigation,
   }) {
@@ -116,8 +119,15 @@ class ClientTestRouter {
   /// or to a nested router below it).
   late final ClientTestRootRouter root;
 
-  /// The real `UserBloc` the screens read (the viewer as the app sees it).
-  final UserBloc userBloc;
+  /// Follows the real current user the screens read (the viewer as the app
+  /// sees it).
+  final WatchCurrentUserUseCase watchUser;
+
+  /// Loads the real current user again.
+  final RefreshCurrentUserUseCase refreshUser;
+
+  /// The current user as the app sees it now.
+  CurrentUserState get currentUser => watchUser.current;
 
   /// The viewer the fakes answer for.
   final ClientViewerSession viewerSession;
@@ -188,11 +198,11 @@ class ClientTestRouter {
   /// The real phone verification gate over the answer above.
   late PhoneVerificationGate phoneVerificationGate;
 
-  /// Makes the real `UserBloc` read the viewer again and pumps until it has
+  /// Makes the real current user read the viewer again and pumps until it has
   /// answered: use it after `ClientFakeEnvironment.setViewer` changed the
   /// viewer while a screen is on the screen.
   Future<void> refreshViewer(WidgetTester tester) async {
-    userBloc.add(const UserEvent.refreshUser());
+    unawaited(refreshUser());
     await settleClient(tester);
   }
 

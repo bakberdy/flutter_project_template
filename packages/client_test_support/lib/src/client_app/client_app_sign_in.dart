@@ -24,7 +24,7 @@ const String clientAppPhoneE164 = '+1$clientAppPhoneDigits';
 /// asks for the code, types the valid code of the sample data.
 ///
 /// [account] is who the number belongs to; the sample data answers with it
-/// and the real `UserBloc` then loads it.
+/// and the real current-user use cases then load it.
 Future<void> signInThroughTheApp(
   WidgetTester tester, {
   ClientViewer account = const ClientViewer.signedIn(),

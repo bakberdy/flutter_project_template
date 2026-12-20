@@ -12,7 +12,7 @@ class ProfileTabScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final guest = context.select<UserBloc, bool>(
+    final guest = context.select<CurrentUserBloc, bool>(
       (bloc) => bloc.state.user == null,
     );
     return MainTabTickerMode(

@@ -23,7 +23,7 @@ Line numbers below refer to the audited revision.
 | Decisions | Done: each takes its recommendation and is written into `AGENTS.md` |
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
-| WP2 | `profile_tab` is a feature; `client_preferences`, `client_notifications` and `client_auth` are split, except one provider use case; `client_profile` has `support_contact` split; `current_user`, `log_out` and `shared` are open |
+| WP2 | `profile_tab` is a feature; `client_preferences`, `client_notifications` and `client_auth` are split, except one provider use case; `client_profile` has `support_contact`, `current_user` and `log_out` split (D1 done); `shared` is open |
 | WP3 | Both Cubits are Blocs; the rest is open |
 | WP4 to WP8 | Open |
 
@@ -158,7 +158,7 @@ that the language use cases update) instead of `LocaleBloc`. The remote
 | --- | --- | --- |
 | `account_status` (restriction and deletion screens, support contact) | `account_status`: the three screens | `support_contact` |
 | | `support_contact`: get and open the support contact | — |
-| `profile` (current user, log out) | `current_user` (see D1), `log_out` | — |
+| `profile` (current user, log out) | Done: `current_user` (see D1), `log_out` | `log_out`: `current_user` |
 | `profile_tab` (composition folder) | `profile_tab` feature: `UserProfileScreen` | `own_profile`, `current_user`, `log_out`, `profile_photos` |
 | `data_export`, `delete_account`, `own_profile`, `profile_editor`, `profile_photos`, `sessions` | unchanged | — |
 
@@ -179,7 +179,7 @@ the importer needs: `domain/<feature>_domain.dart` and/or
 entities, enums, failures and self-contained widgets.
 
 **Also in this package:**
-- `apps/client_app/lib/src/shell/profile_tab_screen.dart` imports only `client_profile` and `shared`: move it into `client_profile` (`profile_tab` feature). The router keeps only the path. It reads `UserBloc`, so it moves with D1.
+- `apps/client_app/lib/src/shell/profile_tab_screen.dart` imports only `client_profile` and `shared`: move it into `client_profile` (`profile_tab` feature). The router keeps only the path. It now reads a `CurrentUserBloc`, so it can move.
 - Done: `profile_tab` is `features/profile_tab` with `UserProfileScreen`, the `UserProfileBloc` (it now creates it; `ProfileScope` is gone) and `ProfileGuestWall`. It depends on `own_profile`, whose `OwnProfilePage` builds the page with the profile and the photo actions; `own_profile` depends on `profile_photos`, whose `ProfilePhotosHost` creates its own Bloc.
 - `apps/client_app/lib/src/session/account_state_coordinator.dart` imports only `client_profile`, `core` and `shared`: move it into `client_profile`, keeping the app actions as callbacks.
 - Mirror every move in the tests, the DI registrations, the routers and the module barrels.
@@ -218,7 +218,7 @@ Per Bloc (paths shortened to module/feature):
 | `DataExportBloc` | New `DownloadDataExportUseCase` checks readiness, opens and reloads on expired or not ready (removes the second call at L93 and L81, L91-92); three action `ButtonStatus` and retry; move `canRequestAgain` out of the screen |
 | `DeleteAccountBloc` | The guard at L64 goes into the submit use case; `ButtonStatus deleteButton`, `retryButton` |
 | `OwnProfileBloc` | `ButtonStatus retryButton` |
-| `UserBloc` | Per D1 |
+| `UserBloc` | Done per D1: the user lives in `CurrentUserHolder` (`current_user/domain/contracts`, in memory in `data/storage`); `RefreshCurrentUserUseCase` owns the load, its timeout, cancellation and dropping a stale answer; `WatchCurrentUserUseCase` and `ClearCurrentUserUseCase` read and forget it; `CurrentUserBloc` is created per widget and only follows the holder. The shell screens still share the one `CurrentUserBloc` that `SessionScope` provides. |
 | `UserProfileBloc` | `GetAppInfoUseCase` returns `showBuildDetails` (L33) |
 | `ProfileEditorBloc` | `UpdateProfileDraftUseCase(saved, name)` returns `FieldState`, `dirty` and the save status (moves the `dirty` getter and the screen's L82 rule); `ButtonStatus saveButton`, `retryButton` |
 | `ProfilePhotosBloc` | `ChangePhotoUseCase` and `RemovePhotoUseCase` return a `PhotoOutcome` (L62-73, L83); `ButtonStatus changeButton`, `removeButton`; `StateStatus` |

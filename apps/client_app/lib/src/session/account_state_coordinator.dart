@@ -20,13 +20,18 @@ import 'package:shared/shared.dart';
 ///   route guard refuses it then.
 class AccountStateCoordinator {
   AccountStateCoordinator({
-    required this.userBloc,
+    required this.watchUser,
+    required this.refreshUser,
     required this.restrictionHolder,
     required this.openPath,
     required this.closeFlows,
   });
 
-  final UserBloc userBloc;
+  /// The held user and its changes.
+  final WatchCurrentUserUseCase watchUser;
+
+  /// Loads the user again.
+  final RefreshCurrentUserUseCase refreshUser;
   final AccountRestrictionHolder restrictionHolder;
 
   /// Removes the sign-in flow and the registration from the root stack.
@@ -75,14 +80,14 @@ class AccountStateCoordinator {
   /// ends every load within 10 seconds.
   static const _noticeTimeout = Duration(seconds: 15);
 
-  StreamSubscription<UserState>? _noticeWait;
+  StreamSubscription<CurrentUserState>? _noticeWait;
 
   /// Opens the notice when the user settles as a guest. A load that was
   /// already running may still end with the old user; the wait goes on past
   /// it. A newer report replaces a waiting one, so the notice opens once.
   void _openNoticeOnceGuest(DateTime? dueOn) {
     unawaited(_noticeWait?.cancel());
-    _noticeWait = userBloc.stream
+    _noticeWait = watchUser()
         .where((state) => state.status.isSuccess && state.user == null)
         .take(1)
         .timeout(_noticeTimeout, onTimeout: (sink) => sink.close())
@@ -104,7 +109,7 @@ class AccountStateCoordinator {
     );
     restrictionHolder.hold(restriction);
 
-    final state = userBloc.state;
+    final state = watchUser.current;
     final user = state.user;
     if (user?.restriction == restriction) return;
     // A refused operation always switches the state. A restricted refresh
@@ -121,9 +126,9 @@ class AccountStateCoordinator {
   void _refresh() {
     if (_refreshing) return;
     _refreshing = true;
-    userBloc.add(const UserEvent.refreshUser());
+    unawaited(refreshUser());
     unawaited(
-      userBloc.stream
+      watchUser()
           .firstWhere((state) => !state.status.isLoading)
           .timeout(const Duration(seconds: 15))
           .then<void>((_) {}, onError: (Object _) {})

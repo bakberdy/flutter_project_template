@@ -70,9 +70,9 @@ class _RecordingFactory extends ApiClientFactory {
   }
 }
 
-/// The app goes away: its scopes dispose their coordinators
-/// before the `UserBloc` and the router close, so nothing is left running,
-/// registered or thrown, whatever the app was doing.
+/// The app goes away: its scopes dispose their coordinators before the current
+/// user's holder and the router close, so nothing is left running, registered
+/// or thrown, whatever the app was doing.
 void main() {
   late _RecordingFactory factory;
 
@@ -137,7 +137,7 @@ void main() {
 
   testWidgets('it goes away while the user loads', (tester) async {
     await pump(tester, holdUser: true);
-    expect(sl<UserBloc>().state.status.isLoading, isTrue);
+    expect(sl<WatchCurrentUserUseCase>().current.status.isLoading, isTrue);
 
     await unmount(tester);
     // The answer arrives after the app went away.

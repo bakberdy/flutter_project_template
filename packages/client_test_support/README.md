@@ -68,7 +68,7 @@ default).
 - How the viewer reaches the app (nothing is mocked): `setViewer` writes or
   clears the refresh token in the real `TokenStorage`; the fake
   `UserProfileRemoteDataSource` (its current-user request) answers with the account
-  status and phone; the real `GetCurrentUserUseCase` and `UserBloc` turn that
+  status and phone; the real current-user use cases turn that
   into the `User` every screen reads; for a restricted viewer the real
   `AccountRestrictionHolder` holds the reason and the end date. After `setViewer` on a pumped screen call
   `await shell.refreshViewer(tester)`.
@@ -90,7 +90,7 @@ final shell = await pumpClientRoutes(
 ```
 
 It provides above the router what `app.dart` provides to screens: the real
-`UserBloc` (loaded), `LocaleBloc`, `ThemeBloc`, `CoreNavigationBloc`;
+`CurrentUserBloc` (loaded), `LocaleBloc`, `ThemeBloc`, `CoreNavigationBloc`;
 `CurrentUserReader`; `PendingIntentWriter` and `AccountDeletionHandler`
 (recording); an empty `PendingActionRegistry`;
 `MainTabReselection`; the real `PhoneVerificationGate`
@@ -299,7 +299,7 @@ class FakeSomeRemoteDataSource implements SomeRemoteDataSource {
 - **Real Dio needs the real clock:** a test body that awaits a use case which
   touches an unfaked data source must run it in `tester.runAsync`. Calls that go
   through fakes complete on the fake clock.
-- **Timers and streams:** the real blocs, the `UserBloc` timeout and the
+- **Timers and streams:** the real blocs, the current-user timeout and the
   repositories' streams run for real; close what you create (`addTearDown`).
   `pumpClientRoutes` closes the blocs it creates.
 - **Plugins** (`image_picker`, `geolocator`, `url_launcher`, `share_plus`,

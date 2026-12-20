@@ -11,18 +11,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
-class _MockUserBloc extends Mock implements UserBloc {}
+class _MockWatchUser extends Mock implements WatchCurrentUserUseCase {}
+
+class _MockRefreshUser extends Mock implements RefreshCurrentUserUseCase {}
 
 class _MockHolder extends Mock implements AccountRestrictionHolder {}
 
 void main() {
-  late _MockUserBloc userBloc;
+  late _MockWatchUser watchUser;
+  late _MockRefreshUser refreshUser;
   late _MockHolder holder;
   late List<String> opened;
   late int flowsClosed;
   late AccountStateCoordinator coordinator;
-  late UserState userState;
-  late StreamController<UserState> userStates;
+  late CurrentUserState userState;
+  late StreamController<CurrentUserState> userStates;
 
   User userWith({
     UserStatus status = UserStatus.active,
@@ -37,24 +40,26 @@ void main() {
   );
 
   setUpAll(() {
-    registerFallbackValue(const UserEvent.refreshUser());
     registerFallbackValue(const AccountRestriction(status: UserStatus.banned));
   });
 
   setUp(() {
-    userBloc = _MockUserBloc();
+    watchUser = _MockWatchUser();
+    refreshUser = _MockRefreshUser();
+    when(() => refreshUser()).thenAnswer((_) async {});
     holder = _MockHolder();
     opened = [];
     flowsClosed = 0;
-    userState = UserState(
+    userState = CurrentUserState(
       user: userWith(),
       status: const StateStatus.success(),
     );
-    userStates = StreamController<UserState>.broadcast();
-    when(() => userBloc.state).thenAnswer((_) => userState);
-    when(() => userBloc.stream).thenAnswer((_) => userStates.stream);
+    userStates = StreamController<CurrentUserState>.broadcast();
+    when(() => watchUser.current).thenAnswer((_) => userState);
+    when(() => watchUser()).thenAnswer((_) => userStates.stream);
     coordinator = AccountStateCoordinator(
-      userBloc: userBloc,
+      watchUser: watchUser,
+      refreshUser: refreshUser,
       restrictionHolder: holder,
       openPath: opened.add,
       closeFlows: () => flowsClosed++,
@@ -84,18 +89,18 @@ void main() {
     coordinator.handle(report(blockedOperation: true));
 
     verify(() => holder.hold(suspended)).called(1);
-    verify(() => userBloc.add(const UserEvent.refreshUser())).called(1);
+    verify(() => refreshUser()).called(1);
   });
 
   test('a restricted refresh refreshes a shown user', () {
     coordinator.handle(report(blockedOperation: false));
 
     verify(() => holder.hold(suspended)).called(1);
-    verify(() => userBloc.add(const UserEvent.refreshUser())).called(1);
+    verify(() => refreshUser()).called(1);
   });
 
   test('a restricted refresh during a load leaves the load alone', () {
-    userState = UserState(
+    userState = CurrentUserState(
       user: userWith(),
       status: const StateStatus.loading(),
     );
@@ -103,18 +108,18 @@ void main() {
     coordinator.handle(report(blockedOperation: false));
 
     verify(() => holder.hold(suspended)).called(1);
-    verifyNever(() => userBloc.add(any()));
+    verifyNever(() => refreshUser());
   });
 
   test('a user that already shows the restriction is not refreshed', () {
-    userState = UserState(
+    userState = CurrentUserState(
       user: userWith(status: UserStatus.suspended, restriction: suspended),
       status: const StateStatus.success(),
     );
 
     coordinator.handle(report(blockedOperation: true));
 
-    verifyNever(() => userBloc.add(any()));
+    verifyNever(() => refreshUser());
   });
 
   test('a ban is reported as a ban', () {
@@ -127,7 +132,7 @@ void main() {
     ).called(1);
   });
 
-  const settledGuest = UserState(status: StateStatus.success());
+  const settledGuest = CurrentUserState(status: StateStatus.success());
 
   test('a pending deletion closes the flows and refreshes the user', () {
     coordinator.handle(
@@ -135,7 +140,7 @@ void main() {
     );
 
     expect(flowsClosed, 1, reason: 'the flows are removed from the stack');
-    verify(() => userBloc.add(const UserEvent.refreshUser())).called(1);
+    verify(() => refreshUser()).called(1);
   });
 
   test('a pending deletion opens the notice once the user has settled as a '
@@ -145,7 +150,7 @@ void main() {
     );
     // The session is still loading: no notice yet.
     userStates.add(
-      UserState(user: userWith(), status: const StateStatus.loading()),
+      CurrentUserState(user: userWith(), status: const StateStatus.loading()),
     );
     await pumpEventQueue();
     expect(opened, isEmpty);
@@ -179,7 +184,7 @@ void main() {
       AccountDeletionPendingReport(dueOn: DateTime(2026, 12, 27)),
     );
     userStates.add(
-      UserState(user: userWith(), status: const StateStatus.success()),
+      CurrentUserState(user: userWith(), status: const StateStatus.success()),
     );
     await pumpEventQueue();
     expect(opened, isEmpty);
@@ -223,15 +228,15 @@ void main() {
       coordinator.handle(report(blockedOperation: true));
     }
 
-    verify(() => userBloc.add(const UserEvent.refreshUser())).called(1);
+    verify(() => refreshUser()).called(1);
 
     userStates
-      ..add(const UserState(status: StateStatus.loading()))
-      ..add(const UserState(status: StateStatus.success()));
+      ..add(const CurrentUserState(status: StateStatus.loading()))
+      ..add(const CurrentUserState(status: StateStatus.success()));
     await pumpEventQueue();
 
     coordinator.handle(report(blockedOperation: true));
-    verify(() => userBloc.add(const UserEvent.refreshUser())).called(1);
+    verify(() => refreshUser()).called(1);
   });
 
   test('a pending deletion forgets a held restriction', () {

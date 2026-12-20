@@ -1,5 +1,6 @@
 // UI matrix of the full-screen account states on the real screens,
-// `UserBloc`, use cases and repository; only the remote data source is a fake.
+// current-user Bloc, use cases and repository; only the remote data source is
+// a fake.
 // The host route plays what the app's root resolver
 // does (`clientRoutesForUserState` of `apps/client_app`, tested there): a
 // suspended or banned user gets the restricted state, a pending or deleted
@@ -58,13 +59,15 @@ String _untilPrefix() =>
 /// Words no account status text may use: the app makes no such check.
 const _forbidden = ['проверено', 'безопасно', 'checked'];
 
-/// The page the resolver of the app opens for the user the real `UserBloc`
-/// holds.
+/// The page the resolver of the app opens for the user the real
+/// `CurrentUserBloc` holds.
 class _Host extends StatelessWidget {
   const _Host();
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<UserBloc, UserState>(
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<CurrentUserBloc, CurrentUserState>(
     builder: (context, state) {
       final user = state.user;
       if (user == null) return const SizedBox.shrink(key: Key('main-shell'));

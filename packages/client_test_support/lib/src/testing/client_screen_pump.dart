@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
@@ -47,7 +49,7 @@ const List<LocalizationsDelegate<Object?>> clientTestLocalizationsDelegates = [
 ///
 /// - the `RouteEntryInputBlocker` with its gate on every navigator: a tap
 ///   while a route is entering is absorbed;
-/// - the real `UserBloc` (loaded: the viewer of the `ClientFakeEnvironment`
+/// - the real current user (loaded: the viewer of the `ClientFakeEnvironment`
 ///   as the app sees it), `LocaleBloc`, `ThemeBloc` and `CoreNavigationBloc`;
 /// - `CurrentUserReader`, `PendingIntentWriter` (recording),
 ///   `AccountDeletionHandler` (recording), `PendingActionRegistry` (empty) and
@@ -81,12 +83,12 @@ Future<ClientTestRouter> pumpClientRoutes(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
   final session = sl<ClientViewerSession>();
-  final userBloc = sl<UserBloc>()..add(const UserEvent.refreshUser());
+  final refreshUser = sl<RefreshCurrentUserUseCase>();
+  unawaited(refreshUser());
   final localeBloc = sl<LocaleBloc>();
   final themeBloc = sl<ThemeBloc>();
   final coreNavigation = CoreNavigationBloc();
   addTearDown(() async {
-    // The container closes the `UserBloc`: it is a singleton.
     await localeBloc.close();
     await themeBloc.close();
     await coreNavigation.close();
@@ -94,7 +96,8 @@ Future<ClientTestRouter> pumpClientRoutes(
 
   final shell = ClientTestRouter(
     routes: routes,
-    userBloc: userBloc,
+    watchUser: sl<WatchCurrentUserUseCase>(),
+    refreshUser: refreshUser,
     viewerSession: session,
     coreNavigation: coreNavigation,
   );
@@ -106,7 +109,7 @@ Future<ClientTestRouter> pumpClientRoutes(
   final app = MultiRepositoryProvider(
     providers: [
       RepositoryProvider<CurrentUserReader>.value(
-        value: UserBlocCurrentUserReader(userBloc),
+        value: sl<CurrentUserReader>(),
       ),
       RepositoryProvider<PendingIntentWriter>.value(
         value: shell.pendingIntentWriter,
@@ -122,7 +125,11 @@ Future<ClientTestRouter> pumpClientRoutes(
     child: MultiBlocProvider(
       providers: [
         BlocProvider.value(value: coreNavigation),
-        BlocProvider.value(value: userBloc),
+        // Closed with the tree, as in the app.
+        BlocProvider(
+          create: (_) =>
+              sl<CurrentUserBloc>()..add(const CurrentUserEvent.started()),
+        ),
         BlocProvider.value(value: localeBloc),
         BlocProvider.value(value: themeBloc),
       ],
@@ -157,7 +164,7 @@ Future<ClientTestRouter> pumpClientRoutes(
 void _wireGates(ClientTestRouter shell) {
   final session = shell.viewerSession;
   shell.phoneVerificationGate = ClientPhoneVerificationGate(
-    currentUser: () => settledUser(shell.userBloc),
+    currentUser: shell.refreshUser.settled,
     openPath: (path) async {
       shell
         ..phoneVerificationPrompts += 1
@@ -165,7 +172,7 @@ void _wireGates(ClientTestRouter shell) {
       final answer = shell.phoneVerificationAnswer;
       if (answer ?? false) {
         session.viewer = session.viewer.copyWith(phoneVerified: true);
-        await settledUser(shell.userBloc, refresh: true);
+        await shell.refreshUser.settled(refresh: true);
       }
       return answer;
     },

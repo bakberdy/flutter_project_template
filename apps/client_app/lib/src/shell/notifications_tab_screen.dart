@@ -15,7 +15,7 @@ class NotificationsTabScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userId = context.select<UserBloc, String?>(
+    final userId = context.select<CurrentUserBloc, String?>(
       (bloc) => bloc.state.user?.id,
     );
     return MainTabTickerMode(

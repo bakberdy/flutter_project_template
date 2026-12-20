@@ -5,8 +5,8 @@ import 'package:client_profile/client_profile.dart';
 import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:shared/shared.dart';
 
-/// What the app does once the user signed in or registered: the one sequence after
-/// `CoreNavigationEvent.authenticated()`.
+/// What the app does once the user signed in or registered: the one sequence
+/// after `CoreNavigationEvent.authenticated()`.
 ///
 /// - After an expired session the `SessionEndCoordinator` ends the re-sign-in
 ///   ([completeReSignIn]); nothing resumes.
@@ -18,10 +18,10 @@ import 'package:shared/shared.dart';
 ///   the failure page with Retry shows; the intent stays stored.
 /// - A second `authenticated` while the sequence runs is ignored.
 /// - After [dispose] a sequence that is still waiting stops at its next step:
-///   it never touches the router or the bloc again.
+///   it never touches the router or the user again.
 class SessionStartCoordinator {
   SessionStartCoordinator({
-    required this.userBloc,
+    required this.refreshUser,
     required this.completeReSignIn,
     required this.closeFlows,
     required this.closePages,
@@ -31,7 +31,8 @@ class SessionStartCoordinator {
     this.onError,
   });
 
-  final UserBloc userBloc;
+  /// Loads the signed-in user.
+  final RefreshCurrentUserUseCase refreshUser;
 
   /// Ends a re-sign-in after an expired session; true when it was one.
   final bool Function() completeReSignIn;
@@ -76,15 +77,15 @@ class SessionStartCoordinator {
   }
 
   Future<void> _start() async {
-    final UserState? settled;
+    final CurrentUserState? settled;
     try {
-      settled = await refreshedUserState(userBloc);
+      settled = await refreshUser.refreshed();
     } on Object catch (error, stackTrace) {
       onError?.call(error, stackTrace);
       if (!_disposed) _loadFailed();
       return;
     }
-    // The bloc closed: the app is going away.
+    // The holder is disposed: the app is going away.
     if (settled == null || _disposed) return;
 
     final user = settled.user;

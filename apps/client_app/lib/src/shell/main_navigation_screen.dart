@@ -41,7 +41,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       ],
       builder: (context, child) {
         final tabsRouter = context.tabsRouter;
-        return BlocListener<UserBloc, UserState>(
+        return BlocListener<CurrentUserBloc, CurrentUserState>(
           listenWhen: (previous, current) =>
               previous.user != null && current.user == null,
           listener: (context, state) {
@@ -50,7 +50,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           },
           // The id is the only thing the badges read of the user; they stay
           // mounted, with everything below, when it changes.
-          child: BlocSelector<UserBloc, UserState, String?>(
+          child: BlocSelector<CurrentUserBloc, CurrentUserState, String?>(
             selector: (state) => state.user?.id,
             builder: (context, userId) => NotificationBadgeSync(
               userId: userId,
@@ -152,7 +152,7 @@ class _NotificationsBadge extends StatelessWidget {
       return builder(context, null);
     }
     final tracker = sl<NotificationUnreadTracker>();
-    final signedIn = context.select<UserBloc, bool>(
+    final signedIn = context.select<CurrentUserBloc, bool>(
       (bloc) => bloc.state.user != null,
     );
     return ListenableBuilder(
