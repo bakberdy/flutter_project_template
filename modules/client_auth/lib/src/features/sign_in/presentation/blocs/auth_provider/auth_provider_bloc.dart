@@ -14,11 +14,15 @@ part 'auth_provider_state.dart';
 /// buttons the platform offers, and one provider sign-in at a time.
 @injectable
 class AuthProviderBloc extends Bloc<AuthProviderEvent, AuthProviderState> {
-  AuthProviderBloc(this._signInWithApple, this._signInWithGoogle)
+  AuthProviderBloc(this._signInWithProvider)
     : super(
         AuthProviderState(
-          appleAvailable: _signInWithApple.isAvailable,
-          googleAvailable: _signInWithGoogle.isAvailable,
+          appleAvailable: _signInWithProvider.isAvailable(
+            IdentityProvider.apple,
+          ),
+          googleAvailable: _signInWithProvider.isAvailable(
+            IdentityProvider.google,
+          ),
         ),
       ) {
     on<_AppleRequested>(_onAppleRequested);
@@ -26,18 +30,17 @@ class AuthProviderBloc extends Bloc<AuthProviderEvent, AuthProviderState> {
     on<_FollowUpClosed>(_onFollowUpClosed);
   }
 
-  final SignInWithAppleUseCase _signInWithApple;
-  final SignInWithGoogleUseCase _signInWithGoogle;
+  final SignInWithProviderUseCase _signInWithProvider;
 
   Future<void> _onAppleRequested(
     _AppleRequested event,
     Emitter<AuthProviderState> emit,
-  ) => _signIn(emit, IdentityProvider.apple, _signInWithApple.call);
+  ) => _signIn(emit, IdentityProvider.apple);
 
   Future<void> _onGoogleRequested(
     _GoogleRequested event,
     Emitter<AuthProviderState> emit,
-  ) => _signIn(emit, IdentityProvider.google, _signInWithGoogle.call);
+  ) => _signIn(emit, IdentityProvider.google);
 
   void _onFollowUpClosed(
     _FollowUpClosed event,
@@ -47,7 +50,6 @@ class AuthProviderBloc extends Bloc<AuthProviderEvent, AuthProviderState> {
   Future<void> _signIn(
     Emitter<AuthProviderState> emit,
     IdentityProvider provider,
-    FutureEither<SignInOutcome> Function(NoParams) useCase,
   ) async {
     // One sign-in at a time; a finished one closes the flow.
     if (state.status.isLoading || state.status.isSuccess) return;
@@ -58,7 +60,7 @@ class AuthProviderBloc extends Bloc<AuthProviderEvent, AuthProviderState> {
         outcome: null,
       ),
     );
-    final result = await useCase(const NoParams());
+    final result = await _signInWithProvider(provider);
     result.fold(
       (failure) => emit(state.copyWith(status: StateStatus.error(failure))),
       (outcome) => emit(

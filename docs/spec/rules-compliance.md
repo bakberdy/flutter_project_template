@@ -23,7 +23,7 @@ Line numbers below refer to the audited revision.
 | Decisions | Done: each takes its recommendation and is written into `AGENTS.md` |
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
-| WP2 | `profile_tab` is a feature; `client_preferences`, `client_notifications` and `client_auth` are split, except one provider use case; `client_profile` has `support_contact`, `current_user` and `log_out` split (D1 done); `shared` is split (D2 done) |
+| WP2 | Done: every module is split into one-job features (D1 and D2 included) |
 | WP3 | Both Cubits are Blocs; the rest is open |
 | WP4 to WP8 | Open |
 
@@ -97,7 +97,7 @@ the target; confirm or rename them in review before the moves start.
 
 | Today | Target features | Depends on |
 | --- | --- | --- |
-| `auth` (sign-in with phone or with a provider, phone verification, account link, the flow screens) | `sign_in_with_provider`: one `SignInWithProviderUseCase(SignInProvider)` replacing `SignInWithAppleUseCase` and `SignInWithGoogleUseCase`; `AuthProviderBloc`; `ProviderSignInButtons` widget | — |
+| `auth` (sign-in with phone or with a provider, phone verification, account link, the flow screens) | `sign_in_with_provider`: done, one `SignInWithProviderUseCase(IdentityProvider)` (the existing enum) replacing `SignInWithAppleUseCase` and `SignInWithGoogleUseCase`; `AuthProviderBloc`; `ProviderSignInButtons` widget | — |
 | | `sign_in_with_phone`: request and verify the SMS code; `AuthCodeScreen`, phone form widget | — |
 | | `phone_verification`: request and verify a code for a provider account; phone and code screens | — |
 | | `account_link`: confirm linking an existing account; link screen | — |
@@ -179,9 +179,9 @@ the importer needs: `domain/<feature>_domain.dart` and/or
 entities, enums, failures and self-contained widgets.
 
 **Also in this package:**
-- `apps/client_app/lib/src/shell/profile_tab_screen.dart` imports only `client_profile` and `shared`: move it into `client_profile` (`profile_tab` feature). The router keeps only the path. It now reads a `CurrentUserBloc`, so it can move.
+- Done: `ProfileTabScreen` is in `profile_tab`. It uses `SignedInSwitch`, a self-contained widget of `current_user` (`current_user_presentation.dart`), so `profile_tab` depends on `current_user`. The app router still lists its literal path (WP5).
 - Done: `profile_tab` is `features/profile_tab` with `UserProfileScreen`, the `UserProfileBloc` (it now creates it; `ProfileScope` is gone) and `ProfileGuestWall`. It depends on `own_profile`, whose `OwnProfilePage` builds the page with the profile and the photo actions; `own_profile` depends on `profile_photos`, whose `ProfilePhotosHost` creates its own Bloc.
-- `apps/client_app/lib/src/session/account_state_coordinator.dart` imports only `client_profile`, `core` and `shared`: move it into `client_profile`, keeping the app actions as callbacks.
+- Done: `AccountStateCoordinator` is in `account_status/presentation/coordinators`, with the app actions as callbacks; `account_status` depends on `current_user`. It still decides when to refresh the user itself: moving that decision into a use case belongs to WP3.
 - Mirror every move in the tests, the DI registrations, the routers and the module barrels.
 
 **Done when:** every feature is listed in `architecture.yaml`, `cross_feature_import` passes, and there is no folder beside `common` and `features`.

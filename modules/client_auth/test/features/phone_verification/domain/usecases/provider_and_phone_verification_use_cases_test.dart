@@ -11,8 +11,7 @@ import 'package:client_auth/src/common/domain/failures/phone_already_verified_fa
 import 'package:client_auth/src/common/domain/failures/provider_sign_in_failure.dart';
 import 'package:client_auth/src/features/phone_verification/domain/usecases/request_phone_verification_code_use_case.dart';
 import 'package:client_auth/src/features/phone_verification/domain/usecases/verify_phone_use_case.dart';
-import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/sign_in_with_apple_use_case.dart';
-import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/sign_in_with_google_use_case.dart';
+import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/sign_in_with_provider_use_case.dart';
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -42,7 +41,7 @@ void main() {
 
   const credential = AppleCredential(identityToken: 'token', nonce: 'nonce');
 
-  group('SignInWithAppleUseCase', () {
+  group('SignInWithProviderUseCase with Apple', () {
     test('a cancelled sheet fails without calling the backend', () async {
       const cancelled = ProviderSignInCancelledFailure(
         provider: IdentityProvider.apple,
@@ -51,12 +50,13 @@ void main() {
       when(apple.requestCredential)
           .thenAnswer((_) async => const Left(cancelled));
 
-      final result = await SignInWithAppleUseCase(
+      final result = await SignInWithProviderUseCase(
         apple,
+        google,
         repository,
         holder,
         restrictionHolder,
-      )(const NoParams());
+      )(IdentityProvider.apple);
 
       expect(result, const Left<Failure, SignInOutcome>(cancelled));
       verifyNever(() => repository.signInWithApple(any()));
@@ -72,12 +72,13 @@ void main() {
       when(() => repository.signInWithApple(credential))
           .thenAnswer((_) async => Right(RegistrationRequired(token: token)));
 
-      await SignInWithAppleUseCase(
+      await SignInWithProviderUseCase(
         apple,
+        google,
         repository,
         holder,
         restrictionHolder,
-      )(const NoParams());
+      )(IdentityProvider.apple);
 
       expect(holder.current, token);
     });
@@ -86,18 +87,19 @@ void main() {
       when(() => apple.isAvailable).thenReturn(const Right(true));
 
       expect(
-        SignInWithAppleUseCase(
+        SignInWithProviderUseCase(
           apple,
+          google,
           repository,
           holder,
           restrictionHolder,
-        ).isAvailable,
+        ).isAvailable(IdentityProvider.apple),
         isTrue,
       );
     });
   });
 
-  group('SignInWithGoogleUseCase', () {
+  group('SignInWithProviderUseCase with Google', () {
     test('a sign-in clears a held registration token', () async {
       holder.hold(
         RegistrationToken(
@@ -111,12 +113,13 @@ void main() {
             const Right(SignedIn(userId: 'user-1', consentRequired: false)),
       );
 
-      final result = await SignInWithGoogleUseCase(
+      final result = await SignInWithProviderUseCase(
+        apple,
         google,
         repository,
         holder,
         restrictionHolder,
-      )(const NoParams());
+      )(IdentityProvider.google);
 
       expect(result.isRight(), isTrue);
       expect(holder.current, isNull);
@@ -134,24 +137,26 @@ void main() {
           .thenAnswer((_) async => const Right(credential));
       when(() => repository.signInWithApple(credential))
           .thenAnswer((_) async => Right(outcome));
-      await SignInWithAppleUseCase(
+      await SignInWithProviderUseCase(
         apple,
+        google,
         repository,
         holder,
         restrictionHolder,
-      )(const NoParams());
+      )(IdentityProvider.apple);
     }
 
     Future<void> signInViaGoogle(SignedIn outcome) async {
       when(google.requestIdToken).thenAnswer((_) async => const Right('id'));
       when(() => repository.signInWithGoogle('id'))
           .thenAnswer((_) async => Right(outcome));
-      await SignInWithGoogleUseCase(
+      await SignInWithProviderUseCase(
+        apple,
         google,
         repository,
         holder,
         restrictionHolder,
-      )(const NoParams());
+      )(IdentityProvider.google);
     }
 
     const restricted = SignedIn(
