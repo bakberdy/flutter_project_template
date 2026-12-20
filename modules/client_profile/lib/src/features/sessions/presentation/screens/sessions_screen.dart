@@ -51,11 +51,8 @@ class SessionsScreen extends StatelessWidget
           body: loaded
               ? _SessionsList(state: state)
               : _LoadState(
-                  failure: switch (state.listStatus) {
-                    ErrorStateStatus(:final failure) => failure,
-                    _ => null,
-                  },
-                  retrying: state.retryButton.isLoading,
+                  status: state.listStatus,
+                  retryButton: state.retryButton,
                 ),
         );
       },
@@ -82,25 +79,26 @@ class SessionsScreen extends StatelessWidget
 }
 
 class _LoadState extends StatelessWidget {
-  const _LoadState({this.failure, this.retrying = false});
+  const _LoadState({required this.status, required this.retryButton});
 
-  final Failure? failure;
+  /// The load; anything but an error shows the loading state.
+  final StateStatus status;
 
-  /// A retry runs: the failure stays on screen and Retry shows its loading
-  /// state.
-  final bool retrying;
+  /// Retry; while a retry runs the failure stays on screen and Retry loads.
+  final ButtonStatus retryButton;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final failure = this.failure;
-    if (failure == null) {
+    final status = this.status;
+    if (status is! ErrorStateStatus) {
       return DsAnswerPage(
         status: DsAnswerPageStatus.loading,
         title: l10n.ownProfileLoadingTitle,
         description: l10n.ownProfileLoadingDescription,
       );
     }
+    final failure = status.failure;
     final offline = failure is NoConnectionFailure;
     return DsAnswerPage(
       status: offline ? DsAnswerPageStatus.offline : DsAnswerPageStatus.error,
@@ -112,7 +110,7 @@ class _LoadState extends StatelessWidget {
       primaryActionLabel: l10n.sessionsRetry,
       onPrimaryAction: () =>
           context.read<SessionsBloc>().add(const SessionsEvent.retried()),
-      primaryActionLoading: retrying,
+      primaryActionLoading: retryButton.isLoading,
     );
   }
 }

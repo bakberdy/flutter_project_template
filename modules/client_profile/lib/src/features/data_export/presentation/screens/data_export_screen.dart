@@ -49,11 +49,8 @@ class DataExportScreen extends StatelessWidget implements AutoRouteWrapper {
           child: state.loadStatus.isSuccess
               ? _ExportBody(state: state)
               : _LoadState(
-                  failure: switch (state.loadStatus) {
-                    ErrorStateStatus(:final failure) => failure,
-                    _ => null,
-                  },
-                  retrying: state.retryButton.isLoading,
+                  status: state.loadStatus,
+                  retryButton: state.retryButton,
                 ),
         ),
       ),
@@ -62,25 +59,26 @@ class DataExportScreen extends StatelessWidget implements AutoRouteWrapper {
 }
 
 class _LoadState extends StatelessWidget {
-  const _LoadState({this.failure, this.retrying = false});
+  const _LoadState({required this.status, required this.retryButton});
 
-  final Failure? failure;
+  /// The load; anything but an error shows the loading state.
+  final StateStatus status;
 
-  /// A retry runs: the failure stays on screen and Retry shows its loading
-  /// state.
-  final bool retrying;
+  /// Retry; while a retry runs the failure stays on screen and Retry loads.
+  final ButtonStatus retryButton;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final failure = this.failure;
-    if (failure == null) {
+    final status = this.status;
+    if (status is! ErrorStateStatus) {
       return DsAnswerPage(
         status: DsAnswerPageStatus.loading,
         title: l10n.dataExportLoadingTitle,
         description: l10n.ownProfileLoadingDescription,
       );
     }
+    final failure = status.failure;
     final offline = failure is NoConnectionFailure;
     return DsAnswerPage(
       status: offline ? DsAnswerPageStatus.offline : DsAnswerPageStatus.error,
@@ -93,7 +91,7 @@ class _LoadState extends StatelessWidget {
       onPrimaryAction: () => context.read<DataExportBloc>().add(
         const DataExportEvent.retried(),
       ),
-      primaryActionLoading: retrying,
+      primaryActionLoading: retryButton.isLoading,
     );
   }
 }

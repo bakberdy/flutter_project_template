@@ -105,11 +105,8 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
             body: SafeArea(
               child: draft == null
                   ? ProfileEditorLoadState(
-                      failure: switch (state.status) {
-                        ErrorStateStatus(:final failure) => failure,
-                        _ => null,
-                      },
-                      retrying: state.retryButton.isLoading,
+                      status: state.status,
+                      retryButton: state.retryButton,
                       onRetry: () => context.read<ProfileEditorBloc>().add(
                         const ProfileEditorEvent.retried(),
                       ),

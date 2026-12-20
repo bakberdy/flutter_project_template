@@ -52,11 +52,8 @@ class OwnProfileView extends StatelessWidget with UiFailureHandlerMixin {
           return OwnProfileContent(profile: profile, photos: photos);
         }
         return OwnProfileLoadState(
-          failure: switch (state.status) {
-            ErrorStateStatus(:final failure) => failure,
-            _ => null,
-          },
-          retrying: state.retryButton.isLoading,
+          status: state.status,
+          retryButton: state.retryButton,
           onRetry: () => context.read<OwnProfileBloc>().add(
             const OwnProfileEvent.retried(),
           ),

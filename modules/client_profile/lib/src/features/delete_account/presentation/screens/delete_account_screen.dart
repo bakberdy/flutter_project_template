@@ -81,11 +81,8 @@ class DeleteAccountScreen extends StatelessWidget implements AutoRouteWrapper {
           body: SafeArea(
             child: preview == null
                 ? _PreviewState(
-                    failure: switch (state.status) {
-                      ErrorStateStatus(:final failure) => failure,
-                      _ => null,
-                    },
-                    retrying: state.retryButton.isLoading,
+                    status: state.status,
+                    retryButton: state.retryButton,
                   )
                 : _Consequences(preview: preview),
           ),
@@ -96,25 +93,26 @@ class DeleteAccountScreen extends StatelessWidget implements AutoRouteWrapper {
 }
 
 class _PreviewState extends StatelessWidget {
-  const _PreviewState({this.failure, this.retrying = false});
+  const _PreviewState({required this.status, required this.retryButton});
 
-  final Failure? failure;
+  /// The load; anything but an error shows the loading state.
+  final StateStatus status;
 
-  /// A retry runs: the failure stays on screen and Retry shows its loading
-  /// state.
-  final bool retrying;
+  /// Retry; while a retry runs the failure stays on screen and Retry loads.
+  final ButtonStatus retryButton;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final failure = this.failure;
-    if (failure == null) {
+    final status = this.status;
+    if (status is! ErrorStateStatus) {
       return DsAnswerPage(
         status: DsAnswerPageStatus.loading,
         title: l10n.deleteAccountLoadingTitle,
         description: l10n.ownProfileLoadingDescription,
       );
     }
+    final failure = status.failure;
     final offline = failure is NoConnectionFailure;
     return DsAnswerPage(
       status: offline ? DsAnswerPageStatus.offline : DsAnswerPageStatus.error,
@@ -127,7 +125,7 @@ class _PreviewState extends StatelessWidget {
       onPrimaryAction: () => context.read<DeleteAccountBloc>().add(
         const DeleteAccountEvent.retried(),
       ),
-      primaryActionLoading: retrying,
+      primaryActionLoading: retryButton.isLoading,
     );
   }
 }
