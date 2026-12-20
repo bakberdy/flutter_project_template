@@ -8,14 +8,20 @@ import 'dart:async' as _i687;
 
 import 'package:client_notifications/src/common/config/di/notification_unread_module.dart'
     as _i305;
+import 'package:client_notifications/src/common/data/gateways/unavailable_push_gateway.dart'
+    as _i617;
 import 'package:client_notifications/src/common/domain/contracts/default_notification_target_resolver.dart'
     as _i615;
 import 'package:client_notifications/src/common/domain/contracts/notification_target_resolver.dart'
     as _i49;
+import 'package:client_notifications/src/common/domain/gateways/push_gateway.dart'
+    as _i349;
 import 'package:client_notifications/src/common/domain/push_received_signal.dart'
     as _i151;
 import 'package:client_notifications/src/common/domain/repositories/notification_read_state.dart'
     as _i643;
+import 'package:client_notifications/src/features/notification_badge/domain/usecases/refresh_notification_badge_use_case.dart'
+    as _i220;
 import 'package:client_notifications/src/features/notification_center/data/datasources/notification_data_source.dart'
     as _i896;
 import 'package:client_notifications/src/features/notification_center/data/di/notification_read_state_module.dart'
@@ -34,8 +40,6 @@ import 'package:client_notifications/src/features/notification_center/domain/use
     as _i24;
 import 'package:client_notifications/src/features/notification_center/domain/usecases/open_notification_use_case.dart'
     as _i1069;
-import 'package:client_notifications/src/features/notification_center/domain/usecases/refresh_notification_badge_use_case.dart'
-    as _i845;
 import 'package:client_notifications/src/features/notification_center/presentation/blocs/notification_center_bloc.dart'
     as _i677;
 import 'package:client_notifications/src/features/notification_settings/data/datasources/notification_settings_data_source.dart'
@@ -50,44 +54,42 @@ import 'package:client_notifications/src/features/notification_settings/domain/u
     as _i40;
 import 'package:client_notifications/src/features/notification_settings/presentation/blocs/notification_settings_bloc.dart'
     as _i1014;
-import 'package:client_notifications/src/features/push/data/datasources/push_token_data_source.dart'
-    as _i14;
-import 'package:client_notifications/src/features/push/data/gateways/platform_device_locale_reader.dart'
-    as _i583;
-import 'package:client_notifications/src/features/push/data/gateways/unavailable_push_gateway.dart'
-    as _i74;
-import 'package:client_notifications/src/features/push/data/repositories/local_push_prompt_store.dart'
-    as _i53;
-import 'package:client_notifications/src/features/push/data/repositories/push_token_repository_impl.dart'
-    as _i25;
-import 'package:client_notifications/src/features/push/domain/contracts/device_locale_reader.dart'
-    as _i211;
-import 'package:client_notifications/src/features/push/domain/gateways/push_gateway.dart'
-    as _i335;
-import 'package:client_notifications/src/features/push/domain/repositories/push_prompt_store.dart'
-    as _i682;
-import 'package:client_notifications/src/features/push/domain/repositories/push_token_repository.dart'
-    as _i184;
-import 'package:client_notifications/src/features/push/domain/usecases/dismiss_push_prompt_use_case.dart'
-    as _i27;
-import 'package:client_notifications/src/features/push/domain/usecases/enable_push_use_case.dart'
-    as _i726;
-import 'package:client_notifications/src/features/push/domain/usecases/get_push_prompt_use_case.dart'
-    as _i734;
-import 'package:client_notifications/src/features/push/domain/usecases/open_push_settings_use_case.dart'
-    as _i710;
-import 'package:client_notifications/src/features/push/domain/usecases/sync_push_token_use_case.dart'
-    as _i382;
-import 'package:client_notifications/src/features/push/domain/usecases/unregister_push_token_use_case.dart'
-    as _i112;
-import 'package:client_notifications/src/features/push/domain/usecases/watch_foreground_push_use_case.dart'
-    as _i427;
-import 'package:client_notifications/src/features/push/domain/usecases/watch_push_opens_use_case.dart'
-    as _i65;
-import 'package:client_notifications/src/features/push/domain/usecases/watch_push_token_rotation_use_case.dart'
-    as _i97;
-import 'package:client_notifications/src/features/push/presentation/blocs/push_prompt_bloc.dart'
-    as _i241;
+import 'package:client_notifications/src/features/push_messages/domain/usecases/watch_foreground_push_use_case.dart'
+    as _i708;
+import 'package:client_notifications/src/features/push_messages/domain/usecases/watch_push_opens_use_case.dart'
+    as _i263;
+import 'package:client_notifications/src/features/push_permission/data/repositories/local_push_prompt_store.dart'
+    as _i535;
+import 'package:client_notifications/src/features/push_permission/domain/repositories/push_prompt_store.dart'
+    as _i455;
+import 'package:client_notifications/src/features/push_permission/domain/usecases/dismiss_push_prompt_use_case.dart'
+    as _i114;
+import 'package:client_notifications/src/features/push_permission/domain/usecases/enable_push_use_case.dart'
+    as _i991;
+import 'package:client_notifications/src/features/push_permission/domain/usecases/get_push_prompt_use_case.dart'
+    as _i969;
+import 'package:client_notifications/src/features/push_permission/domain/usecases/open_push_settings_use_case.dart'
+    as _i163;
+import 'package:client_notifications/src/features/push_permission/presentation/blocs/push_prompt_bloc.dart'
+    as _i300;
+import 'package:client_notifications/src/features/push_token/data/datasources/push_token_data_source.dart'
+    as _i957;
+import 'package:client_notifications/src/features/push_token/data/gateways/platform_device_locale_reader.dart'
+    as _i909;
+import 'package:client_notifications/src/features/push_token/data/repositories/push_token_repository_impl.dart'
+    as _i758;
+import 'package:client_notifications/src/features/push_token/domain/contracts/device_locale_reader.dart'
+    as _i122;
+import 'package:client_notifications/src/features/push_token/domain/push_token_domain.dart'
+    as _i1019;
+import 'package:client_notifications/src/features/push_token/domain/repositories/push_token_repository.dart'
+    as _i196;
+import 'package:client_notifications/src/features/push_token/domain/usecases/sync_push_token_use_case.dart'
+    as _i240;
+import 'package:client_notifications/src/features/push_token/domain/usecases/unregister_push_token_use_case.dart'
+    as _i156;
+import 'package:client_notifications/src/features/push_token/domain/usecases/watch_push_token_rotation_use_case.dart'
+    as _i622;
 import 'package:core/core.dart' as _i494;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared/shared.dart' as _i811;
@@ -104,28 +106,34 @@ class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i151.PushReceivedSignal>(
       () => _i151.PushReceivedSignal(),
     );
-    gh.lazySingleton<_i335.PushGateway>(() => _i74.UnavailablePushGateway());
-    gh.lazySingleton<_i211.DeviceLocaleReader>(
-      () => _i583.PlatformDeviceLocaleReader(),
-    );
-    gh.singleton<_i682.PushPromptStore>(
-      () => _i53.LocalPushPromptStore(gh<_i494.LocalStorage>()),
-    );
+    gh.lazySingleton<_i349.PushGateway>(() => _i617.UnavailablePushGateway());
     gh.singleton<_i745.NotificationCache>(
       () => _i402.LocalNotificationCache(gh<_i494.LocalStorage>()),
     );
-    gh.lazySingleton<_i710.OpenPushSettingsUseCase>(
-      () => _i710.OpenPushSettingsUseCase(gh<_i335.PushGateway>()),
+    gh.lazySingleton<_i122.DeviceLocaleReader>(
+      () => _i909.PlatformDeviceLocaleReader(),
+    );
+    gh.singleton<_i455.PushPromptStore>(
+      () => _i535.LocalPushPromptStore(gh<_i494.LocalStorage>()),
     );
     gh.singleton<_i49.NotificationTargetResolver>(
       () => _i615.DefaultNotificationTargetResolver(),
     );
-    gh.lazySingleton<_i27.DismissPushPromptUseCase>(
-      () => _i27.DismissPushPromptUseCase(gh<_i682.PushPromptStore>()),
+    gh.lazySingleton<_i969.GetPushPromptUseCase>(
+      () => _i969.GetPushPromptUseCase(
+        gh<_i349.PushGateway>(),
+        gh<_i455.PushPromptStore>(),
+      ),
     );
     gh.singleton<_i143.NotificationRepository>(
       () =>
           _i1015.NotificationRepositoryImpl(gh<_i896.NotificationDataSource>()),
+    );
+    gh.singleton<_i196.PushTokenRepository>(
+      () => _i758.PushTokenRepositoryImpl(
+        gh<_i957.PushTokenDataSource>(),
+        gh<_i122.DeviceLocaleReader>(),
+      ),
     );
     gh.singleton<_i58.NotificationSettingsRepository>(
       () => _i490.NotificationSettingsRepositoryImpl(
@@ -137,11 +145,8 @@ class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
         gh<_i143.NotificationRepository>(),
       ),
     );
-    gh.lazySingleton<_i734.GetPushPromptUseCase>(
-      () => _i734.GetPushPromptUseCase(
-        gh<_i335.PushGateway>(),
-        gh<_i682.PushPromptStore>(),
-      ),
+    gh.lazySingleton<_i163.OpenPushSettingsUseCase>(
+      () => _i163.OpenPushSettingsUseCase(gh<_i349.PushGateway>()),
     );
     gh.lazySingleton<_i1069.OpenNotificationUseCase>(
       () => _i1069.OpenNotificationUseCase(
@@ -150,10 +155,16 @@ class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
         gh<_i49.NotificationTargetResolver>(),
       ),
     );
-    gh.singleton<_i184.PushTokenRepository>(
-      () => _i25.PushTokenRepositoryImpl(
-        gh<_i14.PushTokenDataSource>(),
-        gh<_i211.DeviceLocaleReader>(),
+    gh.lazySingleton<_i240.SyncPushTokenUseCase>(
+      () => _i240.SyncPushTokenUseCase(
+        gh<_i349.PushGateway>(),
+        gh<_i196.PushTokenRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i156.UnregisterPushTokenUseCase>(
+      () => _i156.UnregisterPushTokenUseCase(
+        gh<_i349.PushGateway>(),
+        gh<_i196.PushTokenRepository>(),
       ),
     );
     gh.lazySingleton<_i841.LoadNotificationsUseCase>(
@@ -169,11 +180,8 @@ class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
         gh<_i811.NotificationUnreadTracker>(),
       ),
     );
-    gh.lazySingleton<_i845.RefreshNotificationBadgeUseCase>(
-      () => _i845.RefreshNotificationBadgeUseCase(
-        gh<_i143.NotificationRepository>(),
-        gh<_i811.NotificationUnreadTracker>(),
-      ),
+    gh.lazySingleton<_i114.DismissPushPromptUseCase>(
+      () => _i114.DismissPushPromptUseCase(gh<_i455.PushPromptStore>()),
     );
     gh.lazySingleton<_i882.LoadNotificationSettingsUseCase>(
       () => _i882.LoadNotificationSettingsUseCase(
@@ -191,39 +199,16 @@ class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
         gh<_i40.SetNotificationKindUseCase>(),
       ),
     );
-    gh.lazySingleton<_i382.SyncPushTokenUseCase>(
-      () => _i382.SyncPushTokenUseCase(
-        gh<_i335.PushGateway>(),
-        gh<_i184.PushTokenRepository>(),
-      ),
-    );
-    gh.lazySingleton<_i112.UnregisterPushTokenUseCase>(
-      () => _i112.UnregisterPushTokenUseCase(
-        gh<_i335.PushGateway>(),
-        gh<_i184.PushTokenRepository>(),
-      ),
-    );
-    gh.lazySingleton<_i65.WatchPushOpensUseCase>(
-      () => _i65.WatchPushOpensUseCase(
-        gh<_i335.PushGateway>(),
+    gh.lazySingleton<_i220.RefreshNotificationBadgeUseCase>(
+      () => _i220.RefreshNotificationBadgeUseCase(
         gh<_i643.NotificationReadState>(),
         gh<_i811.NotificationUnreadTracker>(),
-        gh<_i49.NotificationTargetResolver>(),
       ),
     );
-    gh.lazySingleton<_i427.WatchForegroundPushUseCase>(
-      () => _i427.WatchForegroundPushUseCase(
-        gh<_i335.PushGateway>(),
-        gh<_i643.NotificationReadState>(),
-        gh<_i811.NotificationUnreadTracker>(),
-        gh<_i151.PushReceivedSignal>(),
-      ),
-    );
-    gh.lazySingleton<_i726.EnablePushUseCase>(
-      () => _i726.EnablePushUseCase(
-        gh<_i335.PushGateway>(),
-        gh<_i682.PushPromptStore>(),
-        gh<_i382.SyncPushTokenUseCase>(),
+    gh.lazySingleton<_i622.WatchPushTokenRotationUseCase>(
+      () => _i622.WatchPushTokenRotationUseCase(
+        gh<_i349.PushGateway>(),
+        gh<_i240.SyncPushTokenUseCase>(),
       ),
     );
     gh.factoryParam<_i677.NotificationCenterBloc, String, dynamic>(
@@ -237,18 +222,35 @@ class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
         gh<_i24.MarkAllNotificationsReadUseCase>(),
       ),
     );
-    gh.factory<_i241.PushPromptBloc>(
-      () => _i241.PushPromptBloc(
-        gh<_i734.GetPushPromptUseCase>(),
-        gh<_i726.EnablePushUseCase>(),
-        gh<_i27.DismissPushPromptUseCase>(),
-        gh<_i710.OpenPushSettingsUseCase>(),
+    gh.lazySingleton<_i263.WatchPushOpensUseCase>(
+      () => _i263.WatchPushOpensUseCase(
+        gh<_i349.PushGateway>(),
+        gh<_i643.NotificationReadState>(),
+        gh<_i811.NotificationUnreadTracker>(),
+        gh<_i49.NotificationTargetResolver>(),
       ),
     );
-    gh.lazySingleton<_i97.WatchPushTokenRotationUseCase>(
-      () => _i97.WatchPushTokenRotationUseCase(
-        gh<_i335.PushGateway>(),
-        gh<_i382.SyncPushTokenUseCase>(),
+    gh.lazySingleton<_i708.WatchForegroundPushUseCase>(
+      () => _i708.WatchForegroundPushUseCase(
+        gh<_i349.PushGateway>(),
+        gh<_i643.NotificationReadState>(),
+        gh<_i811.NotificationUnreadTracker>(),
+        gh<_i151.PushReceivedSignal>(),
+      ),
+    );
+    gh.lazySingleton<_i991.EnablePushUseCase>(
+      () => _i991.EnablePushUseCase(
+        gh<_i349.PushGateway>(),
+        gh<_i455.PushPromptStore>(),
+        gh<_i1019.SyncPushTokenUseCase>(),
+      ),
+    );
+    gh.factory<_i300.PushPromptBloc>(
+      () => _i300.PushPromptBloc(
+        gh<_i969.GetPushPromptUseCase>(),
+        gh<_i991.EnablePushUseCase>(),
+        gh<_i114.DismissPushPromptUseCase>(),
+        gh<_i163.OpenPushSettingsUseCase>(),
       ),
     );
   }

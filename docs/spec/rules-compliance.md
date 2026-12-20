@@ -23,7 +23,7 @@ Line numbers below refer to the audited revision.
 | Decisions | Done: each takes its recommendation and is written into `AGENTS.md` |
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
-| WP2 | `profile_tab` is a feature; `client_preferences` is split; the other splits are open |
+| WP2 | `profile_tab` is a feature; `client_preferences` and `client_notifications` are split; the other splits are open |
 | WP3 | Both Cubits are Blocs; the rest is open |
 | WP4 to WP8 | Open |
 
@@ -117,6 +117,12 @@ the target; confirm or rename them in review before the moves start.
 | `push` (prompt, token, incoming messages) | `push_permission`: the prompt, enabling push, opening settings | — |
 | | `push_token`: sync, unregister, rotation | — |
 | | `push_messages`: foreground and opened messages | — |
+
+Done. `push_permission` and `push_messages` depend on `push_token` (enabling
+push and the push host sync the token). The push gateway, its entities and
+`PushWatchParams` are in `common`, since all three push features use them. The
+badge reads the unread count through `NotificationReadState` in `common`, so
+it imports nothing from `notification_center`.
 
 **`client_preferences`**
 
