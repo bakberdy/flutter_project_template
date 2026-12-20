@@ -78,14 +78,26 @@ Create only folders that contain code.
 ## Rules
 
 - Modules depend only on `core`, `design_system`, and `shared`; no business
-  module or internal feature depends on another.
+  module depends on another.
+- A module covers one business area and can do many jobs; each feature in it
+  does exactly one job. Variants of a job are a parameter of its feature (a
+  `SignInProvider` enum), and a screen that combines several jobs is its own
+  feature that depends on them.
+- Features list their allowed dependencies under the module's `features` in
+  `architecture.yaml`; the dependencies form a tree without loops. A feature
+  imports another only through that feature's layer files,
+  `domain/<feature>_domain.dart` (exported use cases with the entities, enums
+  and failures in their signatures) and
+  `presentation/<feature>_presentation.dart` (self-contained widgets), from a
+  matching layer: `domain` may import the domain file, `presentation` both,
+  `data` neither. There is no whole-feature barrel, and Blocs, screens,
+  repositories, data sources and models are never exported. See "Features
+  inside a module" in `AGENTS.md`.
 - Apps compose public barrels; shared packages never depend on business modules.
 - `common` is module-internal shared code, imports no feature, and uses the same
   layers. Code used once stays in its feature.
-- A module may hold one composition folder beside `common` and `features`
-  (`client_profile/lib/src/profile_tab/`: the Profile tab screen, built from
-  the module's features); it may import the module's features, and no feature
-  and no `common` code imports it.
+- A screen built from several features is a feature of its own (for example
+  `profile_tab`), not a composition folder beside `common` and `features`.
 - Data owns I/O, models, mapping, and implementations; it converts exceptions
   to typed `Failure` objects.
 - Domain owns entities, contracts, use cases, services, and analytics events;
@@ -96,8 +108,11 @@ Create only folders that contain code.
   cases express business fallbacks on the result (`fold`, `getOrElse`).
   Contracts with no I/O that cannot fail (in-memory holders, current-state
   getters and streams) keep plain return types.
-- Presentation imports domain, never data. BLoCs never call `Analytics.track`;
-  use cases track operation results.
+- Presentation imports domain, never data. Blocs hold screen state only
+  (`StateStatus`, `FieldState<T>`, returned data, one `ButtonStatus` per
+  button); every business rule, including whether a button is enabled, lives
+  in a use case. Blocs never call `Analytics.track`; use cases track operation
+  results.
 - Keep configuration in `common/config/{constants,di,router}` with one module
   constants and path file. The template holds no server path: a remote data
   source is an interface the app implements (see "Data sources" below).
@@ -122,12 +137,13 @@ Create only folders that contain code.
 - Configure snake-case model fields once through `json_serializable` in the
   package `build.yaml`; do not repeat `fieldRename` on model annotations.
   `@JsonEnum(fieldRename: FieldRename.snake)` is allowed for enum wire values.
-- Use `presentation/blocs`, `Bloc<Event, State>`, `StateStatus`, and
-  `FieldState<T>`; split Bloc, event, and state files.
+- Use `presentation/blocs`, `Bloc<Event, State>` (never `Cubit`),
+  `StateStatus`, `FieldState<T>` and `ButtonStatus`; split Bloc, event, and
+  state files.
 - Access module assets through FlutterGen and user-facing ARB text through
   `context.l10n`; every locale has the same keys.
-- Export only required localization, DI, routes, public contracts, and
-  app-composition widgets. Keep internals private.
+- The module barrel exports only required localization, DI, routes, public
+  contracts, and app-composition widgets. Keep internals private.
 - Use `resolution: workspace`, declare only used dependencies, generate all
   derived code, and never edit generated files.
 

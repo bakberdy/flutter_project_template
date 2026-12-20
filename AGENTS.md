@@ -33,10 +33,11 @@ be used by `shared`, the features and the apps, never by `core` or
 `design_system` (the `brand` group in `architecture.yaml`; anything those two
 need from the brand is passed in as a parameter). Keep `core` and
 `design_system` independent, and never make foundational packages depend on an
-app or feature. Do not add feature-to-feature dependencies; import another
-package only through its public barrel, never its `src/` tree. The lints
-`invalid_module_dependency`, `cross_feature_import` and
-`common_feature_import` enforce this.
+app or feature. Do not add module-to-module dependencies between feature
+modules; import another package only through its public barrel, never its
+`src/` tree. The lints `invalid_module_dependency`, `cross_feature_import` and
+`common_feature_import` enforce this. Features inside one module may depend on
+each other only as "Features inside a module" below allows.
 
 Feature packages own their routes, DI, assets, localization, data, domain,
 presentation, and tests. Preserve the
@@ -44,6 +45,61 @@ presentation, and tests. Preserve the
 capability folders only when they contain real code. Keep one responsibility
 per file, avoid empty wrappers, and expose a minimal public API. Assets, ARB
 files, and tests stay with their owning package.
+
+### Features inside a module
+
+A feature module (`client_auth`, `client_profile`, ...) covers one business
+area and can do many jobs. A feature inside it
+(`lib/src/features/<feature>/`) does exactly one job.
+
+- One job can be said in one sentence without "and": "sign in with a
+  provider" is one feature, "sign in with a provider and edit the profile" is
+  two.
+- Variants of one job are a parameter of that feature, not separate features:
+  `sign_in_with_provider` takes a `SignInProvider` enum (`apple`, `google`,
+  ...). `sign_in_with_password` and `sign_in_with_otp` are separate features.
+- A screen that combines several jobs is its own feature that depends on the
+  features it combines (`sign_in` combines the three above).
+
+Every feature is listed under its module in `architecture.yaml`, with the
+features it may import. A feature that is not listed imports no other
+feature, and the dependencies form a tree without loops:
+
+```yaml
+client_auth:
+  path: modules/client_auth
+  allow:
+    groups: [core, ui, shared, brand]
+  features:
+    sign_in_with_provider: []
+    sign_in_with_password: []
+    sign_in_with_otp: []
+    sign_in: [sign_in_with_provider, sign_in_with_password, sign_in_with_otp]
+```
+
+A feature that others depend on has one public file per layer, never one for
+the whole feature (no `features/<feature>/<feature>.dart`):
+
+- `domain/<feature>_domain.dart` exports the use cases other features call and
+  the entities, enums and failures in their signatures.
+- `presentation/<feature>_presentation.dart` exports self-contained widgets:
+  each creates its own Bloc from DI, takes its inputs through the constructor,
+  reports through callbacks with public types, and needs no provider above it.
+- `data/` has no public file; nothing from it leaves the feature.
+
+A layer file lists each export with `show` and never exports Blocs, events,
+states, screens, repositories, data sources or models. Another feature imports
+only these files, only along a declared dependency, and only from a matching
+layer:
+
+| Importing layer | May import from a declared dependency |
+| --- | --- |
+| `domain` | `domain/<feature>_domain.dart` |
+| `presentation` | `domain/<feature>_domain.dart` and `presentation/<feature>_presentation.dart` |
+| `data` | nothing |
+
+Any deeper file of another feature is off limits. Navigation inside a module
+keeps using the module's path class in `common/config/constants`.
 
 ### Configuration
 
@@ -282,10 +338,14 @@ keyboard opens on the first wrong field and a screen reader reads its error.
 Feedback for a changed choice goes through `DsHaptics`; the selection
 controls of the design system already call it.
 
-### Mobile only, no web components
+### Mobile and tablet only, no web components
 
-The apps target Android and iOS only. Do not build web or desktop components in
-Flutter, even when the Figma file shows them:
+The apps target iOS, Android with Google services (`gms`) and Android without
+Google services (`nogms`), on phones and tablets (iPhone, iPad, Android phones
+and tablets) in portrait and landscape. On Android, `gms`/`nogms` is a second
+build setting next to the environment (development, production), and the
+`nogms` build contains no Google services code. Do not build web or desktop
+components in Flutter, even when the Figma file shows them:
 
 - Do not add a `web/`, `windows/`, `macos/` or `linux/` platform folder, and
   do not import `dart:html`, `dart:js_interop` or `package:web`.
@@ -296,7 +356,8 @@ Flutter, even when the Figma file shows them:
   styling Flutter applies for free, but add none of your own.
 - Do not build web-style components: no data tables with sortable column
   headers, no sidebars or menu bars, no right-click menus, and no breakpoints
-  for desktop widths. A screen is laid out for a phone, from 360 dp wide.
+  for desktop widths. A screen is laid out for a phone from 360 dp wide and
+  adapts to tablet widths and to landscape.
 - `Interaction=Focused` and `Pressed` stay: focus serves keyboard and
   switch-access users on mobile, and pressed is the touch feedback.
 
@@ -305,12 +366,28 @@ Flutter, even when the Figma file shows them:
 - The use case is the main business-logic component. Orchestration lives in use
   cases: calling several repositories, sequencing calls, combining or
   transforming their results, and business rules and validation.
-- A Bloc or Cubit only maps events to states: it receives an event, calls one
-  use case, and emits states from the result. It never orchestrates
-  repositories, never calls more than one repository, holds no business rules,
-  and never calls `Analytics.track`. If a handler starts coordinating several
-  calls, move that logic into a (new) use case. Blocs depend on use cases, not
-  on repositories.
+- Presentation state is always a `Bloc<Event, State>`, never a `Cubit`, with
+  the Bloc, its events and its state in separate files.
+- A Bloc holds the whole state of its screen and nothing else: the screen's
+  `StateStatus` (initial, loading, success, error), the `FieldState<T>` of each
+  input, the data a use case returned, and one `ButtonStatus` per button on the
+  screen. A handler receives an event, sets loading on the screen or on the
+  pressed button, calls one use case, and emits the result.
+- A Bloc holds no business logic: no `if` or `switch` on business data
+  (branching on a result's success or failure, or on a status, is allowed), no
+  repository (it depends on use cases only), no `Analytics.track`, and never
+  more than one call in a handler. All business logic lives in use cases:
+  validation, whether a button is enabled, the next step of a flow, filtering,
+  sorting, computed values, defaults and fallbacks, calls to several
+  repositories, and analytics tracking.
+- `ButtonStatus` (`enabled`, `disabled`, `loading`, in `core`) is the state of
+  one button. A loading button cannot be pressed. When its action fails, the
+  button goes back to `enabled` and the failure goes into the screen's
+  `StateStatus.error`. Whether a button is enabled is decided by a use case;
+  the Bloc only stores it. The screen maps it onto the design system button:
+  `loading: status.isLoading`, `onPressed: status.isEnabled ? ... : null`.
+- A widget only renders the state: it derives nothing from it and keeps no
+  `setState` copy of anything the Bloc owns.
 - Track business-operation success or failure in the owning use case after the
   repository result, with event definitions under that feature's
   `domain/analytics/` directory.
