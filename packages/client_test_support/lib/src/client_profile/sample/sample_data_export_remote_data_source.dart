@@ -2,7 +2,7 @@
 // ignore_for_file: implementation_imports
 
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart';
-import 'package:client_profile/src/features/data_export/data/models/data_export_record.dart';
+import 'package:client_profile/src/features/data_export/data/models/data_export_model/data_export_model.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_test_support/src/client_profile/sample/sample_account_state.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
@@ -35,7 +35,7 @@ class SampleDataExportRemoteDataSource implements DataExportRemoteDataSource {
   int _counter = 0;
 
   @override
-  Future<DataExportRecord> request() async {
+  Future<DataExportModel> request() async {
     await _behavior.enter(requestOp);
     final current = _account.exportRequest;
     if (current != null) {
@@ -54,7 +54,7 @@ class SampleDataExportRemoteDataSource implements DataExportRemoteDataSource {
   }
 
   @override
-  Future<DataExportRecord> get(String exportId) async {
+  Future<DataExportModel> get(String exportId) async {
     await _behavior.enter(getOp);
     return _record(_known(exportId));
   }
@@ -90,7 +90,7 @@ class SampleDataExportRemoteDataSource implements DataExportRemoteDataSource {
     return current;
   }
 
-  DataExportRecord _record(SampleExportRequest request) {
+  DataExportModel _record(SampleExportRequest request) {
     final now = clock.now();
     final readyAt = request.requestedAt.add(prepareFor);
     final expiresAt = readyAt.add(availableFor);
@@ -99,7 +99,7 @@ class SampleDataExportRemoteDataSource implements DataExportRemoteDataSource {
         : now.isBefore(expiresAt)
         ? DataExportStatus.ready
         : DataExportStatus.expired;
-    return DataExportRecord(
+    return DataExportModel(
       id: request.id,
       status: status,
       requestedAt: request.requestedAt,

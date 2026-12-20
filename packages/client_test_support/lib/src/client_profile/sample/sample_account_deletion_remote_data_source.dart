@@ -2,8 +2,8 @@
 // ignore_for_file: implementation_imports
 
 import 'package:client_profile/src/features/delete_account/data/datasources/account_deletion_remote_data_source.dart';
-import 'package:client_profile/src/features/delete_account/data/models/deletion_preview_record.dart';
-import 'package:client_profile/src/features/delete_account/data/models/deletion_record.dart';
+import 'package:client_profile/src/features/delete_account/data/models/deletion_preview_model/deletion_preview_model.dart';
+import 'package:client_profile/src/features/delete_account/data/models/deletion_requested_model/deletion_requested_model.dart';
 import 'package:client_profile/src/features/delete_account/domain/entities/deletion_reason.dart';
 import 'package:client_test_support/src/client_profile/sample/sample_account_state.dart';
 import 'package:client_test_support/src/client_profile/sample/sample_avatar_files.dart';
@@ -34,13 +34,13 @@ class SampleAccountDeletionRemoteDataSource
   final SampleCalls _behavior;
 
   @override
-  Future<DeletionPreviewRecord> preview() async {
+  Future<DeletionPreviewModel> preview() async {
     await _behavior.enter(previewOp);
-    return const DeletionPreviewRecord(erasureDays: erasureDays);
+    return const DeletionPreviewModel(erasureDays: erasureDays);
   }
 
   @override
-  Future<DeletionRecord> request(DeletionReason reason) async {
+  Future<DeletionRequestedModel> request(DeletionReason reason) async {
     await _behavior.enter(requestOp);
     final dueOn = clock.now().add(const Duration(days: erasureDays));
     await _avatarFiles.delete();
@@ -50,6 +50,6 @@ class SampleAccountDeletionRemoteDataSource
       ..exportRequest = null
       ..status = UserStatus.deletionRequested
       ..deletionDueOn = dueOn;
-    return DeletionRecord(dueOn: dueOn);
+    return DeletionRequestedModel(dueOn: dueOn);
   }
 }

@@ -1,6 +1,6 @@
 import 'package:client_profile/src/features/delete_account/data/datasources/account_deletion_remote_data_source.dart';
-import 'package:client_profile/src/features/delete_account/data/models/deletion_preview_record.dart';
-import 'package:client_profile/src/features/delete_account/data/models/deletion_record.dart';
+import 'package:client_profile/src/features/delete_account/data/models/deletion_preview_model/deletion_preview_model.dart';
+import 'package:client_profile/src/features/delete_account/data/models/deletion_requested_model/deletion_requested_model.dart';
 import 'package:client_profile/src/features/delete_account/data/repositories/account_deletion_repository_impl.dart';
 import 'package:client_profile/src/features/delete_account/domain/entities/deletion_reason.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,15 +24,20 @@ void main() {
   test('the preview maps the erasure period', () async {
     when(
       () => remote.preview(),
-    ).thenAnswer((_) async => const DeletionPreviewRecord(erasureDays: 14));
+    ).thenAnswer((_) async => const DeletionPreviewModel(erasureDays: 14));
 
-    expect((await repository.preview()).toOption().toNullable(), preview);
+    expect(
+      (await repository.preview()).toOption().toNullable()?.props,
+      preview.props,
+    );
   });
 
   test('the request maps the latest date of erasure', () async {
     when(
       () => remote.request(any()),
-    ).thenAnswer((_) async => DeletionRecord(dueOn: DateTime(2026, 12, 21)));
+    ).thenAnswer(
+      (_) async => DeletionRequestedModel(dueOn: DateTime(2026, 12, 21)),
+    );
 
     final result = await repository.request(DeletionReason.consentWithdrawn);
 

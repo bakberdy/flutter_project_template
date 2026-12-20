@@ -1,4 +1,4 @@
-import 'package:client_profile/src/features/data_export/data/models/data_export_record.dart';
+import 'package:client_profile/src/features/data_export/data/models/data_export_model/data_export_model.dart';
 
 /// The export of the personal data of the account.
 ///
@@ -10,11 +10,11 @@ abstract interface class DataExportRemoteDataSource {
   /// Asks for a copy of the data. While an earlier request is still
   /// preparing, or was made recently enough that a new one is not accepted,
   /// returns that export instead of a new one.
-  Future<DataExportRecord> request();
+  Future<DataExportModel> request();
 
   /// The export [exportId]. Throws `DATA_EXPORT_NOT_FOUND` when the server does
   /// not know it.
-  Future<DataExportRecord> get(String exportId);
+  Future<DataExportModel> get(String exportId);
 
   /// A fresh, short-lived link to the file of the ready export [exportId].
   /// Throws `DATA_EXPORT_NOT_READY` while the file is being prepared,

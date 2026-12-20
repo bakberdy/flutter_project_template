@@ -1,4 +1,4 @@
-import 'package:client_profile/src/common/data/models/session_record.dart';
+import 'package:client_profile/src/features/sessions/data/models/device_session_model/device_session_model.dart';
 
 /// Where the account is signed in.
 ///
@@ -9,7 +9,7 @@ abstract interface class SessionsRemoteDataSource {
   /// Every active session of the account, the one of this device marked with
   /// `isCurrent`. Most accounts have a handful, so one page is enough; the
   /// repository sorts them. Throws when the request fails.
-  Future<List<SessionRecord>> list();
+  Future<List<DeviceSessionModel>> list();
 
   /// Ends the session [sessionId]; that device is signed out. Throws an
   /// `ApiException` carrying the error code `SESSION_NOT_FOUND` when the

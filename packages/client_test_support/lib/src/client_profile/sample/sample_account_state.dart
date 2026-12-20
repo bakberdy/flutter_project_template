@@ -1,9 +1,9 @@
 // The contracts this sample implements live in the module's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_profile/src/common/data/models/profile_record.dart';
-import 'package:client_profile/src/common/data/models/session_record.dart';
 import 'package:client_profile/src/common/domain/linked_provider.dart';
+import 'package:client_profile/src/features/sessions/data/models/device_session_model/device_session_model.dart';
+import 'package:client_profile/src/features/sessions/domain/entities/device_session.dart';
 import 'package:client_test_support/src/core/sample/sample_world.dart';
 import 'package:clock/clock.dart';
 import 'package:shared/shared.dart';
@@ -81,7 +81,7 @@ class SampleAccountState {
 
   String? _avatarUrl;
   LinkedProvider? _linkedProvider;
-  List<SessionRecord> _sessions = [];
+  List<DeviceSessionModel> _sessions = [];
   SampleExportRequest? _exportRequest;
 
   String? get avatarUrl {
@@ -104,12 +104,12 @@ class SampleAccountState {
     _linkedProvider = value;
   }
 
-  List<SessionRecord> get sessions {
+  List<DeviceSessionModel> get sessions {
     _follow();
     return _sessions;
   }
 
-  set sessions(List<SessionRecord> value) {
+  set sessions(List<DeviceSessionModel> value) {
     _follow();
     _sessions = value;
   }
@@ -147,38 +147,31 @@ class SampleAccountState {
     _exportRequest = null;
     final now = clock.now();
     _sessions = [
-      SessionRecord(
+      DeviceSessionModel(
         id: 'session-this-device',
-        platform: SessionPlatform.ios,
+        platform: DevicePlatform.ios,
         deviceLabel: 'iPhone',
         appVersion: '1.0.0',
         lastActiveAt: now,
         isCurrent: true,
       ),
-      SessionRecord(
+      DeviceSessionModel(
         id: 'session-tablet',
-        platform: SessionPlatform.android,
+        platform: DevicePlatform.android,
         deviceLabel: 'Tablet',
         appVersion: '1.0.0',
         lastActiveAt: now.subtract(const Duration(days: 1)),
         isCurrent: false,
       ),
-      SessionRecord(
+      DeviceSessionModel(
         id: 'session-phone',
-        platform: SessionPlatform.android,
+        platform: DevicePlatform.android,
         appVersion: '0.9.0',
         lastActiveAt: now.subtract(const Duration(days: 6)),
         isCurrent: false,
       ),
     ];
   }
-
-  ProfileRecord get profile => ProfileRecord(
-    displayName: displayName,
-    avatarUrl: avatarUrl,
-    phoneNumber: contactPhone,
-    linkedProvider: linkedProvider,
-  );
 }
 
 /// The data export the sample account asked for. Its state follows from the

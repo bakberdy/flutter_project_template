@@ -14,6 +14,10 @@ class UpdateProfileDraftUseCase {
     required String name,
   }) {
     final value = draft.copyWith(displayName: name);
-    return ProfileDraft(value: value, dirty: value != saved);
+    // The saved profile is the data model, so compare the name, not the type.
+    return ProfileDraft(
+      value: value,
+      dirty: value.displayName != saved.displayName,
+    );
   }
 }

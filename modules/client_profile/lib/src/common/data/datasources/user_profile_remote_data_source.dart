@@ -1,4 +1,4 @@
-import 'package:client_profile/src/common/data/models/account_record.dart';
+import 'package:client_profile/src/common/data/models/account_model/account_model.dart';
 import 'package:core/core.dart';
 
 /// The signed-in account and signing out of it.
@@ -7,7 +7,7 @@ abstract interface class UserProfileRemoteDataSource {
   /// name. Throws an `ApiException` when the request fails, with status 401
   /// when the session is gone. A restricted account still gets its record,
   /// with the status `suspended` or `banned`.
-  Future<AccountRecord> getCurrentUser({ApiCancelToken? cancelToken});
+  Future<AccountModel> getCurrentUser({ApiCancelToken? cancelToken});
 
   /// Ends the session of this device on the service. The caller removes the
   /// local tokens whatever this does, so a failure only means the service

@@ -1,4 +1,3 @@
-import 'package:client_profile/src/common/data/models/session_record.dart';
 import 'package:client_profile/src/features/sessions/data/datasources/sessions_remote_data_source.dart';
 import 'package:client_profile/src/features/sessions/domain/entities/device_session.dart';
 import 'package:client_profile/src/features/sessions/domain/repositories/sessions_repository.dart';
@@ -14,10 +13,9 @@ class SessionsRepositoryImpl implements SessionsRepository {
 
   @override
   FutureEither<List<DeviceSession>> list() => _run('list', () async {
-    final records = await _remote.list();
-    return [
-      for (final record in records) record.toEntity(),
-    ]..sort((a, b) => b.lastActiveAt.compareTo(a.lastActiveAt));
+    final sessions = await _remote.list();
+    return <DeviceSession>[...sessions]
+      ..sort((a, b) => b.lastActiveAt.compareTo(a.lastActiveAt));
   });
 
   @override
@@ -38,19 +36,4 @@ class SessionsRepositoryImpl implements SessionsRepository {
       return Left(InvalidResponseFailure(source: '$runtimeType.$operation'));
     }
   }
-}
-
-extension on SessionRecord {
-  DeviceSession toEntity() => DeviceSession(
-    id: id,
-    platform: switch (platform) {
-      SessionPlatform.ios => DevicePlatform.ios,
-      SessionPlatform.android => DevicePlatform.android,
-      SessionPlatform.other => DevicePlatform.other,
-    },
-    deviceLabel: deviceLabel,
-    appVersion: appVersion,
-    lastActiveAt: lastActiveAt,
-    isCurrent: isCurrent,
-  );
 }

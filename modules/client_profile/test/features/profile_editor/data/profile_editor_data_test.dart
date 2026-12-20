@@ -1,5 +1,5 @@
-import 'package:client_profile/src/common/data/models/profile_record.dart';
 import 'package:client_profile/src/features/profile_editor/data/datasources/profile_editor_remote_data_source.dart';
+import 'package:client_profile/src/features/profile_editor/data/models/editable_profile_model/editable_profile_model.dart';
 import 'package:client_profile/src/features/profile_editor/data/repositories/profile_editor_repository_impl.dart';
 import 'package:client_profile/src/features/profile_editor/domain/failures/display_name_failure.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -11,8 +11,8 @@ import '../support/profile_editor_fixtures.dart';
 
 class _MockRemote extends Mock implements ProfileEditorRemoteDataSource {}
 
-ProfileRecord _record({String name = 'Aida Nur'}) =>
-    ProfileRecord(displayName: name);
+EditableProfileModel _record({String name = 'Aida Nur'}) =>
+    EditableProfileModel(displayName: name);
 
 DioException _backend(int status, String code) {
   final request = RequestOptions(path: '/profile');
@@ -48,7 +48,7 @@ void main() {
 
     final profile = (await repository.load()).toOption().toNullable();
 
-    expect(profile, savedProfile);
+    expect(profile?.props, savedProfile.props);
   });
 
   test('save sends the trimmed name', () async {
