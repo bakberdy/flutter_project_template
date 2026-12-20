@@ -24,6 +24,7 @@ the repository.
 | --- | --- |
 | `pull-request-validation.yml` | The merge gate: repository checks, security checks and the dummy-brand build. Deploys nothing. |
 | `update-goldens.yml` | Generates golden images on Linux when a pull request gets the label `update-goldens`. |
+| `widgetbook-pages.yml` | Builds the Widgetbook catalogue for the web (the runner is generated in CI, never committed) and deploys it to GitHub Pages. Manual start only. |
 | `client-release.yml` | Validates the tag and starts both deliveries. |
 | `client-android-deploy.yml` | Builds the Android bundle and uploads it to Google Play. Called by the release workflow only. |
 | `client-ios-deploy.yml` | Builds the iOS archive and uploads it to TestFlight. Called by the release workflow only. |
