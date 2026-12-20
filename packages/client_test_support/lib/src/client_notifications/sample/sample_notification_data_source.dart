@@ -5,7 +5,6 @@ import 'package:client_notifications/src/features/notification_center/data/datas
 import 'package:client_notifications/src/features/notification_center/data/models/notification_model.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:clock/clock.dart';
-import 'package:core/core.dart';
 
 /// A handful of notifications in memory, so the app runs without a server. An
 /// app replaces it with its own [NotificationDataSource].

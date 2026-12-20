@@ -4,7 +4,6 @@
 import 'package:client_notifications/src/features/notification_settings/data/datasources/notification_settings_data_source.dart';
 import 'package:client_notifications/src/features/notification_settings/data/models/notification_setting_model.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
-import 'package:core/core.dart';
 
 /// The switches of the four kinds in memory, so the app runs without a
 /// server. An app replaces it with its own

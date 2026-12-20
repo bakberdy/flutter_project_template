@@ -11,7 +11,6 @@ import 'package:client_auth/src/features/auth/domain/usecases/verify_phone_use_c
 import 'package:client_auth/src/features/auth/presentation/blocs/phone_verification_code/phone_verification_code_bloc.dart';
 import 'package:client_auth/src/features/auth/presentation/blocs/phone_verification_link/phone_verification_link_bloc.dart';
 import 'package:client_auth/src/features/auth/presentation/blocs/phone_verification_phone/phone_verification_phone_bloc.dart';
-import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

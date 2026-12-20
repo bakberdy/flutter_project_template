@@ -4,9 +4,10 @@ import 'package:client_preferences/src/features/legal_documents/data/models/lega
 /// The legal documents in force. They are public: no sign-in is needed.
 ///
 /// An app connects its backend by implementing this interface and registering
-/// the implementation in its dependency injection. Every method throws an `ApiException` of `core` for an expected failure (no
-/// connection, timeout, an error answer); the repository maps it to a
-/// `Failure` and falls back to the copy kept on the device.
+/// the implementation in its dependency injection. Every method throws an
+/// `ApiException` of `core` for an expected failure (no connection, timeout, an
+/// error answer); the repository maps it to a `Failure` and falls back to the
+/// copy kept on the device.
 abstract interface class LegalDocumentsDataSource {
   /// Every document in force, in the order they are shown, with titles in
   /// [languageCode] (`ru`, `kk` or `en`).

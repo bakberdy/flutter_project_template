@@ -1,5 +1,4 @@
 import 'package:client_test_support/src/core/sample/sample_world.dart';
-import 'package:core/core.dart';
 
 /// One consent of the sample data, with its title in every language.
 class SampleConsent {

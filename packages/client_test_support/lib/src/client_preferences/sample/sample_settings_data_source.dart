@@ -5,7 +5,6 @@ import 'package:client_preferences/src/features/user_preferences/data/datasource
 import 'package:client_preferences/src/features/user_preferences/data/models/consent_model.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:client_test_support/src/core/sample/sample_world.dart';
-import 'package:core/core.dart';
 
 /// Settings kept in memory, so the app runs without a server. An app replaces
 /// it with its own [SettingsDataSource].

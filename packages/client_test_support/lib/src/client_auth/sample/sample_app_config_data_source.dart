@@ -5,7 +5,6 @@ import 'package:client_auth/src/features/app_update/data/datasources/app_config_
 import 'package:client_auth/src/features/app_update/data/models/app_config_model.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:clock/clock.dart';
-import 'package:core/core.dart';
 
 /// What the sample app configuration reports.
 enum SampleAppState {

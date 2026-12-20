@@ -1,6 +1,5 @@
 import 'package:client_test_support/src/core/sample/sample_world.dart';
 import 'package:clock/clock.dart';
-import 'package:core/core.dart';
 
 /// One account the sample data sources know. The person behind it is a
 /// [SampleIdentity] of `core`, shared with the profile and the settings of the

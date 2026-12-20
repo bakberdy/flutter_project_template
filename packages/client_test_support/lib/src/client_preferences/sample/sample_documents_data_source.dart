@@ -5,7 +5,6 @@ import 'package:client_preferences/src/features/legal_documents/data/datasources
 import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_model.dart';
 import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_summary_model.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
-import 'package:core/core.dart';
 
 /// Two short placeholder documents in ru, kk and en, so the app runs without
 /// a server. An app replaces it with its own [LegalDocumentsDataSource].

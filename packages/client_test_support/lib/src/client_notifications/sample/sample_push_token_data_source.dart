@@ -3,7 +3,6 @@
 
 import 'package:client_notifications/src/features/push/data/datasources/push_token_data_source.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
-import 'package:core/core.dart';
 
 /// Keeps the registered token in memory, so the app runs without a server. An
 /// app replaces it with its own [PushTokenDataSource].

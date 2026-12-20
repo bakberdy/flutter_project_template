@@ -5,7 +5,6 @@ import 'package:client_auth/src/common/data/datasources/legal_document_text_remo
 import 'package:client_auth/src/common/data/models/legal_document_text_model.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_consent_catalog.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
-import 'package:core/core.dart';
 
 /// [LegalDocumentTextRemoteDataSource] on memory: a short placeholder text
 /// for each consent of `SampleConsentCatalog`, in `en`, `ru` and
