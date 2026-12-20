@@ -21,6 +21,14 @@ class NotificationList extends Equatable {
   /// kept on the device.
   bool get canLoadMore => nextCursor != null && !fromCache;
 
+  /// The items created on the day of [now], the Today group.
+  List<AppNotification> today(DateTime now) =>
+      items.where((item) => item.isFromDayOf(now)).toList();
+
+  /// The items created before the day of [now], the Earlier group.
+  List<AppNotification> earlier(DateTime now) =>
+      items.where((item) => !item.isFromDayOf(now)).toList();
+
   /// Some item is unread: "Read all" has something to do.
   bool get hasUnread => items.any((item) => !item.isRead);
 

@@ -50,7 +50,25 @@ class NotificationCenterBloc
       ),
       transformer: restartable(),
     );
-    on<NotificationNextPageRequested>(_onNextPage, transformer: droppable());
+    on<NotificationNextPageRequested>(
+      (event, emit) => _onNextPage(
+        emit,
+        state.copyWith(
+          nextPageStatus: const StateStatus.loading(),
+          nextPageButton: ButtonStatus.loading,
+        ),
+        event.languageCode,
+      ),
+      transformer: droppable(),
+    );
+    on<NotificationLoadMorePressed>(
+      (event, emit) => _onNextPage(
+        emit,
+        state.copyWith(loadMoreButton: ButtonStatus.loading),
+        event.languageCode,
+      ),
+      transformer: droppable(),
+    );
     on<NotificationTapped>(_onTapped, transformer: droppable());
     on<NotificationsMarkAllPressed>(_onMarkAll, transformer: droppable());
     on<NotificationOpenHandled>(
@@ -95,21 +113,30 @@ class NotificationCenterBloc
   }
 
   Future<void> _onNextPage(
-    NotificationNextPageRequested event,
     Emitter<NotificationCenterState> emit,
+    NotificationCenterState loading,
+    String languageCode,
   ) async {
-    emit(state.copyWith(nextPageStatus: const StateStatus.loading()));
+    emit(loading);
     final result = await _loadNext(
       LoadNextNotificationsParams(
         shown: state.list,
-        languageCode: event.languageCode,
+        languageCode: languageCode,
       ),
     );
     result.fold(
-      (failure) =>
-          emit(state.copyWith(nextPageStatus: StateStatus.error(failure))),
+      (failure) => emit(
+        state.copyWith(
+          nextPageStatus: StateStatus.error(failure),
+          nextPageButton: ButtonStatus.disabled,
+          loadMoreButton: ButtonStatus.enabled,
+        ),
+      ),
       (list) => emit(
-        _shown(list).copyWith(nextPageStatus: const StateStatus.success()),
+        _shown(list).copyWith(
+          nextPageStatus: const StateStatus.success(),
+          loadMoreButton: ButtonStatus.enabled,
+        ),
       ),
     );
   }
@@ -147,5 +174,6 @@ class NotificationCenterBloc
   NotificationCenterState _shown(NotificationList list) => state.copyWith(
     list: list,
     markAllButton: ButtonStatus.fromEnabled(enabled: list.hasUnread),
+    nextPageButton: ButtonStatus.fromEnabled(enabled: list.canLoadMore),
   );
 }

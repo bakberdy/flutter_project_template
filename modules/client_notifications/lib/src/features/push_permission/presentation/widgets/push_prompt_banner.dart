@@ -75,11 +75,13 @@ class _PromptBodyState extends State<_PromptBody> with WidgetsBindingObserver {
                 icon: DsIcons.bell,
                 primaryActionLabel: l10n.pushExplainEnable,
                 primaryActionLoading: state.enableButton.isLoading,
-                onPrimaryAction: () => bloc.add(const PushEnablePressed()),
+                onPrimaryAction: state.enableButton.isEnabled
+                    ? () => bloc.add(const PushEnablePressed())
+                    : null,
                 secondaryActionLabel: l10n.pushExplainLater,
-                onSecondaryAction: !state.dismissButton.isEnabled
-                    ? null
-                    : () => bloc.add(const PushPromptDismissed()),
+                onSecondaryAction: state.dismissButton.isEnabled
+                    ? () => bloc.add(const PushPromptDismissed())
+                    : null,
               ),
             ),
             PushPrompt.denied => Padding(
@@ -90,8 +92,12 @@ class _PromptBodyState extends State<_PromptBody> with WidgetsBindingObserver {
                 tone: DsBannerTone.warning,
                 primaryActionLabel: l10n.pushDeniedOpenSettings,
                 primaryActionLoading: state.settingsButton.isLoading,
-                onPrimaryAction: () => bloc.add(const PushSettingsPressed()),
-                onClose: () => bloc.add(const PushPromptDismissed()),
+                onPrimaryAction: state.settingsButton.isEnabled
+                    ? () => bloc.add(const PushSettingsPressed())
+                    : null,
+                onClose: state.dismissButton.isEnabled
+                    ? () => bloc.add(const PushPromptDismissed())
+                    : null,
               ),
             ),
           };

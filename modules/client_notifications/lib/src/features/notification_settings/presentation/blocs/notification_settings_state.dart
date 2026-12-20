@@ -3,7 +3,7 @@ part of 'notification_settings_bloc.dart';
 class NotificationSettingsState extends Equatable {
   const NotificationSettingsState({
     this.status = const StateStatus.initial(),
-    this.settings = const [],
+    this.settings = const NotificationSettingList([]),
     this.toggleButtons = const {},
     this.retryButton = ButtonStatus.enabled,
     this.failure,
@@ -13,9 +13,9 @@ class NotificationSettingsState extends Equatable {
   final StateStatus status;
 
   /// The switch of every kind; empty until loaded.
-  final List<NotificationSetting> settings;
+  final NotificationSettingList settings;
 
-  /// The switch of each kind; a kind that is not listed is enabled.
+  /// The switch of each optional kind: loading while its change is saved.
   final Map<NotificationKind, ButtonStatus> toggleButtons;
 
   /// Retry on the load error.
@@ -26,7 +26,7 @@ class NotificationSettingsState extends Equatable {
 
   NotificationSettingsState copyWith({
     StateStatus? status,
-    List<NotificationSetting>? settings,
+    NotificationSettingList? settings,
     Map<NotificationKind, ButtonStatus>? toggleButtons,
     ButtonStatus? retryButton,
     Failure? failure,

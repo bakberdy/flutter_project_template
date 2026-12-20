@@ -243,9 +243,9 @@ WP3 defines it.
 - `maintenance_overlay.dart:79`.
 
 **`client_notifications`**
-- `notification_settings_content.dart:31-32, 38-39, 54`.
-- `push_prompt_banner.dart:77, 80-82, 92`.
-- `notification_center_view.dart:141, 277, 284, 325, 362-363, 380-383`: `canMarkAll`, the Today/Earlier grouping and the paging decision move to use cases.
+- Done: `NotificationSettingList` (from both settings use cases) splits the optional and the locked kinds; `toggleButtons` holds a `ButtonStatus` for every optional kind and the switch is inert unless it is enabled.
+- Done: the push prompt banner calls an action only while its `ButtonStatus` is enabled.
+- Done: `NotificationList.today` and `earlier` group the items (`AppNotification.isFromDayOf`); `nextPageButton` says when the end of the list reads the next page (disabled after a failure) and "Load more" is its own event and `loadMoreButton`; "Read all" is pressable only while `markAllButton` is enabled.
 
 **`client_profile`**
 - `profile_editor_screen.dart:81-88, 101, 107-112, 123`.

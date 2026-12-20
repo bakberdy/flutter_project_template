@@ -168,5 +168,46 @@ void main() {
 
     expect(bloc.state.list, _page);
     expect(bloc.state.nextPageStatus, const StateStatus.error(_failure));
+    // The end of the list reads nothing more until "Load more" is pressed.
+    expect(bloc.state.nextPageButton, ButtonStatus.disabled);
+    expect(bloc.state.loadMoreButton, ButtonStatus.enabled);
+  });
+
+  test('the next page is offered while one can be read', () async {
+    final last = NotificationList(items: [_unread, _unread.asRead()]);
+    final pending = Completer<Either<Failure, NotificationList>>();
+    when(() => next(any())).thenAnswer((_) => pending.future);
+    await started();
+    expect(bloc.state.nextPageButton, ButtonStatus.enabled);
+
+    bloc.add(const NotificationNextPageRequested(languageCode: 'en'));
+    await settle();
+    expect(bloc.state.nextPageButton, ButtonStatus.loading);
+    expect(bloc.state.nextPageStatus.isLoading, isTrue);
+
+    pending.complete(Right(last));
+    await settle();
+    expect(bloc.state.list, last);
+    expect(bloc.state.nextPageButton, ButtonStatus.disabled);
+  });
+
+  test('"Load more" loads on its own button and reads the page', () async {
+    when(() => next(any())).thenAnswer((_) async => const Left(_failure));
+    await started();
+    bloc.add(const NotificationNextPageRequested(languageCode: 'en'));
+    await settle();
+
+    final pending = Completer<Either<Failure, NotificationList>>();
+    when(() => next(any())).thenAnswer((_) => pending.future);
+    bloc.add(const NotificationLoadMorePressed(languageCode: 'en'));
+    await settle();
+    expect(bloc.state.loadMoreButton, ButtonStatus.loading);
+    expect(bloc.state.nextPageStatus.isError, isTrue);
+
+    pending.complete(Right(_page));
+    await settle();
+    expect(bloc.state.nextPageStatus.isSuccess, isTrue);
+    expect(bloc.state.loadMoreButton, ButtonStatus.enabled);
+    expect(bloc.state.nextPageButton, ButtonStatus.enabled);
   });
 }

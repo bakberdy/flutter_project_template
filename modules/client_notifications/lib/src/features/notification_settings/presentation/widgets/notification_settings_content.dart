@@ -17,7 +17,6 @@ class NotificationSettingsContent extends StatelessWidget {
       BlocBuilder<NotificationSettingsBloc, NotificationSettingsState>(
         builder: (context, state) {
           final l10n = context.l10n;
-          final settings = state.settings;
           if (!state.status.isSuccess) {
             return state.status.isError
                 ? DsStateView(
@@ -35,8 +34,8 @@ class NotificationSettingsContent extends StatelessWidget {
                     child: DsProgress(type: DsProgressType.circular),
                   );
           }
-          final optional = settings.where((s) => s.canDisable).toList();
-          final locked = settings.where((s) => !s.canDisable).toList();
+          final optional = state.settings.optional;
+          final locked = state.settings.locked;
           return ListView(
             padding: const EdgeInsets.only(bottom: DsSpacing.spacing24),
             children: [
@@ -53,7 +52,7 @@ class NotificationSettingsContent extends StatelessWidget {
                             setting: setting,
                             button:
                                 state.toggleButtons[setting.kind] ??
-                                ButtonStatus.enabled,
+                                ButtonStatus.disabled,
                           ),
                       ],
                     ),
@@ -91,8 +90,10 @@ class _OptionalRow extends StatelessWidget {
     accessory: DsSettingsAccessory.toggle,
     selected: setting.enabled,
     loading: button.isLoading,
-    onSwitchChanged: (enabled) => context.read<NotificationSettingsBloc>().add(
-      NotificationKindToggled(setting, enabled: enabled),
-    ),
+    onSwitchChanged: button.isEnabled
+        ? (enabled) => context.read<NotificationSettingsBloc>().add(
+            NotificationKindToggled(setting, enabled: enabled),
+          )
+        : null,
   );
 }

@@ -5,6 +5,8 @@ class NotificationCenterState extends Equatable {
     this.status = const StateStatus.initial(),
     this.list = const NotificationList(items: []),
     this.nextPageStatus = const StateStatus.initial(),
+    this.nextPageButton = ButtonStatus.disabled,
+    this.loadMoreButton = ButtonStatus.enabled,
     this.retryButton = ButtonStatus.enabled,
     this.markAllButton = ButtonStatus.disabled,
     this.markAllFailure,
@@ -19,6 +21,14 @@ class NotificationCenterState extends Equatable {
 
   /// The read of the next page; a failure leaves the list as it was.
   final StateStatus nextPageStatus;
+
+  /// Reading the next page as the end of the list comes into view: enabled
+  /// while a next page can be read, loading while it is, disabled after a
+  /// failure until "Load more" is pressed.
+  final ButtonStatus nextPageButton;
+
+  /// "Load more", shown after the next page failed.
+  final ButtonStatus loadMoreButton;
 
   /// Retry on the load error.
   final ButtonStatus retryButton;
@@ -36,6 +46,8 @@ class NotificationCenterState extends Equatable {
     StateStatus? status,
     NotificationList? list,
     StateStatus? nextPageStatus,
+    ButtonStatus? nextPageButton,
+    ButtonStatus? loadMoreButton,
     ButtonStatus? retryButton,
     ButtonStatus? markAllButton,
     Failure? markAllFailure,
@@ -46,6 +58,8 @@ class NotificationCenterState extends Equatable {
     status: status ?? this.status,
     list: list ?? this.list,
     nextPageStatus: nextPageStatus ?? this.nextPageStatus,
+    nextPageButton: nextPageButton ?? this.nextPageButton,
+    loadMoreButton: loadMoreButton ?? this.loadMoreButton,
     retryButton: retryButton ?? this.retryButton,
     markAllButton: markAllButton ?? this.markAllButton,
     markAllFailure: clearMarkAllFailure
@@ -59,6 +73,8 @@ class NotificationCenterState extends Equatable {
     status,
     list,
     nextPageStatus,
+    nextPageButton,
+    loadMoreButton,
     retryButton,
     markAllButton,
     markAllFailure,

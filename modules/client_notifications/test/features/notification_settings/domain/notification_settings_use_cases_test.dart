@@ -21,7 +21,8 @@ void main() {
   });
 
   Future<List<NotificationSetting>> load() async =>
-      ok(await sl<LoadNotificationSettingsUseCase>()(const NoParams())) ?? [];
+      ok(await sl<LoadNotificationSettingsUseCase>()(const NoParams()))?.all ??
+      [];
 
   NotificationSetting of(
     List<NotificationSetting> all,
@@ -39,6 +40,17 @@ void main() {
     },
   );
 
+  test('the optional and the locked kinds are told apart', () async {
+    final list = ok(
+      await sl<LoadNotificationSettingsUseCase>()(const NoParams()),
+    );
+    expect(list?.optional.every((s) => s.canDisable), isTrue);
+    expect(
+      list?.locked.map((s) => s.kind),
+      [NotificationKind.system, NotificationKind.security],
+    );
+  });
+
   test('an optional kind is switched off and on', () async {
     final all = await load();
     final setting = of(all, NotificationKind.general);
@@ -47,7 +59,7 @@ void main() {
         SetNotificationKindParams(setting: setting, enabled: false),
       ),
     );
-    expect(of(off ?? [], NotificationKind.general).enabled, isFalse);
+    expect(of(off?.all ?? [], NotificationKind.general).enabled, isFalse);
     expect(source.updates, ['general:false']);
   });
 

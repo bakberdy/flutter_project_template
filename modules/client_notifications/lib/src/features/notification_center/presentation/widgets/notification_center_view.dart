@@ -280,9 +280,11 @@ class _HeaderActions extends StatelessWidget {
             size: DsButtonSize.small,
             expand: false,
             loading: markAllButton.isLoading,
-            onPressed: () => context.read<NotificationCenterBloc>().add(
-              const NotificationsMarkAllPressed(),
-            ),
+            onPressed: markAllButton.isEnabled
+                ? () => context.read<NotificationCenterBloc>().add(
+                    const NotificationsMarkAllPressed(),
+                  )
+                : null,
           ),
         ),
       DsIconButton(
@@ -354,10 +356,9 @@ class _Groups extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = state.list.items;
     final now = clock.now();
-    final today = items.where((i) => isToday(i.createdAt, now)).toList();
-    final earlier = items.where((i) => !isToday(i.createdAt, now)).toList();
+    final today = state.list.today(now);
+    final earlier = state.list.earlier(now);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final rows = <Widget>[
       if (today.isNotEmpty) ...[
@@ -374,9 +375,7 @@ class _Groups extends StatelessWidget {
         // The next page is read a little before the end of the list.
         onNotification: (notification) {
           final metrics = notification.metrics;
-          if (state.list.canLoadMore &&
-              !state.nextPageStatus.isLoading &&
-              !state.nextPageStatus.isError &&
+          if (state.nextPageButton.isEnabled &&
               metrics.extentAfter < _nextPageDistance) {
             context.read<NotificationCenterBloc>().add(
               NotificationNextPageRequested(
@@ -407,11 +406,14 @@ class _Groups extends StatelessWidget {
                   label: context.l10n.notificationsLoadMore,
                   type: DsButtonType.text,
                   expand: false,
-                  onPressed: () => context.read<NotificationCenterBloc>().add(
-                    NotificationNextPageRequested(
-                      languageCode: context.l10n.localeName,
-                    ),
-                  ),
+                  loading: state.loadMoreButton.isLoading,
+                  onPressed: state.loadMoreButton.isEnabled
+                      ? () => context.read<NotificationCenterBloc>().add(
+                          NotificationLoadMorePressed(
+                            languageCode: context.l10n.localeName,
+                          ),
+                        )
+                      : null,
                 ),
               ),
           ],
@@ -496,7 +498,7 @@ class _Row extends StatelessWidget {
       type: item.kind.glyph,
       title: item.title,
       message: item.message,
-      time: notificationTimeLabel(item.createdAt, now, locale),
+      time: notificationTimeLabel(item, now, locale),
       read: item.isRead,
       onTap: () => unawaited(
         Future<void>.sync(

@@ -56,6 +56,16 @@ class NotificationNextPageRequested extends NotificationCenterEvent {
   List<Object?> get props => [languageCode];
 }
 
+/// "Load more" after the next page failed.
+class NotificationLoadMorePressed extends NotificationCenterEvent {
+  const NotificationLoadMorePressed({required this.languageCode});
+
+  final String languageCode;
+
+  @override
+  List<Object?> get props => [languageCode];
+}
+
 class NotificationTapped extends NotificationCenterEvent {
   const NotificationTapped(this.notification);
 

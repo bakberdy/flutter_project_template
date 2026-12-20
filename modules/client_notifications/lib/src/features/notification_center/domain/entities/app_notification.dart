@@ -24,6 +24,16 @@ class AppNotification extends Equatable {
   /// Where the notification leads; null when it leads nowhere.
   final NotificationTarget? target;
 
+  /// Whether it was created on the same calendar day as [now], in the
+  /// device's time zone.
+  bool isFromDayOf(DateTime now) {
+    final created = createdAt.toLocal();
+    final day = now.toLocal();
+    return created.year == day.year &&
+        created.month == day.month &&
+        created.day == day.day;
+  }
+
   AppNotification asRead() => AppNotification(
     id: id,
     kind: kind,

@@ -1,6 +1,7 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/entities/notification_setting.dart';
+import 'package:client_notifications/src/features/notification_settings/domain/entities/notification_setting_list.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/usecases/load_notification_settings_use_case.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/usecases/set_notification_kind_use_case.dart';
 import 'package:core/core.dart';
@@ -55,6 +56,10 @@ class NotificationSettingsBloc
           status: const StateStatus.success(),
           settings: settings,
           retryButton: ButtonStatus.enabled,
+          toggleButtons: {
+            for (final setting in settings.optional)
+              setting.kind: ButtonStatus.enabled,
+          },
         ),
       ),
     );
@@ -76,7 +81,7 @@ class NotificationSettingsBloc
         enabled: event.enabled,
       ),
     );
-    final toggleButtons = {...state.toggleButtons}..remove(kind);
+    final toggleButtons = {...state.toggleButtons, kind: ButtonStatus.enabled};
     result.fold(
       (failure) => emit(
         state.copyWith(toggleButtons: toggleButtons, failure: failure),
