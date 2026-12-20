@@ -10,33 +10,43 @@ import 'package:injectable/injectable.dart';
 
 class SetConsentParams extends Equatable {
   const SetConsentParams({
-    required this.consent,
+    required this.consents,
+    required this.code,
     required this.granted,
     required this.languageCode,
   });
 
-  /// The consent as shown: its text version is the one recorded.
-  final Consent consent;
+  /// The consents as shown: the text version of the changed one is the one
+  /// recorded.
+  final List<Consent> consents;
+
+  /// The code of the consent that changed.
+  final String code;
   final bool granted;
   final String languageCode;
 
   @override
-  List<Object?> get props => [consent, granted, languageCode];
+  List<Object?> get props => [consents, code, granted, languageCode];
 }
 
-/// Records a change of one consent. A consent that cannot be withdrawn, and a
-/// change that does not change the state, send nothing.
+/// Records a change of one consent and returns the consents with it. An
+/// unknown code, a consent that cannot be withdrawn and a change that does
+/// not change the state send nothing.
 @lazySingleton
-class SetConsentUseCase extends UseCase<Consent, SetConsentParams> {
+class SetConsentUseCase extends UseCase<List<Consent>, SetConsentParams> {
   SetConsentUseCase(this._repository);
 
   final ConsentsRepository _repository;
 
   @override
-  FutureEither<Consent> call(SetConsentParams params) async {
-    final consent = params.consent;
-    if (consent.granted == params.granted || !consent.withdrawable) {
-      return Right(consent);
+  FutureEither<List<Consent>> call(SetConsentParams params) async {
+    final consent = params.consents
+        .where((consent) => consent.code == params.code)
+        .firstOrNull;
+    if (consent == null ||
+        consent.granted == params.granted ||
+        !consent.withdrawable) {
+      return Right(params.consents);
     }
     final result = await _repository.recordConsent(
       consent: consent,
@@ -49,6 +59,11 @@ class SetConsentUseCase extends UseCase<Consent, SetConsentParams> {
       ),
       (_) {},
     );
-    return result;
+    return result.map(
+      (saved) => [
+        for (final consent in params.consents)
+          if (consent.code == saved.code) saved else consent,
+      ],
+    );
   }
 }

@@ -24,7 +24,7 @@ Line numbers below refer to the audited revision.
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
 | WP2 | Done: every module is split into one-job features (D1 and D2 included) |
-| WP3 | Both Cubits are Blocs; `ThemeBloc`, `LocaleBloc`, `OwnProfileBloc`, `UserProfileBloc` and the legal document Blocs done; the rest is open |
+| WP3 | Both Cubits are Blocs; `ThemeBloc`, `LocaleBloc`, `OwnProfileBloc`, `UserProfileBloc`, `SettingsBloc` and the legal document Blocs done; the rest is open |
 | WP4 to WP8 | Open |
 
 ## Decisions
@@ -213,7 +213,7 @@ Per Bloc (paths shortened to module/feature):
 | `LegalDocumentBloc` | Done: `LoadLegalDocumentUseCase` returns the shown document for its own language; event `retried` and `ButtonStatus retryButton` replace the kept `failure`. Open: one `ButtonStatus` per language (WP4, with `LegalDocumentContent`) |
 | `LegalDocumentsBloc` | Done: event `retried` and `ButtonStatus retryButton` replace the kept `failure` |
 | `LocaleBloc` | Done: `SetUserLanguageUseCase` takes the raw code (null is "system default") and fails on an unsupported one; `setLocale` is gone |
-| `SettingsBloc` | `SetConsentUseCase(code, granted)` returns the updated list (L50-53, L74-77); `ButtonStatus` per consent and for retry |
+| `SettingsBloc` | Done: `SetConsentUseCase(consents, code, granted)` finds the consent and returns the updated list; event `retried` and `ButtonStatus retryButton` replace the kept `loadFailure`. Open: one `ButtonStatus` per consent instead of `saving` (WP4, with `settings_content.dart:146`) |
 | `ThemeBloc` | Done: `ResolveAppliedThemeUseCase` picks the applied theme; the public methods are events; a system change emits the resolved state and the Bloc drops an equal one |
 | `DataExportBloc` | New `DownloadDataExportUseCase` checks readiness, opens and reloads on expired or not ready (removes the second call at L93 and L81, L91-92); three action `ButtonStatus` and retry; move `canRequestAgain` out of the screen |
 | `DeleteAccountBloc` | The guard at L64 goes into the submit use case; `ButtonStatus deleteButton`, `retryButton` |

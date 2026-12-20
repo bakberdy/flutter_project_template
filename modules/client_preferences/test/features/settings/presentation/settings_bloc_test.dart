@@ -1,0 +1,95 @@
+import 'dart:async';
+
+import 'package:client_preferences/src/features/app_language/domain/usecases/watch_user_language_use_case.dart';
+import 'package:client_preferences/src/features/consents/domain/entities/consent.dart';
+import 'package:client_preferences/src/features/consents/domain/usecases/load_consents_use_case.dart';
+import 'package:client_preferences/src/features/consents/domain/usecases/set_consent_use_case.dart';
+import 'package:client_preferences/src/features/settings/presentation/blocs/settings/settings_bloc.dart';
+import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockLoad extends Mock implements LoadConsentsUseCase {}
+
+class _MockSet extends Mock implements SetConsentUseCase {}
+
+class _MockWatch extends Mock implements WatchUserLanguageUseCase {}
+
+const _consent = Consent(
+  code: 'diagnostics',
+  version: '1',
+  title: 'Diagnostics',
+  description: '',
+  granted: false,
+);
+
+void main() {
+  late _MockLoad load;
+  late _MockSet set;
+  late SettingsBloc bloc;
+
+  setUpAll(
+    () => registerFallbackValue(
+      const SetConsentParams(
+        consents: [],
+        code: '',
+        granted: false,
+        languageCode: '',
+      ),
+    ),
+  );
+
+  setUp(() {
+    load = _MockLoad();
+    set = _MockSet();
+    bloc = SettingsBloc(load, set, _MockWatch());
+  });
+
+  tearDown(() => bloc.close());
+
+  test('Retry loads with the failure on screen', () async {
+    when(() => load(any())).thenAnswer(
+      (_) async => const Left(NoConnectionFailure(source: 'test')),
+    );
+    bloc.add(const SettingsEvent.started(languageCode: 'en'));
+    await bloc.stream.firstWhere((s) => s.loadStatus.isError);
+
+    final pending = Completer<Either<Failure, List<Consent>>>();
+    when(() => load(any())).thenAnswer((_) => pending.future);
+    bloc.add(const SettingsEvent.retried(languageCode: 'en'));
+    await pumpEventQueue();
+    expect(bloc.state.retryButton, ButtonStatus.loading);
+    expect(bloc.state.loadStatus.isError, isTrue);
+
+    pending.complete(const Right([_consent]));
+    await bloc.stream.firstWhere((s) => s.loadStatus.isSuccess);
+    expect(bloc.state.retryButton, ButtonStatus.enabled);
+    expect(bloc.state.consents, [_consent]);
+  });
+
+  test('a change shows the list the use case returns', () async {
+    when(() => load(any())).thenAnswer((_) async => const Right([_consent]));
+    const granted = Consent(
+      code: 'diagnostics',
+      version: '1',
+      title: 'Diagnostics',
+      description: '',
+      granted: true,
+    );
+    when(() => set(any())).thenAnswer((_) async => const Right([granted]));
+    bloc.add(const SettingsEvent.started(languageCode: 'en'));
+    await bloc.stream.firstWhere((s) => s.loadStatus.isSuccess);
+
+    bloc.add(
+      const SettingsEvent.consentChanged(
+        code: 'diagnostics',
+        granted: true,
+        languageCode: 'en',
+      ),
+    );
+    await bloc.stream.firstWhere((s) => s.saving.isEmpty);
+
+    expect(bloc.state.consents, [granted]);
+  });
+}

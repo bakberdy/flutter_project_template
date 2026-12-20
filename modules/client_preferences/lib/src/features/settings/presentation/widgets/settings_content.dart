@@ -81,12 +81,11 @@ class SettingsContent extends StatelessWidget {
                 child: _LoadState(
                   failure: switch (state.loadStatus) {
                     ErrorStateStatus(:final failure) => failure,
-                    LoadingStateStatus() => state.loadFailure,
                     _ => null,
                   },
-                  retrying: state.loadStatus.isLoading,
+                  retrying: state.retryButton.isLoading,
                   onRetry: () => context.read<SettingsBloc>().add(
-                    SettingsEvent.started(languageCode: l10n.localeName),
+                    SettingsEvent.retried(languageCode: l10n.localeName),
                   ),
                 ),
               ),

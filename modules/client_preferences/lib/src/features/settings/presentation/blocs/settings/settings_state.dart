@@ -5,9 +5,8 @@ sealed class SettingsState with _$SettingsState {
   const factory SettingsState({
     @Default(StateStatus.initial()) StateStatus loadStatus,
 
-    /// The last failed load. Kept while a retry runs, so the error view stays
-    /// on screen with Retry loading; cleared by a successful load.
-    Failure? loadFailure,
+    /// Retry after a failed load. While it loads the error stays on screen.
+    @Default(ButtonStatus.enabled) ButtonStatus retryButton,
 
     /// The consents shown; null until loaded.
     List<Consent>? consents,

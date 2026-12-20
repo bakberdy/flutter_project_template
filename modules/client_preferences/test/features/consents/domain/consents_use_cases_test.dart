@@ -35,42 +35,52 @@ void main() {
   });
 
   test('a change is recorded with the version shown', () async {
-    final diagnostics = (await load('en')).firstWhere(
-      (c) => c.code == 'diagnostics',
-    );
-    final result = await sl<SetConsentUseCase>()(
-      SetConsentParams(consent: diagnostics, granted: true, languageCode: 'en'),
-    );
-    expect(ok(result)?.granted, isTrue);
-    expect(source.recorded, ['diagnostics:true']);
-  });
-
-  test('the fixed consent and an unchanged value send nothing', () async {
     final all = await load('en');
-    final terms = all.firstWhere((c) => c.code == 'terms');
-    final diagnostics = all.firstWhere((c) => c.code == 'diagnostics');
-    final useCase = sl<SetConsentUseCase>();
-    await useCase(
-      SetConsentParams(consent: terms, granted: false, languageCode: 'en'),
-    );
-    await useCase(
+    final result = await sl<SetConsentUseCase>()(
       SetConsentParams(
-        consent: diagnostics,
-        granted: false,
+        consents: all,
+        code: 'diagnostics',
+        granted: true,
         languageCode: 'en',
       ),
     );
-    expect(source.recorded, isEmpty);
-    expect(source.calls.calls(SampleSettingsDataSource.recordConsentOp), 0);
+    final updated = ok(result);
+    expect(updated?.map((c) => c.code), all.map((c) => c.code));
+    expect(updated?.firstWhere((c) => c.code == 'diagnostics').granted, isTrue);
+    expect(source.recorded, ['diagnostics:true']);
   });
 
+  test(
+    'the fixed consent, an unchanged value and an unknown code send nothing',
+    () async {
+      final all = await load('en');
+      final useCase = sl<SetConsentUseCase>();
+      for (final code in ['terms', 'diagnostics', 'unknown']) {
+        final result = await useCase(
+          SetConsentParams(
+            consents: all,
+            code: code,
+            granted: false,
+            languageCode: 'en',
+          ),
+        );
+        expect(ok(result), all);
+      }
+      expect(source.recorded, isEmpty);
+      expect(source.calls.calls(SampleSettingsDataSource.recordConsentOp), 0);
+    },
+  );
+
   test('a failed change is a failure', () async {
-    final diagnostics = (await load('en')).firstWhere(
-      (c) => c.code == 'diagnostics',
-    );
+    final all = await load('en');
     source.calls.failNextOffline(SampleSettingsDataSource.recordConsentOp);
     final result = await sl<SetConsentUseCase>()(
-      SetConsentParams(consent: diagnostics, granted: true, languageCode: 'en'),
+      SetConsentParams(
+        consents: all,
+        code: 'diagnostics',
+        granted: true,
+        languageCode: 'en',
+      ),
     );
     expect(
       result.fold<Object?>((f) => f, (_) => null),
