@@ -18,6 +18,7 @@ void main() {
     workspace = await workspaceRoot();
     copy = Directory.systemTemp.createTempSync('generated_module_');
     _copyTracked(workspace, copy, const [
+      '.gitignore',
       'analysis_options.yaml',
       'architecture.yaml',
       'config/brand',
