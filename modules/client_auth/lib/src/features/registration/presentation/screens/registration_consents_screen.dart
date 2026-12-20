@@ -41,11 +41,8 @@ class RegistrationConsentsScreen extends StatelessWidget {
           );
         }
         return _RegistrationLoadState(
-          failure: switch (state.loadStatus) {
-            ErrorStateStatus(:final failure) => failure,
-            _ => null,
-          },
-          retrying: state.retryButton.isLoading,
+          status: state.loadStatus,
+          retryButton: state.retryButton,
           onClose: close,
         );
       },
@@ -115,25 +112,25 @@ class _ConsentsStep extends StatelessWidget {
   }
 }
 
-/// The documents are loading, or failed with [failure] and
-/// can be retried.
+/// The documents are loading, or failed and can be retried with
+/// [retryButton].
 class _RegistrationLoadState extends StatelessWidget {
   const _RegistrationLoadState({
+    required this.status,
+    required this.retryButton,
     required this.onClose,
-    this.failure,
-    this.retrying = false,
   });
 
-  final Failure? failure;
+  final StateStatus status;
 
-  /// Retry is running: the error stays and its button shows the load.
-  final bool retrying;
+  /// Retry: while it runs, the error stays and the button shows the load.
+  final ButtonStatus retryButton;
   final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final failure = this.failure;
+    final status = this.status;
     return Scaffold(
       appBar: DsAppBar(
         title: l10n.registrationTitle,
@@ -141,28 +138,32 @@ class _RegistrationLoadState extends StatelessWidget {
         onBack: onClose,
       ),
       body: SafeArea(
-        child: failure == null
+        child: status is! ErrorStateStatus
             ? DsAnswerPage(
                 status: DsAnswerPageStatus.loading,
                 title: l10n.registrationLoadingTitle,
                 description: l10n.registrationLoadingDescription,
               )
             : DsAnswerPage(
-                status: failure is NoConnectionFailure
+                status: status.failure is NoConnectionFailure
                     ? DsAnswerPageStatus.offline
                     : DsAnswerPageStatus.error,
-                illustration: failure is NoConnectionFailure
+                illustration: status.failure is NoConnectionFailure
                     ? StatusIllustration.offline
                     : StatusIllustration.error,
                 title: l10n.registrationLoadErrorTitle,
-                description: failure.messageTextOrDefault(context),
+                description: status.failure.messageTextOrDefault(context),
                 primaryActionLabel: l10n.registrationRetry,
-                primaryActionLoading: retrying,
-                onPrimaryAction: () => context.read<RegistrationBloc>().add(
-                  RegistrationEvent.retried(
-                    languageCode: Localizations.localeOf(context).languageCode,
-                  ),
-                ),
+                primaryActionLoading: retryButton.isLoading,
+                onPrimaryAction: () {
+                  context.read<RegistrationBloc>().add(
+                    RegistrationEvent.retried(
+                      languageCode: Localizations.localeOf(
+                        context,
+                      ).languageCode,
+                    ),
+                  );
+                },
               ),
       ),
     );

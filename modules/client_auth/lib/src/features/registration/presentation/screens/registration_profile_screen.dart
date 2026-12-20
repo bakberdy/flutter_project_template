@@ -30,7 +30,7 @@ class RegistrationProfileScreen extends StatefulWidget {
 
 class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
   late final TextEditingController _name = TextEditingController(
-    text: context.read<RegistrationBloc>().state.displayName,
+    text: context.read<RegistrationBloc>().state.name.value,
   );
   final _form = GlobalKey<DsFormScopeState>();
 
@@ -95,12 +95,6 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
       listener: _onSubmitChanged,
       builder: (context, state) {
         final submitButton = state.submitButton;
-        final nameError = switch (state.submitStatus) {
-          ErrorStateStatus(:final failure) => failure.displayNameMessage(
-            context,
-          ),
-          _ => null,
-        };
         return RegistrationStepLayout(
           step: 2,
           spacing: DsSpacing.spacing16,
@@ -123,7 +117,7 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
                   DisplayNameRule.minLength,
                   DisplayNameRule.maxLength,
                 ),
-                errorText: nameError,
+                errorText: state.name.failure?.displayNameMessage(context),
                 maxLength: DisplayNameRule.maxLength,
                 showCounter: true,
                 textCapitalization: TextCapitalization.words,

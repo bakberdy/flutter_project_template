@@ -31,6 +31,7 @@ class PhoneVerificationLinkBloc
       state.copyWith(
         status: const StateStatus.loading(),
         confirmButton: ButtonStatus.loading,
+        cancelButton: ButtonStatus.disabled,
       ),
     );
     final result = await _confirmLink(state.link.linkToken);
@@ -39,6 +40,7 @@ class PhoneVerificationLinkBloc
         state.copyWith(
           status: StateStatus.error(failure),
           confirmButton: ButtonStatus.enabled,
+          cancelButton: ButtonStatus.enabled,
         ),
       ),
       // The link token is used up: the flow ends.
@@ -46,6 +48,7 @@ class PhoneVerificationLinkBloc
         state.copyWith(
           status: const StateStatus.success(),
           confirmButton: ButtonStatus.disabled,
+          cancelButton: ButtonStatus.disabled,
         ),
       ),
     );

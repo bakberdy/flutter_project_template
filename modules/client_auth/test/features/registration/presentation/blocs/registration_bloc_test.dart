@@ -206,10 +206,12 @@ void main() {
     bloc.add(const RegistrationEvent.submitted());
     await pumpEventQueue();
     expect(bloc.state.submitStatus, const StateStatus.error(nameFailure));
+    expect(bloc.state.name.failure, nameFailure);
     expect(bloc.state.submitButton, ButtonStatus.enabled);
 
     bloc.add(const RegistrationEvent.displayNameChanged('Ai'));
     await pumpEventQueue();
     expect(bloc.state.submitStatus, const StateStatus.initial());
+    expect(bloc.state.name, const FieldState(value: 'Ai', isDirty: true));
   });
 }

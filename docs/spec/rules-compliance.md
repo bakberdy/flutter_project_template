@@ -236,10 +236,10 @@ WP3 defines it.
 - Done: `SignInBloc` and `PhoneVerificationPhoneBloc` hold the `country` (from the device region in `started`) and the number as a `FieldState<String>` (invalid with an `InvalidPhoneNumberFailure`, reset by any edit); they build the `PhoneNumber` themselves, and the phone screens keep only their text controller.
 - Done: `AuthProviderButtons` takes one `ButtonStatus` per provider.
 - Done: `AuthCodeBloc` and `PhoneVerificationCodeBloc` keep the code as a `FieldState<String>` (cleared and invalid after a wrong code, no longer enabled after an unusable one until a new code comes); `SmsCodeRequest.accepts` decides when Continue is enabled; the Blocs drop a submit or resend their button does not allow, so the screens send events without reading the state.
-- `phone_verification_link_screen.dart:75, 129-130, 139-140`: `linking`.
-- `registration_profile_screen.dart:103, 117-118, 123` and `registration_consents_screen.dart:48, 78, 160`.
+- Done: `PhoneVerificationLinkState.cancelButton` is disabled while the link runs and once it is done; the screen renders `confirmButton` and `cancelButton`.
+- Done: `RegistrationState.name` is a `FieldState<String>` that a `DisplayNameFailure` marks invalid; the consents load state takes the `StateStatus` and the retry `ButtonStatus`.
 - `auth_otp_limit_sheet.dart:62-64, 86` and `auth_resend_countdown.dart:66-68, 77-83`: the countdown and the resend state come from the Bloc, ticking through an event.
-- `maintenance_overlay.dart:79`.
+- Done: `maintenance_overlay.dart` renders the Bloc's `retryButton`.
 
 **`client_notifications`**
 - Done: `NotificationSettingList` (from both settings use cases) splits the optional and the locked kinds; `toggleButtons` holds a `ButtonStatus` for every optional kind and the switch is inert unless it is enabled.

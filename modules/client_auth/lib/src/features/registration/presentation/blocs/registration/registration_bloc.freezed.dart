@@ -422,8 +422,9 @@ mixin _$RegistrationState {
 
 /// Loading of the consents. An error keeps its failure while Retry runs.
  StateStatus get loadStatus;/// The consents and the ticked ones; set once loaded.
- RegistrationData? get data;/// As typed.
- String get displayName;/// Creation of the account: the status of the profile step.
+ RegistrationData? get data;/// The display name as typed; invalid with the failure of a refused
+/// name.
+ FieldState<String> get name;/// Creation of the account: the status of the profile step.
  StateStatus get submitStatus;/// Retry on the load error.
  ButtonStatus get retryButton;/// Continue on the consents step: enabled once every required consent
 /// is ticked.
@@ -441,20 +442,20 @@ $RegistrationStateCopyWith<RegistrationState> get copyWith => _$RegistrationStat
 @override
 bool operator ==(Object other) {
   final _this = this as RegistrationState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RegistrationState&&(identical(other.loadStatus, _this.loadStatus) || other.loadStatus == _this.loadStatus)&&(identical(other.data, _this.data) || other.data == _this.data)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.submitStatus, _this.submitStatus) || other.submitStatus == _this.submitStatus)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&(identical(other.continueButton, _this.continueButton) || other.continueButton == _this.continueButton)&&(identical(other.submitButton, _this.submitButton) || other.submitButton == _this.submitButton));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RegistrationState&&(identical(other.loadStatus, _this.loadStatus) || other.loadStatus == _this.loadStatus)&&(identical(other.data, _this.data) || other.data == _this.data)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.submitStatus, _this.submitStatus) || other.submitStatus == _this.submitStatus)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&(identical(other.continueButton, _this.continueButton) || other.continueButton == _this.continueButton)&&(identical(other.submitButton, _this.submitButton) || other.submitButton == _this.submitButton));
 }
 
 
 @override
 int get hashCode {
   final _this = this as RegistrationState;
-  return Object.hash(runtimeType,_this.loadStatus,_this.data,_this.displayName,_this.submitStatus,_this.retryButton,_this.continueButton,_this.submitButton);
+  return Object.hash(runtimeType,_this.loadStatus,_this.data,_this.name,_this.submitStatus,_this.retryButton,_this.continueButton,_this.submitButton);
 }
 
 @override
 String toString() {
   final _this = this as RegistrationState;
-  return 'RegistrationState(loadStatus: ${_this.loadStatus}, data: ${_this.data}, displayName: ${_this.displayName}, submitStatus: ${_this.submitStatus}, retryButton: ${_this.retryButton}, continueButton: ${_this.continueButton}, submitButton: ${_this.submitButton})';
+  return 'RegistrationState(loadStatus: ${_this.loadStatus}, data: ${_this.data}, name: ${_this.name}, submitStatus: ${_this.submitStatus}, retryButton: ${_this.retryButton}, continueButton: ${_this.continueButton}, submitButton: ${_this.submitButton})';
 }
 
 
@@ -465,11 +466,11 @@ abstract mixin class $RegistrationStateCopyWith<$Res>  {
   factory $RegistrationStateCopyWith(RegistrationState value, $Res Function(RegistrationState) _then) = _$RegistrationStateCopyWithImpl;
 @useResult
 $Res call({
- StateStatus loadStatus, RegistrationData? data, String displayName, StateStatus submitStatus, ButtonStatus retryButton, ButtonStatus continueButton, ButtonStatus submitButton
+ StateStatus loadStatus, RegistrationData? data, FieldState<String> name, StateStatus submitStatus, ButtonStatus retryButton, ButtonStatus continueButton, ButtonStatus submitButton
 });
 
 
-$StateStatusCopyWith<$Res> get loadStatus;$StateStatusCopyWith<$Res> get submitStatus;
+$StateStatusCopyWith<$Res> get loadStatus;$FieldStateCopyWith<String, $Res> get name;$StateStatusCopyWith<$Res> get submitStatus;
 
 }
 /// @nodoc
@@ -482,12 +483,12 @@ class _$RegistrationStateCopyWithImpl<$Res>
 
 /// Create a copy of RegistrationState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? loadStatus = null,Object? data = freezed,Object? displayName = null,Object? submitStatus = null,Object? retryButton = null,Object? continueButton = null,Object? submitButton = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? loadStatus = null,Object? data = freezed,Object? name = null,Object? submitStatus = null,Object? retryButton = null,Object? continueButton = null,Object? submitButton = null,}) {
   return _then(RegistrationState(
 loadStatus: null == loadStatus ? _self.loadStatus : loadStatus // ignore: cast_nullable_to_non_nullable
 as StateStatus,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
-as RegistrationData?,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
-as String,submitStatus: null == submitStatus ? _self.submitStatus : submitStatus // ignore: cast_nullable_to_non_nullable
+as RegistrationData?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as FieldState<String>,submitStatus: null == submitStatus ? _self.submitStatus : submitStatus // ignore: cast_nullable_to_non_nullable
 as StateStatus,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
 as ButtonStatus,continueButton: null == continueButton ? _self.continueButton : continueButton // ignore: cast_nullable_to_non_nullable
 as ButtonStatus,submitButton: null == submitButton ? _self.submitButton : submitButton // ignore: cast_nullable_to_non_nullable
@@ -507,6 +508,15 @@ $StateStatusCopyWith<$Res> get loadStatus {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
+$FieldStateCopyWith<String, $Res> get name {
+  
+  return $FieldStateCopyWith<String, $Res>(_self.name, (value) {
+    return _then(_self.copyWith(name: value));
+  });
+}/// Create a copy of RegistrationState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
 $StateStatusCopyWith<$Res> get submitStatus {
   
   return $StateStatusCopyWith<$Res>(_self.submitStatus, (value) {
@@ -521,15 +531,16 @@ $StateStatusCopyWith<$Res> get submitStatus {
 
 
 class _RegistrationState implements RegistrationState {
-  const _RegistrationState({this.loadStatus = const StateStatus.initial(), this.data, this.displayName = '', this.submitStatus = const StateStatus.initial(), this.retryButton = ButtonStatus.enabled, this.continueButton = ButtonStatus.disabled, this.submitButton = ButtonStatus.disabled});
+  const _RegistrationState({this.loadStatus = const StateStatus.initial(), this.data, this.name = const FieldState<String>(value: ''), this.submitStatus = const StateStatus.initial(), this.retryButton = ButtonStatus.enabled, this.continueButton = ButtonStatus.disabled, this.submitButton = ButtonStatus.disabled});
   
 
 /// Loading of the consents. An error keeps its failure while Retry runs.
 @override@JsonKey() final  StateStatus loadStatus;
 /// The consents and the ticked ones; set once loaded.
 @override final  RegistrationData? data;
-/// As typed.
-@override@JsonKey() final  String displayName;
+/// The display name as typed; invalid with the failure of a refused
+/// name.
+@override@JsonKey() final  FieldState<String> name;
 /// Creation of the account: the status of the profile step.
 @override@JsonKey() final  StateStatus submitStatus;
 /// Retry on the load error.
@@ -551,18 +562,18 @@ _$RegistrationStateCopyWith<_RegistrationState> get copyWith => __$RegistrationS
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RegistrationState&&(identical(other.loadStatus, loadStatus) || other.loadStatus == loadStatus)&&(identical(other.data, data) || other.data == data)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.submitStatus, submitStatus) || other.submitStatus == submitStatus)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&(identical(other.continueButton, continueButton) || other.continueButton == continueButton)&&(identical(other.submitButton, submitButton) || other.submitButton == submitButton));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RegistrationState&&(identical(other.loadStatus, loadStatus) || other.loadStatus == loadStatus)&&(identical(other.data, data) || other.data == data)&&(identical(other.name, name) || other.name == name)&&(identical(other.submitStatus, submitStatus) || other.submitStatus == submitStatus)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&(identical(other.continueButton, continueButton) || other.continueButton == continueButton)&&(identical(other.submitButton, submitButton) || other.submitButton == submitButton));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,loadStatus,data,displayName,submitStatus,retryButton,continueButton,submitButton);
+    return Object.hash(runtimeType,loadStatus,data,name,submitStatus,retryButton,continueButton,submitButton);
 }
 
 @override
 String toString() {
-    return 'RegistrationState(loadStatus: $loadStatus, data: $data, displayName: $displayName, submitStatus: $submitStatus, retryButton: $retryButton, continueButton: $continueButton, submitButton: $submitButton)';
+    return 'RegistrationState(loadStatus: $loadStatus, data: $data, name: $name, submitStatus: $submitStatus, retryButton: $retryButton, continueButton: $continueButton, submitButton: $submitButton)';
 }
 
 
@@ -573,11 +584,11 @@ abstract mixin class _$RegistrationStateCopyWith<$Res> implements $RegistrationS
   factory _$RegistrationStateCopyWith(_RegistrationState value, $Res Function(_RegistrationState) _then) = __$RegistrationStateCopyWithImpl;
 @override @useResult
 $Res call({
- StateStatus loadStatus, RegistrationData? data, String displayName, StateStatus submitStatus, ButtonStatus retryButton, ButtonStatus continueButton, ButtonStatus submitButton
+ StateStatus loadStatus, RegistrationData? data, FieldState<String> name, StateStatus submitStatus, ButtonStatus retryButton, ButtonStatus continueButton, ButtonStatus submitButton
 });
 
 
-@override $StateStatusCopyWith<$Res> get loadStatus;@override $StateStatusCopyWith<$Res> get submitStatus;
+@override $StateStatusCopyWith<$Res> get loadStatus;@override $FieldStateCopyWith<String, $Res> get name;@override $StateStatusCopyWith<$Res> get submitStatus;
 
 }
 /// @nodoc
@@ -590,12 +601,12 @@ class __$RegistrationStateCopyWithImpl<$Res>
 
 /// Create a copy of RegistrationState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? loadStatus = null,Object? data = freezed,Object? displayName = null,Object? submitStatus = null,Object? retryButton = null,Object? continueButton = null,Object? submitButton = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? loadStatus = null,Object? data = freezed,Object? name = null,Object? submitStatus = null,Object? retryButton = null,Object? continueButton = null,Object? submitButton = null,}) {
   return _then(_RegistrationState(
 loadStatus: null == loadStatus ? _self.loadStatus : loadStatus // ignore: cast_nullable_to_non_nullable
 as StateStatus,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
-as RegistrationData?,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
-as String,submitStatus: null == submitStatus ? _self.submitStatus : submitStatus // ignore: cast_nullable_to_non_nullable
+as RegistrationData?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as FieldState<String>,submitStatus: null == submitStatus ? _self.submitStatus : submitStatus // ignore: cast_nullable_to_non_nullable
 as StateStatus,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
 as ButtonStatus,continueButton: null == continueButton ? _self.continueButton : continueButton // ignore: cast_nullable_to_non_nullable
 as ButtonStatus,submitButton: null == submitButton ? _self.submitButton : submitButton // ignore: cast_nullable_to_non_nullable
@@ -611,6 +622,15 @@ $StateStatusCopyWith<$Res> get loadStatus {
   
   return $StateStatusCopyWith<$Res>(_self.loadStatus, (value) {
     return _then(_self.copyWith(loadStatus: value));
+  });
+}/// Create a copy of RegistrationState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$FieldStateCopyWith<String, $Res> get name {
+  
+  return $FieldStateCopyWith<String, $Res>(_self.name, (value) {
+    return _then(_self.copyWith(name: value));
   });
 }/// Create a copy of RegistrationState
 /// with the given fields replaced by the non-null parameter values.

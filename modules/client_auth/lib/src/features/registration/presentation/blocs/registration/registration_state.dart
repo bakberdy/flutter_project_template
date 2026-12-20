@@ -9,8 +9,9 @@ sealed class RegistrationState with _$RegistrationState {
     /// The consents and the ticked ones; set once loaded.
     RegistrationData? data,
 
-    /// As typed.
-    @Default('') String displayName,
+    /// The display name as typed; invalid with the failure of a refused
+    /// name.
+    @Default(FieldState<String>(value: '')) FieldState<String> name,
 
     /// Creation of the account: the status of the profile step.
     @Default(StateStatus.initial()) StateStatus submitStatus,

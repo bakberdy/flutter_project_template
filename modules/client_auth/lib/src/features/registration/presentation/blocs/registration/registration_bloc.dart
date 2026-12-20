@@ -1,6 +1,7 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_auth/src/features/registration/domain/entities/register_user_params.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_data.dart';
+import 'package:client_auth/src/features/registration/domain/failures/display_name_failure.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/load_registration_data_use_case.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/register_user_use_case.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/update_registration_consents_use_case.dart';
@@ -104,7 +105,7 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
     Emitter<RegistrationState> emit,
   ) => emit(
     state.copyWith(
-      displayName: event.displayName,
+      name: FieldState(value: event.displayName, isDirty: true),
       submitStatus: state.submitStatus.isError
           ? const StateStatus.initial()
           : state.submitStatus,
@@ -125,13 +126,19 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
       RegisterUserParams(
         consents: state.data?.consents ?? const [],
         grantedIds: state.data?.grantedIds ?? const {},
-        displayName: state.displayName,
+        displayName: state.name.value,
       ),
     );
     result.fold(
       (failure) => emit(
         state.copyWith(
           submitStatus: StateStatus.error(failure),
+          name: failure is DisplayNameFailure
+              ? state.name.copyWith(
+                  status: FieldStatus.invalid,
+                  failure: failure,
+                )
+              : state.name,
           submitButton: ButtonStatus.enabled,
         ),
       ),
