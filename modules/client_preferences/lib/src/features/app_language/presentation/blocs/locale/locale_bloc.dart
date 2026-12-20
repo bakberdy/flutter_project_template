@@ -1,15 +1,12 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:bloc_concurrency/bloc_concurrency.dart';
-import 'package:client_preferences/src/common/config/constants/client_preferences_constants.dart';
 import 'package:client_preferences/src/features/app_language/domain/usecases/get_user_language_use_case.dart';
 import 'package:client_preferences/src/features/app_language/domain/usecases/set_user_language_use_case.dart';
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:shared/shared.dart';
 
 part 'locale_bloc.freezed.dart';
 part 'locale_event.dart';
@@ -36,13 +33,6 @@ class LocaleBloc extends Bloc<LocaleEvent, LocaleState> {
   }
   final GetUserLanguageUseCase _getUserLanguageUseCase;
   final SetUserLanguageUseCase _setUserLanguageUseCase;
-  static const List<Locale> _supportedLanguageCodes =
-      ClientPreferencesConstants.supportedLocales;
-
-  void setLocale(String languageCode) {
-    add(LocaleEvent.changed(languageCode));
-  }
-
   Future<void> _onStarted(
     LocaleStarted event,
     Emitter<LocaleState> emit,
@@ -84,7 +74,7 @@ class LocaleBloc extends Bloc<LocaleEvent, LocaleState> {
       ),
     );
     final result = await _setUserLanguageUseCase(
-      const SetUserLanguageUseCaseParams(language: null),
+      const SetUserLanguageUseCaseParams(languageCode: null),
     );
     result.fold(
       (Failure failure) =>
@@ -102,17 +92,6 @@ class LocaleBloc extends Bloc<LocaleEvent, LocaleState> {
     LocaleChanged event,
     Emitter<LocaleState> emit,
   ) async {
-    if (!_supportedLanguageCodes.any(
-      (locale) => locale.languageCode == event.languageCode,
-    )) {
-      return;
-    }
-
-    final language = UserLanguage.fromLanguageCode(event.languageCode);
-    if (language == null) {
-      return;
-    }
-
     emit(
       state.copyWith(
         pendingLanguageCode: event.languageCode,
@@ -121,7 +100,7 @@ class LocaleBloc extends Bloc<LocaleEvent, LocaleState> {
     );
 
     final result = await _setUserLanguageUseCase(
-      SetUserLanguageUseCaseParams(language: language),
+      SetUserLanguageUseCaseParams(languageCode: event.languageCode),
     );
 
     result.fold(

@@ -31,7 +31,10 @@ Future<ValueGetter<ThemeMode>> _pump(
 }
 
 Future<void> _choose(WidgetTester tester, UserTheme theme) async {
-  tester.element(find.byType(SizedBox)).read<ThemeBloc>().setThemeMode(theme);
+  tester
+      .element(find.byType(SizedBox))
+      .read<ThemeBloc>()
+      .add(ThemeEvent.modeChanged(theme));
   await settleClient(tester);
 }
 

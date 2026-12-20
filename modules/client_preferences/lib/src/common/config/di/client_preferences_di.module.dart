@@ -44,6 +44,8 @@ import 'package:client_preferences/src/features/app_theme/domain/usecases/get_us
     as _i225;
 import 'package:client_preferences/src/features/app_theme/domain/usecases/load_user_theme_use_case.dart'
     as _i525;
+import 'package:client_preferences/src/features/app_theme/domain/usecases/resolve_applied_theme_use_case.dart'
+    as _i628;
 import 'package:client_preferences/src/features/app_theme/domain/usecases/set_user_theme_use_case.dart'
     as _i1052;
 import 'package:client_preferences/src/features/app_theme/presentation/blocs/theme/theme_bloc.dart'
@@ -83,6 +85,9 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
   // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
+    gh.lazySingleton<_i628.ResolveAppliedThemeUseCase>(
+      () => const _i628.ResolveAppliedThemeUseCase(),
+    );
     gh.singleton<_i1040.SystemAppLanguageDataSource>(
       () => _i1040.SystemAppLanguageDataSourceImpl(),
     );
@@ -188,6 +193,7 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
       () => _i40.ThemeBloc(
         gh<_i525.LoadUserThemeUseCase>(),
         gh<_i1052.SetUserThemeUseCase>(),
+        gh<_i628.ResolveAppliedThemeUseCase>(),
       ),
     );
   }

@@ -13,9 +13,9 @@ class _MockGet extends Mock implements GetUserLanguageUseCase {}
 
 class _MockSet extends Mock implements SetUserLanguageUseCase {}
 
-List<UserLanguage?> _sent(_MockSet set) => [
+List<String?> _sent(_MockSet set) => [
   for (final params in verify(() => set(captureAny())).captured)
-    (params as SetUserLanguageUseCaseParams).language,
+    (params as SetUserLanguageUseCaseParams).languageCode,
 ];
 
 void main() {
@@ -25,7 +25,9 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
-    registerFallbackValue(const SetUserLanguageUseCaseParams(language: null));
+    registerFallbackValue(
+      const SetUserLanguageUseCaseParams(languageCode: null),
+    );
   });
 
   setUp(() {
@@ -64,7 +66,7 @@ void main() {
     await settle();
 
     expect(bloc.state.languageCode, 'en');
-    expect(_sent(set).single, UserLanguage.en);
+    expect(_sent(set).single, 'en');
   });
 
   test('"System default" clears the choice', () async {
@@ -75,7 +77,7 @@ void main() {
     await settle();
 
     expect(bloc.state.languageCode, isNull);
-    expect(_sent(set), [UserLanguage.en, null]);
+    expect(_sent(set), ['en', null]);
   });
 
   group('the language changes only once it is stored', () {

@@ -46,9 +46,10 @@ class _AppThemeScopeBodyState extends State<_AppThemeScopeBody> {
   @override
   Widget build(BuildContext context) => SystemBrightnessObserver(
     onInitialBrightness: (brightness) =>
-        _themeBloc.start(systemThemeMode: _toUserTheme(brightness)),
-    onBrightnessChanged: (brightness) =>
-        _themeBloc.applySystemThemeMode(_toUserTheme(brightness)),
+        _themeBloc.add(ThemeEvent.started(_toUserTheme(brightness))),
+    onBrightnessChanged: (brightness) => _themeBloc.add(
+      ThemeEvent.systemRefreshed(_toUserTheme(brightness)),
+    ),
     child: BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) => widget.builder(
         context,

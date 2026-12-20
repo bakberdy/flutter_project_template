@@ -78,8 +78,8 @@ class UserPreferencesLocaleScreen extends StatelessWidget
                               loading: loading && pendingCode == code,
                               onTap: selectedLanguageCode == code || loading
                                   ? null
-                                  : () => context.read<LocaleBloc>().setLocale(
-                                      code,
+                                  : () => context.read<LocaleBloc>().add(
+                                      LocaleEvent.changed(code),
                                     ),
                             ),
                         ],

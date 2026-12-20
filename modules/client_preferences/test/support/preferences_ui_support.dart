@@ -75,6 +75,6 @@ Future<void> startLocale(WidgetTester tester) async {
 
 /// Starts the theme bloc as the app does and lets it load.
 Future<void> startTheme(WidgetTester tester) async {
-  themeBlocOf(tester).start(systemThemeMode: UserTheme.light);
+  themeBlocOf(tester).add(const ThemeEvent.started(UserTheme.light));
   await settleClient(tester);
 }

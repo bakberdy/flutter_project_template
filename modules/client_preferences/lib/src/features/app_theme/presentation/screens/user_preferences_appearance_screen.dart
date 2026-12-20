@@ -56,9 +56,9 @@ class UserPreferencesAppearanceScreen extends StatelessWidget
                                   selectedThemeMode == theme ||
                                       state.status.isLoading
                                   ? null
-                                  : () => context
-                                        .read<ThemeBloc>()
-                                        .setThemeMode(theme),
+                                  : () => context.read<ThemeBloc>().add(
+                                      ThemeEvent.modeChanged(theme),
+                                    ),
                             ),
                         ],
                       ),
