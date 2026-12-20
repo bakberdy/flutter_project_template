@@ -4,7 +4,7 @@ import 'package:client_auth/src/common/data/repositories/legal_document_text_rep
 import 'package:client_auth/src/common/domain/entities/legal_document_text.dart';
 import 'package:client_auth/src/common/domain/repositories/legal_document_text_repository.dart';
 import 'package:client_auth/src/common/domain/usecases/load_legal_document_text_use_case.dart';
-import 'package:client_auth/src/common/presentation/blocs/legal_document_text_cubit.dart';
+import 'package:client_auth/src/common/presentation/blocs/legal_document_text/legal_document_text_bloc.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_consent_catalog.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_legal_document_text_data_source.dart';
 import 'package:core/core.dart';
@@ -135,8 +135,8 @@ void main() {
     });
   });
 
-  group('LegalDocumentTextCubit', () {
-    test('emits the text, or null text on failure', () async {
+  group('LegalDocumentTextBloc', () {
+    test('a failed load ends in the error status with no text', () async {
       final repository = _MockRepository();
       when(
         () => repository.document(
@@ -146,17 +146,25 @@ void main() {
       ).thenAnswer(
         (_) async => const Left(InvalidResponseFailure(source: 'test')),
       );
-      final cubit = LegalDocumentTextCubit(
+      final bloc = LegalDocumentTextBloc(
         LoadLegalDocumentTextUseCase(repository),
       );
+      final states = bloc.stream.take(2).toList();
 
-      await cubit.load(documentId: 'doc-1', languageCode: 'kk');
-
-      expect(
-        cubit.state,
-        const LegalDocumentTextState(loading: false),
+      bloc.add(
+        const LegalDocumentTextEvent.started(
+          documentId: 'doc-1',
+          languageCode: 'kk',
+        ),
       );
-      await cubit.close();
+
+      expect(await states, [
+        const LegalDocumentTextState(status: StateStatus.loading()),
+        const LegalDocumentTextState(
+          status: StateStatus.error(InvalidResponseFailure(source: 'test')),
+        ),
+      ]);
+      await bloc.close();
     });
   });
 }

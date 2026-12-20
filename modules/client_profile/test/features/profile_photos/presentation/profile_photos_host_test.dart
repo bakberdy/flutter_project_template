@@ -7,8 +7,8 @@ import 'package:client_profile/src/features/profile_photos/domain/repositories/p
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/widgets/profile_photos_host.dart';
 import 'package:design_system/design_system.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
@@ -38,9 +38,13 @@ void main() {
     when(() => bloc.stream).thenAnswer((_) => states.stream);
     when(() => bloc.add(any())).thenReturn(null);
     when(bloc.close).thenAnswer((_) async {});
+    GetIt.instance.registerFactory<ProfilePhotosBloc>(() => bloc);
   });
 
-  tearDown(() => states.close());
+  tearDown(() async {
+    await GetIt.instance.reset();
+    await states.close();
+  });
 
   Future<void> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(600, 1600);
@@ -58,22 +62,19 @@ void main() {
         ],
         supportedLocales: ClientProfileLocalizations.supportedLocales,
         home: Scaffold(
-          body: BlocProvider<ProfilePhotosBloc>.value(
-            value: bloc,
-            child: ProfilePhotosHost(
-              hasPhoto: () => shown,
-              builder: (context, value) {
-                photos = value;
-                return Column(
-                  children: [
-                    TextButton(
-                      onPressed: value.onChangeTap,
-                      child: const Text('avatar'),
-                    ),
-                  ],
-                );
-              },
-            ),
+          body: ProfilePhotosHost(
+            hasPhoto: () => shown,
+            builder: (context, value) {
+              photos = value;
+              return Column(
+                children: [
+                  TextButton(
+                    onPressed: value.onChangeTap,
+                    child: const Text('avatar'),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

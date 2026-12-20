@@ -95,7 +95,8 @@ void main() {
       contains(
         '  client_orders:\n    path: modules/client_orders\n'
         '    allow:\n      groups:\n        - core\n        - ui\n'
-        '        - shared\n        - brand\n\nrules:\n',
+        '        - shared\n        - brand\n'
+        '    features:\n      client_orders: []\n\nrules:\n',
       ),
     );
   });

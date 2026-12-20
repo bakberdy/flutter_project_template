@@ -136,15 +136,105 @@ class ArchitectureConfigParser {
               '$modulePath.allow.groups',
               violations,
             );
+      final features = _parseFeatures(
+        rawModule['features'],
+        '$modulePath.features',
+        violations,
+      );
       if (path == null || allowedGroups == null) continue;
 
       modules[entry.key] = ModuleConfig(
         name: entry.key,
         path: path,
         allowedGroups: List.unmodifiable(allowedGroups),
+        features: features,
       );
     }
     return Map.unmodifiable(modules);
+  }
+
+  /// Reads a module's optional `features` map: each feature with the
+  /// features of the same module it may import. Rejects unknown features,
+  /// self-references and loops.
+  Map<String, List<String>> _parseFeatures(
+    Object? value,
+    String featuresPath,
+    List<ConfigViolation> violations,
+  ) {
+    if (value == null) return const {};
+    final featureMap = _readMap(value, featuresPath, violations);
+    if (featureMap == null) return const {};
+
+    final features = <String, List<String>>{};
+    for (final entry in _sortedEntries(featureMap)) {
+      final featurePath = '$featuresPath.${entry.key}';
+      final dependencies = entry.value == null
+          ? const <String>[]
+          : _readStringList(entry.value, featurePath, violations);
+      if (dependencies == null) continue;
+      features[entry.key] = List.unmodifiable(dependencies);
+    }
+
+    for (final MapEntry(key: feature, value: dependencies)
+        in features.entries) {
+      final seen = <String>{};
+      for (final dependency in dependencies) {
+        final featurePath = '$featuresPath.$feature';
+        if (!seen.add(dependency)) {
+          violations.add(
+            ConfigViolation(
+              featurePath,
+              'Feature "$dependency" is listed more than once.',
+            ),
+          );
+        } else if (dependency == feature) {
+          violations.add(
+            ConfigViolation(featurePath, 'A feature cannot depend on itself.'),
+          );
+        } else if (!features.containsKey(dependency)) {
+          violations.add(
+            ConfigViolation(featurePath, 'Unknown feature "$dependency".'),
+          );
+        }
+      }
+    }
+
+    final loop = _findLoop(features);
+    if (loop != null) {
+      violations.add(
+        ConfigViolation(
+          featuresPath,
+          'Feature dependencies form a loop: ${loop.join(' -> ')}.',
+        ),
+      );
+    }
+    return Map.unmodifiable(features);
+  }
+
+  List<String>? _findLoop(Map<String, List<String>> features) {
+    final done = <String>{};
+    final path = <String>[];
+
+    List<String>? visit(String feature) {
+      final index = path.indexOf(feature);
+      if (index != -1) return [...path.sublist(index), feature];
+      if (done.contains(feature)) return null;
+      path.add(feature);
+      for (final dependency in features[feature] ?? const <String>[]) {
+        if (dependency == feature) continue;
+        final loop = visit(dependency);
+        if (loop != null) return loop;
+      }
+      path.removeLast();
+      done.add(feature);
+      return null;
+    }
+
+    for (final feature in features.keys) {
+      final loop = visit(feature);
+      if (loop != null) return loop;
+    }
+    return null;
   }
 
   RulesConfig? _parseRules(
@@ -264,11 +354,15 @@ class ModuleConfig implements Comparable<ModuleConfig> {
     required this.name,
     required this.path,
     required this.allowedGroups,
+    this.features = const {},
   });
 
   final String name;
   final String path;
   final List<String> allowedGroups;
+
+  /// Each feature of the module with the features it may import.
+  final Map<String, List<String>> features;
 
   @override
   int compareTo(ModuleConfig other) => name.compareTo(other.name);

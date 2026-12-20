@@ -29,8 +29,8 @@ import 'package:client_profile/src/features/account_status/domain/usecases/get_s
     as _i470;
 import 'package:client_profile/src/features/account_status/domain/usecases/open_support_contact_use_case.dart'
     as _i1059;
-import 'package:client_profile/src/features/account_status/presentation/blocs/support_contact/support_contact_cubit.dart'
-    as _i374;
+import 'package:client_profile/src/features/account_status/presentation/blocs/support_contact/support_contact_bloc.dart'
+    as _i330;
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart'
     as _i140;
 import 'package:client_profile/src/features/data_export/data/repositories/data_export_repository_impl.dart'
@@ -83,8 +83,6 @@ import 'package:client_profile/src/features/profile/domain/usecases/log_out_use_
     as _i527;
 import 'package:client_profile/src/features/profile/presentation/blocs/user/user_bloc.dart'
     as _i100;
-import 'package:client_profile/src/features/profile/presentation/blocs/user_profile/user_profile_bloc.dart'
-    as _i922;
 import 'package:client_profile/src/features/profile_editor/data/datasources/profile_editor_remote_data_source.dart'
     as _i262;
 import 'package:client_profile/src/features/profile_editor/data/repositories/profile_editor_repository_impl.dart'
@@ -115,6 +113,8 @@ import 'package:client_profile/src/features/profile_photos/domain/usecases/remov
     as _i1013;
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart'
     as _i29;
+import 'package:client_profile/src/features/profile_tab/presentation/blocs/user_profile/user_profile_bloc.dart'
+    as _i505;
 import 'package:client_profile/src/features/sessions/data/datasources/sessions_remote_data_source.dart'
     as _i279;
 import 'package:client_profile/src/features/sessions/data/repositories/sessions_repository_impl.dart'
@@ -203,8 +203,8 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i418.AccountDeletionRemoteDataSource>(),
       ),
     );
-    gh.factory<_i922.UserProfileBloc>(
-      () => _i922.UserProfileBloc(gh<_i811.GetAppInfoUseCase>()),
+    gh.factory<_i505.UserProfileBloc>(
+      () => _i505.UserProfileBloc(gh<_i811.GetAppInfoUseCase>()),
     );
     gh.singleton<_i363.ProfileEditorRepository>(
       () => _i365.ProfileEditorRepositoryImpl(
@@ -282,8 +282,8 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i685.RevokeOtherSessionsUseCase>(
       () => _i685.RevokeOtherSessionsUseCase(gh<_i764.RevokeSessionUseCase>()),
     );
-    gh.factory<_i374.SupportContactCubit>(
-      () => _i374.SupportContactCubit(
+    gh.factory<_i330.SupportContactBloc>(
+      () => _i330.SupportContactBloc(
         gh<_i470.GetSupportContactUseCase>(),
         gh<_i1059.OpenSupportContactUseCase>(),
       ),

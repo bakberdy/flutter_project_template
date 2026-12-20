@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
-import 'package:client_profile/src/features/account_status/presentation/blocs/support_contact/support_contact_cubit.dart';
+import 'package:client_profile/src/features/account_status/presentation/blocs/support_contact/support_contact_bloc.dart';
 import 'package:client_profile/src/features/account_status/presentation/illustrations/account_status_illustration.dart';
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,11 +21,9 @@ class AccountRestrictedScreen extends StatelessWidget
 
   @override
   Widget wrappedRoute(BuildContext context) => BlocProvider(
-    create: (context) {
-      final cubit = context.di<SupportContactCubit>();
-      unawaited(cubit.load());
-      return cubit;
-    },
+    create: (context) =>
+        context.di<SupportContactBloc>()
+          ..add(const SupportContactEvent.started()),
     child: this,
   );
 
@@ -47,9 +44,9 @@ class AccountRestrictedScreen extends StatelessWidget
     final blockedUntil = restriction.blockedUntil;
     // An end date in the past says nothing: show no date.
     final ended = blockedUntil != null && blockedUntil.isBefore(DateTime.now());
-    return BlocListener<SupportContactCubit, SupportContactState>(
+    return BlocListener<SupportContactBloc, SupportContactState>(
       listenWhen: (previous, current) =>
-          previous.failureSerial != current.failureSerial,
+          previous.status != current.status && current.status.isError,
       listener: (context, state) => DsSnackbar.show(
         context,
         message: l10n.accountRestrictedContactFailed,
@@ -82,15 +79,7 @@ class AccountRestrictedScreen extends StatelessWidget
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (context.select<SupportContactCubit, bool>(
-                        (cubit) => cubit.state.contact != null,
-                      ))
-                        DsButton(
-                          label: l10n.accountRestrictedContactSupport,
-                          type: DsButtonType.text,
-                          onPressed: () =>
-                              context.read<SupportContactCubit>().open(),
-                        ),
+                      const _ContactSupportButton(),
                       DsButton(
                         label: l10n.accountRestrictedCheckAgain,
                         type: DsButtonType.text,
@@ -106,4 +95,27 @@ class AccountRestrictedScreen extends StatelessWidget
       ),
     );
   }
+}
+
+class _ContactSupportButton extends StatelessWidget {
+  const _ContactSupportButton();
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<SupportContactBloc, SupportContactState>(
+        builder: (context, state) {
+          if (state.contact == null) return const SizedBox.shrink();
+          final status = state.contactButton;
+          return DsButton(
+            label: context.l10n.accountRestrictedContactSupport,
+            type: DsButtonType.text,
+            loading: status.isLoading,
+            onPressed: status.isEnabled
+                ? () => context.read<SupportContactBloc>().add(
+                    const SupportContactEvent.contactPressed(),
+                  )
+                : null,
+          );
+        },
+      );
 }

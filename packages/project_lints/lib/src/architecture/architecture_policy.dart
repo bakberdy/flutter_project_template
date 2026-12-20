@@ -57,6 +57,48 @@ class ArchitecturePolicy {
     return segments[3];
   }
 
+  /// Where a file sits inside a feature: the feature and the path below the
+  /// feature folder (`['domain', 'usecases', 'x.dart']`).
+  FeatureLocation? featureLocationForPath(
+    ModuleConfig module,
+    String filePath,
+  ) {
+    final moduleRoot = _moduleRoots[module.name];
+    if (moduleRoot == null) return null;
+    final relativePath = p.relative(
+      p.normalize(p.absolute(filePath)),
+      from: moduleRoot,
+    );
+    final segments = p.split(relativePath);
+    if (segments.length < 5 || segments[0] != 'lib') return null;
+    return _featureLocation(segments.skip(1).toList());
+  }
+
+  /// Where an imported URI points inside a feature of [module], or null when
+  /// it points outside the module's features.
+  FeatureLocation? importedFeatureLocation({
+    required ModuleConfig module,
+    required String sourcePath,
+    required String uri,
+  }) {
+    final parsedUri = Uri.tryParse(uri);
+    if (parsedUri == null) return null;
+
+    if (parsedUri.scheme == 'package') {
+      if (parsedUri.pathSegments.isEmpty ||
+          parsedUri.pathSegments.first != module.name) {
+        return null;
+      }
+      return _featureLocation(parsedUri.pathSegments.skip(1).toList());
+    }
+
+    if (parsedUri.hasScheme) return null;
+    final targetPath = p.normalize(
+      p.join(p.dirname(sourcePath), parsedUri.path),
+    );
+    return featureLocationForPath(module, targetPath);
+  }
+
   String? importedFeature({
     required ModuleConfig module,
     required String sourcePath,
@@ -85,6 +127,39 @@ class ArchitecturePolicy {
     );
     return featureForPath(module, targetPath);
   }
+}
+
+/// A file inside `lib/src/features/<feature>/`.
+class FeatureLocation {
+  const FeatureLocation({required this.feature, required this.path});
+
+  final String feature;
+
+  /// The path segments below the feature folder.
+  final List<String> path;
+
+  /// The layer folder (`data`, `domain`, `presentation`), or null for a file
+  /// directly in the feature folder.
+  String? get layer => path.length > 1 ? path.first : null;
+
+  /// Whether this is the feature's public file of [layer]:
+  /// `<layer>/<feature>_<layer>.dart`.
+  bool isLayerFile(String layer) =>
+      path.length == 2 &&
+      path[0] == layer &&
+      path[1] == '${feature}_$layer.dart';
+}
+
+FeatureLocation? _featureLocation(List<String> segmentsBelowLib) {
+  if (segmentsBelowLib.length < 4 ||
+      segmentsBelowLib[0] != 'src' ||
+      segmentsBelowLib[1] != 'features') {
+    return null;
+  }
+  return FeatureLocation(
+    feature: segmentsBelowLib[2],
+    path: List.unmodifiable(segmentsBelowLib.skip(3)),
+  );
 }
 
 class ArchitecturePolicyLoader {

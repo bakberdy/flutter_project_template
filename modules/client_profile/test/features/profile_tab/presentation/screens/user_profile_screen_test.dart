@@ -5,19 +5,19 @@ import 'package:client_profile/src/features/own_profile/domain/entities/own_prof
 import 'package:client_profile/src/features/own_profile/domain/usecases/get_own_profile_use_case.dart';
 import 'package:client_profile/src/features/own_profile/presentation/blocs/own_profile/own_profile_bloc.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
-import 'package:client_profile/src/profile_tab/presentation/screens/user_profile_screen.dart';
+import 'package:client_profile/src/features/profile_tab/presentation/blocs/user_profile/user_profile_bloc.dart';
+import 'package:client_profile/src/features/profile_tab/presentation/screens/user_profile_screen.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:design_system/design_system.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
-import '../../../design_system/test/support/package_assets.dart';
+import '../../../../../../design_system/test/support/package_assets.dart';
 
 class _MockUserProfileBloc extends Mock implements UserProfileBloc {}
 
@@ -58,8 +58,8 @@ _MockOwnProfileBloc _loadedOwnProfileBloc() {
 /// The Profile tab on a real router: the pages it opens are stubs, so the
 /// shell records the path of each (`ClientTestRouter.pushedPaths`).
 ///
-/// [own] replaces the loaded own profile; with [registerDi] the tab is built
-/// through `wrappedRoute` and the container, after [registerDi] ran.
+/// The tab is built through `wrappedRoute` and the container. [own] replaces
+/// the loaded own profile; [registerDi] replaces the container's blocs.
 Future<ClientTestRouter> _pumpTab(
   WidgetTester tester, {
   OwnProfileBloc? own,
@@ -68,8 +68,21 @@ Future<ClientTestRouter> _pumpTab(
 }) async {
   final env = await ClientFakeEnvironment.create();
   addTearDown(env.dispose);
-  await registerDi?.call();
   final shownOwn = own ?? _loadedOwnProfileBloc();
+  // The fake environment registered the real blocs; the test swaps them.
+  final di = GetIt.instance;
+  for (final unregister in [
+    di.unregister<OwnProfileBloc>,
+    di.unregister<ProfilePhotosBloc>,
+    di.unregister<UserProfileBloc>,
+  ]) {
+    await unregister();
+  }
+  di
+    ..registerFactory<OwnProfileBloc>(() => shownOwn)
+    ..registerFactory<ProfilePhotosBloc>(_photosBloc)
+    ..registerFactory<UserProfileBloc>(_userProfileBloc);
+  await registerDi?.call();
   NamedRouteDef page(String name, String path) => NamedRouteDef(
     name: name,
     path: path,
@@ -83,26 +96,9 @@ Future<ClientTestRouter> _pumpTab(
       NamedRouteDef(
         name: UserProfileRoute.name,
         path: '/profile-tab',
-        builder: (context, data) => registerDi != null
-            ? BlocProvider<UserProfileBloc>.value(
-                value: _userProfileBloc(),
-                child: Builder(
-                  builder: (context) =>
-                      const UserProfileScreen().wrappedRoute(context),
-                ),
-              )
-            : MultiBlocProvider(
-                providers: [
-                  BlocProvider<UserProfileBloc>.value(
-                    value: _userProfileBloc(),
-                  ),
-                  BlocProvider<OwnProfileBloc>.value(value: shownOwn),
-                  BlocProvider<ProfilePhotosBloc>.value(
-                    value: _photosBloc(),
-                  ),
-                ],
-                child: const UserProfileScreen(),
-              ),
+        builder: (context, data) => Builder(
+          builder: (context) => const UserProfileScreen().wrappedRoute(context),
+        ),
       ),
       page('ProfileEditorRoute', '/editor'),
       page('SettingsRoute', '/${ClientPreferencesPaths.settings}'),
@@ -205,13 +201,10 @@ void main() {
       when(() => useCase(any()))
           .thenAnswer((_) async => const Right<Failure, OwnProfile>(_loaded));
       Future<void> registerDi() async {
-        // The fake environment registered the real blocs; the test swaps them.
         await GetIt.instance.unregister<OwnProfileBloc>();
-        await GetIt.instance.unregister<ProfilePhotosBloc>();
         GetIt.instance.registerFactory<OwnProfileBloc>(
           () => OwnProfileBloc(useCase, OwnProfileChanges()),
         );
-        GetIt.instance.registerFactory<ProfilePhotosBloc>(_photosBloc);
       }
 
       await _pumpTab(tester, registerDi: registerDi);

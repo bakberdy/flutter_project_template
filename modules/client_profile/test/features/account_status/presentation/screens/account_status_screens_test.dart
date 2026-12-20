@@ -3,7 +3,7 @@ import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
 import 'package:client_profile/src/common/domain/support_contact.dart';
 import 'package:client_profile/src/features/account_status/domain/usecases/get_support_contact_use_case.dart';
 import 'package:client_profile/src/features/account_status/domain/usecases/open_support_contact_use_case.dart';
-import 'package:client_profile/src/features/account_status/presentation/blocs/support_contact/support_contact_cubit.dart';
+import 'package:client_profile/src/features/account_status/presentation/blocs/support_contact/support_contact_bloc.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/account_deletion_screen.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/account_restricted_screen.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/deletion_notice_screen.dart';
@@ -54,7 +54,7 @@ void main() {
     source = _Source();
     launcher = FakeExternalLinkLauncher();
     sl.registerFactory(
-      () => SupportContactCubit(
+      () => SupportContactBloc(
         GetSupportContactUseCase(source),
         OpenSupportContactUseCase(source, launcher),
       ),

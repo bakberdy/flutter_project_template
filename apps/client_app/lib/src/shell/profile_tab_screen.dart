@@ -4,10 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The Profile tab gate: a guest gets the registration wall
-/// and the profile shell is
-/// never built, so no `UserProfileBloc` and no profile request exist for
-/// a guest. A user gets the profile flow inside a `ProfileScope`.
+/// The Profile tab gate: a guest gets the registration wall and the profile
+/// pages are never built, so no profile request exists for a guest.
 @RoutePage()
 class ProfileTabScreen extends StatelessWidget {
   const ProfileTabScreen({super.key});
@@ -18,9 +16,7 @@ class ProfileTabScreen extends StatelessWidget {
       (bloc) => bloc.state.user == null,
     );
     return MainTabTickerMode(
-      child: guest
-          ? const ProfileGuestWall()
-          : const ProfileScope(child: AutoRouter()),
+      child: guest ? const ProfileGuestWall() : const AutoRouter(),
     );
   }
 }

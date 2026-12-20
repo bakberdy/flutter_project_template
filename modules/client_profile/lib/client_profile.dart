@@ -9,6 +9,4 @@ export 'src/features/account_status/presentation/illustrations/account_status_il
 export 'src/features/profile/presentation/blocs/user/settled_user.dart';
 export 'src/features/profile/presentation/blocs/user/user_bloc.dart';
 export 'src/features/profile/presentation/blocs/user/user_bloc_current_user_reader.dart';
-export 'src/features/profile/presentation/blocs/user_profile/user_profile_bloc.dart';
-export 'src/features/profile/presentation/widgets/profile_guest_wall.dart';
-export 'src/features/profile/presentation/widgets/profile_scope.dart';
+export 'src/features/profile_tab/presentation/widgets/profile_guest_wall.dart';

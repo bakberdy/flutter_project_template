@@ -54,7 +54,8 @@ edited by hand.
 creates `modules/<module_name>`: the canonical structure, a data source
 interface (listed for the app, with no implementation in the module), a
 repository that returns `Either`, a use case and tests. It adds the module to the
-workspace and to `architecture.yaml`, then runs `pub get`, `gen-l10n`,
+workspace and to `architecture.yaml`, with its first feature in the module's
+`features` map, then runs `pub get`, `gen-l10n`,
 `build_runner`, the formatter and the analyzer (`--no-codegen` skips them). A
 test makes a module on a copy of the workspace packages and runs the formatter,
 the analyzer with the architecture lints, the validators and the module's own

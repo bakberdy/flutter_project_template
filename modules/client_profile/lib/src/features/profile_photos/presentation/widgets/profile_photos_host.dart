@@ -18,7 +18,7 @@ import 'package:shared/shared.dart';
 /// sheet. The new photo shows at once; the button that started the upload
 /// shows its loading state, and results are told in Snackbars ("Photo
 /// updated", "Photo removed"). A denied library or camera opens a full-screen
-/// state. Needs a [ProfilePhotosBloc] above it. It does not know the account
+/// state. Creates its own [ProfilePhotosBloc]. It does not know the account
 /// page: [hasPhoto] tells whether a photo is shown and [builder] draws the
 /// page with the `OwnProfilePhotos` to wire in.
 class ProfilePhotosHost extends StatelessWidget {
@@ -29,6 +29,20 @@ class ProfilePhotosHost extends StatelessWidget {
   });
 
   /// Whether the profile has a photo now.
+  final bool Function() hasPhoto;
+
+  final Widget Function(BuildContext context, OwnProfilePhotos photos) builder;
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+    create: (context) => context.di<ProfilePhotosBloc>(),
+    child: _ProfilePhotosHostView(hasPhoto: hasPhoto, builder: builder),
+  );
+}
+
+class _ProfilePhotosHostView extends StatelessWidget {
+  const _ProfilePhotosHostView({required this.hasPhoto, required this.builder});
+
   final bool Function() hasPhoto;
 
   final Widget Function(BuildContext context, OwnProfilePhotos photos) builder;

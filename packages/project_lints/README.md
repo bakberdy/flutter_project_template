@@ -4,9 +4,21 @@ Analyzer lints backed by the workspace `architecture.yaml`.
 
 - `invalid_module_dependency` reports forbidden local packages directly in
   `pubspec.yaml`.
-- `cross_feature_import` prevents
-  `lib/src/features/<feature>` from importing or exporting another feature in
-  the same module. Shared module code belongs in `lib/src/common`.
+- `cross_feature_import` lets `lib/src/features/<feature>` import or export
+  another feature of the same module only when `architecture.yaml` lists it
+  under the module's `features` as a dependency, only through its
+  `domain/<feature>_domain.dart` or `presentation/<feature>_presentation.dart`,
+  and only from a matching layer: `domain` imports the domain file,
+  `presentation` imports either, `data` imports neither. Code shared by several
+  features belongs in `lib/src/common`.
+- `feature_layer_file` checks a feature's public files: the domain file exports
+  only from the feature's `domain/{usecases,entities,enums,failures}`, the
+  presentation file only from its `presentation/widgets`, each export with
+  `show` and nothing but exports. It rejects a whole-feature barrel
+  `<feature>/<feature>.dart`.
+- `no_cubit` rejects a class that extends `Cubit`.
+- `bloc_dependencies` rejects a Bloc that takes or holds a repository, a data
+  source or anything under `data/`, and a Bloc that calls `Analytics.track`.
 - `common_feature_import` prevents common code from importing feature code.
   `lib/src/common/config` is the composition-root exception for DI and routes.
 - `class_name_matches_file_name` requires every public class to match its
@@ -22,7 +34,15 @@ Analyzer lints backed by the workspace `architecture.yaml`.
   or in `lib/src/repositories`) to return `FutureEither`, `Either` or
   `StreamEither`.
 
-The workspace enables these rules in the root `analysis_options.yaml`.
+The architecture policy also rejects a `features` map whose dependencies name
+an unknown feature, the feature itself or form a loop. While `architecture.yaml`
+is invalid the rules that read it report nothing, so
+`test/tool/validation/architecture_features_test.dart` checks it, and that
+every feature folder is listed.
+
+The workspace enables these rules in the root `analysis_options.yaml`. After a
+change to this package, clear the analysis cache (`rm -rf ~/.dartServer`): the
+analysis server can keep results from the previous version of the plugin.
 
 ## Stability
 

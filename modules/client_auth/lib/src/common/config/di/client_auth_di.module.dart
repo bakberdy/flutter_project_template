@@ -14,8 +14,8 @@ import 'package:client_auth/src/common/domain/repositories/legal_document_text_r
     as _i749;
 import 'package:client_auth/src/common/domain/usecases/load_legal_document_text_use_case.dart'
     as _i65;
-import 'package:client_auth/src/common/presentation/blocs/legal_document_text_cubit.dart'
-    as _i523;
+import 'package:client_auth/src/common/presentation/blocs/legal_document_text/legal_document_text_bloc.dart'
+    as _i344;
 import 'package:client_auth/src/features/app_update/data/datasources/app_config_remote_data_source.dart'
     as _i392;
 import 'package:client_auth/src/features/app_update/data/repositories/app_config_repository_impl.dart'
@@ -357,9 +357,9 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i664.OpenStoreUseCase>(),
       ),
     );
-    gh.factory<_i523.LegalDocumentTextCubit>(
+    gh.factory<_i344.LegalDocumentTextBloc>(
       () =>
-          _i523.LegalDocumentTextCubit(gh<_i65.LoadLegalDocumentTextUseCase>()),
+          _i344.LegalDocumentTextBloc(gh<_i65.LoadLegalDocumentTextUseCase>()),
     );
     gh.factoryParam<
       _i216.AuthCodeBloc,

@@ -42,6 +42,12 @@ modules:
         - core
         - ui
         - brand
+    features:
+      app_info: []
+      auth: []
+      notifications: []
+      preferences: []
+      shell: []
 
   client_auth:
     path: modules/client_auth
@@ -51,6 +57,11 @@ modules:
         - ui
         - shared
         - brand
+    features:
+      app_update: []
+      auth: []
+      pending_intent: []
+      registration: []
 
   client_notifications:
     path: modules/client_notifications
@@ -60,6 +71,10 @@ modules:
         - ui
         - shared
         - brand
+    features:
+      notification_center: []
+      notification_settings: []
+      push: []
 
   client_preferences:
     path: modules/client_preferences
@@ -69,6 +84,9 @@ modules:
         - ui
         - shared
         - brand
+    features:
+      legal_documents: []
+      user_preferences: []
 
   client_profile:
     path: modules/client_profile
@@ -78,6 +96,16 @@ modules:
         - ui
         - shared
         - brand
+    features:
+      account_status: []
+      data_export: []
+      delete_account: []
+      own_profile: [profile_photos]
+      profile: []
+      profile_editor: []
+      profile_photos: []
+      profile_tab: [own_profile]
+      sessions: []
 
 rules:
   dependencies:

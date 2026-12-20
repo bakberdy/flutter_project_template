@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:client_auth/src/common/presentation/blocs/legal_document_text_cubit.dart';
+import 'package:client_auth/src/common/presentation/blocs/legal_document_text/legal_document_text_bloc.dart';
 import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,13 +46,13 @@ Future<void> showLegalDocumentSheet(
     context,
     useRootNavigator: true,
     builder: (_) => BlocProvider(
-      create: (context) {
-        final cubit = context.di<LegalDocumentTextCubit>();
-        unawaited(
-          cubit.load(documentId: documentId, languageCode: languageCode),
-        );
-        return cubit;
-      },
+      create: (context) => context.di<LegalDocumentTextBloc>()
+        ..add(
+          LegalDocumentTextEvent.started(
+            documentId: documentId,
+            languageCode: languageCode,
+          ),
+        ),
       child: _LegalDocumentSheet(title: title),
     ),
   );
@@ -65,7 +65,7 @@ class _LegalDocumentSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      BlocBuilder<LegalDocumentTextCubit, LegalDocumentTextState>(
+      BlocBuilder<LegalDocumentTextBloc, LegalDocumentTextState>(
         builder: (context, state) {
           final text = state.text;
           final loadedTitle = text?.title ?? '';

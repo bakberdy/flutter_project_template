@@ -6,8 +6,8 @@ import 'package:client_profile/src/features/account_status/presentation/screens/
 import 'package:client_profile/src/features/data_export/presentation/screens/data_export_screen.dart';
 import 'package:client_profile/src/features/delete_account/presentation/screens/delete_account_screen.dart';
 import 'package:client_profile/src/features/profile_editor/presentation/screens/profile_editor_screen.dart';
+import 'package:client_profile/src/features/profile_tab/presentation/screens/user_profile_screen.dart';
 import 'package:client_profile/src/features/sessions/presentation/screens/sessions_screen.dart';
-import 'package:client_profile/src/profile_tab/presentation/screens/user_profile_screen.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared/shared.dart';
 
