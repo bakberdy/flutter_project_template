@@ -90,6 +90,7 @@ class ClientFakeEnvironment {
     await registerClientNotificationsFakes(sl);
 
     // The order of `apps/client_app/lib/di/di.config.dart`.
+    await SharedPackageModule().init(gh);
     await ClientAuthPackageModule().init(gh);
     await ClientProfilePackageModule().init(gh);
     await ClientPreferencesPackageModule().init(gh);

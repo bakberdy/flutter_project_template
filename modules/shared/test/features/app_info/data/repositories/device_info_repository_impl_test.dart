@@ -1,6 +1,8 @@
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared/shared.dart';
+import 'package:shared/src/features/app_info/data/repositories/device_info_repository_impl.dart';
 
 void main() {
   const appInfo = AppInfo(

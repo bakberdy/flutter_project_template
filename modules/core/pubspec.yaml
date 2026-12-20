@@ -13,7 +13,6 @@ dependencies:
     sdk: flutter
 
   bloc: ^9.2.1
-  auto_route: ^11.1.0
   dartz: ^0.10.1
   device_info_plus: ^13.1.0
   dio: ^5.9.0
@@ -51,9 +50,6 @@ index_generator:
     - "api/internal/**.dart"
     - "**/api/internal/**.dart"
     - "api/client/api_client_factory.dart"
-    - "core_navigation/core_navigation_command.dart"
-    - "core_navigation/core_navigation_event.dart"
-    - "core_navigation/core_navigation_state.dart"
   libraries:
     - directory_path: lib
       exports:
@@ -63,7 +59,6 @@ index_generator:
         - bloc/**.dart
         - config/**.dart
         - data/**.dart
-        - core_navigation/**.dart
         - di/**.dart
         - domain/**.dart
         - monitoring/**.dart

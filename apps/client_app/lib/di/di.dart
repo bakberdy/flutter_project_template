@@ -7,6 +7,7 @@ import 'package:client_preferences/client_preferences.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
+import 'package:shared/shared.dart';
 
 /// Every data-source interface the template ships with a sample behind it.
 /// A production build refuses to start while one of them still answers from
@@ -23,6 +24,7 @@ const appRemoteDataSources = <Type>[
 @InjectableInit(
   externalPackageModulesBefore: [
     ExternalModule(CorePackageModule),
+    ExternalModule(SharedPackageModule),
     ExternalModule(ClientAuthPackageModule),
     ExternalModule(ClientProfilePackageModule),
     ExternalModule(ClientPreferencesPackageModule),

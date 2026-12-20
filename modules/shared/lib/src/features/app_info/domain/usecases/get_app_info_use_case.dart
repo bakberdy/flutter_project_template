@@ -1,14 +1,9 @@
 import 'dart:async';
 
-import 'package:core/domain/failures/failure.dart';
-import 'package:core/monitoring/analytics/analytics.dart';
-import 'package:core/monitoring/analytics/analytics_events.dart';
-import 'package:core/monitoring/analytics/events/get_app_info_use_case_event.dart';
-import 'package:core/shared/entities/app_info.dart';
-import 'package:core/shared/repositories/device_info_repository.dart';
-import 'package:core/usecases/use_case.dart';
-import 'package:core/utils/typedef.dart';
+import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
+import 'package:shared/src/features/app_info/domain/analytics/get_app_info_use_case_event.dart';
+import 'package:shared/src/features/app_info/domain/repositories/device_info_repository.dart';
 
 @LazySingleton()
 class GetAppInfoUseCase extends UseCase<AppInfo, NoParams> {

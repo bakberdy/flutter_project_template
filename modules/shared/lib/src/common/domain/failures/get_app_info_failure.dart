@@ -1,4 +1,4 @@
-import 'package:core/domain/failures/failure.dart';
+import 'package:core/core.dart';
 
 final class GetAppInfoFailure extends Failure {
   const GetAppInfoFailure({

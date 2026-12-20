@@ -13,6 +13,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared/shared.dart';
 
 /// The digits of the phone [signInThroughTheApp] types, in the country the
 /// field starts with.

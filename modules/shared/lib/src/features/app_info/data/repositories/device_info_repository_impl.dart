@@ -1,17 +1,9 @@
-import 'package:core/domain/failures/get_app_info_failure.dart';
-import 'package:core/domain/failures/get_device_info_failure.dart';
-import 'package:core/shared/entities/app_device_info.dart';
-import 'package:core/shared/entities/app_info.dart';
-import 'package:core/shared/services/device_info_service.dart';
-import 'package:core/utils/typedef.dart';
+import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
-
-abstract class DeviceInfoRepository {
-  FutureEither<AppDeviceInfo> getDeviceInfo();
-
-  FutureEither<AppInfo> getAppInfo();
-}
+import 'package:shared/src/common/domain/failures/get_app_info_failure.dart';
+import 'package:shared/src/common/domain/failures/get_device_info_failure.dart';
+import 'package:shared/src/features/app_info/domain/repositories/device_info_repository.dart';
 
 @LazySingleton(as: DeviceInfoRepository)
 class DeviceInfoRepositoryImpl implements DeviceInfoRepository {

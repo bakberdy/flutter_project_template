@@ -11,6 +11,7 @@ import 'package:client_test_support/src/testing/client_test_router.dart';
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
+import 'package:shared/shared.dart';
 
 /// The generated texts of `client_profile` for [locale]: tests look labels up
 /// here instead of writing UI strings.

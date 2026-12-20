@@ -1,5 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
+import 'package:shared/src/common/domain/failures/get_app_info_failure.dart';
+import 'package:shared/src/common/domain/failures/get_device_info_failure.dart';
 import 'package:shared/src/common/localization/shared_localization_context_x.dart';
 
 extension FailureUiX on Failure {

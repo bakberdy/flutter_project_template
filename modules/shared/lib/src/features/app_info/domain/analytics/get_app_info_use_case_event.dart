@@ -1,4 +1,4 @@
-import 'package:core/monitoring/analytics/analytics_events.dart';
+import 'package:core/core.dart';
 
 final class GetAppInfoUseCaseEvent extends AnalyticsEvent {
   const GetAppInfoUseCaseEvent({required super.name, super.properties});
