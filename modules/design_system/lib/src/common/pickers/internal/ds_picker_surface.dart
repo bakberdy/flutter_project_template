@@ -31,7 +31,7 @@ class DsPickerSurface extends StatelessWidget {
     if (!framed) return padded;
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: context.dsColors.surfaceContainerLow,
+        color: context.dsColors.surfaceContainerLowest,
         shape: DsShape.shapeExtraLarge,
         shadows: elevated ? context.dsElevations.level3 : null,
       ),

@@ -14,8 +14,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// `Shared/TimePicker` (wheel): a 24-hour time —
 /// padding 16, gap 24: the optional [title], the wheel (hours ":" minutes,
-/// the chosen values in `display/medium` on a `Surface Container High`
-/// band, one neighbour above and below at 50 %), the optional quick-time
+/// the chosen values in `headline/small` on a `Secondary Container` band,
+/// two neighbours above and below in `title/large`), the optional quick-time
 /// chips (`Chip/Filter`, 8 apart), the optional [timezoneLabel]
 /// (`body/small` `On Surface Variant`, centred) and Done (`Button/Primary`
 /// Medium, full width).
@@ -212,7 +212,7 @@ class _DsTimePickerState extends State<DsTimePicker> {
                     const Positioned.fill(child: _WheelBand()),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      spacing: DsSpacing.spacing24,
+                      spacing: DsSpacing.spacing8,
                       children: [
                         DsTimeWheel(
                           label: l10n.timePickerHours,
@@ -225,7 +225,7 @@ class _DsTimePickerState extends State<DsTimePicker> {
                         ExcludeSemantics(
                           child: Text(
                             ':',
-                            style: text.displayMedium?.copyWith(
+                            style: text.titleLarge?.copyWith(
                               color: scheme.onSurface,
                             ),
                           ),
@@ -277,42 +277,25 @@ class _DsTimePickerState extends State<DsTimePicker> {
   }
 }
 
-/// `Selection band`: the full-width `Surface Container High` strip
-/// (Corner/Large) behind the chosen values, sized by invisible copies of
-/// the wheel rows so it follows the text scale.
+/// `Selection band`: the full-width `Secondary Container` strip
+/// (Corner/Medium) behind the chosen values, as high as a wheel row and
+/// centred between the two rows above and below.
 class _WheelBand extends StatelessWidget {
   const _WheelBand();
 
   @override
-  Widget build(BuildContext context) {
-    final text = context.dsText;
-    const sample = '00';
-    return ExcludeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: DsSpacing.spacing8,
-        children: [
-          Visibility.maintain(
-            visible: false,
-            child: Text(sample, style: text.headlineSmall),
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Center(
+      child: SizedBox(
+        height: DsTimeWheelRow.extent(context),
+        width: double.infinity,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.dsColors.secondaryContainer,
+            borderRadius: DsShape.radiusMedium,
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: context.dsColors.surfaceContainerHigh,
-              borderRadius: DsShape.radiusLarge,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: DsSpacing.spacing8,
-              ),
-              child: Visibility.maintain(
-                visible: false,
-                child: Text(sample, style: text.displayMedium),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
-    );
-  }
+    ),
+  );
 }

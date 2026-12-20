@@ -97,13 +97,21 @@ class _DsCardState extends State<DsCard> {
   @override
   Widget build(BuildContext context) {
     final scheme = context.dsColors;
-    final background = !_enabled
+    // Filled keeps its Surface Container Highest fill under an On Surface
+    // state layer; Outlined and Elevated step the fill up instead.
+    final filled = widget.appearance == DsContainerAppearance.filled;
+    final background = !_enabled || !(_pressed || _hovered)
         ? null
+        : filled
+        ? Color.alphaBlend(
+            scheme.onSurface.withValues(
+              alpha: _pressed ? DsState.pressed : DsState.hover,
+            ),
+            scheme.surfaceContainerHighest,
+          )
         : _pressed
         ? scheme.surfaceContainerHighest
-        : _hovered
-        ? scheme.surfaceContainerHigh
-        : null;
+        : scheme.surfaceContainerHigh;
     // No ink: the variants change the fill instead of drawing a layer.
     final noInk = WidgetStatePropertyAll<Color?>(
       scheme.surface.withValues(alpha: 0),

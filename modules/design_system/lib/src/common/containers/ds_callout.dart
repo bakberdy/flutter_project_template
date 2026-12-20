@@ -30,7 +30,8 @@ enum DsCalloutAppearance {
 /// `Shared/Callout`: the meaningful block of a screen (hero, promo, the
 /// next plan, the participation block) with an optional overline, a
 /// title, an optional description and up to two actions, on a Corner/Large
-/// surface.
+/// surface: Compact pads 20 with 20 between the blocks and stacks the
+/// actions; Large pads 40 with 24 and puts the actions in a row.
 ///
 /// Fills the width its parent gives (240 where it is unbounded) and hugs
 /// its height; texts wrap.
@@ -106,12 +107,12 @@ class DsCallout extends StatelessWidget {
             : null,
         child: Padding(
           padding: EdgeInsets.all(
-            compact ? DsSpacing.spacing16 : DsSpacing.spacing32,
+            compact ? DsSpacing.spacing20 : DsSpacing.spacing40,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
-            spacing: compact ? DsSpacing.spacing12 : DsSpacing.spacing16,
+            spacing: compact ? DsSpacing.spacing20 : DsSpacing.spacing24,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -146,13 +147,13 @@ class DsCallout extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
-                  spacing: DsSpacing.spacing8,
+                  spacing: DsSpacing.spacing12,
                   children: actions,
                 ),
               if (actions.isNotEmpty && !compact)
                 Wrap(
-                  spacing: DsSpacing.spacing8,
-                  runSpacing: DsSpacing.spacing8,
+                  spacing: DsSpacing.spacing12,
+                  runSpacing: DsSpacing.spacing12,
                   children: actions,
                 ),
             ],

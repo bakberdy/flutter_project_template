@@ -98,6 +98,10 @@ abstract final class DsSize {
   /// `.Shared/Internal/OTPCell` height.
   static const double otpCell = 64;
 
+  /// `.Internal/TimeSegment`: one row of the time wheel.
+  static const double timeWheelRowWidth = 96;
+  static const double timeWheelRowHeight = 44;
+
   /// Default outline of controls, cards and dividers.
   static const double strokeDefault = 1;
 

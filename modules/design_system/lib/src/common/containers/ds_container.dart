@@ -6,13 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// Figma property `Appearance` of `Shared/Container` and `Shared/Card`.
 enum DsContainerAppearance {
-  /// `Surface Container Low`.
+  /// `Surface Container Highest`.
   filled,
 
   /// `Surface` with a 1 dp `Outline Variant` stroke.
   outlined,
 
-  /// `Surface` with `Elevation/1`.
+  /// `Surface Container Low` with `Elevation/1`.
   elevated,
 }
 
