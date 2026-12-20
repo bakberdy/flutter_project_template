@@ -51,10 +51,9 @@ class DataExportScreen extends StatelessWidget implements AutoRouteWrapper {
               : _LoadState(
                   failure: switch (state.loadStatus) {
                     ErrorStateStatus(:final failure) => failure,
-                    LoadingStateStatus() => state.loadFailure,
                     _ => null,
                   },
-                  retrying: state.loadStatus.isLoading,
+                  retrying: state.retryButton.isLoading,
                 ),
         ),
       ),
@@ -92,7 +91,7 @@ class _LoadState extends StatelessWidget {
       description: failure.messageTextOrDefault(context),
       primaryActionLabel: l10n.sessionsRetry,
       onPrimaryAction: () => context.read<DataExportBloc>().add(
-        const DataExportEvent.started(),
+        const DataExportEvent.retried(),
       ),
       primaryActionLoading: retrying,
     );
@@ -169,33 +168,33 @@ class _ExportAction extends StatelessWidget {
     final l10n = context.l10n;
     final bloc = context.read<DataExportBloc>();
     final export = state.export;
-    final request = state.working
-        ? null
-        : () => bloc.add(const DataExportEvent.requested());
+    final request = state.requestButton.isEnabled
+        ? () => bloc.add(const DataExportEvent.requested())
+        : null;
     final action = export == null
         ? DsBottomAction(
             label: l10n.dataExportRequest,
-            loading: state.working,
+            loading: state.requestButton.isLoading,
             onPressed: request,
           )
         : switch (export.status) {
             DataExportStatus.preparing => DsBottomAction(
               label: l10n.dataExportRefresh,
-              loading: state.working,
-              onPressed: state.working
-                  ? null
-                  : () => bloc.add(const DataExportEvent.refreshed()),
+              loading: state.refreshButton.isLoading,
+              onPressed: state.refreshButton.isEnabled
+                  ? () => bloc.add(const DataExportEvent.refreshed())
+                  : null,
             ),
             DataExportStatus.ready => DsBottomAction(
               label: l10n.dataExportDownload,
-              loading: state.working,
-              onPressed: state.working
-                  ? null
-                  : () => bloc.add(const DataExportEvent.downloadRequested()),
+              loading: state.downloadButton.isLoading,
+              onPressed: state.downloadButton.isEnabled
+                  ? () => bloc.add(const DataExportEvent.downloadRequested())
+                  : null,
             ),
             DataExportStatus.expired => DsBottomAction(
               label: l10n.dataExportRequestNew,
-              loading: state.working,
+              loading: state.requestButton.isLoading,
               onPressed: export.canRequestAgain(clock.now()) ? request : null,
             ),
           };

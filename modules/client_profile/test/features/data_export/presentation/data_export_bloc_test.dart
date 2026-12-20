@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
+import 'package:client_profile/src/features/data_export/domain/entities/data_export_download.dart';
+import 'package:client_profile/src/features/data_export/domain/usecases/download_data_export_use_case.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/load_data_export_use_case.dart';
-import 'package:client_profile/src/features/data_export/domain/usecases/open_data_export_use_case.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/request_data_export_use_case.dart';
 import 'package:client_profile/src/features/data_export/presentation/blocs/data_export/data_export_bloc.dart';
 import 'package:core/core.dart';
@@ -16,22 +17,25 @@ class _MockLoad extends Mock implements LoadDataExportUseCase {}
 
 class _MockRequest extends Mock implements RequestDataExportUseCase {}
 
-class _MockOpen extends Mock implements OpenDataExportUseCase {}
+class _MockDownload extends Mock implements DownloadDataExportUseCase {}
 
 void main() {
   late _MockLoad load;
   late _MockRequest request;
-  late _MockOpen open;
+  late _MockDownload download;
   late DataExportBloc bloc;
 
-  setUpAll(() => registerFallbackValue(const NoParams()));
+  setUpAll(() {
+    registerFallbackValue(const NoParams());
+    registerFallbackValue(exportOf(DataExportStatus.ready));
+  });
 
   setUp(() {
     load = _MockLoad();
     request = _MockRequest();
-    open = _MockOpen();
+    download = _MockDownload();
     when(() => load(any())).thenAnswer((_) async => const Right(null));
-    bloc = DataExportBloc(load, request, open);
+    bloc = DataExportBloc(load, request, download);
   });
 
   tearDown(() => bloc.close());
@@ -60,7 +64,7 @@ void main() {
     await settle();
 
     expect(bloc.state.export?.status, DataExportStatus.preparing);
-    expect(bloc.state.working, isFalse);
+    expect(bloc.state.requestButton, ButtonStatus.enabled);
   });
 
   test('a failed request keeps the screen and reports the failure', () async {
@@ -74,69 +78,54 @@ void main() {
 
     expect(bloc.state.export, isNull);
     expect(bloc.state.failureSerial, 1);
-    expect(bloc.state.working, isFalse);
+    expect(bloc.state.requestButton, ButtonStatus.enabled);
   });
 
-  test('download opens the ready export only', () async {
-    when(() => open(any())).thenAnswer((_) async => const Right(unit));
-    await opened();
-    bloc.add(const DataExportEvent.downloadRequested());
-    await settle();
-    verifyNever(() => open(any()));
-
+  test('download shows the export the use case returns', () async {
+    final ready = exportOf(DataExportStatus.ready);
     when(
       () => load(any()),
-    ).thenAnswer((_) async => Right(exportOf(DataExportStatus.ready)));
+    ).thenAnswer((_) async => Right(ready));
+    when(
+      () => download(any()),
+    ).thenAnswer((_) async => Right(DataExportDownload(export: ready)));
     await opened();
+
     bloc.add(const DataExportEvent.downloadRequested());
+    expect(
+      (await bloc.stream.first).downloadButton,
+      ButtonStatus.loading,
+    );
     await settle();
 
-    verify(() => open('e-1')).called(1);
+    verify(() => download(ready)).called(1);
+    expect(bloc.state.downloadButton, ButtonStatus.enabled);
     expect(bloc.state.failureSerial, 0);
   });
 
-  test('an expired link reloads the status and says so', () async {
+  test('a failed download shows the export returned and says why', () async {
     when(
       () => load(any()),
     ).thenAnswer((_) async => Right(exportOf(DataExportStatus.ready)));
-    when(() => open(any())).thenAnswer(
-      (_) async => const Left(
-        BackendFailure(
-          source: 't',
-          message: 'x',
-          details: FailureDetails(
-            statusCode: 410,
-            errorCode: 'DATA_EXPORT_EXPIRED',
-          ),
+    when(() => download(any())).thenAnswer(
+      (_) async => Right(
+        DataExportDownload(
+          export: exportOf(DataExportStatus.expired),
+          failure: const NoConnectionFailure(source: 't'),
         ),
       ),
     );
     await opened();
-    when(
-      () => load(any()),
-    ).thenAnswer((_) async => Right(exportOf(DataExportStatus.expired)));
 
     bloc.add(const DataExportEvent.downloadRequested());
-    await settle();
     await settle();
 
     expect(bloc.state.export?.status, DataExportStatus.expired);
     expect(bloc.state.failureSerial, 1);
+    expect(bloc.state.actionFailure, isA<NoConnectionFailure>());
   });
 
-  test('a failed load shows the error; started again retries', () async {
-    when(
-      () => load(any()),
-    ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
-    await opened();
-    expect(bloc.state.loadStatus, isA<ErrorStateStatus>());
-
-    when(() => load(any())).thenAnswer((_) async => const Right(null));
-    await opened();
-    expect(bloc.state.loadStatus, isA<SuccessStateStatus>());
-  });
-
-  test('a retry keeps the failure while it loads; success clears it', () async {
+  test('Retry loads with the failure on screen', () async {
     when(
       () => load(any()),
     ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
@@ -144,12 +133,14 @@ void main() {
 
     final pending = Completer<Either<Failure, DataExport?>>();
     when(() => load(any())).thenAnswer((_) => pending.future);
-    await opened();
-    expect(bloc.state.loadStatus.isLoading, isTrue);
-    expect(bloc.state.loadFailure, isA<NoConnectionFailure>());
+    bloc.add(const DataExportEvent.retried());
+    await settle();
+    expect(bloc.state.retryButton, ButtonStatus.loading);
+    expect(bloc.state.loadStatus, isA<ErrorStateStatus>());
 
     pending.complete(const Right(null));
     await settle();
-    expect(bloc.state.loadFailure, isNull);
+    expect(bloc.state.retryButton, ButtonStatus.enabled);
+    expect(bloc.state.loadStatus, isA<SuccessStateStatus>());
   });
 }

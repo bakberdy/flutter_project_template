@@ -55,6 +55,8 @@ import 'package:client_profile/src/features/data_export/data/repositories/data_e
     as _i946;
 import 'package:client_profile/src/features/data_export/domain/repositories/data_export_repository.dart'
     as _i210;
+import 'package:client_profile/src/features/data_export/domain/usecases/download_data_export_use_case.dart'
+    as _i287;
 import 'package:client_profile/src/features/data_export/domain/usecases/load_data_export_use_case.dart'
     as _i263;
 import 'package:client_profile/src/features/data_export/domain/usecases/open_data_export_use_case.dart'
@@ -358,11 +360,17 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i786.CurrentUserHolder>(),
       ),
     );
+    gh.lazySingleton<_i287.DownloadDataExportUseCase>(
+      () => _i287.DownloadDataExportUseCase(
+        gh<_i802.OpenDataExportUseCase>(),
+        gh<_i263.LoadDataExportUseCase>(),
+      ),
+    );
     gh.factory<_i74.DataExportBloc>(
       () => _i74.DataExportBloc(
         gh<_i263.LoadDataExportUseCase>(),
         gh<_i343.RequestDataExportUseCase>(),
-        gh<_i802.OpenDataExportUseCase>(),
+        gh<_i287.DownloadDataExportUseCase>(),
       ),
     );
     gh.factory<_i907.CurrentUserBloc>(

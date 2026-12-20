@@ -2,8 +2,11 @@ part of 'data_export_bloc.dart';
 
 @freezed
 sealed class DataExportEvent with _$DataExportEvent {
-  /// The screen opened or Retry was tapped.
+  /// The screen opened.
   const factory DataExportEvent.started() = _Started;
+
+  /// Retry after the export failed to load.
+  const factory DataExportEvent.retried() = _Retried;
 
   /// "Refresh status" of a preparing export: the shown export stays and its
   /// button shows the loading state.

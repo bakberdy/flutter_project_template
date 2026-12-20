@@ -154,7 +154,9 @@ void main() {
   testWidgets('buttons are inert while an action runs', (tester) async {
     await pump(
       tester,
-      loaded(exportOf(DataExportStatus.ready)).copyWith(working: true),
+      loaded(
+        exportOf(DataExportStatus.ready),
+      ).copyWith(downloadButton: ButtonStatus.loading),
     );
 
     expect(tester.widget<DsButton>(button('Download')).onPressed, isNull);
@@ -173,7 +175,7 @@ void main() {
     await tester.pump();
     expect(
       verify(() => bloc.add(captureAny())).captured.single,
-      const DataExportEvent.started(),
+      const DataExportEvent.retried(),
     );
   });
 
@@ -183,8 +185,8 @@ void main() {
     await pump(
       tester,
       const DataExportState(
-        loadStatus: StateStatus.loading(),
-        loadFailure: NoConnectionFailure(source: 't'),
+        loadStatus: StateStatus.error(NoConnectionFailure(source: 't')),
+        retryButton: ButtonStatus.loading,
       ),
     );
 

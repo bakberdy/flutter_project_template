@@ -5,15 +5,20 @@ sealed class DataExportState with _$DataExportState {
   const factory DataExportState({
     @Default(StateStatus.initial()) StateStatus loadStatus,
 
-    /// The last failed load. Kept while a retry runs, so the error view stays
-    /// on screen with Retry loading; cleared by a successful load.
-    Failure? loadFailure,
+    /// Retry after a failed load. While it loads the error stays on screen.
+    @Default(ButtonStatus.enabled) ButtonStatus retryButton,
 
     /// The last export; null when none was requested.
     DataExport? export,
 
-    /// Request or download is running: both buttons are inert.
-    @Default(false) bool working,
+    /// "Request a copy" (or "Request a new copy").
+    @Default(ButtonStatus.enabled) ButtonStatus requestButton,
+
+    /// "Refresh status" of a preparing export.
+    @Default(ButtonStatus.enabled) ButtonStatus refreshButton,
+
+    /// "Download" of a ready export.
+    @Default(ButtonStatus.enabled) ButtonStatus downloadButton,
 
     /// The last failed request or download, shown once.
     Failure? actionFailure,
