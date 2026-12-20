@@ -40,11 +40,23 @@ class OwnProfileBloc extends Bloc<OwnProfileEvent, OwnProfileState> {
     OwnProfileEvent event,
     Emitter<OwnProfileState> emit,
   ) async {
-    emit(state.copyWith(status: const StateStatus.loading()));
+    emit(
+      switch (event) {
+        OwnProfileStarted() => state.copyWith(
+          status: const StateStatus.loading(),
+        ),
+        OwnProfileRetried() => state.copyWith(
+          retryButton: ButtonStatus.loading,
+        ),
+      },
+    );
     final result = await _getOwnProfile(const NoParams());
     result.fold(
       (failure) => emit(
-        state.copyWith(status: StateStatus.error(failure), failure: failure),
+        state.copyWith(
+          status: StateStatus.error(failure),
+          retryButton: ButtonStatus.enabled,
+        ),
       ),
       (profile) => emit(
         OwnProfileState(status: const StateStatus.success(), profile: profile),

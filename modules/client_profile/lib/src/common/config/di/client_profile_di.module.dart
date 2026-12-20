@@ -121,6 +121,8 @@ import 'package:client_profile/src/features/profile_photos/domain/usecases/remov
     as _i1013;
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart'
     as _i29;
+import 'package:client_profile/src/features/profile_tab/domain/usecases/get_app_build_details_use_case.dart'
+    as _i27;
 import 'package:client_profile/src/features/profile_tab/presentation/blocs/user_profile/user_profile_bloc.dart'
     as _i505;
 import 'package:client_profile/src/features/sessions/data/datasources/sessions_remote_data_source.dart'
@@ -170,6 +172,9 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i786.CurrentUserHolder>(
       () => _i145.InMemoryCurrentUserHolder(),
       dispose: (i) => i.dispose(),
+    );
+    gh.lazySingleton<_i27.GetAppBuildDetailsUseCase>(
+      () => _i27.GetAppBuildDetailsUseCase(gh<_i811.GetAppInfoUseCase>()),
     );
     gh.singleton<_i632.ProfilePhotosRepository>(
       () => _i99.ProfilePhotosRepositoryImpl(
@@ -222,6 +227,9 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i953.ExternalLinkLauncher>(),
       ),
     );
+    gh.factory<_i505.UserProfileBloc>(
+      () => _i505.UserProfileBloc(gh<_i27.GetAppBuildDetailsUseCase>()),
+    );
     gh.lazySingleton<_i644.GetSupportContactUseCase>(
       () => _i644.GetSupportContactUseCase(gh<_i51.SupportContactSource>()),
     );
@@ -229,9 +237,6 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
       () => _i759.AccountDeletionRepositoryImpl(
         gh<_i418.AccountDeletionRemoteDataSource>(),
       ),
-    );
-    gh.factory<_i505.UserProfileBloc>(
-      () => _i505.UserProfileBloc(gh<_i811.GetAppInfoUseCase>()),
     );
     gh.lazySingleton<_i811.CurrentUserReader>(
       () => _i507.HolderCurrentUserReader(gh<_i786.CurrentUserHolder>()),

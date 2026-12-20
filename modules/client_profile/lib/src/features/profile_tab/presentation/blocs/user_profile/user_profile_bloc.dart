@@ -1,9 +1,8 @@
+import 'package:client_profile/src/features/profile_tab/domain/usecases/get_app_build_details_use_case.dart';
 import 'package:core/core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:shared/shared.dart';
 
 part 'user_profile_bloc.freezed.dart';
 part 'user_profile_event.dart';
@@ -12,11 +11,11 @@ part 'user_profile_state.dart';
 /// The app build details shown under the profile tab.
 @Injectable()
 class UserProfileBloc extends Bloc<UserProfileEvent, UserProfileState> {
-  UserProfileBloc(this._getAppInfoUseCase) : super(const UserProfileState()) {
+  UserProfileBloc(this._getAppBuildDetails) : super(const UserProfileState()) {
     on<UserProfileStarted>(_onStarted);
   }
 
-  final GetAppInfoUseCase _getAppInfoUseCase;
+  final GetAppBuildDetailsUseCase _getAppBuildDetails;
 
   Future<void> _onStarted(
     UserProfileStarted event,
@@ -24,13 +23,13 @@ class UserProfileBloc extends Bloc<UserProfileEvent, UserProfileState> {
   ) async {
     emit(state.copyWith(status: const StateStatus.loading()));
 
-    final result = await _getAppInfoUseCase(const NoParams());
+    final result = await _getAppBuildDetails(const NoParams());
     result.fold(
       (failure) => emit(state.copyWith(status: StateStatus.error(failure))),
-      (appInfo) => emit(
+      (details) => emit(
         state.copyWith(
-          appInfo: appInfo,
-          showAppBuildDetails: kDebugMode || Env.isDevelopment,
+          appInfo: details.appInfo,
+          showAppBuildDetails: details.visible,
           status: const StateStatus.success(),
         ),
       ),

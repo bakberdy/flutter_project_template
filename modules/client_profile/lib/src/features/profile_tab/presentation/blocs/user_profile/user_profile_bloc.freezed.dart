@@ -13,17 +13,11 @@ part of 'user_profile_bloc.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$UserProfileEvent implements DiagnosticableTreeMixin {
+mixin _$UserProfileEvent {
 
 
 
 
-@override
-void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    properties
-    ..add(DiagnosticsProperty('type', 'UserProfileEvent'))
-    ;
-}
 
 @override
 bool operator ==(Object other) {
@@ -35,7 +29,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+String toString() {
     return 'UserProfileEvent()';
 }
 
@@ -52,7 +46,7 @@ $UserProfileEventCopyWith(UserProfileEvent _, $Res Function(UserProfileEvent) __
 /// @nodoc
 
 
-class UserProfileStarted with DiagnosticableTreeMixin implements UserProfileEvent {
+class UserProfileStarted implements UserProfileEvent {
   const UserProfileStarted();
   
 
@@ -60,12 +54,6 @@ class UserProfileStarted with DiagnosticableTreeMixin implements UserProfileEven
 
 
 
-@override
-void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    properties
-    ..add(DiagnosticsProperty('type', 'UserProfileEvent.started'))
-    ;
-}
 
 @override
 bool operator ==(Object other) {
@@ -77,7 +65,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+String toString() {
     return 'UserProfileEvent.started()';
 }
 
@@ -88,7 +76,7 @@ String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
 
 
 /// @nodoc
-mixin _$UserProfileState implements DiagnosticableTreeMixin {
+mixin _$UserProfileState {
 
  AppInfo? get appInfo; bool get showAppBuildDetails; StateStatus get status;
 /// Create a copy of UserProfileState
@@ -98,13 +86,6 @@ mixin _$UserProfileState implements DiagnosticableTreeMixin {
 $UserProfileStateCopyWith<UserProfileState> get copyWith => _$UserProfileStateCopyWithImpl<UserProfileState>(this as UserProfileState, _$identity);
 
 
-@override
-void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-  final _this = this as UserProfileState;
-  properties
-    ..add(DiagnosticsProperty('type', 'UserProfileState'))
-    ..add(DiagnosticsProperty('appInfo', _this.appInfo))..add(DiagnosticsProperty('showAppBuildDetails', _this.showAppBuildDetails))..add(DiagnosticsProperty('status', _this.status));
-}
 
 @override
 bool operator ==(Object other) {
@@ -120,7 +101,7 @@ int get hashCode {
 }
 
 @override
-String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+String toString() {
   final _this = this as UserProfileState;
   return 'UserProfileState(appInfo: ${_this.appInfo}, showAppBuildDetails: ${_this.showAppBuildDetails}, status: ${_this.status})';
 }
@@ -175,7 +156,7 @@ $StateStatusCopyWith<$Res> get status {
 /// @nodoc
 
 
-class _UserProfileState with DiagnosticableTreeMixin implements UserProfileState {
+class _UserProfileState implements UserProfileState {
   const _UserProfileState({this.appInfo, this.showAppBuildDetails = false, this.status = const StateStatus.initial()});
   
 
@@ -190,12 +171,6 @@ class _UserProfileState with DiagnosticableTreeMixin implements UserProfileState
 _$UserProfileStateCopyWith<_UserProfileState> get copyWith => __$UserProfileStateCopyWithImpl<_UserProfileState>(this, _$identity);
 
 
-@override
-void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    properties
-    ..add(DiagnosticsProperty('type', 'UserProfileState'))
-    ..add(DiagnosticsProperty('appInfo', appInfo))..add(DiagnosticsProperty('showAppBuildDetails', showAppBuildDetails))..add(DiagnosticsProperty('status', status));
-}
 
 @override
 bool operator ==(Object other) {
@@ -209,7 +184,7 @@ int get hashCode {
 }
 
 @override
-String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+String toString() {
     return 'UserProfileState(appInfo: $appInfo, showAppBuildDetails: $showAppBuildDetails, status: $status)';
 }
 

@@ -70,7 +70,7 @@ void main() {
     verify(() => useCase(any())).called(2);
   });
 
-  test('a retry keeps the failure while it loads; success clears it', () async {
+  test('Retry loads with the failure on screen; success clears it', () async {
     answerWith(const Left(NoConnectionFailure(source: 'test')));
     final bloc = build()..add(const OwnProfileEvent.started());
     await bloc.stream.firstWhere((s) => s.status.isError);
@@ -79,12 +79,12 @@ void main() {
     when(() => useCase(any())).thenAnswer((_) => pending.future);
     bloc.add(const OwnProfileEvent.retried());
     await pumpEventQueue();
-    expect(bloc.state.status.isLoading, isTrue);
-    expect(bloc.state.failure, isA<NoConnectionFailure>());
+    expect(bloc.state.retryButton, ButtonStatus.loading);
+    expect(bloc.state.status.isError, isTrue);
 
     pending.complete(Right(profile()));
     await bloc.stream.firstWhere((s) => s.status.isSuccess);
-    expect(bloc.state.failure, isNull);
+    expect(bloc.state.retryButton, ButtonStatus.enabled);
   });
 
   test('a failed refresh keeps the profile that is on screen', () async {
@@ -97,6 +97,7 @@ void main() {
     await bloc.stream.firstWhere((s) => s.status.isError);
 
     expect(bloc.state.profile, profile());
+    expect(bloc.state.retryButton, ButtonStatus.enabled);
   });
 
   test('a request while one runs is dropped', () async {

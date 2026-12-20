@@ -24,7 +24,7 @@ Line numbers below refer to the audited revision.
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
 | WP2 | Done: every module is split into one-job features (D1 and D2 included) |
-| WP3 | Both Cubits are Blocs; `ThemeBloc` and `LocaleBloc` done; the rest is open |
+| WP3 | Both Cubits are Blocs; `ThemeBloc`, `LocaleBloc`, `OwnProfileBloc` and `UserProfileBloc` done; the rest is open |
 | WP4 to WP8 | Open |
 
 ## Decisions
@@ -217,9 +217,9 @@ Per Bloc (paths shortened to module/feature):
 | `ThemeBloc` | Done: `ResolveAppliedThemeUseCase` picks the applied theme; the public methods are events; a system change emits the resolved state and the Bloc drops an equal one |
 | `DataExportBloc` | New `DownloadDataExportUseCase` checks readiness, opens and reloads on expired or not ready (removes the second call at L93 and L81, L91-92); three action `ButtonStatus` and retry; move `canRequestAgain` out of the screen |
 | `DeleteAccountBloc` | The guard at L64 goes into the submit use case; `ButtonStatus deleteButton`, `retryButton` |
-| `OwnProfileBloc` | `ButtonStatus retryButton` |
+| `OwnProfileBloc` | Done: `ButtonStatus retryButton` replaces the kept `failure`; a retry or refresh keeps the last status on screen |
 | `UserBloc` | Done per D1: the user lives in `CurrentUserHolder` (`current_user/domain/contracts`, in memory in `data/storage`); `RefreshCurrentUserUseCase` owns the load, its timeout, cancellation and dropping a stale answer; `WatchCurrentUserUseCase` and `ClearCurrentUserUseCase` read and forget it; `CurrentUserBloc` is created per widget and only follows the holder. The shell screens still share the one `CurrentUserBloc` that `SessionScope` provides. |
-| `UserProfileBloc` | `GetAppInfoUseCase` returns `showBuildDetails` (L33) |
+| `UserProfileBloc` | Done: `GetAppBuildDetailsUseCase` (profile_tab domain) returns the app info and whether its details are shown |
 | `ProfileEditorBloc` | `UpdateProfileDraftUseCase(saved, name)` returns `FieldState`, `dirty` and the save status (moves the `dirty` getter and the screen's L82 rule); `ButtonStatus saveButton`, `retryButton` |
 | `ProfilePhotosBloc` | `ChangePhotoUseCase` and `RemovePhotoUseCase` return a `PhotoOutcome` (L62-73, L83); `ButtonStatus changeButton`, `removeButton`; `StateStatus` |
 | `SessionsBloc` | `RevokeSessionUseCase` returns the remaining list and whether this device was signed out; `RevokeOtherSessionsUseCase` reloads after a partial failure itself (removes the second call at L105); `GetSessionsUseCase` returns `{current, others}`; remove the `others` and `busy` getters; one `ButtonStatus` per row and `revokeOthersButton` |
