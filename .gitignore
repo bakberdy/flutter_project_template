@@ -57,3 +57,6 @@ coverage/
 
 # FVM Version Cache
 .fvm/
+
+# Golden comparison output written by failing tests
+**/test/**/failures/*.png
