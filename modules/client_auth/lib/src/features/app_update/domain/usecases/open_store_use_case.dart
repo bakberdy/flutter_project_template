@@ -3,7 +3,6 @@ import 'package:client_auth/src/features/app_update/domain/failures/app_store_un
 import 'package:client_auth/src/features/app_update/domain/repositories/store_opener.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
-import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
 /// Opens the store page of the [AppUpdate] shown; with no update there is
@@ -37,8 +36,8 @@ class OpenStoreUseCase extends UseCase<Unit, AppUpdate> {
     if (url.host.isEmpty) return false;
     return switch (url.scheme.toLowerCase()) {
       'https' => true,
-      'itms-apps' => defaultTargetPlatform == TargetPlatform.iOS,
-      'market' => defaultTargetPlatform == TargetPlatform.android,
+      'itms-apps' => ClientPlatform.name == 'ios',
+      'market' => ClientPlatform.name == 'android',
       _ => false,
     };
   }

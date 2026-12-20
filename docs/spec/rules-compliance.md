@@ -24,7 +24,7 @@ Line numbers below refer to the audited revision.
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
 | WP2 | Done: every module is split into one-job features (D1 and D2 included) |
-| WP3 | Both Cubits are Blocs; `ThemeBloc`, `LocaleBloc`, `OwnProfileBloc`, `UserProfileBloc`, `SettingsBloc`, `AppUpdateBloc`, `MaintenanceBloc`, `DeleteAccountBloc`, `DataExportBloc`, `ProfileEditorBloc`, `ProfilePhotosBloc`, `SessionsBloc`, `NotificationSettingsBloc`, `PushPromptBloc`, `NotificationCenterBloc`, `RegistrationBloc`, the sign-in screen's `SignInBloc` and the legal document Blocs done; the rest is open |
+| WP3 | Done: no Cubit is left and every Bloc holds one `ButtonStatus` per button. The items marked WP4 in its table (`FieldState`, per-row buttons, splits in widgets) are left to WP4 |
 | WP4 to WP8 | Open |
 
 ## Decisions
@@ -181,7 +181,7 @@ entities, enums, failures and self-contained widgets.
 **Also in this package:**
 - Done: `ProfileTabScreen` is in `profile_tab`. It uses `SignedInSwitch`, a self-contained widget of `current_user` (`current_user_presentation.dart`), so `profile_tab` depends on `current_user`. The app router still lists its literal path (WP5).
 - Done: `profile_tab` is `features/profile_tab` with `UserProfileScreen`, the `UserProfileBloc` (it now creates it; `ProfileScope` is gone) and `ProfileGuestWall`. It depends on `own_profile`, whose `OwnProfilePage` builds the page with the profile and the photo actions; `own_profile` depends on `profile_photos`, whose `ProfilePhotosHost` creates its own Bloc.
-- Done: `AccountStateCoordinator` is in `account_status/presentation/coordinators`, with the app actions as callbacks; `account_status` depends on `current_user`. It still decides when to refresh the user itself: moving that decision into a use case belongs to WP3.
+- Done: `AccountStateCoordinator` is in `account_status/presentation/coordinators`, with the app actions as callbacks; `account_status` depends on `current_user`. Done: `HoldAccountRestrictionUseCase` keeps a reported restriction and decides whether the user loads again; the coordinator only runs the refresh.
 - Mirror every move in the tests, the DI registrations, the routers and the module barrels.
 
 **Done when:** every feature is listed in `architecture.yaml`, `cross_feature_import` passes, and there is no folder beside `common` and `features`.
@@ -201,7 +201,7 @@ Per Bloc (paths shortened to module/feature):
 | --- | --- |
 | client_auth common `LegalDocumentTextCubit` | Done: `LegalDocumentTextBloc` (event `started`, state `{StateStatus, LegalDocumentText?}`), three files. The sheet shows the failure message; the text and the title fallback come from `LegalDocumentText` (`content`, `titleOr`) |
 | client_profile `SupportContactCubit` | Done: `SupportContactBloc` (events `started`, `contactPressed`); `ButtonStatus contactButton` |
-| `AppUpdateBloc` | Done: `DismissAppUpdateUseCase(AppUpdate)` returns the notice left and `OpenStoreUseCase(AppUpdate)` finds the URL; `ButtonStatus updateButton` loads while the store opens. Open: `OpenStoreUseCase` reads `defaultTargetPlatform` from Flutter in the domain |
+| `AppUpdateBloc` | Done: `DismissAppUpdateUseCase(AppUpdate)` returns the notice left and `OpenStoreUseCase(AppUpdate)` finds the URL; `ButtonStatus updateButton` loads while the store opens. The store scheme of the platform comes from `ClientPlatform` in `core`, so the domain imports no Flutter |
 | `MaintenanceBloc` | Done: `LoadMaintenanceUseCase` and `ResolveOutageUseCase(shown)` return `MaintenanceStatus {notice, blocking, window}`; `DismissMaintenanceBannerUseCase` takes the notice and returns the one left; `ButtonStatus retryButton` replaces `retrying` |
 | `AuthCodeBloc`, `AuthPhoneBloc`, `PhoneVerificationLinkBloc` | `AuthPhoneBloc`: done, see `AuthProviderBloc`. `AuthCodeBloc`: done, `submitButton` and `resendButton` replace the status guards (each is disabled while the other runs; Continue stays disabled once the code is verified). Open: `FieldState` for the code, and the full-code and unusable-code checks still in the screen (WP4). `PhoneVerificationLinkBloc`: done, `confirmButton` (droppable) replaces the status guard |
 | `AuthProviderBloc` | Done: merged with `AuthPhoneBloc` into the sign-in screen's `SignInBloc`. `GetAuthProvidersUseCase` (in `sign_in_with_provider`) returns the providers this platform offers, so `SignInWithProviderUseCase.isAvailable` is gone; `providerButtons` holds one `ButtonStatus` per provider and `getCodeButton` the SMS one, which replace the status guards; `AuthProviderButtons` takes the map |
