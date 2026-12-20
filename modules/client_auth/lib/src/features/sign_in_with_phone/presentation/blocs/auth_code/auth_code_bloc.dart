@@ -1,3 +1,4 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
 import 'package:client_auth/src/common/domain/entities/sms_code_request.dart';
@@ -13,7 +14,8 @@ part 'auth_code_bloc.freezed.dart';
 part 'auth_code_event.dart';
 part 'auth_code_state.dart';
 
-/// The code step of the SMS sign-in.
+/// The code step of the SMS sign-in. Each event calls one use case; while
+/// one runs, the other button is disabled.
 @injectable
 class AuthCodeBloc extends Bloc<AuthCodeEvent, AuthCodeState> {
   AuthCodeBloc(
@@ -22,9 +24,9 @@ class AuthCodeBloc extends Bloc<AuthCodeEvent, AuthCodeState> {
     @factoryParam PhoneNumber phone,
     @factoryParam SmsCodeRequest request,
   ) : super(AuthCodeState(phone: phone, request: request)) {
-    on<_Submitted>(_onSubmitted);
+    on<_Submitted>(_onSubmitted, transformer: droppable());
     on<_Edited>(_onEdited);
-    on<_ResendRequested>(_onResendRequested);
+    on<_ResendRequested>(_onResendRequested, transformer: droppable());
   }
 
   final VerifySmsCodeUseCase _verifySmsCode;
@@ -34,13 +36,13 @@ class AuthCodeBloc extends Bloc<AuthCodeEvent, AuthCodeState> {
     _Submitted event,
     Emitter<AuthCodeState> emit,
   ) async {
-    // A verified code is used up: a re-completed field must not resend it.
-    if (state.status.isLoading ||
-        state.status.isSuccess ||
-        state.resendStatus.isLoading) {
-      return;
-    }
-    emit(state.copyWith(status: const StateStatus.loading()));
+    emit(
+      state.copyWith(
+        status: const StateStatus.loading(),
+        submitButton: ButtonStatus.loading,
+        resendButton: ButtonStatus.disabled,
+      ),
+    );
     final result = await _verifySmsCode(
       VerifySmsCodeParams(
         otpRequestId: state.request.otpRequestId,
@@ -48,33 +50,58 @@ class AuthCodeBloc extends Bloc<AuthCodeEvent, AuthCodeState> {
       ),
     );
     result.fold(
-      (failure) => emit(state.copyWith(status: StateStatus.error(failure))),
+      (failure) => emit(
+        state.copyWith(
+          status: StateStatus.error(failure),
+          submitButton: ButtonStatus.enabled,
+          resendButton: ButtonStatus.enabled,
+        ),
+      ),
+      // A verified code is used up: nothing can be sent again.
       (outcome) => emit(
-        state.copyWith(status: const StateStatus.success(), outcome: outcome),
+        state.copyWith(
+          status: const StateStatus.success(),
+          outcome: outcome,
+          submitButton: ButtonStatus.disabled,
+        ),
       ),
     );
   }
 
-  void _onEdited(_Edited event, Emitter<AuthCodeState> emit) {
-    if (state.status.isError) {
-      emit(state.copyWith(status: const StateStatus.initial()));
-    }
-  }
+  /// The edited code: an error shown for the previous one no longer
+  /// applies.
+  void _onEdited(_Edited event, Emitter<AuthCodeState> emit) => emit(
+    state.copyWith(
+      status: state.status.isError ? const StateStatus.initial() : state.status,
+    ),
+  );
 
   Future<void> _onResendRequested(
     _ResendRequested event,
     Emitter<AuthCodeState> emit,
   ) async {
-    if (state.status.isLoading || state.resendStatus.isLoading) return;
-    emit(state.copyWith(resendStatus: const StateStatus.loading()));
+    emit(
+      state.copyWith(
+        resendStatus: const StateStatus.loading(),
+        resendButton: ButtonStatus.loading,
+        submitButton: ButtonStatus.disabled,
+      ),
+    );
     final result = await _requestSmsCode(state.phone);
     result.fold(
-      (failure) =>
-          emit(state.copyWith(resendStatus: StateStatus.error(failure))),
+      (failure) => emit(
+        state.copyWith(
+          resendStatus: StateStatus.error(failure),
+          resendButton: ButtonStatus.enabled,
+          submitButton: ButtonStatus.enabled,
+        ),
+      ),
       (request) => emit(
         state.copyWith(
           request: request,
           resendStatus: const StateStatus.success(),
+          resendButton: ButtonStatus.enabled,
+          submitButton: ButtonStatus.enabled,
           // The old code's error does not apply to the new one.
           status: const StateStatus.initial(),
         ),

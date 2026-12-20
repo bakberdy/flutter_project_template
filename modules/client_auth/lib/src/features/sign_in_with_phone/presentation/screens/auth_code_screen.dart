@@ -48,11 +48,21 @@ class _AuthCodeScreenState extends State<AuthCodeScreen> {
     super.dispose();
   }
 
-  void _submit(String code) =>
-      context.read<AuthCodeBloc>().add(AuthCodeEvent.submitted(code));
+  /// A verified code is used up: a re-completed field sends nothing.
+  void _submit(String code) {
+    final bloc = context.read<AuthCodeBloc>();
+    if (bloc.state.submitButton.isEnabled) {
+      bloc.add(AuthCodeEvent.submitted(code));
+    }
+  }
 
-  void _resend() =>
-      context.read<AuthCodeBloc>().add(const AuthCodeEvent.resendRequested());
+  /// Nothing is sent while the code is checked or once it is verified.
+  void _resend() {
+    final bloc = context.read<AuthCodeBloc>();
+    if (bloc.state.resendButton.isEnabled) {
+      bloc.add(const AuthCodeEvent.resendRequested());
+    }
+  }
 
   void _onVerifyChanged(BuildContext context, AuthCodeState state) {
     switch (state.status) {
@@ -134,7 +144,7 @@ class _AuthCodeScreenState extends State<AuthCodeScreen> {
             _ => null,
           };
           final unusable = failure is OtpCodeUnusableFailure;
-          final verifying = state.status.isLoading;
+          final verifying = state.submitButton.isLoading;
           final codeLength = state.request.codeLength;
           final phone = state.phone;
           return Scaffold(
@@ -172,7 +182,7 @@ class _AuthCodeScreenState extends State<AuthCodeScreen> {
                     ),
                     AuthResendCountdown(
                       availableAt: state.request.resendAvailableAt,
-                      sending: state.resendStatus.isLoading,
+                      sending: state.resendButton.isLoading,
                       ready: unusable,
                       errorText: switch (state.resendStatus) {
                         ErrorStateStatus(:final failure)
@@ -187,7 +197,10 @@ class _AuthCodeScreenState extends State<AuthCodeScreen> {
                       builder: (context, value, _) => DsButton(
                         label: l10n.authCodeSubmit,
                         loading: verifying,
-                        onPressed: value.text.length == codeLength && !unusable
+                        onPressed:
+                            state.submitButton.isEnabled &&
+                                value.text.length == codeLength &&
+                                !unusable
                             ? () => _submit(value.text)
                             : null,
                       ),

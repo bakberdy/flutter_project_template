@@ -35,19 +35,38 @@ void main() {
       return bloc;
     }
 
-    test('never verifies the used code again after a sign-in', () async {
-      when(() => repository.verifySmsCode(any())).thenAnswer(
-        (_) async =>
-            const Right(SignedIn(userId: 'user-1', consentRequired: false)),
-      );
+    test('a verified code disables Continue for good', () async {
+      final pending = Completer<Either<Failure, SignInOutcome>>();
+      when(
+        () => repository.verifySmsCode(any()),
+      ).thenAnswer((_) => pending.future);
       final bloc = codeBloc()..add(const AuthCodeEvent.submitted('000000'));
       await pumpEventQueue();
-      expect(bloc.state.status, const StateStatus.success());
+      expect(bloc.state.submitButton, ButtonStatus.loading);
+      expect(bloc.state.resendButton, ButtonStatus.disabled);
 
-      bloc.add(const AuthCodeEvent.submitted('000000'));
+      pending.complete(
+        const Right(SignedIn(userId: 'user-1', consentRequired: false)),
+      );
       await pumpEventQueue();
+      expect(bloc.state.status, const StateStatus.success());
+      expect(bloc.state.submitButton, ButtonStatus.disabled);
+    });
 
-      verify(() => repository.verifySmsCode(any())).called(1);
+    test('a new code is sent with Continue disabled meanwhile', () async {
+      final pending = Completer<SmsCodeRequestResult>();
+      when(
+        () => repository.requestSmsCode(any()),
+      ).thenAnswer((_) => pending.future);
+      final bloc = codeBloc()..add(const AuthCodeEvent.resendRequested());
+      await pumpEventQueue();
+      expect(bloc.state.resendButton, ButtonStatus.loading);
+      expect(bloc.state.submitButton, ButtonStatus.disabled);
+
+      pending.complete(Right(smsCodeRequest(DateTime.utc(2027))));
+      await pumpEventQueue();
+      expect(bloc.state.resendButton, ButtonStatus.enabled);
+      expect(bloc.state.submitButton, ButtonStatus.enabled);
     });
 
     test('ignores a second code while one is being verified', () async {
