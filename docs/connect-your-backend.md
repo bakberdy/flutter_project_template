@@ -1,26 +1,25 @@
 # Connect your backend
 
-The template runs on in-memory sample data. This guide moves one feature to a
-real server, then lists what is left. The pattern is the same for every other
-data source.
+The template ships no backend and no sample data: every remote data source is
+an interface, and the app refuses to start until each one has an
+implementation. This guide moves one feature to a real server, then lists what
+is left. The pattern is the same for every other data source.
 
 ## What `core` expects from your app
 
 `core` has a Dio-based client (`ApiClient`) and no knowledge of any server: no
 path, no field name, no error code. The app supplies what depends on the server
-through three interfaces; the template registers a sample of each.
+through three interfaces.
 
-| Interface | Your job | Template sample |
+| Interface | Your job | Without your own |
 | --- | --- | --- |
-| `ApiErrorInterpreter` | Read an error answer: the typed `Failure` for a screen, why a session ended, whether the account is restricted or waits for its deletion, whether the service is unavailable. Return `null` for the request that reads the current user, so a refused answer cannot report itself again. | `SampleApiErrorInterpreter` (camelCase envelope of `SampleCalls.backendError`), `StatusApiErrorInterpreter` when none is registered (status code only) |
-| `SessionRefresher` | Renew the tokens: post the refresh token with the `Dio` you are given and return the new pair (and the account state the answer carries). | `SampleSessionRefresher` |
+| `ApiErrorInterpreter` | Read an error answer: the typed `Failure` for a screen, why a session ended, whether the account is restricted or waits for its deletion, whether the service is unavailable. Return `null` for the request that reads the current user, so a refused answer cannot report itself again. | The app does not start. `StatusApiErrorInterpreter` (status code only) is a ready one to register while you write yours. |
+| `SessionRefresher` | Renew the tokens: post the refresh token with the `Dio` you are given and return the new pair (and the account state the answer carries). | The app does not start. |
 | `ApiRequestHeadersProvider` | Add request headers (language, client version, anything your server wants). Register it on `ApiClientFactory` in `configureDependencies`. | `AcceptLanguageHeadersProvider` only |
 
 Register your implementations as singletons for the interface, in the app (or a
-module of yours), and delete the samples' registration: a sample is registered
-by its `@Singleton(as: ...)` annotation, so the clean way is to stop listing
-the sample's package or to replace the registration after `sl.init()` as the
-example does.
+module of yours): with an `@Singleton(as: ...)` annotation in a package the
+app's `@InjectableInit` includes, or after `sl.init()` as the example does.
 
 ## The worked example: the app configuration
 
@@ -36,14 +35,15 @@ planned?" through `AppConfigRemoteDataSource`. The example is
    `FormatException` into typed failures. Change `fromJson` and `path` to your
    server.
 2. **The registration** (`apps/client_app/lib/di/connect_backend_example.dart`)
-   replaces the sample in the container:
+   puts it in the container:
 
    ```dart
    await useHttpAppConfig(sl);
    ```
 
-   Add that line after `sl.init()` in `apps/client_app/lib/di/di.dart`, and put
-   your address into `API_URL` of `config/env/client/config.<flavor>.json`.
+   Add that line after `sl.init()` in `apps/client_app/lib/di/di.dart`, before
+   `ensureRemoteDataSourcesRegistered`, and put your address into `API_URL` of
+   `config/env/client/config.<flavor>.json`.
 3. **The test**
    (`apps/client_app/test/di/connect_backend_example_test.dart`) runs the
    registered data source against a stub HTTP server: the answer is read, both
@@ -56,16 +56,18 @@ you have your own data sources.
 ## What is left
 
 `appRemoteDataSources` in `apps/client_app/lib/di/di.dart` lists every data
-source interface that still has a sample. For each: write the implementation
-(the interface documents what to send, return and throw), register it in place
-of the sample, add a test like the one above. When the list holds no sample,
-a production build starts without `ALLOW_SAMPLE_DATA`. A production build that
-still finds one refuses to start and names it.
+source interface of `core` and the modules. For each: write the implementation
+(the interface documents what to send, return and throw), register it, and add
+a test like the one above. At start `ensureRemoteDataSourcesRegistered` throws
+`MissingRemoteDataSourceError`, naming every interface that has no
+implementation yet, so the app runs only once the list is complete.
 
-## The sample world
+## Samples in tests
 
-While samples remain, they behave as one world (`SampleWorld` in `core`): the
-account that signs in is the profile account, its consents are the settings
-consents, and deleting it ends the session. Once you replace one data source,
-that source no longer reads the world: keep your replacements consistent with
-each other (the same account, the same consents), the way your server does.
+The in-memory samples of every data source live in
+`packages/client_test_support`, a dev dependency that shipped code never
+imports. `ClientFakeEnvironment` registers them, so widget and app tests run
+without a server. They behave as one world (`SampleWorld`): the account that
+signs in is the profile account, its consents are the settings consents, and
+deleting it ends the session. Keep your own implementations consistent with
+each other the same way your server does.

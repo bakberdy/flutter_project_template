@@ -2,8 +2,7 @@
 /// pushes to it.
 ///
 /// An app connects its backend by implementing this interface and registering
-/// the implementation in place of `SamplePushTokenDataSource`. Every method
-/// throws an `ApiException` of `core` for an expected failure (no connection,
+/// the implementation in its dependency injection. Every method throws an `ApiException` of `core` for an expected failure (no connection,
 /// timeout, an error answer); the repository maps it to a `Failure`.
 abstract interface class PushTokenDataSource {
   /// Stores [token] for the signed-in user's device, replacing the token the

@@ -22,10 +22,9 @@ import 'package:core/core.dart';
 /// }
 /// ```
 ///
-/// Both blocks are optional. The app uses it in place of
-/// `SampleAppConfigDataSource` through `useHttpAppConfig` (in the app's
-/// `lib/di/connect_backend_example.dart`); `docs/connect-your-backend.md`
-/// walks through it.
+/// Both blocks are optional. The app registers it through `useHttpAppConfig`
+/// (in the app's `lib/di/connect_backend_example.dart`);
+/// `docs/connect-your-backend.md` walks through it.
 ///
 /// A failed request throws an [ApiException]; the repositories turn it into a
 /// typed failure, with the [ApiErrorInterpreter] the app registered. An

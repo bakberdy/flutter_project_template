@@ -12,8 +12,6 @@ import 'package:client_preferences/src/features/legal_documents/data/datasources
     as _i986;
 import 'package:client_preferences/src/features/legal_documents/data/datasources/legal_documents_local_data_source.dart'
     as _i1065;
-import 'package:client_preferences/src/features/legal_documents/data/datasources/sample_documents_data_source.dart'
-    as _i1018;
 import 'package:client_preferences/src/features/legal_documents/data/repositories/legal_documents_repository_impl.dart'
     as _i959;
 import 'package:client_preferences/src/features/legal_documents/domain/repositories/legal_documents_repository.dart'
@@ -26,8 +24,6 @@ import 'package:client_preferences/src/features/legal_documents/presentation/blo
     as _i564;
 import 'package:client_preferences/src/features/legal_documents/presentation/blocs/legal_documents/legal_documents_bloc.dart'
     as _i740;
-import 'package:client_preferences/src/features/user_preferences/data/datasources/sample_settings_data_source.dart'
-    as _i810;
 import 'package:client_preferences/src/features/user_preferences/data/datasources/settings_data_source.dart'
     as _i945;
 import 'package:client_preferences/src/features/user_preferences/data/datasources/system_app_language_data_source.dart'
@@ -73,13 +69,13 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
   // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
+    gh.singleton<_i762.SettingsRepository>(
+      () => _i690.SettingsRepositoryImpl(gh<_i945.SettingsDataSource>()),
+    );
     gh.singleton<_i937.UserPreferencesLocalDataSource>(
       () => _i937.UserPreferencesLocalDataSourceImpl(
         localStorage: gh<_i494.LocalStorage>(),
       ),
-    );
-    gh.singleton<_i986.LegalDocumentsDataSource>(
-      () => _i1018.SampleDocumentsDataSource(),
     );
     gh.singleton<_i915.SystemAppLanguageDataSource>(
       () => _i915.SystemAppLanguageDataSourceImpl(),
@@ -87,34 +83,8 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i1065.LegalDocumentsLocalDataSource>(
       () => _i1065.LegalDocumentsLocalDataSourceImpl(gh<_i494.LocalStorage>()),
     );
-    gh.singleton<_i945.SettingsDataSource>(
-      () => _i810.SampleSettingsDataSource(gh<_i494.SampleWorld>()),
-    );
-    gh.lazySingleton<_i176.AcceptLanguageHeadersProvider>(
-      () => _i176.AcceptLanguageHeadersProvider(gh<_i494.LocalStorage>()),
-    );
-    gh.singleton<_i762.SettingsRepository>(
-      () => _i690.SettingsRepositoryImpl(gh<_i945.SettingsDataSource>()),
-    );
-    gh.singleton<_i123.LegalDocumentsRepository>(
-      () => _i959.LegalDocumentsRepositoryImpl(
-        gh<_i986.LegalDocumentsDataSource>(),
-        gh<_i1065.LegalDocumentsLocalDataSource>(),
-      ),
-    );
     gh.singleton<_i883.InterfaceLanguageSync>(
       () => _i433.InterfaceLanguageSyncImpl(gh<_i945.SettingsDataSource>()),
-    );
-    gh.lazySingleton<_i1072.LoadLegalDocumentUseCase>(
-      () =>
-          _i1072.LoadLegalDocumentUseCase(gh<_i123.LegalDocumentsRepository>()),
-    );
-    gh.lazySingleton<_i930.LoadLegalDocumentsUseCase>(
-      () =>
-          _i930.LoadLegalDocumentsUseCase(gh<_i123.LegalDocumentsRepository>()),
-    );
-    gh.factory<_i564.LegalDocumentBloc>(
-      () => _i564.LegalDocumentBloc(gh<_i1072.LoadLegalDocumentUseCase>()),
     );
     gh.lazySingleton<_i922.LoadConsentsUseCase>(
       () => _i922.LoadConsentsUseCase(gh<_i762.SettingsRepository>()),
@@ -122,15 +92,21 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i225.SetConsentUseCase>(
       () => _i225.SetConsentUseCase(gh<_i762.SettingsRepository>()),
     );
+    gh.lazySingleton<_i176.AcceptLanguageHeadersProvider>(
+      () => _i176.AcceptLanguageHeadersProvider(gh<_i494.LocalStorage>()),
+    );
+    gh.singleton<_i123.LegalDocumentsRepository>(
+      () => _i959.LegalDocumentsRepositoryImpl(
+        gh<_i986.LegalDocumentsDataSource>(),
+        gh<_i1065.LegalDocumentsLocalDataSource>(),
+      ),
+    );
     gh.singleton<_i796.UserPreferencesRepository>(
       () => _i233.UserPreferencesRepositoryImpl(
         gh<_i937.UserPreferencesLocalDataSource>(),
         gh<_i883.InterfaceLanguageSync>(),
         gh<_i915.SystemAppLanguageDataSource>(),
       ),
-    );
-    gh.factory<_i740.LegalDocumentsBloc>(
-      () => _i740.LegalDocumentsBloc(gh<_i930.LoadLegalDocumentsUseCase>()),
     );
     gh.factory<_i656.SettingsBloc>(
       () => _i656.SettingsBloc(
@@ -150,17 +126,31 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i212.SetUserThemeUseCase>(
       () => _i212.SetUserThemeUseCase(gh<_i796.UserPreferencesRepository>()),
     );
+    gh.lazySingleton<_i1072.LoadLegalDocumentUseCase>(
+      () =>
+          _i1072.LoadLegalDocumentUseCase(gh<_i123.LegalDocumentsRepository>()),
+    );
+    gh.lazySingleton<_i930.LoadLegalDocumentsUseCase>(
+      () =>
+          _i930.LoadLegalDocumentsUseCase(gh<_i123.LegalDocumentsRepository>()),
+    );
     gh.factory<_i1005.LocaleBloc>(
       () => _i1005.LocaleBloc(
         gh<_i973.GetUserLanguageUseCase>(),
         gh<_i73.SetUserLanguageUseCase>(),
       ),
     );
+    gh.factory<_i564.LegalDocumentBloc>(
+      () => _i564.LegalDocumentBloc(gh<_i1072.LoadLegalDocumentUseCase>()),
+    );
     gh.lazySingleton<_i180.LoadUserThemeUseCase>(
       () => _i180.LoadUserThemeUseCase(
         gh<_i434.GetUserThemeUseCase>(),
         gh<_i212.SetUserThemeUseCase>(),
       ),
+    );
+    gh.factory<_i740.LegalDocumentsBloc>(
+      () => _i740.LegalDocumentsBloc(gh<_i930.LoadLegalDocumentsUseCase>()),
     );
     gh.factory<_i86.ThemeBloc>(
       () => _i86.ThemeBloc(

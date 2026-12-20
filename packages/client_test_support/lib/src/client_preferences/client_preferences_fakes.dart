@@ -2,18 +2,18 @@
 // ignore_for_file: implementation_imports
 
 import 'package:client_preferences/src/features/legal_documents/data/datasources/legal_documents_data_source.dart';
-import 'package:client_preferences/src/features/legal_documents/data/datasources/sample_documents_data_source.dart';
-import 'package:client_preferences/src/features/user_preferences/data/datasources/sample_settings_data_source.dart';
 import 'package:client_preferences/src/features/user_preferences/data/datasources/settings_data_source.dart';
 import 'package:client_preferences/src/features/user_preferences/data/datasources/system_app_language_data_source.dart';
 import 'package:client_test_support/src/client_preferences/fake_system_app_language_data_source.dart';
+import 'package:client_test_support/src/client_preferences/sample/sample_documents_data_source.dart';
+import 'package:client_test_support/src/client_preferences/sample/sample_settings_data_source.dart';
+import 'package:client_test_support/src/core/sample/sample_world.dart';
 import 'package:client_test_support/src/testing/fake_aware_get_it_helper.dart';
-import 'package:core/core.dart' show SampleWorld;
 import 'package:get_it/get_it.dart';
 
-export 'package:client_preferences/src/features/legal_documents/data/datasources/sample_documents_data_source.dart';
-export 'package:client_preferences/src/features/user_preferences/data/datasources/sample_settings_data_source.dart';
 export 'package:client_test_support/src/client_preferences/fake_system_app_language_data_source.dart';
+export 'package:client_test_support/src/client_preferences/sample/sample_documents_data_source.dart';
+export 'package:client_test_support/src/client_preferences/sample/sample_settings_data_source.dart';
 
 /// Registers the data sources of `client_preferences` for tests:
 ///

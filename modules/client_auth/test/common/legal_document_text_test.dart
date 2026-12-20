@@ -1,12 +1,12 @@
 import 'package:client_auth/src/common/data/datasources/legal_document_text_remote_data_source.dart';
-import 'package:client_auth/src/common/data/datasources/sample_legal_document_text_data_source.dart';
 import 'package:client_auth/src/common/data/models/legal_document_text_model.dart';
 import 'package:client_auth/src/common/data/repositories/legal_document_text_repository_impl.dart';
-import 'package:client_auth/src/common/data/sample/sample_consent_catalog.dart';
 import 'package:client_auth/src/common/domain/entities/legal_document_text.dart';
 import 'package:client_auth/src/common/domain/repositories/legal_document_text_repository.dart';
 import 'package:client_auth/src/common/domain/usecases/load_legal_document_text_use_case.dart';
 import 'package:client_auth/src/common/presentation/blocs/legal_document_text_cubit.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_consent_catalog.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_legal_document_text_data_source.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';

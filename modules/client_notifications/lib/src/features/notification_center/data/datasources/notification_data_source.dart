@@ -3,8 +3,7 @@ import 'package:client_notifications/src/features/notification_center/data/model
 /// The notifications of the signed-in user.
 ///
 /// An app connects its backend by implementing this interface and registering
-/// the implementation in place of `SampleNotificationDataSource`. Every
-/// method throws an `ApiException` of `core` for an expected failure (no
+/// the implementation in its dependency injection. Every method throws an `ApiException` of `core` for an expected failure (no
 /// connection, timeout, an error answer); the repository maps it to a
 /// `Failure`. The unread count that mark methods return is the count after
 /// the change.

@@ -1,5 +1,5 @@
+import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:client_test_support/src/testing/operation_calls.dart';
-import 'package:core/core.dart' show SampleCalls;
 import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_test/flutter_test.dart';

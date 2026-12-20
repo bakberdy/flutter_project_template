@@ -18,8 +18,6 @@ import 'package:client_notifications/src/common/domain/repositories/notification
     as _i643;
 import 'package:client_notifications/src/features/notification_center/data/datasources/notification_data_source.dart'
     as _i896;
-import 'package:client_notifications/src/features/notification_center/data/datasources/sample_notification_data_source.dart'
-    as _i749;
 import 'package:client_notifications/src/features/notification_center/data/di/notification_read_state_module.dart'
     as _i170;
 import 'package:client_notifications/src/features/notification_center/data/repositories/local_notification_cache.dart'
@@ -42,8 +40,6 @@ import 'package:client_notifications/src/features/notification_center/presentati
     as _i677;
 import 'package:client_notifications/src/features/notification_settings/data/datasources/notification_settings_data_source.dart'
     as _i394;
-import 'package:client_notifications/src/features/notification_settings/data/datasources/sample_notification_settings_data_source.dart'
-    as _i676;
 import 'package:client_notifications/src/features/notification_settings/data/repositories/notification_settings_repository_impl.dart'
     as _i490;
 import 'package:client_notifications/src/features/notification_settings/domain/repositories/notification_settings_repository.dart'
@@ -56,10 +52,8 @@ import 'package:client_notifications/src/features/notification_settings/presenta
     as _i1014;
 import 'package:client_notifications/src/features/push/data/datasources/push_token_data_source.dart'
     as _i14;
-import 'package:client_notifications/src/features/push/data/datasources/sample_push_token_data_source.dart'
-    as _i583;
 import 'package:client_notifications/src/features/push/data/gateways/platform_device_locale_reader.dart'
-    as _i584;
+    as _i583;
 import 'package:client_notifications/src/features/push/data/gateways/unavailable_push_gateway.dart'
     as _i74;
 import 'package:client_notifications/src/features/push/data/repositories/local_push_prompt_store.dart'
@@ -110,24 +104,15 @@ class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i151.PushReceivedSignal>(
       () => _i151.PushReceivedSignal(),
     );
-    gh.singleton<_i896.NotificationDataSource>(
-      () => _i749.SampleNotificationDataSource(),
-    );
-    gh.singleton<_i14.PushTokenDataSource>(
-      () => _i583.SamplePushTokenDataSource(),
-    );
     gh.lazySingleton<_i335.PushGateway>(() => _i74.UnavailablePushGateway());
     gh.lazySingleton<_i211.DeviceLocaleReader>(
-      () => _i584.PlatformDeviceLocaleReader(),
+      () => _i583.PlatformDeviceLocaleReader(),
     );
     gh.singleton<_i682.PushPromptStore>(
       () => _i53.LocalPushPromptStore(gh<_i494.LocalStorage>()),
     );
     gh.singleton<_i745.NotificationCache>(
       () => _i402.LocalNotificationCache(gh<_i494.LocalStorage>()),
-    );
-    gh.singleton<_i394.NotificationSettingsDataSource>(
-      () => _i676.SampleNotificationSettingsDataSource(),
     );
     gh.lazySingleton<_i710.OpenPushSettingsUseCase>(
       () => _i710.OpenPushSettingsUseCase(gh<_i335.PushGateway>()),

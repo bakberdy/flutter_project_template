@@ -8,6 +8,8 @@ import 'package:client_test_support/client_test_support.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
 import 'package:client_test_support/src/client_app/client_app_session_end.dart';
 import 'package:client_test_support/src/client_app/client_app_shell_finders.dart';
+import 'package:client_test_support/src/core/sample/sample_api_error_interpreter.dart';
+import 'package:client_test_support/src/core/sample/sample_session_refresher.dart';
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

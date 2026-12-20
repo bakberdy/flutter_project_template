@@ -1,8 +1,8 @@
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
 import 'package:client_test_support/src/client_app/client_app_shell_finders.dart';
+import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:client_test_support/src/testing/loading_button_expectations.dart';
 import 'package:client_test_support/src/testing/operation_calls.dart';
-import 'package:core/core.dart' show SampleCalls;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -12,6 +12,7 @@ import 'package:client_auth/src/features/registration/domain/failures/document_v
 import 'package:client_auth/src/features/registration/domain/failures/registration_session_not_saved_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_token_invalid_failure.dart';
 import 'package:client_test_support/client_test_support.dart';
+import 'package:client_test_support/src/core/sample/sample_world.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';

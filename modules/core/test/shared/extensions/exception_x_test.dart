@@ -2,6 +2,8 @@ import 'package:core/core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/sample_api_error_interpreter.dart';
+
 void main() {
   group('ExceptionX.toFailure', () {
     setUp(() {

@@ -16,12 +16,14 @@ import 'package:shared/src/features/app_info/domain/usecases/get_app_info_use_ca
     as _i567;
 
 class SharedPackageModule extends _i526.MicroPackageModule {
-// initializes the registration of main-scope dependencies inside of GetIt
+  // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     gh.lazySingleton<_i127.DeviceInfoRepository>(
-        () => _i401.DeviceInfoRepositoryImpl(gh<_i494.DeviceInfoService>()));
+      () => _i401.DeviceInfoRepositoryImpl(gh<_i494.DeviceInfoService>()),
+    );
     gh.lazySingleton<_i567.GetAppInfoUseCase>(
-        () => _i567.GetAppInfoUseCase(gh<_i127.DeviceInfoRepository>()));
+      () => _i567.GetAppInfoUseCase(gh<_i127.DeviceInfoRepository>()),
+    );
   }
 }

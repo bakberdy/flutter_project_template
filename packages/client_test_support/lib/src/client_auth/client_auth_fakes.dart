@@ -2,45 +2,46 @@
 // ignore_for_file: implementation_imports
 
 import 'package:client_auth/src/common/data/datasources/legal_document_text_remote_data_source.dart';
-import 'package:client_auth/src/common/data/datasources/sample_legal_document_text_data_source.dart';
-import 'package:client_auth/src/common/data/sample/sample_accounts.dart';
-import 'package:client_auth/src/common/data/sample/sample_consent_catalog.dart';
 import 'package:client_auth/src/features/app_update/data/datasources/app_config_remote_data_source.dart';
-import 'package:client_auth/src/features/app_update/data/datasources/sample_app_config_data_source.dart';
 import 'package:client_auth/src/features/app_update/domain/repositories/store_opener.dart';
 import 'package:client_auth/src/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:client_auth/src/features/auth/data/datasources/phone_verification_remote_data_source.dart';
-import 'package:client_auth/src/features/auth/data/datasources/sample_auth_data_source.dart';
-import 'package:client_auth/src/features/auth/data/datasources/sample_phone_verification_data_source.dart';
-import 'package:client_auth/src/features/auth/data/providers/sample_apple_identity_provider.dart';
-import 'package:client_auth/src/features/auth/data/providers/sample_google_identity_provider.dart';
 import 'package:client_auth/src/features/auth/domain/providers/apple_identity_provider.dart';
 import 'package:client_auth/src/features/auth/domain/providers/google_identity_provider.dart';
 import 'package:client_auth/src/features/registration/data/datasources/legal_documents_remote_data_source.dart';
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart';
-import 'package:client_auth/src/features/registration/data/datasources/sample_legal_documents_data_source.dart';
-import 'package:client_auth/src/features/registration/data/datasources/sample_registration_data_source.dart';
 import 'package:client_test_support/src/client_auth/fake_device_info_service.dart';
 import 'package:client_test_support/src/client_auth/fake_store_opener.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_accounts.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_app_config_data_source.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_apple_identity_provider.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_auth_data_source.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_consent_catalog.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_google_identity_provider.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_legal_document_text_data_source.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_legal_documents_data_source.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_phone_verification_data_source.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_registration_data_source.dart';
 import 'package:client_test_support/src/client_auth/sample_viewer_bridge.dart';
+import 'package:client_test_support/src/core/sample/sample_world.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_aware_get_it_helper.dart';
-import 'package:core/core.dart' show DeviceInfoService, SampleWorld;
+import 'package:core/core.dart' show DeviceInfoService;
 import 'package:get_it/get_it.dart';
 
-export 'package:client_auth/src/common/data/datasources/sample_legal_document_text_data_source.dart';
-export 'package:client_auth/src/common/data/sample/sample_accounts.dart';
-export 'package:client_auth/src/common/data/sample/sample_consent_catalog.dart';
-export 'package:client_auth/src/features/app_update/data/datasources/sample_app_config_data_source.dart';
-export 'package:client_auth/src/features/auth/data/datasources/sample_auth_data_source.dart';
-export 'package:client_auth/src/features/auth/data/datasources/sample_otp.dart';
-export 'package:client_auth/src/features/auth/data/datasources/sample_phone_verification_data_source.dart';
-export 'package:client_auth/src/features/auth/data/providers/sample_apple_identity_provider.dart';
-export 'package:client_auth/src/features/auth/data/providers/sample_google_identity_provider.dart';
-export 'package:client_auth/src/features/registration/data/datasources/sample_legal_documents_data_source.dart';
-export 'package:client_auth/src/features/registration/data/datasources/sample_registration_data_source.dart';
 export 'package:client_test_support/src/client_auth/fake_device_info_service.dart';
 export 'package:client_test_support/src/client_auth/fake_store_opener.dart';
+export 'package:client_test_support/src/client_auth/sample/sample_accounts.dart';
+export 'package:client_test_support/src/client_auth/sample/sample_app_config_data_source.dart';
+export 'package:client_test_support/src/client_auth/sample/sample_apple_identity_provider.dart';
+export 'package:client_test_support/src/client_auth/sample/sample_auth_data_source.dart';
+export 'package:client_test_support/src/client_auth/sample/sample_consent_catalog.dart';
+export 'package:client_test_support/src/client_auth/sample/sample_google_identity_provider.dart';
+export 'package:client_test_support/src/client_auth/sample/sample_legal_document_text_data_source.dart';
+export 'package:client_test_support/src/client_auth/sample/sample_legal_documents_data_source.dart';
+export 'package:client_test_support/src/client_auth/sample/sample_otp.dart';
+export 'package:client_test_support/src/client_auth/sample/sample_phone_verification_data_source.dart';
+export 'package:client_test_support/src/client_auth/sample/sample_registration_data_source.dart';
 export 'package:client_test_support/src/client_auth/sample_viewer_bridge.dart';
 
 /// Registers what `client_auth` needs in an environment: the module's own

@@ -1,5 +1,5 @@
+import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:client_test_support/src/testing/fake_call_control.dart';
-import 'package:core/core.dart' show SampleCalls;
 
 /// The call switches of one operation: a sample's own, or the shared ones of
 /// the fakes.

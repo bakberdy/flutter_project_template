@@ -1,6 +1,6 @@
 import 'package:client_profile/src/common/data/models/session_record.dart';
-import 'package:client_profile/src/common/data/sample/sample_account_state.dart';
 import 'package:client_profile/src/features/sessions/domain/entities/device_session.dart';
+import 'package:client_test_support/src/client_profile/sample/sample_account_state.dart';
 import 'package:core/core.dart' show sl;
 
 final thisDevice = DeviceSession(

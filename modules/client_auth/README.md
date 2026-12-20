@@ -6,9 +6,11 @@ Profile, sessions, account status and preferences do not belong to this module. 
 
 ## Data sources
 
-Every remote call is a Dart interface in `data/datasources/`. Each interface documents what a real implementation must send, return and throw. The module ships one implementation per interface, a `Sample<Name>` class in the same folder. It is registered in the module's DI, so the app runs without a server. A real app replaces it with its own implementation of the interface; the mappers, repositories, use cases and screens stay.
+Every remote call is a Dart interface in `data/datasources/`. Each interface documents what a real implementation must send, return and throw. The module ships no implementation of them: the app registers its own (the module lists them in `clientAuthRemoteDataSources`, and the app refuses to start while one is missing); the mappers, repositories, use cases and screens stay. The Apple and Google identity providers are the SDK ones.
 
-| Interface | Sample |
+For tests, `packages/client_test_support` holds an in-memory sample of each interface:
+
+| Interface | Sample (tests only) |
 | --- | --- |
 | `AuthRemoteDataSource` | `SampleAuthDataSource` |
 | `PhoneVerificationRemoteDataSource` | `SamplePhoneVerificationDataSource` |
@@ -17,9 +19,9 @@ Every remote call is a Dart interface in `data/datasources/`. Each interface doc
 | `LegalDocumentTextRemoteDataSource` | `SampleLegalDocumentTextDataSource` |
 | `AppConfigRemoteDataSource` | `SampleAppConfigDataSource` |
 
-A sample implements `SampleDataSource`, so a production build refuses to start while one is registered. The module lists its interfaces in `clientAuthRemoteDataSources`. A signed-in account is the `SampleIdentity` of `SampleWorld` (in `core`), which the profile and settings samples read too. The sample account table is in the root README, "Sample data".
+A signed-in account of the samples is the `SampleIdentity` of `SampleWorld` (in `client_test_support`), which the profile and settings samples read too.
 
-## What the samples do
+## What the samples do in tests
 
 - Any valid phone number (E.164) works, with the code `123456`.
 - A number with no account registers first and signs in afterwards.
@@ -38,16 +40,11 @@ A sample implements `SampleDataSource`, so a production build refuses to start w
 
 - A wrong code costs one of three attempts; after that the code is unusable. Codes are limited per number and per device, and a new one can be requested after a delay.
 - Registration asks for a name and the consents of `SampleConsentCatalog`. The catalog (consent list, required flags, document version) is the data source's answer; replace `SampleConsentCatalog.consents` to play another list.
-- Apple and Google sign-in are simulated with made-up credentials. The real identity providers stay available.
+- `SampleAppleIdentityProvider` and `SampleGoogleIdentityProvider` simulate Apple and Google sign-in with made-up credentials.
 
 ## Switches
 
-Build defines:
-
-- `SAMPLE_APP_STATE`: `normal` (default), `optionalUpdate`, `requiredUpdate`, `maintenanceSoon` or `maintenanceNow`. Maintenance times show in the device's time zone and language format.
-- `SAMPLE_IDENTITY_PROVIDERS`: `simulated` (default) or `real`.
-
-At run time and in tests, every sample has a `behavior` (`SampleCalls`, from `core`): a delay for all calls, and per operation a call count, `hold` / `release`, and `failNext`, `failNextOffline`, `failNextTimeout`. The operation names are constants on the sample (`SampleAuthDataSource.verifySmsCodeOp`). `SampleAppConfigDataSource` also has `state` and `config`, and the Apple provider has `available`, `cancelled` and `sdkFails`.
+Every sample has a `behavior` (`SampleCalls`, in `client_test_support`): a delay for all calls, and per operation a call count, `hold` / `release`, and `failNext`, `failNextOffline`, `failNextTimeout`. The operation names are constants on the sample (`SampleAuthDataSource.verifySmsCodeOp`). `SampleAppConfigDataSource` also has `state` and `config`, and the Apple provider has `available`, `cancelled` and `sdkFails`.
 
 ## Pending intent
 

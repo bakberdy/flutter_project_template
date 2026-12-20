@@ -4,10 +4,10 @@ import 'package:get_it/get_it.dart';
 
 /// THE WORKED EXAMPLE of "Connect your backend": answers the app
 /// configuration (the update gate and the maintenance notice) from your
-/// server instead of the sample.
+/// server.
 ///
-/// It replaces the registration of [AppConfigRemoteDataSource] with the HTTP
-/// one, built on the public client of `core` (base URL from
+/// It registers the HTTP [AppConfigRemoteDataSource] (replacing one that is
+/// already registered), built on the public client of `core` (base URL from
 /// `config/env/client/config.<flavor>.json`, key `API_URL`). Call it from
 /// `configureDependencies` after `sl.init()` to switch it on:
 ///

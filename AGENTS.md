@@ -1,8 +1,9 @@
 # Repository Guidelines
 
 This is a Flutter app template: a Dart workspace with one app, a design system
-and its catalogue, shared code and feature modules. It runs on sample data
-without a server. [`README.md`](README.md) is the path from a fresh clone to a
+and its catalogue, shared code and feature modules. It ships no backend and no
+sample data: the app starts once it registers its own implementation of every
+remote data source. [`README.md`](README.md) is the path from a fresh clone to a
 running app under its own brand; this file holds the rules for changing the
 code. [`docs/README.md`](docs/README.md) indexes the guides.
 
@@ -325,13 +326,14 @@ Flutter, even when the Figma file shows them:
   streams of current state) keep plain return types. See
   [`docs/agent-guidelines/failure-handling.md`](docs/agent-guidelines/failure-handling.md).
 - A remote data source is a Dart interface in `data/datasources/` that speaks in
-  the models of its module. The template registers one in-memory
-  implementation marked `SampleDataSource` (from `core`); an app replaces the
-  registration with its own. A production build refuses to start while a
-  marked data source is registered (`ensureNoSampleDataInProduction`; a module
-  lists its interfaces in `<module>_data_sources.dart`, and the app gathers the
-  lists in `appRemoteDataSources`). The samples share one world through
-  `SampleWorld` in `core`: modules never import each other. `core` has no
+  the models of its module. No module ships an implementation of it: the app
+  registers its own. A module lists its interfaces in
+  `<module>_data_sources.dart` (and ignores them in its `@InjectableInit`);
+  the app gathers the lists in `appRemoteDataSources` and refuses to start
+  while one is not registered (`ensureRemoteDataSourcesRegistered`). Samples
+  that answer from memory belong to tests only: they live in
+  `packages/client_test_support` and share one world through `SampleWorld`
+  there, never in `lib/` of a module or app. `core` has no
   server knowledge: error answers, token refresh and request headers come
   through interfaces the app supplies
   ([`docs/connect-your-backend.md`](docs/connect-your-backend.md)). No OpenAPI

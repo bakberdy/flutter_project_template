@@ -59,9 +59,9 @@ void main() {
       expect(
         File(
           '${module.path}/lib/src/features/items/data/datasources/'
-          'items_sample_data_source.dart',
+          'items_data_source.dart',
         ).readAsStringSync(),
-        contains('implements ItemsDataSource, SampleDataSource'),
+        contains('abstract interface class ItemsDataSource'),
       );
 
       await _run(copy, 'dart', [

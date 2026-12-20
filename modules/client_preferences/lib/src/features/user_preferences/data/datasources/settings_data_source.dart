@@ -4,8 +4,7 @@ import 'package:client_preferences/src/features/user_preferences/data/models/con
 /// and the interface language the user chose.
 ///
 /// An app connects its backend by implementing this interface and registering
-/// the implementation in place of `SampleSettingsDataSource`. Every method
-/// throws an `ApiException` of `core` (no connection, timeout, an error
+/// the implementation in its dependency injection. Every method throws an `ApiException` of `core` (no connection, timeout, an error
 /// answer with the error envelope) and nothing else for an expected failure;
 /// the repository maps it to a `Failure`.
 abstract interface class SettingsDataSource {

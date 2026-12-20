@@ -100,8 +100,7 @@ Create only folders that contain code.
   use cases track operation results.
 - Keep configuration in `common/config/{constants,di,router}` with one module
   constants and path file. The template holds no server path: a remote data
-  source is an interface with an in-memory sample implementation (see
-  "Data sources" below).
+  source is an interface the app implements (see "Data sources" below).
 - Use constructor injection, `injectable`, and `@InjectableInit.microPackage`;
   the app installs the generated module.
 - Use AutoRoute and `@RoutePage()`; root route composition stays in the app.
@@ -135,12 +134,13 @@ Create only folders that contain code.
 ## Data sources
 
 A remote data source is an interface in `data/datasources/` that speaks in the
-models of its module. Register the in-memory implementation marked
-`SampleDataSource` (from `core`) for it, so the app runs without a server; an
-app connects its backend by registering its own implementation instead. The
-module generator creates this slice (data source, sample implementation,
-repository, use case, tests) for the first feature. A production build refuses
-to start while a marked data source is registered.
+models of its module. The module ships no implementation of it: list the
+interface in `common/config/di/<module>_data_sources.dart`, which the module's
+`@InjectableInit` ignores and the app adds to `appRemoteDataSources`; the app
+registers its own implementation and refuses to start while one is missing.
+An in-memory sample for tests goes in `packages/client_test_support`, never in
+the module's `lib/`. The module generator creates this slice (data source,
+repository, use case, tests) for the first feature.
 
 ## Validation
 
@@ -166,9 +166,10 @@ their sources change.
 - [ ] Internal features do not import each other.
 - [ ] Data, domain, and presentation dependencies point in the correct
       direction.
-- [ ] Every remote data source is an interface with a sample implementation
-      marked `SampleDataSource`; the module holds no OpenAPI file, generated
-      client or server path.
+- [ ] Every remote data source is an interface listed in
+      `<module>_data_sources.dart`, with no implementation in the module; the
+      module holds no sample data, OpenAPI file, generated client or server
+      path.
 - [ ] Every data model extends its domain entity, uses generated JSON
       serialization, and owns any `fromEntity` conversion factory.
 - [ ] Configuration, context extensions, DI, and routing use canonical paths.

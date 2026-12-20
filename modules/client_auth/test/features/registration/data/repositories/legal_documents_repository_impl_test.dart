@@ -1,9 +1,9 @@
-import 'package:client_auth/src/common/data/sample/sample_consent_catalog.dart';
 import 'package:client_auth/src/features/registration/data/datasources/legal_documents_remote_data_source.dart';
-import 'package:client_auth/src/features/registration/data/datasources/sample_legal_documents_data_source.dart';
 import 'package:client_auth/src/features/registration/data/models/consent_model.dart';
 import 'package:client_auth/src/features/registration/data/repositories/legal_documents_repository_impl.dart';
 import 'package:client_auth/src/features/registration/domain/entities/consent_document.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_consent_catalog.dart';
+import 'package:client_test_support/src/client_auth/sample/sample_legal_documents_data_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

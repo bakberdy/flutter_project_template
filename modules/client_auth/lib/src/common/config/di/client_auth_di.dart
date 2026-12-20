@@ -1,3 +1,4 @@
+import 'package:client_auth/src/common/config/di/client_auth_data_sources.dart';
 import 'package:client_auth/src/common/config/di/client_auth_di.module.dart';
 import 'package:core/core.dart';
 import 'package:get_it/get_it.dart';
@@ -6,6 +7,8 @@ import 'package:shared/shared.dart';
 
 @InjectableInit.microPackage(
   ignoreUnregisteredTypes: [
+    ...clientAuthRemoteDataSources,
+
     ApiClient,
     TokenStorage,
     DeviceInfoService,
