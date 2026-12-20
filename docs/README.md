@@ -19,6 +19,11 @@ app under your own brand. [`AGENTS.md`](../AGENTS.md) holds the working rules.
 - [Kazakh review](kazakh-review.md) — the Kazakh sentences that wait for a
   native speaker.
 
+## Specifications
+
+- [Rules compliance](spec/rules-compliance.md) — every gap between the code
+  and `AGENTS.md`, the decisions it needs and the work that closes it.
+
 ## Agent Guidelines
 
 - [Failure handling](agent-guidelines/failure-handling.md) — failure ownership,
