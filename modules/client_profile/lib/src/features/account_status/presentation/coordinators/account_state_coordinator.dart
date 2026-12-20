@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:client_profile/src/features/account_status/domain/usecases/hold_account_restriction_use_case.dart';
 import 'package:client_profile/src/features/current_user/domain/current_user_domain.dart';
 import 'package:core/core.dart';
 import 'package:shared/shared.dart';
@@ -20,6 +21,7 @@ class AccountStateCoordinator {
   AccountStateCoordinator({
     required this.watchUser,
     required this.refreshUser,
+    required this.holdRestriction,
     required this.restrictionHolder,
     required this.openPath,
     required this.closeFlows,
@@ -30,6 +32,9 @@ class AccountStateCoordinator {
 
   /// Loads the user again.
   final RefreshCurrentUserUseCase refreshUser;
+
+  /// Keeps a reported restriction and says whether the user loads again.
+  final HoldAccountRestrictionUseCase holdRestriction;
   final AccountRestrictionHolder restrictionHolder;
 
   /// Removes the sign-in flow and the registration from the root stack.
@@ -63,7 +68,7 @@ class AccountStateCoordinator {
     if (_disposed) return;
     switch (report) {
       case AccountRestrictionReport():
-        _onRestriction(report);
+        if (holdRestriction(report)) _refresh();
       case AccountDeletionPendingReport(:final dueOn):
         // The session ended: the user reloads as a guest, who then sees the
         // notice above Home.
@@ -97,25 +102,6 @@ class AccountStateCoordinator {
             ),
           );
         });
-  }
-
-  void _onRestriction(AccountRestrictionReport report) {
-    final restriction = AccountRestriction(
-      status: report.banned ? UserStatus.banned : UserStatus.suspended,
-      reason: report.statusReason,
-      blockedUntil: report.blockedUntil,
-    );
-    restrictionHolder.hold(restriction);
-
-    final state = watchUser.current;
-    final user = state.user;
-    if (user?.restriction == restriction) return;
-    // A refused operation always switches the state. A restricted refresh
-    // does when a user is shown and no load is running (a running load
-    // already reads the restricted status).
-    if (report.blockedOperation || (user != null && !state.status.isLoading)) {
-      _refresh();
-    }
   }
 
   bool _refreshing = false;

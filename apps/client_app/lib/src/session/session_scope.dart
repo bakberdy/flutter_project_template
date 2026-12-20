@@ -62,6 +62,7 @@ class _SessionScopeState extends State<SessionScope> {
   late final AccountStateCoordinator _accountState = AccountStateCoordinator(
     watchUser: _watchUser,
     refreshUser: _refreshUser,
+    holdRestriction: sl<HoldAccountRestrictionUseCase>(),
     restrictionHolder: sl<AccountRestrictionHolder>(),
     openPath: (path) => unawaited(_router.pushPath(path)),
     closeFlows: () => AuthFlowRoutes.close(_router),

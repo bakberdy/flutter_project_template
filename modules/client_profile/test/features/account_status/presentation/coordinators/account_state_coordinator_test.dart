@@ -59,6 +59,7 @@ void main() {
     coordinator = AccountStateCoordinator(
       watchUser: watchUser,
       refreshUser: refreshUser,
+      holdRestriction: HoldAccountRestrictionUseCase(holder, watchUser),
       restrictionHolder: holder,
       openPath: opened.add,
       closeFlows: () => flowsClosed++,
