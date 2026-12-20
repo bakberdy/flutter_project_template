@@ -12,6 +12,7 @@ NotificationItem _item(
   VoidCallback? onTap,
 }) => NotificationItem(
   type: type,
+  typeLabel: type.name,
   title: switch (type) {
     NotificationType.system => 'Приложение обновлено',
     NotificationType.security => 'Вход с нового устройства',
@@ -102,6 +103,8 @@ void main() {
       find.bySemanticsLabel(RegExp('изменён.*Не прочитано', dotAll: true)),
     );
     expect(node, isSemantics(hasTapAction: true, isButton: true));
+    // The glyph names the kind.
+    expect(find.bySemanticsLabel(RegExp('account')), findsOneWidget);
     await pumpProduct(
       tester,
       _item(NotificationType.account, read: true, onTap: () {}),
@@ -132,6 +135,7 @@ void main() {
       tester,
       const NotificationItem(
         type: NotificationType.system,
+        typeLabel: 'Жүйе',
         title: 'Қолданба жаңартылды',
         message: 'Қолданбаны жаңарттық. Толығырақ параметрлерде.',
         time: '5 минут бұрын',

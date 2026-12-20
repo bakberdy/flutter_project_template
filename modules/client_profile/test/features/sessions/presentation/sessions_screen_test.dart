@@ -7,6 +7,7 @@ import 'package:client_profile/src/features/sessions/presentation/blocs/sessions
 import 'package:client_profile/src/features/sessions/presentation/screens/sessions_screen.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -120,6 +121,24 @@ void main() {
       verify(() => bloc.add(captureAny())).captured.single,
       const SessionsEvent.revokeOthersRequested(),
     );
+  });
+
+  testWidgets('a screen reader offers End session on a device row', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, loaded([thisDevice, tablet]));
+
+    final row = tester.getSemantics(
+      find.bySemanticsLabel(RegExp('Pixel Tablet')),
+    );
+    expect(
+      row,
+      isSemantics(
+        customActions: const [CustomSemanticsAction(label: 'End session')],
+      ),
+    );
+    handle.dispose();
   });
 
   testWidgets('the action is disabled while a revoke runs', (tester) async {

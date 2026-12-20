@@ -267,7 +267,7 @@ extension on DeviceSession {
     final label = deviceLabel;
     return label == null || label.trim().isEmpty
         ? platformName
-        : '$label · $platformName';
+        : context.l10n.sessionsDeviceTitle(label, platformName);
   }
 
   /// "This device", the app version and the last activity.
@@ -281,6 +281,6 @@ extension on DeviceSession {
       if (isCurrent) l10n.sessionsThisDevice,
       if (appVersion != null) appVersion,
       lastActive,
-    ].join(' · ');
+    ].join(l10n.sessionsDetailsSeparator);
   }
 }

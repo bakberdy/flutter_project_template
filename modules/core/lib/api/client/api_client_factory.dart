@@ -113,7 +113,7 @@ class ApiClientFactory {
         baseUrl: config.baseUrl,
         connectTimeout: config.connectTimeout,
         receiveTimeout: config.receiveTimeout,
-        sendTimeout: kIsWeb ? null : config.sendTimeout,
+        sendTimeout: config.sendTimeout,
         headers: config.defaultHeaders,
       ),
     );

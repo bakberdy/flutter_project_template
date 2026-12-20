@@ -25,7 +25,6 @@ class GoogleSignInIdentityProvider implements GoogleIdentityProvider {
 
   @override
   Either<Failure, bool> get isAvailable {
-    if (kIsWeb) return const Right(false);
     return Right(switch (defaultTargetPlatform) {
       TargetPlatform.iOS => _iosClientId.isNotEmpty,
       TargetPlatform.android => _serverClientId.isNotEmpty,

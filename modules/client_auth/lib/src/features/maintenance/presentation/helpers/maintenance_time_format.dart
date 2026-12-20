@@ -13,7 +13,7 @@ abstract final class MaintenanceTimeFormat {
 
   /// "Dec 1 8:00 PM".
   static String dateTime(DateTime instant, String locale) =>
-      '${date(instant, locale)} ${time(instant, locale)}';
+      DateFormat.MMMd(locale).add_jm().format(instant.toLocal());
 
   /// Both instants fall on the same day of the device.
   static bool sameDay(DateTime start, DateTime end) {

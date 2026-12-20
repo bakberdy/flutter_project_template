@@ -402,4 +402,12 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
 
   @override
   String get sessionsPlatformOther => 'Другое устройство';
+
+  @override
+  String sessionsDeviceTitle(String label, String platform) {
+    return '$label · $platform';
+  }
+
+  @override
+  String get sessionsDetailsSeparator => ' · ';
 }

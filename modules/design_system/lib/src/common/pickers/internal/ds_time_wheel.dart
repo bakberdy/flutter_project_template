@@ -116,19 +116,11 @@ class _DsTimeWheelState extends State<DsTimeWheel> {
     final text = context.dsText;
     final values = widget.values;
     String at(int delta) => DsTimeWheel.format(values[_wrapped(delta)]);
-    final neighbour = text.titleLarge?.copyWith(
-      color: scheme.onSurfaceVariant,
-    );
     final ring =
         _node.hasFocus &&
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
     // One row: the drag distance of one step.
     final rowExtent = DsTimeWheelRow.extent(context);
-
-    Widget neighbourRow(int delta) => GestureDetector(
-      onTap: () => _step(delta),
-      child: DsTimeWheelRow(child: Text(at(delta), style: neighbour)),
-    );
 
     return Semantics(
       label: widget.label,
@@ -152,8 +144,8 @@ class _DsTimeWheelState extends State<DsTimeWheel> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                neighbourRow(-2),
-                neighbourRow(-1),
+                for (final delta in const [-2, -1])
+                  _NeighbourRow(text: at(delta), onTap: () => _step(delta)),
                 DecoratedBox(
                   position: DecorationPosition.foreground,
                   decoration: ShapeDecoration(
@@ -176,8 +168,8 @@ class _DsTimeWheelState extends State<DsTimeWheel> {
                     ),
                   ),
                 ),
-                neighbourRow(1),
-                neighbourRow(2),
+                for (final delta in const [1, 2])
+                  _NeighbourRow(text: at(delta), onTap: () => _step(delta)),
               ],
             ),
           ),
@@ -185,6 +177,27 @@ class _DsTimeWheelState extends State<DsTimeWheel> {
       ),
     );
   }
+}
+
+/// A value above or below the selected one; a tap moves the wheel to it.
+class _NeighbourRow extends StatelessWidget {
+  const _NeighbourRow({required this.text, required this.onTap});
+
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: DsTimeWheelRow(
+      child: Text(
+        text,
+        style: context.dsText.titleLarge?.copyWith(
+          color: context.dsColors.onSurfaceVariant,
+        ),
+      ),
+    ),
+  );
 }
 
 /// One row of the wheel (`.Internal/TimeSegment`): at least 96 × 44 with

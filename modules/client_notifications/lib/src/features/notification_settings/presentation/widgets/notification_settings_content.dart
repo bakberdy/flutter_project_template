@@ -1,7 +1,7 @@
 import 'package:client_notifications/src/common/presentation/extensions/client_notifications_context_x.dart';
+import 'package:client_notifications/src/common/presentation/helpers/notification_kind_label.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/entities/notification_setting.dart';
 import 'package:client_notifications/src/features/notification_settings/presentation/blocs/notification_settings_bloc.dart';
-import 'package:client_notifications/src/features/notification_settings/presentation/helpers/notification_kind_label.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

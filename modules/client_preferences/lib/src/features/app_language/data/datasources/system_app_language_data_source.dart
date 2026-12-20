@@ -25,9 +25,6 @@ class SystemAppLanguageDataSourceImpl implements SystemAppLanguageDataSource {
 
   @override
   Future<bool> isSupported() async {
-    if (kIsWeb) {
-      return false;
-    }
     return switch (defaultTargetPlatform) {
       TargetPlatform.iOS => true,
       // Only Android 13 and later keeps a per-app language.

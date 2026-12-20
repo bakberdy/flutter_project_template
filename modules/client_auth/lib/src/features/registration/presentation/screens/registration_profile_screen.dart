@@ -120,6 +120,7 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
                 errorText: state.name.failure?.displayNameMessage(context),
                 maxLength: DisplayNameRule.maxLength,
                 showCounter: true,
+                keyboardType: TextInputType.name,
                 textCapitalization: TextCapitalization.words,
                 autocorrect: false,
                 autofillHints: const [AutofillHints.name],

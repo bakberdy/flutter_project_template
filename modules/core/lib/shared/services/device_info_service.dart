@@ -2,7 +2,7 @@ import 'package:core/shared/entities/app_device_info.dart';
 import 'package:core/shared/entities/app_info.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, kIsWeb;
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:injectable/injectable.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -16,16 +16,6 @@ class DeviceInfoService {
     final appInfo = await getAppInfo();
 
     try {
-      if (kIsWeb) {
-        return AppDeviceInfo(
-          deviceId: 'web',
-          os: 'web',
-          osVersion: '',
-          model: 'web',
-          appInfo: appInfo,
-        );
-      }
-
       return await switch (defaultTargetPlatform) {
         TargetPlatform.android => _androidInfo(appInfo),
         TargetPlatform.iOS => _iosInfo(appInfo),

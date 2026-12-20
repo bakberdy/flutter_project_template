@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-
 import 'package:client_notifications/src/common/domain/push_received_signal.dart';
 import 'package:client_notifications/src/common/presentation/extensions/client_notifications_context_x.dart';
+import 'package:client_notifications/src/common/presentation/helpers/notification_kind_label.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
 import 'package:client_notifications/src/features/notification_center/presentation/blocs/notification_center_bloc.dart';
 import 'package:client_notifications/src/features/notification_center/presentation/helpers/notification_format.dart';
@@ -496,6 +496,7 @@ class _Row extends StatelessWidget {
     ),
     child: NotificationItem(
       type: item.kind.glyph,
+      typeLabel: notificationKindLabel(context.l10n, item.kind),
       title: item.title,
       message: item.message,
       time: notificationTimeLabel(item, now, locale),

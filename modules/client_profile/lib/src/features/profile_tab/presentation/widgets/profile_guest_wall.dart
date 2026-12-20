@@ -1,4 +1,4 @@
-import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
+import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
@@ -10,7 +10,7 @@ class ProfileGuestWall extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = ClientProfileLocalizations.of(context);
+    final l10n = context.l10n;
     return GuestWall(
       title: l10n.profileWallTitle,
       description: l10n.profileWallDescription,

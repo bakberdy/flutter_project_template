@@ -27,7 +27,9 @@ Line numbers below refer to the audited revision.
 | WP3 | Done: no Cubit is left and every Bloc holds one `ButtonStatus` per button. The items marked WP4 in its table (`FieldState`, per-row buttons, splits in widgets) are left to WP4 |
 | WP4 | Done: widgets render the `StateStatus`, `FieldState` and `ButtonStatus` values of their Blocs; the root stack's session history lives in `CurrentUserState` |
 | WP5 | Done: paths come from the path classes, settings and the photo access page open by path, and the declarative root stack keeps its route objects (D2) |
-| WP6 to WP8 | Open |
+| WP6 | Done: every model sits in its own folder, uses `json_serializable` and extends its entity where one exists; no domain file imports Flutter |
+| WP7 | In progress: web and desktop leftovers, widget methods, forms, localization and accessibility done; build variants and wide layouts open |
+| WP8 | Open |
 
 ## Decisions
 
@@ -279,79 +281,56 @@ WP3 defines it.
 
 ### WP6: Models, data and domain
 
-- **Model folders.** All 12 models are flat in `data/models/`: move each to `data/models/<model_name>/`.
-- **Models that don't extend their entity:**
-  - `legal_document_model.dart` and `legal_document_summary_model.dart` (client_preferences)
-  - `consent_model.dart`
-  - `notification_setting_model.dart`
-  - `notification_model.dart`
-- **Entity-model mapper extensions.** Replace these with `Model.fromEntity` and the model as entity:
-  - `own_profile/data/mappers/own_profile_mapper.dart`
-  - `profile_editor/data/mappers/profile_editor_mapper.dart`
-  - `notification_center/data/mappers/notification_mapper.dart`
+The first count missed that no module used `json_serializable`: every model wrote its JSON by hand or had none, and `client_profile` named its models `*Record`.
 
-  The failure mappers stay.
-- **Domain files that import Flutter** (per D6):
-  - `app_update/domain/usecases/open_store_use_case.dart`
-  - `shared/.../notifications/domain/contracts/notification_unread_tracker.dart`
-  - `shared/.../shell/domain/contracts/pending_action_registry.dart` and `main_tab_reselection.dart`
-  - `client_notifications/lib/src/common/domain/push_received_signal.dart`
+- Done: **`client_preferences`.** `ConsentModel`, `LegalDocumentModel` and `LegalDocumentSummaryModel` sit in their own folders, extend their entities and convert through `json_serializable`. `Consent` moved to `common/domain` next to its model; the document language moved from `LegalDocument` to `LegalDocumentDetails`, since the data source's document carries none.
+- Done: **`client_notifications`.** `NotificationModel`, `NotificationPageModel`, `NotificationSettingModel` and `NotificationTargetModel` extend their entities; the mapper extension and the cache's handwritten JSON are gone. A setting model keeps the kind code so the repository still drops kinds the app does not know.
+- Done: **`client_profile`.** The six records became `AccountModel` (extends `User`), `DeviceSessionModel` (replaces `SessionRecord` and its `SessionPlatform` copy), `OwnProfileModel` and `EditableProfileModel` (one per feature, replacing the shared `ProfileRecord`), `DataExportModel`, `DeletionPreviewModel` and `DeletionRequestedModel`. Both mapper extensions are gone.
+- Done: **`client_auth`.** `SmsCodeRequestModel`, `LinkedAccountModel`, `LegalDocumentTextModel`, `ConsentDocumentModel`, `AppVersionGateModel`, `MaintenanceWindowModel` and `AccountRestrictionModel` extend their entities; converters map the wire codes onto `AppUpdateKind` and `UserStatus`, so the data copies `UpdatePolicy` and `RestrictionKind` are gone. `AppVersionGate` and `MaintenanceWindow` moved to `common/domain`, next to the common `AppConfigModel`. Transport-only data keeps no entity but follows the folder, suffix and `json_serializable` rules: `AppConfigModel`, `SessionTokensModel`, `DeviceDescriptionModel`, `ConsentGrantModel`, `RegistrationResultModel` and the variants of the sealed sign-in and phone verification results. `HttpAppConfigRemoteDataSource` reads through `AppConfigModel.fromJson`.
+- Done: **domain files that import Flutter** (D6). `PushReceivedSignal` and `NotificationUnreadTracker` report through streams; the other three files listed before were already fixed.
+- Equality: `Equatable` compares `runtimeType`, so a model is not `==` to an entity built in code. Comparisons of a saved value with an edited one compare fields (the profile draft compares the name).
+- The failure mappers stay.
 
-**Done when:** every model sits in its own folder, extends its entity and converts with `fromEntity`, and no domain file imports Flutter.
+**Done when:** every model sits in its own folder, uses `json_serializable`, extends its entity where one exists and converts from it with `fromEntity` where an entity is sent, and no domain file imports Flutter.
 
 ### WP7: Platforms, devices and UI rules
 
-**Build variants**
+**Build variants** (open)
 - Add a second Android flavor dimension, `SERVICES` (`gms`, `nogms`), next to `ENVIRONMENT` in `apps/client_app/android/app/build.gradle.kts`, plus a Dart define, `make` targets, Fastlane lanes and CI.
-- `google_sign_in` is the only Google services dependency (`client_auth/pubspec.yaml:40`). The `nogms` build registers no Google provider and contains no `com.google.android.gms` classes; CI checks this on the `nogms` APK.
+- `google_sign_in` is the only Google services dependency (`client_auth/pubspec.yaml`). The `nogms` build registers no Google provider and contains no `com.google.android.gms` classes; CI checks this on the `nogms` APK.
+- Not started: Flutter cannot leave a plugin out of one flavor, so the `nogms` build needs a decision on how the Google sign-in plugin is left out, and every step needs an Android build to check, which this work had no SDK for.
 
 **Tablets and landscape**
-- Remove `android:screenOrientation="portrait"` (`AndroidManifest.xml:64`). iOS already allows every orientation and the iPad device family.
-- The shell is a floating bottom bar only (`main_navigation_screen.dart:64-83`). Add a navigation rail for wide windows, as a design system component in the catalogue.
-- Add width size classes to the design system tokens. Lay out wide and landscape windows for the screens whose content stretches across the width:
-  - the auth screens (`auth_phone`, `auth_code`, the three phone verification screens)
-  - `registration_step_layout.dart:58-66` and `auth_bottom_action.dart`
-  - the notification center header (`notification_center_view.dart:134`, 60 % of the height)
-- `PageWidthLimit` (`app.dart:45`) stays as the overall cap.
+- Kept: the only `android:screenOrientation="portrait"` left is on the image cropper's `UCropActivity`, as that library documents; the app's own activity rotates. iOS already allows every orientation and the iPad device family.
+- Open: a navigation rail for wide windows (a design system component in the catalogue), width size classes in the tokens, and wide and landscape layouts for the auth screens, `registration_step_layout.dart`, `auth_bottom_action.dart` and the notification center header. They change golden images, which only the `Update Goldens` workflow writes.
+- `PageWidthLimit` (`app.dart`) stays as the overall cap.
 
 **Web and desktop**
-- Remove `kIsWeb` branches from feature and UI code:
-  - `google_sign_in_identity_provider.dart:28`
-  - `sign_in_with_apple_identity_provider.dart:17`
-  - `system_app_language_data_source.dart:28`
-  - `ds_apple_button.dart:82`
-  - and, as dead code, in `core` (`device_info_service.dart:19`, `api_client_factory.dart:116`)
-- Remove custom hover styling: `ds_card.dart:134` and `ds_accordion.dart:109, 134`.
-- Remove the desktop layout `OtpLimitLayout.content` (`otp_limit_dialog.dart:14-16`).
+- Done: the `kIsWeb` branches are gone from the identity providers, `system_app_language_data_source.dart` and `core` (`device_info_service.dart`, `api_client_factory.dart`).
+- Kept: `ds_apple_button.dart` and the native pickers keep `!kIsWeb` before their iOS platform views, because the catalogue renders the design system on the web.
+- Done: `DsCard` and `DsAccordion` have no hover styling; their tests check that hover changes nothing.
+- Done: `OtpLimitDialog` lost its desktop `content` layout (`OtpLimitLayout`); its golden changes.
 
 **Methods that return a widget**
-- `ds_tabs.dart:243` (`_buildBar`) and `ds_time_wheel.dart:128` (`neighbourRow`) become widget classes.
+- Done: `DsTabs._buildBar` became `_TabsBar` and the time wheel's `neighbourRow` became `_NeighbourRow`.
 
 **Tokens and literal values**
-- Replace with `Ds*` tokens, adding the tokens if needed:
-  - `notification_center_view.dart:165, 243, 250, 428, 456`
-  - `own_profile_skeleton.dart:6, 64-65, 88`
-  - `own_profile_content.dart:29` (use `DsSize.avatar80`)
-  - `session_list_item.dart:28`
-  - `legal_text_block.dart:82, 86`
-  - `ui_failure_handler_mixin.dart:65`
-  - the zero paddings in `auth_bottom_action.dart:34` and `push_prompt_banner.dart:64`
-- Replace the raw Material components `AppBar` (`guest_wall.dart:73`) and `CircularProgressIndicator` (`splash_screen.dart:10`) with design system components.
+- Done: `own_profile_content.dart` uses `DsSize.avatar80`.
+- Kept: the other values listed before are named layout constants, not design values: scroll distance, refresh timeout, text-scale threshold, skeleton bone widths and line share, zero insets and elevation, and the bold and italic of Markdown spans. `check_design_tokens.dart` accepts them.
+- Done: `SplashScreen` shows `DsProgress` instead of `CircularProgressIndicator`.
+- Open: `guest_wall.dart` still uses `AppBar` for its back bar. `DsAppBar` is a `mobile` component and needs a title, so the guest wall moves to `mobile` with new goldens.
 
 **Localization**
-- Move these literals into ARB messages:
-  - `sessions_screen.dart:273, 287`
-  - `legal_text_block.dart:103, 181, 240`
-  - `maintenance_time_format.dart:16`
-  - the raw language-code fallback in `legal_document_format.dart:16`
-- Use `context.l10n` in `notifications_guest_wall.dart:13` and `profile_guest_wall.dart:13`.
+- Done: the session row title and detail separator are ARB messages (`sessionsDeviceTitle`, `sessionsDetailsSeparator`); the guest walls use `context.l10n`.
+- Done: `MaintenanceTimeFormat.dateTime` lets `intl` join the date and the time for the locale.
+- Kept: the Markdown punctuation in `legal_text_block.dart` (a list bullet, `: `, the link address in brackets) is formatting, not copy, and `legalLanguageName` shows the code only for a language the app has no name for.
 
 **Forms**
-- Add `keyboardType: TextInputType.name` in `registration_profile_screen.dart:124-140` and `profile_editor_form.dart:71`.
+- Done: `keyboardType: TextInputType.name` in `registration_profile_screen.dart` and `profile_editor_form.dart`.
 
 **Accessibility in code**
-- Give single-session revoke a semantics action or a button (`session_list_item.dart:25-48`; today it is swipe-only).
-- Give the notification type glyph a `semanticLabel` (`notification_item.dart:79`).
+- Done: a session row offers "End session" as a custom semantics action next to the swipe, and has a test.
+- Done: `NotificationItem` takes `typeLabel`, read out for its glyph; `notificationKindLabel` moved to `client_notifications/common` for its second user.
 
 **Done when:** `make check` passes, the `nogms` check passes, and the screens listed under WP4 lay out at tablet width and in landscape.
 

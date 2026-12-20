@@ -1,10 +1,12 @@
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:design_system/design_system.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One session in the devices `DsListGroup`: a static row with the device
-/// and the last activity; swiping reveals the revoke action.
+/// and the last activity; swiping reveals the revoke action, which a screen
+/// reader offers as a custom action.
 class SessionListItem extends StatelessWidget implements DsGroupedRow {
   const SessionListItem({
     required this.title,
@@ -46,10 +48,19 @@ class SessionListItem extends StatelessWidget implements DsGroupedRow {
           ),
         ],
       ),
-      child: DsSettingsRow(
-        title: title,
-        description: subtitle,
-        accessory: DsSettingsAccessory.none,
+      // The swipe is hidden from screen readers: the row offers the same
+      // action from its actions menu.
+      child: MergeSemantics(
+        child: Semantics(
+          customSemanticsActions: {
+            CustomSemanticsAction(label: context.l10n.revokeSession): ?onRevoke,
+          },
+          child: DsSettingsRow(
+            title: title,
+            description: subtitle,
+            accessory: DsSettingsAccessory.none,
+          ),
+        ),
       ),
     );
   }

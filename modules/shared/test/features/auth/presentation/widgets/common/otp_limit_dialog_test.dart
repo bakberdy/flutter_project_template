@@ -9,32 +9,21 @@ import '../../../../../support/product_harness.dart';
 
 /// The exact retry time, not Figma's "a minute".
 OtpLimitDialog _dialog({
-  OtpLimitLayout layout = OtpLimitLayout.panel,
   bool ready = false,
   VoidCallback? onRetry,
   VoidCallback? onBack,
-}) => layout == OtpLimitLayout.content
-    ? OtpLimitDialog(
-        layout: layout,
-        message:
-            'Новый код можно запросить через час. '
-            'Уже отправленный код больше не действует.',
-        timer: ready ? 'Можно повторить' : 'Повторить через 59:12',
-        retryButton: ButtonStatus.fromEnabled(enabled: ready),
-      )
-    : OtpLimitDialog(
-        layout: layout,
-        title: 'Слишком много попыток',
-        message:
-            'Новый код можно запросить через час. '
-            'Уже отправленный код больше не действует.',
-        timer: ready ? 'Можно повторить' : 'Повторить через 59:12',
-        retryButton: ButtonStatus.fromEnabled(enabled: ready),
-        retryLabel: 'Повторить',
-        onRetry: onRetry ?? () {},
-        backLabel: 'Назад к вводу номера',
-        onBack: onBack ?? () {},
-      );
+}) => OtpLimitDialog(
+  title: 'Слишком много попыток',
+  message:
+      'Новый код можно запросить через час. '
+      'Уже отправленный код больше не действует.',
+  timer: ready ? 'Можно повторить' : 'Повторить через 59:12',
+  retryButton: ButtonStatus.fromEnabled(enabled: ready),
+  retryLabel: 'Повторить',
+  onRetry: onRetry ?? () {},
+  backLabel: 'Назад к вводу номера',
+  onBack: onBack ?? () {},
+);
 
 void main() {
   usePackageAssets();
@@ -90,14 +79,8 @@ void main() {
     expect(calls, ['retry', 'back']);
   });
 
-  testWidgets('content: no title, no buttons; unbounded 392', (tester) async {
-    await pumpProduct(
-      tester,
-      _dialog(layout: OtpLimitLayout.content),
-      width: null,
-    );
-    expect(find.text('Слишком много попыток'), findsNothing);
-    expect(find.byType(DsButton), findsNothing);
+  testWidgets('unbounded it takes 392', (tester) async {
+    await pumpProduct(tester, _dialog(), width: null);
     expect(
       tester.getSize(find.byType(OtpLimitDialog)).width,
       DsSize.productSheetWidth,
@@ -121,18 +104,6 @@ void main() {
     await pumpProduct(tester, _dialog(ready: true));
     expect(tester.takeAnnouncements(), isEmpty);
     handle.dispose();
-  });
-
-  test('the content layout takes no title or actions', () {
-    expect(
-      () => OtpLimitDialog(
-        layout: OtpLimitLayout.content,
-        title: 'Слишком много попыток',
-        message: 'm',
-        timer: 't',
-      ),
-      throwsAssertionError,
-    );
   });
 
   testWidgets('320 × 2 Kazakh wraps without overflow', (tester) async {
@@ -163,7 +134,7 @@ void main() {
       spacing: DsSpacing.spacing32,
       children: [
         _dialog(),
-        _dialog(layout: OtpLimitLayout.content, ready: true),
+        _dialog(ready: true),
       ],
     ),
     width: 392,

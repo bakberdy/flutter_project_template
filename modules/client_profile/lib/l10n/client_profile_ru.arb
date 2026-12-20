@@ -174,5 +174,17 @@
   "accountRestrictedMessage": "Доступ к аккаунту сейчас ограничен.",
   "accountRestrictedContactSupport": "Связаться с поддержкой",
   "accountRestrictedContactFailed": "Не удалось открыть контакт. Попробуйте позже.",
-  "sessionsPlatformOther": "Другое устройство"
+  "sessionsPlatformOther": "Другое устройство",
+  "sessionsDeviceTitle": "{label} · {platform}",
+  "@sessionsDeviceTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsDetailsSeparator": " · "
 }

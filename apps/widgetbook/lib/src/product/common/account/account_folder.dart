@@ -145,6 +145,7 @@ abstract final class AccountFolder {
                 initialValue: read,
                 builder: (context, value, onChanged) => NotificationItem(
                   type: type,
+                  typeLabel: type.name,
                   title: notificationTitle,
                   message: notificationMessage,
                   time: notificationTime,

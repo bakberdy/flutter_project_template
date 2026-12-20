@@ -14,7 +14,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 class SignInWithAppleIdentityProvider implements AppleIdentityProvider {
   @override
   Either<Failure, bool> get isAvailable =>
-      Right(!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS);
+      Right(defaultTargetPlatform == TargetPlatform.iOS);
 
   @override
   FutureEither<AppleCredential> requestCredential() async {

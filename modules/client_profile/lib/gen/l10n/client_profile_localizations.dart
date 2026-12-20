@@ -757,6 +757,18 @@ abstract class ClientProfileLocalizations {
   /// In en, this message translates to:
   /// **'Other device'**
   String get sessionsPlatformOther;
+
+  /// A session row title: the device label, then the platform.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} · {platform}'**
+  String sessionsDeviceTitle(String label, String platform);
+
+  /// Between the details of a session row: this device, the app version, the last activity.
+  ///
+  /// In en, this message translates to:
+  /// **' · '**
+  String get sessionsDetailsSeparator;
 }
 
 class _ClientProfileLocalizationsDelegate
