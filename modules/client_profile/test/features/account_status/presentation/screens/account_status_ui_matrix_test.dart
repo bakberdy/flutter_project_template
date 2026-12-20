@@ -72,7 +72,7 @@ class _Host extends StatelessWidget {
         UserStatus.suspended || UserStatus.banned => AccountRestrictedScreen(
           restriction:
               user.restriction ?? AccountRestriction(status: user.status),
-        ).wrappedRoute(context),
+        ),
         UserStatus.deletionRequested => const AccountDeletionScreen(),
         UserStatus.deleted => const AccountDeletionScreen(isDeleted: true),
         UserStatus.active => const SizedBox.shrink(key: Key('main-shell')),
@@ -81,7 +81,7 @@ class _Host extends StatelessWidget {
   );
 }
 
-/// The restricted page with the cubit its route provides.
+/// The restricted page.
 class _Restricted extends StatelessWidget {
   const _Restricted({required this.restriction});
 
@@ -89,7 +89,7 @@ class _Restricted extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      AccountRestrictedScreen(restriction: restriction).wrappedRoute(context);
+      AccountRestrictedScreen(restriction: restriction);
 }
 
 final _hostRoutes = <AutoRoute>[

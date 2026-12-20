@@ -23,7 +23,7 @@ Line numbers below refer to the audited revision.
 | Decisions | Done: each takes its recommendation and is written into `AGENTS.md` |
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
-| WP2 | `profile_tab` is a feature; `client_preferences`, `client_notifications` and `client_auth` are split, except one provider use case; `client_profile` and `shared` are open |
+| WP2 | `profile_tab` is a feature; `client_preferences`, `client_notifications` and `client_auth` are split, except one provider use case; `client_profile` has `support_contact` split; `current_user`, `log_out` and `shared` are open |
 | WP3 | Both Cubits are Blocs; the rest is open |
 | WP4 to WP8 | Open |
 
@@ -161,6 +161,10 @@ that the language use cases update) instead of `LocaleBloc`. The remote
 | `profile` (current user, log out) | `current_user` (see D1), `log_out` | — |
 | `profile_tab` (composition folder) | `profile_tab` feature: `UserProfileScreen` | `own_profile`, `current_user`, `log_out`, `profile_photos` |
 | `data_export`, `delete_account`, `own_profile`, `profile_editor`, `profile_photos`, `sessions` | unchanged | — |
+
+`support_contact`: done. Its presentation file exports `ContactSupportButton`,
+which creates its own Bloc and shows its own failure, so the restricted screen
+no longer provides the Bloc.
 
 **`shared`**
 

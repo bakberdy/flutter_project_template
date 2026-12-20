@@ -25,12 +25,6 @@ import 'package:client_profile/src/common/domain/own_profile_changes.dart'
 import 'package:client_profile/src/common/domain/support_contact.dart' as _i51;
 import 'package:client_profile/src/features/account_status/data/storage/in_memory_account_restriction_holder.dart'
     as _i82;
-import 'package:client_profile/src/features/account_status/domain/usecases/get_support_contact_use_case.dart'
-    as _i470;
-import 'package:client_profile/src/features/account_status/domain/usecases/open_support_contact_use_case.dart'
-    as _i1059;
-import 'package:client_profile/src/features/account_status/presentation/blocs/support_contact/support_contact_bloc.dart'
-    as _i330;
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart'
     as _i140;
 import 'package:client_profile/src/features/data_export/data/repositories/data_export_repository_impl.dart'
@@ -129,6 +123,12 @@ import 'package:client_profile/src/features/sessions/domain/usecases/revoke_sess
     as _i764;
 import 'package:client_profile/src/features/sessions/presentation/blocs/sessions/sessions_bloc.dart'
     as _i186;
+import 'package:client_profile/src/features/support_contact/domain/usecases/get_support_contact_use_case.dart'
+    as _i644;
+import 'package:client_profile/src/features/support_contact/domain/usecases/open_support_contact_use_case.dart'
+    as _i996;
+import 'package:client_profile/src/features/support_contact/presentation/blocs/support_contact/support_contact_bloc.dart'
+    as _i1024;
 import 'package:core/core.dart' as _i494;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared/shared.dart' as _i811;
@@ -189,14 +189,14 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i122.OwnProfileChanges>(),
       ),
     );
-    gh.lazySingleton<_i1059.OpenSupportContactUseCase>(
-      () => _i1059.OpenSupportContactUseCase(
+    gh.lazySingleton<_i996.OpenSupportContactUseCase>(
+      () => _i996.OpenSupportContactUseCase(
         gh<_i51.SupportContactSource>(),
         gh<_i953.ExternalLinkLauncher>(),
       ),
     );
-    gh.lazySingleton<_i470.GetSupportContactUseCase>(
-      () => _i470.GetSupportContactUseCase(gh<_i51.SupportContactSource>()),
+    gh.lazySingleton<_i644.GetSupportContactUseCase>(
+      () => _i644.GetSupportContactUseCase(gh<_i51.SupportContactSource>()),
     );
     gh.singleton<_i555.AccountDeletionRepository>(
       () => _i759.AccountDeletionRepositoryImpl(
@@ -279,14 +279,14 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i764.RevokeSessionUseCase>(
       () => _i764.RevokeSessionUseCase(gh<_i481.SessionsRepository>()),
     );
+    gh.factory<_i1024.SupportContactBloc>(
+      () => _i1024.SupportContactBloc(
+        gh<_i644.GetSupportContactUseCase>(),
+        gh<_i996.OpenSupportContactUseCase>(),
+      ),
+    );
     gh.lazySingleton<_i685.RevokeOtherSessionsUseCase>(
       () => _i685.RevokeOtherSessionsUseCase(gh<_i764.RevokeSessionUseCase>()),
-    );
-    gh.factory<_i330.SupportContactBloc>(
-      () => _i330.SupportContactBloc(
-        gh<_i470.GetSupportContactUseCase>(),
-        gh<_i1059.OpenSupportContactUseCase>(),
-      ),
     );
     gh.factoryParam<_i690.DeleteAccountBloc, _i450.DeletionReason, dynamic>(
       (

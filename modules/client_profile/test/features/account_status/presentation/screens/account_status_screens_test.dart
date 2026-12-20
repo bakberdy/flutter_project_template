@@ -1,12 +1,12 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
 import 'package:client_profile/src/common/domain/support_contact.dart';
-import 'package:client_profile/src/features/account_status/domain/usecases/get_support_contact_use_case.dart';
-import 'package:client_profile/src/features/account_status/domain/usecases/open_support_contact_use_case.dart';
-import 'package:client_profile/src/features/account_status/presentation/blocs/support_contact/support_contact_bloc.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/account_deletion_screen.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/account_restricted_screen.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/deletion_notice_screen.dart';
+import 'package:client_profile/src/features/support_contact/domain/usecases/get_support_contact_use_case.dart';
+import 'package:client_profile/src/features/support_contact/domain/usecases/open_support_contact_use_case.dart';
+import 'package:client_profile/src/features/support_contact/presentation/blocs/support_contact/support_contact_bloc.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart' hide id;
@@ -33,7 +33,7 @@ class _Source implements SupportContactSource {
   FutureEither<String?> read() async => Right(value);
 }
 
-/// The restricted page with the cubit its route provides.
+/// The restricted page.
 class _Restricted extends StatelessWidget {
   const _Restricted({required this.restriction});
 
@@ -41,7 +41,7 @@ class _Restricted extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      AccountRestrictedScreen(restriction: restriction).wrappedRoute(context);
+      AccountRestrictedScreen(restriction: restriction);
 }
 
 void main() {

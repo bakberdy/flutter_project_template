@@ -108,7 +108,7 @@ modules:
         - shared
         - brand
     features:
-      account_status: []
+      account_status: [support_contact]
       data_export: []
       delete_account: []
       own_profile: [profile_photos]
@@ -117,6 +117,7 @@ modules:
       profile_photos: []
       profile_tab: [own_profile]
       sessions: []
+      support_contact: []
 
 rules:
   dependencies:
