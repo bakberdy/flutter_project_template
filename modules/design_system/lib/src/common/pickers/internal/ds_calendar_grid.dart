@@ -150,6 +150,8 @@ class _Week extends StatelessWidget {
       children: [
         Positioned.fill(
           child: Row(
+            // The band has no child, so it takes the row height from here.
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (from > 0) Spacer(flex: from),
               Expanded(
