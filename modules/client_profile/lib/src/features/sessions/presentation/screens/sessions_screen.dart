@@ -42,10 +42,10 @@ class SessionsScreen extends StatelessWidget
           (!previous.signedOutThisDevice && current.signedOutThisDevice) ||
           (!previous.listStatus.isError &&
               current.listStatus.isError &&
-              current.sessions.isNotEmpty),
+              !current.sessions.isEmpty),
       listener: _onChanged,
       builder: (context, state) {
-        final loaded = state.listStatus.isSuccess || state.sessions.isNotEmpty;
+        final loaded = state.listStatus.isSuccess || !state.sessions.isEmpty;
         return Scaffold(
           appBar: DsAppBar(title: context.l10n.sessionsTitle),
           body: loaded
@@ -53,10 +53,9 @@ class SessionsScreen extends StatelessWidget
               : _LoadState(
                   failure: switch (state.listStatus) {
                     ErrorStateStatus(:final failure) => failure,
-                    LoadingStateStatus() => state.listFailure,
                     _ => null,
                   },
-                  retrying: state.listStatus.isLoading,
+                  retrying: state.retryButton.isLoading,
                 ),
         );
       },
@@ -112,7 +111,7 @@ class _LoadState extends StatelessWidget {
       description: failure.messageTextOrDefault(context),
       primaryActionLabel: l10n.sessionsRetry,
       onPrimaryAction: () =>
-          context.read<SessionsBloc>().add(const SessionsEvent.refreshed()),
+          context.read<SessionsBloc>().add(const SessionsEvent.retried()),
       primaryActionLoading: retrying,
     );
   }
@@ -127,11 +126,8 @@ class _SessionsList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final bloc = context.read<SessionsBloc>();
-    final current = [
-      for (final session in state.sessions)
-        if (session.isCurrent) session,
-    ];
-    final others = state.others;
+    final current = state.sessions.current;
+    final others = state.sessions.others;
     return DsRefreshIndicator(
       onRefresh: () async {
         bloc.add(const SessionsEvent.refreshed());
@@ -147,7 +143,7 @@ class _SessionsList extends StatelessWidget {
                 for (final session in current)
                   _SessionRow(
                     session: session,
-                    busy: state.busy,
+                    button: state.revokeButton,
                     onRevoke: _confirmCurrent,
                   ),
               ],
@@ -165,7 +161,7 @@ class _SessionsList extends StatelessWidget {
                 for (final session in others)
                   _SessionRow(
                     session: session,
-                    busy: state.busy,
+                    button: state.revokeButton,
                     onRevoke: _confirmOther,
                   ),
             ],
@@ -176,7 +172,7 @@ class _SessionsList extends StatelessWidget {
               DsListAction(
                 title: l10n.revokeOthers,
                 tone: DsActionTone.destructive,
-                onPressed: others.isEmpty || state.busy
+                onPressed: !state.revokeOthersButton.isEnabled
                     ? null
                     : () => unawaited(_confirmOthers(context)),
               ),
@@ -228,16 +224,16 @@ class _SessionsList extends StatelessWidget {
   );
 }
 
-/// One device in the list; the revoke action is inert while one runs.
+/// One device in the list; the revoke action is disabled while one runs.
 class _SessionRow extends StatelessWidget implements DsGroupedRow {
   const _SessionRow({
     required this.session,
-    required this.busy,
+    required this.button,
     required this.onRevoke,
   });
 
   final DeviceSession session;
-  final bool busy;
+  final ButtonStatus button;
   final Future<void> Function(BuildContext context, String id) onRevoke;
 
   @override
@@ -248,7 +244,9 @@ class _SessionRow extends StatelessWidget implements DsGroupedRow {
     key: ValueKey(session.id),
     title: session.title(context),
     subtitle: session.subtitle(context),
-    onRevoke: busy ? null : () => unawaited(onRevoke(context, session.id)),
+    onRevoke: !button.isEnabled
+        ? null
+        : () => unawaited(onRevoke(context, session.id)),
   );
 }
 

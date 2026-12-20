@@ -5,8 +5,11 @@ sealed class SessionsEvent with _$SessionsEvent {
   /// The screen opened.
   const factory SessionsEvent.started() = _Started;
 
-  /// Pull to refresh or Retry.
+  /// Pull to refresh.
   const factory SessionsEvent.refreshed() = _Refreshed;
+
+  /// Retry on the load error.
+  const factory SessionsEvent.retried() = _Retried;
 
   /// A confirmed revoke of one session; the current one signs this device
   /// out.

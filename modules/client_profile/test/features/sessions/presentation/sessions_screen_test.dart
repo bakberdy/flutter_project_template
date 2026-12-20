@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
 import 'package:client_profile/src/features/sessions/domain/entities/device_session.dart';
+import 'package:client_profile/src/features/sessions/domain/entities/session_list.dart';
 import 'package:client_profile/src/features/sessions/presentation/blocs/sessions/sessions_bloc.dart';
 import 'package:client_profile/src/features/sessions/presentation/screens/sessions_screen.dart';
 import 'package:core/core.dart';
@@ -62,10 +63,16 @@ void main() {
     await tester.pump();
   }
 
-  SessionsState loaded(List<DeviceSession> sessions) => SessionsState(
-    listStatus: const StateStatus.success(),
-    sessions: sessions,
-  );
+  SessionsState loaded(List<DeviceSession> sessions) {
+    final list = SessionList(sessions);
+    return SessionsState(
+      listStatus: const StateStatus.success(),
+      sessions: list,
+      revokeOthersButton: ButtonStatus.fromEnabled(
+        enabled: list.canRevokeOthers,
+      ),
+    );
+  }
 
   Finder revokeOthers() =>
       find.widgetWithText(DsListAction, 'Sign out all other devices');
@@ -111,10 +118,14 @@ void main() {
     );
   });
 
-  testWidgets('the action is inert while a revoke runs', (tester) async {
+  testWidgets('the action is disabled while a revoke runs', (tester) async {
     await pump(
       tester,
-      loaded([thisDevice, tablet]).copyWith(revokingSessionId: 's-2'),
+      loaded([thisDevice, tablet]).copyWith(
+        revokeButton: ButtonStatus.disabled,
+        revokeOthersButton: ButtonStatus.disabled,
+        confirmButton: ButtonStatus.loading,
+      ),
     );
 
     expect(tester.widget<DsListAction>(revokeOthers()).onPressed, isNull);
@@ -134,7 +145,7 @@ void main() {
 
     expect(
       verify(() => bloc.add(captureAny())).captured.single,
-      const SessionsEvent.refreshed(),
+      const SessionsEvent.retried(),
     );
   });
 
@@ -144,8 +155,8 @@ void main() {
     await pump(
       tester,
       const SessionsState(
-        listStatus: StateStatus.loading(),
-        listFailure: NoConnectionFailure(source: 't'),
+        listStatus: StateStatus.error(NoConnectionFailure(source: 't')),
+        retryButton: ButtonStatus.loading,
       ),
     );
 
