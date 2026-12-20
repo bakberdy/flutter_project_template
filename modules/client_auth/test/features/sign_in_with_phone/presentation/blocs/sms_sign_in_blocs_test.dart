@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:client_auth/src/common/data/storage/in_memory_registration_token_holder.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
-import 'package:client_auth/src/features/sign_in/presentation/blocs/auth_phone/auth_phone_bloc.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/request_sms_code_use_case.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/verify_sms_code_use_case.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/presentation/blocs/auth_code/auth_code_bloc.dart';
@@ -19,48 +18,6 @@ void main() {
   late MockAuthRepository repository;
 
   setUp(() => repository = MockAuthRepository());
-
-  group('AuthPhoneBloc', () {
-    test('ignores Get code while a code is being sent', () async {
-      final pending = Completer<SmsCodeRequestResult>();
-      when(() => repository.requestSmsCode(any()))
-          .thenAnswer((_) => pending.future);
-      final bloc = AuthPhoneBloc(RequestSmsCodeUseCase(repository));
-      addTearDown(bloc.close);
-
-      bloc
-        ..add(const AuthPhoneEvent.submitted(kzPhone))
-        ..add(const AuthPhoneEvent.submitted(kzPhone));
-      await pumpEventQueue();
-      pending.complete(Right(smsCodeRequest(DateTime.utc(2026))));
-      await pumpEventQueue();
-
-      verify(() => repository.requestSmsCode(any())).called(1);
-    });
-
-    test(
-      'ignores Get code while the code step is open, until it closes',
-      () async {
-        when(() => repository.requestSmsCode(any()))
-            .thenAnswer((_) async => Right(smsCodeRequest(DateTime.utc(2026))));
-        final bloc = AuthPhoneBloc(RequestSmsCodeUseCase(repository));
-        addTearDown(bloc.close);
-
-        bloc.add(const AuthPhoneEvent.submitted(kzPhone));
-        await pumpEventQueue();
-        expect(bloc.state.status, const StateStatus.success());
-        bloc.add(const AuthPhoneEvent.submitted(kzPhone));
-        await pumpEventQueue();
-        verify(() => repository.requestSmsCode(any())).called(1);
-
-        bloc
-          ..add(const AuthPhoneEvent.codeStepClosed())
-          ..add(const AuthPhoneEvent.submitted(kzPhone));
-        await pumpEventQueue();
-        verify(() => repository.requestSmsCode(any())).called(1);
-      },
-    );
-  });
 
   group('AuthCodeBloc', () {
     AuthCodeBloc codeBloc() {

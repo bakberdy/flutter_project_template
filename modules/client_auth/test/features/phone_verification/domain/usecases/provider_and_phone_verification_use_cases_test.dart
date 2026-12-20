@@ -11,6 +11,7 @@ import 'package:client_auth/src/common/domain/failures/phone_already_verified_fa
 import 'package:client_auth/src/common/domain/failures/provider_sign_in_failure.dart';
 import 'package:client_auth/src/features/phone_verification/domain/usecases/request_phone_verification_code_use_case.dart';
 import 'package:client_auth/src/features/phone_verification/domain/usecases/verify_phone_use_case.dart';
+import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/get_auth_providers_use_case.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/sign_in_with_provider_use_case.dart';
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';
@@ -83,19 +84,15 @@ void main() {
       expect(holder.current, token);
     });
 
-    test('reports availability from the provider', () {
+    test('offers the providers that say they are available', () {
       when(() => apple.isAvailable).thenReturn(const Right(true));
+      when(
+        () => google.isAvailable,
+      ).thenReturn(const Left(UnknownFailure(source: 'test')));
 
-      expect(
-        SignInWithProviderUseCase(
-          apple,
-          google,
-          repository,
-          holder,
-          restrictionHolder,
-        ).isAvailable(IdentityProvider.apple),
-        isTrue,
-      );
+      expect(GetAuthProvidersUseCase(apple, google)(), [
+        IdentityProvider.apple,
+      ]);
     });
   });
 

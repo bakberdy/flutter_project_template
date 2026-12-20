@@ -33,12 +33,6 @@ class SignInWithProviderUseCase
   final RegistrationTokenHolder _registrationTokenHolder;
   final AccountRestrictionHolder _restrictionHolder;
 
-  /// Whether [provider]'s button is offered on this platform.
-  bool isAvailable(IdentityProvider provider) => switch (provider) {
-    IdentityProvider.apple => _apple.isAvailable,
-    IdentityProvider.google => _google.isAvailable,
-  }.getOrElse(() => false);
-
   @override
   FutureEither<SignInOutcome> call(IdentityProvider params) async {
     final result = await _exchange(params);

@@ -114,10 +114,8 @@ import 'package:client_auth/src/features/registration/domain/usecases/update_reg
     as _i103;
 import 'package:client_auth/src/features/registration/presentation/blocs/registration/registration_bloc.dart'
     as _i261;
-import 'package:client_auth/src/features/sign_in/presentation/blocs/auth_phone/auth_phone_bloc.dart'
-    as _i983;
-import 'package:client_auth/src/features/sign_in/presentation/blocs/auth_provider/auth_provider_bloc.dart'
-    as _i814;
+import 'package:client_auth/src/features/sign_in/presentation/blocs/sign_in/sign_in_bloc.dart'
+    as _i277;
 import 'package:client_auth/src/features/sign_in_with_phone/domain/sign_in_with_phone_domain.dart'
     as _i431;
 import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/request_sms_code_use_case.dart'
@@ -136,6 +134,8 @@ import 'package:client_auth/src/features/sign_in_with_provider/domain/providers/
     as _i206;
 import 'package:client_auth/src/features/sign_in_with_provider/domain/sign_in_with_provider_domain.dart'
     as _i315;
+import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/get_auth_providers_use_case.dart'
+    as _i669;
 import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/sign_in_with_provider_use_case.dart'
     as _i754;
 import 'package:core/core.dart' as _i494;
@@ -185,9 +185,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
       () => _i352.DismissMaintenanceBannerUseCase(
         gh<_i313.MaintenanceDismissalStore>(),
       ),
-    );
-    gh.factory<_i983.AuthPhoneBloc>(
-      () => _i983.AuthPhoneBloc(gh<_i431.RequestSmsCodeUseCase>()),
     );
     gh.singleton<_i319.AppUpdateDismissalStore>(
       () => _i580.LocalAppUpdateDismissalStore(gh<_i494.LocalStorage>()),
@@ -284,6 +281,12 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i313.MaintenanceDismissalStore>(),
       ),
     );
+    gh.lazySingleton<_i669.GetAuthProvidersUseCase>(
+      () => _i669.GetAuthProvidersUseCase(
+        gh<_i959.AppleIdentityProvider>(),
+        gh<_i206.GoogleIdentityProvider>(),
+      ),
+    );
     gh.lazySingleton<_i65.LoadLegalDocumentTextUseCase>(
       () => _i65.LoadLegalDocumentTextUseCase(
         gh<_i749.LegalDocumentTextRepository>(),
@@ -377,8 +380,12 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         request,
       ),
     );
-    gh.factory<_i814.AuthProviderBloc>(
-      () => _i814.AuthProviderBloc(gh<_i315.SignInWithProviderUseCase>()),
+    gh.factory<_i277.SignInBloc>(
+      () => _i277.SignInBloc(
+        gh<_i315.GetAuthProvidersUseCase>(),
+        gh<_i431.RequestSmsCodeUseCase>(),
+        gh<_i315.SignInWithProviderUseCase>(),
+      ),
     );
   }
 }

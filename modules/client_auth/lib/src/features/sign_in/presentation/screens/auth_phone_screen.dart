@@ -12,8 +12,7 @@ import 'package:client_auth/src/common/presentation/extensions/client_auth_conte
 import 'package:client_auth/src/common/presentation/extensions/sign_in_outcome_navigation_x.dart';
 import 'package:client_auth/src/common/presentation/widgets/auth_country_picker.dart';
 import 'package:client_auth/src/common/presentation/widgets/auth_otp_limit_sheet.dart';
-import 'package:client_auth/src/features/sign_in/presentation/blocs/auth_phone/auth_phone_bloc.dart';
-import 'package:client_auth/src/features/sign_in/presentation/blocs/auth_provider/auth_provider_bloc.dart';
+import 'package:client_auth/src/features/sign_in/presentation/blocs/sign_in/sign_in_bloc.dart';
 import 'package:client_auth/src/features/sign_in/presentation/widgets/auth_hero_animation.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/presentation/sign_in_with_provider_presentation.dart';
 import 'package:core/core.dart';
@@ -32,11 +31,9 @@ class AuthPhoneScreen extends StatefulWidget implements AutoRouteWrapper {
   const AuthPhoneScreen({super.key});
 
   @override
-  Widget wrappedRoute(BuildContext context) => MultiBlocProvider(
-    providers: [
-      BlocProvider(create: (context) => context.di<AuthPhoneBloc>()),
-      BlocProvider(create: (context) => context.di<AuthProviderBloc>()),
-    ],
+  Widget wrappedRoute(BuildContext context) => BlocProvider(
+    create: (context) =>
+        context.di<SignInBloc>()..add(const SignInEvent.started()),
     child: this,
   );
 
@@ -70,10 +67,10 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
   );
 
   void _submit() =>
-      context.read<AuthPhoneBloc>().add(AuthPhoneEvent.submitted(_phone));
+      context.read<SignInBloc>().add(SignInEvent.codeRequested(_phone));
 
   void _edited() =>
-      context.read<AuthPhoneBloc>().add(const AuthPhoneEvent.edited());
+      context.read<SignInBloc>().add(const SignInEvent.phoneEdited());
 
   Future<void> _pickCountry() async {
     final picked = await pickAuthCountry(context, selected: _country);
@@ -82,17 +79,15 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
     _edited();
   }
 
-  void _onProviderChanged(BuildContext context, AuthProviderState state) {
-    switch (state.status) {
+  void _onProviderChanged(BuildContext context, SignInState state) {
+    switch (state.providerStatus) {
       case SuccessStateStatus():
         if (state.outcome case final outcome?) {
           context.routeSignInOutcome(outcome);
           // A new identity moves on to the registration; coming back, the
           // buttons must work again.
           if (outcome is RegistrationRequired) {
-            context.read<AuthProviderBloc>().add(
-              const AuthProviderEvent.followUpClosed(),
-            );
+            context.read<SignInBloc>().add(const SignInEvent.followUpClosed());
           }
         }
       case ErrorStateStatus(:final failure):
@@ -112,18 +107,18 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
 
   Future<void> _onStateChanged(
     BuildContext context,
-    AuthPhoneState state,
+    SignInState state,
   ) async {
-    switch (state.status) {
+    switch (state.codeStatus) {
       case SuccessStateStatus():
         final phone = state.phone;
         final request = state.request;
         if (phone != null && request != null) {
-          final bloc = context.read<AuthPhoneBloc>();
+          final bloc = context.read<SignInBloc>();
           await context.router.push(
             AuthCodeRoute(phone: phone, request: request),
           );
-          if (!bloc.isClosed) bloc.add(const AuthPhoneEvent.codeStepClosed());
+          if (!bloc.isClosed) bloc.add(const SignInEvent.codeStepClosed());
         }
       case ErrorStateStatus(:final failure):
         switch (failure) {
@@ -161,17 +156,16 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
     final close = flowRouter != null && flowRouter.canPop()
         ? () => unawaited(flowRouter.maybePop())
         : null;
-    final providerState = context.watch<AuthProviderBloc>().state;
-    final providerRunning =
-        providerState.status.isLoading || providerState.status.isSuccess;
-    return BlocListener<AuthProviderBloc, AuthProviderState>(
-      listenWhen: (previous, current) => previous.status != current.status,
+    return BlocListener<SignInBloc, SignInState>(
+      listenWhen: (previous, current) =>
+          previous.providerStatus != current.providerStatus,
       listener: _onProviderChanged,
-      child: BlocConsumer<AuthPhoneBloc, AuthPhoneState>(
-        listenWhen: (previous, current) => previous.status != current.status,
+      child: BlocConsumer<SignInBloc, SignInState>(
+        listenWhen: (previous, current) =>
+            previous.codeStatus != current.codeStatus,
         listener: _onStateChanged,
         builder: (context, state) {
-          final invalid = switch (state.status) {
+          final invalid = switch (state.codeStatus) {
             ErrorStateStatus(:final failure) =>
               failure is InvalidPhoneNumberFailure,
             _ => false,
@@ -206,9 +200,7 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
                       ),
                     ),
                     DsFormScope(
-                      onSubmit: state.status.isLoading || providerRunning
-                          ? null
-                          : _submit,
+                      onSubmit: state.getCodeButton.isEnabled ? _submit : null,
                       child: DsPhoneField(
                         label: l10n.authPhoneLabel,
                         country: _country,
@@ -222,18 +214,13 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
                     ),
                     DsButton(
                       label: l10n.authGetCode,
-                      loading: state.status.isLoading,
-                      onPressed: providerRunning ? null : _submit,
+                      loading: state.getCodeButton.isLoading,
+                      onPressed: state.getCodeButton.isEnabled ? _submit : null,
                     ),
                     AuthProviderButtons(
-                      showApple: providerState.appleAvailable,
-                      showGoogle: providerState.googleAvailable,
-                      enabled: !providerRunning && !state.status.isLoading,
-                      onApple: () => context.read<AuthProviderBloc>().add(
-                        const AuthProviderEvent.appleRequested(),
-                      ),
-                      onGoogle: () => context.read<AuthProviderBloc>().add(
-                        const AuthProviderEvent.googleRequested(),
+                      buttons: state.providerButtons,
+                      onPressed: (provider) => context.read<SignInBloc>().add(
+                        SignInEvent.providerRequested(provider),
                       ),
                     ),
                     Center(

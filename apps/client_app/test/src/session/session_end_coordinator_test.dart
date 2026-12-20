@@ -71,9 +71,7 @@ class _MockTokenStorage extends Mock implements TokenStorage {}
 
 class _MockRestrictionHolder extends Mock implements AccountRestrictionHolder {}
 
-class _MockAuthPhoneBloc extends Mock implements AuthPhoneBloc {}
-
-class _MockAuthProviderBloc extends Mock implements AuthProviderBloc {}
+class _MockSignInBloc extends Mock implements SignInBloc {}
 
 class _MockRegistrationBloc extends Mock implements RegistrationBloc {}
 
@@ -147,18 +145,11 @@ void main() {
         orElse: () => null,
       ),
     );
-    final authPhoneBloc = _MockAuthPhoneBloc();
-    when(() => authPhoneBloc.state).thenReturn(const AuthPhoneState());
-    when(() => authPhoneBloc.stream).thenAnswer((_) => const Stream.empty());
-    when(authPhoneBloc.close).thenAnswer((_) async {});
-    GetIt.instance.registerSingleton<AuthPhoneBloc>(authPhoneBloc);
-    final authProviderBloc = _MockAuthProviderBloc();
-    when(() => authProviderBloc.state).thenReturn(
-      const AuthProviderState(appleAvailable: false, googleAvailable: false),
-    );
-    when(() => authProviderBloc.stream).thenAnswer((_) => const Stream.empty());
-    when(authProviderBloc.close).thenAnswer((_) async {});
-    GetIt.instance.registerSingleton<AuthProviderBloc>(authProviderBloc);
+    final signInBloc = _MockSignInBloc();
+    when(() => signInBloc.state).thenReturn(const SignInState());
+    when(() => signInBloc.stream).thenAnswer((_) => const Stream.empty());
+    when(signInBloc.close).thenAnswer((_) async {});
+    GetIt.instance.registerSingleton<SignInBloc>(signInBloc);
     // The registration after a number with no account: loaded, on its first
     // step.
     final registrationBloc = _MockRegistrationBloc();

@@ -6,13 +6,13 @@ import 'package:client_auth/src/common/domain/entities/phone_number.dart';
 import 'package:client_auth/src/common/domain/entities/sms_code_request.dart';
 import 'package:client_auth/src/common/domain/entities/verify_sms_code_params.dart';
 import 'package:client_auth/src/common/domain/repositories/auth_repository.dart';
-import 'package:client_auth/src/features/sign_in/presentation/blocs/auth_phone/auth_phone_bloc.dart';
-import 'package:client_auth/src/features/sign_in/presentation/blocs/auth_provider/auth_provider_bloc.dart';
+import 'package:client_auth/src/features/sign_in/presentation/blocs/sign_in/sign_in_bloc.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/request_sms_code_use_case.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/verify_sms_code_use_case.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/presentation/blocs/auth_code/auth_code_bloc.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/providers/apple_identity_provider.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/providers/google_identity_provider.dart';
+import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/get_auth_providers_use_case.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/sign_in_with_provider_use_case.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
@@ -97,9 +97,10 @@ class AuthHarness {
       restrictionHolder,
     );
     GetIt.instance
-      ..registerFactory<AuthPhoneBloc>(() => AuthPhoneBloc(requestSmsCode))
-      ..registerFactory<AuthProviderBloc>(
-        () => AuthProviderBloc(
+      ..registerFactory<SignInBloc>(
+        () => SignInBloc(
+          GetAuthProvidersUseCase(apple, google),
+          requestSmsCode,
           SignInWithProviderUseCase(
             apple,
             google,
