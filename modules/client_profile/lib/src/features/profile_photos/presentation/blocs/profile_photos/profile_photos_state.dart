@@ -1,27 +1,13 @@
 part of 'profile_photos_bloc.dart';
 
-/// What a photo action ended with; the screen shows it once.
-@freezed
-sealed class PhotoOutcome with _$PhotoOutcome {
-  /// A new photo is attached ("Photo updated").
-  const factory PhotoOutcome.updated() = PhotoUpdated;
-
-  /// The photo was removed ("Photo removed").
-  const factory PhotoOutcome.removed() = PhotoRemoved;
-
-  /// Access to the library or the camera is denied (full-screen state with
-  /// "Open settings").
-  const factory PhotoOutcome.accessDenied() = PhotoAccessDenied;
-
-  /// The action failed; the previous photo stays.
-  const factory PhotoOutcome.failed(Failure failure) = PhotoFailed;
-}
-
 @freezed
 sealed class ProfilePhotosState with _$ProfilePhotosState {
   const factory ProfilePhotosState({
-    /// The photo is being uploaded; the change button shows its loading state.
-    @Default(false) bool uploading,
+    /// "Change photo": loading while the photo is picked and uploaded.
+    @Default(ButtonStatus.enabled) ButtonStatus changeButton,
+
+    /// "Remove photo": loading while the removal runs.
+    @Default(ButtonStatus.enabled) ButtonStatus removeButton,
 
     /// Share (0..1) of the bytes sent, null before the first byte.
     double? progress,

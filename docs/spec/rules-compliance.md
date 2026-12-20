@@ -24,7 +24,7 @@ Line numbers below refer to the audited revision.
 | WP0 | Done |
 | WP1 | Done, except `--depends-on` (dropped, see WP1) |
 | WP2 | Done: every module is split into one-job features (D1 and D2 included) |
-| WP3 | Both Cubits are Blocs; `ThemeBloc`, `LocaleBloc`, `OwnProfileBloc`, `UserProfileBloc`, `SettingsBloc`, `AppUpdateBloc`, `MaintenanceBloc`, `DeleteAccountBloc`, `DataExportBloc`, `ProfileEditorBloc` and the legal document Blocs done; the rest is open |
+| WP3 | Both Cubits are Blocs; `ThemeBloc`, `LocaleBloc`, `OwnProfileBloc`, `UserProfileBloc`, `SettingsBloc`, `AppUpdateBloc`, `MaintenanceBloc`, `DeleteAccountBloc`, `DataExportBloc`, `ProfileEditorBloc`, `ProfilePhotosBloc` and the legal document Blocs done; the rest is open |
 | WP4 to WP8 | Open |
 
 ## Decisions
@@ -221,7 +221,7 @@ Per Bloc (paths shortened to module/feature):
 | `UserBloc` | Done per D1: the user lives in `CurrentUserHolder` (`current_user/domain/contracts`, in memory in `data/storage`); `RefreshCurrentUserUseCase` owns the load, its timeout, cancellation and dropping a stale answer; `WatchCurrentUserUseCase` and `ClearCurrentUserUseCase` read and forget it; `CurrentUserBloc` is created per widget and only follows the holder. The shell screens still share the one `CurrentUserBloc` that `SessionScope` provides. |
 | `UserProfileBloc` | Done: `GetAppBuildDetailsUseCase` (profile_tab domain) returns the app info and whether its details are shown |
 | `ProfileEditorBloc` | Done: `UpdateProfileDraftUseCase(saved, draft, name)` returns the draft and whether it is dirty (moves the `dirty` getter and the screen's rule); `saveButton` (enabled while dirty) and `retryButton`; one screen `status`. Open: a `FieldState` for the name (WP4, with the form) |
-| `ProfilePhotosBloc` | `ChangePhotoUseCase` and `RemovePhotoUseCase` return a `PhotoOutcome` (L62-73, L83); `ButtonStatus changeButton`, `removeButton`; `StateStatus` |
+| `ProfilePhotosBloc` | Done: `PhotoOutcome` is a domain entity that knows whether the avatar stays hidden; `ChangePhotoUseCase` returns it (a cancelled picker is `unchanged`, denied access is `accessDenied`); `changeButton` and `removeButton` replace `uploading`, one action at a time. `RemovePhotoUseCase` keeps `Unit`. No screen `StateStatus`: it is a host widget, not a screen |
 | `SessionsBloc` | `RevokeSessionUseCase` returns the remaining list and whether this device was signed out; `RevokeOtherSessionsUseCase` reloads after a partial failure itself (removes the second call at L105); `GetSessionsUseCase` returns `{current, others}`; remove the `others` and `busy` getters; one `ButtonStatus` per row and `revokeOthersButton` |
 | `CoreNavigationBloc` | Done per D2: `NavigationController` (`navigation/domain/contracts`) passes `NavigationCommand`s (paths, pop, authenticated, logged out, refresh user) to the app's `NavigationListener`. The route-object commands, the stack copy and the deep-link command had no caller in the app and are gone. |
 

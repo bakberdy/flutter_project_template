@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:client_profile/src/common/presentation/models/own_profile_photos.dart';
+import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
@@ -58,7 +59,7 @@ class _ProfilePhotosHostView extends StatelessWidget {
   Future<void> _onTap(BuildContext context) async {
     final bloc = context.read<ProfilePhotosBloc>();
     // One action at a time.
-    if (bloc.state.uploading) return;
+    if (!bloc.state.changeButton.isEnabled) return;
     final action = await PhotoActionSheet.show(
       context,
       hasPhoto: !bloc.state.hidden && hasPhoto(),
@@ -103,6 +104,7 @@ class _ProfilePhotosHostView extends StatelessWidget {
           message: _failureText(context, failure),
           tone: DsSnackbarTone.error,
         );
+      case PhotoUnchanged():
       case null:
         break;
     }
@@ -126,7 +128,7 @@ class _ProfilePhotosHostView extends StatelessWidget {
         return builder(
           context,
           OwnProfilePhotos(
-            uploading: state.uploading,
+            uploading: state.changeButton.isLoading,
             uploadProgress: state.progress,
             hideAvatar: state.hidden,
             onChangeTap: () => unawaited(_onTap(context)),

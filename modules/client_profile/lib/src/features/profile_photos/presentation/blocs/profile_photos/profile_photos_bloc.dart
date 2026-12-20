@@ -1,5 +1,5 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
-import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
+import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/change_photo_use_case.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/open_app_settings_use_case.dart';
@@ -23,7 +23,7 @@ class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
     on<_ChangeRequested>(_onChange, transformer: droppable());
     // Progress arrives while the change runs: its own, concurrent handler.
     on<_Progressed>((event, emit) {
-      if (state.uploading) {
+      if (state.changeButton.isLoading) {
         emit(state.copyWith(progress: event.progress));
       }
     });
@@ -36,15 +36,26 @@ class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
   final OpenAppSettingsUseCase _openSettings;
 
   ProfilePhotosState _withOutcome(
-    ProfilePhotosState base,
-    PhotoOutcome outcome,
-  ) => base.copyWith(outcome: outcome, outcomeSerial: base.outcomeSerial + 1);
+    PhotoOutcome outcome, {
+    required bool hiddenBefore,
+  }) => state.copyWith(
+    hidden: outcome.hidesPhoto(before: hiddenBefore),
+    outcome: outcome,
+    outcomeSerial: state.outcomeSerial + 1,
+  );
 
   Future<void> _onChange(
     _ChangeRequested event,
     Emitter<ProfilePhotosState> emit,
   ) async {
-    emit(state.copyWith(uploading: true, progress: null));
+    // One action at a time: Remove waits.
+    emit(
+      state.copyWith(
+        changeButton: ButtonStatus.loading,
+        removeButton: ButtonStatus.disabled,
+        progress: null,
+      ),
+    );
     final result = await _change(
       ChangePhotoParams(
         source: event.source,
@@ -54,23 +65,15 @@ class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
         },
       ),
     );
-    final idle = state.copyWith(uploading: false, progress: null);
-    result.fold(
-      (failure) => emit(
-        _withOutcome(
-          idle,
-          failure is PhotoAccessDeniedFailure
-              ? const PhotoOutcome.accessDenied()
-              : PhotoOutcome.failed(failure),
-        ),
-      ),
-      (outcome) => emit(
-        outcome == PhotoChangeOutcome.changed
-            ? _withOutcome(
-                idle.copyWith(hidden: false),
-                const PhotoOutcome.updated(),
-              )
-            : idle,
+    final outcome = result.fold(PhotoOutcome.failed, (outcome) => outcome);
+    emit(
+      _withOutcome(
+        outcome,
+        hiddenBefore: state.hidden,
+      ).copyWith(
+        changeButton: ButtonStatus.enabled,
+        removeButton: ButtonStatus.enabled,
+        progress: null,
       ),
     );
   }
@@ -79,18 +82,27 @@ class ProfilePhotosBloc extends Bloc<ProfilePhotosEvent, ProfilePhotosState> {
     _RemoveRequested event,
     Emitter<ProfilePhotosState> emit,
   ) async {
+    final hiddenBefore = state.hidden;
     // The photo goes at once; a failure brings it back.
-    emit(state.copyWith(hidden: true));
-    final result = await _remove(const NoParams());
-    result.fold(
-      (failure) => emit(
-        _withOutcome(
-          state.copyWith(hidden: false),
-          PhotoOutcome.failed(failure),
-        ),
+    emit(
+      state.copyWith(
+        hidden: true,
+        removeButton: ButtonStatus.loading,
+        changeButton: ButtonStatus.disabled,
       ),
-      (_) => emit(
-        _withOutcome(state, const PhotoOutcome.removed()),
+    );
+    final result = await _remove(const NoParams());
+    final outcome = result.fold(
+      PhotoOutcome.failed,
+      (_) => const PhotoOutcome.removed(),
+    );
+    emit(
+      _withOutcome(
+        outcome,
+        hiddenBefore: hiddenBefore,
+      ).copyWith(
+        removeButton: ButtonStatus.enabled,
+        changeButton: ButtonStatus.enabled,
       ),
     );
   }

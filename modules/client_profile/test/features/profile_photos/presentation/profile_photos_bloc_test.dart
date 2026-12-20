@@ -1,4 +1,4 @@
-import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
+import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/change_photo_use_case.dart';
@@ -56,7 +56,7 @@ void main() {
             invocation.positionalArguments.first as ChangePhotoParams;
         params.onProgress(0.5);
         await Future<void>.delayed(const Duration(milliseconds: 10));
-        return const Right(PhotoChangeOutcome.changed);
+        return const Right(PhotoOutcome.updated());
       });
       final states = <ProfilePhotosState>[];
       bloc.stream.listen(states.add);
@@ -64,9 +64,11 @@ void main() {
       changeRequested();
       await Future<void>.delayed(const Duration(milliseconds: 40));
 
-      expect(states.first.uploading, isTrue);
+      expect(states.first.changeButton, ButtonStatus.loading);
+      expect(states.first.removeButton, ButtonStatus.disabled);
       expect(states.any((s) => s.progress == 0.5), isTrue);
-      expect(bloc.state.uploading, isFalse);
+      expect(bloc.state.changeButton, ButtonStatus.enabled);
+      expect(bloc.state.removeButton, ButtonStatus.enabled);
       expect(bloc.state.progress, isNull);
       expect(bloc.state.outcome, const PhotoOutcome.updated());
     },
@@ -74,7 +76,7 @@ void main() {
 
   test('the camera is asked for when the user chose it', () async {
     when(() => change(any())).thenAnswer(
-      (_) async => const Right(PhotoChangeOutcome.cancelled),
+      (_) async => const Right(PhotoOutcome.unchanged()),
     );
 
     changeRequested(source: PhotoSource.camera);
@@ -85,16 +87,17 @@ void main() {
     expect(params.source, PhotoSource.camera);
   });
 
-  test('cancelling the picker leaves no message', () async {
+  test('cancelling the picker changes nothing', () async {
     when(() => change(any())).thenAnswer(
-      (_) async => const Right(PhotoChangeOutcome.cancelled),
+      (_) async => const Right(PhotoOutcome.unchanged()),
     );
 
     changeRequested();
     await settle();
 
-    expect(bloc.state.uploading, isFalse);
-    expect(bloc.state.outcome, isNull);
+    expect(bloc.state.changeButton, ButtonStatus.enabled);
+    expect(bloc.state.outcome, const PhotoOutcome.unchanged());
+    expect(bloc.state.hidden, isFalse);
   });
 
   test('a failure keeps the reason; denied access has its own state', () async {
@@ -107,7 +110,7 @@ void main() {
     final first = bloc.state.outcomeSerial;
 
     when(() => change(any())).thenAnswer(
-      (_) async => const Left(PhotoAccessDeniedFailure(source: 't')),
+      (_) async => const Right(PhotoOutcome.accessDenied()),
     );
     changeRequested();
     await settle();
@@ -118,7 +121,7 @@ void main() {
   test('a second tap while an upload runs is dropped', () async {
     when(() => change(any())).thenAnswer((_) async {
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      return const Right(PhotoChangeOutcome.changed);
+      return const Right(PhotoOutcome.updated());
     });
 
     changeRequested();
@@ -136,6 +139,7 @@ void main() {
 
     expect(bloc.state.hidden, isTrue);
     expect(bloc.state.outcome, const PhotoOutcome.removed());
+    expect(bloc.state.removeButton, ButtonStatus.enabled);
   });
 
   test('a failed removal brings the photo back', () async {

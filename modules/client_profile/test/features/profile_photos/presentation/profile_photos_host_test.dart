@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
 import 'package:client_profile/src/common/presentation/models/own_profile_photos.dart';
+import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/widgets/profile_photos_host.dart';
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -159,7 +161,7 @@ void main() {
     await emit(
       tester,
       const ProfilePhotosState(
-        uploading: true,
+        changeButton: ButtonStatus.loading,
         progress: 0.4,
         hidden: true,
       ),
@@ -172,7 +174,10 @@ void main() {
 
   testWidgets('no tap while an upload runs', (tester) async {
     when(() => bloc.state).thenReturn(
-      const ProfilePhotosState(uploading: true, progress: 0.1),
+      const ProfilePhotosState(
+        changeButton: ButtonStatus.loading,
+        progress: 0.1,
+      ),
     );
     await pump(tester);
 
