@@ -70,7 +70,15 @@ tests on it.
 - `validation/check_hardcoded_ui_strings.dart` rejects user-facing string
   literals in UI code.
 - `validation/check_design_tokens.dart` rejects colour literals and theme
-  lookups outside the design system tokens and theme.
+  lookups outside the design system tokens and theme. It scans the `lib/` of
+  every workspace package, outside comments (`--root <package>` or
+  `--dependencies-of <package>` narrows it), for `Color(` with a literal
+  argument and `Color.from…(` (allowed only in `foundation/tokens/`),
+  `Colors.` (only in `foundation/tokens/` and `foundation/theme/`),
+  `Theme.of(` and `Theme.maybeOf(` (only in `foundation/theme/` and
+  `foundation/extensions/build_context_ds_x.dart`), `Icons.` (anywhere) and
+  `fromSeed` (nowhere). It skips `lib/gen/` and generated files, and a line
+  marked `// design-tokens: allow` with a reason.
 - `validation/check_leftovers.dart` fails when a tracked file is an API
   description or a generated API client: an OpenAPI or Swagger file or folder,
   a `swagger_parser` file or dependency, or a Dart file generated from a

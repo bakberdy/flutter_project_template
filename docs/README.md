@@ -48,20 +48,12 @@ app under your own brand. [`AGENTS.md`](../AGENTS.md) holds the working rules.
 
 ## Module dependency rules
 
-Local module dependency rules are configured in the repository-root
-`architecture.yaml`.
-
-- Business modules may depend only on `core`, `design_system`, `shared` and
-  `brand`.
-- Feature-to-feature dependencies are forbidden.
-- `core` and `design_system` do not depend on local modules.
-- `shared` may depend only on `core`, `design_system` and `brand`.
-- Applications compose business modules through their public APIs.
-
+The rules live in [`AGENTS.md`](../AGENTS.md#dependencies) ("Dependencies" and
+"Features inside a module"). `architecture.yaml` at the repository root
+configures them, and the lints in
+[`packages/project_lints`](../packages/project_lints/README.md) enforce them.
 The analyzer checks `dependencies`, `dev_dependencies`, and
-`dependency_overrides`. Packages not listed under `architecture.yaml.modules`
-are treated as external dependencies.
-
-When adding a business module, use the generator
-(`dart run tool/generation/create_feature_module.dart <module_name>`); it
-registers the module in the workspace and in `architecture.yaml`.
+`dependency_overrides`; packages not listed under `architecture.yaml.modules`
+are treated as external dependencies. The module generator
+(`dart run tool/generation/create_feature_module.dart <module_name>`) registers
+a new module in the workspace and in `architecture.yaml`.
