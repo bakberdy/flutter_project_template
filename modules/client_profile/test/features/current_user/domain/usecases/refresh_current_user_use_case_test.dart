@@ -143,7 +143,13 @@ void main() {
     loads.single.complete(Right(_user));
     await done;
 
-    expect(holder.state, const CurrentUserState(status: StateStatus.success()));
+    expect(
+      holder.state,
+      const CurrentUserState(
+        status: StateStatus.success(),
+        lastSettledWasGuest: true,
+      ),
+    );
   });
 }
 

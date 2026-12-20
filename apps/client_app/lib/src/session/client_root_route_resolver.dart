@@ -10,7 +10,8 @@ import 'package:shared/shared.dart';
 ///
 /// A guest (a confirmed empty session) lands on the main shell. A failed
 /// session without a user keeps the splash, and so does a loading one, unless
-/// the last settled state was a confirmed guest ([lastSettledWasGuest]): then
+/// the last settled state was a confirmed guest
+/// (`CurrentUserState.lastSettledWasGuest`): then
 /// the shell stays, with its selected tab, while the session reloads (after a
 /// sign-in, for example).
 ///
@@ -19,9 +20,8 @@ import 'package:shared/shared.dart';
 /// deletion sees the notice, a route of the root router
 /// (`ClientProfilePaths.deletionNotice`), not part of this stack.
 List<PageRouteInfo<dynamic>> clientRoutesForUserState(
-  CurrentUserState state, {
-  bool lastSettledWasGuest = false,
-}) {
+  CurrentUserState state,
+) {
   final user = state.user;
   if (user != null) {
     return [
@@ -37,7 +37,7 @@ List<PageRouteInfo<dynamic>> clientRoutesForUserState(
     ];
   }
 
-  if (state.status.isLoading && lastSettledWasGuest) {
+  if (state.status.isLoading && state.lastSettledWasGuest) {
     return const [MainNavigationRoute()];
   }
 

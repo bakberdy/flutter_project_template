@@ -13,8 +13,7 @@ List<String> _names(
   bool lastSettledWasGuest = false,
 }) => [
   for (final PageRouteInfo<dynamic> route in clientRoutesForUserState(
-    state,
-    lastSettledWasGuest: lastSettledWasGuest,
+    state.copyWith(lastSettledWasGuest: lastSettledWasGuest),
   ))
     route.routeName,
 ];

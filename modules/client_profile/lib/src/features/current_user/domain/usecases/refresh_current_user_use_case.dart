@@ -33,7 +33,7 @@ class RefreshCurrentUserUseCase {
     _cancelToken?.cancel();
     final cancelToken = _cancelToken = ApiCancelToken();
     final generation = ++_generation;
-    _holder.hold(_holder.state.copyWith(status: const StateStatus.loading()));
+    _holder.hold(_holder.state.loading());
     final running = _load(cancelToken, generation);
     _running = running;
     return running.whenComplete(() {
@@ -90,9 +90,8 @@ class RefreshCurrentUserUseCase {
     final state = _holder.state;
     _holder.hold(
       result.fold(
-        (failure) => state.copyWith(status: StateStatus.error(failure)),
-        (user) =>
-            state.copyWith(user: user, status: const StateStatus.success()),
+        state.failed,
+        state.loaded,
       ),
     );
   }

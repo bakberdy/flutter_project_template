@@ -31,7 +31,8 @@ enum OtpLimitLayout {
 /// copy is the screen's (decision O1).
 ///
 /// Announcements: [timer] is not a live region (it changes every second);
-/// when [retryButton] turns enabled the dialog announces the new [timer] text once.
+/// when [retryButton] turns enabled the dialog announces the new [timer]
+/// text once.
 /// The `content` layout asserts that no title or action is passed (the
 /// dialog gives them). Without a width bound it takes the Figma 392.
 class OtpLimitDialog extends StatefulWidget {

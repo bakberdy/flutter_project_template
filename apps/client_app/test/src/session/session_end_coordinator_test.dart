@@ -87,7 +87,8 @@ CurrentUserState _signedInAs(String id) => CurrentUserState(
 );
 
 final _signedIn = _signedInAs('user-1');
-final _otherUser = _signedInAs('user-2');
+// What the current-user use cases hold when user-2 replaces user-1.
+final _otherUser = _signedIn.loaded(_signedInAs('user-2').user);
 
 void main() {
   usePackageAssets();

@@ -15,7 +15,13 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CurrentUserState {
 
- User? get user; StateStatus get status;
+ User? get user; StateStatus get status;/// Whether the last load that ended found a guest. A reload then keeps
+/// the guest's screens; a first load or a load after an error does not.
+ bool get lastSettledWasGuest;/// Counts the times one user was replaced by another directly, so that
+/// nothing of the previous account stays mounted.
+ int get accountChanges;/// The failure of the last load while no later load succeeded; it stays
+/// on screen while a retry runs.
+ Failure? get lastFailure;
 /// Create a copy of CurrentUserState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +33,20 @@ $CurrentUserStateCopyWith<CurrentUserState> get copyWith => _$CurrentUserStateCo
 @override
 bool operator ==(Object other) {
   final _this = this as CurrentUserState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CurrentUserState&&(identical(other.user, _this.user) || other.user == _this.user)&&(identical(other.status, _this.status) || other.status == _this.status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CurrentUserState&&(identical(other.user, _this.user) || other.user == _this.user)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.lastSettledWasGuest, _this.lastSettledWasGuest) || other.lastSettledWasGuest == _this.lastSettledWasGuest)&&(identical(other.accountChanges, _this.accountChanges) || other.accountChanges == _this.accountChanges)&&(identical(other.lastFailure, _this.lastFailure) || other.lastFailure == _this.lastFailure));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CurrentUserState;
-  return Object.hash(runtimeType,_this.user,_this.status);
+  return Object.hash(runtimeType,_this.user,_this.status,_this.lastSettledWasGuest,_this.accountChanges,_this.lastFailure);
 }
 
 @override
 String toString() {
   final _this = this as CurrentUserState;
-  return 'CurrentUserState(user: ${_this.user}, status: ${_this.status})';
+  return 'CurrentUserState(user: ${_this.user}, status: ${_this.status}, lastSettledWasGuest: ${_this.lastSettledWasGuest}, accountChanges: ${_this.accountChanges}, lastFailure: ${_this.lastFailure})';
 }
 
 
@@ -51,7 +57,7 @@ abstract mixin class $CurrentUserStateCopyWith<$Res>  {
   factory $CurrentUserStateCopyWith(CurrentUserState value, $Res Function(CurrentUserState) _then) = _$CurrentUserStateCopyWithImpl;
 @useResult
 $Res call({
- User? user, StateStatus status
+ User? user, StateStatus status, bool lastSettledWasGuest, int accountChanges, Failure? lastFailure
 });
 
 
@@ -68,11 +74,14 @@ class _$CurrentUserStateCopyWithImpl<$Res>
 
 /// Create a copy of CurrentUserState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? user = freezed,Object? status = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? user = freezed,Object? status = null,Object? lastSettledWasGuest = null,Object? accountChanges = null,Object? lastFailure = freezed,}) {
   return _then(CurrentUserState(
 user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as User?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as StateStatus,
+as StateStatus,lastSettledWasGuest: null == lastSettledWasGuest ? _self.lastSettledWasGuest : lastSettledWasGuest // ignore: cast_nullable_to_non_nullable
+as bool,accountChanges: null == accountChanges ? _self.accountChanges : accountChanges // ignore: cast_nullable_to_non_nullable
+as int,lastFailure: freezed == lastFailure ? _self.lastFailure : lastFailure // ignore: cast_nullable_to_non_nullable
+as Failure?,
   ));
 }
 /// Create a copy of CurrentUserState
@@ -93,11 +102,20 @@ $StateStatusCopyWith<$Res> get status {
 
 
 class _CurrentUserState extends CurrentUserState {
-  const _CurrentUserState({this.user, this.status = const StateStatus.initial()}): super._();
+  const _CurrentUserState({this.user, this.status = const StateStatus.initial(), this.lastSettledWasGuest = false, this.accountChanges = 0, this.lastFailure}): super._();
   
 
 @override final  User? user;
 @override@JsonKey() final  StateStatus status;
+/// Whether the last load that ended found a guest. A reload then keeps
+/// the guest's screens; a first load or a load after an error does not.
+@override@JsonKey() final  bool lastSettledWasGuest;
+/// Counts the times one user was replaced by another directly, so that
+/// nothing of the previous account stays mounted.
+@override@JsonKey() final  int accountChanges;
+/// The failure of the last load while no later load succeeded; it stays
+/// on screen while a retry runs.
+@override final  Failure? lastFailure;
 
 /// Create a copy of CurrentUserState
 /// with the given fields replaced by the non-null parameter values.
@@ -109,18 +127,18 @@ _$CurrentUserStateCopyWith<_CurrentUserState> get copyWith => __$CurrentUserStat
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CurrentUserState&&(identical(other.user, user) || other.user == user)&&(identical(other.status, status) || other.status == status));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CurrentUserState&&(identical(other.user, user) || other.user == user)&&(identical(other.status, status) || other.status == status)&&(identical(other.lastSettledWasGuest, lastSettledWasGuest) || other.lastSettledWasGuest == lastSettledWasGuest)&&(identical(other.accountChanges, accountChanges) || other.accountChanges == accountChanges)&&(identical(other.lastFailure, lastFailure) || other.lastFailure == lastFailure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,user,status);
+    return Object.hash(runtimeType,user,status,lastSettledWasGuest,accountChanges,lastFailure);
 }
 
 @override
 String toString() {
-    return 'CurrentUserState(user: $user, status: $status)';
+    return 'CurrentUserState(user: $user, status: $status, lastSettledWasGuest: $lastSettledWasGuest, accountChanges: $accountChanges, lastFailure: $lastFailure)';
 }
 
 
@@ -131,7 +149,7 @@ abstract mixin class _$CurrentUserStateCopyWith<$Res> implements $CurrentUserSta
   factory _$CurrentUserStateCopyWith(_CurrentUserState value, $Res Function(_CurrentUserState) _then) = __$CurrentUserStateCopyWithImpl;
 @override @useResult
 $Res call({
- User? user, StateStatus status
+ User? user, StateStatus status, bool lastSettledWasGuest, int accountChanges, Failure? lastFailure
 });
 
 
@@ -148,11 +166,14 @@ class __$CurrentUserStateCopyWithImpl<$Res>
 
 /// Create a copy of CurrentUserState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? user = freezed,Object? status = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? user = freezed,Object? status = null,Object? lastSettledWasGuest = null,Object? accountChanges = null,Object? lastFailure = freezed,}) {
   return _then(_CurrentUserState(
 user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as User?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as StateStatus,
+as StateStatus,lastSettledWasGuest: null == lastSettledWasGuest ? _self.lastSettledWasGuest : lastSettledWasGuest // ignore: cast_nullable_to_non_nullable
+as bool,accountChanges: null == accountChanges ? _self.accountChanges : accountChanges // ignore: cast_nullable_to_non_nullable
+as int,lastFailure: freezed == lastFailure ? _self.lastFailure : lastFailure // ignore: cast_nullable_to_non_nullable
+as Failure?,
   ));
 }
 
