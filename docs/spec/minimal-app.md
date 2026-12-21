@@ -75,8 +75,10 @@ revision. Each was decided as below.
 
 ## Work packages
 
-The order matters: WP1 writes the rules the others follow, WP2 renames what
-WP3 to WP6 edit, and WP5 needs the use cases of WP3 and WP4.
+The order is WP0, WP1, WP3, WP4, WP2, then WP5 to WP10: pending intent
+first, then the coordinators and the renames. WP5 needs the use cases of WP3
+and WP4. WP3 and WP4 use the new names for what they touch, and WP2 renames
+the rest.
 
 Each work package is its own branch and pull request, checked and merged
 before the next one starts.
@@ -271,6 +273,10 @@ has no parameter of a class type with behaviour.
 
 ### WP6: Current user access and phone verification
 
+- **`User`, `UserStatus` and `AccountRestriction`** move from `shared`
+  `auth/domain/entities/` to `shared` `common/domain/entities/`: `current_user`,
+  `auth` and `pending_intent` all need them, and a feature of `shared` imports
+  no other (S5).
 - **`current_user` moves to `shared`** (S9): the repository, the use cases,
   the remote data source interface with its model, and the Bloc, renamed
   `UserBloc`. `shared` gets its first remote data source, so it needs a
