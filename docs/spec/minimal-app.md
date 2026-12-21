@@ -93,6 +93,60 @@ before the next one starts.
 
 **Done when:** the results are recorded.
 
+#### Results
+
+Base: `claude/loving-cori-dql060` at `5c63684`, Flutter 3.50.0 (Dart 3.14.0),
+Linux x64, run as root. Result: **no check fails.** Every failure list below
+is empty.
+
+**Install the SDK (51 s; `fvm` is not available).**
+
+```sh
+git clone --depth 1 -b 3.50.0 https://github.com/flutter/flutter.git ~/flutter
+export PATH="$HOME/flutter/bin:$PATH"
+flutter --version                 # downloads the Dart SDK and builds the tool
+flutter pub get                   # 34 s
+(cd packages/project_lints && dart pub get)
+```
+
+- The `project_lints` step is required: the package is resolved outside the
+  workspace (see its README). Without it `dart analyze` reports 440 issues, 347
+  of them errors in `packages/project_lints` (`uri_does_not_exist`,
+  `undefined_class`); with it, 20 infos and no error.
+- The Flutter tool warns about running as root; the warning is harmless.
+- `make check` calls `fvm`. Without it run `make DART=dart FLUTTER=flutter
+  check`; CI does the same. `run_all_tests.sh` uses `flutter` and `dart` from
+  the PATH by itself.
+
+| Check | Command | Result | Time |
+| --- | --- | --- | --- |
+| Analyze | `dart analyze` | Pass: exit 0, 20 infos, no error or warning | 1 m 49 s |
+| Validators | `make DART=dart FLUTTER=flutter check` | Pass | 6 s |
+| Leftovers | `dart run tool/validation/check_leftovers.dart` | Pass | 1 s |
+| All package tests | `./tool/scripts/run_all_tests.sh` | Pass: all 11 suites | 10 m 43 s |
+| Repository tools | `dart test test/tool` | Pass: 167 tests | 4 m 44 s |
+
+- The full test run took **10 m 43 s** wall clock (19 m user time). `dart test
+  test/tool` ran at the same time and so took longer than it would alone, and
+  the generated-module pipeline test dominates it.
+- The 11 suites: `apps/client_app`, `apps/widgetbook`, `modules/client_auth`,
+  `client_notifications`, `client_preferences`, `client_profile`, `core`,
+  `design_system`, `shared`, `config/brand` and `packages/project_lints`.
+
+**Analyzer infos on the base (none fails the check).** The "Work package"
+column is a suggestion: the package that rewrites the file can clear the info.
+
+| Infos | Where | Rule | Work package |
+| --- | --- | --- | --- |
+| 5 | `modules/shared` (`entities/user_status.dart`, `entities/account_restriction.dart`, `contracts/phone_verification_gate.dart`, `contracts/registration_token_holder.dart`, `widgets/screen_return_listener.dart`) | `lines_longer_than_80_chars` | WP2 or WP3, whichever rewrites the file |
+| 8 | `packages/client_test_support/lib/src/core/sample/sample_world.dart` | `prefer_initializing_formals` | Whichever package rewrites `SampleWorld` |
+| 1 | `apps/client_app/test/ios/ios_permission_texts_test.dart` | `lines_longer_than_80_chars` | None; leave |
+| 1 | `apps/client_app/test/di/connect_backend_example_test.dart` | `cascade_invocations` | None; leave |
+| 5 | `tool/validation/check_brand.dart` | `unreachable_from_main`, `prefer_constructors_over_static_methods`, `prefer_foreach` | WP1 if it edits the validator, else none |
+
+Not run: golden updates (Linux compares goldens, so the goldens passed as
+committed), release and device builds, `build_runner` and `gen-l10n`.
+
 ### WP1: Rules and checks
 
 - **`AGENTS.md`:**
