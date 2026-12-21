@@ -8,7 +8,7 @@ import 'package:client_auth/src/common/domain/failures/otp_limit_failure.dart';
 import 'package:client_auth/src/common/presentation/extensions/auth_failure_text_x.dart';
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
 import 'package:client_auth/src/common/presentation/extensions/phone_verification_finish_x.dart';
-import 'package:client_auth/src/common/presentation/widgets/auth_bottom_action.dart';
+import 'package:client_auth/src/common/presentation/widgets/auth_action_scaffold.dart';
 import 'package:client_auth/src/common/presentation/widgets/auth_country_picker.dart';
 import 'package:client_auth/src/common/presentation/widgets/auth_otp_limit_sheet.dart';
 import 'package:client_auth/src/features/phone_verification/presentation/blocs/phone_verification_phone/phone_verification_phone_bloc.dart';
@@ -122,65 +122,53 @@ class _PhoneVerificationPhoneScreenState
       listenWhen: (previous, current) => previous.status != current.status,
       listener: _onStateChanged,
       builder: (context, state) {
-        return Scaffold(
+        return AuthActionScaffold(
           appBar: DsAppBar(
             title: l10n.phoneVerificationTitle,
             showBack: true,
             onBack: () => context.finishPhoneVerification(verified: false),
           ),
-          // The button sits in the bottom bar, so a Snackbar about it floats
-          // above it instead of hiding the button the person taps to retry.
-          bottomNavigationBar: AuthBottomAction(
-            child: DsButton(
-              label: l10n.authGetCode,
-              loading: state.getCodeButton.isLoading,
-              onPressed: state.getCodeButton.isEnabled ? _submit : null,
-            ),
+          action: DsButton(
+            label: l10n.authGetCode,
+            loading: state.getCodeButton.isLoading,
+            onPressed: state.getCodeButton.isEnabled ? _submit : null,
           ),
-          body: SafeArea(
-            bottom: false,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(DsSpacing.spacing16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: DsSpacing.spacing16,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.phoneVerificationHeadline,
-                      style: text.headlineSmall?.copyWith(
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    l10n.phoneVerificationDescription,
-                    style: text.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  DsFormScope(
-                    onSubmit: state.getCodeButton.isEnabled ? _submit : null,
-                    child: DsPhoneField(
-                      label: l10n.authPhoneLabel,
-                      country: state.country,
-                      onCountryPressed: () =>
-                          unawaited(_pickCountry(state.country)),
-                      controller: _controller,
-                      placeholder: l10n.authPhonePlaceholder,
-                      errorText: state.number.isInvalid
-                          ? l10n.authPhoneInvalid
-                          : null,
-                      onChanged: (text) =>
-                          context.read<PhoneVerificationPhoneBloc>().add(
-                            PhoneVerificationPhoneEvent.numberChanged(text),
-                          ),
-                    ),
-                  ),
-                ],
+          content: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: DsSpacing.spacing16,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.phoneVerificationHeadline,
+                  style: text.headlineSmall?.copyWith(color: scheme.onSurface),
+                ),
               ),
-            ),
+              Text(
+                l10n.phoneVerificationDescription,
+                style: text.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              DsFormScope(
+                onSubmit: state.getCodeButton.isEnabled ? _submit : null,
+                child: DsPhoneField(
+                  label: l10n.authPhoneLabel,
+                  country: state.country,
+                  onCountryPressed: () =>
+                      unawaited(_pickCountry(state.country)),
+                  controller: _controller,
+                  placeholder: l10n.authPhonePlaceholder,
+                  errorText: state.number.isInvalid
+                      ? l10n.authPhoneInvalid
+                      : null,
+                  onChanged: (text) =>
+                      context.read<PhoneVerificationPhoneBloc>().add(
+                        PhoneVerificationPhoneEvent.numberChanged(text),
+                      ),
+                ),
+              ),
+            ],
           ),
         );
       },

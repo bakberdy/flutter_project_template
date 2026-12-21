@@ -13,6 +13,10 @@ import 'package:injectable/injectable.dart';
 /// prompt), there is no token (so nothing is registered with the backend) and
 /// no push ever arrives. In-app notifications in the center are unaffected.
 /// Opening the OS notification settings still works.
+///
+/// Registered in a `no-gms` build; a `gms` build registers
+/// `FirebasePushGateway`.
+@noGmsServices
 @LazySingleton(as: PushGateway)
 class UnavailablePushGateway implements PushGateway {
   static const _source = 'UnavailablePushGateway';

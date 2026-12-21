@@ -1,10 +1,12 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:design_system/design_system.dart';
+import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
+import 'package:shared/ui_mobile.dart';
 
 import '../../../../../../../design_system/test/support/accessibility_guidelines.dart';
 import '../../../../../../../design_system/test/support/package_assets.dart';
@@ -45,7 +47,7 @@ void main() {
     Size size = const Size(390, 844),
     double textScale = 1,
     bool underBar = false,
-    bool showBackBar = false,
+    String? backBarTitle,
     List<String> benefits = const ['One', 'Two', 'Three'],
   }) async {
     tester.view.physicalSize = size;
@@ -91,7 +93,7 @@ void main() {
                     (icon: DsIcons.person, label: benefit),
                 ],
                 destination: _destination,
-                showBackBar: showBackBar,
+                backBarTitle: backBarTitle,
               ),
             ),
           ),
@@ -159,11 +161,42 @@ void main() {
     expect(find.byType(AppBar), findsNothing);
   });
 
-  testWidgets('a full page shows an app bar', (tester) async {
-    await pumpWall(tester, showBackBar: true);
+  testWidgets('a full page shows a design system app bar with Back', (
+    tester,
+  ) async {
+    await pumpWall(tester, backBarTitle: 'Orders');
 
-    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.widgetWithText(DsAppBar, 'Orders'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(DsAppBar),
+        matching: find.byType(DsIconButton),
+      ),
+      findsOneWidget,
+    );
   });
+
+  testWidgets('a main tab shows no app bar', (tester) async {
+    await pumpWall(tester);
+
+    expect(find.byType(DsAppBar), findsNothing);
+  });
+
+  for (final size in const [
+    Size(360, 800),
+    Size(800, 360),
+    Size(768, 1024),
+    Size(1024, 768),
+    Size(1366, 1024),
+  ]) {
+    testWidgets('lays out at ${size.width.toInt()} × ${size.height.toInt()}', (
+      tester,
+    ) async {
+      await pumpWall(tester, size: size, backBarTitle: 'Orders');
+
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('the content scrolls behind the floating bar and ends above it', (
     tester,
@@ -219,7 +252,7 @@ void main() {
   });
 
   testWidgets('meets the accessibility guidelines', (tester) async {
-    await pumpWall(tester, showBackBar: true);
+    await pumpWall(tester, backBarTitle: 'Orders');
 
     await expectAccessibilityGuidelines(tester);
   });

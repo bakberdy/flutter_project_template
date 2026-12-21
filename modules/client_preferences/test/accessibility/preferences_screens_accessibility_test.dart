@@ -1,5 +1,6 @@
 // Every screen of the module against the automated accessibility guidelines,
-// and at 200 % text on a 360 dp phone without an overflow.
+// at 200 % text on a 360 dp phone without an overflow, and in every window
+// of `clientWindowLayouts` (landscape and tablets).
 import 'package:client_test_support/client_test_support.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,6 +57,16 @@ void main() {
 
         expect(tester.takeException(), isNull);
       });
+
+      for (final layout in clientWindowLayouts) {
+        testWidgets('lays out without overflow [${layout.name}]', (
+          tester,
+        ) async {
+          await pumpPreferences(tester, viewer, path: path, size: layout.size);
+
+          expect(tester.takeException(), isNull);
+        });
+      }
     });
   }
 }

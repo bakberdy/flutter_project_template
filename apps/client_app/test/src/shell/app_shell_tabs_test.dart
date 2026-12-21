@@ -1,7 +1,7 @@
 import 'package:client_app/app/app.dart';
 import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
-import 'package:client_app/src/shell/client_main_navigation_bar.dart';
+import 'package:client_app/src/shell/client_main_navigation.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -56,7 +56,7 @@ final _protectedTabs = <_Tab>[
   ),
 ];
 
-Finder _bar() => find.byType(ClientMainNavigationBar);
+Finder _bar() => find.byType(ClientMainNavigation);
 
 bool _selected(WidgetTester tester, String label) =>
     tester.widget<DsNavigationItem>(mainTabItem(label)).selected;

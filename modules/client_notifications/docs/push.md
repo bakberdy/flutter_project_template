@@ -1,42 +1,76 @@
-# Connecting push
+# Push
 
-The template ships no push provider. `UnavailablePushGateway` is registered as
-the `PushGateway`: the permission cannot be asked, there is no token, nothing
-is registered with the backend and no push arrives. The notification center
-works without it. Connect a provider in these steps.
+Push goes through `PushGateway` (`lib/src/common/domain/gateways/push_gateway.dart`).
+The module ships two implementations, and the build's services value
+(`Env.services`, the `SERVICES` define) picks one:
 
-1. **Add the provider to the app**, not to this module. For Firebase Cloud
-   Messaging: add `firebase_core` and `firebase_messaging` to the app,
-   put the platform configuration files in place
-   (`GoogleService-Info.plist` for iOS, `google-services.json` for Android),
-   enable the Push Notifications capability and the background modes for iOS,
-   and add the notification permission for Android 13 and later.
-   Another provider is connected the same way: its plugin and its platform
-   setup belong to the app. The iOS setup uses Swift Package Manager only.
-2. **Initialize the provider** before the dependency injection is built, in the
-   app's start-up code.
-3. **Implement `PushGateway`** (`domain/gateways/push_gateway.dart`) on top of
-   the provider:
-   - `permission` and `requestPermission` map the platform answer to
-     `PushPermission` and never open a dialog except in `requestPermission`;
-   - `token` returns the registration token, or null when none can be made;
-     `tokenRefreshes` emits each rotated token; `deleteToken` drops it;
-   - `foregroundMessages`, `openedMessages` and `initialMessage` map a received
-     message to `PushMessage` (kind, title, text, optional id of the center
-     item and an optional `NotificationTarget`);
-   - errors are returned as failures, never thrown, and the streams never
-     error.
-   Register it in the dependency injection in place of
-   `UnavailablePushGateway` (a `@LazySingleton(as: PushGateway)` in the app,
-   with the unavailable one excluded from the environment).
-4. **Handle background messages** in the app with the provider's own
-   top-level handler. The center is the record of notifications: a push should
-   carry the id of its item so a tap marks it read.
+| Build | Gateway | Push |
+| --- | --- | --- |
+| `SERVICES=gms` (iOS, Android with Google Play) | `FirebasePushGateway` | Firebase Cloud Messaging |
+| `SERVICES=no-gms` (Android without Google services) | `UnavailablePushGateway` | none |
+
+Both are registered in the dependency injection with the injectable
+environment of their value (`@gmsServices`, `@noGmsServices` from `core`); the
+app builds it with `sl.init(environment: Env.services.name)`. The notification
+center works in either build.
+
+`FirebasePushGateway` works on iOS and Android only. Anywhere else, and while
+the Firebase project is not configured, it answers as `UnavailablePushGateway`
+does: the permission cannot be read or asked (a silent
+`PushUnavailableFailure`, so the app shows nothing about push), there is no
+token and no push arrives.
+
+## Connect Firebase
+
+1. **Create the Firebase project** and add an iOS and an Android app with the
+   bundle ids of `config/brand/brand.<flavor>.json`.
+2. **Fill in the env file** (`config/env/client/config.<flavor>.json`) from the
+   Firebase console (Project settings, Your apps):
+   `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`
+   (the project number), `FIREBASE_ANDROID_APP_ID` and `FIREBASE_IOS_APP_ID`.
+   Firebase starts from these values (`FirebasePushSetup`): no
+   `google-services.json`, `GoogleService-Info.plist` or Google services Gradle
+   plugin is needed. While a value the platform needs is empty, push stays
+   unavailable. For store builds, set the matching `<FLAVOR>_FIREBASE_*`
+   secrets (see `.github/docs/secrets.md`).
+3. **iOS:** upload the APNs key of the app to the Firebase project (Project
+   settings, Cloud Messaging). The app already has the Push Notifications
+   entitlement (`aps-environment` in `Runner.entitlements`) and the
+   `remote-notification` background mode (`Info.plist`); the App ID of the
+   bundle id needs the Push Notifications capability in the Apple developer
+   account.
+4. **Android:** nothing more. `firebase_messaging` declares the notification
+   permission of Android 13 and later; `requestPermission` asks for it.
 5. **Implement `PushTokenDataSource`** against the backend and register it in
-   the dependency injection of the app. It receives the token, the platform,
-   the interface language and the permission answer.
+   the app (see `docs/connect-your-backend.md`). It receives the token, the
+   platform, the interface language and the permission answer.
 6. **Resolve targets.** Register a `NotificationTargetResolver` that returns
    the path of each screen a push or a notification may open.
 7. **Check it on devices:** first launch asks for the permission after the
    explanation, a denied answer shows the banner with a link to the system
    settings, a tap on a push opens its target, and sign-out removes the token.
+
+## What the backend sends
+
+The token is the FCM registration token. A push carries its values in the
+data part, as text, and its title and text in the notification part:
+
+| Data key | Meaning |
+| --- | --- |
+| `notification_id` | The id of the matching item in the notification center, so a tap marks it read |
+| `kind` | The `NotificationKind` key (`system`, `security`, `account`, `general`); an unknown or missing key reads as `general` |
+| `target_type`, `target_value` | Where a tap leads (`NotificationTarget`); none when `target_type` is missing or empty |
+
+The system shows a push with a notification part while the app is in the
+background. `firebaseBackgroundMessageHandler` only starts Firebase in its
+background isolate; handle data-only messages there.
+
+## Another provider
+
+A store of devices without Google services has its own push SDK. Implement
+`PushGateway` on it in `lib/src/common/data/gateways/`, as
+`FirebasePushGateway` does: map the platform answers to `PushPermission`,
+return errors as failures and never let a stream error. Register it with the
+`no-gms` environment in place of `UnavailablePushGateway`, and keep its native
+libraries out of the `gms` build the way `apps/client_app/android/app/build.gradle.kts`
+keeps Google's out of the `nogms` build.

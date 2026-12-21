@@ -135,53 +135,59 @@ class _AuthCodeScreenState extends State<AuthCodeScreen> {
             body: SafeArea(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(DsSpacing.spacing16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: DsSpacing.spacing16,
-                  children: [
-                    Text(
-                      l10n.authCodeSentTo(authPhoneText(phone)),
-                      style: text.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                child: DsContentWidth.form(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: DsSpacing.spacing16,
+                    children: [
+                      Text(
+                        l10n.authCodeSentTo(authPhoneText(phone)),
+                        style: text.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                    DsOtpInput(
-                      length: state.request.codeLength,
-                      label: l10n.authCodeLabel,
-                      controller: _controller,
-                      autofocus: true,
-                      errorText: state.code.failure?.codeFieldMessage(context),
-                      // The load shows on the Continue button alone; the
-                      // field only stops taking digits meanwhile.
-                      availability: !state.code.enabled
-                          ? DsFieldAvailability.disabled
-                          : state.submitButton.isLoading
-                          ? DsFieldAvailability.readOnly
-                          : DsFieldAvailability.enabled,
-                      onChanged: (text) => context.read<AuthCodeBloc>().add(
-                        AuthCodeEvent.codeChanged(text),
+                      DsOtpInput(
+                        length: state.request.codeLength,
+                        label: l10n.authCodeLabel,
+                        controller: _controller,
+                        autofocus: true,
+                        errorText: state.code.failure?.codeFieldMessage(
+                          context,
+                        ),
+                        // The load shows on the Continue button alone; the
+                        // field only stops taking digits meanwhile.
+                        availability: !state.code.enabled
+                            ? DsFieldAvailability.disabled
+                            : state.submitButton.isLoading
+                            ? DsFieldAvailability.readOnly
+                            : DsFieldAvailability.enabled,
+                        onChanged: (text) => context.read<AuthCodeBloc>().add(
+                          AuthCodeEvent.codeChanged(text),
+                        ),
+                        onCompleted: (_) => _submit(),
                       ),
-                      onCompleted: (_) => _submit(),
-                    ),
-                    AuthResendCountdown(
-                      key: ValueKey(state.request.resendAvailableAt),
-                      availableAt: state.request.resendAvailableAt,
-                      resendButton: state.resendButton,
-                      ready: !state.code.enabled,
-                      errorText: switch (state.resendStatus) {
-                        ErrorStateStatus(:final failure)
-                            when failure is OtpDeliveryFailedFailure =>
-                          failure.authMessage(context),
-                        _ => null,
-                      },
-                      onPressed: _resend,
-                    ),
-                    DsButton(
-                      label: l10n.authCodeSubmit,
-                      loading: state.submitButton.isLoading,
-                      onPressed: state.submitButton.isEnabled ? _submit : null,
-                    ),
-                  ],
+                      AuthResendCountdown(
+                        key: ValueKey(state.request.resendAvailableAt),
+                        availableAt: state.request.resendAvailableAt,
+                        resendButton: state.resendButton,
+                        ready: !state.code.enabled,
+                        errorText: switch (state.resendStatus) {
+                          ErrorStateStatus(:final failure)
+                              when failure is OtpDeliveryFailedFailure =>
+                            failure.authMessage(context),
+                          _ => null,
+                        },
+                        onPressed: _resend,
+                      ),
+                      DsButton(
+                        label: l10n.authCodeSubmit,
+                        loading: state.submitButton.isLoading,
+                        onPressed: state.submitButton.isEnabled
+                            ? _submit
+                            : null,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

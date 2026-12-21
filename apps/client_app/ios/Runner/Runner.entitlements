@@ -8,6 +8,10 @@
 		<string>applinks:acme.example</string>
 		<string>applinks:www.acme.example</string>
 	</array>
+	<!-- Push (APNs), which Firebase Cloud Messaging delivers through on iOS.
+	     Archives for the App Store are re-signed with "production". -->
+	<key>aps-environment</key>
+	<string>development</string>
 	<key>com.apple.developer.applesignin</key>
 	<array>
 		<string>Default</string>

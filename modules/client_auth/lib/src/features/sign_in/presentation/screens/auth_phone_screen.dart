@@ -164,66 +164,72 @@ class _AuthPhoneScreenState extends State<AuthPhoneScreen> {
             body: SafeArea(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(DsSpacing.spacing16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: DsSpacing.spacing16,
-                  children: [
-                    const AuthHeroAnimation(),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        l10n.authPhoneHeadline,
-                        style: text.headlineSmall?.copyWith(
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      l10n.authPhoneDescription,
-                      style: text.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    DsFormScope(
-                      onSubmit: state.getCodeButton.isEnabled ? _submit : null,
-                      child: DsPhoneField(
-                        label: l10n.authPhoneLabel,
-                        country: state.country,
-                        onCountryPressed: () =>
-                            unawaited(_pickCountry(state.country)),
-                        controller: _controller,
-                        placeholder: l10n.authPhonePlaceholder,
-                        errorText: state.number.isInvalid
-                            ? l10n.authPhoneInvalid
-                            : null,
-                        onChanged: (text) => context.read<SignInBloc>().add(
-                          SignInEvent.numberChanged(text),
-                        ),
-                        scrollPadding: _getCodeVisible,
-                      ),
-                    ),
-                    DsButton(
-                      label: l10n.authGetCode,
-                      loading: state.getCodeButton.isLoading,
-                      onPressed: state.getCodeButton.isEnabled ? _submit : null,
-                    ),
-                    AuthProviderButtons(
-                      buttons: state.providerButtons,
-                      onPressed: (provider) => context.read<SignInBloc>().add(
-                        SignInEvent.providerRequested(provider),
-                      ),
-                    ),
-                    Center(
-                      child: DsLink(
-                        label: l10n.authDocuments,
-                        onPressed: () => unawaited(
-                          context.router.pushPath(
-                            ClientPreferencesPaths.legalDocuments,
+                child: DsContentWidth.form(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: DsSpacing.spacing16,
+                    children: [
+                      const AuthHeroAnimation(),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l10n.authPhoneHeadline,
+                          style: text.headlineSmall?.copyWith(
+                            color: scheme.onSurface,
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                      Text(
+                        l10n.authPhoneDescription,
+                        style: text.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      DsFormScope(
+                        onSubmit: state.getCodeButton.isEnabled
+                            ? _submit
+                            : null,
+                        child: DsPhoneField(
+                          label: l10n.authPhoneLabel,
+                          country: state.country,
+                          onCountryPressed: () =>
+                              unawaited(_pickCountry(state.country)),
+                          controller: _controller,
+                          placeholder: l10n.authPhonePlaceholder,
+                          errorText: state.number.isInvalid
+                              ? l10n.authPhoneInvalid
+                              : null,
+                          onChanged: (text) => context.read<SignInBloc>().add(
+                            SignInEvent.numberChanged(text),
+                          ),
+                          scrollPadding: _getCodeVisible,
+                        ),
+                      ),
+                      DsButton(
+                        label: l10n.authGetCode,
+                        loading: state.getCodeButton.isLoading,
+                        onPressed: state.getCodeButton.isEnabled
+                            ? _submit
+                            : null,
+                      ),
+                      AuthProviderButtons(
+                        buttons: state.providerButtons,
+                        onPressed: (provider) => context.read<SignInBloc>().add(
+                          SignInEvent.providerRequested(provider),
+                        ),
+                      ),
+                      Center(
+                        child: DsLink(
+                          label: l10n.authDocuments,
+                          onPressed: () => unawaited(
+                            context.router.pushPath(
+                              ClientPreferencesPaths.legalDocuments,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

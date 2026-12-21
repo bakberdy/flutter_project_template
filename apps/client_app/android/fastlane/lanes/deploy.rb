@@ -3,8 +3,9 @@ platform :android do
   private_lane :deploy do |options|
     flavor = options[:flavor] || UI.user_error!("deploy requires flavor:<development|production>")
     cfg    = flavor_config(flavor)
-    aab    = options[:aab] || find_built_aab(flavor)
-    UI.user_error!("No AAB found at #{aab_path(flavor)}. Run `build` first.") if aab.nil?
+    variant = android_variant(flavor, options[:services] || "gms")
+    aab    = options[:aab] || find_built_aab(variant)
+    UI.user_error!("No AAB found in #{aab_dir(variant)}. Run `build` first.") if aab.nil?
 
     track          = resolve_track(options[:track])
     release_status = resolve_release_status(options[:release_status])

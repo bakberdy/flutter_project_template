@@ -1,3 +1,4 @@
+import 'package:design_system/ui_mobile.dart';
 import 'package:design_system_widgetbook/src/catalogue_tree.dart';
 import 'package:design_system_widgetbook/src/product/mobile/main_navigation/mobile_main_navigation_folder.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,7 @@ void main() {
     declared: MobileMainNavigationFolder.families,
     families: const {
       'BottomNavigation': BottomNavigation,
+      'MainNavigationLayout': MainNavigationLayout,
     },
     path: path,
   );
@@ -31,6 +33,31 @@ void main() {
       useCases['BottomNavigation'],
       MobileMainNavigationFolder.bottomVariants.keys,
     );
+    expect(
+      useCases['MainNavigationLayout'],
+      MobileMainNavigationFolder.layoutWindows.keys,
+    );
+  });
+
+  testWidgets('the layout picks the bar or the rail by window', (
+    tester,
+  ) async {
+    for (final (name, rail) in const [
+      ('Phone', false),
+      ('Phone landscape', true),
+      ('Tablet', true),
+    ]) {
+      await pumpCatalogue(
+        tester,
+        '/?path=${path('MainNavigationLayout', name)}',
+      );
+      expect(
+        find.byType(DsNavigationRail),
+        rail ? findsOneWidget : findsNothing,
+        reason: name,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
   });
 
   testWidgets('variants map to the component properties', (tester) async {

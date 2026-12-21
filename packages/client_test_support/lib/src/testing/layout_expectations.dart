@@ -1,10 +1,12 @@
 import 'package:client_test_support/src/testing/client_layout.dart';
 import 'package:client_test_support/src/testing/client_screen_pump.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The layout matrix of the mobile UI tests: the narrowest phone
 /// ([clientNarrowPhoneSize]) at text scale 1.0 and the reference phone
-/// ([clientPhoneSize]) at text scale 2.0 (200 %), each in en, ru and kk.
+/// ([clientPhoneSize]) at text scale 2.0 (200 %), each in en, ru and kk,
+/// then the windows of [clientWindowLayouts].
 final List<ClientLayout> clientLayouts = [
   for (final (label, size, scale) in [
     ('narrow phone 320x640, text 1.0', clientNarrowPhoneSize, 1.0),
@@ -17,6 +19,26 @@ final List<ClientLayout> clientLayouts = [
         textScale: scale,
         locale: locale,
       ),
+  ...clientWindowLayouts,
+];
+
+/// The windows a screen lays out in besides a phone in portrait, at text
+/// scale 1.0 in English: the reference phone, a phone in landscape, a
+/// tablet in portrait and in landscape, and a large tablet.
+final List<ClientLayout> clientWindowLayouts = [
+  for (final (label, size) in [
+    ('phone 360x800', clientPhoneSize),
+    ('phone landscape 800x360', clientPhoneLandscapeSize),
+    ('tablet 768x1024', clientTabletSize),
+    ('tablet landscape 1024x768', clientTabletLandscapeSize),
+    ('large tablet 1366x1024', clientLargeTabletSize),
+  ])
+    ClientLayout(
+      name: '$label, text 1.0, en',
+      size: size,
+      textScale: 1,
+      locale: const Locale('en'),
+    ),
 ];
 
 /// Registers one `testWidgets` per case of [clientLayouts], named

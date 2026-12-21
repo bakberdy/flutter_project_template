@@ -236,4 +236,17 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('windows', () {
+    for (final layout in clientWindowLayouts) {
+      testWidgets('lays out without overflow [${layout.name}]', (
+        tester,
+      ) async {
+        await _pumpTab(tester, size: layout.size);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
 }

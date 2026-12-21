@@ -148,6 +148,9 @@ import 'package:core/core.dart' as _i494;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared/shared.dart' as _i811;
 
+const String _noGms = 'noGms';
+const String _gms = 'gms';
+
 class ClientAuthPackageModule extends _i526.MicroPackageModule {
   // initializes the registration of main-scope dependencies inside of GetIt
   @override
@@ -180,6 +183,10 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i494.TokenStorage>(),
         gh<_i494.DeviceInfoService>(),
       ),
+    );
+    gh.singleton<_i206.GoogleIdentityProvider>(
+      () => identityProviderModule.unavailableGoogleIdentityProvider(),
+      registerFor: {_noGms},
     );
     gh.lazySingleton<_i101.RequestSmsCodeUseCase>(
       () => _i101.RequestSmsCodeUseCase(gh<_i760.AuthRepository>()),
@@ -249,6 +256,21 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i124.LegalDocumentsRemoteDataSource>(),
       ),
     );
+    gh.singleton<_i206.GoogleIdentityProvider>(
+      () => identityProviderModule.googleIdentityProvider(
+        gh<_i794.GoogleClientIds>(),
+      ),
+      registerFor: {_gms},
+    );
+    gh.lazySingleton<_i754.SignInWithProviderUseCase>(
+      () => _i754.SignInWithProviderUseCase(
+        gh<_i959.AppleIdentityProvider>(),
+        gh<_i206.GoogleIdentityProvider>(),
+        gh<_i760.AuthRepository>(),
+        gh<_i811.RegistrationTokenHolder>(),
+        gh<_i811.AccountRestrictionHolder>(),
+      ),
+    );
     gh.singleton<_i75.AppConfigRepository>(
       () =>
           _i755.AppConfigRepositoryImpl(gh<_i838.AppConfigRemoteDataSource>()),
@@ -262,11 +284,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
       () => _i303.SavePendingIntentWriter(
         gh<_i517.SavePendingIntentUseCase>(),
         gh<_i494.Talker>(),
-      ),
-    );
-    gh.singleton<_i206.GoogleIdentityProvider>(
-      () => identityProviderModule.googleIdentityProvider(
-        gh<_i794.GoogleClientIds>(),
       ),
     );
     gh.lazySingleton<_i1044.LoadAppUpdateUseCase>(
@@ -335,13 +352,11 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i207.RegisterUserUseCase>(),
       ),
     );
-    gh.lazySingleton<_i754.SignInWithProviderUseCase>(
-      () => _i754.SignInWithProviderUseCase(
-        gh<_i959.AppleIdentityProvider>(),
-        gh<_i206.GoogleIdentityProvider>(),
-        gh<_i760.AuthRepository>(),
-        gh<_i811.RegistrationTokenHolder>(),
-        gh<_i811.AccountRestrictionHolder>(),
+    gh.factory<_i277.SignInBloc>(
+      () => _i277.SignInBloc(
+        gh<_i315.GetAuthProvidersUseCase>(),
+        gh<_i431.RequestSmsCodeUseCase>(),
+        gh<_i315.SignInWithProviderUseCase>(),
       ),
     );
     gh.lazySingleton<_i463.ResolveOutageUseCase>(
@@ -401,13 +416,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i653.ResendPhoneVerificationCodeUseCase>(),
         phone,
         request,
-      ),
-    );
-    gh.factory<_i277.SignInBloc>(
-      () => _i277.SignInBloc(
-        gh<_i315.GetAuthProvidersUseCase>(),
-        gh<_i431.RequestSmsCodeUseCase>(),
-        gh<_i315.SignInWithProviderUseCase>(),
       ),
     );
   }

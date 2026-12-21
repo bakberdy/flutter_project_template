@@ -295,24 +295,35 @@ The first count missed that no module used `json_serializable`: every model wrot
 
 ### WP7: Platforms, devices and UI rules
 
-**Build variants and Firebase push** (open, planned)
-- **The services value.** `Env.services` reads a `SERVICES` Dart define, `gms` or `no-gms`, into a `MobileServices` enum in `core` (`gms`, `noGms`). It is passed as its own `--dart-define=SERVICES=<value>` next to the env file, because one environment is built both ways. iOS builds always pass `gms`.
-- **Android variants.** A second flavor dimension, `SERVICES` (`gms`, `nogms`: Gradle names allow no hyphen), next to `ENVIRONMENT` in `apps/client_app/android/app/build.gradle.kts`. Each variant passes the matching `SERVICES` define.
-- **Firebase push source.** `FirebasePushGateway` in `client_notifications/lib/src/common/data/gateways/` implements `PushGateway` on `firebase_messaging` and maps every platform error to a failure.
-  - It is marked `gms`: registered with the injectable environment `gms`, while `UnavailablePushGateway` is registered with `no-gms`. The app picks the environment from `Env.services`.
-  - It works only on iOS and Android: on any other platform it answers as `UnavailablePushGateway` does (no permission, no token, no messages).
-  - Firebase starts only in `gms` builds, with `FirebaseOptions` from new env keys (`FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID`) in `config/env/client/config.example.json`. No `google-services.json`, `GoogleService-Info.plist` or Google services Gradle plugin goes into the repository.
-  - iOS gets the push capability and the remote-notification background mode.
-- **Google sign-in** is registered only in `gms` builds too.
-- **The `nogms` APK.** Flutter adds every plugin to every flavor, so the `nogms` variant drops the Google libraries from its runtime classpath (`com.google.android.gms`, `com.google.firebase`, `com.google.android.libraries.identity.googleid`, `androidx.credentials:credentials-play-services-auth`), with R8 told not to warn about them. Dart never calls them there. CI fails when the `nogms` APK contains any of these classes.
-- **Tooling.** `make` targets take `SERVICES=` (default `gms`); Fastlane lanes and the CI build matrix cover both Android variants; `docs/push.md`, the env README and `docs/connect-your-backend.md` describe the setup.
-- **Tests.** The gateway against a mocked `FirebaseMessaging`, its answer off iOS and Android, and the DI picking the gateway for each services value.
-- **Not verifiable here:** no Android SDK or Xcode in this container, so the Android and iOS builds and the APK check run only in CI.
+**Build variants and Firebase push** (done)
+- **The services value.** `Env.services` reads the `SERVICES` define, `gms` or `no-gms`, into `MobileServices` in `core` (`gms`, `noGms`). It has no default: a build without it stops when the app builds its dependency injection, with a `StateError` that says what to pass (tests never read it). It is passed as its own `--dart-define=SERVICES=<value>` next to the env file; iOS builds always pass `gms`.
+- **Android variants.** `build.gradle.kts` has a second flavor dimension, `SERVICES` (`gms`, `nogms`), after `ENVIRONMENT`: `developmentGms`, `productionNogms`, ... Signing and the app identity still come from the `ENVIRONMENT` flavor, and both services builds keep the same application id.
+- **Mismatch.** Flutter hands the defines to Gradle (`-Pdart-defines`); each variant checks before it builds that `SERVICES` matches its flavor and stops otherwise (`check<Variant>ServicesDefine`, run before `pre<Variant>Build`). `make`, Fastlane and the workflows derive both values from one setting.
+- **The `nogms` APK.** Its runtime classpath leaves out `com.google.android.gms`, `com.google.firebase`, `com.google.android.libraries.identity.googleid` and `androidx.credentials:credentials-play-services-auth`; `proguard-nogms.pro` tells R8 not to warn about them. The `google_sign_in` and `firebase_*` plugin wrappers stay; the Dart code of a `no-gms` build never calls them.
+- **Firebase push.** `FirebasePushGateway` (`client_notifications/lib/src/common/data/gateways/`) implements `PushGateway` on `firebase_messaging`; every platform error is a failure and the streams never error. It is registered with `@gmsServices`, `UnavailablePushGateway` with `@noGmsServices`, and the app builds the container with `sl.init(environment: Env.services.name)`.
+  - Off iOS and Android, or while the Firebase project is not configured, it answers as `UnavailablePushGateway`.
+  - Firebase starts on the gateway's first call (`FirebasePushSetup`), not in `main`: the app knows nothing of Firebase. Its options come from the new env keys `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_ANDROID_APP_ID` and `FIREBASE_IOS_APP_ID`; no `google-services.json`, `GoogleService-Info.plist` or Google services Gradle plugin is in the repository. The background handler, `firebaseBackgroundMessageHandler`, is registered there too.
+  - A push carries `notification_id`, `kind`, `target_type` and `target_value` in its data part (`PushMessageModel`).
+  - It keeps FCM's registration token API, which `firebase_messaging` 17 marks deprecated for installation ids: that successor is opt-in per app, turns the token API off and needs a backend that sends to installation ids.
+  - iOS has the `aps-environment` entitlement and the `remote-notification` background mode.
+- **Google sign-in** is registered with `@gmsServices`; a `no-gms` build registers `UnavailableGoogleIdentityProvider`, so the sign-in screen offers no Google button.
+- **Tooling.** `make client-dev|client-prod` take `PLATFORM=android|ios` (Android names `developmentGms`, iOS `development`) and `SERVICES=gms|no-gms`; the APK targets take `SERVICES`; the iOS targets pass `gms`. The Android Fastlane Play lanes build `gms`, and `nogms_development` and `nogms_production` build signed `nogms` AABs without uploading them. The deploy workflows pass `SERVICES=gms` and the optional `<FLAVOR>_FIREBASE_*` secrets.
+- **CI check.** `client-services-check.yml`, run by pull request validation when an Android build can change, refuses a `productionNogms` build with `SERVICES=gms`, builds `productionGms` and `productionNogms` in release, lists the classes each APK defines with `dexdump`, and fails unless the `gms` APK defines Google services and Firebase classes and the `nogms` APK none.
+- **Tests:** `MobileServices` parsing, the gateway against a mocked `FirebaseMessaging` (permissions, token, messages, failures, the answer off iOS and Android and without a project), the push model, and the gateway and Google provider each build registers (`SelectiveGetItHelper` in `client_test_support`), including no Google button in `no-gms`.
+- **Verified only in CI:** the Gradle build itself (the flavor dimension, the exclusions, the R8 rules, the define check), the APK check and the output paths, and the iOS build with Firebase through Swift Package Manager; this work had no Android SDK or Xcode. Push on devices needs a Firebase project.
 
-**Tablets and landscape**
+**Tablets and landscape** (Done)
+- Done: `DsWindowSize` in the design system tokens gives a window's width class with the Material 3 breakpoints (`compact` under 600, `medium` to 839, `expanded` from 840) and whether it is `short` (under 480 high, a phone in landscape); `context.dsWindowSize` reads it. `usesNavigationRail` is true in every window but a compact, tall one.
+- Done: `DsNavigationRail` (`design_system` `mobile/navigation`, in the catalogue under Base / Mobile / Navigation) stacks `DsNavigationItem`s in a 96 wide strip at the start edge, keeps the start-side notch, scrolls in a short window, moves focus with ↑ / ↓ and is a named navigation group for screen readers.
+- Done: `MainNavigationLayout` in `shared`'s `main_navigation` (`ui_mobile.dart`, in the catalogue under Product / Mobile / Main navigation) shows the `BottomNavigation` in a compact, tall window and the rail otherwise; the body keeps its place, so a rotation keeps the tabs' state. The app's `ClientMainNavigation` (was `ClientMainNavigationBar`) builds the shell with it, and `MainTabReselection` works unchanged.
+- Done: `DsContentWidth` (`design_system` `common/containers`, in the catalogue) keeps a page at `DsSize.pageMaxWidth` and, with `DsContentWidth.form`, a form at `DsSize.contentFormMaxWidth` (480), centred. `DsFiniteWidth` stays internal: it gives an unbounded width a fallback, a different job, so it was not renamed.
+- Done: `PageWidthLimit` widens by the rail where the rail shows, so a tab keeps a page's width beside it, and its side margins count against the notch padding.
+- Done: the auth screens (`AuthPhoneScreen`, `AuthCodeScreen`, the phone verification steps and the link step) and the registration steps keep their content at the form width. `AuthActionScaffold` (`client_auth/common`) replaces the bottom bar of `registration_step_layout.dart` and the phone verification phone step: its `AuthBottomAction` moves to the end of the scrolling content in a short window with the keyboard closed. The profile editor field keeps the form width too.
+- Done: the notification center header no longer stacks its actions at large text in a window wider than a phone, and in a short window the header and banners take at most 40 % of the height, so the list keeps rows.
+- Done: `clientLayouts` in `client_test_support` now also runs every layout-matrix test in `clientWindowLayouts`: 360 × 800, 800 × 360, 768 × 1024, 1024 × 768 and 1366 × 1024, with no overflow. The WP4 screens without a matrix test (notification center and settings, the preferences screens, the user profile screen) check the same windows, and `app_windows_test.dart` opens every tab of the app in each window, with the rail where it belongs and the tab kept across a rotation.
+- Kept: list-and-detail panes for tablets are out of scope; wide windows show one centred column.
 - Kept: the only `android:screenOrientation="portrait"` left is on the image cropper's `UCropActivity`, as that library documents; the app's own activity rotates. iOS already allows every orientation and the iPad device family.
-- Open: a navigation rail for wide windows (a design system component in the catalogue), width size classes in the tokens, and wide and landscape layouts for the auth screens, `registration_step_layout.dart`, `auth_bottom_action.dart` and the notification center header. They change golden images, which only the `Update Goldens` workflow writes.
-- `PageWidthLimit` (`app.dart`) stays as the overall cap.
+- Golden images that show the changed screens are refreshed with the `Update Goldens` workflow.
 
 **Web and desktop**
 - Done: the `kIsWeb` branches are gone from the identity providers, `system_app_language_data_source.dart` and `core` (`device_info_service.dart`, `api_client_factory.dart`).
@@ -327,7 +338,7 @@ The first count missed that no module used `json_serializable`: every model wrot
 - Done: `own_profile_content.dart` uses `DsSize.avatar80`.
 - Kept: the other values listed before are named layout constants, not design values: scroll distance, refresh timeout, text-scale threshold, skeleton bone widths and line share, zero insets and elevation, and the bold and italic of Markdown spans. `check_design_tokens.dart` accepts them.
 - Done: `SplashScreen` shows `DsProgress` instead of `CircularProgressIndicator`.
-- Open: `guest_wall.dart` still uses `AppBar` for its back bar. `DsAppBar` is a `mobile` component and needs a title, so the guest wall moves to `mobile` with new goldens.
+- Done: `GuestWall` moved to `shared`'s `mobile` widgets (`ui_mobile.dart`) and shows a `DsAppBar` with Back when a full page passes its `backBarTitle` (was `showBackBar`).
 
 **Localization**
 - Done: the session row title and detail separator are ARB messages (`sessionsDeviceTitle`, `sessionsDetailsSeparator`); the guest walls use `context.l10n`.
@@ -391,7 +402,7 @@ The codebase follows `AGENTS.md` completely when:
 - [ ] No widget derives state or keeps a `setState` copy of Bloc state.
 - [ ] No literal path or cross-module route object is left.
 - [ ] Every model is in its own folder, extends its entity and converts with `fromEntity`; no domain file imports Flutter.
-- [ ] The `gms` and `nogms` Android builds exist, `Env.services` carries `gms` or `no-gms`, the `gms` builds push through Firebase on iOS and Android, and the `nogms` build contains no Google services code.
+- [x] The `gms` and `nogms` Android builds exist, `Env.services` carries `gms` or `no-gms`, the `gms` builds push through Firebase on iOS and Android, and the `nogms` build contains no Google services code (the Android and iOS builds are checked in CI).
 - [ ] Every screen adapts to tablet widths and landscape, and Android is no longer locked to portrait.
 - [ ] Every screen has an accessibility test at 200 % text on 360 dp.
 

@@ -14,7 +14,11 @@ SampleNotificationSettingsDataSource get _server =>
 Future<ClientNotificationsLocalizations> _l10n() =>
     ClientNotificationsLocalizations.delegate.load(const Locale('en'));
 
-Future<void> _start(WidgetTester tester, {double textScale = 1}) async {
+Future<void> _start(
+  WidgetTester tester, {
+  double textScale = 1,
+  Size size = clientPhoneSize,
+}) async {
   final env = await ClientFakeEnvironment.create();
   addTearDown(env.dispose);
   await pumpClientRoutes(
@@ -22,6 +26,7 @@ Future<void> _start(WidgetTester tester, {double textScale = 1}) async {
     routes: clientNotificationsRoutes,
     path: ClientNotificationsPaths.settings,
     textScale: textScale,
+    size: size,
   );
 }
 
@@ -74,5 +79,17 @@ void main() {
 
       expect(tester.takeException(), isNull);
     });
+  });
+
+  group('windows', () {
+    for (final layout in clientWindowLayouts) {
+      testWidgets('lays out without overflow [${layout.name}]', (
+        tester,
+      ) async {
+        await _start(tester, size: layout.size);
+
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

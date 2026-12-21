@@ -349,6 +349,11 @@ and tablets) in portrait and landscape.
   (development, production). The `nogms` build contains no Google services
   code and no store SDK: it offers only what needs no Google services (no
   Google sign-in, no push until a store gateway is added).
+- Every build passes `--dart-define=SERVICES=gms` or `no-gms` (iOS: always
+  `gms`), read by `Env.services`; the Android flavor names the same value.
+  Code that needs Google services is registered with `@gmsServices`, its
+  stand-in with `@noGmsServices`; off iOS and Android it answers as the
+  stand-in does.
 - A screen is laid out for a phone from 360 dp wide and adapts to tablet
   widths and to landscape.
 - Never build web or desktop components, even when the Figma file shows them.
@@ -534,7 +539,7 @@ Run from the repository root unless a `cd` is shown.
 | Command | When |
 | --- | --- |
 | `flutter pub get` | Resolve the workspace |
-| `make client-dev` | Run the app with `config/env/client/config.development.json` and `config/brand/brand.development.json` |
+| `make client-dev` | Run the app with `config/env/client/config.development.json` and `config/brand/brand.development.json` (`PLATFORM=ios`, `SERVICES=no-gms`) |
 | `make widgetbook` | Run the design system catalogue in Chrome |
 | `make config` | Write the generated config files (idempotent). Run and build targets warn when they are stale, CI fails on it (`apply_config.dart --check`) |
 | `make check` | Run every validator: config freshness, ARB completeness, hardcoded UI strings, design tokens and brand words. Release builds and deploys run it first |

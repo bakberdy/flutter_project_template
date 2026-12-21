@@ -17,6 +17,37 @@ FLUTTER ?= fvm flutter
 DEVICE ?=
 DEVICE_FLAG := $(if $(DEVICE),-d $(DEVICE),)
 
+# Whether an Android build has Google services: `gms` (Google Play: Firebase
+# push, Google sign-in) or `no-gms` (devices without Google services). It
+# picks the SERVICES flavor of the Gradle build and passes the same value as
+# --dart-define=SERVICES, which Env.services reads; Gradle stops a build whose
+# two values differ. iOS builds are always gms.
+# `make client-apk-dev SERVICES=no-gms`.
+SERVICES ?= gms
+ifeq ($(SERVICES),gms)
+ANDROID_SERVICES_FLAVOR := Gms
+else ifeq ($(SERVICES),no-gms)
+ANDROID_SERVICES_FLAVOR := Nogms
+else
+$(error SERVICES must be gms or no-gms, not '$(SERVICES)')
+endif
+ANDROID_SERVICES := --dart-define=SERVICES=$(SERVICES)
+IOS_SERVICES := --dart-define=SERVICES=gms
+
+# The platform `make client-dev` and `make client-prod` run on: android
+# (default) or ios. Flutter cannot tell it from the device, and the two name
+# their flavors differently (Android `developmentGms`, iOS `development`).
+PLATFORM ?= android
+ifeq ($(PLATFORM),android)
+RUN_FLAVOR_SUFFIX := $(ANDROID_SERVICES_FLAVOR)
+RUN_SERVICES := $(ANDROID_SERVICES)
+else ifeq ($(PLATFORM),ios)
+RUN_FLAVOR_SUFFIX :=
+RUN_SERVICES := $(IOS_SERVICES)
+else
+$(error PLATFORM must be android or ios, not '$(PLATFORM)')
+endif
+
 .DEFAULT_GOAL := help
 
 CLIENT_APP := apps/client_app
@@ -48,10 +79,11 @@ help:
 	@echo "                        (release builds run it first)"
 	@echo ""
 	@echo "Client"
-	@echo "  make client-dev       Run client app with development config (DEVICE=<id> picks the device)"
-	@echo "  make client-prod      Run client app with production config"
-	@echo "  make client-apk-dev   Build debug APK with development config"
-	@echo "  make client-apk-prod  Build release APK with production config"
+	@echo "  make client-dev       Run client app with development config (DEVICE=<id> picks the device,"
+	@echo "                        PLATFORM=android|ios the platform, SERVICES=gms|no-gms the Android build)"
+	@echo "  make client-prod      Run client app with production config (same options)"
+	@echo "  make client-apk-dev   Build debug APK with development config (SERVICES=gms|no-gms)"
+	@echo "  make client-apk-prod  Build release APK with production config (SERVICES=gms|no-gms)"
 	@echo "  make client-ios-dev   Build iOS simulator app with development config"
 	@echo "  make client-ios-prod  Build iOS simulator app with production config"
 	@echo "  make client-xcode-dev   Prepare Xcode to build the development flavor"
@@ -78,32 +110,32 @@ check:
 
 client-dev:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(CLIENT_APP) && $(FLUTTER) run $(DEVICE_FLAG) --flavor development --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
+	cd $(CLIENT_APP) && $(FLUTTER) run $(DEVICE_FLAG) --flavor development$(RUN_FLAVOR_SUFFIX) $(RUN_SERVICES) --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
 
 client-prod:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(CLIENT_APP) && $(FLUTTER) run $(DEVICE_FLAG) --flavor production --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
+	cd $(CLIENT_APP) && $(FLUTTER) run $(DEVICE_FLAG) --flavor production$(RUN_FLAVOR_SUFFIX) $(RUN_SERVICES) --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
 
 client-apk-dev:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(CLIENT_APP) && $(FLUTTER) build apk --debug --flavor development --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
+	cd $(CLIENT_APP) && $(FLUTTER) build apk --debug --flavor development$(ANDROID_SERVICES_FLAVOR) $(ANDROID_SERVICES) --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
 
 client-apk-prod: check
-	cd $(CLIENT_APP) && $(FLUTTER) build apk --release --flavor production --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
+	cd $(CLIENT_APP) && $(FLUTTER) build apk --release --flavor production$(ANDROID_SERVICES_FLAVOR) $(ANDROID_SERVICES) --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
 
 client-ios-dev:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(CLIENT_APP) && $(FLUTTER) build ios --no-codesign --flavor development --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
+	cd $(CLIENT_APP) && $(FLUTTER) build ios --no-codesign --flavor development $(IOS_SERVICES) --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
 
 client-ios-prod: check
-	cd $(CLIENT_APP) && $(FLUTTER) build ios --no-codesign --flavor production --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
+	cd $(CLIENT_APP) && $(FLUTTER) build ios --no-codesign --flavor production $(IOS_SERVICES) --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
 
 client-xcode-dev:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(CLIENT_APP) && $(FLUTTER) build ios --config-only --flavor development --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
+	cd $(CLIENT_APP) && $(FLUTTER) build ios --config-only --flavor development $(IOS_SERVICES) --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
 
 client-xcode-prod: check
-	cd $(CLIENT_APP) && $(FLUTTER) build ios --config-only --flavor production --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
+	cd $(CLIENT_APP) && $(FLUTTER) build ios --config-only --flavor production $(IOS_SERVICES) --dart-define-from-file=$(CLIENT_CONFIG_PRODUCTION) --dart-define-from-file=$(BRAND_PRODUCTION)
 
 client-identity: client-icons client-splash
 

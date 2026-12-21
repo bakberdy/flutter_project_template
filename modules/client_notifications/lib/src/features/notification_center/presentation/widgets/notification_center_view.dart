@@ -131,7 +131,11 @@ class _CenterBody extends StatelessWidget {
                 // large text they never push the list off the screen.
                 ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxHeight: constraints.maxHeight * _topShare,
+                    maxHeight:
+                        constraints.maxHeight *
+                        (context.dsWindowSize.short
+                            ? _shortTopShare
+                            : _topShare),
                   ),
                   child: SingleChildScrollView(
                     child: Column(
@@ -161,6 +165,10 @@ class _CenterBody extends StatelessWidget {
 /// the rest.
 const double _topShare = 0.6;
 
+/// [_topShare] in a short window (a phone in landscape), where the list
+/// would otherwise keep too few rows.
+const double _shortTopShare = 0.4;
+
 class _Header extends StatelessWidget {
   const _Header({required this.markAllButton});
 
@@ -186,7 +194,7 @@ class _Header extends StatelessWidget {
               markAllButton != ButtonStatus.disabled,
             )
             // The actions move under the title, at the end edge, at large
-            // text (200 % on a phone width) and when the title and
+            // text on a phone width (200 %) and when the title and
             // the whole mark-all label do not fit on one line (Kazakh).
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -217,7 +225,12 @@ class _Header extends StatelessWidget {
 
   bool _stacks(BuildContext context, double maxWidth, bool hasMarkAll) {
     final scaler = MediaQuery.textScalerOf(context);
-    if (scaler.scale(1) >= _stackedTextScale) return true;
+    // On a phone width large text stacks the header; a wider window keeps
+    // the row as long as it fits.
+    if (context.dsWindowSize.isCompact &&
+        scaler.scale(1) >= _stackedTextScale) {
+      return true;
+    }
     double widthOf(String text, TextStyle? style) {
       final painter = TextPainter(
         text: TextSpan(text: text, style: style),

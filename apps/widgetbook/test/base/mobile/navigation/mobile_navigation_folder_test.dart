@@ -25,6 +25,7 @@ void main() {
 
   const families = {
     'Pagination': DsPagination,
+    'NavigationRail': DsNavigationRail,
   };
 
   T first<T extends Widget>(WidgetTester tester) =>
@@ -48,6 +49,23 @@ void main() {
       useCases['Pagination'],
       MobileNavigationFolder.paginationVariants.keys,
     );
+    expect(
+      useCases['NavigationRail'],
+      MobileNavigationFolder.railVariants.keys,
+    );
+  });
+
+  testWidgets('rail variants select their destination', (tester) async {
+    for (final MapEntry(key: name, value: index)
+        in MobileNavigationFolder.railVariants.entries) {
+      await pumpCatalogue(tester, '/?path=${path('NavigationRail', name)}');
+      expect(
+        first<DsNavigationRail>(tester).selectedIndex,
+        index,
+        reason: name,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
   });
 
   testWidgets('every use case renders its component in a stage', (

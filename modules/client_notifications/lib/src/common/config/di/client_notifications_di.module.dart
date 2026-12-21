@@ -8,6 +8,10 @@ import 'dart:async' as _i687;
 
 import 'package:client_notifications/src/common/config/di/notification_unread_module.dart'
     as _i305;
+import 'package:client_notifications/src/common/data/gateways/firebase_push_gateway.dart'
+    as _i949;
+import 'package:client_notifications/src/common/data/gateways/firebase_push_setup.dart'
+    as _i48;
 import 'package:client_notifications/src/common/data/gateways/unavailable_push_gateway.dart'
     as _i617;
 import 'package:client_notifications/src/common/domain/contracts/default_notification_target_resolver.dart'
@@ -96,6 +100,9 @@ import 'package:core/core.dart' as _i494;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared/shared.dart' as _i811;
 
+const String _gms = 'gms';
+const String _noGms = 'noGms';
+
 class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
   // initializes the registration of main-scope dependencies inside of GetIt
   @override
@@ -109,9 +116,16 @@ class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
       () => _i151.PushReceivedSignal(),
       dispose: (i) => i.dispose(),
     );
-    gh.lazySingleton<_i349.PushGateway>(() => _i617.UnavailablePushGateway());
+    gh.lazySingleton<_i48.FirebasePushSetup>(
+      () => _i48.FirebasePushSetup.fromEnv(),
+      registerFor: {_gms},
+    );
     gh.singleton<_i745.NotificationCache>(
       () => _i402.LocalNotificationCache(gh<_i494.LocalStorage>()),
+    );
+    gh.lazySingleton<_i349.PushGateway>(
+      () => _i617.UnavailablePushGateway(),
+      registerFor: {_noGms},
     );
     gh.lazySingleton<_i122.DeviceLocaleReader>(
       () => _i909.PlatformDeviceLocaleReader(),
@@ -122,11 +136,9 @@ class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i49.NotificationTargetResolver>(
       () => _i615.DefaultNotificationTargetResolver(),
     );
-    gh.lazySingleton<_i969.GetPushPromptUseCase>(
-      () => _i969.GetPushPromptUseCase(
-        gh<_i349.PushGateway>(),
-        gh<_i455.PushPromptStore>(),
-      ),
+    gh.lazySingleton<_i349.PushGateway>(
+      () => _i949.FirebasePushGateway.firebase(gh<_i48.FirebasePushSetup>()),
+      registerFor: {_gms},
     );
     gh.singleton<_i143.NotificationRepository>(
       () =>
@@ -205,6 +217,12 @@ class ClientNotificationsPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i518.LoadNextNotificationsUseCase>(
       () => _i518.LoadNextNotificationsUseCase(
         gh<_i143.NotificationRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i969.GetPushPromptUseCase>(
+      () => _i969.GetPushPromptUseCase(
+        gh<_i349.PushGateway>(),
+        gh<_i455.PushPromptStore>(),
       ),
     );
     gh.lazySingleton<_i220.RefreshNotificationBadgeUseCase>(

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
 import 'package:design_system/design_system.dart';
+import 'package:design_system/ui_mobile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/src/common/localization/shared_localization_context_x.dart';
 import 'package:shared/src/common/navigation/paths/client_preferences_paths.dart';
@@ -26,15 +27,15 @@ import 'package:shared/src/features/main_navigation/presentation/main_navigation
 /// the bar instead of being cut at its edge; the padding keeps it clear of
 /// the status bar and lets its end scroll above the bar. Tapping the active
 /// tab again scrolls it to the top ([MainTabScrollToTop] does nothing
-/// outside a shell). A full page passes [showBackBar] to get an app bar
-/// with Back.
+/// outside a shell). A full page passes [backBarTitle] to get a `DsAppBar`
+/// with that title and Back.
 class GuestWall extends StatefulWidget {
   const GuestWall({
     required this.title,
     required this.description,
     required this.benefits,
     required this.destination,
-    this.showBackBar = false,
+    this.backBarTitle,
     super.key,
   });
 
@@ -47,8 +48,9 @@ class GuestWall extends StatefulWidget {
   /// Resumed after signing in or registering.
   final PendingDestination destination;
 
-  /// Shows an app bar with Back above the wall.
-  final bool showBackBar;
+  /// The title of the app bar with Back above the wall (a protected full
+  /// page); null shows no app bar (a main tab).
+  final String? backBarTitle;
 
   @override
   State<GuestWall> createState() => _GuestWallState();
@@ -70,7 +72,10 @@ class _GuestWallState extends State<GuestWall> {
         MediaQuery.paddingOf(context) +
         const EdgeInsets.all(DsSpacing.spacing24);
     return Scaffold(
-      appBar: widget.showBackBar ? AppBar() : null,
+      appBar: switch (widget.backBarTitle) {
+        final String title => DsAppBar(title: title, showBack: true),
+        null => null,
+      },
       body: MainTabScrollToTop(
         controller: _scrollController,
         child: LayoutBuilder(

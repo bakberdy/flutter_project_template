@@ -51,7 +51,6 @@ export 'src/features/auth/presentation/widgets/common/logout_options.dart';
 export 'src/features/auth/presentation/widgets/common/otp_limit_dialog.dart';
 export 'src/features/guest_access/domain/contracts/pending_intent_store.dart';
 export 'src/features/guest_access/presentation/navigation/pending_action_registry.dart';
-export 'src/features/guest_access/presentation/widgets/common/guest_wall.dart';
 export 'src/features/guest_access/presentation/widgets/common/registration_wall.dart';
 export 'src/features/main_navigation/presentation/widgets/common/main_tab_reselection.dart';
 export 'src/features/navigation/domain/contracts/navigation_controller.dart';

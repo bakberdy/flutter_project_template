@@ -72,6 +72,16 @@ jobs:
     with:
       source_sha: ${{ github.event.pull_request.head.sha || github.sha }}
 
+  # The Android build changes with the same files as the dummy brand build
+  # (every plugin added in a module changes the root pubspec.lock).
+  client-services:
+    name: Client Services
+    needs: dummy-brand-scope
+    if: needs.dummy-brand-scope.outputs.relevant == 'true'
+    uses: ./.github/workflows/client-services-check.yml
+    with:
+      source_sha: ${{ github.event.pull_request.head.sha || github.sha }}
+
   pull-request-gate:
     name: Pull Request Gate
     if: always()
@@ -80,6 +90,7 @@ jobs:
       - security-checks
       - dummy-brand-scope
       - dummy-brand
+      - client-services
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -90,18 +101,22 @@ jobs:
           DUMMY_BRAND_SCOPE_RESULT: ${{ needs.dummy-brand-scope.result }}
           DUMMY_BRAND_RELEVANT: ${{ needs.dummy-brand-scope.outputs.relevant }}
           DUMMY_BRAND_RESULT: ${{ needs.dummy-brand.result }}
+          CLIENT_SERVICES_RESULT: ${{ needs.client-services.result }}
         run: |
           set -euo pipefail
-          # The dummy brand build runs only when a change can affect it. It
-          # may be skipped only when the scope job said so and succeeded.
+          # The dummy brand and services builds run only when a change can
+          # affect them. They may be skipped only when the scope job said so
+          # and succeeded.
           if [[ "${DUMMY_BRAND_SCOPE_RESULT}" == "success" &&
                 "${DUMMY_BRAND_RELEVANT}" == "false" ]]; then
             dummy_brand_ok=true
-            [[ "${DUMMY_BRAND_RESULT}" == "skipped" ]] || dummy_brand_ok=false
+            [[ "${DUMMY_BRAND_RESULT}" == "skipped" &&
+               "${CLIENT_SERVICES_RESULT}" == "skipped" ]] || dummy_brand_ok=false
           else
             dummy_brand_ok=false
             [[ "${DUMMY_BRAND_SCOPE_RESULT}" == "success" &&
-               "${DUMMY_BRAND_RESULT}" == "success" ]] && dummy_brand_ok=true
+               "${DUMMY_BRAND_RESULT}" == "success" &&
+               "${CLIENT_SERVICES_RESULT}" == "success" ]] && dummy_brand_ok=true
           fi
 
           if [[ "${REPOSITORY_CHECKS_RESULT}" != "success" ||
@@ -112,6 +127,7 @@ jobs:
             echo "Security Checks: ${SECURITY_CHECKS_RESULT}"
             echo "Dummy Brand Scope: ${DUMMY_BRAND_SCOPE_RESULT} (relevant: ${DUMMY_BRAND_RELEVANT})"
             echo "Dummy Brand: ${DUMMY_BRAND_RESULT}"
+            echo "Client Services: ${CLIENT_SERVICES_RESULT}"
             exit 1
           fi
 

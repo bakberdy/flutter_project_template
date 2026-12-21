@@ -68,23 +68,25 @@ class _ProfileEditorFormState extends State<ProfileEditorForm> {
         child: ListView(
           padding: const EdgeInsets.all(DsSpacing.spacing16),
           children: [
-            DsTextField(
-              label: l10n.profileEditorNameLabel,
-              controller: _name,
-              required: true,
-              helperText: l10n.profileEditorNameHelper(
-                DisplayNameRule.minLength,
-                DisplayNameRule.maxLength,
+            DsContentWidth.form(
+              child: DsTextField(
+                label: l10n.profileEditorNameLabel,
+                controller: _name,
+                required: true,
+                helperText: l10n.profileEditorNameHelper(
+                  DisplayNameRule.minLength,
+                  DisplayNameRule.maxLength,
+                ),
+                errorText: widget.nameError,
+                maxLength: DisplayNameRule.maxLength,
+                showCounter: true,
+                keyboardType: TextInputType.name,
+                textCapitalization: TextCapitalization.words,
+                autocorrect: false,
+                autofillHints: const [AutofillHints.name],
+                onChanged: (name) =>
+                    bloc.add(ProfileEditorEvent.nameChanged(name)),
               ),
-              errorText: widget.nameError,
-              maxLength: DisplayNameRule.maxLength,
-              showCounter: true,
-              keyboardType: TextInputType.name,
-              textCapitalization: TextCapitalization.words,
-              autocorrect: false,
-              autofillHints: const [AutofillHints.name],
-              onChanged: (name) =>
-                  bloc.add(ProfileEditorEvent.nameChanged(name)),
             ),
           ],
         ),

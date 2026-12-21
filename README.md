@@ -57,6 +57,20 @@ make client-dev
 With more than one device connected Flutter stops and asks for one: list them
 with `fvm flutter devices` and run `make client-dev DEVICE=<id>`.
 
+`make client-dev` runs the Android build with Google services. Add
+`PLATFORM=ios` for an iPhone or iPad, and `SERVICES=no-gms` for the Android
+build without Google services (no Firebase push, no Google sign-in):
+
+```bash
+make client-dev PLATFORM=ios
+make client-dev SERVICES=no-gms
+```
+
+Every build passes `--dart-define=SERVICES=gms` or `no-gms`, which
+`Env.services` reads; the Android flavor names both values
+(`--flavor developmentGms`, `developmentNogms`), and Gradle stops a build whose
+flavor and define disagree.
+
 The app starts under the placeholder brand of `config/brand/brand.development.json`
 with the tabs Home, Notifications and
 Profile. Home is an empty start screen that says where to begin; sign in from

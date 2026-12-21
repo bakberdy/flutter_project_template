@@ -2,6 +2,7 @@ import 'package:client_notifications/src/common/presentation/extensions/client_n
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
+import 'package:shared/ui_mobile.dart';
 
 /// What the Notifications tab shows when nobody is signed in: a prompt to sign
 /// in and no data of the tab. Signing in resumes the tab.

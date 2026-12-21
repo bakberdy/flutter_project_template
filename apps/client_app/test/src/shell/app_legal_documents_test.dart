@@ -9,6 +9,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
+import 'package:shared/ui_mobile.dart';
 
 /// The legal documents from every place that offers them, on the real app with
 /// its real router and guard.

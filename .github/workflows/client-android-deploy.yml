@@ -233,6 +233,15 @@ jobs:
           PRODUCTION_ENABLE_ANALYTICS: ${{ secrets.PRODUCTION_ENABLE_ANALYTICS }}
           PRODUCTION_ANALYTICS_API_KEY: ${{ secrets.PRODUCTION_ANALYTICS_API_KEY }}
           PRODUCTION_ENABLE_CRASHLYTICS: ${{ secrets.PRODUCTION_ENABLE_CRASHLYTICS }}
+          # Optional: Firebase push (see config/env/client/config.example.json).
+          DEVELOPMENT_FIREBASE_API_KEY: ${{ secrets.DEVELOPMENT_FIREBASE_API_KEY }}
+          DEVELOPMENT_FIREBASE_PROJECT_ID: ${{ secrets.DEVELOPMENT_FIREBASE_PROJECT_ID }}
+          DEVELOPMENT_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.DEVELOPMENT_FIREBASE_MESSAGING_SENDER_ID }}
+          DEVELOPMENT_FIREBASE_ANDROID_APP_ID: ${{ secrets.DEVELOPMENT_FIREBASE_ANDROID_APP_ID }}
+          PRODUCTION_FIREBASE_API_KEY: ${{ secrets.PRODUCTION_FIREBASE_API_KEY }}
+          PRODUCTION_FIREBASE_PROJECT_ID: ${{ secrets.PRODUCTION_FIREBASE_PROJECT_ID }}
+          PRODUCTION_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.PRODUCTION_FIREBASE_MESSAGING_SENDER_ID }}
+          PRODUCTION_FIREBASE_ANDROID_APP_ID: ${{ secrets.PRODUCTION_FIREBASE_ANDROID_APP_ID }}
         run: |
           set -euo pipefail
           config_keys=(
@@ -250,10 +259,25 @@ jobs:
               CFG_PREFIX="DEVELOPMENT"
               ;;
           esac
-          dart_defines=()
+          # Optional keys are passed only when their secret is set.
+          optional_keys=(
+            FIREBASE_API_KEY
+            FIREBASE_PROJECT_ID
+            FIREBASE_MESSAGING_SENDER_ID
+            FIREBASE_ANDROID_APP_ID
+          )
+          # Google Play builds have Google services: the gms flavor and the
+          # matching SERVICES define (the Gradle build checks they agree).
+          dart_defines=(--dart-define=SERVICES=gms)
           for key in "${config_keys[@]}"; do
             env_name="${CFG_PREFIX}_${key}"
             dart_defines+=(--dart-define="${key}=${!env_name}")
+          done
+          for key in "${optional_keys[@]}"; do
+            env_name="${CFG_PREFIX}_${key}"
+            if [ -n "${!env_name:-}" ]; then
+              dart_defines+=(--dart-define="${key}=${!env_name}")
+            fi
           done
           # Brand values are not secrets: one --dart-define per key from the committed brand file.
           while IFS= read -r define; do
@@ -264,7 +288,7 @@ jobs:
           BN=$(( RID % 100000 ))
           [ "${BN}" -eq 0 ] && BN=1
           cd apps/client_app
-          flutter build appbundle --release --flavor "${FLAVOR}" \
+          flutter build appbundle --release --flavor "${FLAVOR}Gms" \
             --build-number "${BN}" \
             "${dart_defines[@]}"
 
@@ -274,9 +298,10 @@ jobs:
           FLAVOR: ${{ inputs.flavor }}
         run: |
           set -euo pipefail
-          AAB_PATH="apps/client_app/build/app/outputs/bundle/${FLAVOR}Release/app-${FLAVOR}-release.aab"
-          if [ ! -f "${AAB_PATH}" ]; then
-            echo "::error::AAB not found at ${AAB_PATH}. Listing apps/client_app/build/app/outputs/bundle:"
+          AAB_DIR="apps/client_app/build/app/outputs/bundle/${FLAVOR}GmsRelease"
+          AAB_PATH="$(find "${AAB_DIR}" -maxdepth 1 -type f -name '*.aab' 2>/dev/null | head -1)"
+          if [ -z "${AAB_PATH}" ]; then
+            echo "::error::AAB not found in ${AAB_DIR}. Listing apps/client_app/build/app/outputs/bundle:"
             find apps/client_app/build/app/outputs/bundle -type f -name '*.aab' || true
             exit 1
           fi

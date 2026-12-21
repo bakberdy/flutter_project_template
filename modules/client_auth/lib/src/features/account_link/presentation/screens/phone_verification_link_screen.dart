@@ -77,69 +77,72 @@ class PhoneVerificationLinkScreen extends StatelessWidget
           body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(DsSpacing.spacing16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: DsSpacing.spacing16,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.phoneVerificationLinkHeadline,
-                      style: text.headlineSmall?.copyWith(
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    l10n.phoneVerificationLinkDescription(name),
-                    style: text.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  Row(
-                    spacing: DsSpacing.spacing12,
-                    children: [
-                      DsAvatar(
-                        image: resolveMediaImage(
-                          account.isDeleted ? null : account.avatarUrl,
-                          baseUrl: Env.api.url,
-                          maxWidth: mediaDecodeSize(
-                            context,
-                            DsAvatarSize.medium.dimension,
-                          ),
-                        ),
-                        name: name,
-                        excludeFromSemantics: true,
-                      ),
-                      Expanded(
-                        child: Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.titleMedium?.copyWith(
-                            color: scheme.onSurface,
-                          ),
+              child: DsContentWidth.form(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: DsSpacing.spacing16,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.phoneVerificationLinkHeadline,
+                        style: text.headlineSmall?.copyWith(
+                          color: scheme.onSurface,
                         ),
                       ),
-                    ],
-                  ),
-                  DsButton(
-                    label: l10n.phoneVerificationLinkConfirm,
-                    loading: state.confirmButton.isLoading,
-                    onPressed: state.confirmButton.isEnabled
-                        ? () => context.read<PhoneVerificationLinkBloc>().add(
-                            const PhoneVerificationLinkEvent.confirmed(),
-                          )
-                        : null,
-                  ),
-                  DsButton(
-                    label: l10n.phoneVerificationLinkCancel,
-                    type: DsButtonType.text,
-                    onPressed: state.cancelButton.isEnabled
-                        ? () => context.finishPhoneVerification(verified: false)
-                        : null,
-                  ),
-                ],
+                    ),
+                    Text(
+                      l10n.phoneVerificationLinkDescription(name),
+                      style: text.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    Row(
+                      spacing: DsSpacing.spacing12,
+                      children: [
+                        DsAvatar(
+                          image: resolveMediaImage(
+                            account.isDeleted ? null : account.avatarUrl,
+                            baseUrl: Env.api.url,
+                            maxWidth: mediaDecodeSize(
+                              context,
+                              DsAvatarSize.medium.dimension,
+                            ),
+                          ),
+                          name: name,
+                          excludeFromSemantics: true,
+                        ),
+                        Expanded(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.titleMedium?.copyWith(
+                              color: scheme.onSurface,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    DsButton(
+                      label: l10n.phoneVerificationLinkConfirm,
+                      loading: state.confirmButton.isLoading,
+                      onPressed: state.confirmButton.isEnabled
+                          ? () => context.read<PhoneVerificationLinkBloc>().add(
+                              const PhoneVerificationLinkEvent.confirmed(),
+                            )
+                          : null,
+                    ),
+                    DsButton(
+                      label: l10n.phoneVerificationLinkCancel,
+                      type: DsButtonType.text,
+                      onPressed: state.cancelButton.isEnabled
+                          ? () =>
+                                context.finishPhoneVerification(verified: false)
+                          : null,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

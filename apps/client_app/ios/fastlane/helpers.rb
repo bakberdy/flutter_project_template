@@ -37,6 +37,18 @@ DART_DEFINE_KEYS = %w[
   ENABLE_CRASHLYTICS
 ].freeze
 
+# Optional in CI: passed when the secret is set. Without them push stays
+# unavailable (see config/env/client/config.example.json).
+OPTIONAL_DART_DEFINE_KEYS = %w[
+  FIREBASE_API_KEY
+  FIREBASE_PROJECT_ID
+  FIREBASE_MESSAGING_SENDER_ID
+  FIREBASE_IOS_APP_ID
+].freeze
+
+# iOS builds always have Google services (Firebase push, Google sign-in).
+SERVICES_DART_DEFINE = "--dart-define=SERVICES=gms".freeze
+
 def flavor_config(flavor)
   FLAVORS[flavor] || UI.user_error!("Unknown flavor: #{flavor}. Use development or production.")
 end
@@ -69,12 +81,16 @@ def flutter_dart_define_args(flavor)
       end
       "--dart-define=#{key}=#{val}"
     end
-    args + ["--dart-define=FLAVOR=#{flavor}"] + brand_dart_define_args(flavor)
+    optional = OPTIONAL_DART_DEFINE_KEYS.filter_map do |key|
+      val = ENV["#{sfx}_#{key}"].to_s
+      "--dart-define=#{key}=#{val}" unless val.empty?
+    end
+    args + optional + ["--dart-define=FLAVOR=#{flavor}", SERVICES_DART_DEFINE] + brand_dart_define_args(flavor)
   else
     rel = cfg[:dart_define_file]
     full = File.join(PROJECT_ROOT, rel)
     UI.user_error!("Missing #{rel}") unless File.file?(full)
-    ["--dart-define-from-file=#{rel}"] + brand_dart_define_args(flavor)
+    ["--dart-define-from-file=#{rel}", SERVICES_DART_DEFINE] + brand_dart_define_args(flavor)
   end
 end
 

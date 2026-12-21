@@ -26,6 +26,7 @@ export 'bloc/button_status/button_status.dart';
 export 'bloc/field_state/field_state.dart';
 export 'bloc/state_status/state_status.dart';
 export 'config/env.dart';
+export 'config/mobile_services.dart';
 export 'data/core_data_sources.dart';
 export 'data/ensure_remote_data_sources_registered.dart';
 export 'data/missing_remote_data_source_error.dart';

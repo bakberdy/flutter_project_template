@@ -6,15 +6,27 @@ import 'package:shared/ui_mobile.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 /// `Product / Mobile / Main navigation`: the bottom navigation, one use case per
-/// variant, in a stage with a container-width knob. Selection reacts to taps.
-/// Sample texts are catalogue content, not app text.
+/// variant, in a stage with a container-width knob, and the main shell's
+/// layout in the windows that pick the bar or the rail. Selection reacts to
+/// taps. Sample texts are catalogue content, not app text.
 abstract final class MobileMainNavigationFolder {
   static const String name = 'Main navigation';
 
   /// Families in catalogue order.
   static const List<String> families = [
     'BottomNavigation',
+    'MainNavigationLayout',
   ];
+
+  /// The windows the layout is shown in: a phone in portrait (bottom bar),
+  /// a phone in landscape and a tablet in portrait (rail).
+  static const Map<String, Size> layoutWindows = {
+    'Phone': Size(360, 640),
+    'Phone landscape': Size(640, 360),
+    'Tablet': Size(768, 640),
+  };
+
+  static const String layoutBody = 'Screen content';
 
   /// Mobile stage widths: a wide phone (440), a common one (390) and the
   /// narrowest (320).
@@ -70,6 +82,7 @@ abstract final class MobileMainNavigationFolder {
 
   static List<WidgetbookComponent> components() => [
     _bottomNavigation(),
+    _layout(),
   ];
 
   static WidgetbookFolder folder() =>
@@ -100,6 +113,35 @@ abstract final class MobileMainNavigationFolder {
               ),
             );
           },
+        ),
+    ],
+  );
+
+  static WidgetbookComponent _layout() => WidgetbookComponent(
+    name: 'MainNavigationLayout',
+    useCases: [
+      for (final MapEntry(key: variant, value: window) in layoutWindows.entries)
+        WidgetbookUseCase(
+          name: variant,
+          builder: (context) => ActionStage(
+            width: window.width,
+            child: SizedBox(
+              height: window.height,
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(size: window),
+                child: SelectionValueHost<int>(
+                  key: ValueKey(variant),
+                  initialValue: 0,
+                  builder: (context, value, onChanged) => MainNavigationLayout(
+                    destinations: mainDestinations(badges: true),
+                    selectedIndex: value,
+                    onSelected: onChanged,
+                    body: const Center(child: Text(layoutBody)),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
     ],
   );

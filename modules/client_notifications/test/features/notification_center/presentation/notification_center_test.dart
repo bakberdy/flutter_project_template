@@ -156,4 +156,26 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('windows', () {
+    for (final layout in clientWindowLayouts) {
+      testWidgets('the list and its header lay out [${layout.name}]', (
+        tester,
+      ) async {
+        await _start(tester, size: layout.size);
+
+        expect(tester.takeException(), isNull);
+        expect(_items, findsWidgets);
+      });
+    }
+
+    testWidgets('a phone in landscape at 200 % text keeps rows of the list', (
+      tester,
+    ) async {
+      await _start(tester, size: clientPhoneLandscapeSize, textScale: 2);
+
+      expect(tester.takeException(), isNull);
+      expect(_items, findsWidgets);
+    });
+  });
 }

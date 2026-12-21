@@ -22,6 +22,19 @@ const Size clientPhoneSize = Size(360, 800);
 /// A 320 x 640 phone: the narrowest size the app supports.
 const Size clientNarrowPhoneSize = Size(320, 640);
 
+/// A phone in landscape: a short window, where the main navigation is a
+/// rail.
+const Size clientPhoneLandscapeSize = Size(800, 360);
+
+/// A tablet in portrait (a medium window).
+const Size clientTabletSize = Size(768, 1024);
+
+/// A tablet in landscape (an expanded window).
+const Size clientTabletLandscapeSize = Size(1024, 768);
+
+/// A large tablet in landscape.
+const Size clientLargeTabletSize = Size(1366, 1024);
+
 /// The interface languages of the app.
 const List<Locale> clientTestLocales = [
   Locale('en'),
