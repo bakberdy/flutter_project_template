@@ -31,13 +31,11 @@ modules/<module_name>/
 │       │   │   ├── interceptors/
 │       │   │   ├── mappers/
 │       │   │   ├── models/
-│       │   │   ├── repositories/
-│       │   │   └── services/
+│       │   │   └── repositories/
 │       │   ├── domain/
 │       │   │   ├── analytics/
 │       │   │   ├── entities/
 │       │   │   ├── repositories/
-│       │   │   ├── services/
 │       │   │   └── usecases/
 │       │   └── presentation/
 │       │       ├── blocs/
@@ -52,13 +50,12 @@ modules/<module_name>/
 │               │   ├── interceptors/
 │               │   ├── mappers/
 │               │   ├── models/
-│               │   ├── repositories/
-│               │   └── services/
+│               │   └── repositories/
 │               ├── domain/
 │               │   ├── analytics/
 │               │   ├── entities/
+│               │   ├── failures/
 │               │   ├── repositories/
-│               │   ├── services/
 │               │   └── usecases/
 │               └── presentation/
 │                   ├── blocs/
@@ -73,7 +70,10 @@ modules/<module_name>/
 └── pubspec.yaml
 ```
 
-Create only folders that contain code.
+Create only folders that contain code. The folders are the vocabulary of
+[`AGENTS.md`](../../AGENTS.md) "Layers": there is no `contracts`,
+`coordinators`, `gateways`, `storage`, `readers` or `services` folder.
+`tool/validation/check_vocabulary.dart` lists them.
 
 ## Rules
 
@@ -119,6 +119,9 @@ A review checklist drawn from the rules in [`AGENTS.md`](../../AGENTS.md).
       files.
 - [ ] Data, domain, and presentation dependencies point in the correct
       direction.
+- [ ] Every component is an entity, failure, repository, data source, model,
+      use case, Bloc, screen, widget, scope, DI module, route or path class;
+      none takes another of its own kind.
 - [ ] Every remote data source is an interface listed in
       `<module>_data_sources.dart`, with no implementation in the module; the
       module holds no sample data, OpenAPI file, generated client or server

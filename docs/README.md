@@ -42,7 +42,9 @@ app under your own brand. [`AGENTS.md`](../AGENTS.md) holds the working rules.
   configuration, DI, routing, public API, data sources, and module acceptance
   criteria.
 - [Analyzer lints](../packages/project_lints/README.md) — the rules behind
-  `architecture.yaml`.
+  `architecture.yaml`, and the lint that is off until the code complies.
+- [Repository tools](../tool/README.md#vocabulary-and-bloc-providers) — the
+  vocabulary and Bloc provider checks, report only until the code complies.
 
 ## Delivery
 

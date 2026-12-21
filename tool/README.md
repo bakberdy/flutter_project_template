@@ -87,6 +87,40 @@ tests on it.
 - `validation/check_brand.dart` finds every brand word in the tracked files
   outside `config/` and `test/fixtures/brand/`, described next.
 
+### Vocabulary and Bloc providers
+
+Two validators check the vocabulary rules of `AGENTS.md`. The code on `main`
+still breaks them, so they only report: they print what they find and exit 0.
+`--strict` makes them exit 1. They are not part of `make check` and not run
+in CI yet; the work package that clears the last finding adds the two
+`--strict` lines to the `check` target of the `Makefile`.
+
+- `validation/check_vocabulary.dart [--strict] [--root <path>]` reports a
+  folder named `contracts`, `coordinators`, `gateways`, `storage`, `readers`
+  or `services` under the `lib/` of an app or a module, and a class whose name
+  ends in `Coordinator`, `Contract`, `Holder`, `Service`, `Store`, `Gate`,
+  `Hook`, `Hooks`, `Tracker`, `Registry`, `Reader`, `Writer`, `Resolver` or
+  `Gateway`. It skips generated files, `modules/core` and
+  `modules/design_system`, whose internals are out of scope, and three names
+  that only sound like a removed concept (`AppVersionGate`,
+  `SupportedLocaleResolver`, `ClientRootRouteResolver`).
+- `validation/check_bloc_providers.dart [--strict] [--root <path>]` reports a
+  `BlocProvider(create: ...)` outside a screen, a widget under
+  `presentation/{screens,widgets}`, a tab route (a file with `_tab` in its
+  name) or a scope (`*_scope.dart`, or the app), and a scope that provides a
+  Bloc other than `NavigationBloc`, `UserBloc`, `SessionBloc`, `ThemeBloc`,
+  `LocaleBloc`, `MaintenanceBloc` and `AppUpdateBloc`. `BlocProvider.value` is
+  always allowed. It reads the source text, so it lists candidates.
+
+Two more checks are off and stay off until the code complies:
+
+- the analyzer lint `no_same_kind_dependency` (see
+  [`packages/project_lints/README.md`](../packages/project_lints/README.md));
+- the test "every feature of shared declares no dependency" in
+  `test/tool/validation/architecture_features_test.dart`, skipped until
+  `_enforceSharedFeatureIndependence` is set to true (or run it with
+  `ENFORCE_SHARED_FEATURE_INDEPENDENCE=1`).
+
 ### Brand words
 
 The words are derived from `config/brand/brand.production.json`

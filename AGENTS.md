@@ -104,6 +104,9 @@ main checkout.
 
 ### Apps
 
+- An app holds only what must know several modules or controls the whole app:
+  bootstrap, root DI, the root router and its guard, the scopes, localization
+  and theme. A file that needs only one module belongs in that module.
 - Never add a `common/` or `features/` folder to an app. Code that needs only
   one module plus `shared` belongs in that module. Code stays in the app only
   if it must know several modules or controls the whole app; a module gets
@@ -122,7 +125,7 @@ main checkout.
   structure. Create a folder only when it holds real code.
 - Keep one responsibility per file, avoid empty wrappers, and expose a minimal
   public API. The module barrel exports only the required localization, DI,
-  routes, public contracts and app-composition widgets.
+  routes, public types and app-composition widgets.
 - `lib/src/common/` is module-internal code used by several features, with the
   same layers. It imports no feature (`common/config` is the exception for DI
   and routes). Code used once stays in its feature.
@@ -216,9 +219,11 @@ this section applies to the features of `shared` too.
   no component folder or barrel.
 - `shared` is laid out like a feature module (`lib/src/features/<feature>/` plus
   `lib/src/common/`), and its features import each other only as "Features
-  inside a module" allows. Route contracts live in
-  `presentation/navigation/`, trackers, gates and hooks in
-  `domain/contracts/`.
+  inside a module" allows, with one addition: a feature of `shared` imports no
+  other feature of `shared`, so every feature of `shared` declares `[]` in
+  `architecture.yaml`. What several of them need lives in
+  `shared/lib/src/common/`. Route and path classes live in
+  `presentation/navigation/`.
 - `internal/` folders sit next to the components that own them. Internals used
   across categories go to `common/<category>/internal/` (base) or
   `shared/lib/src/common/presentation/widgets/internal/` (product).
@@ -242,10 +247,17 @@ this section applies to the features of `shared` too.
 
 ### Layers
 
-- Data owns I/O, models, mapping and implementations, and converts exceptions
-  to typed `Failure` objects.
-- Domain owns entities, contracts, use cases, services and analytics events,
-  and imports neither Flutter (not even `package:flutter/foundation.dart`:
+- One vocabulary names every component: entity, failure, repository, data
+  source, model, use case, Bloc (with events and state), screen, widget, scope,
+  DI module, route and path class. Nothing is named or shaped as a
+  coordinator, contract, holder, service, store, gate, hook, tracker,
+  registry, reader, writer, resolver or gateway, and no folder named
+  `contracts`, `coordinators`, `gateways`, `storage`, `readers` or `services`
+  sits under `lib/` (`check_vocabulary.dart`).
+- Data owns I/O, models, mapping and the implementations of repositories and
+  data sources, and converts exceptions to typed `Failure` objects.
+- Domain owns entities, failures, repository interfaces, use cases and
+  analytics events, and imports neither Flutter (not even `package:flutter/foundation.dart`:
   use a `Stream` instead of a `ValueListenable` or `ChangeNotifier`), data
   nor presentation.
 - Presentation imports domain, never data.
@@ -265,13 +277,16 @@ this section applies to the features of `shared` too.
   mapping, `toFailure`, retries, caching, JSON or DTO handling, storage keys, or
   calls to Dio, platform channels, plugins or data sources
   (`no_try_in_use_cases`).
-- Every repository contract returns `Either` (`FutureEither`, or a stream of
+- Every repository interface returns `Either` (`FutureEither`, or a stream of
   `Either`) and never throws (`either_contracts`); its implementation in
   `data/` catches and maps the exception. A business fallback for a failure is
-  written on the result (`fold`, `getOrElse`), not as a `catch`. Contracts with
-  no I/O that cannot fail (in-memory holders such as
-  `AccountRestrictionHolder`, getters and streams of current state) keep plain
-  return types.
+  written on the result (`fold`, `getOrElse`), not as a `catch`. A repository
+  with no I/O that cannot fail (an in-memory one, such as the account
+  restriction repository, with getters and streams of current state) keeps
+  plain return types.
+- The current user is cached by the user repository, not by a repository of its
+  own: the cache is saved on the device, written on every load and emptied at a
+  log-out. Use cases read and watch it.
 - A use case tracks business-operation success or failure after the repository
   result, with event definitions under its feature's `domain/analytics/`.
 
@@ -284,7 +299,10 @@ this section applies to the features of `shared` too.
   `StateStatus` (initial, loading, success, error), the `FieldState<T>` of each
   input, the data a use case returned, and one `ButtonStatus` per button.
 - A handler receives an event, sets loading on the screen or on the pressed
-  button, calls one use case, and emits the result.
+  button, calls one use case, and emits the result. A Bloc may take several
+  use cases, one for each handler. It never coordinates them: no handler calls
+  one use case after another, passes the result of one to another or chooses
+  between them; that work belongs in a use case.
 - A Bloc holds no business logic: no `if` or `switch` on business data
   (branching on a result's success or failure, or on a status, is allowed), no
   repository (it depends on use cases only) and no `Analytics.track`.
@@ -296,9 +314,18 @@ this section applies to the features of `shared` too.
   `loading: status.isLoading`, `onPressed: status.isEnabled ? ... : null`.
 - A widget only renders the state: it derives nothing from it and keeps no
   `setState` copy of anything the Bloc owns.
-- A Bloc belongs to one screen or one self-contained widget and is never a
-  singleton. State that the whole app reads (the current user, for example)
-  lives in a domain holder that use cases read and update.
+- A Bloc serves one screen or one self-contained widget and is never a
+  singleton. One module may provide a Bloc in a tab route for the pages of that
+  tab. The only Blocs provided above the app are `NavigationBloc`, `UserBloc`,
+  `SessionBloc`, `ThemeBloc`, `LocaleBloc`, `MaintenanceBloc` and
+  `AppUpdateBloc`, each created once by the scope that owns it. A sheet may
+  reuse its screen's Bloc with `BlocProvider.value`
+  (`check_bloc_providers.dart`).
+- State that code outside the widget tree reads (the route guard, for example)
+  lives in an in-memory repository that use cases read and update, and the Bloc
+  follows it.
+- `NavigationBloc` is the one exception to "calls one use case": its handlers
+  call no use case and only pass navigation and session commands on.
 - A host widget with no visible state of its own (a push listener, a badge
   sync) may call a use case directly for a background effect; it needs no
   Bloc.
@@ -338,7 +365,14 @@ this section applies to the features of `shared` too.
 
 - Use constructor injection, `injectable` and `@InjectableInit.microPackage`;
   the app installs the generated module.
+- An app registers its objects through `injectable` annotations only, like a
+  module: a `@module` class builds what needs construction. No hand-written
+  registration function.
 - Use AutoRoute and `@RoutePage()`; root route composition stays in the app.
+- A route guard takes only closures and values (primitives, enums, entities)
+  through its constructor; never a Bloc, use case, repository or any other
+  object with behaviour. Its closures call use cases, and the app DI module
+  builds them.
 - Name screens `*_screen.dart` / `*Screen` and routes `*Route`.
 
 ## UI
@@ -485,8 +519,7 @@ Navigation is path-based, where a path makes sense.
   object. A page reachable from outside the module, or that needs only
   primitives, is opened by its path.
 - Navigation started outside a widget's own `context` (a session change, a
-  push message) goes through `NavigationController` in `shared`, which takes
-  paths. It is a service, not a Bloc.
+  push message) goes through `NavigationBloc` in `shared`, which takes paths.
 
 ## Testing
 
@@ -557,6 +590,8 @@ Run from the repository root unless a `cd` is shown.
 | `dart run tool/validation/check_arb_completeness.dart` | Reject a missing en/ru/kk ARB file or key |
 | `dart run tool/validation/check_design_tokens.dart` | Reject colour literals and theme lookups outside the tokens and theme (`--root <package>` or `--dependencies-of <package>` narrows it) |
 | `dart run tool/validation/check_brand.dart [--details]` | Reject a brand word outside `config/` |
+| `dart run tool/validation/check_vocabulary.dart [--strict]` | List folders and class names outside the vocabulary (not part of `make check`; report only without `--strict`) |
+| `dart run tool/validation/check_bloc_providers.dart [--strict]` | List Blocs provided outside a screen, widget, tab route or their scope (not part of `make check`; report only without `--strict`) |
 | `dart run tool/validation/check_leftovers.dart` | Reject an API description or generated API client (not part of `make check`) |
 | `dart run tool/generation/create_feature_module.dart <module_name>` | Create a feature module |
 | `cd <package> && dart run build_runner build --delete-conflicting-outputs` | Regenerate package code |
