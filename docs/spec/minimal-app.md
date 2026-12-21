@@ -64,7 +64,7 @@ revision. Each was decided as below.
 | --- | --- | --- | --- |
 | S7 | Where does state that the whole app reads live, if nothing is a holder? | A domain holder (`CurrentUserHolder`, `AccountRestrictionHolder`), and "a Bloc is never a singleton" | Keep D1's design and make each holder a repository: interface in `domain/repositories/`, in-memory implementation in `data/repositories/`. No Bloc becomes a singleton. |
 | S8 | What do the guard's closures read? An earlier answer was "the state of a Bloc". | `WatchCurrentUserUseCase().current`, because no app-wide Bloc exists | The closures call use cases. Reading a Bloc would need a singleton Bloc, which S7 rules out. |
-| S9 | Is there one app-wide `UserBloc` with the user in its state? | `CurrentUserBloc`, created per widget, follows the holder; `SessionScope` provides one to the shell | Keep it. Screens read `state.user` from it as before. |
+| S9 | Is there one app-wide `UserBloc` with the user in its state? | `CurrentUserBloc` in `client_profile`, created per widget, follows the holder; `SessionScope` provides one to the shell | Yes: one `UserBloc` for the app, with the user in its state. It is never a singleton: `SessionScope` creates it once and provides it above the app, and every screen reads it from the context. It follows the user repository of S7, which the guard reads through use cases (S8). So that every module can read it, the `current_user` feature moves from `client_profile` to `shared` (WP6). |
 | S10 | Is "service" part of the vocabulary? `NavigationController` is "a service, not a Bloc" (D2), and `AGENTS.md` names domain and data services. | Used, under `domain/contracts/` | Yes, for an object with behaviour and no state of its own. It lives in `domain/services/` (interface) and `data/services/`. `NavigationController`, `SignOutHooks` and `NotificationTargetResolver` become services. |
 | S11 | Where does the session feature live? | The app (`src/session/`) and `client_profile` (`account_status/presentation/coordinators/`) | `client_profile`, as a feature `session`. It needs the current user, which `shared` may not import. |
 | S12 | Where does the Home tab go? | `apps/client_app/lib/src/shell/home_tab_screen.dart`, an empty-state screen | A new module `client_home`, made with `create_feature_module.dart`, as the place a real Home starts from. |
@@ -93,7 +93,10 @@ WP3 to WP6 edit, and WP5 needs the use cases of WP3 and WP4.
     ("trackers, gates and hooks in `domain/contracts/`").
   - "Use cases": replace "in-memory holders such as `AccountRestrictionHolder`"
     with in-memory repositories (S7).
-  - "Blocs": replace "lives in a domain holder" with "lives in an in-memory
+  - "Blocs": a Bloc is never registered as a singleton. A Bloc that several
+    screens read is created once by the scope that owns it and provided above
+    them (S9); this replaces "belongs to one screen or one self-contained
+    widget". Replace "lives in a domain holder" with "lives in an in-memory
     repository" (S7).
   - "DI and routing": the guard rule (S3 and S8) and the app DI rule (S4).
   - "UI component placement": the `shared` feature rule (S5).
@@ -156,8 +159,9 @@ Today the feature is split: use cases, the local store and
   three use cases. The guest walls of `guest_access` and the new feature both
   need them, so `common` is their place (S5). The implementation goes to
   `common/data/repositories/local_pending_intent_repository.dart`.
-- **Presentation to `shared/features/pending_intent/`:** a per-widget
-  `PendingIntentBloc` and the `PendingIntentListener` widget, which shows the
+- **Presentation to `shared/features/pending_intent/`:** a
+  `PendingIntentBloc`, created once by `SessionScope` and provided above the
+  app (S9), and the `PendingIntentListener` widget, which shows the
   "Continue with …?" prompt. They replace `PendingIntentCoordinator`.
 - **`PendingActionRegistry` and `PendingActionHandler` go.** The listener takes
   `actionLabel` and `onRunAction` callbacks from the app, and
@@ -191,11 +195,12 @@ New feature `client_profile/lib/src/features/session/` (S11):
 | `SessionRepository` | Repository, in memory | Holds the current phase and its stream (S7) |
 | One use case per event | Use case | Reads the phase, decides the next one and stores it: session ended, prompt answered, notice acknowledged, flow closed, signed in, user changed, account state reported, deletion requested |
 | `WatchSessionPhaseUseCase` | Use case | The current phase and its changes; the guard's `sessionEnded` closure reads it |
-| `SessionBloc` | Bloc, per widget | Follows the phase, as `CurrentUserBloc` follows the user |
+| `SessionBloc` | Bloc | Follows the phase, as `UserBloc` follows the user. Created once by `SessionScope` and provided above the app, never a singleton (S9) |
 | `SessionListener` | Widget | Sits below the root navigator. Shows the dialog of a phase, opens `/sign-in` by path, reports answers as events, and calls the app's callbacks |
 
 - **Use cases take primitives.** The user id and the load status come in as
-  parameters from `SessionScope`, so no use case takes another (S6).
+  parameters from `SessionScope`, so no use case takes another (S6). This
+  holds wherever `current_user` lives.
 - **Callbacks the app passes to `SessionListener`:** `closeFlows`, `closePages`,
   `resumeIntent`, `selectTab`. Reloading the user goes through
   `RefreshCurrentUserUseCase`.
@@ -248,10 +253,18 @@ has no parameter of a class type with behaviour.
 
 ### WP6: Current user access and phone verification
 
+- **`current_user` moves to `shared`** (S9): the repository, the use cases,
+  the remote data source interface with its model, and the Bloc, renamed
+  `UserBloc`. `shared` gets its first remote data source, so it needs a
+  `sharedRemoteDataSources` list that the app adds to `appRemoteDataSources`;
+  the fake in `packages/client_test_support` and
+  `docs/connect-your-backend.md` follow. `SessionScope` creates the one
+  `UserBloc` and provides it; no other widget creates one.
 - **`CurrentUserReader`** (`shared` contract, `HolderCurrentUserReader` in
   `client_profile` `data/readers/`) goes. Its one reader,
-  `settings_screen.dart` in `client_preferences`, takes the id and the display
-  name from `CurrentViewerScope`, which gains `displayName`.
+  `settings_screen.dart` in `client_preferences`, reads `UserBloc`.
+- **`CurrentViewerScope`** stays only if something still needs the user id
+  without the Bloc; otherwise it goes too.
 - **`PhoneVerificationGate`** (`shared` contract,
   `ClientPhoneVerificationGate` in `client_auth`, wired by the app) moves into
   `client_auth` `phone_verification` as a use case and a per-widget Bloc. Read
@@ -264,7 +277,7 @@ has no parameter of a class type with behaviour.
 | File | Goes to |
 | --- | --- |
 | `shell/home_tab_screen.dart` and its two ARB strings | `client_home` (S12) |
-| `shell/notifications_tab_screen.dart` | `client_notifications`; it reads the user id from `CurrentViewerScope` in place of `CurrentUserBloc` |
+| `shell/notifications_tab_screen.dart` | `client_notifications`; it reads `UserBloc`, now in `shared` |
 | `shell/page_width_limit.dart` | `shared` `common/presentation/widgets/`, if it needs only `design_system` |
 
 Stay in the app: `main_navigation_screen.dart`, `client_main_navigation.dart`,
