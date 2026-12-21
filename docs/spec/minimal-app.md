@@ -27,7 +27,7 @@ one of that plan's decisions (D1, D2), it says so.
 
 | Package | State |
 | --- | --- |
-| Decisions | S1 to S13 are settled; WP1 writes them into `AGENTS.md`. S14 and S15 are open |
+| Decisions | S1 to S13 and S15 are settled; WP1 writes them into `AGENTS.md`. S14 is open |
 | WP0 to WP10 | Not started |
 
 ## Goal
@@ -68,14 +68,14 @@ revision. Each was decided as below.
 | S10 | Is "service" part of the vocabulary? `NavigationController` is "a service, not a Bloc" (D2), and `AGENTS.md` names domain and data services. | Used, under `domain/contracts/` | Yes, for an object with behaviour and no state of its own. It lives in `domain/services/` (interface) and `data/services/`. `NavigationController`, `SignOutHooks` and `NotificationTargetResolver` become services. |
 | S11 | Where does the session feature live? | The app (`src/session/`) and `client_profile` (`account_status/presentation/coordinators/`) | `client_profile`, as a feature `session`. It needs the current user, which `shared` may not import. |
 | S12 | Where does the Home tab go? | `apps/client_app/lib/src/shell/home_tab_screen.dart`, an empty-state screen | A new module `client_home`, made with `create_feature_module.dart`, as the place a real Home starts from. |
-| S13 | May several screens share one Bloc? | `AGENTS.md`: "belongs to one screen or one self-contained widget"; five Blocs are provided above the app by scopes | No. A Bloc serves one screen or one self-contained widget and is never a singleton. One module may provide a Bloc in a tab route for the pages of that tab. The only Blocs provided above the app are the navigation Bloc (S14), `UserBloc` and `SessionBloc`. |
+| S13 | May several screens share one Bloc? | `AGENTS.md`: "belongs to one screen or one self-contained widget"; five Blocs are provided above the app by scopes | No. A Bloc serves one screen or one self-contained widget and is never a singleton. One module may provide a Bloc in a tab route for the pages of that tab. The only Blocs provided above the app are the navigation Bloc (S14), `UserBloc`, `SessionBloc`, and the four scope Blocs of S15: `ThemeBloc`, `LocaleBloc`, `MaintenanceBloc` and `AppUpdateBloc`. |
+| S15 | Four more Blocs are provided above the app by scope widgets. Are they allowed? | `ThemeBloc` (`app_theme_scope.dart`) and `LocaleBloc` (`locale_scope.dart`) are also read by one settings screen each, and `LocaleBloc` by `app.dart`. `MaintenanceBloc` and `AppUpdateBloc` are read by the banner and overlay widgets of their own feature. | Yes: all four are exceptions to S13 and stay as they are. Their scope creates and provides each one; none is a singleton. |
 
 ### Open
 
 | # | Question | Found | Recommendation |
 | --- | --- | --- | --- |
-| S14 | S13 names a navigation Bloc, but `main` has none: `CoreNavigationBloc` became the `NavigationController` service (`rules-compliance.md` D2, kept by S10). | `shared` `navigation/domain/contracts/navigation_controller.dart` | Keep the service. It holds no state, so there is nothing for a Bloc to hold, and S13's exceptions are then `UserBloc` and `SessionBloc`. |
-| S15 | Four more Blocs are provided above the app by scope widgets and are not among S13's exceptions. | `ThemeBloc` (`app_theme_scope.dart`) and `LocaleBloc` (`locale_scope.dart`) are also read by one settings screen each, and `LocaleBloc` by `app.dart`. `MaintenanceBloc` and `AppUpdateBloc` are read only by the banner and overlay widgets of their own feature. | Theme and language: the applied value moves to an in-memory repository (`AppLanguageHolder` already is one); the scope and the settings screen each get their own Bloc that follows it. Maintenance and app update: allowed as they are, because no screen reads them and the scope with its banner and overlay is one self-contained widget. |
+| S14 | S13 names a navigation Bloc, but `main` has none: `CoreNavigationBloc` became the `NavigationController` service (`rules-compliance.md` D2, kept by S10). | `shared` `navigation/domain/contracts/navigation_controller.dart` | Keep the service. It holds no state, so there is nothing for a Bloc to hold, and the navigation Bloc drops out of S13's exceptions. |
 
 ## Work packages
 
@@ -329,8 +329,7 @@ the repository they share moves to the module's `common/domain/repositories/`.
 
 ### WP10: No Bloc above several screens
 
-- Apply S15 once it is answered.
-- Check every `BlocProvider` against S13. Found so far besides S15: the
+- Check every `BlocProvider` against S13 and S15. Found so far: the
   confirm sheets of `delete_account` and `sessions` reuse their own screen's
   Bloc with `BlocProvider.value`, which S13 allows.
 - Add a test or lint that lists the Blocs provided outside a screen, a
@@ -340,8 +339,9 @@ the repository they share moves to the module's `common/domain/repositories/`.
 
 ## Acceptance criteria
 
-- [ ] S14 and S15 are answered, and S1 to S15 are written into `AGENTS.md`.
-- [ ] No Bloc is provided above several screens except those S13 names.
+- [ ] S14 is answered, and S1 to S15 are written into `AGENTS.md`.
+- [ ] No Bloc is provided above several screens except those S13 and S15
+      name.
 - [ ] `dart analyze`, `make check`, every package's tests and
       `dart test test/tool` pass.
 - [ ] No folder under `lib/` is named `contracts`, `coordinators`, `gateways`,
