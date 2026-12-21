@@ -87,7 +87,7 @@ jobs:
       - name: Check the classes each APK defines
         run: |
           set -euo pipefail
-          build_tools="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)"
+          build_tools="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           google='^L(com/google/android/gms|com/google/firebase)/'
           classes() {
             local dir="${RUNNER_TEMP}/$1"
