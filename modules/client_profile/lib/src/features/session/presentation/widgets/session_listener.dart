@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
-import 'package:client_profile/src/features/current_user/domain/current_user_domain.dart';
 import 'package:client_profile/src/features/session/domain/entities/session_phase.dart';
 import 'package:client_profile/src/features/session/presentation/blocs/session/session_bloc.dart';
 import 'package:core/core.dart';

@@ -42,7 +42,6 @@ const _notInCatalogue = <String, String>{
 /// here by name, with no catalogue page. A name that is not a public
 /// widget of the barrels fails the test.
 const _unprefixedWidgets = <String, String>{
-  'CurrentViewerScope': 'Inherited scope without a look of its own.',
   'DebugOverlay': 'Debug tooling; not a catalogue component.',
   'GuestWall': 'Gate wrapper without a look of its own.',
   'InterfaceLanguageListener': 'Listener without a look of its own.',
@@ -54,7 +53,6 @@ const _unprefixedWidgets = <String, String>{
   'RouteEntryInputBlocker': 'Input blocker without a look of its own.',
   'ScreenReturnListener': 'Listener without a look of its own.',
   'SystemBrightnessObserver': 'Observer without a look of its own.',
-  'ViewerChangeListener': 'Listener without a look of its own.',
 };
 
 void main() {

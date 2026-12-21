@@ -3,19 +3,23 @@ import 'package:client_profile/src/features/session/domain/repositories/session_
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
+import 'package:shared/shared.dart';
 
 /// The person's deletion request succeeded: a deletion ends the session on the
-/// server, so the tokens go and the deletion notice is pending. A token that
-/// cannot be cleared does not stop the notice.
+/// server, so the tokens go, the user saved on the device is emptied and the
+/// deletion notice is pending. A token or a saved user that cannot be cleared
+/// does not stop the notice.
 @lazySingleton
 class RequestAccountDeletionUseCase extends UseCase<void, DateTime> {
-  RequestAccountDeletionUseCase(this._repository);
+  RequestAccountDeletionUseCase(this._repository, this._users);
 
   final SessionRepository _repository;
+  final UserRepository _users;
 
   @override
   FutureEither<void> call(DateTime dueOn) async {
     await _repository.clearTokens();
+    await _users.forgetSavedUser();
     _repository.hold(SessionDeletionNoticePending(dueOn: dueOn));
     return const Right(null);
   }

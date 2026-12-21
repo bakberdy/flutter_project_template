@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:client_profile/src/features/current_user/presentation/current_user_presentation.dart';
+import 'package:client_profile/src/features/profile_tab/presentation/widgets/signed_in_switch.dart';
 import 'package:client_profile/src/features/profile_tab/presentation/widgets/profile_guest_wall.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';

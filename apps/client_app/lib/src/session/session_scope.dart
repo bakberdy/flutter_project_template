@@ -24,8 +24,10 @@ import 'package:shared/shared.dart';
 ///   the user and, while a re-sign-in runs, whether its flow is still on the
 ///   root stack. The `SessionListener` that `AppOverlays` builds runs what each
 ///   phase calls for.
+/// - It creates the one [UserBloc] of the app and provides it above the app;
+///   every screen reads it from the context.
 /// - It reads the objects that outlive it from the container
-///   (`registerSessionObjects`): the router, the gates, the requested tab. It
+///   (`registerSessionObjects`): the router, the requested tab. It
 ///   never closes those; the container does, after this scope is gone.
 class SessionScope extends StatefulWidget {
   const SessionScope({required this.child, super.key});
@@ -44,7 +46,6 @@ class _SessionScopeState extends State<SessionScope> {
   final WatchCurrentUserUseCase _watchUser = sl<WatchCurrentUserUseCase>();
   final ValueNotifier<ClientMainTab?> _requestedTab =
       sl<ValueNotifier<ClientMainTab?>>(instanceName: requestedTabName);
-  final CurrentUserReader _currentUser = sl<CurrentUserReader>();
   final NavigationController _navigation = NavigationController();
   final SessionBloc _session = sl<SessionBloc>();
 
@@ -209,19 +210,14 @@ class _SessionScopeState extends State<SessionScope> {
   @override
   Widget build(BuildContext context) => MultiRepositoryProvider(
     providers: [
-      RepositoryProvider<CurrentUserReader>.value(value: _currentUser),
       RepositoryProvider.value(value: _navigation),
-      RepositoryProvider<PhoneVerificationGate>.value(
-        value: sl<PhoneVerificationGate>(),
-      ),
     ],
     child: MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _session),
         BlocProvider(
           create: (context) =>
-              context.di<CurrentUserBloc>()
-                ..add(const CurrentUserEvent.started()),
+              context.di<UserBloc>()..add(const UserEvent.started()),
         ),
       ],
       child: BlocListener<SessionBloc, SessionState>(
@@ -239,11 +235,7 @@ class _SessionScopeState extends State<SessionScope> {
             error,
             stackTrace,
           ),
-          child: BlocSelector<CurrentUserBloc, CurrentUserState, String?>(
-            selector: (state) => state.user?.id,
-            builder: (context, userId) =>
-                CurrentViewerScope(userId: userId, child: widget.child),
-          ),
+          child: widget.child,
         ),
       ),
     ),

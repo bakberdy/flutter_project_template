@@ -1,7 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_app/src/shell/notification_target_path.dart';
 import 'package:client_notifications/client_notifications.dart';
-import 'package:client_profile/client_profile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
@@ -16,7 +15,7 @@ class NotificationsTabScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userId = context.select<CurrentUserBloc, String?>(
+    final userId = context.select<UserBloc, String?>(
       (bloc) => bloc.state.user?.id,
     );
     return MainTabTickerMode(

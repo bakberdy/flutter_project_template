@@ -1,4 +1,4 @@
-// The phone verification the `PhoneVerificationGate` opens before a first
+// The phone verification flow that `RequirePhoneVerification` opens before a first
 // join or publication on the real screens, blocs, use cases and
 // repositories. The flow is
 // pushed over a host page, as the app pushes it over the shell, and pops
@@ -39,7 +39,7 @@ final _matrix = <ShownWhen<ClientViewer>>[
 void main() {
   late ClientFakeEnvironment env;
 
-  /// Pumps a host page and pushes the flow over it, as the gate does.
+  /// Pumps a host page and pushes the flow over it, as `RequirePhoneVerification` does.
   Future<({ClientTestRouter shell, Future<Object?> result})> openFlow(
     WidgetTester tester, {
     ClientViewer viewer = _unverified,

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
-import 'package:client_profile/src/features/current_user/domain/current_user_domain.dart';
 import 'package:client_profile/src/features/session/domain/entities/session_phase.dart';
 import 'package:client_profile/src/features/session/domain/usecases/acknowledge_session_notice_use_case.dart';
 import 'package:client_profile/src/features/session/domain/usecases/answer_session_prompt_use_case.dart';
@@ -97,7 +96,7 @@ void main() {
       StartSessionUseCase(repository),
       ChangeSessionUserUseCase(repository),
       ReportAccountStateUseCase(repository, harness.restrictions),
-      RequestAccountDeletionUseCase(repository),
+      RequestAccountDeletionUseCase(repository, harness.users),
     )..add(const SessionEvent.started());
     await tester.pumpWidget(
       MaterialApp(

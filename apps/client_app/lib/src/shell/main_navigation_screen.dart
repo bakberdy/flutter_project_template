@@ -4,7 +4,6 @@ import 'package:client_app/src/shell/bottom_nav_visibility_observer.dart';
 import 'package:client_app/src/shell/client_main_navigation.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
-import 'package:client_profile/client_profile.dart';
 import 'package:core/core.dart' show sl;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,7 +42,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       ],
       builder: (context, child) {
         final tabsRouter = context.tabsRouter;
-        return BlocListener<CurrentUserBloc, CurrentUserState>(
+        return BlocListener<UserBloc, CurrentUserState>(
           listenWhen: (previous, current) =>
               previous.user != null && current.user == null,
           listener: (context, state) {
@@ -52,7 +51,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           },
           // The id is the only thing the badges read of the user; they stay
           // mounted, with everything below, when it changes.
-          child: BlocSelector<CurrentUserBloc, CurrentUserState, String?>(
+          child: BlocSelector<UserBloc, CurrentUserState, String?>(
             selector: (state) => state.user?.id,
             builder: (context, userId) => NotificationBadgeSync(
               userId: userId,

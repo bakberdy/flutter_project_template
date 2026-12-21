@@ -14,6 +14,7 @@ import 'package:shared/shared.dart';
 /// `ensureRemoteDataSourcesRegistered`). A new module adds its own list here.
 const appRemoteDataSources = <Type>[
   ...coreRemoteDataSources,
+  ...sharedRemoteDataSources,
   ...clientAuthRemoteDataSources,
   ...clientProfileRemoteDataSources,
   ...clientPreferencesRemoteDataSources,

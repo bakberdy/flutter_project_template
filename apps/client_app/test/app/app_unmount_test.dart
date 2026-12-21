@@ -12,6 +12,7 @@ import 'package:client_test_support/src/core/sample/sample_session_refresher.dar
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared/shared.dart';
 
 /// The `ApiClientFactory` of the app that remembers which handlers are still
 /// registered on it.
@@ -96,7 +97,7 @@ void main() {
       }
       if (holdUser) {
         FakeCallControl.instance.hold(
-          SampleUserProfileRemoteDataSource.getCurrentUserOp,
+          SampleUserRemoteDataSource.getCurrentUserOp,
         );
       }
     },
@@ -141,7 +142,7 @@ void main() {
     await unmount(tester);
     // The answer arrives after the app went away.
     FakeCallControl.instance.release(
-      SampleUserProfileRemoteDataSource.getCurrentUserOp,
+      SampleUserRemoteDataSource.getCurrentUserOp,
     );
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pump(const Duration(seconds: 30));

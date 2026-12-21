@@ -21,7 +21,7 @@ part 'session_event.dart';
 part 'session_state.dart';
 
 /// The session of the app: it follows the [SessionPhase] the session use cases
-/// keep, as `CurrentUserBloc` follows the user. `SessionScope` creates it once
+/// keep, as `UserBloc` follows the user. `SessionScope` creates it once
 /// and provides it above the app; it is never a singleton. Each event is one
 /// use case; the `SessionListener` runs what a phase calls for.
 @injectable

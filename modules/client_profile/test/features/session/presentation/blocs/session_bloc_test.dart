@@ -32,7 +32,7 @@ void main() {
       StartSessionUseCase(repository),
       ChangeSessionUserUseCase(repository),
       ReportAccountStateUseCase(repository, harness.restrictions),
-      RequestAccountDeletionUseCase(repository),
+      RequestAccountDeletionUseCase(repository, harness.users),
     )..add(const SessionEvent.started());
   });
 

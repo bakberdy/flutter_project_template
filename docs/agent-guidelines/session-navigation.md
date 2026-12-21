@@ -124,3 +124,16 @@ navigator key it takes the callbacks for what only the app can do:
 and `/sign-up`, true when the registration was open), `flowLeft` (wait for the
 removed route to leave), `closePages`, `resumeIntent` and `selectTab`. It
 reloads the user through `RefreshCurrentUserUseCase`.
+
+## The saved user at a cold start
+
+`UserRepository` (`shared` `current_user`) saves the user on the device
+(`SecureStorage`, one JSON value) after every successful load and empties it at
+a log-out, when a load answers that there is no session and when an account
+deletion is requested. The container reads it once when it builds the
+repository, so the first route is decided with it: a person who was signed in
+sees the shell at once, not the splash, while the load runs. Until the load
+ends the user may be out of date (a changed name, an account restricted
+meanwhile); the answer corrects it and the root stack follows. A failed load
+keeps the saved user and its error; it does not send the person back to the
+splash.

@@ -40,26 +40,30 @@ abstract interface class HeldRepository {
 
 abstract interface class MixedRepository {
   int? get current;
+  void hold(int value);
   Future<void> write();
+  Stream<int> changes();
 }
 ''';
 
 void main() {
-  test('exempts a repository with no asynchronous member', () async {
-    final harness = _ContractFileTest()..setUp();
-    addTearDown(harness.tearDown);
-    await harness.assertDiagnostics(_inMemory, [
-      harness.lint(_inMemory.lastIndexOf('current'), 7),
-      harness.lint(_inMemory.indexOf('write'), 5),
-    ]);
-  });
+  test(
+    'exempts in-memory members and a repository with none asynchronous',
+    () async {
+      final harness = _ContractFileTest()..setUp();
+      addTearDown(harness.tearDown);
+      await harness.assertDiagnostics(_inMemory, [
+        harness.lint(_inMemory.indexOf('write'), 5),
+        harness.lint(_inMemory.lastIndexOf('changes'), 7),
+      ]);
+    },
+  );
 
   test('reports members that do not return Either', () async {
     final harness = _ContractFileTest()..setUp();
     addTearDown(harness.tearDown);
     await harness.assertDiagnostics(_contract, [
       harness.lint(_contract.indexOf('write'), 5),
-      harness.lint(_contract.indexOf('isReady'), 7),
       harness.lint(_contract.indexOf('changes'), 7),
     ]);
   });

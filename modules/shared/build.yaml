@@ -13,6 +13,7 @@ targets:
 
       freezed:
         generate_for:
+          - lib/src/features/**/domain/entities/**.dart
           - lib/src/features/**/presentation/blocs/**.dart
         options:
           to_json: false
