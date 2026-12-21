@@ -92,9 +92,8 @@ final shell = await pumpClientRoutes(
 It provides above the router what `app.dart` provides to screens: the real
 `CurrentUserBloc` (loaded), `LocaleBloc`, `ThemeBloc`, a recording
 `NavigationController`;
-`CurrentUserReader`; `PendingIntentWriter` and `AccountDeletionHandler`
-(recording); an empty `PendingActionRegistry`;
-`MainTabReselection`; the real `PhoneVerificationGate`
+`CurrentUserReader`; `AccountDeletionHandler`
+(recording); `MainTabReselection`; the real `PhoneVerificationGate`
 over the fakes. It settles with timed pumps (1 s of fake time) and returns the
 handle:
 
@@ -102,11 +101,10 @@ handle:
 |---|---|
 | `pushedPaths` | every path a screen asked the shell to open (`pushPath`, `navigatePath`, `context.startSignIn`...), with its query. A path the routes under test do not contain is recorded and answered without opening anything (the screen stays on top); a path they contain opens for real. |
 | `signInRequested`, `registrationRequested`, `authWallRequested`, `authRequests` | the sign-in or registration paths a screen opened (`/sign-in?mode=…`, `/sign-up`); the shell answers them without opening a page |
-| `pendingIntents` | what screens wrote before asking for sign-in |
+| `pendingIntent()` | the pending intent a screen saved before asking for sign-in, read from the real `PendingIntentRepository` (null when none) |
 | `phoneVerificationPrompts`, `phoneVerificationAnswer` | prompts shown; answer `true` (default: verified, the viewer's phone becomes verified), `false` (cancelled), `null` (dismissed) |
 | `phoneVerificationGate` | the gate screens read from the context, callable from a test |
 | `deletionsRequested` | dates the delete-account flow handed to the shell |
-| `pendingActions` | register a handler to test a resume |
 | `currentUser`, `navigation`, `root`, `tabReselection` | the current user as the app sees it, the recording navigation controller (its `sent` commands), the real root router (e.g. `shell.root.pushPath(...)`), the tab-reselect signal |
 | `refreshViewer(tester)` | re-read the viewer after `env.setViewer` |
 

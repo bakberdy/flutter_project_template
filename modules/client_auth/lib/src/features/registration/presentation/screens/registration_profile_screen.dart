@@ -1,4 +1,3 @@
-
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
 import 'package:client_auth/src/features/registration/domain/failures/display_name_failure.dart';

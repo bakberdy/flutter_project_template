@@ -279,10 +279,10 @@ has no parameter of a class type with behaviour.
 
 ### WP6: Current user access and phone verification
 
-- **`User`, `UserStatus` and `AccountRestriction`** move from `shared`
-  `auth/domain/entities/` to `shared` `common/domain/entities/`: `current_user`,
-  `auth` and `pending_intent` all need them, and a feature of `shared` imports
-  no other (S5).
+- **`User`, `UserStatus` and `AccountRestriction`** moved from `shared`
+  `auth/domain/entities/` to `shared` `common/domain/entities/` in WP3:
+  `current_user`, `auth` and `pending_intent` all need them, and a feature of
+  `shared` imports no other (S5).
 - **`current_user` moves to `shared`** (S9): the repository, the use cases,
   the remote data source interface with its model, and the Bloc, renamed
   `UserBloc`. `shared` gets its first remote data source, so it needs a

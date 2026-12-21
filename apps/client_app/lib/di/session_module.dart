@@ -5,13 +5,17 @@ import 'package:client_app/src/links/link_router.dart';
 import 'package:client_app/src/router/client_app_route_guard.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_app/src/session/session_end_coordinator.dart';
-import 'package:client_app/src/shell/pending_tab_selection.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:core/core.dart';
+import 'package:flutter/widgets.dart' show GlobalKey, ValueNotifier;
 import 'package:get_it/get_it.dart';
 import 'package:shared/shared.dart';
-import 'package:talker_flutter/talker_flutter.dart';
+
+/// The name of the [ValueNotifier] that holds the main tab the shell is asked
+/// to select (null when none is waiting). The shell takes the request when it
+/// appears, so a request made before the shell exists is kept.
+const requestedTabName = 'requestedTab';
 
 /// The objects of the session that outlive a widget or that several scopes
 /// need: the root router with its guard, the gate that holds input while a
@@ -21,7 +25,7 @@ import 'package:talker_flutter/talker_flutter.dart';
 /// widget tree and the screens always read the same user. Nothing is registered
 /// from a widget.
 ///
-/// The router and the tab selection close with the container, after the
+/// The router and the requested tab close with the container, after the
 /// scopes that use them are gone.
 ///
 /// [SessionEndCoordinator] is here only because the guard asks it whether the
@@ -30,18 +34,25 @@ import 'package:talker_flutter/talker_flutter.dart';
 /// disposes it.
 void registerSessionObjects(GetIt sl) {
   sl
-    ..registerLazySingleton<PendingTabSelection>(
-      PendingTabSelection.new,
-      dispose: (selection) => selection.dispose(),
+    ..registerLazySingleton<ValueNotifier<ClientMainTab?>>(
+      () => ValueNotifier(null),
+      instanceName: requestedTabName,
+      dispose: (requested) => requested.dispose(),
     )
-    ..registerLazySingleton<PendingActionRegistry>(PendingActionRegistry.new)
+    // Reaches the `PendingIntentListener` that `AppOverlays` builds, so the
+    // session start can resume the intent.
+    ..registerLazySingleton<GlobalKey<PendingIntentListenerState>>(
+      GlobalKey<PendingIntentListenerState>.new,
+    )
     ..registerLazySingleton<ClientAppRouter>(
       () => ClientAppRouter(
         routeGuard: ClientAppRouteGuard(
           isSignedIn: () => sl<WatchCurrentUserUseCase>().current.user != null,
           isPhoneVerified: () =>
               sl<WatchCurrentUserUseCase>().current.user?.isVerified ?? false,
-          pendingWriter: sl<PendingIntentWriter>(),
+          saveIntent: (intent) async {
+            await sl<SavePendingIntentUseCase>()(intent);
+          },
           accountStatus: () =>
               sl<WatchCurrentUserUseCase>().current.user?.status,
           sessionEnded: () => sl<SessionEndCoordinator>().sessionEnded,
@@ -73,14 +84,6 @@ void registerSessionObjects(GetIt sl) {
         },
       ),
     )
-    ..registerLazySingleton<PendingIntentCoordinator>(
-      () => PendingIntentCoordinator(
-        handlers: sl<PendingActionRegistry>(),
-        selectTab: sl<PendingTabSelection>().request,
-        dropTab: sl<PendingTabSelection>().take,
-        context: () => sl<ClientAppRouter>().navigatorKey.currentContext,
-      ),
-    )
     ..registerLazySingleton<SessionEndCoordinator>(
       () => SessionEndCoordinator(
         watchUser: sl<WatchCurrentUserUseCase>(),
@@ -89,7 +92,12 @@ void registerSessionObjects(GetIt sl) {
         router: sl<ClientAppRouter>(),
         context: () => sl<ClientAppRouter>().navigatorKey.currentContext,
         restrictionHolder: sl<AccountRestrictionHolder>(),
-        forgetIntent: sl<PendingIntentCoordinator>().clear,
+        forgetIntent: () async {
+          sl<ValueNotifier<ClientMainTab?>>(instanceName: requestedTabName)
+                  .value =
+              null;
+          await sl<ClearPendingIntentUseCase>()(const NoParams());
+        },
         closePages: sl<ClientAppRouter>().popUntilRoot,
       ),
       dispose: (coordinator) => coordinator.dispose(),

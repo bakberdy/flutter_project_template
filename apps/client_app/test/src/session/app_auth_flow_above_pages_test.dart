@@ -26,7 +26,9 @@ Future<ClientAppLocalizations> _l10n() =>
     ClientAppLocalizations.delegate.load(_en);
 
 Future<PendingIntent?> _pending(WidgetTester tester) async {
-  final either = await tester.runAsync(() => sl<PendingIntentStore>().peek());
+  final either = await tester.runAsync(
+    () => sl<PendingIntentRepository>().peek(),
+  );
   return either?.fold((_) => null, (intent) => intent);
 }
 
