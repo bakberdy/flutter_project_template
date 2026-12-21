@@ -187,15 +187,23 @@ Today the feature is split: use cases, the local store and
   `common/data/repositories/local_pending_intent_repository.dart`.
 - **Presentation to `shared/features/pending_intent/`:** a
   `PendingIntentBloc`, created by its one widget (S13), and the `PendingIntentListener` widget, which shows the
-  "Continue with …?" prompt. They replace `PendingIntentCoordinator`.
+  "Continue with …?" prompt. They replace `PendingIntentCoordinator`. Until
+  WP4's `SessionListener` exists, the app reaches the listener through a
+  `GlobalKey<PendingIntentListenerState>` in its container and calls
+  `resume(user)`; the listener takes the known `actionTypes` too.
 - **`PendingActionRegistry` and `PendingActionHandler` go.** The listener takes
   `actionLabel` and `onRunAction` callbacks from the app, and
   `ResolvePendingIntentUseCase` takes the known action types as a
   `Set<String>`.
 - **`PendingIntentWriter` and `SavePendingIntentWriter` go.** The guard gets a
-  `saveIntent` closure (WP5); the walls call the use case through their Bloc.
+  `saveIntent` closure (WP5); the walls call the use case through their own
+  `GuestWallBloc`, and `context.startSignIn` only opens the path.
   The save's two-second timeout moves into the repository implementation.
-- **`PendingTabSelection` goes.** The requested tab is a field of the
+- **`PendingTabSelection` goes.** In WP3 the request is a
+  `ValueNotifier<ClientMainTab?>` that the app registers under the name
+  `requestedTab`; the shell takes it when it appears, and the session start
+  and the listener write it. The work that adds `NavigationBloc` replaces it
+  with this design: the requested tab is a field of the
   `NavigationBloc` state (S14), with the events `tabRequested(tab)` and
   `tabTaken()`. The shell reads it when it appears, selects the tab and adds
   `tabTaken()`, so a request made before the shell exists is kept.
