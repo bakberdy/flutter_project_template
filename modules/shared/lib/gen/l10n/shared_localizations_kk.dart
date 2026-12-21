@@ -75,4 +75,19 @@ class SharedLocalizationsKk extends SharedLocalizations {
 
   @override
   String get registrationWallDocuments => 'Құжаттар мен ережелер';
+
+  @override
+  String pendingActionTitle(String action) {
+    return 'Жалғастыру: $action?';
+  }
+
+  @override
+  String get pendingActionConfirm => 'Жалғастыру';
+
+  @override
+  String get pendingActionCancel => 'Бас тарту';
+
+  @override
+  String get pendingActionFailed =>
+      'Әрекетті орындау мүмкін болмады. Қайталап көріңіз.';
 }

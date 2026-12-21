@@ -8,22 +8,60 @@ import 'dart:async' as _i687;
 
 import 'package:core/core.dart' as _i494;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:shared/src/common/data/repositories/local_pending_intent_repository.dart'
+    as _i724;
+import 'package:shared/src/common/domain/repositories/pending_intent_repository.dart'
+    as _i612;
+import 'package:shared/src/common/domain/usecases/clear_pending_intent_use_case.dart'
+    as _i377;
+import 'package:shared/src/common/domain/usecases/resolve_pending_intent_use_case.dart'
+    as _i321;
+import 'package:shared/src/common/domain/usecases/save_pending_intent_use_case.dart'
+    as _i509;
 import 'package:shared/src/features/app_info/data/repositories/device_info_repository_impl.dart'
     as _i401;
 import 'package:shared/src/features/app_info/domain/repositories/device_info_repository.dart'
     as _i127;
 import 'package:shared/src/features/app_info/domain/usecases/get_app_info_use_case.dart'
     as _i567;
+import 'package:shared/src/features/guest_access/presentation/blocs/guest_wall/guest_wall_bloc.dart'
+    as _i428;
+import 'package:shared/src/features/pending_intent/presentation/blocs/pending_intent/pending_intent_bloc.dart'
+    as _i588;
 
 class SharedPackageModule extends _i526.MicroPackageModule {
   // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
+    gh.singleton<_i612.PendingIntentRepository>(
+      () => _i724.LocalPendingIntentRepository(
+        gh<_i494.LocalStorage>(),
+        gh<_i494.Talker>(),
+      ),
+    );
     gh.lazySingleton<_i127.DeviceInfoRepository>(
       () => _i401.DeviceInfoRepositoryImpl(gh<_i494.DeviceInfoService>()),
     );
+    gh.lazySingleton<_i377.ClearPendingIntentUseCase>(
+      () =>
+          _i377.ClearPendingIntentUseCase(gh<_i612.PendingIntentRepository>()),
+    );
+    gh.lazySingleton<_i321.ResolvePendingIntentUseCase>(
+      () => _i321.ResolvePendingIntentUseCase(
+        gh<_i612.PendingIntentRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i509.SavePendingIntentUseCase>(
+      () => _i509.SavePendingIntentUseCase(gh<_i612.PendingIntentRepository>()),
+    );
     gh.lazySingleton<_i567.GetAppInfoUseCase>(
       () => _i567.GetAppInfoUseCase(gh<_i127.DeviceInfoRepository>()),
+    );
+    gh.factory<_i588.PendingIntentBloc>(
+      () => _i588.PendingIntentBloc(gh<_i321.ResolvePendingIntentUseCase>()),
+    );
+    gh.factory<_i428.GuestWallBloc>(
+      () => _i428.GuestWallBloc(gh<_i509.SavePendingIntentUseCase>()),
     );
   }
 }

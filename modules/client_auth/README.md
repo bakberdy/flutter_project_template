@@ -45,7 +45,3 @@ A signed-in account of the samples is the `SampleIdentity` of `SampleWorld` (in 
 ## Switches
 
 Every sample has a `behavior` (`SampleCalls`, in `client_test_support`): a delay for all calls, and per operation a call count, `hold` / `release`, and `failNext`, `failNextOffline`, `failNextTimeout`. The operation names are constants on the sample (`SampleAuthDataSource.verifySmsCodeOp`). `SampleAppConfigDataSource` also has `state` and `config`, and the Apple provider has `available`, `cancelled` and `sdkFails`.
-
-## Pending intent
-
-`PendingIntent` remembers one destination (a main tab) or one action (a string `type` with an optional `argument`) while a signed-out person signs in. The app registers a handler per action type in `PendingActionRegistry`; the module resumes the intent after sign-in or registration and asks before running an action.

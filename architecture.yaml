@@ -45,10 +45,11 @@ modules:
     features:
       app_info: []
       auth: []
-      guest_access: [main_navigation]
+      guest_access: []
       main_navigation: []
       navigation: []
       notifications: []
+      pending_intent: []
       preferences: []
 
   client_auth:
@@ -63,7 +64,6 @@ modules:
       account_link: []
       app_update: []
       maintenance: []
-      pending_intent: []
       phone_verification: []
       registration: []
       sign_in: [sign_in_with_phone, sign_in_with_provider]

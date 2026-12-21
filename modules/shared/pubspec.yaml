@@ -17,6 +17,7 @@ dependencies:
   brand:
     path: ../../config/brand
   cached_network_image: ^4.0.7
+  clock: ^1.1.2
   core:
     path: ../core
   dartz: ^0.10.1

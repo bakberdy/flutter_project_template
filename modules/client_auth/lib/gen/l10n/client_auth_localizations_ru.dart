@@ -376,20 +376,5 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
   String get updateAndMaintenanceRetry => 'Повторить';
 
   @override
-  String pendingActionTitle(String action) {
-    return 'Продолжить: $action?';
-  }
-
-  @override
-  String get pendingActionConfirm => 'Продолжить';
-
-  @override
-  String get pendingActionCancel => 'Отмена';
-
-  @override
-  String get pendingActionFailed =>
-      'Не удалось выполнить действие. Попробуйте ещё раз.';
-
-  @override
   String get authDocuments => 'Правовые документы';
 }

@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
@@ -62,7 +61,7 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
               IdentityAlreadyRegisteredFailure() ||
               RegistrationSessionNotSavedFailure():
             _showError(context, failure);
-            unawaited(context.startSignIn());
+            context.startSignIn();
           // New document versions: consent again to the reloaded ones.
           case DocumentVersionNotCurrentFailure():
             _showError(context, failure);
