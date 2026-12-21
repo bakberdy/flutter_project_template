@@ -11,7 +11,8 @@ import 'package:material_ui/material_ui.dart';
 /// The main navigation of a wide or short window (a tablet, a phone in
 /// landscape): a column of `Shared/NavigationItem`s along the start edge.
 ///
-/// A 96 wide strip on `Surface`, from the top safe-area padding down,
+/// A 96 wide strip on `Surface` with a hairline along its end edge, from the
+/// top safe-area padding down,
 /// with the [destinations] stacked from the top, 8 apart; it keeps the
 /// start-side safe-area padding (a landscape notch) and scrolls when the
 /// window is too low for every item. Tapping a destination calls
@@ -65,8 +66,13 @@ class DsNavigationRail extends StatelessWidget {
         container: true,
         explicitChildNodes: true,
         label: semanticLabel,
-        child: ColoredBox(
-          color: context.dsColors.surface,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.dsColors.surface,
+            border: BorderDirectional(
+              end: BorderSide(color: context.dsColors.outlineVariant),
+            ),
+          ),
           child: Padding(
             padding: EdgeInsetsDirectional.only(start: startInset),
             child: SizedBox(
