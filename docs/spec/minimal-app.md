@@ -115,7 +115,7 @@ WP3 to WP6 edit, and WP5 needs the use cases of WP3 and WP4.
   - `test/tool/validation/architecture_features_test.dart`: every feature of
     `shared` declares `[]` (S5).
   - A validator rejects the folder names `contracts`, `coordinators`,
-    `gateways`, `storage` and `readers` under `lib/`, and the class-name
+    `gateways`, `storage`, `readers` and `services` under `lib/`, and the class-name
     suffixes of "Goal".
 
 **Done when:** the rules are in `AGENTS.md` and the new checks fail on `main`
@@ -157,7 +157,8 @@ Left for later packages: `pending_intent_store` (WP3), `account_deletion_handler
 
 Read first, then decide: `shared` `common/navigation/route_entry_input_gate.dart`.
 
-**Done when:** no `contracts`, `gateways`, `storage` or `readers` folder is
+**Done when:** no `contracts`, `gateways`, `storage`, `readers` or `services`
+folder is
 left except those of WP3, WP4 and WP6, and every test passes unchanged apart
 from names.
 
