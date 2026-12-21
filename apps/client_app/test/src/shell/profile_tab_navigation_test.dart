@@ -2,7 +2,6 @@
 // language and editor pages open inside the Profile tab and Back returns to
 // it; the devices and the notification settings open over the app.
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_preferences/client_preferences.dart';
 import 'package:client_profile/client_profile.dart';
@@ -13,12 +12,14 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/register_app_objects.dart';
+
 Future<ClientAppHandle> _openProfileTab(WidgetTester tester) async {
   final l10n = await ClientAppLocalizations.delegate.load(const Locale('en'));
   final app = await pumpClientApp(
     tester,
     app: const App(),
-    registerApp: registerSessionObjects,
+    registerApp: registerAppObjects,
     viewer: const ClientViewer.signedIn(),
   );
   await tapMainTab(tester, l10n.mainNavigationProfile);

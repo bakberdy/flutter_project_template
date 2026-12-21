@@ -110,18 +110,6 @@ abstract class ClientAppLocalizations {
   /// **'Home'**
   String get mainNavigationHome;
 
-  /// No description provided for @homeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your app starts here'**
-  String get homeTitle;
-
-  /// No description provided for @homeDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your first feature with the module generator, then show it on this screen. The README explains where to begin.'**
-  String get homeDescription;
-
   /// No description provided for @mainNavigationNotifications.
   ///
   /// In en, this message translates to:
@@ -145,48 +133,6 @@ abstract class ClientAppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get retry;
-
-  /// No description provided for @sessionExpiredTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your session has expired'**
-  String get sessionExpiredTitle;
-
-  /// No description provided for @sessionExpiredDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in again to continue where you left off.'**
-  String get sessionExpiredDescription;
-
-  /// No description provided for @sessionExpiredSignIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in'**
-  String get sessionExpiredSignIn;
-
-  /// No description provided for @sessionExpiredNotNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Not now'**
-  String get sessionExpiredNotNow;
-
-  /// No description provided for @sessionRevokedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'You were signed out'**
-  String get sessionRevokedTitle;
-
-  /// No description provided for @sessionRevokedDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in again to continue.'**
-  String get sessionRevokedDescription;
-
-  /// No description provided for @sessionRevokedOk.
-  ///
-  /// In en, this message translates to:
-  /// **'OK'**
-  String get sessionRevokedOk;
 }
 
 class _ClientAppLocalizationsDelegate

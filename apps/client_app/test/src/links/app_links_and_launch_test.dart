@@ -1,10 +1,11 @@
 import 'package:brand/brand.dart';
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/register_app_objects.dart';
 
 /// The platform hands the app a link while it runs (an app link or a
 /// universal link of the operating system).
@@ -50,7 +51,7 @@ void main() {
         final app = await pumpClientApp(
           tester,
           app: const App(),
-          registerApp: registerSessionObjects,
+          registerApp: registerAppObjects,
         );
 
         await _deliver(tester, url);
@@ -65,7 +66,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.suspended(reason: 'Spam'),
       );
 
@@ -83,7 +84,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         initialLink: 'https://$_host/ru/about',
       );
 
@@ -94,7 +95,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.signedIn(),
         initialLink: 'https://$_host/e/e-1',
       );

@@ -122,10 +122,7 @@ void main() {
   });
 
   group('RevokeOtherSessionsUseCase', () {
-    RevokeOtherSessionsUseCase useCase() => RevokeOtherSessionsUseCase(
-      RevokeSessionUseCase(repo),
-      GetSessionsUseCase(repo),
-    );
+    RevokeOtherSessionsUseCase useCase() => RevokeOtherSessionsUseCase(repo);
 
     test('revokes every session but this one, one after another', () async {
       when(() => repo.revoke(any())).thenAnswer((_) async => const Right(unit));

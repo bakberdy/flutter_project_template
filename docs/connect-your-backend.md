@@ -28,7 +28,7 @@ planned?" through `AppConfigRemoteDataSource`. The example is
 `HttpAppConfigRemoteDataSource`:
 
 1. **The implementation**
-   (`modules/client_auth/lib/src/features/app_update/data/datasources/http_app_config_remote_data_source.dart`)
+   (`modules/client_auth/lib/src/features/common/data/datasources/http_app_config_remote_data_source.dart`)
    calls `GET /app-config` with the public `ApiClient`, reads the JSON of its
    doc comment into `AppConfigModel` and throws `FormatException` for an answer
    it cannot read. The repository above it already turns `ApiException` and
@@ -56,7 +56,8 @@ you have your own data sources.
 ## What is left
 
 `appRemoteDataSources` in `apps/client_app/lib/di/di.dart` lists every data
-source interface of `core` and the modules. For each: write the implementation
+source interface of `core`, `shared` (`sharedRemoteDataSources`: the current
+user) and the modules. For each: write the implementation
 (the interface documents what to send, return and throw), register it, and add
 a test like the one above. At start `ensureRemoteDataSourcesRegistered` throws
 `MissingRemoteDataSourceError`, naming every interface that has no
@@ -64,7 +65,7 @@ implementation yet, so the app runs only once the list is complete.
 
 ## Push and Google services
 
-Push is not a data source: `client_notifications` ships its gateway, Firebase
+Push is not a data source: `client_notifications` ships its push repository, Firebase
 Cloud Messaging in a `gms` build and none in a `no-gms` build (the `SERVICES`
 define). Your backend receives the token through `PushTokenDataSource` and
 sends pushes with the data keys of

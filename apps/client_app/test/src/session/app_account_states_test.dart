@@ -1,5 +1,4 @@
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_app/src/shell/client_main_navigation.dart';
 import 'package:client_profile/client_profile.dart';
@@ -12,6 +11,8 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
+
+import '../../support/register_app_objects.dart';
 
 const _locales = [Locale('en'), Locale('ru'), Locale('kk')];
 
@@ -51,7 +52,7 @@ void main() {
           final app = await pumpClientApp(
             tester,
             app: const App(),
-            registerApp: registerSessionObjects,
+            registerApp: registerAppObjects,
             locale: locale,
             viewer: ClientViewer.suspended(
               reason: 'Spam in chats',
@@ -88,7 +89,7 @@ void main() {
       await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.suspended(),
       );
 
@@ -105,7 +106,7 @@ void main() {
       await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: ClientViewer.suspended(reason: 'Spam', blockedUntil: ended),
       );
 
@@ -127,7 +128,7 @@ void main() {
         final app = await pumpClientApp(
           tester,
           app: const App(),
-          registerApp: registerSessionObjects,
+          registerApp: registerAppObjects,
           locale: locale,
           viewer: const ClientViewer.banned(
             reason: 'Fraud',
@@ -150,7 +151,7 @@ void main() {
       await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.banned(),
       );
 
@@ -167,7 +168,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.banned(reason: 'Fraud'),
       );
 
@@ -187,7 +188,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.suspended(reason: 'Spam'),
       );
       await app.environment.setViewer(const ClientViewer.signedIn());
@@ -204,7 +205,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.banned(reason: 'Fraud'),
       );
 
@@ -221,7 +222,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
       await tapMainTab(tester, appL10n.mainNavigationProfile);
       await tapVisible(
@@ -247,7 +248,7 @@ void main() {
         final app = await pumpClientApp(
           tester,
           app: const App(),
-          registerApp: registerSessionObjects,
+          registerApp: registerAppObjects,
           locale: locale,
           viewer: ClientViewer.deletionPending(dueOn: DateTime(2026, 12, 24)),
         );
@@ -266,7 +267,7 @@ void main() {
         final app = await pumpClientApp(
           tester,
           app: const App(),
-          registerApp: registerSessionObjects,
+          registerApp: registerAppObjects,
           locale: locale,
           viewer: const ClientViewer.deleted(),
         );
@@ -284,7 +285,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: ClientViewer.deletionPending(dueOn: DateTime(2026, 12, 24)),
       );
 
@@ -299,7 +300,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
 
       await app.open('/deletion-notice?dueOn=2026-12-24');
@@ -324,7 +325,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.suspended(reason: 'Spam'),
       );
 

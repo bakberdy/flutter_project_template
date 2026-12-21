@@ -1,6 +1,4 @@
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
-import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_profile/client_profile.dart';
@@ -13,6 +11,9 @@ import 'package:client_test_support/src/core/sample/sample_session_refresher.dar
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared/shared.dart';
+
+import '../support/register_app_objects.dart';
 
 /// The `ApiClientFactory` of the app that remembers which handlers are still
 /// registered on it.
@@ -84,7 +85,7 @@ void main() {
   }) => pumpClientApp(
     tester,
     app: const App(),
-    registerApp: registerSessionObjects,
+    registerApp: registerAppObjects,
     viewer: viewer,
     seed: (_) async {
       if (recording) {
@@ -97,7 +98,7 @@ void main() {
       }
       if (holdUser) {
         FakeCallControl.instance.hold(
-          SampleUserProfileRemoteDataSource.getCurrentUserOp,
+          SampleUserRemoteDataSource.getCurrentUserOp,
         );
       }
     },
@@ -142,7 +143,7 @@ void main() {
     await unmount(tester);
     // The answer arrives after the app went away.
     FakeCallControl.instance.release(
-      SampleUserProfileRemoteDataSource.getCurrentUserOp,
+      SampleUserRemoteDataSource.getCurrentUserOp,
     );
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pump(const Duration(seconds: 30));
@@ -151,7 +152,7 @@ void main() {
   });
 
   testWidgets('it goes away during a re-sign-in', (tester) async {
-    final l10n = await ClientAppLocalizations.delegate.load(
+    final l10n = await ClientProfileLocalizations.delegate.load(
       const Locale('en'),
     );
     // The session end comes from the real factory the clients report to.
@@ -167,7 +168,7 @@ void main() {
   });
 
   testWidgets('it goes away while the expired dialog is open', (tester) async {
-    final l10n = await ClientAppLocalizations.delegate.load(
+    final l10n = await ClientProfileLocalizations.delegate.load(
       const Locale('en'),
     );
     await pump(tester, recording: false);

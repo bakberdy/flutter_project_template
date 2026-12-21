@@ -1,18 +1,17 @@
-import 'package:client_profile/src/common/domain/data_export_id_store.dart';
+import 'package:client_profile/src/common/data/datasources/data_export_id_local_data_source.dart';
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart';
 import 'package:client_profile/src/features/data_export/data/models/data_export_model/data_export_model.dart';
 import 'package:client_profile/src/features/data_export/data/repositories/data_export_repository_impl.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_test_support/client_test_support.dart';
-import 'package:core/core.dart';
-import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockRemote extends Mock implements DataExportRemoteDataSource {}
 
-class _MockStore extends Mock implements DataExportIdStore {}
+class _MockIdLocalDataSource extends Mock
+    implements DataExportIdLocalDataSource {}
 
 DataExportModel _response(DataExportStatus status) => DataExportModel(
   id: 'e-1',
@@ -48,19 +47,19 @@ DioException _backend(int status, String code) {
 void main() {
   setUp(useSampleApiErrors);
   late _MockRemote remote;
-  late _MockStore store;
+  late _MockIdLocalDataSource store;
   late DataExportRepositoryImpl repository;
 
   setUp(() {
     remote = _MockRemote();
-    store = _MockStore();
+    store = _MockIdLocalDataSource();
     repository = DataExportRepositoryImpl(remote, store);
-    when(() => store.write(any())).thenAnswer((_) async => const Right(unit));
-    when(store.clear).thenAnswer((_) async => const Right(unit));
+    when(() => store.write(any())).thenAnswer((_) async {});
+    when(store.clear).thenAnswer((_) async {});
   });
 
   test('without a stored export there is nothing to read', () async {
-    when(store.read).thenAnswer((_) async => const Right(null));
+    when(store.read).thenAnswer((_) async => null);
 
     final result = await repository.current();
 
@@ -70,7 +69,7 @@ void main() {
   });
 
   test('the stored export is read again and mapped', () async {
-    when(store.read).thenAnswer((_) async => const Right('e-1'));
+    when(store.read).thenAnswer((_) async => 'e-1');
     when(() => remote.get('e-1'))
         .thenAnswer((_) async => _response(DataExportStatus.ready));
 
@@ -83,7 +82,7 @@ void main() {
   });
 
   test('an export the data source does not know is forgotten', () async {
-    when(store.read).thenAnswer((_) async => const Right('e-1'));
+    when(store.read).thenAnswer((_) async => 'e-1');
     when(
       () => remote.get(any()),
     ).thenThrow(_backend(404, 'DATA_EXPORT_NOT_FOUND'));
@@ -95,7 +94,7 @@ void main() {
   });
 
   test('another error is a failure and the id stays', () async {
-    when(store.read).thenAnswer((_) async => const Right('e-1'));
+    when(store.read).thenAnswer((_) async => 'e-1');
     when(() => remote.get(any())).thenThrow(_backend(503, 'DEPENDENCY'));
 
     expect((await repository.current()).isLeft(), isTrue);
@@ -103,9 +102,7 @@ void main() {
   });
 
   test('an unreadable store is a failure', () async {
-    when(store.read).thenAnswer(
-      (_) async => const Left(UnknownFailure(source: 'test')),
-    );
+    when(store.read).thenThrow(Exception('storage'));
 
     expect((await repository.current()).isLeft(), isTrue);
     verifyNever(() => remote.get(any()));
@@ -114,9 +111,7 @@ void main() {
   test('a request whose id cannot be stored is a failure', () async {
     when(() => remote.request())
         .thenAnswer((_) async => _response(DataExportStatus.preparing));
-    when(() => store.write(any())).thenAnswer(
-      (_) async => const Left(UnknownFailure(source: 'test')),
-    );
+    when(() => store.write(any())).thenThrow(Exception('storage'));
 
     expect((await repository.request()).isLeft(), isTrue);
   });

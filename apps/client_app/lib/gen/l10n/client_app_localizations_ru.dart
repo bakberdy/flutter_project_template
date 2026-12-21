@@ -15,13 +15,6 @@ class ClientAppLocalizationsRu extends ClientAppLocalizations {
   String get mainNavigationHome => 'Главная';
 
   @override
-  String get homeTitle => 'Ваше приложение начинается здесь';
-
-  @override
-  String get homeDescription =>
-      'Добавьте первую функцию генератором модулей и покажите её на этом экране. С чего начать, описано в README.';
-
-  @override
   String get mainNavigationNotifications => 'Уведомления';
 
   @override
@@ -32,26 +25,4 @@ class ClientAppLocalizationsRu extends ClientAppLocalizations {
 
   @override
   String get retry => 'Повторить';
-
-  @override
-  String get sessionExpiredTitle => 'Сессия истекла';
-
-  @override
-  String get sessionExpiredDescription =>
-      'Войдите снова, чтобы продолжить с того же места.';
-
-  @override
-  String get sessionExpiredSignIn => 'Войти';
-
-  @override
-  String get sessionExpiredNotNow => 'Не сейчас';
-
-  @override
-  String get sessionRevokedTitle => 'Вы вышли из аккаунта';
-
-  @override
-  String get sessionRevokedDescription => 'Войдите снова, чтобы продолжить.';
-
-  @override
-  String get sessionRevokedOk => 'Понятно';
 }

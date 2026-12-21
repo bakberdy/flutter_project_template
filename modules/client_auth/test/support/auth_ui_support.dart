@@ -4,6 +4,8 @@
 // Nothing here is a fake: the fakes live in `client_test_support`.
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
+import 'package:client_auth/src/common/domain/entities/registration_token.dart';
+import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';
@@ -111,7 +113,7 @@ Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
 }
 
 /// How many times the flow told the shell that a sign-in or registration
-/// completed (`NavigationController.authenticated`), after which the root
+/// completed (`NavigationEvent.authenticated`), after which the root
 /// resolver drops the flow.
 int authenticatedCommands(ClientTestRouter shell) =>
     shell.navigation.sent.whereType<AuthenticatedCommand>().length;
@@ -133,7 +135,7 @@ Future<Finder> appBarBackButton(Locale locale) async {
 
 /// A registration token of a new identity, held for the registration to
 /// redeem: the sample accounts issue it, so the registration accepts it.
-void holdRegistrationToken() => sl<RegistrationTokenHolder>().hold(
+void holdRegistrationToken() => sl<RegistrationTokenRepository>().hold(
   RegistrationToken(
     value: sl<SampleAccounts>().issueToken(phone: phoneE164),
     expiresAt: clock.now().add(const Duration(minutes: 30)),

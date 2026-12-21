@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:client_auth/src/common/data/storage/in_memory_registration_token_holder.dart';
+import 'package:client_auth/src/common/data/repositories/in_memory_registration_token_repository.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
 import 'package:client_auth/src/common/domain/failures/otp_code_invalid_failure.dart';
 import 'package:client_auth/src/common/domain/failures/otp_code_unusable_failure.dart';
@@ -26,8 +26,8 @@ void main() {
       final bloc = AuthCodeBloc(
         VerifySmsCodeUseCase(
           repository,
-          InMemoryRegistrationTokenHolder(),
-          MockAccountRestrictionHolder(),
+          InMemoryRegistrationTokenRepository(),
+          MockAccountRestrictionRepository(),
         ),
         RequestSmsCodeUseCase(repository),
         kzPhone,

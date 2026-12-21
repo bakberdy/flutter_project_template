@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
 import 'package:client_auth/src/features/registration/domain/failures/display_name_failure.dart';
@@ -47,7 +45,9 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
     switch (state.submitStatus) {
       case SuccessStateStatus():
         // The app closes the flow once the user has loaded.
-        context.read<NavigationController>().authenticated();
+        context.read<NavigationBloc>().add(
+          const NavigationEvent.authenticated(),
+        );
       case ErrorStateStatus(:final failure):
         final bloc = context.read<RegistrationBloc>();
         final languageCode = Localizations.localeOf(context).languageCode;
@@ -62,7 +62,7 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
               IdentityAlreadyRegisteredFailure() ||
               RegistrationSessionNotSavedFailure():
             _showError(context, failure);
-            unawaited(context.startSignIn());
+            context.startSignIn();
           // New document versions: consent again to the reloaded ones.
           case DocumentVersionNotCurrentFailure():
             _showError(context, failure);

@@ -2,6 +2,7 @@
 // screens, bloc, use cases and repositories.
 import 'package:brand/brand_config.dart';
 import 'package:client_auth/client_auth.dart';
+import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
@@ -115,7 +116,7 @@ void main() {
       expect(sl<ClientViewerSession>().viewer.isSignedIn, isTrue);
       expect(await sl<TokenStorage>().getRefreshToken(), isNotNull);
       // The token is used up.
-      expect(sl<RegistrationTokenHolder>().current, isNull);
+      expect(sl<RegistrationTokenRepository>().current, isNull);
     });
 
     testWidgets('with the optional consent ticked it travels with the '
@@ -194,7 +195,7 @@ void main() {
       await tapAndSettle(tester, registrationCreate(l10n));
       expect(find.text(l10n.registrationErrorTokenInvalid), findsOneWidget);
       expect(shell.signInRequested, isTrue);
-      expect(sl<RegistrationTokenHolder>().current, isNull);
+      expect(sl<RegistrationTokenRepository>().current, isNull);
       expect(authenticatedCommands(shell), 0);
     });
 

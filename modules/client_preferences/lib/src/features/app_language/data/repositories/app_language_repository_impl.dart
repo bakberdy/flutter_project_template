@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:client_preferences/src/common/config/constants/client_preferences_constants.dart';
+import 'package:client_preferences/src/common/data/datasources/settings_data_source.dart';
 import 'package:client_preferences/src/common/data/datasources/user_preferences_local_data_source.dart';
-import 'package:client_preferences/src/common/domain/interface_language_sync.dart';
 import 'package:client_preferences/src/features/app_language/data/datasources/system_app_language_data_source.dart';
 import 'package:client_preferences/src/features/app_language/domain/repositories/app_language_repository.dart';
 import 'package:core/core.dart';
@@ -14,11 +14,11 @@ import 'package:shared/shared.dart';
 class AppLanguageRepositoryImpl implements AppLanguageRepository {
   AppLanguageRepositoryImpl(
     this._localDataSource,
-    this._languageSync,
+    this._settings,
     this._systemAppLanguage,
   );
   final UserPreferencesLocalDataSource _localDataSource;
-  final InterfaceLanguageSync _languageSync;
+  final SettingsDataSource _settings;
   final SystemAppLanguageDataSource _systemAppLanguage;
 
   @override
@@ -55,8 +55,11 @@ class AppLanguageRepositoryImpl implements AppLanguageRepository {
   /// The choice goes to the settings data source; without a signed-in user or
   /// a connection it stays on the device only.
   Future<void> _pushLanguage(UserLanguage? language) async {
-    // A failure is ignored: the choice stays on the device.
-    await _languageSync.push(language?.languageCode);
+    try {
+      await _settings.updateInterfaceLanguage(language?.languageCode);
+    } on Object {
+      // A failure is ignored: the choice stays on the device.
+    }
   }
 
   /// Keeps the choice made in the app and the app's language in the system

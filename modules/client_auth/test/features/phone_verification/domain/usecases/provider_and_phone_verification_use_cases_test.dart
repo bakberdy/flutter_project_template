@@ -1,14 +1,16 @@
-import 'package:client_auth/src/common/data/storage/in_memory_registration_token_holder.dart';
+import 'package:client_auth/src/common/data/repositories/in_memory_registration_token_repository.dart';
 import 'package:client_auth/src/common/domain/entities/apple_credential.dart';
 import 'package:client_auth/src/common/domain/entities/identity_provider.dart';
 import 'package:client_auth/src/common/domain/entities/phone_code_request_outcome.dart';
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';
 import 'package:client_auth/src/common/domain/entities/phone_verification_outcome.dart';
+import 'package:client_auth/src/common/domain/entities/registration_token.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
 import 'package:client_auth/src/common/domain/entities/verify_sms_code_params.dart';
 import 'package:client_auth/src/common/domain/failures/invalid_phone_number_failure.dart';
 import 'package:client_auth/src/common/domain/failures/phone_already_verified_failure.dart';
 import 'package:client_auth/src/common/domain/failures/provider_sign_in_failure.dart';
+import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart';
 import 'package:client_auth/src/features/phone_verification/domain/entities/phone_code_step.dart';
 import 'package:client_auth/src/features/phone_verification/domain/usecases/request_phone_verification_code_use_case.dart';
 import 'package:client_auth/src/features/phone_verification/domain/usecases/resend_phone_verification_code_use_case.dart';
@@ -31,15 +33,15 @@ void main() {
   late MockAuthRepository repository;
   late MockAppleIdentityProvider apple;
   late MockGoogleIdentityProvider google;
-  late RegistrationTokenHolder holder;
-  late MockAccountRestrictionHolder restrictionHolder;
+  late RegistrationTokenRepository holder;
+  late MockAccountRestrictionRepository restrictions;
 
   setUp(() {
     repository = MockAuthRepository();
     apple = MockAppleIdentityProvider();
     google = MockGoogleIdentityProvider();
-    holder = InMemoryRegistrationTokenHolder();
-    restrictionHolder = MockAccountRestrictionHolder();
+    holder = InMemoryRegistrationTokenRepository();
+    restrictions = MockAccountRestrictionRepository();
   });
 
   const credential = AppleCredential(identityToken: 'token', nonce: 'nonce');
@@ -58,7 +60,7 @@ void main() {
         google,
         repository,
         holder,
-        restrictionHolder,
+        restrictions,
       )(IdentityProvider.apple);
 
       expect(result, const Left<Failure, SignInOutcome>(cancelled));
@@ -80,7 +82,7 @@ void main() {
         google,
         repository,
         holder,
-        restrictionHolder,
+        restrictions,
       )(IdentityProvider.apple);
 
       expect(holder.current, token);
@@ -117,7 +119,7 @@ void main() {
         google,
         repository,
         holder,
-        restrictionHolder,
+        restrictions,
       )(IdentityProvider.google);
 
       expect(result.isRight(), isTrue);
@@ -141,7 +143,7 @@ void main() {
         google,
         repository,
         holder,
-        restrictionHolder,
+        restrictions,
       )(IdentityProvider.apple);
     }
 
@@ -154,7 +156,7 @@ void main() {
         google,
         repository,
         holder,
-        restrictionHolder,
+        restrictions,
       )(IdentityProvider.google);
     }
 
@@ -167,18 +169,18 @@ void main() {
 
     test('Apple: a restricted sign-in holds, a normal one clears', () async {
       await signInViaApple(restricted);
-      verify(() => restrictionHolder.hold(restriction)).called(1);
+      verify(() => restrictions.hold(restriction)).called(1);
 
       await signInViaApple(normal);
-      verify(restrictionHolder.clear).called(1);
+      verify(restrictions.clear).called(1);
     });
 
     test('Google: a restricted sign-in holds, a normal one clears', () async {
       await signInViaGoogle(restricted);
-      verify(() => restrictionHolder.hold(restriction)).called(1);
+      verify(() => restrictions.hold(restriction)).called(1);
 
       await signInViaGoogle(normal);
-      verify(restrictionHolder.clear).called(1);
+      verify(restrictions.clear).called(1);
     });
   });
 
@@ -242,9 +244,9 @@ void main() {
         () => phoneRepository.requestCode(kzPhone),
       ).thenAnswer((_) async => Right(sent));
 
-      final result = await ResendPhoneVerificationCodeUseCase(
-        RequestPhoneVerificationCodeUseCase(phoneRepository),
-      )(ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown));
+      final result = await ResendPhoneVerificationCodeUseCase(phoneRepository)(
+        ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown),
+      );
 
       expect(
         result,
@@ -258,9 +260,9 @@ void main() {
         (_) async => const Left(PhoneAlreadyVerifiedFailure(source: 'test')),
       );
 
-      final result = await ResendPhoneVerificationCodeUseCase(
-        RequestPhoneVerificationCodeUseCase(phoneRepository),
-      )(ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown));
+      final result = await ResendPhoneVerificationCodeUseCase(phoneRepository)(
+        ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown),
+      );
 
       expect(
         result,
@@ -276,9 +278,9 @@ void main() {
         (_) async => const Left(NoConnectionFailure(source: 'test')),
       );
 
-      final result = await ResendPhoneVerificationCodeUseCase(
-        RequestPhoneVerificationCodeUseCase(phoneRepository),
-      )(ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown));
+      final result = await ResendPhoneVerificationCodeUseCase(phoneRepository)(
+        ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown),
+      );
 
       expect(result.isLeft(), isTrue);
     });

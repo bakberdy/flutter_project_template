@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
 import 'package:client_profile/src/features/delete_account/presentation/blocs/delete_account/delete_account_bloc.dart';
 import 'package:client_profile/src/features/delete_account/presentation/screens/delete_account_screen.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,31 +18,30 @@ import '../support/deletion_fixtures.dart';
 
 class _MockBloc extends Mock implements DeleteAccountBloc {}
 
-class _MockHandler extends Mock implements AccountDeletionHandler {}
-
 void main() {
   usePackageAssets();
 
   late _MockBloc bloc;
   late StreamController<DeleteAccountState> states;
-  late _MockHandler handler;
+  late RecordingNavigationBloc handler;
 
   setUpAll(() {
     registerFallbackValue(const DeleteAccountEvent.started());
-    registerFallbackValue(DateTime(2026));
   });
 
   setUp(() {
     bloc = _MockBloc();
     states = StreamController<DeleteAccountState>.broadcast();
-    handler = _MockHandler();
-    when(() => handler.onDeletionRequested(any())).thenAnswer((_) async {});
+    handler = RecordingNavigationBloc();
     when(() => bloc.stream).thenAnswer((_) => states.stream);
     when(() => bloc.add(any())).thenReturn(null);
     when(bloc.close).thenAnswer((_) async {});
   });
 
-  tearDown(() => states.close());
+  tearDown(() async {
+    await states.close();
+    await handler.close();
+  });
 
   Future<void> pump(
     WidgetTester tester,
@@ -64,7 +64,7 @@ void main() {
           SharedLocalizations.delegate,
         ],
         supportedLocales: ClientProfileLocalizations.supportedLocales,
-        home: RepositoryProvider<AccountDeletionHandler>.value(
+        home: BlocProvider<NavigationBloc>.value(
           value: handler,
           child: BlocProvider<DeleteAccountBloc>.value(
             value: bloc,
@@ -134,9 +134,14 @@ void main() {
     states.add(done);
     await tester.pump();
 
-    verify(
-      () => handler.onDeletionRequested(DateTime(2026, 12, 21)),
-    ).called(1);
+    await tester.pump();
+    expect(handler.sent, [
+      isA<AccountDeletionRequestedCommand>().having(
+        (command) => command.dueOn,
+        'dueOn',
+        DateTime(2026, 12, 21),
+      ),
+    ]);
   });
 
   testWidgets('a failed request says why and the screen stays', (tester) async {
@@ -152,7 +157,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    verifyNever(() => handler.onDeletionRequested(any()));
+    expect(handler.sent, isEmpty);
     expect(find.text('Delete your account?'), findsOneWidget);
   });
 

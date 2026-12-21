@@ -2,7 +2,6 @@
 // navigation is a rail in a phone in landscape and on a tablet, every tab
 // lays out without an overflow, and a rotation keeps the open tab.
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
@@ -12,6 +11,8 @@ import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/ui_mobile.dart';
+
+import '../../support/register_app_objects.dart';
 
 Future<ClientAppLocalizations> _l10n() =>
     ClientAppLocalizations.delegate.load(const Locale('en'));
@@ -23,7 +24,7 @@ Future<ClientAppHandle> _pump(
 }) => pumpClientApp(
   tester,
   app: const App(),
-  registerApp: registerSessionObjects,
+  registerApp: registerAppObjects,
   viewer: viewer,
   size: size,
 );

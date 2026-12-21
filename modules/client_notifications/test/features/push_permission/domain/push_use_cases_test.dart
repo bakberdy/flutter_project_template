@@ -1,33 +1,32 @@
 import 'dart:async';
 
-import 'package:client_notifications/src/common/domain/contracts/default_notification_target_resolver.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/common/domain/entities/push_message.dart';
 import 'package:client_notifications/src/common/domain/entities/push_permission.dart';
-import 'package:client_notifications/src/common/domain/gateways/push_gateway.dart';
 import 'package:client_notifications/src/common/domain/repositories/notification_read_state.dart';
+import 'package:client_notifications/src/common/data/repositories/in_memory_notification_unread_repository.dart';
+import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
 import 'package:client_notifications/src/common/domain/usecases/push_watch_params.dart';
 import 'package:client_notifications/src/features/push_messages/domain/usecases/watch_push_opens_use_case.dart';
 import 'package:client_notifications/src/features/push_permission/domain/entities/push_prompt.dart';
-import 'package:client_notifications/src/features/push_permission/domain/repositories/push_prompt_store.dart';
+import 'package:client_notifications/src/features/push_permission/domain/repositories/push_prompt_repository.dart';
 import 'package:client_notifications/src/features/push_permission/domain/usecases/enable_push_use_case.dart';
 import 'package:client_notifications/src/features/push_permission/domain/usecases/get_push_prompt_use_case.dart';
-import 'package:client_notifications/src/features/push_token/domain/repositories/push_token_repository.dart';
+import 'package:client_notifications/src/common/domain/repositories/push_token_repository.dart';
 import 'package:client_notifications/src/features/push_token/domain/usecases/sync_push_token_use_case.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:shared/shared.dart';
 
 class _MockTokens extends Mock implements PushTokenRepository {}
 
 class _MockNotifications extends Mock implements NotificationReadState {}
 
-class _MockGateway extends Mock implements PushGateway {}
+class _MockGateway extends Mock implements PushRepository {}
 
-class _MockStore extends Mock implements PushPromptStore {}
+class _MockStore extends Mock implements PushPromptRepository {}
 
 const _settingsTarget = NotificationTarget(
   type: NotificationTarget.notificationSettings,
@@ -130,7 +129,7 @@ void main() {
     EnablePushUseCase enable() => EnablePushUseCase(
       gateway,
       store,
-      SyncPushTokenUseCase(gateway, tokens),
+      tokens,
     );
 
     test('asks the OS, registers the token and shows nothing more', () async {
@@ -195,11 +194,11 @@ void main() {
 
   group('WatchPushOpensUseCase', () {
     late _MockNotifications notifications;
-    late NotificationUnreadTracker unread;
+    late InMemoryNotificationUnreadRepository unread;
 
     setUp(() {
       notifications = _MockNotifications();
-      unread = NotificationUnreadTracker();
+      unread = InMemoryNotificationUnreadRepository();
       when(
         () => notifications.markRead(any()),
       ).thenAnswer((_) async => const Right(2));
@@ -211,13 +210,12 @@ void main() {
         'n-1',
         _settingsTarget,
       );
-      final opened = <String>[];
+      final opened = <NotificationTarget>[];
       final subscription =
           WatchPushOpensUseCase(
                 gateway,
                 notifications,
                 unread,
-                DefaultNotificationTargetResolver(),
               )
               .connect(PushWatchParams(signedIn: () => true))
               .listen(
@@ -234,10 +232,7 @@ void main() {
       );
       await pumpEventQueue();
 
-      expect(opened, [
-        ClientNotificationsPaths.settings,
-        ClientNotificationsPaths.settings,
-      ]);
+      expect(opened, [_settingsTarget, _settingsTarget]);
       verify(() => notifications.markRead('n-1')).called(1);
       verify(() => notifications.markRead('n-2')).called(1);
       expect(unread.count, 2);
@@ -246,13 +241,12 @@ void main() {
 
     test('a signed-out tap opens the screen without marking it read, and a '
         'push without a target opens nothing', () async {
-      final opened = <String>[];
+      final opened = <NotificationTarget>[];
       final subscription =
           WatchPushOpensUseCase(
                 gateway,
                 notifications,
                 unread,
-                DefaultNotificationTargetResolver(),
               )
               .connect(PushWatchParams(signedIn: () => false))
               .listen(
@@ -278,27 +272,9 @@ void main() {
         );
       await pumpEventQueue();
 
-      expect(opened, [ClientNotificationsPaths.settings]);
+      expect(opened, [_settingsTarget]);
       verifyNever(() => notifications.markRead(any()));
       await subscription.cancel();
-    });
-  });
-
-  group('DefaultNotificationTargetResolver', () {
-    final resolver = DefaultNotificationTargetResolver();
-
-    test('the notification settings target opens the settings path', () {
-      expect(
-        resolver.resolve(_settingsTarget),
-        ClientNotificationsPaths.settings,
-      );
-    });
-
-    test('an unknown target opens nothing', () {
-      expect(
-        resolver.resolve(const NotificationTarget(type: 'something_else')),
-        isNull,
-      );
     });
   });
 }

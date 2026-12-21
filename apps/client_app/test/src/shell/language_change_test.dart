@@ -3,7 +3,6 @@
 // stored, because `Accept-Language` is read from the storage.
 
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_preferences/client_preferences.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -13,6 +12,8 @@ import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/register_app_objects.dart';
 
 void main() {
   Future<ClientAppLocalizations> l10nOf(String code) =>
@@ -40,7 +41,7 @@ void main() {
     await pumpClientApp(
       tester,
       app: const App(),
-      registerApp: registerSessionObjects,
+      registerApp: registerAppObjects,
       viewer: const ClientViewer.signedIn(),
     );
     await tapMainTab(tester, en.mainNavigationProfile);
@@ -66,7 +67,7 @@ void main() {
     await pumpClientApp(
       tester,
       app: const App(),
-      registerApp: registerSessionObjects,
+      registerApp: registerAppObjects,
       viewer: const ClientViewer.signedIn(),
       seed: (_) async => sl<FakeSystemAppLanguageDataSource>().supported = true,
     );

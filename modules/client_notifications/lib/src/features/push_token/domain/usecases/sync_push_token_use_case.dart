@@ -1,6 +1,6 @@
 import 'package:client_notifications/src/common/domain/entities/push_permission.dart';
-import 'package:client_notifications/src/common/domain/gateways/push_gateway.dart';
-import 'package:client_notifications/src/features/push_token/domain/repositories/push_token_repository.dart';
+import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
+import 'package:client_notifications/src/common/domain/repositories/push_token_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
@@ -22,14 +22,14 @@ class SyncPushTokenParams extends Equatable {
 /// Returns whether the token was stored.
 @lazySingleton
 class SyncPushTokenUseCase extends UseCase<bool, SyncPushTokenParams> {
-  SyncPushTokenUseCase(this._gateway, this._tokens);
+  SyncPushTokenUseCase(this._push, this._tokens);
 
-  final PushGateway _gateway;
+  final PushRepository _push;
   final PushTokenRepository _tokens;
 
   @override
   FutureEither<bool> call(SyncPushTokenParams params) async {
-    final read = await _gateway.permission();
+    final read = await _push.permission();
     final readFailure = read.fold<Failure?>((failure) => failure, (_) => null);
     if (readFailure != null) return Left(readFailure);
     final permission = read.getOrElse(() => PushPermission.notAsked);
@@ -37,7 +37,7 @@ class SyncPushTokenUseCase extends UseCase<bool, SyncPushTokenParams> {
 
     final given = params.token;
     final fetched = given == null
-        ? await _gateway.token()
+        ? await _push.token()
         : Right<Failure, String?>(given);
     final tokenFailure = fetched.fold<Failure?>((f) => f, (_) => null);
     if (tokenFailure != null) return Left(tokenFailure);

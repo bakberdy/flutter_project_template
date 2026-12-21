@@ -60,14 +60,14 @@ String _untilPrefix() =>
 const _forbidden = ['проверено', 'безопасно', 'checked'];
 
 /// The page the resolver of the app opens for the user the real
-/// `CurrentUserBloc` holds.
+/// `UserBloc` holds.
 class _Host extends StatelessWidget {
   const _Host();
 
   @override
   Widget build(
     BuildContext context,
-  ) => BlocBuilder<CurrentUserBloc, CurrentUserState>(
+  ) => BlocBuilder<UserBloc, CurrentUserState>(
     builder: (context, state) {
       final user = state.user;
       if (user == null) return const SizedBox.shrink(key: Key('main-shell'));

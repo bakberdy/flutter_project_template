@@ -1,6 +1,6 @@
 import 'package:client_auth/src/common/data/datasources/phone_verification_remote_data_source.dart';
 import 'package:client_auth/src/common/data/models/phone_verification_result_model/phone_verification_result_model.dart';
-import 'package:client_auth/src/common/data/repositories/auth_session_support.dart';
+import 'package:client_auth/src/common/data/support/auth_session_support.dart';
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';
 import 'package:client_auth/src/common/domain/entities/phone_verification_outcome.dart';
 import 'package:client_auth/src/common/domain/entities/sms_code_request.dart';

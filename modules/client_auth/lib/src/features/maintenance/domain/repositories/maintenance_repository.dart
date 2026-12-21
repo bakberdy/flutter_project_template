@@ -10,7 +10,7 @@ abstract interface class MaintenanceRepository {
 }
 
 /// The banner the user dismissed, by [MaintenanceWindow.key].
-abstract interface class MaintenanceDismissalStore {
+abstract interface class MaintenanceDismissalRepository {
   FutureEither<String?> read();
 
   FutureEither<Unit> write(String key);

@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
-import 'package:client_profile/src/common/domain/support_contact.dart';
+import 'package:client_profile/src/common/domain/repositories/support_contact_repository.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/account_deletion_screen.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/account_restricted_screen.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/deletion_notice_screen.dart';
@@ -28,7 +28,7 @@ PopScope<Object?> _popScope(WidgetTester tester) =>
 
 class _MockStackRouter extends Mock implements StackRouter {}
 
-class _MockSource extends Mock implements SupportContactSource {}
+class _MockSource extends Mock implements SupportContactRepository {}
 
 /// The restricted page.
 class _Restricted extends StatelessWidget {
@@ -42,29 +42,29 @@ class _Restricted extends StatelessWidget {
 }
 
 void main() {
-  late RecordingNavigationController navigation;
+  late RecordingNavigationBloc navigation;
   late _MockStackRouter router;
   late _MockSource source;
-  late FakeExternalLinkLauncher launcher;
+  late FakeExternalLinkRepository launcher;
 
   setUp(() {
     source = _MockSource();
     when(source.read).thenAnswer((_) async => const Right(null));
-    launcher = FakeExternalLinkLauncher();
+    launcher = FakeExternalLinkRepository();
     sl.registerFactory(
       () => SupportContactBloc(
         GetSupportContactUseCase(source),
         OpenSupportContactUseCase(source, launcher),
       ),
     );
-    navigation = RecordingNavigationController();
+    navigation = RecordingNavigationBloc();
     router = _MockStackRouter();
     when(() => router.pushPath<Object?>(any())).thenAnswer((_) async => null);
   });
 
   tearDown(() async {
     await sl.reset();
-    await navigation.dispose();
+    await navigation.close();
   });
 
   Future<void> pump(
@@ -76,7 +76,7 @@ void main() {
       StackRouterScope(
         controller: router,
         stateHash: 0,
-        child: RepositoryProvider<NavigationController>.value(
+        child: BlocProvider<NavigationBloc>.value(
           value: navigation,
           child: MaterialApp(
             locale: locale,

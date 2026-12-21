@@ -18,6 +18,7 @@ groups:
     - client_notifications
     - client_preferences
     - client_profile
+    - client_home
 
 modules:
   brand:
@@ -45,10 +46,12 @@ modules:
     features:
       app_info: []
       auth: []
-      guest_access: [main_navigation]
+      current_user: []
+      guest_access: []
       main_navigation: []
       navigation: []
       notifications: []
+      pending_intent: []
       preferences: []
 
   client_auth:
@@ -63,7 +66,6 @@ modules:
       account_link: []
       app_update: []
       maintenance: []
-      pending_intent: []
       phone_verification: []
       registration: []
       sign_in: [sign_in_with_phone, sign_in_with_provider]
@@ -82,8 +84,9 @@ modules:
       notification_badge: []
       notification_center: []
       notification_settings: []
+      notifications_tab: [notification_center, push_permission]
       push_messages: [push_token]
-      push_permission: [push_token]
+      push_permission: []
       push_token: []
 
   client_preferences:
@@ -110,17 +113,28 @@ modules:
         - shared
         - brand
     features:
-      account_status: [current_user, support_contact]
-      current_user: []
+      account_status: [support_contact]
       data_export: []
       delete_account: []
-      log_out: [current_user]
+      log_out: []
       own_profile: [profile_photos]
       profile_editor: []
       profile_photos: []
-      profile_tab: [current_user, own_profile]
+      profile_tab: [own_profile]
+      session: []
       sessions: []
       support_contact: []
+
+  client_home:
+    path: modules/client_home
+    allow:
+      groups:
+        - core
+        - ui
+        - shared
+        - brand
+    features:
+      home_tab: []
 
 rules:
   dependencies:

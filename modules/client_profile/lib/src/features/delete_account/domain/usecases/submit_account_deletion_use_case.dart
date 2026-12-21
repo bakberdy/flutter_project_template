@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:client_profile/src/common/domain/local_account_data.dart';
+import 'package:client_profile/src/common/domain/repositories/local_account_data_repository.dart';
 import 'package:client_profile/src/features/delete_account/domain/analytics/account_deletion_events.dart';
 import 'package:client_profile/src/features/delete_account/domain/entities/deletion_reason.dart';
 import 'package:client_profile/src/features/delete_account/domain/entities/deletion_requested.dart';
@@ -10,21 +10,21 @@ import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
 /// Requests the deletion of the account. Once it is accepted the account has
-/// no valid session, so the hooks of the other modules run and everything the
-/// device kept of the account is cleared: nothing of it stays behind. A
-/// failure is tracked once.
+/// no valid session, so everything the device kept of the account, the held
+/// restriction included, is cleared: nothing of it stays behind. A failure is
+/// tracked once.
 @lazySingleton
 class SubmitAccountDeletionUseCase
     extends UseCase<DeletionRequested, DeletionReason> {
   SubmitAccountDeletionUseCase(
     this._repository,
     this._localData,
-    this._hooks,
+    this._restrictions,
   );
 
   final AccountDeletionRepository _repository;
-  final LocalAccountData _localData;
-  final SignOutHooks _hooks;
+  final LocalAccountDataRepository _localData;
+  final AccountRestrictionRepository _restrictions;
 
   @override
   FutureEither<DeletionRequested> call(DeletionReason params) async {
@@ -38,9 +38,9 @@ class SubmitAccountDeletionUseCase
       );
       return result;
     }
-    await _hooks.run();
     // The deletion is done; a device that cannot clear itself must not turn
     // that into a failed deletion.
+    _restrictions.clear();
     await _localData.clear();
     return result;
   }

@@ -8,7 +8,7 @@ mobile app (`apps/client_app` and `modules/client_*`).
   checks it).
 - The repo rule "no handwritten fakes" is overridden for this package only.
 - Import `package:client_test_support/client_test_support.dart`. Import a data
-  source contract of a module from its `src/` only inside a fake (with
+  source interface of a module from its `src/` only inside a fake (with
   `// ignore_for_file: implementation_imports`).
 
 ## What a UI test runs on
@@ -67,10 +67,10 @@ default).
   set of a `ShownWhen` without `const`.
 - How the viewer reaches the app (nothing is mocked): `setViewer` writes or
   clears the refresh token in the real `TokenStorage`; the fake
-  `UserProfileRemoteDataSource` (its current-user request) answers with the account
+  `UserRemoteDataSource` of `shared` (its current-user request) answers with the account
   status and phone; the real current-user use cases turn that
   into the `User` every screen reads; for a restricted viewer the real
-  `AccountRestrictionHolder` holds the reason and the end date. After `setViewer` on a pumped screen call
+  `AccountRestrictionRepository` holds the reason and the end date. After `setViewer` on a pumped screen call
   `await shell.refreshViewer(tester)`.
 - Fakes that play a server rule ("a guest gets 401") read
   `sl<ClientViewerSession>().viewer` when they answer.
@@ -90,24 +90,17 @@ final shell = await pumpClientRoutes(
 ```
 
 It provides above the router what `app.dart` provides to screens: the real
-`CurrentUserBloc` (loaded), `LocaleBloc`, `ThemeBloc`, a recording
-`NavigationController`;
-`CurrentUserReader`; `PendingIntentWriter` and `AccountDeletionHandler`
-(recording); an empty `PendingActionRegistry`;
-`MainTabReselection`; the real `PhoneVerificationGate`
-over the fakes. It settles with timed pumps (1 s of fake time) and returns the
+`UserBloc` (loaded), `LocaleBloc`, `ThemeBloc`, a recording
+`NavigationBloc` and `MainTabReselection`. It settles with timed pumps (1 s of fake time) and returns the
 handle:
 
 | `ClientTestRouter` | |
 |---|---|
 | `pushedPaths` | every path a screen asked the shell to open (`pushPath`, `navigatePath`, `context.startSignIn`...), with its query. A path the routes under test do not contain is recorded and answered without opening anything (the screen stays on top); a path they contain opens for real. |
 | `signInRequested`, `registrationRequested`, `authWallRequested`, `authRequests` | the sign-in or registration paths a screen opened (`/sign-in?mode=…`, `/sign-up`); the shell answers them without opening a page |
-| `pendingIntents` | what screens wrote before asking for sign-in |
-| `phoneVerificationPrompts`, `phoneVerificationAnswer` | prompts shown; answer `true` (default: verified, the viewer's phone becomes verified), `false` (cancelled), `null` (dismissed) |
-| `phoneVerificationGate` | the gate screens read from the context, callable from a test |
+| `pendingIntent()` | the pending intent a screen saved before asking for sign-in, read from the real `PendingIntentRepository` (null when none) |
 | `deletionsRequested` | dates the delete-account flow handed to the shell |
-| `pendingActions` | register a handler to test a resume |
-| `currentUser`, `navigation`, `root`, `tabReselection` | the current user as the app sees it, the recording navigation controller (its `sent` commands), the real root router (e.g. `shell.root.pushPath(...)`), the tab-reselect signal |
+| `currentUser`, `navigation`, `root`, `tabReselection` | the current user as the app sees it, the recording navigation Bloc (its `sent` commands), the real root router (e.g. `shell.root.pushPath(...)`), the tab-reselect signal |
 | `refreshViewer(tester)` | re-read the viewer after `env.setViewer` |
 
 **What it is not:** the real app router with its guard (the auth walls of
@@ -127,7 +120,7 @@ paths, deep links, resume after sign-in, account-state screens.
 final app = await pumpClientApp(
   tester,
   app: const App(),
-  registerApp: registerSessionObjects, // what the app adds to the container
+  registerApp: registerAppObjects, // what the app adds to the container
   viewer: ClientViewer.guest,      // or signedIn, restricted, ...
   locale: const Locale('ru'),      // system locale
   size: clientAppPhoneSize,        // 360 x 800
@@ -224,16 +217,15 @@ overflow or any other Flutter exception. Create the environment inside the body
 
 ## A complete worked example
 
-`modules/client_notifications/test/features/notification_settings/presentation/notification_settings_ui_matrix_test.dart`
-(the notification settings screen): a guest/signed-in `ShownWhen` matrix in en
-and ru, an offline load, `expectActionLoadsOnItsButton` for success and failure
-(the Retry button), and the layout matrix. Copy it to start. The package itself
+`modules/client_auth/test/features/sign_in_with_phone/presentation/auth_code_ui_matrix_test.dart`
+(the code screen of the phone sign-in): a `ShownWhen` matrix, an offline answer,
+`expectActionLoadsOnItsButton` for success and failure, and the layout matrix. Copy it to start. The package itself
 is checked by `modules/client_notifications/test/support/client_test_support_environment_test.dart`
 (viewers, shell double, offline data layer, catalog).
 
 ## How to write a fake
 
-A fake replaces one `*RemoteDataSource` contract (the interface of the module's
+A fake replaces one `*RemoteDataSource` interface (the interface of the module's
 `data/datasources`) and keeps the state a server would keep.
 
 ```dart
@@ -262,7 +254,7 @@ class FakeSomeRemoteDataSource implements SomeRemoteDataSource {
 }
 ```
 
-- **Naming:** `Fake<Contract>` in `lib/src/<module>/…/fake_<contract>.dart`; one
+- **Naming:** `Fake<Interface>` in `lib/src/<module>/…/fake_<interface>.dart`; one
   public class per file (a project lint); operation constants are
   `static const <method>Op = '<feature>.<method>'`.
 - **`enter(op)` first thing in each method**, before any rule, so hold, count and
@@ -278,7 +270,7 @@ class FakeSomeRemoteDataSource implements SomeRemoteDataSource {
   ```dart
   final fake = FakeSomeRemoteDataSource(sl<ClientViewerSession>());
   sl.registerSingleton<FakeSomeRemoteDataSource>(fake);          // for seeding
-  await registerFake<SomeRemoteDataSource>(sl, fake);            // the contract
+  await registerFake<SomeRemoteDataSource>(sl, fake);            // the interface
   ```
   The registration functions run BEFORE the modules start; a module skips any
   type that is already registered (`FakeAwareGetItHelper`). This is needed
@@ -287,7 +279,7 @@ class FakeSomeRemoteDataSource implements SomeRemoteDataSource {
   resolve lazily when it answers.
 - **No timers in a fake** (`Future.delayed`): widget tests run on a fake clock.
   Use `FakeCallControl.hold` to look at a loading state.
-- Fake the data source contract, not the Dio.
+- Fake the data source interface, not the Dio.
 
 ## Facts about the app that tests meet
 

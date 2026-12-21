@@ -40,7 +40,12 @@ class _FakePage extends Fake implements AutoRoutePage<dynamic> {
   final RouteData<dynamic> routeData;
 }
 
-class _MockPendingWriter extends Mock implements PendingIntentWriter {}
+/// What the guard calls to save the intent of a guest.
+abstract class _SaveIntent {
+  Future<void> call(PendingIntent intent);
+}
+
+class _MockSaveIntent extends Mock implements _SaveIntent {}
 
 class _FakeRouteMatch extends Fake implements RouteMatch<dynamic> {}
 
@@ -52,7 +57,7 @@ void main() {
   late List<String> openRoutes;
   late List<String> pushed;
   late List<Completer<void>> frames;
-  late _MockPendingWriter writer;
+  late _MockSaveIntent saveIntent;
   late _MockStackRouter stackRouter;
   late ClientAppRouteGuard guard;
   late ClientAppRouter router;
@@ -72,8 +77,8 @@ void main() {
     openRoutes = [];
     pushed = [];
     frames = [];
-    writer = _MockPendingWriter();
-    when(() => writer.write(any())).thenAnswer((_) async {
+    saveIntent = _MockSaveIntent();
+    when(() => saveIntent(any())).thenAnswer((_) async {
       // The sign-in flow must not be pushed before the intent is written.
       log.add('write:${pushed.contains(ClientAuthPaths.signIn)}');
     });
@@ -97,7 +102,7 @@ void main() {
     guard = ClientAppRouteGuard(
       isSignedIn: () => signedIn,
       isPhoneVerified: () => phoneVerified,
-      pendingWriter: writer,
+      saveIntent: saveIntent.call,
       accountStatus: () => statusOf,
       sessionEnded: () => sessionEnded,
       nextFrame: () {
@@ -344,7 +349,7 @@ void main() {
         expect(await navigate(path), isTrue, reason: path);
       }
       expectNothingPushed();
-      verifyNever(() => writer.write(any()));
+      verifyNever(() => saveIntent(any()));
     });
 
     test('the sign-in drops a registration in progress', () async {
@@ -366,11 +371,10 @@ void main() {
         ClientNotificationsPaths.settings,
       ]) {
         pushed.clear();
-        clearInteractions(writer);
+        clearInteractions(saveIntent);
         expect(await navigate(path), isFalse, reason: path);
         verify(
-          () =>
-              writer.write(const PendingDestination.tab(ClientMainTab.profile)),
+          () => saveIntent(const PendingDestination.tab(ClientMainTab.profile)),
         ).called(1);
         expectSignInPushed();
       }
@@ -413,7 +417,7 @@ void main() {
         expect(await navigate(path), isTrue, reason: path);
         await frame();
       }
-      verifyNever(() => writer.write(any()));
+      verifyNever(() => saveIntent(any()));
       expectNothingPushed();
     });
   });

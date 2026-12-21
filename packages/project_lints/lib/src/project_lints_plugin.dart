@@ -10,6 +10,7 @@ import 'package:project_lints/src/rules/either_contracts_rule.dart';
 import 'package:project_lints/src/rules/feature_layer_file_rule.dart';
 import 'package:project_lints/src/rules/module_dependency_rule.dart';
 import 'package:project_lints/src/rules/no_cubit_rule.dart';
+import 'package:project_lints/src/rules/no_same_kind_dependency_rule.dart';
 import 'package:project_lints/src/rules/no_try_in_use_cases_rule.dart';
 
 class ProjectLintsPlugin extends Plugin {
@@ -35,6 +36,7 @@ class ProjectLintsPlugin extends Plugin {
       ..registerLintRule(EitherContractsRule())
       ..registerLintRule(FeatureLayerFileRule())
       ..registerLintRule(NoCubitRule())
-      ..registerLintRule(BlocDependenciesRule());
+      ..registerLintRule(BlocDependenciesRule())
+      ..registerLintRule(NoSameKindDependencyRule());
   }
 }

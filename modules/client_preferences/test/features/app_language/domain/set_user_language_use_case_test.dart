@@ -1,5 +1,5 @@
-import 'package:client_preferences/src/features/app_language/domain/contracts/app_language_holder.dart';
 import 'package:client_preferences/src/features/app_language/domain/repositories/app_language_repository.dart';
+import 'package:client_preferences/src/features/app_language/domain/repositories/selected_language_repository.dart';
 import 'package:client_preferences/src/features/app_language/domain/usecases/set_user_language_use_case.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -9,16 +9,17 @@ import 'package:shared/shared.dart';
 
 class _MockRepository extends Mock implements AppLanguageRepository {}
 
-class _MockHolder extends Mock implements AppLanguageHolder {}
+class _MockSelectedLanguage extends Mock
+    implements SelectedLanguageRepository {}
 
 void main() {
   late _MockRepository repository;
-  late _MockHolder holder;
+  late _MockSelectedLanguage holder;
   late SetUserLanguageUseCase useCase;
 
   setUp(() {
     repository = _MockRepository();
-    holder = _MockHolder();
+    holder = _MockSelectedLanguage();
     useCase = SetUserLanguageUseCase(repository, holder);
     when(
       () => repository.setLanguage(any()),

@@ -181,7 +181,7 @@ void main() {
       await settle();
       bloc.add(const AppUpdateEvent.openStoreRequested());
       await settle();
-      expect(sl<FakeStoreOpener>().opened, [
+      expect(sl<FakeAppStoreRepository>().opened, [
         Uri.parse('https://apps.example/app'),
       ]);
       expect(bloc.state.storeFailed, isFalse);
@@ -192,13 +192,13 @@ void main() {
       final bloc = await updateBloc(gate: _gate('mandatory'))
         ..add(const AppUpdateEvent.started());
       await settle();
-      FakeCallControl.instance.hold(FakeStoreOpener.openOp);
+      FakeCallControl.instance.hold(FakeAppStoreRepository.openOp);
       bloc
         ..add(const AppUpdateEvent.openStoreRequested())
         ..add(const AppUpdateEvent.openStoreRequested());
       await settle();
-      expect(FakeCallControl.instance.calls(FakeStoreOpener.openOp), 1);
-      FakeCallControl.instance.release(FakeStoreOpener.openOp);
+      expect(FakeCallControl.instance.calls(FakeAppStoreRepository.openOp), 1);
+      FakeCallControl.instance.release(FakeAppStoreRepository.openOp);
       await settle();
     });
 
@@ -207,13 +207,13 @@ void main() {
       final bloc = await updateBloc(gate: _gate('mandatory'))
         ..add(const AppUpdateEvent.started());
       await settle();
-      sl<FakeStoreOpener>().reachable = false;
+      sl<FakeAppStoreRepository>().reachable = false;
       bloc.add(const AppUpdateEvent.openStoreRequested());
       await settle();
       expect(bloc.state.storeFailed, isTrue);
       expect(bloc.state.update, isA<AppUpdateMandatory>());
       // Trying again once the store is reachable.
-      sl<FakeStoreOpener>().reachable = true;
+      sl<FakeAppStoreRepository>().reachable = true;
       bloc.add(const AppUpdateEvent.openStoreRequested());
       await settle();
       expect(bloc.state.storeFailed, isFalse);
@@ -227,7 +227,7 @@ void main() {
       bloc.add(const AppUpdateEvent.openStoreRequested());
       await settle();
       expect(bloc.state.storeFailed, isTrue);
-      expect(sl<FakeStoreOpener>().opened, isEmpty);
+      expect(sl<FakeAppStoreRepository>().opened, isEmpty);
     });
 
     scenario('nothing to open when there is no update', () async {
@@ -236,7 +236,7 @@ void main() {
       await settle();
       bloc.add(const AppUpdateEvent.openStoreRequested());
       await settle();
-      expect(FakeCallControl.instance.calls(FakeStoreOpener.openOp), 0);
+      expect(FakeCallControl.instance.calls(FakeAppStoreRepository.openOp), 0);
     });
 
     scenario('the update is mandatory once the store fixes nothing and the '

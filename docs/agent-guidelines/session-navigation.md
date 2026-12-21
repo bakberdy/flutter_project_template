@@ -6,16 +6,31 @@ or navigation caused by user/session state changes.
 ## Logout
 
 Treat logout as an explicit user action. Whenever the user can see and activate
-a localized logout label, call `loggedOut()` on the `NavigationController`
-(`context.read<NavigationController>()`).
+a localized logout label, add `NavigationEvent.loggedOut()` to the `NavigationBloc`
+(`context.read<NavigationBloc>()`). `SessionScope` forgets the pending
+intent first, then logs out; it is not a session end and shows no prompt.
 
 Never use the logout command for account deletion or any other non-logout
 operation.
 
+## The navigation Bloc
+
+`NavigationBloc` (in `shared`) passes navigation and session commands that start
+outside a widget's own route to the app; its handlers call no use case.
+`SessionScope` creates it once and provides it above the app. Its state also
+holds the main tab a session start or a resumed action asks for
+(`NavigationEvent.tabRequested(tab)`); the shell selects it when it appears and
+adds `NavigationEvent.tabTaken()`, so a request made before the shell exists is
+kept.
+
 ## Other Account-State Changes
 
-After account deletion or another non-logout operation changes the current
-user's state, call `refreshUser()` on the `NavigationController`.
+After another non-logout operation changes the current user's state, add
+`NavigationEvent.userRefreshRequested()` to the `NavigationBloc`.
+
+After account deletion, add `NavigationEvent.accountDeletionRequested(dueOn)` instead. It
+reaches the session as an event (see "Account deletion" below), which clears
+the tokens and shows the deletion-pending state; never log out for it.
 
 ## Opening sign-in, registration and the deletion notice
 
@@ -33,7 +48,7 @@ stack. Open them by path, like every cross-module page (see "Navigation" in
 (`/sign-in/code`, `/sign-up/profile`) and a flow that is already open or
 being pushed. Opening one of the three removes the other two first.
 
-- No flag may open a flow. The guard, the coordinators and the screens hold
+- No flag may open a flow. The guard, the session and the screens hold
   no "open sign-in" state; a guest action writes the pending intent and then
   pushes `/sign-in`.
 - Decide whether a flow is open from the root stack (`AuthFlowRoutes`),
@@ -43,30 +58,92 @@ being pushed. Opening one of the three removes the other two first.
   never contains a flow. The suspended, banned and deleted account screens
   are driven by user state, not by paths.
 
-## After `NavigationController.authenticated()`
+## The session phase
 
-`SessionStartCoordinator` runs one sequence; a second `authenticated` while
-it runs is ignored.
+Session logic is split three ways: the decision lives in use cases, the state
+in `SessionBloc`, the execution in the `SessionListener` widget. The state is
+a phase (what is true), never a command (what to do). The feature is
+`client_profile/lib/src/features/session/`.
 
-- After an expired session, `SessionEndCoordinator.completeReSignIn()` ends
-  the re-sign-in: the user is refreshed, the flow is removed, and nothing
-  resumes. Another account also closes the pages above the shell and
-  forgets the previous intent.
-- Otherwise the user is refreshed and the sequence waits until it settles.
-  With a loaded user the flow is removed, a registration selects the Home tab
-  (`PendingTabSelection`), the sequence waits for the route to leave the
-  navigator, then `PendingIntentCoordinator` (`client_auth`) resumes the stored intent;
-  the app gives it the handlers, a path opener and the two tab callbacks.
-- When the load fails, the flow is removed and the pages above the shell
-  close; the failure page with Retry shows and the intent stays stored.
+`SessionRepository` holds the current `SessionPhase` in memory with its
+stream; the route guard's `sessionEnded` closure reads it through
+`WatchSessionPhaseUseCase`. `SessionBloc` follows it (created once by
+`SessionScope`, provided above the app, never a singleton). Each event of the
+Bloc is one use case that reads the phase, decides the next one and stores it;
+the use cases take primitives (the user id, the load status) and never call
+each other.
+
+| Phase | Means | The listener |
+|---|---|---|
+| `active` | Nothing is going on | nothing |
+| `starting` | A sign-in or registration: the user loads | reloads the user; once a user loaded it closes the flow, selects Home after a registration, waits for the route to leave and resumes the intent; a failed load closes the flow and the pages above the shell (the failure page with Retry shows, the intent stays stored) |
+| `expiredPrompt(staleUserId)` | The session expired | shows the "Sign in" dialog and reports the answer |
+| `revokedNotice(staleUserId)` | The session was revoked | shows the "You were signed out" popup and reports it closed |
+| `reSigningIn(staleUserId)` | "Sign in" was chosen | opens `/sign-in` by path and reports when its push ended |
+| `closing(staleUserId)` | Signed in again: the user loads | reloads the user; then closes the flow onto the same screen, and for another account (or a guest) also closes the pages and, for another account, forgets the previous intent |
+| `endedSettling(staleUserId)` | Guest mode: the stale user is still shown | reloads the user and closes the pages above the shell |
+| `deletionNoticePending(dueOn)` | The account is pending deletion | closes the flows and reloads the user; once a guest is loaded it opens `/deletion-notice` by path, once (a guest that does not settle within 15 seconds gets none) |
+
+Events: session ended, prompt answered, notice acknowledged, flow closed,
+sign-in push ended, signed in, user changed (and the answer to the reload the
+phase asked for), account state reported, deletion requested.
+
+## After `NavigationEvent.authenticated()`
+
+`SessionScope` adds `signedIn`; the phase decides.
+
+- After an expired session (`reSigningIn`) the phase becomes `closing`: the
+  user is reloaded, the flow is removed and nothing resumes. Another account
+  also closes the pages above the shell and forgets the previous intent.
+- Otherwise the phase becomes `starting`; a second `authenticated` while it or
+  `closing` runs is ignored.
 
 ## When the session ends
 
-`SessionEndCoordinator` is not a logout and dispatches no logout event.
+A session end is not a logout and dispatches no logout event. `SessionScope`
+reports each end of the API layer with the shown user id and whether a screen
+can show a prompt; a guest, a gone screen, a session that is still starting,
+a session that has already ended or a pending deletion notice show nothing.
 
-- Expired: a "Sign in" dialog; "Sign in" opens `/sign-in` by path. The flow is
-  closed when, after a frame, neither `/sign-in` nor `/sign-up` is on the
-  root stack; closed without a sign-in means guest mode.
+- Expired: a "Sign in" dialog; "Sign in" opens `/sign-in` by path. Watching
+  the root stack is part of `SessionScope` (router mechanics stay in the app):
+  after every frame while the phase is `reSigningIn`, the flow is closed when
+  neither `/sign-in` nor `/sign-up` is on the stack after it was seen or its
+  push ended; `SessionScope` then reports `flowClosed`. Closed without a
+  sign-in means guest mode (`endedSettling`), which ends once the held user is
+  a guest or another user.
 - Revoked: a popup, then guest mode.
-- Deletion pending: `AccountStateCoordinator` closes the flows and refreshes
-  the user; once it has settled as a guest it pushes `/deletion-notice`.
+- Account restriction: the restriction is held and the user reloads, so the
+  root resolver switches to the restricted state. No token is cleared.
+
+## Account deletion
+
+`DeleteAccountScreen` adds `NavigationEvent.accountDeletionRequested(dueOn)`
+to the `NavigationBloc`. `SessionScope` removes the deletion route and adds
+`deletionRequested(dueOn)`; the use case clears the tokens through
+`SessionRepository` and the phase becomes `deletionNoticePending`. A pending
+deletion that the API layer reports (the refresh ended the session) enters the
+same phase. The notice never opens while a user is signed in: the route guard
+refuses it then.
+
+## What the app passes to `SessionListener`
+
+The listener sits right above the root navigator (`AppOverlays`). Beside the
+navigator key it takes the callbacks for what only the app can do:
+`openPath` (push a path on the root stack), `closeFlows` (remove `/sign-in`
+and `/sign-up`, true when the registration was open), `flowLeft` (wait for the
+removed route to leave), `closePages`, `resumeIntent` and `selectTab`. It
+reloads the user through `RefreshCurrentUserUseCase`.
+
+## The saved user at a cold start
+
+`UserRepository` (`shared` `current_user`) saves the user on the device
+(`SecureStorage`, one JSON value) after every successful load and empties it at
+a log-out, when a load answers that there is no session and when an account
+deletion is requested. The container reads it once when it builds the
+repository, so the first route is decided with it: a person who was signed in
+sees the shell at once, not the splash, while the load runs. Until the load
+ends the user may be out of date (a changed name, an account restricted
+meanwhile); the answer corrects it and the root stack follows. A failed load
+keeps the saved user and its error; it does not send the person back to the
+splash.

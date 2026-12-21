@@ -1,5 +1,4 @@
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
 import 'package:client_app/src/shell/client_main_navigation.dart';
 import 'package:client_auth/gen/l10n/client_auth_localizations.dart';
 import 'package:client_notifications/client_notifications.dart';
@@ -15,6 +14,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:shared/shared.dart';
 
+import '../support/register_app_objects.dart';
+
 const _locales = [Locale('en'), Locale('ru'), Locale('kk')];
 const _store = 'https://apps.example/app';
 
@@ -22,7 +23,7 @@ Future<ClientAuthLocalizations> _l10n([
   Locale locale = const Locale('en'),
 ]) => ClientAuthLocalizations.delegate.load(locale);
 
-FakeStoreOpener get _opener => sl<FakeStoreOpener>();
+FakeAppStoreRepository get _opener => sl<FakeAppStoreRepository>();
 
 /// The instant on the clock of the device.
 DateTime _local(DateTime utc) => utc.toLocal();
@@ -50,7 +51,7 @@ Future<ClientAppHandle> _pump(
 }) => pumpClientApp(
   tester,
   app: const App(),
-  registerApp: registerSessionObjects,
+  registerApp: registerAppObjects,
   locale: locale,
   viewer: viewer,
   seed: (_) async => setAppConfig(config),

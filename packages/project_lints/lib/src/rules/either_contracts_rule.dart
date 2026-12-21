@@ -11,6 +11,14 @@ import 'package:project_lints/src/rules/generated_file.dart';
 /// gateway, service or provider) whose return type is not `FutureEither`,
 /// `Either` or `StreamEither`: a contract never throws, its failures are
 /// values.
+///
+/// A contract with no asynchronous member (no `Future` or `FutureEither`
+/// return type) holds the current state in memory: it does no I/O and cannot
+/// fail, so it keeps plain return types (getters, a `Stream` of values, a
+/// `void` write). In any contract a getter and a `void` method read and write
+/// the state the repository holds in memory, so they are exempt too: a
+/// repository that also does I/O keeps its cache members plain, and every
+/// other member returns `Either`.
 class EitherContractsRule extends AnalysisRule {
   EitherContractsRule()
     : super(
@@ -67,6 +75,26 @@ class EitherContractsRule extends AnalysisRule {
     return false;
   }
 
+  /// Whether [contract] is an in-memory repository: none of its abstract
+  /// members is asynchronous.
+  static bool isInMemory(ClassDeclaration contract) {
+    for (final member in contract.body.members) {
+      if (member is! MethodDeclaration || !member.isAbstract) continue;
+      if (_isAsynchronous(member.returnType)) return false;
+    }
+    return true;
+  }
+
+  /// Whether [type] is `void`: a synchronous write of held state.
+  static bool isVoid(TypeAnnotation? type) =>
+      type is NamedType && type.name.lexeme == 'void';
+
+  static bool _isAsynchronous(TypeAnnotation? type) {
+    if (type is! NamedType) return false;
+    final name = type.name.lexeme;
+    return name == 'Future' || name == 'FutureEither';
+  }
+
   /// Whether [type] is `FutureEither`, `Either`, `StreamEither`, or a
   /// `Future`/`Stream` of `Either`.
   static bool isAllowed(TypeAnnotation? type) {
@@ -91,6 +119,11 @@ class _ContractMemberVisitor extends SimpleAstVisitor<void> {
     if (node.isComplete || node.isSetter || node.isOperator) return;
     if (node.isStatic || node.parent?.parent is! ClassDeclaration) return;
     if (EitherContractsRule.isAllowed(node.returnType)) return;
+    if (node.isGetter || EitherContractsRule.isVoid(node.returnType)) return;
+    final owner = node.parent?.parent;
+    if (owner is ClassDeclaration && EitherContractsRule.isInMemory(owner)) {
+      return;
+    }
     rule.reportAtToken(node.name);
   }
 }

@@ -19,11 +19,12 @@ class AccountRestrictedScreen extends StatelessWidget {
   final AccountRestriction restriction;
 
   void _signOut(BuildContext context) =>
-      context.read<NavigationController>().loggedOut();
+      context.read<NavigationBloc>().add(const NavigationEvent.loggedOut());
 
   /// The restriction may have ended or been lifted: ask for the status again.
-  void _checkAgain(BuildContext context) =>
-      context.read<NavigationController>().refreshUser();
+  void _checkAgain(BuildContext context) => context.read<NavigationBloc>().add(
+    const NavigationEvent.userRefreshRequested(),
+  );
 
   @override
   Widget build(BuildContext context) {

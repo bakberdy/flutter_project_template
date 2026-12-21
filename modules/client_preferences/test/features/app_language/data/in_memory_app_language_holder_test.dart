@@ -1,10 +1,10 @@
-import 'package:client_preferences/src/features/app_language/data/storage/in_memory_app_language_holder.dart';
+import 'package:client_preferences/src/features/app_language/data/repositories/in_memory_selected_language_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
 void main() {
   test('emits nothing before the language is first held', () async {
-    final holder = InMemoryAppLanguageHolder();
+    final holder = InMemorySelectedLanguageRepository();
     final seen = <UserLanguage?>[];
     final subscription = holder.watch().listen(seen.add);
     await pumpEventQueue();
@@ -13,7 +13,7 @@ void main() {
   });
 
   test('a new listener gets the held language, then every change', () async {
-    final holder = InMemoryAppLanguageHolder()..hold(UserLanguage.kk);
+    final holder = InMemorySelectedLanguageRepository()..hold(UserLanguage.kk);
     final seen = <UserLanguage?>[];
     final subscription = holder.watch().listen(seen.add);
     await pumpEventQueue();

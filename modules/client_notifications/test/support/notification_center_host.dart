@@ -1,10 +1,13 @@
-// The Notifications tab is hosted by `apps/client_app`; the module tests pump
-// its public view through these test-only host routes, the way the tab does:
+// The module tests pump the view of the notifications tab through these
+// test-only host routes, the way the tab does:
 // the center for the signed-in user, with or without the push banner above
 // the list (the tab passes `PushPromptBanner`).
 import 'package:auto_route/auto_route.dart';
 import 'package:client_notifications/client_notifications.dart';
+import 'package:client_notifications/src/features/notification_center/presentation/notification_center_presentation.dart';
+import 'package:client_notifications/src/features/push_permission/presentation/push_permission_presentation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared/shared.dart';
 
 /// The center alone.
 const String notificationCenterHostPath = '/notifications-host';
@@ -44,6 +47,10 @@ class _NotificationCenterHost extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: NotificationCenterView(
       userId: notificationCenterHostUserId,
+      pathForTarget: (target) =>
+          target.type == NotificationTarget.notificationSettings
+          ? ClientNotificationsPaths.settings
+          : null,
       banner: withPush ? const PushPromptBanner() : null,
     ),
   );

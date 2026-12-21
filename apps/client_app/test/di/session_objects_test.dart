@@ -1,7 +1,6 @@
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
-import 'package:client_auth/client_auth.dart';
-import 'package:client_profile/client_profile.dart';
+import 'package:client_app/src/links/incoming_links.dart';
+import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
 import 'package:core/core.dart';
@@ -10,7 +9,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
-/// The session objects live in the container (`registerSessionObjects`) over
+import '../support/register_app_objects.dart';
+
+/// The session objects live in the container (`AppSessionModule`) over
 /// the one current-user holder: the gate of the container, the gate of the
 /// widget tree and the screens read the same user.
 void main() {
@@ -18,42 +19,34 @@ void main() {
       pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: viewer,
       );
 
   BuildContext treeContext() => find.byType(Navigator).evaluate().first;
 
   testWidgets('the container, the widget tree and the screens read one '
-      'user and one pair of gates', (tester) async {
+      'user and the guard', (tester) async {
     await pump(tester, const ClientViewer.signedIn());
     final context = treeContext();
 
     expect(
-      context.read<CurrentUserBloc>().state,
+      context.read<UserBloc>().state,
       sl<WatchCurrentUserUseCase>().current,
-    );
-    expect(
-      context.read<PhoneVerificationGate>(),
-      same(sl<PhoneVerificationGate>()),
     );
     expect(sl<WatchCurrentUserUseCase>().current.user?.id, isNotNull);
   });
 
-  testWidgets('the phone gate asks an unverified phone for its code', (
-    tester,
-  ) async {
-    final app = await pump(
-      tester,
-      const ClientViewer.signedIn(phoneVerified: false),
+  testWidgets('the module registers the router, the links, the transitions, '
+      'and the listener key once each', (tester) async {
+    await pump(tester, ClientViewer.guest);
+
+    expect(sl<ClientAppRouter>(), same(sl<ClientAppRouter>()));
+    expect(sl<IncomingLinks>(), same(sl<IncomingLinks>()));
+    expect(sl<RouteEntryTransitions>(), same(sl<RouteEntryTransitions>()));
+    expect(
+      sl<GlobalKey<PendingIntentListenerState>>(),
+      same(sl<GlobalKey<PendingIntentListenerState>>()),
     );
-
-    final answer = sl<PhoneVerificationGate>().ensureVerified();
-    await app.settle();
-
-    expect(app.rootStack, contains(PhoneVerificationWrapperRoute.name));
-    app.router.back();
-    await app.settle();
-    expect(await answer, isFalse);
   });
 }

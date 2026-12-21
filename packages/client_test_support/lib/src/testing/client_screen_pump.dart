@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
+import 'package:client_home/client_home.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_preferences/client_preferences.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/src/testing/client_test_router.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/loading_button_expectations.dart';
-import 'package:client_test_support/src/testing/recording_navigation_controller.dart';
+import 'package:client_test_support/src/testing/recording_navigation_bloc.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -48,6 +49,7 @@ const List<Locale> clientTestLocales = [
 const List<LocalizationsDelegate<Object?>> clientTestLocalizationsDelegates = [
   ...GlobalMaterialLocalizations.delegates,
   ClientAuthLocalizations.delegate,
+  ClientHomeLocalizations.delegate,
   ClientNotificationsLocalizations.delegate,
   ClientProfileLocalizations.delegate,
   ClientPreferencesLocalizations.delegate,
@@ -61,17 +63,13 @@ const List<LocalizationsDelegate<Object?>> clientTestLocalizationsDelegates = [
 /// delegate and what `apps/client_app/lib/app/app.dart` provides above the
 /// router:
 ///
-/// - the `RouteEntryInputBlocker` with its gate on every navigator: a tap
+/// - the `RouteEntryInputBlocker` with its transitions on every navigator: a tap
 ///   while a route is entering is absorbed;
 /// - the real current user (loaded: the viewer of the `ClientFakeEnvironment`
 ///   as the app sees it), `LocaleBloc`, `ThemeBloc` and a recording
 ///   `NavigationController`;
-/// - `CurrentUserReader`, `PendingIntentWriter` (recording),
-///   `AccountDeletionHandler` (recording), `PendingActionRegistry` (empty) and
-///   `MainTabReselection`;
-/// - the real `PhoneVerificationGate` over the fakes: it reads the viewer's
-///   phone and asks the shell (recorded) when a prompt is due; the answer is
-///   set on the returned [ClientTestRouter].
+/// - `MainTabReselection`; a guest wall saves its pending intent in the real
+///   repository, read back with `ClientTestRouter.pendingIntent`.
 ///
 /// The screen creates its real blocs from the container: start a
 /// `ClientFakeEnvironment` first. The returned [ClientTestRouter] records
@@ -102,11 +100,11 @@ Future<ClientTestRouter> pumpClientRoutes(
   unawaited(refreshUser());
   final localeBloc = sl<LocaleBloc>();
   final themeBloc = sl<ThemeBloc>();
-  final navigation = RecordingNavigationController();
+  final navigation = RecordingNavigationBloc();
   addTearDown(() async {
     await localeBloc.close();
     await themeBloc.close();
-    await navigation.dispose();
+    await navigation.close();
   });
 
   final shell = ClientTestRouter(
@@ -118,54 +116,37 @@ Future<ClientTestRouter> pumpClientRoutes(
   );
   addTearDown(shell.dispose);
   addTearDown(shell.tabReselection.dispose);
-  _wireGates(shell);
-  final routeEntryGate = RouteEntryInputGate();
+  final routeEntryTransitions = RouteEntryTransitions();
 
-  final app = MultiRepositoryProvider(
+  final app = MultiBlocProvider(
     providers: [
-      RepositoryProvider<NavigationController>.value(value: navigation),
-      RepositoryProvider<CurrentUserReader>.value(
-        value: sl<CurrentUserReader>(),
+      BlocProvider<NavigationBloc>.value(value: navigation),
+      // Closed with the tree, as in the app.
+      BlocProvider(
+        create: (_) => sl<UserBloc>()..add(const UserEvent.started()),
       ),
-      RepositoryProvider<PendingIntentWriter>.value(
-        value: shell.pendingIntentWriter,
-      ),
-      RepositoryProvider<AccountDeletionHandler>.value(
-        value: shell.accountDeletion,
-      ),
-      RepositoryProvider.value(value: shell.pendingActions),
-      RepositoryProvider<PhoneVerificationGate>.value(
-        value: shell.phoneVerificationGate,
-      ),
+      BlocProvider.value(value: localeBloc),
+      BlocProvider.value(value: themeBloc),
     ],
-    child: MultiBlocProvider(
-      providers: [
-        // Closed with the tree, as in the app.
-        BlocProvider(
-          create: (_) =>
-              sl<CurrentUserBloc>()..add(const CurrentUserEvent.started()),
+    child: MainTabReselectionScope(
+      reselection: shell.tabReselection,
+      child: MaterialApp.router(
+        // As the app: input waits while a route enters.
+        builder: (context, navigator) => RouteEntryInputBlocker(
+          transitions: routeEntryTransitions,
+          child: navigator ?? const SizedBox.shrink(),
         ),
-        BlocProvider.value(value: localeBloc),
-        BlocProvider.value(value: themeBloc),
-      ],
-      child: MainTabReselectionScope(
-        reselection: shell.tabReselection,
-        child: MaterialApp.router(
-          // As the app: input waits while a route enters.
-          builder: (context, navigator) => RouteEntryInputBlocker(
-            gate: routeEntryGate,
-            child: navigator ?? const SizedBox.shrink(),
-          ),
-          debugShowCheckedModeBanner: false,
-          theme: DsTheme.light(),
-          locale: locale,
-          localizationsDelegates: clientTestLocalizationsDelegates,
-          supportedLocales: clientTestLocales,
-          routerConfig: shell.root.config(
-            includePrefixMatches: true,
-            deepLinkBuilder: (_) => DeepLink.path(path),
-            navigatorObservers: () => [RouteEntryObserver(routeEntryGate)],
-          ),
+        debugShowCheckedModeBanner: false,
+        theme: DsTheme.light(),
+        locale: locale,
+        localizationsDelegates: clientTestLocalizationsDelegates,
+        supportedLocales: clientTestLocales,
+        routerConfig: shell.root.config(
+          includePrefixMatches: true,
+          deepLinkBuilder: (_) => DeepLink.path(path),
+          navigatorObservers: () => [
+            RouteEntryObserver(routeEntryTransitions),
+          ],
         ),
       ),
     ),
@@ -174,22 +155,4 @@ Future<ClientTestRouter> pumpClientRoutes(
   await settleClient(tester);
   shell.recording = true;
   return shell;
-}
-
-void _wireGates(ClientTestRouter shell) {
-  final session = shell.viewerSession;
-  shell.phoneVerificationGate = ClientPhoneVerificationGate(
-    currentUser: shell.refreshUser.settled,
-    openPath: (path) async {
-      shell
-        ..phoneVerificationPrompts += 1
-        ..pushedPaths.add(path);
-      final answer = shell.phoneVerificationAnswer;
-      if (answer ?? false) {
-        session.viewer = session.viewer.copyWith(phoneVerified: true);
-        await shell.refreshUser.settled(refresh: true);
-      }
-      return answer;
-    },
-  );
 }

@@ -1,4 +1,4 @@
-import 'package:client_profile/src/common/domain/local_account_data.dart';
+import 'package:client_profile/src/common/domain/repositories/local_account_data_repository.dart';
 import 'package:client_profile/src/features/delete_account/domain/entities/deletion_reason.dart';
 import 'package:client_profile/src/features/delete_account/domain/repositories/account_deletion_repository.dart';
 import 'package:client_profile/src/features/delete_account/domain/usecases/load_deletion_preview_use_case.dart';
@@ -13,13 +13,16 @@ import '../support/deletion_fixtures.dart';
 
 class _MockRepo extends Mock implements AccountDeletionRepository {}
 
-class _MockLocalData extends Mock implements LocalAccountData {}
+class _MockLocalData extends Mock implements LocalAccountDataRepository {}
+
+class _MockRestrictions extends Mock implements AccountRestrictionRepository {}
 
 class _MockAnalyticsProvider extends Mock implements AnalyticsProvider {}
 
 void main() {
   late _MockRepo repo;
   late _MockLocalData localData;
+  late _MockRestrictions restrictions;
   late _MockAnalyticsProvider analytics;
 
   setUpAll(() {
@@ -30,6 +33,7 @@ void main() {
   setUp(() {
     repo = _MockRepo();
     localData = _MockLocalData();
+    restrictions = _MockRestrictions();
     when(localData.clear).thenAnswer((_) async => const Right(unit));
     analytics = _MockAnalyticsProvider();
     when(() => analytics.track(any())).thenAnswer((_) async {});
@@ -63,11 +67,10 @@ void main() {
         () => repo.request(any()),
       ).thenAnswer((_) async => Right(requested));
 
-      final result = await SubmitAccountDeletionUseCase(
-        repo,
-        localData,
-        SignOutHooks(),
-      )(reason);
+      final result =
+          await SubmitAccountDeletionUseCase(repo, localData, restrictions)(
+            reason,
+          );
 
       expect(result.toOption().toNullable(), requested);
       verify(() => repo.request(reason)).called(1);
@@ -80,7 +83,7 @@ void main() {
     ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
 
     final result =
-        await SubmitAccountDeletionUseCase(repo, localData, SignOutHooks())(
+        await SubmitAccountDeletionUseCase(repo, localData, restrictions)(
           DeletionReason.userRequest,
         );
 
@@ -94,11 +97,12 @@ void main() {
       () => repo.request(any()),
     ).thenAnswer((_) async => Right(requested));
 
-    await SubmitAccountDeletionUseCase(repo, localData, SignOutHooks())(
+    await SubmitAccountDeletionUseCase(repo, localData, restrictions)(
       DeletionReason.userRequest,
     );
 
     verify(localData.clear).called(1);
+    verify(restrictions.clear).called(1);
   });
 
   test(
@@ -111,11 +115,10 @@ void main() {
         (_) async => const Left(UnknownFailure(source: 't')),
       );
 
-      final result = await SubmitAccountDeletionUseCase(
-        repo,
-        localData,
-        SignOutHooks(),
-      )(DeletionReason.userRequest);
+      final result =
+          await SubmitAccountDeletionUseCase(repo, localData, restrictions)(
+            DeletionReason.userRequest,
+          );
 
       expect(result.isRight(), isTrue);
     },

@@ -1,6 +1,6 @@
 import 'package:client_auth/src/features/app_update/domain/entities/app_update.dart';
 import 'package:client_auth/src/features/app_update/domain/failures/app_store_unavailable_failure.dart';
-import 'package:client_auth/src/features/app_update/domain/repositories/store_opener.dart';
+import 'package:client_auth/src/features/app_update/domain/repositories/app_store_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
@@ -12,9 +12,9 @@ import 'package:injectable/injectable.dart';
 /// `itms-apps` on iOS, `market` on Android.
 @lazySingleton
 class OpenStoreUseCase extends UseCase<Unit, AppUpdate> {
-  OpenStoreUseCase(this._opener);
+  OpenStoreUseCase(this._store);
 
-  final StoreOpener _opener;
+  final AppStoreRepository _store;
 
   @override
   FutureEither<Unit> call(AppUpdate params) async {
@@ -29,7 +29,7 @@ class OpenStoreUseCase extends UseCase<Unit, AppUpdate> {
     );
     final url = storeUrl == null ? null : Uri.tryParse(storeUrl.trim());
     if (url == null || !_allowed(url)) return failure;
-    return _opener.open(url);
+    return _store.open(url);
   }
 
   static bool _allowed(Uri url) {

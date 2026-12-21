@@ -4,6 +4,7 @@ import 'package:client_auth/src/common/domain/entities/identity_provider.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
 import 'package:client_auth/src/common/domain/failures/provider_sign_in_failure.dart';
 import 'package:client_auth/src/common/domain/repositories/auth_repository.dart';
+import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart';
 import 'package:client_auth/src/common/domain/usecases/sign_in_outcome_tracking.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/analytics/provider_sign_in_events.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/providers/apple_identity_provider.dart';
@@ -23,15 +24,15 @@ class SignInWithProviderUseCase
     this._apple,
     this._google,
     this._repository,
-    this._registrationTokenHolder,
-    this._restrictionHolder,
+    this._registrationTokens,
+    this._restrictions,
   );
 
   final AppleIdentityProvider _apple;
   final GoogleIdentityProvider _google;
   final AuthRepository _repository;
-  final RegistrationTokenHolder _registrationTokenHolder;
-  final AccountRestrictionHolder _restrictionHolder;
+  final RegistrationTokenRepository _registrationTokens;
+  final AccountRestrictionRepository _restrictions;
 
   @override
   FutureEither<SignInOutcome> call(IdentityProvider params) async {
@@ -45,7 +46,7 @@ class SignInWithProviderUseCase
         ),
       ),
       (outcome) {
-        outcome.applyTo(_registrationTokenHolder, _restrictionHolder);
+        outcome.applyTo(_registrationTokens, _restrictions);
         unawaited(
           Analytics.track(
             ProviderSignInUseCaseEvent.success(

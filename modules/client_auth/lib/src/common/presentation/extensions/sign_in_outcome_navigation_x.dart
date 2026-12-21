@@ -13,11 +13,11 @@ extension SignInOutcomeNavigationX on BuildContext {
   /// A signed-in account tells the app, which closes the flow once the user
   /// has loaded (`/sign-in` is a real route of the root router); a new
   /// identity opens the registration, whose token waits in
-  /// the holder.
+  /// the repository.
   void routeSignInOutcome(SignInOutcome outcome) {
     switch (outcome) {
       case SignedIn():
-        read<NavigationController>().authenticated();
+        read<NavigationBloc>().add(const NavigationEvent.authenticated());
       case RegistrationRequired():
         unawaited(router.pushPath(ClientAuthPaths.signUp));
     }

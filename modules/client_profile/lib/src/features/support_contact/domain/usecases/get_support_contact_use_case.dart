@@ -1,3 +1,4 @@
+import 'package:client_profile/src/common/domain/repositories/support_contact_repository.dart';
 import 'package:client_profile/src/common/domain/support_contact.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
@@ -8,7 +9,7 @@ import 'package:injectable/injectable.dart';
 class GetSupportContactUseCase extends UseCase<SupportContact?, NoParams> {
   GetSupportContactUseCase(this._source);
 
-  final SupportContactSource _source;
+  final SupportContactRepository _source;
 
   @override
   FutureEither<SupportContact?> call(NoParams params) async =>

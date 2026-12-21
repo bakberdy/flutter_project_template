@@ -2,7 +2,7 @@
 // ignore_for_file: implementation_imports
 
 import 'package:client_profile/client_profile.dart';
-import 'package:client_profile/src/common/domain/data_export_id_store.dart';
+import 'package:client_profile/src/common/data/datasources/data_export_id_local_data_source.dart';
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_test_support/src/client_profile/sample/sample_account_state.dart';
@@ -18,15 +18,15 @@ import 'package:shared/shared.dart';
 Future<ClientProfileLocalizations> loadProfileL10n(Locale locale) =>
     ClientProfileLocalizations.delegate.load(locale);
 
-/// What a screen asked the shell to do through the navigation controller.
+/// What a screen asked the shell to do through the navigation Bloc.
 extension AccountShellCommands on ClientTestRouter {
-  /// Sign-out was requested (`NavigationController.loggedOut`).
+  /// Sign-out was requested (`NavigationEvent.loggedOut`).
   bool get signOutRequested => navigation.sent.any(
     (command) => command is LoggedOutCommand,
   );
 
   /// A reload of the account state was requested
-  /// (`NavigationController.refreshUser`).
+  /// (`NavigationEvent.userRefreshRequested`).
   bool get userRefreshRequested => navigation.sent.any(
     (command) => command is RefreshUserCommand,
   );
@@ -62,5 +62,5 @@ Future<void> seedDataExport(
     id: id,
     requestedAt: clock.now().subtract(ago),
   );
-  await sl<DataExportIdStore>().write(id);
+  await sl<DataExportIdLocalDataSource>().write(id);
 }

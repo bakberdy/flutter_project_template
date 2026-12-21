@@ -1,4 +1,4 @@
-import 'package:client_profile/src/common/domain/data_export_id_store.dart';
+import 'package:client_profile/src/common/data/datasources/data_export_id_local_data_source.dart';
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_profile/src/features/data_export/domain/repositories/data_export_repository.dart';
@@ -11,14 +11,16 @@ class DataExportRepositoryImpl implements DataExportRepository {
   DataExportRepositoryImpl(this._remote, this._store);
 
   final DataExportRemoteDataSource _remote;
-  final DataExportIdStore _store;
+  final DataExportIdLocalDataSource _store;
 
   @override
   FutureEither<DataExport?> current() async {
-    final stored = await _store.read();
-    final failure = stored.fold<Failure?>((failure) => failure, (_) => null);
-    if (failure != null) return Left(failure);
-    final id = stored.getOrElse(() => null);
+    final String? id;
+    try {
+      id = await _store.read();
+    } on Object {
+      return Left(UnknownFailure(source: '$runtimeType.current'));
+    }
     return id == null ? const Right(null) : _read(id);
   }
 
@@ -28,10 +30,9 @@ class DataExportRepositoryImpl implements DataExportRepository {
     } on Object catch (error) {
       if (error is Exception) {
         final failure = await error.toFailure(source: '$runtimeType.current');
-        // `DATA_EXPORT_NOT_FOUND`: the server does not know it. A store
-        // that cannot forget it asks again next time.
+        // `DATA_EXPORT_NOT_FOUND`: the server does not know it.
         if (failure.details?.errorCode == 'DATA_EXPORT_NOT_FOUND') {
-          await _store.clear();
+          await _forgetId();
           return null;
         }
       }
@@ -45,10 +46,25 @@ class DataExportRepositoryImpl implements DataExportRepository {
       'request',
       _remote.request,
     );
-    return requested.fold(
-      (failure) => Future.value(Left(failure)),
-      (export) async => (await _store.write(export.id)).map((_) => export),
-    );
+    return requested.fold((failure) => Future.value(Left(failure)), (
+      export,
+    ) async {
+      try {
+        await _store.write(export.id);
+        return Right(export);
+      } on Object {
+        return Left(UnknownFailure(source: '$runtimeType.request'));
+      }
+    });
+  }
+
+  /// A store that cannot forget the id asks again next time.
+  Future<void> _forgetId() async {
+    try {
+      await _store.clear();
+    } on Object {
+      return;
+    }
   }
 
   @override

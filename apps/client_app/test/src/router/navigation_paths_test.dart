@@ -1,13 +1,12 @@
 import 'package:client_app/src/router/client_app_route_guard.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_auth/client_auth.dart';
+import 'package:client_home/client_home.dart';
+import 'package:client_notifications/client_notifications.dart';
 import 'package:client_preferences/client_preferences.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
-
-class _MockPendingWriter extends Mock implements PendingIntentWriter {}
 
 void main() {
   late ClientAppRouter router;
@@ -17,7 +16,7 @@ void main() {
       routeGuard: ClientAppRouteGuard(
         isSignedIn: () => true,
         isPhoneVerified: () => false,
-        pendingWriter: _MockPendingWriter(),
+        saveIntent: (_) async {},
       ),
     );
   });

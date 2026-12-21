@@ -12,7 +12,7 @@ import 'package:shared/shared.dart';
     ApiClient,
     TokenStorage,
     DeviceInfoService,
-    AccountRestrictionHolder,
+    AccountRestrictionRepository,
     LocalStorage,
   ],
 )

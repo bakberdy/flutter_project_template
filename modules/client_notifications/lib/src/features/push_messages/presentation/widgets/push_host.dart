@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/common/domain/usecases/push_watch_params.dart';
 import 'package:client_notifications/src/features/push_messages/domain/usecases/watch_foreground_push_use_case.dart';
 import 'package:client_notifications/src/features/push_messages/domain/usecases/watch_push_opens_use_case.dart';
@@ -7,27 +8,31 @@ import 'package:client_notifications/src/features/push_token/domain/push_token_d
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart' show Either;
 import 'package:flutter/widgets.dart';
-import 'package:shared/shared.dart';
 
 /// Push for the whole app, placed above the navigator by the client app:
 /// - registers this device's token at launch and at each sign-in, and again
 ///   when the provider rotates it;
-/// - removes it just before sign-out, while the session is still valid;
 /// - keeps the badge and an open center current for pushes received while
 ///   the app is open;
-/// - hands the screen of a tapped push to [onOpen], which routes it through
-///   the route registry (sign-in first when the session expired).
+/// - hands the screen of a tapped push to [onOpen] (through [pathForTarget]),
+///   which routes it through the route registry (sign-in first when the
+///   session expired).
 ///
 /// Without the use cases in the container (a test shell) it does nothing.
 class PushHost extends StatefulWidget {
   const PushHost({
     required this.signedIn,
+    required this.pathForTarget,
     required this.onOpen,
     required this.child,
     super.key,
   });
 
   final bool signedIn;
+
+  /// The path of the screen a tapped push opens; null when its target leads
+  /// nowhere. The app knows its screens, the module does not.
+  final String? Function(NotificationTarget target) pathForTarget;
   final void Function(String path) onOpen;
   final Widget child;
 
@@ -38,7 +43,6 @@ class PushHost extends StatefulWidget {
 class _PushHostState extends State<PushHost> {
   final List<StreamSubscription<Object?>> _subscriptions = [];
   final List<StreamUseCase<Object?, Object?>> _watchers = [];
-  SignOutHooks? _hooks;
 
   @override
   void initState() {
@@ -55,9 +59,6 @@ class _PushHostState extends State<PushHost> {
       ..add(opens.connect(params).listen(_open))
       ..add(foreground.connect(const NoParams()).listen(null))
       ..add(rotation.connect(params).listen(null));
-    if (sl.isRegistered<SignOutHooks>()) {
-      _hooks = sl<SignOutHooks>()..add(_unregister);
-    }
     if (widget.signedIn) _sync();
   }
 
@@ -69,7 +70,6 @@ class _PushHostState extends State<PushHost> {
 
   @override
   void dispose() {
-    _hooks?.remove(_unregister);
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }
@@ -84,13 +84,12 @@ class _PushHostState extends State<PushHost> {
     unawaited(sl<SyncPushTokenUseCase>()(const SyncPushTokenParams()));
   }
 
-  Future<void> _unregister() async {
-    if (!widget.signedIn) return;
-    await sl<UnregisterPushTokenUseCase>()(const NoParams());
-  }
-
   /// A push that cannot be read opens nothing.
-  void _open(Either<Failure, String> path) => path.fold((_) {}, widget.onOpen);
+  void _open(Either<Failure, NotificationTarget> target) =>
+      target.fold((_) {}, (target) {
+        final path = widget.pathForTarget(target);
+        if (path != null) widget.onOpen(path);
+      });
 
   @override
   Widget build(BuildContext context) => widget.child;

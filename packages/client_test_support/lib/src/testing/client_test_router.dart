@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/loading_button_expectations.dart';
-import 'package:client_test_support/src/testing/recording_navigation_controller.dart';
+import 'package:client_test_support/src/testing/recording_navigation_bloc.dart';
+import 'package:core/core.dart' show sl;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
@@ -76,23 +76,6 @@ class _RecordingGuard extends AutoRouteGuard {
   }
 }
 
-/// A [PendingIntentWriter] that remembers what a screen wrote.
-class RecordingPendingIntentWriter implements PendingIntentWriter {
-  /// The intents written, oldest first.
-  final List<PendingIntent> written = [];
-
-  @override
-  Future<void> write(PendingIntent intent) async => written.add(intent);
-}
-
-/// An [AccountDeletionHandler] that remembers the deletion dates it was told.
-class RecordingAccountDeletionHandler implements AccountDeletionHandler {
-  final List<DateTime> dueDates = [];
-
-  @override
-  Future<void> onDeletionRequested(DateTime dueOn) async => dueDates.add(dueOn);
-}
-
 /// What a screen asked the shell to do, and what the shell answers.
 ///
 /// Returned by `pumpClientRoutes`. Read the lists after a tap; set the
@@ -103,7 +86,7 @@ class RecordingAccountDeletionHandler implements AccountDeletionHandler {
 /// await tester.tap(find.byType(DsButton));
 /// await tester.pump();
 /// expect(shell.signInRequested, isTrue);
-/// expect(shell.pendingIntents.single, isA<PendingAction>());
+/// expect(await shell.pendingIntent(), isA<PendingAction>());
 /// ```
 class ClientTestRouter {
   ClientTestRouter({
@@ -135,7 +118,7 @@ class ClientTestRouter {
 
   /// The navigation controller of the shell; its `sent` commands are what a
   /// screen asked for (authenticated, logged out, refresh user).
-  final RecordingNavigationController navigation;
+  final RecordingNavigationBloc navigation;
 
   /// Whether navigations are recorded: false while the first screen opens.
   bool recording = false;
@@ -146,28 +129,23 @@ class ClientTestRouter {
   /// do not contain is recorded too and answered without opening anything.
   final List<String> pushedPaths = [];
 
-  /// The pending intents screens wrote before asking for sign-in, oldest
-  /// first (what the app saves to resume after sign-in).
-  final RecordingPendingIntentWriter pendingIntentWriter =
-      RecordingPendingIntentWriter();
-
-  /// The deletion dates the delete-account flow handed to the shell.
-  final RecordingAccountDeletionHandler accountDeletion =
-      RecordingAccountDeletionHandler();
-
-  /// The handlers of the pending actions; empty (the real app registers them
-  /// in `registerPendingActions`). Register one to test a resume.
-  final PendingActionRegistry pendingActions = PendingActionRegistry();
-
   /// Scroll-to-top signal of the main tabs; `reselect()` simulates a tap on
   /// the active tab.
   final MainTabReselection tabReselection = MainTabReselection();
 
-  /// The intents written, oldest first.
-  List<PendingIntent> get pendingIntents => pendingIntentWriter.written;
+  /// The pending intent a screen saved before asking for sign-in (what the
+  /// app resumes after sign-in), read from the real repository without
+  /// taking it; null when none.
+  Future<PendingIntent?> pendingIntent() async {
+    final result = await sl<PendingIntentRepository>().peek();
+    return result.getOrElse(() => null);
+  }
 
-  /// The deletion dates handed to the shell.
-  List<DateTime> get deletionsRequested => accountDeletion.dueDates;
+  /// The deletion dates the delete-account flow handed to the shell.
+  List<DateTime> get deletionsRequested => [
+    for (final command in navigation.sent)
+      if (command is AccountDeletionRequestedCommand) command.dueOn,
+  ];
 
   /// The recorded paths that are the sign-in or registration wall.
   List<String> get authRequests => [
@@ -188,16 +166,6 @@ class ClientTestRouter {
 
   /// Whether the registration wall or sign-in was requested at all.
   bool get authWallRequested => authRequests.isNotEmpty;
-
-  /// How many times the phone verification was offered.
-  int phoneVerificationPrompts = 0;
-
-  /// What the phone verification answers: verified (true, and the viewer's
-  /// phone becomes verified), cancelled (false) or dismissed (null).
-  bool? phoneVerificationAnswer = true;
-
-  /// The real phone verification gate over the answer above.
-  late PhoneVerificationGate phoneVerificationGate;
 
   /// Makes the real current user read the viewer again and pumps until it has
   /// answered: use it after `ClientFakeEnvironment.setViewer` changed the

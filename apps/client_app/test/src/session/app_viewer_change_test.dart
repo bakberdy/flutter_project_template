@@ -1,5 +1,4 @@
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
@@ -8,6 +7,8 @@ import 'package:client_test_support/src/client_app/client_app_sign_in.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
+
+import '../../support/register_app_objects.dart';
 
 /// The tabs follow the sign-in and the sign-out: the guest wall of a tab gives
 /// way to the screen of the signed-in user, and back.
@@ -23,7 +24,7 @@ void main() {
     final app = await pumpClientApp(
       tester,
       app: const App(),
-      registerApp: registerSessionObjects,
+      registerApp: registerAppObjects,
     );
     await tapMainTab(tester, l10n.mainNavigationNotifications);
     expect(find.text(notifications.notificationsWallTitle), findsOneWidget);

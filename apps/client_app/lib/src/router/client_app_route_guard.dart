@@ -39,7 +39,7 @@ class ClientAppRouteGuard extends AutoRouteGuard {
   ClientAppRouteGuard({
     required this.isSignedIn,
     required this.isPhoneVerified,
-    required this.pendingWriter,
+    required this.saveIntent,
     this.accountStatus,
     this.sessionEnded,
     Future<void> Function()? nextFrame,
@@ -57,7 +57,9 @@ class ClientAppRouteGuard extends AutoRouteGuard {
   /// Whether the session has ended and the stale user is still shown: the
   /// person may sign in again whatever the account status is. Null: never.
   final bool Function()? sessionEnded;
-  final PendingIntentWriter pendingWriter;
+
+  /// Saves what the guest was heading to before the sign-in flow opens.
+  final Future<void> Function(PendingIntent intent) saveIntent;
 
   /// Completes after the next frame: by then a push that was approved is on
   /// the stack, or was refused or failed.
@@ -229,7 +231,7 @@ class ClientAppRouteGuard extends AutoRouteGuard {
 
   /// Writes the intent, then opens the sign-in flow by its path.
   Future<void> _signIn(StackRouter router, [PendingIntent? intent]) async {
-    if (intent != null) await pendingWriter.write(intent);
+    if (intent != null) await saveIntent(intent);
     unawaited(router.pushPath(ClientAuthPaths.signIn));
   }
 

@@ -3,7 +3,6 @@
 // inside `RootNavigationScreen` and `MainNavigationScreen`, so the tabs check
 // those two as well.
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_app/src/session/splash_screen.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -14,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../modules/design_system/test/support/accessibility_guidelines.dart';
+import '../../support/register_app_objects.dart';
 
 /// Each tab: the screen it shows and the label of its bar item.
 final _tabs = <(String, String Function(ClientAppLocalizations))>[
@@ -32,7 +32,7 @@ Future<void> _pumpTab(
   await pumpClientApp(
     tester,
     app: const App(),
-    registerApp: registerSessionObjects,
+    registerApp: registerAppObjects,
     viewer: viewer,
     textScale: textScale,
   );

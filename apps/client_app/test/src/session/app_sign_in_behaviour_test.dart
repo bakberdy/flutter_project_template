@@ -1,5 +1,4 @@
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_auth/client_auth.dart';
@@ -18,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
 import '../../support/app_registration.dart';
+import '../../support/register_app_objects.dart';
 import '../../support/route_stack.dart';
 
 /// The sign-in behaviour of the real app, told only by what a person sees and
@@ -40,7 +40,9 @@ Future<ClientNotificationsLocalizations> _notificationsL10n([
 ]) => ClientNotificationsLocalizations.delegate.load(locale);
 
 Future<PendingIntent?> _pending(WidgetTester tester) async {
-  final either = await tester.runAsync(() => sl<PendingIntentStore>().peek());
+  final either = await tester.runAsync(
+    () => sl<PendingIntentRepository>().peek(),
+  );
   return either?.fold((_) => null, (intent) => intent);
 }
 
@@ -93,7 +95,7 @@ Future<void> _expectGuestHome(WidgetTester tester, ClientAppHandle app) async {
   _expectNoFlow(app);
   expect(app.rootStack, [RootNavigationRoute.name]);
   expect(app.shows('HomeTabRoute'), isTrue);
-  expect(find.text(l10n.sessionExpiredTitle), findsNothing);
+  expect(find.text(_profile.sessionExpiredTitle), findsNothing);
   await tapMainTab(tester, l10n.mainNavigationProfile);
   expect(
     find.text((await _profileL10n()).profileWallTitle),
@@ -110,7 +112,7 @@ Future<ClientAppHandle> _openSettingsPage(
   final app = await pumpClientApp(
     tester,
     app: const App(),
-    registerApp: registerSessionObjects,
+    registerApp: registerAppObjects,
     viewer: viewer,
   );
   await app.open(ClientNotificationsPaths.settings);
@@ -120,10 +122,9 @@ Future<ClientAppHandle> _openSettingsPage(
 
 /// The session of the signed-in viewer expired; "Sign in" is tapped.
 Future<void> _expireAndAskToSignIn(WidgetTester tester) async {
-  final l10n = await _l10n();
   await endSessionThroughTheApp(tester);
-  expect(find.text(l10n.sessionExpiredTitle), findsOneWidget);
-  await tapAlertAction(tester, l10n.sessionExpiredSignIn);
+  expect(find.text(_profile.sessionExpiredTitle), findsOneWidget);
+  await tapAlertAction(tester, _profile.sessionExpiredSignIn);
   await settleApp(tester);
 }
 
@@ -132,7 +133,7 @@ Future<ClientAppHandle> _askFromTab(WidgetTester tester, String tab) async {
   final app = await pumpClientApp(
     tester,
     app: const App(),
-    registerApp: registerSessionObjects,
+    registerApp: registerAppObjects,
   );
   await tapMainTab(tester, tab);
   await tapVisible(tester, await _wallSignIn());
@@ -140,13 +141,21 @@ Future<ClientAppHandle> _askFromTab(WidgetTester tester, String tab) async {
   return app;
 }
 
+late ClientProfileLocalizations _profile;
+
 void main() {
+  setUpAll(
+    () async => _profile = await ClientProfileLocalizations.delegate.load(
+      const Locale('en'),
+    ),
+  );
+
   group('a suspended account whose session expired signs in again', () {
     Future<ClientAppHandle> pumpSuspended(WidgetTester tester) async {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: _suspended,
       );
       expect(app.routeChain.last, AccountRestrictedRoute.name);
@@ -209,7 +218,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
       final signIn = await _wallSignIn();
@@ -249,7 +258,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.signedIn(),
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
@@ -273,7 +282,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
       await app.open(ClientNotificationsPaths.settings);
       _expectSignInShown(app);
@@ -335,7 +344,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
       await app.open(ClientAuthPaths.signInWith());
@@ -358,7 +367,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
       await tapVisible(
@@ -384,7 +393,7 @@ void main() {
     final app = await pumpClientApp(
       tester,
       app: const App(),
-      registerApp: registerSessionObjects,
+      registerApp: registerAppObjects,
     );
     await tapMainTab(tester, l10n.mainNavigationNotifications);
     // No intent: nothing but the kept shell selects the tab again.
@@ -435,7 +444,7 @@ void main() {
     final app = await pumpClientApp(
       tester,
       app: const App(),
-      registerApp: registerSessionObjects,
+      registerApp: registerAppObjects,
     );
     await app.open(ClientAuthPaths.signInWith());
 
@@ -464,12 +473,12 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
       await app.open(ClientNotificationsPaths.settings);
       _expectSignInShown(app);
       FakeCallControl.instance.failNextOffline(
-        SampleUserProfileRemoteDataSource.getCurrentUserOp,
+        SampleUserRemoteDataSource.getCurrentUserOp,
       );
 
       await signInThroughTheApp(tester);
@@ -491,7 +500,7 @@ void main() {
       final l10n = await _l10n();
       final app = await _askFromTab(tester, l10n.mainNavigationNotifications);
       FakeCallControl.instance.failNextOffline(
-        SampleUserProfileRemoteDataSource.getCurrentUserOp,
+        SampleUserRemoteDataSource.getCurrentUserOp,
       );
 
       await signInThroughTheApp(tester);
@@ -569,7 +578,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
 
       await app.open('${ClientAuthPaths.signUp}/profile');

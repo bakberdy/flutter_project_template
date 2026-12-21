@@ -23,6 +23,8 @@ app under your own brand. [`AGENTS.md`](../AGENTS.md) holds the working rules.
 
 - [Rules compliance](spec/rules-compliance.md) — every gap between the code
   and `AGENTS.md`, the decisions it needs and the work that closes it.
+- [Minimal app](spec/minimal-app.md) — the work that leaves only app-level
+  code in `client_app` and one vocabulary in every package.
 
 ## Agent Guidelines
 
@@ -40,7 +42,9 @@ app under your own brand. [`AGENTS.md`](../AGENTS.md) holds the working rules.
   configuration, DI, routing, public API, data sources, and module acceptance
   criteria.
 - [Analyzer lints](../packages/project_lints/README.md) — the rules behind
-  `architecture.yaml`.
+  `architecture.yaml`, and the lint that is off until the code complies.
+- [Repository tools](../tool/README.md#vocabulary-and-bloc-providers) — the
+  vocabulary and Bloc provider checks, report only until the code complies.
 
 ## Delivery
 

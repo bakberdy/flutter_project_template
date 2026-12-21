@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
-class _MockGetAppInfo extends Mock implements GetAppInfoUseCase {}
+class _MockDeviceInfo extends Mock implements DeviceInfoRepository {}
 
 const _info = AppInfo(
   appName: 'App',
@@ -17,18 +17,16 @@ const _info = AppInfo(
 );
 
 void main() {
-  late _MockGetAppInfo getAppInfo;
+  late _MockDeviceInfo deviceInfo;
   late GetAppBuildDetailsUseCase useCase;
 
-  setUpAll(() => registerFallbackValue(const NoParams()));
-
   setUp(() {
-    getAppInfo = _MockGetAppInfo();
-    useCase = GetAppBuildDetailsUseCase(getAppInfo);
+    deviceInfo = _MockDeviceInfo();
+    useCase = GetAppBuildDetailsUseCase(deviceInfo);
   });
 
   test('tests run in debug mode, so the details are shown', () async {
-    when(() => getAppInfo(any())).thenAnswer((_) async => const Right(_info));
+    when(deviceInfo.getAppInfo).thenAnswer((_) async => const Right(_info));
 
     final details = (await useCase(const NoParams())).getOrElse(
       () => throw StateError('expected details'),
@@ -39,7 +37,7 @@ void main() {
   });
 
   test('a failure is passed on', () async {
-    when(() => getAppInfo(any())).thenAnswer(
+    when(deviceInfo.getAppInfo).thenAnswer(
       (_) async => const Left(UnknownFailure(source: 'test')),
     );
 

@@ -33,10 +33,9 @@ class LoadMaintenanceUseCase
   LoadMaintenanceUseCase(this._repository, this._dismissal);
 
   final MaintenanceRepository _repository;
-  final MaintenanceDismissalStore _dismissal;
+  final MaintenanceDismissalRepository _dismissal;
 
   /// The window last read; null when none is known.
-  MaintenanceWindow? get window => _window;
   MaintenanceWindow? _window;
 
   @override

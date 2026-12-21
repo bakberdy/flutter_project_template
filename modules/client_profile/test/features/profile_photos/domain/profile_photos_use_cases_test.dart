@@ -3,6 +3,7 @@ import 'package:client_profile/src/features/profile_photos/domain/entities/photo
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
+import 'package:client_profile/src/features/profile_photos/domain/repositories/photo_selection_repository.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/change_photo_use_case.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/remove_photo_use_case.dart';
@@ -11,7 +12,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockSelector extends Mock implements PhotoSelector {}
+class _MockSelector extends Mock implements PhotoSelectionRepository {}
 
 class _MockRepo extends Mock implements ProfilePhotosRepository {}
 

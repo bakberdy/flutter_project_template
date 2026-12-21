@@ -1,4 +1,3 @@
-import 'package:client_profile/src/common/data/datasources/user_profile_remote_data_source.dart';
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart';
 import 'package:client_profile/src/features/delete_account/data/datasources/account_deletion_remote_data_source.dart';
 import 'package:client_profile/src/features/own_profile/data/datasources/own_profile_remote_data_source.dart';
@@ -14,7 +13,6 @@ const clientProfileRemoteDataSources = <Type>[
   DataExportRemoteDataSource,
   AccountDeletionRemoteDataSource,
   OwnProfileRemoteDataSource,
-  UserProfileRemoteDataSource,
   ProfileEditorRemoteDataSource,
   ProfilePhotosRemoteDataSource,
   SessionsRemoteDataSource,

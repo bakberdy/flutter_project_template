@@ -1,9 +1,10 @@
 import 'package:client_auth/src/common/data/datasources/auth_remote_data_source.dart';
 import 'package:client_auth/src/common/data/models/sign_in_result_model/sign_in_result_model.dart';
-import 'package:client_auth/src/common/data/repositories/auth_session_support.dart';
+import 'package:client_auth/src/common/data/support/auth_session_support.dart';
 import 'package:client_auth/src/common/domain/entities/apple_credential.dart';
 import 'package:client_auth/src/common/domain/entities/identity_provider.dart';
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';
+import 'package:client_auth/src/common/domain/entities/registration_token.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
 import 'package:client_auth/src/common/domain/entities/sms_code_request.dart';
 import 'package:client_auth/src/common/domain/entities/verify_sms_code_params.dart';
@@ -11,7 +12,6 @@ import 'package:client_auth/src/common/domain/repositories/auth_repository.dart'
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
-import 'package:shared/shared.dart';
 
 @Singleton(as: AuthRepository)
 class AuthRepositoryImpl implements AuthRepository {

@@ -27,12 +27,32 @@ Analyzer lints backed by the workspace `architecture.yaml`.
 - `avoid_force_unwrap` prevents postfix null assertions (`value!`) so nullable
   values must be handled explicitly.
 - `no_try_in_use_cases` reports `try` in files under `domain/usecases/`.
-  Repository contracts return `Either` and never throw; their implementations
+  Repository interfaces return `Either` and never throw; their implementations
   catch, and a use case writes a business fallback with `fold` or `getOrElse`.
-- `either_contracts` requires every abstract member of a domain contract (files
-  in `domain/{repositories,gateways,services,providers}`, directly in `domain/`,
-  or in `lib/src/repositories`) to return `FutureEither`, `Either` or
-  `StreamEither`.
+- `either_contracts` requires every abstract member of a domain repository
+  interface (files in `domain/{repositories,gateways,services,providers}`,
+  directly in `domain/`, or in `lib/src/repositories`) to return `FutureEither`, `Either` or
+  `StreamEither`. An interface with no asynchronous member (no `Future` or
+  `FutureEither`) is an in-memory repository: it does no I/O and cannot fail,
+  so it keeps plain return types (getters, a `Stream` of values, a `void`
+  write). One asynchronous member brings the rule back for the members that
+  are neither a getter nor a `void` method: those read and write the state the
+  repository holds in memory, so a repository with I/O can keep its cache
+  members plain.
+
+## No same-kind dependency
+
+`no_same_kind_dependency` rejects a Bloc, use case, repository or data source
+that takes or holds (as a field, a constructor parameter or a type argument)
+another component of its own kind. The kind comes from the folder of the file
+(`domain/usecases`, `domain/repositories` and `data/repositories`,
+`data/datasources`) or, for a Bloc, from its supertype. It is listed as
+`error` in the root `analysis_options.yaml`. A helper class that two
+repositories share does not live in `data/repositories`: it sits in its own
+folder next to it (`data/support`).
+
+The analyzer caches plugin results, so after changing the plugin or the
+option clear the analysis cache before judging a run clean.
 
 The architecture policy also rejects a `features` map whose dependencies name
 an unknown feature, the feature itself or form a loop. While `architecture.yaml`

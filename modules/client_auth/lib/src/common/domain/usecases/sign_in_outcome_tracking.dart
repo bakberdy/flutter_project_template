@@ -1,4 +1,5 @@
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
+import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart';
 import 'package:shared/shared.dart';
 
 /// Keeps or drops the registration token a sign-in returned, the same for
@@ -9,19 +10,19 @@ extension SignInOutcomeTokenX on SignInOutcome {
   /// restricted session keeps its restriction for the restricted state
   ///, any other sign-in drops an old one.
   void applyTo(
-    RegistrationTokenHolder holder,
-    AccountRestrictionHolder restrictionHolder,
+    RegistrationTokenRepository tokens,
+    AccountRestrictionRepository restrictions,
   ) {
     switch (this) {
       case SignedIn(:final restriction):
-        holder.clear();
+        tokens.clear();
         if (restriction == null) {
-          restrictionHolder.clear();
+          restrictions.clear();
         } else {
-          restrictionHolder.hold(restriction);
+          restrictions.hold(restriction);
         }
       case RegistrationRequired(:final token):
-        holder.hold(token);
+        tokens.hold(token);
     }
   }
 

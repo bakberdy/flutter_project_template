@@ -406,4 +406,26 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
 
   @override
   String get sessionsDetailsSeparator => ' · ';
+
+  @override
+  String get sessionExpiredTitle => 'Сессия мерзімі аяқталды';
+
+  @override
+  String get sessionExpiredDescription =>
+      'Тоқтаған жерден жалғастыру үшін қайта кіріңіз.';
+
+  @override
+  String get sessionExpiredSignIn => 'Кіру';
+
+  @override
+  String get sessionExpiredNotNow => 'Қазір емес';
+
+  @override
+  String get sessionRevokedTitle => 'Сіз аккаунттан шықтыңыз';
+
+  @override
+  String get sessionRevokedDescription => 'Жалғастыру үшін қайта кіріңіз.';
+
+  @override
+  String get sessionRevokedOk => 'Түсінікті';
 }

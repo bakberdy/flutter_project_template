@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
 import 'package:client_notifications/src/features/notification_badge/domain/usecases/refresh_notification_badge_use_case.dart';
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
-import 'package:shared/shared.dart';
 
 /// Keeps the Notifications tab badge current: reads the unread count when a
 /// user is signed in at start, each time the app returns to the foreground and
@@ -43,7 +43,7 @@ class _NotificationBadgeSyncState extends State<NotificationBadgeSync>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.userId == widget.userId) return;
     if (widget.userId == null) {
-      // After the frame: the tracker also has listeners outside this subtree,
+      // After the frame: the repository also has listeners outside this subtree,
       // which must not be marked for a rebuild during this one.
       WidgetsBinding.instance.addPostFrameCallback((_) => _forget());
     } else {
@@ -53,8 +53,8 @@ class _NotificationBadgeSyncState extends State<NotificationBadgeSync>
 
   void _forget() {
     if (mounted && widget.userId != null) return;
-    if (sl.isRegistered<NotificationUnreadTracker>()) {
-      sl<NotificationUnreadTracker>().clear();
+    if (sl.isRegistered<NotificationUnreadRepository>()) {
+      sl<NotificationUnreadRepository>().clear();
     }
   }
 

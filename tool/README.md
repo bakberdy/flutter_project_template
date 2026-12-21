@@ -63,7 +63,7 @@ tests on it.
 
 ## Validate
 
-`make check` runs `apply_config.dart --check` and the validators below, except `check_leftovers.dart`, which you run directly.
+`make check` runs `apply_config.dart --check` and the validators below.
 
 - `validation/check_arb_completeness.dart` fails when a package with an
   `l10n.yaml` lacks an en, ru or kk ARB file, or when ru or kk lacks a key of
@@ -86,6 +86,37 @@ tests on it.
   description.
 - `validation/check_brand.dart` finds every brand word in the tracked files
   outside `config/` and `test/fixtures/brand/`, described next.
+
+### Vocabulary and Bloc providers
+
+Two validators check the vocabulary rules of `AGENTS.md`. Without `--strict`
+they only report: they print what they find and exit 0. `--strict` makes them
+exit 1, and `make check` and CI run both with it.
+
+- `validation/check_vocabulary.dart [--strict] [--root <path>]` reports a
+  folder named `contracts`, `coordinators`, `gateways`, `storage`, `readers`
+  or `services` under the `lib/` of an app or a module, and a class whose name
+  ends in `Coordinator`, `Contract`, `Holder`, `Service`, `Store`, `Gate`,
+  `Hook`, `Hooks`, `Tracker`, `Registry`, `Reader`, `Writer`, `Resolver` or
+  `Gateway`. It skips generated files, `modules/core` and
+  `modules/design_system`, whose internals are out of scope, and three names
+  that only sound like a removed concept (`AppVersionGate`,
+  `SupportedLocaleResolver`, `ClientRootRouteResolver`).
+- `validation/check_bloc_providers.dart [--strict] [--root <path>]` reports a
+  `BlocProvider(create: ...)` outside a screen, a widget under
+  `presentation/{screens,widgets}`, a tab route (a file with `_tab` in its
+  name) or a scope (`*_scope.dart`, or the app), and a scope that provides a
+  Bloc other than `NavigationBloc`, `UserBloc`, `SessionBloc`, `ThemeBloc`,
+  `LocaleBloc`, `MaintenanceBloc` and `AppUpdateBloc`. `BlocProvider.value` is
+  always allowed. It reads the source text, so it lists candidates.
+
+One more check is off and stays off until the code complies: the test "every
+feature of shared declares no dependency" in
+`test/tool/validation/architecture_features_test.dart`, skipped until
+`_enforceSharedFeatureIndependence` is set to true (or run it with
+`ENFORCE_SHARED_FEATURE_INDEPENDENCE=1`). The analyzer lint
+`no_same_kind_dependency` is on (see
+[`packages/project_lints/README.md`](../packages/project_lints/README.md)).
 
 ### Brand words
 

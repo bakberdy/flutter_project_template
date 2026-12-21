@@ -1,4 +1,5 @@
 import 'package:client_profile/src/common/domain/link_not_opened_failure.dart';
+import 'package:client_profile/src/common/domain/repositories/support_contact_repository.dart';
 import 'package:client_profile/src/common/domain/support_contact.dart';
 import 'package:client_profile/src/features/support_contact/domain/usecases/get_support_contact_use_case.dart';
 import 'package:client_profile/src/features/support_contact/domain/usecases/open_support_contact_use_case.dart';
@@ -8,9 +9,9 @@ import 'package:dartz/dartz.dart' hide id;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockSource extends Mock implements SupportContactSource {}
+class _MockSource extends Mock implements SupportContactRepository {}
 
-SupportContactSource _source(String? value) {
+SupportContactRepository _source(String? value) {
   final source = _MockSource();
   when(source.read).thenAnswer((_) async => Right(value));
   return source;
@@ -34,7 +35,7 @@ void main() {
   });
 
   test('opening hands the contact link to the launcher', () async {
-    final launcher = FakeExternalLinkLauncher();
+    final launcher = FakeExternalLinkRepository();
 
     final result = await OpenSupportContactUseCase(
       _source('help@example.com'),
@@ -46,7 +47,7 @@ void main() {
   });
 
   test('opening without a contact fails and opens nothing', () async {
-    final launcher = FakeExternalLinkLauncher();
+    final launcher = FakeExternalLinkRepository();
 
     final result = await OpenSupportContactUseCase(_source(null), launcher)(
       const NoParams(),
@@ -60,7 +61,7 @@ void main() {
   });
 
   test('a link the system cannot open is a failure', () async {
-    final launcher = FakeExternalLinkLauncher()..canOpen = false;
+    final launcher = FakeExternalLinkRepository()..canOpen = false;
 
     final result = await OpenSupportContactUseCase(
       _source('help@example.com'),
