@@ -10,4 +10,5 @@ export 'src/rules/either_contracts_rule.dart';
 export 'src/rules/feature_layer_file_rule.dart';
 export 'src/rules/module_dependency_rule.dart';
 export 'src/rules/no_cubit_rule.dart';
+export 'src/rules/no_same_kind_dependency_rule.dart';
 export 'src/rules/no_try_in_use_cases_rule.dart';

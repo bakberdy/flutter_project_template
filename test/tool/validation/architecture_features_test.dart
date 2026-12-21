@@ -9,6 +9,15 @@ import 'package:yaml/yaml.dart';
 /// `architecture.yaml`, and every listed feature has a folder. A module keeps
 /// no folder beside `common` and `features` in `lib/src/`. The dependencies
 /// of a feature name other listed features of its module and form no loop.
+///
+/// A feature of `shared` imports no other feature of `shared`: it declares
+/// `[]`. That test is off while `main` still has `guest_access` depending on
+/// `main_navigation`; the work package that removes the last such dependency
+/// sets [_enforceSharedFeatureIndependence] to true. Run it before then with
+/// `ENFORCE_SHARED_FEATURE_INDEPENDENCE=1 dart test test/tool/validation/
+/// architecture_features_test.dart`.
+const _enforceSharedFeatureIndependence = false;
+
 void main() {
   late Directory workspace;
   late YamlMap modules;
@@ -61,6 +70,30 @@ void main() {
       expect(_loop(graph), isNull, reason: '$name: a loop between features');
     }
   });
+
+  test(
+    'every feature of shared declares no dependency',
+    () {
+      final features = (modules['shared'] as YamlMap)['features'] as YamlMap;
+      final dependent = {
+        for (final entry in features.entries)
+          if (((entry.value as YamlList?) ?? YamlList()).isNotEmpty)
+            entry.key as String: (entry.value as YamlList).toList(),
+      };
+      expect(
+        dependent,
+        isEmpty,
+        reason:
+            'shared features import no other shared feature; what several '
+            'need lives in shared/lib/src/common',
+      );
+    },
+    skip:
+        _enforceSharedFeatureIndependence ||
+            Platform.environment['ENFORCE_SHARED_FEATURE_INDEPENDENCE'] == '1'
+        ? false
+        : 'Off until no shared feature depends on another (WP3).',
+  );
 
   test('lib/src holds only common and features', () {
     for (final name in checkedModules) {

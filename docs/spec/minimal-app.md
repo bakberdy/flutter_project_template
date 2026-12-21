@@ -183,6 +183,19 @@ committed), release and device builds, `build_runner` and `gen-l10n`.
     `gateways`, `storage`, `readers` and `services` under `lib/`, and the class-name
     suffixes of "Goal".
 
+**As built.** Every check exists with unit tests and ships off or report
+only, because `main` still breaks it:
+
+| Check | Off by default; how it is switched on | Enabled by |
+| --- | --- | --- |
+| Lint `no_same_kind_dependency` (S6, in `project_lints`) | Not listed in `analysis_options.yaml`; add `no_same_kind_dependency: error` | WP8 |
+| `architecture_features_test.dart`: every feature of `shared` declares `[]` (S5) | Skipped; set `_enforceSharedFeatureIndependence` to true | WP3 (it clears `guest_access`) |
+| `tool/validation/check_vocabulary.dart` (folders and class suffixes) | Reports and exits 0; add `--strict` to `make check` | WP6 (the last of WP2, WP3, WP4 and WP6 has landed) |
+| `tool/validation/check_bloc_providers.dart` (S13, S15) | Reports and exits 0; add `--strict` to `make check` | WP10 |
+
+The Bloc provider check finds one gap on `main`: `session_scope.dart` provides
+`CurrentUserBloc`, which WP6 renames `UserBloc`.
+
 **Done when:** the rules are in `AGENTS.md` and the new checks fail on `main`
 exactly where WP2 to WP8 list a gap.
 
