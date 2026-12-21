@@ -132,37 +132,26 @@ void main() {
           (await at(DateTime.utc(2026, 12, 1, 21), force: true)).isLeft(),
           isTrue,
         );
-        expect(useCase.window, _window);
         final ended = await at(DateTime.utc(2026, 12, 1, 22, 1), force: true);
         expect(ended.toOption().toNullable(), const MaintenanceNotice.none());
-        expect(useCase.window, isNull);
       },
     );
   });
 
   group('ResolveOutageUseCase', () {
     test('is maintenance only while a known window is active', () async {
-      final repo = _MockRepo();
-      final store = _MockStore();
-      when(store.read).thenAnswer((_) async => const Right(null));
-      final load = LoadMaintenanceUseCase(repo, store);
-      final resolve = ResolveOutageUseCase(load);
-      Future<bool?> at(DateTime t) => withClock(
+      final resolve = ResolveOutageUseCase();
+      Future<bool?> at(DateTime t, [MaintenanceStatus? shown]) => withClock(
         Clock.fixed(t),
         () async => (await resolve(
-          const MaintenanceStatus(),
+          shown ?? const MaintenanceStatus(),
         )).toOption().toNullable()?.blocking,
       );
+      final known = MaintenanceStatus(window: _window);
 
       expect(await at(DateTime.utc(2026, 12, 1, 21)), isFalse);
-      when(() => repo.window(force: any(named: 'force')))
-          .thenAnswer((_) async => Right(_window));
-      await withClock(
-        Clock.fixed(DateTime.utc(2026, 12, 1, 21)),
-        () => load(const LoadMaintenanceParams()),
-      );
-      expect(await at(DateTime.utc(2026, 12, 1, 21)), isTrue);
-      expect(await at(DateTime.utc(2026, 12, 1, 23)), isFalse);
+      expect(await at(DateTime.utc(2026, 12, 1, 21), known), isTrue);
+      expect(await at(DateTime.utc(2026, 12, 1, 23), known), isFalse);
 
       final blocking = MaintenanceStatus(blocking: true, window: _window);
       expect(

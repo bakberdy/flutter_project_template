@@ -8,7 +8,7 @@ import 'package:shared/shared.dart';
 @InjectableInit.microPackage(
   ignoreUnregisteredTypes: [
     ...clientProfileRemoteDataSources,
-    GetAppInfoUseCase,
+    DeviceInfoRepository,
     LocalStorage,
     TokenStorage,
   ],

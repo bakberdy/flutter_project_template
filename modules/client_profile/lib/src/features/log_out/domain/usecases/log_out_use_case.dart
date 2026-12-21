@@ -22,14 +22,9 @@ typedef LogOutParams = ({Future<void> Function()? beforeSignOut});
 /// while the session is still valid.
 @lazySingleton
 class LogOutUseCase extends UseCase<void, LogOutParams> {
-  LogOutUseCase(
-    this._repository,
-    this._restrictionRepository,
-    this._clearCurrentUser,
-  );
+  LogOutUseCase(this._repository, this._restrictionRepository);
   final UserRepository _repository;
   final AccountRestrictionRepository _restrictionRepository;
-  final ClearCurrentUserUseCase _clearCurrentUser;
 
   @override
   FutureEither<void> call(LogOutParams params) async {
@@ -39,7 +34,11 @@ class LogOutUseCase extends UseCase<void, LogOutParams> {
     );
     final result = await _repository.logOut();
     _restrictionRepository.clear();
-    _clearCurrentUser();
+    // Forgets the signed-in user: a load still running is dropped and the
+    // repository keeps a known guest.
+    _repository
+      ..cancelLoad()
+      ..hold(_repository.state.signedOut());
     return result.fold(
       (failure) {
         unawaited(

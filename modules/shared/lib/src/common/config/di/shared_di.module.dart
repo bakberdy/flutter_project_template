@@ -34,10 +34,6 @@ import 'package:shared/src/features/current_user/data/repositories/user_reposito
     as _i12;
 import 'package:shared/src/features/current_user/domain/repositories/user_repository.dart'
     as _i96;
-import 'package:shared/src/features/current_user/domain/usecases/clear_current_user_use_case.dart'
-    as _i951;
-import 'package:shared/src/features/current_user/domain/usecases/get_current_user_use_case.dart'
-    as _i959;
 import 'package:shared/src/features/current_user/domain/usecases/refresh_current_user_use_case.dart'
     as _i122;
 import 'package:shared/src/features/current_user/domain/usecases/watch_current_user_use_case.dart'
@@ -77,18 +73,6 @@ class SharedPackageModule extends _i526.MicroPackageModule {
       preResolve: true,
       dispose: (i) => i.dispose(),
     );
-    gh.lazySingleton<_i959.GetCurrentUserUseCase>(
-      () => _i959.GetCurrentUserUseCase(
-        gh<_i96.UserRepository>(),
-        gh<_i843.AccountRestrictionRepository>(),
-      ),
-    );
-    gh.lazySingleton<_i122.RefreshCurrentUserUseCase>(
-      () => _i122.RefreshCurrentUserUseCase(
-        gh<_i959.GetCurrentUserUseCase>(),
-        gh<_i96.UserRepository>(),
-      ),
-    );
     gh.lazySingleton<_i377.ClearPendingIntentUseCase>(
       () =>
           _i377.ClearPendingIntentUseCase(gh<_i612.PendingIntentRepository>()),
@@ -107,10 +91,10 @@ class SharedPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i588.PendingIntentBloc>(
       () => _i588.PendingIntentBloc(gh<_i321.ResolvePendingIntentUseCase>()),
     );
-    gh.lazySingleton<_i951.ClearCurrentUserUseCase>(
-      () => _i951.ClearCurrentUserUseCase(
-        gh<_i122.RefreshCurrentUserUseCase>(),
+    gh.lazySingleton<_i122.RefreshCurrentUserUseCase>(
+      () => _i122.RefreshCurrentUserUseCase(
         gh<_i96.UserRepository>(),
+        gh<_i843.AccountRestrictionRepository>(),
       ),
     );
     gh.lazySingleton<_i196.WatchCurrentUserUseCase>(

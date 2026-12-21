@@ -110,14 +110,13 @@ exit 1, and `make check` and CI run both with it.
   `LocaleBloc`, `MaintenanceBloc` and `AppUpdateBloc`. `BlocProvider.value` is
   always allowed. It reads the source text, so it lists candidates.
 
-Two more checks are off and stay off until the code complies:
-
-- the analyzer lint `no_same_kind_dependency` (see
-  [`packages/project_lints/README.md`](../packages/project_lints/README.md));
-- the test "every feature of shared declares no dependency" in
-  `test/tool/validation/architecture_features_test.dart`, skipped until
-  `_enforceSharedFeatureIndependence` is set to true (or run it with
-  `ENFORCE_SHARED_FEATURE_INDEPENDENCE=1`).
+One more check is off and stays off until the code complies: the test "every
+feature of shared declares no dependency" in
+`test/tool/validation/architecture_features_test.dart`, skipped until
+`_enforceSharedFeatureIndependence` is set to true (or run it with
+`ENFORCE_SHARED_FEATURE_INDEPENDENCE=1`). The analyzer lint
+`no_same_kind_dependency` is on (see
+[`packages/project_lints/README.md`](../packages/project_lints/README.md)).
 
 ### Brand words
 

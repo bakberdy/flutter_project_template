@@ -13,7 +13,7 @@ import 'package:client_notifications/src/features/push_permission/domain/entitie
 import 'package:client_notifications/src/features/push_permission/domain/repositories/push_prompt_repository.dart';
 import 'package:client_notifications/src/features/push_permission/domain/usecases/enable_push_use_case.dart';
 import 'package:client_notifications/src/features/push_permission/domain/usecases/get_push_prompt_use_case.dart';
-import 'package:client_notifications/src/features/push_token/domain/repositories/push_token_repository.dart';
+import 'package:client_notifications/src/common/domain/repositories/push_token_repository.dart';
 import 'package:client_notifications/src/features/push_token/domain/usecases/sync_push_token_use_case.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -129,7 +129,7 @@ void main() {
     EnablePushUseCase enable() => EnablePushUseCase(
       gateway,
       store,
-      SyncPushTokenUseCase(gateway, tokens),
+      tokens,
     );
 
     test('asks the OS, registers the token and shows nothing more', () async {

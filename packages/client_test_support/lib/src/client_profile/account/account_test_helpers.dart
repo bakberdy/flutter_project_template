@@ -2,7 +2,7 @@
 // ignore_for_file: implementation_imports
 
 import 'package:client_profile/client_profile.dart';
-import 'package:client_profile/src/common/domain/repositories/data_export_id_repository.dart';
+import 'package:client_profile/src/common/data/datasources/data_export_id_local_data_source.dart';
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_test_support/src/client_profile/sample/sample_account_state.dart';
@@ -62,5 +62,5 @@ Future<void> seedDataExport(
     id: id,
     requestedAt: clock.now().subtract(ago),
   );
-  await sl<DataExportIdRepository>().write(id);
+  await sl<DataExportIdLocalDataSource>().write(id);
 }

@@ -164,6 +164,9 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i565.WatchCountdownUseCase>(
       () => const _i565.WatchCountdownUseCase(),
     );
+    gh.lazySingleton<_i463.ResolveOutageUseCase>(
+      () => _i463.ResolveOutageUseCase(),
+    );
     gh.lazySingleton<_i103.UpdateRegistrationConsentsUseCase>(
       () => _i103.UpdateRegistrationConsentsUseCase(),
     );
@@ -260,9 +263,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i699.LegalDocumentTextRemoteDataSource>(),
       ),
     );
-    gh.lazySingleton<_i463.ResolveOutageUseCase>(
-      () => _i463.ResolveOutageUseCase(gh<_i582.LoadMaintenanceUseCase>()),
-    );
     gh.factory<_i714.PhoneVerificationRequirementBloc>(
       () => _i714.PhoneVerificationRequirementBloc(
         gh<_i590.CheckPhoneVerifiedUseCase>(),
@@ -348,6 +348,11 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i712.PhoneVerificationRepository>(),
       ),
     );
+    gh.lazySingleton<_i653.ResendPhoneVerificationCodeUseCase>(
+      () => _i653.ResendPhoneVerificationCodeUseCase(
+        gh<_i712.PhoneVerificationRepository>(),
+      ),
+    );
     gh.lazySingleton<_i250.VerifyPhoneUseCase>(
       () => _i250.VerifyPhoneUseCase(gh<_i712.PhoneVerificationRepository>()),
     );
@@ -356,6 +361,21 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i165.LoadRegistrationDataUseCase>(),
         gh<_i103.UpdateRegistrationConsentsUseCase>(),
         gh<_i207.RegisterUserUseCase>(),
+      ),
+    );
+    gh.factoryParam<
+      _i473.PhoneVerificationCodeBloc,
+      _i1040.PhoneNumber,
+      _i264.SmsCodeRequest
+    >(
+      (
+        phone,
+        request,
+      ) => _i473.PhoneVerificationCodeBloc(
+        gh<_i250.VerifyPhoneUseCase>(),
+        gh<_i653.ResendPhoneVerificationCodeUseCase>(),
+        phone,
+        request,
       ),
     );
     gh.factory<_i277.SignInBloc>(
@@ -385,11 +405,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i664.OpenStoreUseCase>(),
       ),
     );
-    gh.lazySingleton<_i653.ResendPhoneVerificationCodeUseCase>(
-      () => _i653.ResendPhoneVerificationCodeUseCase(
-        gh<_i419.RequestPhoneVerificationCodeUseCase>(),
-      ),
-    );
     gh.factory<_i29.PhoneVerificationPhoneBloc>(
       () => _i29.PhoneVerificationPhoneBloc(
         gh<_i419.RequestPhoneVerificationCodeUseCase>(),
@@ -398,21 +413,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i344.LegalDocumentTextBloc>(
       () =>
           _i344.LegalDocumentTextBloc(gh<_i65.LoadLegalDocumentTextUseCase>()),
-    );
-    gh.factoryParam<
-      _i473.PhoneVerificationCodeBloc,
-      _i1040.PhoneNumber,
-      _i264.SmsCodeRequest
-    >(
-      (
-        phone,
-        request,
-      ) => _i473.PhoneVerificationCodeBloc(
-        gh<_i250.VerifyPhoneUseCase>(),
-        gh<_i653.ResendPhoneVerificationCodeUseCase>(),
-        phone,
-        request,
-      ),
     );
   }
 }

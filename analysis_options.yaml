@@ -13,6 +13,7 @@ plugins:
       feature_layer_file: error
       invalid_module_dependency: error
       no_cubit: error
+      no_same_kind_dependency: error
       no_try_in_use_cases: error
 
 analyzer:

@@ -40,18 +40,19 @@ Analyzer lints backed by the workspace `architecture.yaml`.
   repository holds in memory, so a repository with I/O can keep its cache
   members plain.
 
-## Rules that are off
+## No same-kind dependency
 
 `no_same_kind_dependency` rejects a Bloc, use case, repository or data source
 that takes or holds (as a field, a constructor parameter or a type argument)
 another component of its own kind. The kind comes from the folder of the file
 (`domain/usecases`, `domain/repositories` and `data/repositories`,
-`data/datasources`) or, for a Bloc, from its supertype. It is registered but
-not listed in the root `analysis_options.yaml`, so it reports nothing: `main`
-still has use cases that take use cases (work package 8 of
-`docs/spec/minimal-app.md` removes them). To switch it on, add
-`no_same_kind_dependency: error` under `plugins.project_lints.diagnostics` in
-the root `analysis_options.yaml` and clear the analysis cache.
+`data/datasources`) or, for a Bloc, from its supertype. It is listed as
+`error` in the root `analysis_options.yaml`. A helper class that two
+repositories share does not live in `data/repositories`: it sits in its own
+folder next to it (`data/support`).
+
+The analyzer caches plugin results, so after changing the plugin or the
+option clear the analysis cache before judging a run clean.
 
 The architecture policy also rejects a `features` map whose dependencies name
 an unknown feature, the feature itself or form a loop. While `architecture.yaml`

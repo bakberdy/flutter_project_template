@@ -11,21 +11,18 @@ import 'package:shared/shared.dart';
 const _noHook = (beforeSignOut: null);
 
 void main() {
+  setUpAll(() => registerFallbackValue(const CurrentUserState()));
+
   late _MockUserRepository repository;
   late AccountRestrictionRepository restrictions;
   late LogOutUseCase useCase;
-  late _MockClearCurrentUser clearCurrentUser;
 
   setUp(() {
     repository = _MockUserRepository();
     restrictions = InMemoryAccountRestrictionRepository()
       ..hold(const AccountRestriction(status: UserStatus.banned));
-    clearCurrentUser = _MockClearCurrentUser();
-    useCase = LogOutUseCase(
-      repository,
-      restrictions,
-      clearCurrentUser,
-    );
+    when(() => repository.state).thenReturn(const CurrentUserState());
+    useCase = LogOutUseCase(repository, restrictions);
   });
 
   test('signs out through the repository', () async {
@@ -46,7 +43,10 @@ void main() {
 
     await useCase(_noHook);
 
-    verify(() => clearCurrentUser()).called(1);
+    verify(repository.cancelLoad).called(1);
+    verify(
+      () => repository.hold(const CurrentUserState().signedOut()),
+    ).called(1);
   });
 
   test('forgets the restriction of the signed-out account', () async {
@@ -104,5 +104,3 @@ void main() {
 }
 
 class _MockUserRepository extends Mock implements UserRepository {}
-
-class _MockClearCurrentUser extends Mock implements ClearCurrentUserUseCase {}

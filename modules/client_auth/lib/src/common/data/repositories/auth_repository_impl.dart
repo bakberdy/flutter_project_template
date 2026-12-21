@@ -1,6 +1,6 @@
 import 'package:client_auth/src/common/data/datasources/auth_remote_data_source.dart';
 import 'package:client_auth/src/common/data/models/sign_in_result_model/sign_in_result_model.dart';
-import 'package:client_auth/src/common/data/repositories/auth_session_support.dart';
+import 'package:client_auth/src/common/data/support/auth_session_support.dart';
 import 'package:client_auth/src/common/domain/entities/apple_credential.dart';
 import 'package:client_auth/src/common/domain/entities/identity_provider.dart';
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';

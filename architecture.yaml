@@ -86,7 +86,7 @@ modules:
       notification_settings: []
       notifications_tab: [notification_center, push_permission]
       push_messages: [push_token]
-      push_permission: [push_token]
+      push_permission: []
       push_token: []
 
   client_preferences:

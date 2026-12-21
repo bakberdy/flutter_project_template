@@ -1,8 +1,8 @@
 import 'package:client_notifications/src/common/domain/entities/push_permission.dart';
 import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
+import 'package:client_notifications/src/common/domain/repositories/push_token_repository.dart';
 import 'package:client_notifications/src/features/push_permission/domain/entities/push_prompt.dart';
 import 'package:client_notifications/src/features/push_permission/domain/repositories/push_prompt_repository.dart';
-import 'package:client_notifications/src/features/push_token/domain/push_token_domain.dart';
 import 'package:injectable/injectable.dart';
 
 /// "Turn on" in the explanation: opens the OS permission dialog, then
@@ -12,11 +12,11 @@ import 'package:injectable/injectable.dart';
 /// It never fails: whatever goes wrong shows nothing more.
 @lazySingleton
 class EnablePushUseCase {
-  EnablePushUseCase(this._push, this._store, this._sync);
+  EnablePushUseCase(this._push, this._store, this._tokens);
 
   final PushRepository _push;
   final PushPromptRepository _store;
-  final SyncPushTokenUseCase _sync;
+  final PushTokenRepository _tokens;
 
   Future<PushPrompt> call() async {
     // When the device cannot keep the answer or ask the OS, nothing more is
@@ -26,9 +26,20 @@ class EnablePushUseCase {
     final asked = await _push.requestPermission();
     final permission = asked.fold<PushPermission?>((_) => null, (p) => p);
     if (permission == null) return PushPrompt.none;
-    await _sync(const SyncPushTokenParams());
+    await _register();
     return permission == PushPermission.denied
         ? PushPrompt.denied
         : PushPrompt.none;
+  }
+
+  /// Registers this device's token with the permission the OS now reports;
+  /// a device the user was never asked is not registered. The outcome is
+  /// not shown: a failure leaves the center as it is.
+  Future<void> _register() async {
+    final permission = (await _push.permission()).toOption().toNullable();
+    if (permission == null || permission == PushPermission.notAsked) return;
+    final token = (await _push.token()).toOption().toNullable();
+    if (token == null || token.isEmpty) return;
+    await _tokens.register(token: token, permission: permission);
   }
 }

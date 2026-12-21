@@ -62,7 +62,7 @@ class PhoneVerificationHarness {
       >(
         (phone, request) => PhoneVerificationCodeBloc(
           VerifyPhoneUseCase(repository),
-          ResendPhoneVerificationCodeUseCase(requestCode),
+          ResendPhoneVerificationCodeUseCase(repository),
           phone,
           request,
         ),

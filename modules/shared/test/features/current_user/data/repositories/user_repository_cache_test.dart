@@ -46,6 +46,47 @@ void main() {
     expect(holder.isClosed, isTrue);
     expect(holder.state, const CurrentUserState());
   });
+
+  group('the running load', () {
+    test('a newer load cancels the older one and takes its place', () {
+      final holder = newUserRepository();
+      addTearDown(holder.dispose);
+      final older = ApiCancelToken();
+      final newer = ApiCancelToken();
+
+      holder
+        ..startLoad(older)
+        ..startLoad(newer);
+
+      expect(older.isCancelled, isTrue);
+      expect(newer.isCancelled, isFalse);
+      expect(holder.loadToken, same(newer));
+    });
+
+    test('ending the load leaves none running', () {
+      final holder = newUserRepository();
+      addTearDown(holder.dispose);
+
+      holder
+        ..startLoad(ApiCancelToken())
+        ..endLoad();
+
+      expect(holder.loadToken, isNull);
+    });
+
+    test('cancelling stops the running load', () {
+      final holder = newUserRepository();
+      addTearDown(holder.dispose);
+      final load = ApiCancelToken();
+
+      holder
+        ..startLoad(load)
+        ..cancelLoad();
+
+      expect(load.isCancelled, isTrue);
+      expect(holder.loadToken, isNull);
+    });
+  });
 }
 
 final _saved = User(

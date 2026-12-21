@@ -713,6 +713,47 @@ the repository they share moves to the module's `common/domain/repositories/`.
 
 **Done when:** the S6 lint of WP1 passes.
 
+**As built.** `no_same_kind_dependency: error` is in `analysis_options.yaml`
+and the whole workspace passes it. The lint found more than the twelve use
+cases of the table, and each finding was settled by the rule above:
+
+- **Use cases that call repositories now:** `LoadUserThemeUseCase`
+  (`AppThemeRepository`), `GetAppBuildDetailsUseCase` (`DeviceInfoRepository`
+  of `shared`, which the barrel already exported), `RevokeOtherSessionsUseCase`
+  (`SessionsRepository`; a session that is already gone still counts as
+  revoked), `ResendPhoneVerificationCodeUseCase`
+  (`PhoneVerificationRepository`; it validates the phone and maps the answer
+  itself), `DownloadDataExportUseCase` (`DataExportRepository` and
+  `ExternalLinkRepository`; `OpenDataExportUseCase` is gone, nothing else
+  used it), `EnablePushUseCase` and `WatchPushTokenRotationUseCase`
+  (`PushRepository` and `PushTokenRepository`).
+- **`ResolveOutageUseCase`** reads the window from the `MaintenanceStatus` it
+  is given, which the Bloc fills from the last load, so it takes nothing.
+- **Current user:** `GetCurrentUserUseCase` is folded into
+  `RefreshCurrentUserUseCase`, which now takes `UserRepository` and
+  `AccountRestrictionRepository`. The running load (its cancel token) lives in
+  `UserRepository` (`loadToken`, `startLoad`, `endLoad`, `cancelLoad`), so
+  `ClearCurrentUserUseCase` is gone: `LogOutUseCase` cancels the load and holds
+  the signed-out state through the repository.
+- **Repositories over repositories:** `AppLanguageRepositoryImpl` calls
+  `SettingsDataSource` directly and `InterfaceLanguageRepository` is gone.
+  `DataExportIdRepository` became `DataExportIdLocalDataSource`
+  (`common/data/datasources`, plain methods that throw);
+  `DataExportRepositoryImpl` and `DeviceLocalAccountDataRepository` use it, and
+  `SubmitAccountDeletionUseCase` clears the held restriction itself.
+  `AuthSessionSupport` moved from `data/repositories` to `data/support`: it
+  is a helper, not a repository.
+- **Push token:** `PushTokenRepository`, its implementation and its data
+  sources moved to `client_notifications` `common/` (two features use it), and
+  `push_permission` no longer lists `push_token` in `architecture.yaml`.
+- **Behaviour notes:** the analytics events the removed inner use cases sent
+  are kept where the work now happens, except the set-theme event of the first
+  load and the app-info event of `GetAppBuildDetailsUseCase`, which no longer
+  have an inner use case to send them; a failed revoke in "sign out other
+  devices" is tracked once (`revoke_others`) instead of twice; a deletion
+  clears the held restriction even when the device cannot clear the tokens.
+- No golden image changed.
+
 ### WP9: Tests and documents
 
 - Update the fakes in `packages/client_test_support` and the tests that name

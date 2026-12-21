@@ -12,7 +12,11 @@ class MockTokenStorage extends Mock implements TokenStorage {}
 
 /// A user repository over mocked data sources that save and delete without
 /// error, holding [saved] as the user read from the device.
-UserRepositoryImpl newUserRepository({User? saved}) {
+UserRepositoryImpl newUserRepository({
+  User? saved,
+  UserRemoteDataSource? remote,
+  TokenStorage? tokenStorage,
+}) {
   registerFallbackValue(
     AccountModel(
       id: '',
@@ -25,9 +29,9 @@ UserRepositoryImpl newUserRepository({User? saved}) {
   when(() => local.write(any())).thenAnswer((_) async {});
   when(local.delete).thenAnswer((_) async {});
   return UserRepositoryImpl(
-    MockUserRemoteDataSource(),
+    remote ?? MockUserRemoteDataSource(),
     local,
-    MockTokenStorage(),
+    tokenStorage ?? MockTokenStorage(),
     savedUser: saved,
   );
 }
