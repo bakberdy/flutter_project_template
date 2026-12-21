@@ -91,7 +91,7 @@ final shell = await pumpClientRoutes(
 
 It provides above the router what `app.dart` provides to screens: the real
 `UserBloc` (loaded), `LocaleBloc`, `ThemeBloc`, a recording
-`NavigationController` and `MainTabReselection`. It settles with timed pumps (1 s of fake time) and returns the
+`NavigationBloc` and `MainTabReselection`. It settles with timed pumps (1 s of fake time) and returns the
 handle:
 
 | `ClientTestRouter` | |
@@ -100,7 +100,7 @@ handle:
 | `signInRequested`, `registrationRequested`, `authWallRequested`, `authRequests` | the sign-in or registration paths a screen opened (`/sign-in?mode=…`, `/sign-up`); the shell answers them without opening a page |
 | `pendingIntent()` | the pending intent a screen saved before asking for sign-in, read from the real `PendingIntentRepository` (null when none) |
 | `deletionsRequested` | dates the delete-account flow handed to the shell |
-| `currentUser`, `navigation`, `root`, `tabReselection` | the current user as the app sees it, the recording navigation controller (its `sent` commands), the real root router (e.g. `shell.root.pushPath(...)`), the tab-reselect signal |
+| `currentUser`, `navigation`, `root`, `tabReselection` | the current user as the app sees it, the recording navigation Bloc (its `sent` commands), the real root router (e.g. `shell.root.pushPath(...)`), the tab-reselect signal |
 | `refreshViewer(tester)` | re-read the viewer after `env.setViewer` |
 
 **What it is not:** the real app router with its guard (the auth walls of

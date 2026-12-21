@@ -26,11 +26,6 @@ class ClientAppPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i811.RouteEntryTransitions>(
       () => appSessionModule.routeEntryTransitions,
     );
-    gh.lazySingleton<_i718.ValueNotifier<_i811.ClientMainTab?>>(
-      () => appSessionModule.requestedTab,
-      instanceName: 'requestedTab',
-      dispose: _i271.disposeRequestedTab,
-    );
     gh.lazySingleton<_i912.ClientAppRouter>(
       () => appSessionModule.router(
         gh<_i811.WatchCurrentUserUseCase>(),

@@ -1,10 +1,8 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:client_app/di/app_session_module.dart';
 import 'package:client_app/src/shell/bottom_nav_visibility_observer.dart';
 import 'package:client_app/src/shell/client_main_navigation.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
-import 'package:core/core.dart' show sl;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
@@ -99,8 +97,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 }
 
 /// Selects the tab the session start or a resumed pending destination asks
-/// for, also when the request arrived before the shell was built. A
-/// registration asks for Home first; a pending tab that follows wins over it.
+/// for, also when the request arrived before the shell was built: it takes the
+/// request from the [NavigationBloc] state. A registration asks for Home
+/// first; a pending tab that follows wins over it.
 class _PendingTabOnSignIn extends StatefulWidget {
   const _PendingTabOnSignIn({required this.tabsRouter, required this.child});
 
@@ -112,31 +111,27 @@ class _PendingTabOnSignIn extends StatefulWidget {
 }
 
 class _PendingTabOnSignInState extends State<_PendingTabOnSignIn> {
-  final ValueNotifier<ClientMainTab?> _requested =
-      sl<ValueNotifier<ClientMainTab?>>(instanceName: requestedTabName);
-
   @override
   void initState() {
     super.initState();
-    _requested.addListener(_selectTab);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _selectTab());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _selectTab(context.read<NavigationBloc>().state.requestedTab),
+    );
   }
 
-  @override
-  void dispose() {
-    _requested.removeListener(_selectTab);
-    super.dispose();
-  }
-
-  /// Takes the waiting request: it is forgotten once the tab is selected.
-  void _selectTab() {
-    if (!mounted) return;
-    final tab = _requested.value;
-    if (tab == null) return;
-    _requested.value = null;
+  /// Selects the requested tab and tells the Bloc it was taken.
+  void _selectTab(ClientMainTab? tab) {
+    if (!mounted || tab == null) return;
+    context.read<NavigationBloc>().add(const NavigationEvent.tabTaken());
     widget.tabsRouter.setActiveIndex(tab.index);
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) =>
+      BlocListener<NavigationBloc, NavigationState>(
+        listenWhen: (previous, current) =>
+            previous.requestedTab != current.requestedTab,
+        listener: (context, state) => _selectTab(state.requestedTab),
+        child: widget.child,
+      );
 }

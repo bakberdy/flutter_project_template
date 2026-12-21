@@ -107,6 +107,8 @@ check:
 	$(DART) run tool/validation/check_design_tokens.dart
 	$(DART) run tool/validation/check_brand.dart
 	$(DART) run tool/validation/check_leftovers.dart
+	$(DART) run tool/validation/check_vocabulary.dart --strict
+	$(DART) run tool/validation/check_bloc_providers.dart --strict
 
 client-dev:
 	$(WARN_IF_CONFIG_STALE)

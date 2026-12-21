@@ -15,7 +15,7 @@ import 'package:shared/shared.dart';
 
 /// Deleting the account: what will happen, then a
 /// Dialog to confirm (irreversible). When the deletion is requested the
-/// client app is told through `NavigationController.accountDeletionRequested`
+/// client app is told through `NavigationEvent.accountDeletionRequested`
 /// with the latest date of erasure; it ends the session and shows the
 /// deletion-pending state.
 @RoutePage()
@@ -51,8 +51,8 @@ class DeleteAccountScreen extends StatelessWidget implements AutoRouteWrapper {
       listener: (context, state) {
         final requested = state.requested;
         if (requested != null) {
-          context.read<NavigationController>().accountDeletionRequested(
-            requested.dueOn,
+          context.read<NavigationBloc>().add(
+            NavigationEvent.accountDeletionRequested(requested.dueOn),
           );
           return;
         }

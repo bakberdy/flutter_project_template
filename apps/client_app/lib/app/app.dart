@@ -4,7 +4,6 @@ import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_app/src/session/session_scope.dart';
 import 'package:client_app/src/shell/app_overlays.dart';
-import 'package:client_app/src/shell/page_width_limit.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_preferences/client_preferences.dart';
 import 'package:core/core.dart';

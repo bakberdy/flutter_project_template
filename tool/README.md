@@ -63,7 +63,7 @@ tests on it.
 
 ## Validate
 
-`make check` runs `apply_config.dart --check` and the validators below, except `check_leftovers.dart`, which you run directly.
+`make check` runs `apply_config.dart --check` and the validators below.
 
 - `validation/check_arb_completeness.dart` fails when a package with an
   `l10n.yaml` lacks an en, ru or kk ARB file, or when ru or kk lacks a key of
@@ -89,11 +89,9 @@ tests on it.
 
 ### Vocabulary and Bloc providers
 
-Two validators check the vocabulary rules of `AGENTS.md`. The code on `main`
-still breaks them, so they only report: they print what they find and exit 0.
-`--strict` makes them exit 1. They are not part of `make check` and not run
-in CI yet; the work package that clears the last finding adds the two
-`--strict` lines to the `check` target of the `Makefile`.
+Two validators check the vocabulary rules of `AGENTS.md`. Without `--strict`
+they only report: they print what they find and exit 0. `--strict` makes them
+exit 1, and `make check` and CI run both with it.
 
 - `validation/check_vocabulary.dart [--strict] [--root <path>]` reports a
   folder named `contracts`, `coordinators`, `gateways`, `storage`, `readers`

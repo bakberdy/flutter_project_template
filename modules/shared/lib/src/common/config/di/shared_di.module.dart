@@ -46,6 +46,8 @@ import 'package:shared/src/features/current_user/presentation/blocs/user/user_bl
     as _i422;
 import 'package:shared/src/features/guest_access/presentation/blocs/guest_wall/guest_wall_bloc.dart'
     as _i428;
+import 'package:shared/src/features/navigation/presentation/blocs/navigation/navigation_bloc.dart'
+    as _i125;
 import 'package:shared/src/features/pending_intent/presentation/blocs/pending_intent/pending_intent_bloc.dart'
     as _i588;
 
@@ -53,6 +55,7 @@ class SharedPackageModule extends _i526.MicroPackageModule {
   // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) async {
+    gh.factory<_i125.NavigationBloc>(() => _i125.NavigationBloc());
     gh.singleton<_i612.PendingIntentRepository>(
       () => _i724.LocalPendingIntentRepository(
         gh<_i494.LocalStorage>(),

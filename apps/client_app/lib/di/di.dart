@@ -1,5 +1,6 @@
 import 'package:client_app/di/app_di.module.dart';
 import 'package:client_auth/client_auth.dart';
+import 'package:client_home/client_home.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_preferences/client_preferences.dart';
 import 'package:client_profile/client_profile.dart';
@@ -32,6 +33,7 @@ Future<void> configureDependencies() async {
   await ClientProfilePackageModule().init(gh);
   await ClientPreferencesPackageModule().init(gh);
   await ClientNotificationsPackageModule().init(gh);
+  await ClientHomePackageModule().init(gh);
   ensureRemoteDataSourcesRegistered(
     sl,
     remoteDataSources: appRemoteDataSources,

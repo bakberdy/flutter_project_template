@@ -110,18 +110,6 @@ abstract class ClientAppLocalizations {
   /// **'Home'**
   String get mainNavigationHome;
 
-  /// No description provided for @homeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your app starts here'**
-  String get homeTitle;
-
-  /// No description provided for @homeDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your first feature with the module generator, then show it on this screen. The README explains where to begin.'**
-  String get homeDescription;
-
   /// No description provided for @mainNavigationNotifications.
   ///
   /// In en, this message translates to:

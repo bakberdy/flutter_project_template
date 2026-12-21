@@ -6,19 +6,29 @@ or navigation caused by user/session state changes.
 ## Logout
 
 Treat logout as an explicit user action. Whenever the user can see and activate
-a localized logout label, call `loggedOut()` on the `NavigationController`
-(`context.read<NavigationController>()`). `SessionScope` forgets the pending
+a localized logout label, add `NavigationEvent.loggedOut()` to the `NavigationBloc`
+(`context.read<NavigationBloc>()`). `SessionScope` forgets the pending
 intent first, then logs out; it is not a session end and shows no prompt.
 
 Never use the logout command for account deletion or any other non-logout
 operation.
 
+## The navigation Bloc
+
+`NavigationBloc` (in `shared`) passes navigation and session commands that start
+outside a widget's own route to the app; its handlers call no use case.
+`SessionScope` creates it once and provides it above the app. Its state also
+holds the main tab a session start or a resumed action asks for
+(`NavigationEvent.tabRequested(tab)`); the shell selects it when it appears and
+adds `NavigationEvent.tabTaken()`, so a request made before the shell exists is
+kept.
+
 ## Other Account-State Changes
 
-After another non-logout operation changes the current user's state, call
-`refreshUser()` on the `NavigationController`.
+After another non-logout operation changes the current user's state, add
+`NavigationEvent.userRefreshRequested()` to the `NavigationBloc`.
 
-After account deletion, call `accountDeletionRequested(dueOn)` instead. It
+After account deletion, add `NavigationEvent.accountDeletionRequested(dueOn)` instead. It
 reaches the session as an event (see "Account deletion" below), which clears
 the tokens and shows the deletion-pending state; never log out for it.
 
@@ -78,7 +88,7 @@ Events: session ended, prompt answered, notice acknowledged, flow closed,
 sign-in push ended, signed in, user changed (and the answer to the reload the
 phase asked for), account state reported, deletion requested.
 
-## After `NavigationController.authenticated()`
+## After `NavigationEvent.authenticated()`
 
 `SessionScope` adds `signedIn`; the phase decides.
 
@@ -108,8 +118,8 @@ a session that has already ended or a pending deletion notice show nothing.
 
 ## Account deletion
 
-`DeleteAccountScreen` calls `accountDeletionRequested(dueOn)` on the
-`NavigationController`. `SessionScope` removes the deletion route and adds
+`DeleteAccountScreen` adds `NavigationEvent.accountDeletionRequested(dueOn)`
+to the `NavigationBloc`. `SessionScope` removes the deletion route and adds
 `deletionRequested(dueOn)`; the use case clears the tokens through
 `SessionRepository` and the phase becomes `deletionNoticePending`. A pending
 deletion that the API layer reports (the refresh ended the session) enters the

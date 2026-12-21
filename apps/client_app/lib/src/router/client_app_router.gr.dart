@@ -11,22 +11,6 @@
 part of 'client_app_router.dart';
 
 /// generated route for
-/// [HomeTabScreen]
-class HomeTabRoute extends PageRouteInfo<void> {
-  const HomeTabRoute({List<PageRouteInfo>? children})
-    : super(HomeTabRoute.name, initialChildren: children);
-
-  static const String name = 'HomeTabRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const HomeTabScreen();
-    },
-  );
-}
-
-/// generated route for
 /// [MainNavigationScreen]
 class MainNavigationRoute extends PageRouteInfo<void> {
   const MainNavigationRoute({List<PageRouteInfo>? children})
@@ -38,22 +22,6 @@ class MainNavigationRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const MainNavigationScreen();
-    },
-  );
-}
-
-/// generated route for
-/// [NotificationsTabScreen]
-class NotificationsTabRoute extends PageRouteInfo<void> {
-  const NotificationsTabRoute({List<PageRouteInfo>? children})
-    : super(NotificationsTabRoute.name, initialChildren: children);
-
-  static const String name = 'NotificationsTabRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const NotificationsTabScreen();
     },
   );
 }

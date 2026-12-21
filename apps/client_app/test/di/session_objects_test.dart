@@ -1,5 +1,4 @@
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/app_session_module.dart';
 import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -39,16 +38,12 @@ void main() {
   });
 
   testWidgets('the module registers the router, the links, the transitions, '
-      'the requested tab and the listener key once each', (tester) async {
+      'and the listener key once each', (tester) async {
     await pump(tester, ClientViewer.guest);
 
     expect(sl<ClientAppRouter>(), same(sl<ClientAppRouter>()));
     expect(sl<IncomingLinks>(), same(sl<IncomingLinks>()));
     expect(sl<RouteEntryTransitions>(), same(sl<RouteEntryTransitions>()));
-    expect(
-      sl<ValueNotifier<ClientMainTab?>>(instanceName: requestedTabName).value,
-      isNull,
-    );
     expect(
       sl<GlobalKey<PendingIntentListenerState>>(),
       same(sl<GlobalKey<PendingIntentListenerState>>()),

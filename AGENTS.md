@@ -592,8 +592,8 @@ Run from the repository root unless a `cd` is shown.
 | `dart run tool/validation/check_arb_completeness.dart` | Reject a missing en/ru/kk ARB file or key |
 | `dart run tool/validation/check_design_tokens.dart` | Reject colour literals and theme lookups outside the tokens and theme (`--root <package>` or `--dependencies-of <package>` narrows it) |
 | `dart run tool/validation/check_brand.dart [--details]` | Reject a brand word outside `config/` |
-| `dart run tool/validation/check_vocabulary.dart [--strict]` | List folders and class names outside the vocabulary (not part of `make check`; report only without `--strict`) |
-| `dart run tool/validation/check_bloc_providers.dart [--strict]` | List Blocs provided outside a screen, widget, tab route or their scope (not part of `make check`; report only without `--strict`) |
+| `dart run tool/validation/check_vocabulary.dart [--strict]` | List folders and class names outside the vocabulary (part of `make check` with `--strict`; report only without it) |
+| `dart run tool/validation/check_bloc_providers.dart [--strict]` | List Blocs provided outside a screen, widget, tab route or their scope (part of `make check` with `--strict`; report only without it) |
 | `dart run tool/validation/check_leftovers.dart` | Reject an API description or generated API client (not part of `make check`) |
 | `dart run tool/generation/create_feature_module.dart <module_name>` | Create a feature module |
 | `cd <package> && dart run build_runner build --delete-conflicting-outputs` | Regenerate package code |

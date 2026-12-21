@@ -45,7 +45,8 @@ token and no push arrives.
    the app (see `docs/connect-your-backend.md`). It receives the token, the
    platform, the interface language and the permission answer.
 6. **Resolve targets.** Add the targets of your screens to
-   `pathForNotificationTarget` in the app (`apps/client_app/lib/src/shell/`),
+   `pathForNotificationTarget` of the module
+   (`features/notifications_tab/presentation/navigation/`),
    which the notification center and `PushHost` call to get the path of each
    screen a push or a notification may open.
 7. **Check it on devices:** first launch asks for the permission after the

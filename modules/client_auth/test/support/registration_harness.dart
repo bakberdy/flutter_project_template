@@ -120,8 +120,7 @@ class RegistrationHarness {
       MockLegalDocumentsRepository();
   final RegistrationTokenRepository registrationTokens =
       InMemoryRegistrationTokenRepository();
-  final RecordingNavigationController navigation =
-      RecordingNavigationController();
+  final RecordingNavigationBloc navigation = RecordingNavigationBloc();
 
   /// The auth paths the flow pushed, as the app router receives them.
   final List<String> openedPaths = [];
@@ -157,7 +156,7 @@ class RegistrationHarness {
       when(() => repository.register(any())).thenAnswer((_) async => result);
 
   Future<void> dispose() async {
-    await navigation.dispose();
+    await navigation.close();
     await GetIt.instance.reset();
   }
 
@@ -170,7 +169,7 @@ class RegistrationHarness {
     router = RegistrationTestRouter(openedPaths);
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      RepositoryProvider<NavigationController>.value(
+      BlocProvider<NavigationBloc>.value(
         value: navigation,
         child: MaterialApp.router(
           routerConfig: router.config(
