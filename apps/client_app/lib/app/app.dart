@@ -17,7 +17,7 @@ import 'package:talker_flutter/talker_flutter.dart';
 /// The root of the app: the router, the scopes (outermost first: session,
 /// language, update, maintenance, theme) and `MaterialApp.router`. What each
 /// scope owns is in its own class; the objects that outlive them are in the
-/// container (`registerSessionObjects`).
+/// container (`registerAppObjects`).
 class App extends StatelessWidget {
   const App({super.key});
 

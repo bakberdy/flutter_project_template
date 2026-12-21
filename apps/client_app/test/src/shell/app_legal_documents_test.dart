@@ -1,5 +1,4 @@
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_preferences/client_preferences.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -10,6 +9,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 import 'package:shared/ui_mobile.dart';
+
+import '../../support/register_app_objects.dart';
 
 /// The legal documents from every place that offers them, on the real app with
 /// its real router and guard.
@@ -43,7 +44,7 @@ void main() {
       pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: viewer,
       );
 

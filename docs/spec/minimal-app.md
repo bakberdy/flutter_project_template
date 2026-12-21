@@ -490,6 +490,37 @@ rewritten around the phases.
 **Done when:** the app registers nothing by hand and the guard's constructor
 has no parameter of a class type with behaviour.
 
+**As built.**
+
+- **`AppSessionModule`** (`lib/di/app_session_module.dart`) is an
+  injectable `@module`. It builds `ClientAppRouter` with its guard,
+  `RouteEntryTransitions`, `IncomingLinks`, and the two objects WP3 left by
+  hand: the `ValueNotifier<ClientMainTab?>` named `requestedTab`
+  (`requestedTabName`) and the `GlobalKey<PendingIntentListenerState>`. Both
+  are plain module getters, so nothing is registered by hand any more.
+  `WatchCurrentUserUseCase`, `WatchSessionPhaseUseCase` and
+  `SavePendingIntentUseCase` come in as method parameters, so the guard's
+  closures need no `sl` lookup. The guard's constructor already took only
+  closures; its tests are unchanged. WP7 removes `requestedTabName` with
+  `NavigationController`.
+- **`@LazySingleton(dispose: ...)` works on a module method** with a public
+  top-level function (`disposeRouter`, `disposeRequestedTab`). A static
+  method in the module class is read as a registration and fails the
+  generator, and a private function cannot be named from the generated file.
+- **The app is a micro package.** `lib/di/app_di.dart` carries
+  `@InjectableInit.microPackage` and generates `ClientAppPackageModule`
+  (`app_di.module.dart`), like every module. `configureDependencies` installs
+  the module packages and then `ClientAppPackageModule` with one
+  `GetItHelper`; `di.config.dart`, `session_module.dart` and
+  `registerSessionObjects` are gone. The saved user is still resolved by
+  `UserRepositoryImpl.create` when `SharedPackageModule` is installed, before
+  the first route.
+- **Tests.** `pumpClientApp(registerApp:)` takes a `FutureOr<void>
+  Function(GetIt)`; `apps/client_app/test/support/register_app_objects.dart`
+  installs `ClientAppPackageModule` over the fake environment and every app
+  test passes it. `session_objects_test.dart` also checks that the module's
+  objects are single instances.
+
 ### WP6: Current user access and phone verification
 
 - **`User`, `UserStatus` and `AccountRestriction`** moved from `shared`

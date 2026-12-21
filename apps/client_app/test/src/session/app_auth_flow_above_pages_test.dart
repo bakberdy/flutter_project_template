@@ -1,5 +1,4 @@
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_auth/client_auth.dart';
@@ -15,6 +14,8 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
+
+import '../../support/register_app_objects.dart';
 
 /// The sign-in flow and the registration open above the root, never under a
 /// page: a guest who asks for an account page sees the flow at once, backing
@@ -75,7 +76,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
       await app.open(ClientNotificationsPaths.settings);
       return app;
@@ -155,7 +156,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.signedIn(),
       );
       await app.open(ClientNotificationsPaths.settings);

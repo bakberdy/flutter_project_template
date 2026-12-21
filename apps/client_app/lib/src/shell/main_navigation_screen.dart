@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:client_app/di/session_module.dart';
+import 'package:client_app/di/app_session_module.dart';
 import 'package:client_app/src/shell/bottom_nav_visibility_observer.dart';
 import 'package:client_app/src/shell/client_main_navigation.dart';
 import 'package:client_auth/client_auth.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:client_app/di/session_module.dart';
+import 'package:client_app/di/app_session_module.dart';
 import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
@@ -27,7 +27,7 @@ import 'package:shared/shared.dart';
 /// - It creates the one [UserBloc] of the app and provides it above the app;
 ///   every screen reads it from the context.
 /// - It reads the objects that outlive it from the container
-///   (`registerSessionObjects`): the router, the requested tab. It
+///   (`registerAppObjects`): the router, the requested tab. It
 ///   never closes those; the container does, after this scope is gone.
 class SessionScope extends StatefulWidget {
   const SessionScope({required this.child, super.key});

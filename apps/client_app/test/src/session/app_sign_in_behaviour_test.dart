@@ -1,5 +1,4 @@
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_auth/client_auth.dart';
@@ -18,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
 import '../../support/app_registration.dart';
+import '../../support/register_app_objects.dart';
 import '../../support/route_stack.dart';
 
 /// The sign-in behaviour of the real app, told only by what a person sees and
@@ -112,7 +112,7 @@ Future<ClientAppHandle> _openSettingsPage(
   final app = await pumpClientApp(
     tester,
     app: const App(),
-    registerApp: registerSessionObjects,
+    registerApp: registerAppObjects,
     viewer: viewer,
   );
   await app.open(ClientNotificationsPaths.settings);
@@ -133,7 +133,7 @@ Future<ClientAppHandle> _askFromTab(WidgetTester tester, String tab) async {
   final app = await pumpClientApp(
     tester,
     app: const App(),
-    registerApp: registerSessionObjects,
+    registerApp: registerAppObjects,
   );
   await tapMainTab(tester, tab);
   await tapVisible(tester, await _wallSignIn());
@@ -155,7 +155,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: _suspended,
       );
       expect(app.routeChain.last, AccountRestrictedRoute.name);
@@ -218,7 +218,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
       final signIn = await _wallSignIn();
@@ -258,7 +258,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.signedIn(),
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
@@ -282,7 +282,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
       await app.open(ClientNotificationsPaths.settings);
       _expectSignInShown(app);
@@ -344,7 +344,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
       await app.open(ClientAuthPaths.signInWith());
@@ -367,7 +367,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
       await tapVisible(
@@ -393,7 +393,7 @@ void main() {
     final app = await pumpClientApp(
       tester,
       app: const App(),
-      registerApp: registerSessionObjects,
+      registerApp: registerAppObjects,
     );
     await tapMainTab(tester, l10n.mainNavigationNotifications);
     // No intent: nothing but the kept shell selects the tab again.
@@ -444,7 +444,7 @@ void main() {
     final app = await pumpClientApp(
       tester,
       app: const App(),
-      registerApp: registerSessionObjects,
+      registerApp: registerAppObjects,
     );
     await app.open(ClientAuthPaths.signInWith());
 
@@ -473,7 +473,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
       await app.open(ClientNotificationsPaths.settings);
       _expectSignInShown(app);
@@ -578,7 +578,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
 
       await app.open('${ClientAuthPaths.signUp}/profile');

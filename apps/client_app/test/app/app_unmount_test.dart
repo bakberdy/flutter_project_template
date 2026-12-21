@@ -1,5 +1,4 @@
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_profile/client_profile.dart';
@@ -13,6 +12,8 @@ import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
+
+import '../support/register_app_objects.dart';
 
 /// The `ApiClientFactory` of the app that remembers which handlers are still
 /// registered on it.
@@ -84,7 +85,7 @@ void main() {
   }) => pumpClientApp(
     tester,
     app: const App(),
-    registerApp: registerSessionObjects,
+    registerApp: registerAppObjects,
     viewer: viewer,
     seed: (_) async {
       if (recording) {

@@ -120,7 +120,7 @@ paths, deep links, resume after sign-in, account-state screens.
 final app = await pumpClientApp(
   tester,
   app: const App(),
-  registerApp: registerSessionObjects, // what the app adds to the container
+  registerApp: registerAppObjects, // what the app adds to the container
   viewer: ClientViewer.guest,      // or signedIn, restricted, ...
   locale: const Locale('ru'),      // system locale
   size: clientAppPhoneSize,        // 360 x 800
