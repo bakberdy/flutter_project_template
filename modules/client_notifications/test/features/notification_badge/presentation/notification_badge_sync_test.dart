@@ -1,3 +1,5 @@
+import 'package:client_notifications/src/common/data/repositories/in_memory_notification_unread_repository.dart';
+import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
 import 'package:client_notifications/src/features/notification_badge/domain/usecases/refresh_notification_badge_use_case.dart';
 import 'package:client_notifications/src/features/notification_badge/presentation/widgets/notification_badge_sync.dart';
 import 'package:core/core.dart';
@@ -6,7 +8,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:shared/shared.dart';
 
 class _MockRefresh extends Mock implements RefreshNotificationBadgeUseCase {}
 
@@ -24,18 +25,18 @@ class _ProbeState extends State<_Probe> {
 
 void main() {
   late _MockRefresh refresh;
-  late NotificationUnreadTracker tracker;
+  late InMemoryNotificationUnreadRepository tracker;
 
   setUpAll(() => registerFallbackValue(const NoParams()));
 
   setUp(() async {
     refresh = _MockRefresh();
-    tracker = NotificationUnreadTracker()..setCount(4);
+    tracker = InMemoryNotificationUnreadRepository()..setCount(4);
     when(() => refresh(any())).thenAnswer((_) async => const Right(4));
     await GetIt.instance.reset();
     GetIt.instance
       ..registerSingleton<RefreshNotificationBadgeUseCase>(refresh)
-      ..registerSingleton<NotificationUnreadTracker>(tracker);
+      ..registerSingleton<NotificationUnreadRepository>(tracker);
   });
 
   tearDown(() => GetIt.instance.reset());

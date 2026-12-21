@@ -1,3 +1,4 @@
+import 'package:client_auth/src/common/domain/entities/registration_token.dart';
 import 'package:equatable/equatable.dart';
 import 'package:shared/shared.dart';
 

@@ -1,4 +1,5 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/load_next_notifications_use_case.dart';
@@ -150,7 +151,7 @@ class NotificationCenterBloc
     );
     result.fold(
       (_) {},
-      (opened) => emit(_shown(opened.list).copyWith(opening: opened.path)),
+      (opened) => emit(_shown(opened.list).copyWith(opening: opened.target)),
     );
   }
 

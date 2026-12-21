@@ -1,4 +1,4 @@
-import 'package:client_profile/src/features/current_user/data/storage/in_memory_current_user_holder.dart';
+import 'package:client_profile/src/features/current_user/data/repositories/in_memory_current_user_repository.dart';
 import 'package:client_profile/src/features/current_user/domain/entities/current_user_state.dart';
 import 'package:client_profile/src/features/current_user/domain/usecases/refresh_current_user_use_case.dart';
 import 'package:client_profile/src/features/current_user/domain/usecases/watch_current_user_use_case.dart';
@@ -13,10 +13,10 @@ import 'package:shared/shared.dart';
 class _MockRefresh extends Mock implements RefreshCurrentUserUseCase {}
 
 void main() {
-  late InMemoryCurrentUserHolder holder;
+  late InMemoryCurrentUserRepository holder;
 
   setUp(() {
-    holder = InMemoryCurrentUserHolder();
+    holder = InMemoryCurrentUserRepository();
     sl.registerFactory(
       () => CurrentUserBloc(WatchCurrentUserUseCase(holder), _MockRefresh()),
     );
@@ -24,7 +24,7 @@ void main() {
 
   tearDown(() async {
     await sl.reset();
-    await holder.dispose();
+    holder.dispose();
   });
 
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(

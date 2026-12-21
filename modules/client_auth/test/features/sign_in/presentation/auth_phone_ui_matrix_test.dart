@@ -2,6 +2,7 @@
 // the real screen, blocs, use cases and repositories; only the remote data
 // source and the device's provider SDKs are fakes.
 import 'package:client_auth/src/common/domain/entities/identity_provider.dart';
+import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart';
 import 'package:client_auth/src/common/presentation/widgets/auth_otp_limit_sheet.dart';
 import 'package:client_auth/src/features/sign_in/presentation/widgets/auth_hero_animation.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -420,7 +421,7 @@ void main() {
       await tapAndSettle(tester, apple());
       expect(shell.registrationRequested, isTrue);
       expect(authenticatedCommands(shell), 0);
-      final held = sl<RegistrationTokenHolder>().current;
+      final held = sl<RegistrationTokenRepository>().current;
       expect(held, isNotNull);
       expect(
         held?.value,
@@ -578,7 +579,7 @@ void main() {
           viewer: viewer,
         );
         await tapAndSettle(tester, find.byType(DsGoogleButton));
-        final held = sl<AccountRestrictionHolder>().current;
+        final held = sl<AccountRestrictionRepository>().current;
         expect(held, isNotNull);
         expect(held?.reason, viewer.restrictionReason);
         expect(held?.blockedUntil, viewer.blockedUntil);

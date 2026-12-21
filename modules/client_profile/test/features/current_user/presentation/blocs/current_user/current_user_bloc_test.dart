@@ -1,4 +1,4 @@
-import 'package:client_profile/src/features/current_user/data/storage/in_memory_current_user_holder.dart';
+import 'package:client_profile/src/features/current_user/data/repositories/in_memory_current_user_repository.dart';
 import 'package:client_profile/src/features/current_user/domain/entities/current_user_state.dart';
 import 'package:client_profile/src/features/current_user/domain/usecases/refresh_current_user_use_case.dart';
 import 'package:client_profile/src/features/current_user/domain/usecases/watch_current_user_use_case.dart';
@@ -9,11 +9,11 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
 void main() {
-  late InMemoryCurrentUserHolder holder;
+  late InMemoryCurrentUserRepository holder;
   late _MockRefresh refresh;
 
   setUp(() {
-    holder = InMemoryCurrentUserHolder();
+    holder = InMemoryCurrentUserRepository();
     refresh = _MockRefresh();
     when(() => refresh()).thenAnswer((_) async {});
   });

@@ -6,6 +6,7 @@ import 'package:client_profile/src/features/profile_photos/domain/entities/photo
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
+import 'package:client_profile/src/features/profile_photos/domain/repositories/photo_selection_repository.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -48,7 +49,7 @@ class ChangePhotoUseCase extends UseCase<PhotoOutcome, ChangePhotoParams> {
 
   static const _allowedTypes = {'image/jpeg', 'image/png', 'image/heic'};
 
-  final PhotoSelector _selector;
+  final PhotoSelectionRepository _selector;
   final ProfilePhotosRepository _repository;
   final OwnProfileChanges _changes;
 

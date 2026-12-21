@@ -1,4 +1,4 @@
-import 'package:client_notifications/src/common/domain/gateways/push_gateway.dart';
+import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
@@ -6,11 +6,11 @@ import 'package:injectable/injectable.dart';
 /// the app.
 @lazySingleton
 class OpenPushSettingsUseCase extends UseCase<void, NoParams> {
-  OpenPushSettingsUseCase(this._gateway);
+  OpenPushSettingsUseCase(this._push);
 
-  final PushGateway _gateway;
+  final PushRepository _push;
 
   @override
   FutureEither<void> call(NoParams params) async =>
-      (await _gateway.openSettings()).map((_) {});
+      (await _push.openSettings()).map((_) {});
 }

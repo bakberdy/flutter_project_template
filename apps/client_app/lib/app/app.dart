@@ -25,7 +25,7 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     final router = sl<ClientAppRouter>();
     final incomingLinks = sl<IncomingLinks>();
-    final routeEntryGate = sl<RouteEntryInputGate>();
+    final routeEntryTransitions = sl<RouteEntryTransitions>();
     return SessionScope(
       child: LocaleScope(
         child: AppUpdateScope(
@@ -41,7 +41,7 @@ class App extends StatelessWidget {
                         // The second tap of a double tap never reaches the
                         // page, sheet or dialog the first one opened.
                         child: RouteEntryInputBlocker(
-                          gate: routeEntryGate,
+                          transitions: routeEntryTransitions,
                           child: PageWidthLimit(
                             child: navigator ?? const SizedBox.shrink(),
                           ),
@@ -60,7 +60,7 @@ class App extends StatelessWidget {
                         // own observers.
                         navigatorObservers: () => [
                           TalkerRouteObserver(context.di<Talker>()),
-                          RouteEntryObserver(routeEntryGate),
+                          RouteEntryObserver(routeEntryTransitions),
                         ],
                       ),
                       theme: DsTheme.light(),

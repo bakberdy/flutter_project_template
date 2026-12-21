@@ -1,4 +1,5 @@
 import 'package:client_auth/client_auth.dart';
+import 'package:client_auth/src/common/domain/entities/registration_token.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
 import 'package:client_auth/src/common/domain/entities/sms_code_request.dart';
 import 'package:client_auth/src/common/domain/entities/verify_sms_code_params.dart';
@@ -240,7 +241,7 @@ void main() {
     await enterCode(tester, '000000');
 
     expect(harness.openedPaths, [ClientAuthPaths.signUp]);
-    expect(harness.tokenHolder.current, token);
+    expect(harness.registrationTokens.current, token);
     expect(harness.navigation.sent.firstOrNull, isNull);
   });
 

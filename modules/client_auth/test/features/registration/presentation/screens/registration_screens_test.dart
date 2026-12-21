@@ -27,7 +27,7 @@ void main() {
 
   setUp(() {
     harness = RegistrationHarness()..stubData();
-    harness.tokenHolder.hold(registrationToken(DateTime.now()));
+    harness.registrationTokens.hold(registrationToken(DateTime.now()));
     harness.answerRegister(const Right('user-1'));
   });
   tearDown(() => harness.dispose());
@@ -314,7 +314,7 @@ void main() {
         findsOneWidget,
       );
       expect(harness.openedPaths, [ClientAuthPaths.signInWith(mode: 'signIn')]);
-      expect(harness.tokenHolder.current, isNull);
+      expect(harness.registrationTokens.current, isNull);
     });
 
     final messages = <String, String>{
@@ -378,7 +378,7 @@ void main() {
         expect(harness.openedPaths, [
           ClientAuthPaths.signInWith(mode: 'signIn'),
         ]);
-        expect(harness.tokenHolder.current, isNull);
+        expect(harness.registrationTokens.current, isNull);
       });
     }
 

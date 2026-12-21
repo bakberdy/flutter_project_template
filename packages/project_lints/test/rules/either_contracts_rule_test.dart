@@ -25,7 +25,35 @@ class Helper {
 }
 ''';
 
+const _inMemory = '''
+class Either<L, R> {}
+
+class Failure {}
+
+typedef FutureEither<T> = Future<Either<Failure, T>>;
+
+abstract interface class HeldRepository {
+  int? get current;
+  Stream<int?> get changes;
+  void hold(int value);
+}
+
+abstract interface class MixedRepository {
+  int? get current;
+  Future<void> write();
+}
+''';
+
 void main() {
+  test('exempts a repository with no asynchronous member', () async {
+    final harness = _ContractFileTest()..setUp();
+    addTearDown(harness.tearDown);
+    await harness.assertDiagnostics(_inMemory, [
+      harness.lint(_inMemory.lastIndexOf('current'), 7),
+      harness.lint(_inMemory.indexOf('write'), 5),
+    ]);
+  });
+
   test('reports members that do not return Either', () async {
     final harness = _ContractFileTest()..setUp();
     addTearDown(harness.tearDown);

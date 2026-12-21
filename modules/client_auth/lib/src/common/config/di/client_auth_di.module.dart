@@ -16,12 +16,12 @@ import 'package:client_auth/src/common/data/datasources/phone_verification_remot
     as _i824;
 import 'package:client_auth/src/common/data/repositories/auth_repository_impl.dart'
     as _i657;
+import 'package:client_auth/src/common/data/repositories/in_memory_registration_token_repository.dart'
+    as _i61;
 import 'package:client_auth/src/common/data/repositories/legal_document_text_repository_impl.dart'
     as _i928;
 import 'package:client_auth/src/common/data/repositories/phone_verification_repository_impl.dart'
     as _i12;
-import 'package:client_auth/src/common/data/storage/in_memory_registration_token_holder.dart'
-    as _i1073;
 import 'package:client_auth/src/common/domain/entities/phone_number.dart'
     as _i1040;
 import 'package:client_auth/src/common/domain/entities/phone_verification_outcome.dart'
@@ -34,6 +34,8 @@ import 'package:client_auth/src/common/domain/repositories/legal_document_text_r
     as _i749;
 import 'package:client_auth/src/common/domain/repositories/phone_verification_repository.dart'
     as _i712;
+import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart'
+    as _i474;
 import 'package:client_auth/src/common/domain/usecases/load_legal_document_text_use_case.dart'
     as _i65;
 import 'package:client_auth/src/common/domain/usecases/watch_countdown_use_case.dart'
@@ -46,18 +48,20 @@ import 'package:client_auth/src/features/account_link/domain/usecases/confirm_ac
     as _i970;
 import 'package:client_auth/src/features/account_link/presentation/blocs/phone_verification_link/phone_verification_link_bloc.dart'
     as _i909;
+import 'package:client_auth/src/features/app_update/data/datasources/store_launcher_data_source.dart'
+    as _i199;
 import 'package:client_auth/src/features/app_update/data/repositories/app_config_repository_impl.dart'
     as _i755;
-import 'package:client_auth/src/features/app_update/data/services/url_launcher_store_opener.dart'
-    as _i387;
-import 'package:client_auth/src/features/app_update/data/storage/local_app_update_dismissal_store.dart'
-    as _i580;
+import 'package:client_auth/src/features/app_update/data/repositories/app_store_repository_impl.dart'
+    as _i656;
+import 'package:client_auth/src/features/app_update/data/repositories/local_app_update_dismissal_repository.dart'
+    as _i638;
 import 'package:client_auth/src/features/app_update/domain/repositories/app_config_repository.dart'
     as _i75;
-import 'package:client_auth/src/features/app_update/domain/repositories/app_update_dismissal_store.dart'
-    as _i319;
-import 'package:client_auth/src/features/app_update/domain/repositories/store_opener.dart'
-    as _i482;
+import 'package:client_auth/src/features/app_update/domain/repositories/app_store_repository.dart'
+    as _i618;
+import 'package:client_auth/src/features/app_update/domain/repositories/app_update_dismissal_repository.dart'
+    as _i933;
 import 'package:client_auth/src/features/app_update/domain/usecases/dismiss_app_update_use_case.dart'
     as _i1071;
 import 'package:client_auth/src/features/app_update/domain/usecases/load_app_update_use_case.dart'
@@ -66,10 +70,10 @@ import 'package:client_auth/src/features/app_update/domain/usecases/open_store_u
     as _i664;
 import 'package:client_auth/src/features/app_update/presentation/blocs/app_update/app_update_bloc.dart'
     as _i986;
+import 'package:client_auth/src/features/maintenance/data/repositories/local_maintenance_dismissal_repository.dart'
+    as _i245;
 import 'package:client_auth/src/features/maintenance/data/repositories/maintenance_repository_impl.dart'
-    as _i618;
-import 'package:client_auth/src/features/maintenance/data/storage/local_maintenance_dismissal_store.dart'
-    as _i945;
+    as _i619;
 import 'package:client_auth/src/features/maintenance/domain/repositories/maintenance_repository.dart'
     as _i313;
 import 'package:client_auth/src/features/maintenance/domain/usecases/dismiss_maintenance_banner_use_case.dart'
@@ -95,7 +99,7 @@ import 'package:client_auth/src/features/registration/data/datasources/legal_doc
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart'
     as _i740;
 import 'package:client_auth/src/features/registration/data/repositories/legal_documents_repository_impl.dart'
-    as _i320;
+    as _i319;
 import 'package:client_auth/src/features/registration/data/repositories/registration_repository_impl.dart'
     as _i68;
 import 'package:client_auth/src/features/registration/domain/repositories/legal_documents_repository.dart'
@@ -147,6 +151,9 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     final identityProviderModule = _$IdentityProviderModule();
     gh.factory<_i794.GoogleClientIds>(() => _i794.GoogleClientIds.fromEnv());
+    gh.singleton<_i199.StoreLauncherDataSource>(
+      () => const _i199.StoreLauncherDataSource(),
+    );
     gh.singleton<_i959.AppleIdentityProvider>(
       () => identityProviderModule.appleIdentityProvider(),
     );
@@ -156,9 +163,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i103.UpdateRegistrationConsentsUseCase>(
       () => _i103.UpdateRegistrationConsentsUseCase(),
     );
-    gh.singleton<_i811.RegistrationTokenHolder>(
-      () => _i1073.InMemoryRegistrationTokenHolder(),
-    );
     gh.singleton<_i961.RegistrationRepository>(
       () => _i68.RegistrationRepositoryImpl(
         gh<_i740.RegistrationRemoteDataSource>(),
@@ -166,7 +170,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i494.DeviceInfoService>(),
       ),
     );
-    gh.singleton<_i482.StoreOpener>(() => _i387.UrlLauncherStoreOpener());
     gh.singleton<_i760.AuthRepository>(
       () => _i657.AuthRepositoryImpl(
         gh<_i663.AuthRemoteDataSource>(),
@@ -181,91 +184,15 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i101.RequestSmsCodeUseCase>(
       () => _i101.RequestSmsCodeUseCase(gh<_i760.AuthRepository>()),
     );
-    gh.singleton<_i313.MaintenanceDismissalStore>(
-      () => _i945.LocalMaintenanceDismissalStore(gh<_i494.LocalStorage>()),
-    );
-    gh.lazySingleton<_i352.DismissMaintenanceBannerUseCase>(
-      () => _i352.DismissMaintenanceBannerUseCase(
-        gh<_i313.MaintenanceDismissalStore>(),
-      ),
-    );
-    gh.singleton<_i319.AppUpdateDismissalStore>(
-      () => _i580.LocalAppUpdateDismissalStore(gh<_i494.LocalStorage>()),
-    );
-    gh.lazySingleton<_i207.RegisterUserUseCase>(
-      () => _i207.RegisterUserUseCase(
-        gh<_i961.RegistrationRepository>(),
-        gh<_i811.RegistrationTokenHolder>(),
-      ),
-    );
-    gh.lazySingleton<_i664.OpenStoreUseCase>(
-      () => _i664.OpenStoreUseCase(gh<_i482.StoreOpener>()),
-    );
-    gh.factoryParam<_i401.CountdownBloc, DateTime, dynamic>(
-      (
-        until,
-        _,
-      ) => _i401.CountdownBloc(
-        gh<_i565.WatchCountdownUseCase>(),
-        until,
-      ),
+    gh.singleton<_i474.RegistrationTokenRepository>(
+      () => _i61.InMemoryRegistrationTokenRepository(),
     );
     gh.lazySingleton<_i230.VerifySmsCodeUseCase>(
       () => _i230.VerifySmsCodeUseCase(
         gh<_i760.AuthRepository>(),
-        gh<_i811.RegistrationTokenHolder>(),
-        gh<_i811.AccountRestrictionHolder>(),
+        gh<_i474.RegistrationTokenRepository>(),
+        gh<_i811.AccountRestrictionRepository>(),
       ),
-    );
-    gh.singleton<_i313.MaintenanceRepository>(
-      () => _i618.MaintenanceRepositoryImpl(
-        gh<_i838.AppConfigRemoteDataSource>(),
-      ),
-    );
-    gh.singleton<_i712.PhoneVerificationRepository>(
-      () => _i12.PhoneVerificationRepositoryImpl(
-        gh<_i824.PhoneVerificationRemoteDataSource>(),
-        gh<_i494.TokenStorage>(),
-        gh<_i494.DeviceInfoService>(),
-      ),
-    );
-    gh.singleton<_i413.LegalDocumentsRepository>(
-      () => _i320.LegalDocumentsRepositoryImpl(
-        gh<_i124.LegalDocumentsRemoteDataSource>(),
-      ),
-    );
-    gh.singleton<_i206.GoogleIdentityProvider>(
-      () => identityProviderModule.googleIdentityProvider(
-        gh<_i794.GoogleClientIds>(),
-      ),
-      registerFor: {_gms},
-    );
-    gh.lazySingleton<_i754.SignInWithProviderUseCase>(
-      () => _i754.SignInWithProviderUseCase(
-        gh<_i959.AppleIdentityProvider>(),
-        gh<_i206.GoogleIdentityProvider>(),
-        gh<_i760.AuthRepository>(),
-        gh<_i811.RegistrationTokenHolder>(),
-        gh<_i811.AccountRestrictionHolder>(),
-      ),
-    );
-    gh.singleton<_i75.AppConfigRepository>(
-      () =>
-          _i755.AppConfigRepositoryImpl(gh<_i838.AppConfigRemoteDataSource>()),
-    );
-    gh.singleton<_i749.LegalDocumentTextRepository>(
-      () => _i928.LegalDocumentTextRepositoryImpl(
-        gh<_i699.LegalDocumentTextRemoteDataSource>(),
-      ),
-    );
-    gh.lazySingleton<_i1044.LoadAppUpdateUseCase>(
-      () => _i1044.LoadAppUpdateUseCase(
-        gh<_i75.AppConfigRepository>(),
-        gh<_i319.AppUpdateDismissalStore>(),
-      ),
-    );
-    gh.lazySingleton<_i1071.DismissAppUpdateUseCase>(
-      () => _i1071.DismissAppUpdateUseCase(gh<_i319.AppUpdateDismissalStore>()),
     );
     gh.factoryParam<
       _i925.AuthCodeBloc,
@@ -282,16 +209,110 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         request,
       ),
     );
+    gh.singleton<_i933.AppUpdateDismissalRepository>(
+      () => _i638.LocalAppUpdateDismissalRepository(gh<_i494.LocalStorage>()),
+    );
+    gh.singleton<_i313.MaintenanceDismissalRepository>(
+      () => _i245.LocalMaintenanceDismissalRepository(gh<_i494.LocalStorage>()),
+    );
+    gh.singleton<_i618.AppStoreRepository>(
+      () => _i656.AppStoreRepositoryImpl(gh<_i199.StoreLauncherDataSource>()),
+    );
+    gh.lazySingleton<_i1071.DismissAppUpdateUseCase>(
+      () => _i1071.DismissAppUpdateUseCase(
+        gh<_i933.AppUpdateDismissalRepository>(),
+      ),
+    );
+    gh.factoryParam<_i401.CountdownBloc, DateTime, dynamic>(
+      (
+        until,
+        _,
+      ) => _i401.CountdownBloc(
+        gh<_i565.WatchCountdownUseCase>(),
+        until,
+      ),
+    );
+    gh.lazySingleton<_i352.DismissMaintenanceBannerUseCase>(
+      () => _i352.DismissMaintenanceBannerUseCase(
+        gh<_i313.MaintenanceDismissalRepository>(),
+      ),
+    );
+    gh.singleton<_i313.MaintenanceRepository>(
+      () => _i619.MaintenanceRepositoryImpl(
+        gh<_i838.AppConfigRemoteDataSource>(),
+      ),
+    );
     gh.lazySingleton<_i582.LoadMaintenanceUseCase>(
       () => _i582.LoadMaintenanceUseCase(
         gh<_i313.MaintenanceRepository>(),
-        gh<_i313.MaintenanceDismissalStore>(),
+        gh<_i313.MaintenanceDismissalRepository>(),
       ),
+    );
+    gh.singleton<_i712.PhoneVerificationRepository>(
+      () => _i12.PhoneVerificationRepositoryImpl(
+        gh<_i824.PhoneVerificationRemoteDataSource>(),
+        gh<_i494.TokenStorage>(),
+        gh<_i494.DeviceInfoService>(),
+      ),
+    );
+    gh.singleton<_i413.LegalDocumentsRepository>(
+      () => _i319.LegalDocumentsRepositoryImpl(
+        gh<_i124.LegalDocumentsRemoteDataSource>(),
+      ),
+    );
+    gh.singleton<_i206.GoogleIdentityProvider>(
+      () => identityProviderModule.googleIdentityProvider(
+        gh<_i794.GoogleClientIds>(),
+      ),
+      registerFor: {_gms},
+    );
+    gh.singleton<_i75.AppConfigRepository>(
+      () =>
+          _i755.AppConfigRepositoryImpl(gh<_i838.AppConfigRemoteDataSource>()),
+    );
+    gh.singleton<_i749.LegalDocumentTextRepository>(
+      () => _i928.LegalDocumentTextRepositoryImpl(
+        gh<_i699.LegalDocumentTextRemoteDataSource>(),
+      ),
+    );
+    gh.lazySingleton<_i463.ResolveOutageUseCase>(
+      () => _i463.ResolveOutageUseCase(gh<_i582.LoadMaintenanceUseCase>()),
+    );
+    gh.lazySingleton<_i207.RegisterUserUseCase>(
+      () => _i207.RegisterUserUseCase(
+        gh<_i961.RegistrationRepository>(),
+        gh<_i474.RegistrationTokenRepository>(),
+      ),
+    );
+    gh.factory<_i432.MaintenanceBloc>(
+      () => _i432.MaintenanceBloc(
+        gh<_i582.LoadMaintenanceUseCase>(),
+        gh<_i352.DismissMaintenanceBannerUseCase>(),
+        gh<_i463.ResolveOutageUseCase>(),
+      ),
+    );
+    gh.lazySingleton<_i664.OpenStoreUseCase>(
+      () => _i664.OpenStoreUseCase(gh<_i618.AppStoreRepository>()),
     );
     gh.lazySingleton<_i669.GetAuthProvidersUseCase>(
       () => _i669.GetAuthProvidersUseCase(
         gh<_i959.AppleIdentityProvider>(),
         gh<_i206.GoogleIdentityProvider>(),
+      ),
+    );
+    gh.lazySingleton<_i754.SignInWithProviderUseCase>(
+      () => _i754.SignInWithProviderUseCase(
+        gh<_i959.AppleIdentityProvider>(),
+        gh<_i206.GoogleIdentityProvider>(),
+        gh<_i760.AuthRepository>(),
+        gh<_i474.RegistrationTokenRepository>(),
+        gh<_i811.AccountRestrictionRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i1044.LoadAppUpdateUseCase>(
+      () => _i1044.LoadAppUpdateUseCase(
+        gh<_i75.AppConfigRepository>(),
+        gh<_i933.AppUpdateDismissalRepository>(),
       ),
     );
     gh.lazySingleton<_i65.LoadLegalDocumentTextUseCase>(
@@ -331,9 +352,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i315.SignInWithProviderUseCase>(),
       ),
     );
-    gh.lazySingleton<_i463.ResolveOutageUseCase>(
-      () => _i463.ResolveOutageUseCase(gh<_i582.LoadMaintenanceUseCase>()),
-    );
     gh.factoryParam<
       _i909.PhoneVerificationLinkBloc,
       _i665.PhoneLinkRequired,
@@ -362,13 +380,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i29.PhoneVerificationPhoneBloc>(
       () => _i29.PhoneVerificationPhoneBloc(
         gh<_i419.RequestPhoneVerificationCodeUseCase>(),
-      ),
-    );
-    gh.factory<_i432.MaintenanceBloc>(
-      () => _i432.MaintenanceBloc(
-        gh<_i582.LoadMaintenanceUseCase>(),
-        gh<_i352.DismissMaintenanceBannerUseCase>(),
-        gh<_i463.ResolveOutageUseCase>(),
       ),
     );
     gh.factory<_i344.LegalDocumentTextBloc>(

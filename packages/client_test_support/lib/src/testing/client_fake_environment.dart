@@ -39,7 +39,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The viewer is set through the same paths the app learns it from: the token
 /// storage (a signed-in viewer has a refresh token, a guest none), the sample
 /// account (`SampleAccountState`, read by the real current-user use cases), and
-/// the real `AccountRestrictionHolder`. Nothing is mocked.
+/// the real `AccountRestrictionRepository`. Nothing is mocked.
 class ClientFakeEnvironment {
   ClientFakeEnvironment._(this.session, this._offline);
 
@@ -126,7 +126,7 @@ class ClientFakeEnvironment {
       if (behavior is TestSampleCalls) behavior.forgetViewer();
     }
     final tokens = sl<TokenStorage>();
-    final holder = sl<AccountRestrictionHolder>()..clear();
+    final holder = sl<AccountRestrictionRepository>()..clear();
     if (!viewer.isSignedIn) {
       await tokens.clearTokens();
       return;

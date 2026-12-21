@@ -1,5 +1,6 @@
-import 'package:client_profile/src/common/domain/external_link_launcher.dart';
 import 'package:client_profile/src/common/domain/link_not_opened_failure.dart';
+import 'package:client_profile/src/common/domain/repositories/external_link_repository.dart';
+import 'package:client_profile/src/common/domain/repositories/support_contact_repository.dart';
 import 'package:client_profile/src/common/domain/support_contact.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -12,8 +13,8 @@ import 'package:injectable/injectable.dart';
 class OpenSupportContactUseCase extends UseCase<Unit, NoParams> {
   OpenSupportContactUseCase(this._source, this._launcher);
 
-  final SupportContactSource _source;
-  final ExternalLinkLauncher _launcher;
+  final SupportContactRepository _source;
+  final ExternalLinkRepository _launcher;
 
   @override
   FutureEither<Unit> call(NoParams params) async {

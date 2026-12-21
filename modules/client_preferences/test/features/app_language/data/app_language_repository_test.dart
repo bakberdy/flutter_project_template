@@ -1,5 +1,5 @@
 import 'package:client_preferences/src/common/data/datasources/user_preferences_local_data_source.dart';
-import 'package:client_preferences/src/common/domain/interface_language_sync.dart';
+import 'package:client_preferences/src/common/domain/repositories/interface_language_repository.dart';
 import 'package:client_preferences/src/features/app_language/data/datasources/system_app_language_data_source.dart';
 import 'package:client_preferences/src/features/app_language/data/repositories/app_language_repository_impl.dart';
 import 'package:core/core.dart';
@@ -10,7 +10,7 @@ import 'package:shared/shared.dart';
 
 class _MockLocal extends Mock implements UserPreferencesLocalDataSource {}
 
-class _MockSync extends Mock implements InterfaceLanguageSync {}
+class _MockSync extends Mock implements InterfaceLanguageRepository {}
 
 class _MockSystem extends Mock implements SystemAppLanguageDataSource {}
 

@@ -1,3 +1,4 @@
+import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
 import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_cache.dart';
 import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_repository.dart';
@@ -5,7 +6,6 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:injectable/injectable.dart';
-import 'package:shared/shared.dart';
 
 class LoadNotificationsParams extends Equatable {
   const LoadNotificationsParams({
@@ -31,7 +31,7 @@ class LoadNotificationsUseCase
 
   final NotificationRepository _repository;
   final NotificationCache _cache;
-  final NotificationUnreadTracker _unread;
+  final NotificationUnreadRepository _unread;
 
   @override
   FutureEither<NotificationList> call(LoadNotificationsParams params) async {

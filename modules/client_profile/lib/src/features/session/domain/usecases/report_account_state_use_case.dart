@@ -8,7 +8,7 @@ import 'package:shared/shared.dart';
 ///
 /// - A restriction (the `account_restriction` of a refresh, or a refused
 ///   operation of a restricted session) is kept in the
-///   [AccountRestrictionHolder] and the user is asked to load again, so the
+///   [AccountRestrictionRepository] and the user is asked to load again, so the
 ///   root resolver switches to the restricted state. No token is cleared.
 /// - A pending deletion (the session was ended by the refresh) forgets the
 ///   held restriction and enters the deletion notice: the user loads as a
@@ -19,7 +19,7 @@ class ReportAccountStateUseCase {
   ReportAccountStateUseCase(this._repository, this._restrictions);
 
   final SessionRepository _repository;
-  final AccountRestrictionHolder _restrictions;
+  final AccountRestrictionRepository _restrictions;
 
   /// [userShown] tells that a user is shown, [userLoading] that a load runs
   /// and [shownRestriction] is the restriction of the shown user. Returns how

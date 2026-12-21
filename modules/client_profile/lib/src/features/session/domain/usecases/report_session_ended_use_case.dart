@@ -19,7 +19,7 @@ class ReportSessionEndedUseCase {
   ReportSessionEndedUseCase(this._repository, this._restrictions);
 
   final SessionRepository _repository;
-  final AccountRestrictionHolder _restrictions;
+  final AccountRestrictionRepository _restrictions;
 
   /// [userId] is the shown user, null for a guest; [canShow] tells that a
   /// screen can show the prompt. Returns how many times the user must load

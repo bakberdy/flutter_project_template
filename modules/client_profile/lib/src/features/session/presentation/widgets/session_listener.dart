@@ -161,7 +161,7 @@ class _SessionListenerState extends State<SessionListener> {
     String? userId;
     try {
       final state = await _refresh.refreshed();
-      // The holder is disposed: the app is going away.
+      // The repository is disposed: the app is going away.
       if (state == null) return;
       userId = state.user?.id;
       load = state.status.isError

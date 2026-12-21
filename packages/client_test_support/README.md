@@ -70,7 +70,7 @@ default).
   `UserProfileRemoteDataSource` (its current-user request) answers with the account
   status and phone; the real current-user use cases turn that
   into the `User` every screen reads; for a restricted viewer the real
-  `AccountRestrictionHolder` holds the reason and the end date. After `setViewer` on a pumped screen call
+  `AccountRestrictionRepository` holds the reason and the end date. After `setViewer` on a pumped screen call
   `await shell.refreshViewer(tester)`.
 - Fakes that play a server rule ("a guest gets 401") read
   `sl<ClientViewerSession>().viewer` when they answer.

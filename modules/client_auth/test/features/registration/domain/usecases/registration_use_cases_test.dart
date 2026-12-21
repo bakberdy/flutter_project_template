@@ -1,4 +1,5 @@
-import 'package:client_auth/src/common/data/storage/in_memory_registration_token_holder.dart';
+import 'package:client_auth/src/common/data/repositories/in_memory_registration_token_repository.dart';
+import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart';
 import 'package:client_auth/src/features/registration/domain/entities/register_user_params.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_submission.dart';
 import 'package:client_auth/src/features/registration/domain/failures/consent_required_failure.dart';
@@ -14,7 +15,6 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:shared/shared.dart';
 
 import '../../../../support/registration_harness.dart';
 
@@ -107,11 +107,11 @@ void main() {
 
   group('RegisterUserUseCase', () {
     late MockRegistrationRepository repository;
-    late RegistrationTokenHolder tokenHolder;
+    late RegistrationTokenRepository registrationTokens;
 
     setUp(() {
       repository = MockRegistrationRepository();
-      tokenHolder = InMemoryRegistrationTokenHolder()
+      registrationTokens = InMemoryRegistrationTokenRepository()
         ..hold(registrationToken(_now));
       when(() => repository.register(any()))
           .thenAnswer((_) async => const Right('user-1'));
@@ -129,7 +129,7 @@ void main() {
     Future<Either<Failure, String>> register(RegisterUserParams params) =>
         withClock(
           Clock.fixed(_now),
-          () => RegisterUserUseCase(repository, tokenHolder)(params),
+          () => RegisterUserUseCase(repository, registrationTokens)(params),
         );
 
     RegistrationSubmission sent() =>
@@ -186,7 +186,7 @@ void main() {
         final result = await register(params());
 
         expect(_failure(result), failure);
-        expect(tokenHolder.current, isNull);
+        expect(registrationTokens.current, isNull);
       });
     }
 
@@ -232,11 +232,11 @@ void main() {
       final result = await register(params());
 
       expect(result, const Right<Failure, String>('user-1'));
-      expect(tokenHolder.current, isNull);
+      expect(registrationTokens.current, isNull);
     });
 
     test('sends nothing without a held token', () async {
-      tokenHolder.clear();
+      registrationTokens.clear();
 
       final result = await register(params());
 
@@ -252,7 +252,7 @@ void main() {
       final result = await register(params());
 
       expect(_failure(result), isA<RegistrationTokenInvalidFailure>());
-      expect(tokenHolder.current, isNull);
+      expect(registrationTokens.current, isNull);
     });
 
     test('another refusal keeps the token for a retry', () async {
@@ -264,7 +264,7 @@ void main() {
 
       expect(_failure(result), isA<DisplayNameNotAllowedFailure>());
       expect(
-        withClock(Clock.fixed(_now), () => tokenHolder.current),
+        withClock(Clock.fixed(_now), () => registrationTokens.current),
         isNotNull,
       );
     });
@@ -273,7 +273,7 @@ void main() {
   group('analytics', () {
     late _MockAnalyticsProvider analytics;
     late MockRegistrationRepository repository;
-    late RegistrationTokenHolder tokenHolder;
+    late RegistrationTokenRepository registrationTokens;
 
     setUpAll(() {
       registerFallbackValue(const AnalyticsEvent(name: 'fallback'));
@@ -284,7 +284,7 @@ void main() {
       when(() => analytics.track(any())).thenAnswer((_) async {});
       Analytics.initialize([analytics]);
       repository = MockRegistrationRepository();
-      tokenHolder = InMemoryRegistrationTokenHolder()
+      registrationTokens = InMemoryRegistrationTokenRepository()
         ..hold(registrationToken(_now));
     });
 
@@ -299,7 +299,7 @@ void main() {
     Future<AnalyticsEvent> tracked() async {
       await withClock(
         Clock.fixed(_now),
-        () => RegisterUserUseCase(repository, tokenHolder)(params),
+        () => RegisterUserUseCase(repository, registrationTokens)(params),
       );
       await pumpEventQueue();
       return verify(() => analytics.track(captureAny())).captured.single

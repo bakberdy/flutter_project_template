@@ -5,6 +5,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared/shared.dart';
 
 /// The center alone.
 const String notificationCenterHostPath = '/notifications-host';
@@ -44,6 +45,10 @@ class _NotificationCenterHost extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: NotificationCenterView(
       userId: notificationCenterHostUserId,
+      pathForTarget: (target) =>
+          target.type == NotificationTarget.notificationSettings
+          ? ClientNotificationsPaths.settings
+          : null,
       banner: withPush ? const PushPromptBanner() : null,
     ),
   );

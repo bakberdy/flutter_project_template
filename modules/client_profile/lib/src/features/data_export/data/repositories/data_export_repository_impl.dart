@@ -1,4 +1,4 @@
-import 'package:client_profile/src/common/domain/data_export_id_store.dart';
+import 'package:client_profile/src/common/domain/repositories/data_export_id_repository.dart';
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_profile/src/features/data_export/domain/repositories/data_export_repository.dart';
@@ -11,7 +11,7 @@ class DataExportRepositoryImpl implements DataExportRepository {
   DataExportRepositoryImpl(this._remote, this._store);
 
   final DataExportRemoteDataSource _remote;
-  final DataExportIdStore _store;
+  final DataExportIdRepository _store;
 
   @override
   FutureEither<DataExport?> current() async {

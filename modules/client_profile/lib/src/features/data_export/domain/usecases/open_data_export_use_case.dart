@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:client_profile/src/common/domain/external_link_launcher.dart';
+import 'package:client_profile/src/common/domain/repositories/external_link_repository.dart';
 import 'package:client_profile/src/features/data_export/domain/analytics/data_export_events.dart';
 import 'package:client_profile/src/features/data_export/domain/repositories/data_export_repository.dart';
 import 'package:core/core.dart';
@@ -16,7 +16,7 @@ class OpenDataExportUseCase extends UseCase<Unit, String> {
   OpenDataExportUseCase(this._repository, this._launcher);
 
   final DataExportRepository _repository;
-  final ExternalLinkLauncher _launcher;
+  final ExternalLinkRepository _launcher;
 
   @override
   FutureEither<Unit> call(String params) async {

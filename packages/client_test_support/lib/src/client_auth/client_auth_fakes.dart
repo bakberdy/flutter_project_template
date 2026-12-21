@@ -5,13 +5,13 @@ import 'package:client_auth/src/common/data/datasources/app_config_remote_data_s
 import 'package:client_auth/src/common/data/datasources/auth_remote_data_source.dart';
 import 'package:client_auth/src/common/data/datasources/legal_document_text_remote_data_source.dart';
 import 'package:client_auth/src/common/data/datasources/phone_verification_remote_data_source.dart';
-import 'package:client_auth/src/features/app_update/domain/repositories/store_opener.dart';
+import 'package:client_auth/src/features/app_update/domain/repositories/app_store_repository.dart';
 import 'package:client_auth/src/features/registration/data/datasources/legal_documents_remote_data_source.dart';
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/providers/apple_identity_provider.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/domain/providers/google_identity_provider.dart';
+import 'package:client_test_support/src/client_auth/fake_app_store_repository.dart';
 import 'package:client_test_support/src/client_auth/fake_device_info_service.dart';
-import 'package:client_test_support/src/client_auth/fake_store_opener.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_accounts.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_app_config_data_source.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_apple_identity_provider.dart';
@@ -29,8 +29,8 @@ import 'package:client_test_support/src/testing/fake_aware_get_it_helper.dart';
 import 'package:core/core.dart' show DeviceInfoService;
 import 'package:get_it/get_it.dart';
 
+export 'package:client_test_support/src/client_auth/fake_app_store_repository.dart';
 export 'package:client_test_support/src/client_auth/fake_device_info_service.dart';
-export 'package:client_test_support/src/client_auth/fake_store_opener.dart';
 export 'package:client_test_support/src/client_auth/sample/sample_accounts.dart';
 export 'package:client_test_support/src/client_auth/sample/sample_app_config_data_source.dart';
 export 'package:client_test_support/src/client_auth/sample/sample_apple_identity_provider.dart';
@@ -54,7 +54,7 @@ export 'package:client_test_support/src/client_auth/sample_viewer_bridge.dart';
 ///
 /// - the device-side seams, since the plugins are not mocked:
 ///   `AppleIdentityProvider`, `GoogleIdentityProvider` (Apple is not offered
-///   until a test sets `available`), `StoreOpener` and the `DeviceInfoService`
+///   until a test sets `available`), `AppStoreRepository` and the `DeviceInfoService`
 ///   of the requests' device label.
 ///
 /// Called by `ClientFakeEnvironment.create` BEFORE the modules start.
@@ -104,7 +104,7 @@ Future<void> registerClientAuthFakes(GetIt sl) async {
   sl.registerSingleton<SampleGoogleIdentityProvider>(google);
   await registerFake<GoogleIdentityProvider>(sl, google);
 
-  final store = FakeStoreOpener();
-  sl.registerSingleton<FakeStoreOpener>(store);
-  await registerFake<StoreOpener>(sl, store);
+  final store = FakeAppStoreRepository();
+  sl.registerSingleton<FakeAppStoreRepository>(store);
+  await registerFake<AppStoreRepository>(sl, store);
 }

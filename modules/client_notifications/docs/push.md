@@ -1,21 +1,21 @@
 # Push
 
-Push goes through `PushGateway` (`lib/src/common/domain/gateways/push_gateway.dart`).
+Push goes through `PushRepository` (`lib/src/common/domain/repositories/push_repository.dart`).
 The module ships two implementations, and the build's services value
 (`Env.services`, the `SERVICES` define) picks one:
 
-| Build | Gateway | Push |
+| Build | Push repository | Push |
 | --- | --- | --- |
-| `SERVICES=gms` (iOS, Android with Google Play) | `FirebasePushGateway` | Firebase Cloud Messaging |
-| `SERVICES=no-gms` (Android without Google services) | `UnavailablePushGateway` | none |
+| `SERVICES=gms` (iOS, Android with Google Play) | `FirebasePushRepository` | Firebase Cloud Messaging |
+| `SERVICES=no-gms` (Android without Google services) | `UnavailablePushRepository` | none |
 
 Both are registered in the dependency injection with the injectable
 environment of their value (`@gmsServices`, `@noGmsServices` from `core`); the
 app builds it with `sl.init(environment: Env.services.name)`. The notification
 center works in either build.
 
-`FirebasePushGateway` works on iOS and Android only. Anywhere else, and while
-the Firebase project is not configured, it answers as `UnavailablePushGateway`
+`FirebasePushRepository` works on iOS and Android only. Anywhere else, and while
+the Firebase project is not configured, it answers as `UnavailablePushRepository`
 does: the permission cannot be read or asked (a silent
 `PushUnavailableFailure`, so the app shows nothing about push), there is no
 token and no push arrives.
@@ -44,8 +44,10 @@ token and no push arrives.
 5. **Implement `PushTokenDataSource`** against the backend and register it in
    the app (see `docs/connect-your-backend.md`). It receives the token, the
    platform, the interface language and the permission answer.
-6. **Resolve targets.** Register a `NotificationTargetResolver` that returns
-   the path of each screen a push or a notification may open.
+6. **Resolve targets.** Add the targets of your screens to
+   `pathForNotificationTarget` in the app (`apps/client_app/lib/src/shell/`),
+   which the notification center and `PushHost` call to get the path of each
+   screen a push or a notification may open.
 7. **Check it on devices:** first launch asks for the permission after the
    explanation, a denied answer shows the banner with a link to the system
    settings, a tap on a push opens its target, and sign-out removes the token.
@@ -68,9 +70,9 @@ background isolate; handle data-only messages there.
 ## Another provider
 
 A store of devices without Google services has its own push SDK. Implement
-`PushGateway` on it in `lib/src/common/data/gateways/`, as
-`FirebasePushGateway` does: map the platform answers to `PushPermission`,
+`PushRepository` on it in `lib/src/common/data/repositories/`, as
+`FirebasePushRepository` does: map the platform answers to `PushPermission`,
 return errors as failures and never let a stream error. Register it with the
-`no-gms` environment in place of `UnavailablePushGateway`, and keep its native
+`no-gms` environment in place of `UnavailablePushRepository`, and keep its native
 libraries out of the `gms` build the way `apps/client_app/android/app/build.gradle.kts`
 keeps Google's out of the `nogms` build.

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:client_profile/src/features/current_user/data/storage/in_memory_current_user_holder.dart';
+import 'package:client_profile/src/features/current_user/data/repositories/in_memory_current_user_repository.dart';
 import 'package:client_profile/src/features/current_user/domain/entities/current_user_state.dart';
 import 'package:client_profile/src/features/current_user/domain/usecases/clear_current_user_use_case.dart';
 import 'package:client_profile/src/features/current_user/domain/usecases/get_current_user_use_case.dart';
@@ -13,7 +13,7 @@ import 'package:shared/shared.dart';
 
 void main() {
   late _MockGetCurrentUser getCurrentUser;
-  late InMemoryCurrentUserHolder holder;
+  late InMemoryCurrentUserRepository holder;
   late RefreshCurrentUserUseCase refresh;
   late List<Completer<Either<Failure, User?>>> loads;
 
@@ -21,7 +21,7 @@ void main() {
 
   setUp(() {
     getCurrentUser = _MockGetCurrentUser();
-    holder = InMemoryCurrentUserHolder();
+    holder = InMemoryCurrentUserRepository();
     refresh = RefreshCurrentUserUseCase(getCurrentUser, holder);
     loads = [];
     when(() => getCurrentUser(any())).thenAnswer((_) {
@@ -91,7 +91,7 @@ void main() {
 
   test('refreshed returns null once the holder is disposed', () async {
     final answer = refresh.refreshed();
-    await holder.dispose();
+    holder.dispose();
     loads.single.complete(Right(_user));
 
     expect(await answer, isNull);

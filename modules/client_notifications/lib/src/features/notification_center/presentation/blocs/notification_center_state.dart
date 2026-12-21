@@ -40,7 +40,7 @@ class NotificationCenterState extends Equatable {
   final Failure? markAllFailure;
 
   /// The screen a tap opens, once.
-  final String? opening;
+  final NotificationTarget? opening;
 
   NotificationCenterState copyWith({
     StateStatus? status,
@@ -52,7 +52,7 @@ class NotificationCenterState extends Equatable {
     ButtonStatus? markAllButton,
     Failure? markAllFailure,
     bool clearMarkAllFailure = false,
-    String? opening,
+    NotificationTarget? opening,
     bool clearOpening = false,
   }) => NotificationCenterState(
     status: status ?? this.status,

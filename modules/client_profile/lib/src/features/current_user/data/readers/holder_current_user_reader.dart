@@ -1,17 +1,17 @@
-import 'package:client_profile/src/features/current_user/domain/contracts/current_user_holder.dart';
+import 'package:client_profile/src/features/current_user/domain/repositories/current_user_repository.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-/// Reads the signed-in user's id and name from the [CurrentUserHolder].
+/// Reads the signed-in user's id and name from the [CurrentUserRepository].
 @LazySingleton(as: CurrentUserReader)
 class HolderCurrentUserReader implements CurrentUserReader {
-  const HolderCurrentUserReader(this._holder);
+  const HolderCurrentUserReader(this._users);
 
-  final CurrentUserHolder _holder;
-
-  @override
-  String? get userId => _holder.state.user?.id;
+  final CurrentUserRepository _users;
 
   @override
-  String? get displayName => _holder.state.user?.displayName;
+  String? get userId => _users.state.user?.id;
+
+  @override
+  String? get displayName => _users.state.user?.displayName;
 }

@@ -1,5 +1,6 @@
 import 'package:client_auth/src/common/domain/entities/apple_credential.dart';
 import 'package:client_auth/src/common/domain/entities/identity_provider.dart';
+import 'package:client_auth/src/common/domain/entities/registration_token.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
 import 'package:client_auth/src/common/domain/failures/account_deletion_pending_failure.dart';
 import 'package:client_auth/src/common/domain/failures/provider_sign_in_failure.dart';
@@ -131,7 +132,7 @@ void main() {
     await tap(tester, DsGoogleButton);
 
     expect(harness.openedPaths, [ClientAuthPaths.signUp]);
-    expect(harness.tokenHolder.current, token);
+    expect(harness.registrationTokens.current, token);
     expect(harness.navigation.sent.firstOrNull, isNull);
 
     // Back from the registration the buttons work again.

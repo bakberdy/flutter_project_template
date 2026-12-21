@@ -32,7 +32,10 @@ Analyzer lints backed by the workspace `architecture.yaml`.
 - `either_contracts` requires every abstract member of a domain contract (files
   in `domain/{repositories,gateways,services,providers}`, directly in `domain/`,
   or in `lib/src/repositories`) to return `FutureEither`, `Either` or
-  `StreamEither`.
+  `StreamEither`. A contract with no asynchronous member (no `Future` or
+  `FutureEither`) is an in-memory repository: it does no I/O and cannot fail,
+  so it keeps plain return types (getters, a `Stream` of values, a `void`
+  write). One asynchronous member brings the rule back for the whole contract.
 
 ## Rules that are off
 

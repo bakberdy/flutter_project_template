@@ -4,7 +4,7 @@ import 'package:client_auth/src/common/domain/entities/app_version_gate.dart';
 import 'package:client_auth/src/features/app_update/domain/analytics/app_update_events.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/app_update.dart';
 import 'package:client_auth/src/features/app_update/domain/repositories/app_config_repository.dart';
-import 'package:client_auth/src/features/app_update/domain/repositories/app_update_dismissal_store.dart';
+import 'package:client_auth/src/features/app_update/domain/repositories/app_update_dismissal_repository.dart';
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -30,7 +30,7 @@ class LoadAppUpdateUseCase extends UseCase<AppUpdate, NoParams> {
   static const failureBackoff = Duration(minutes: 1);
 
   final AppConfigRepository _config;
-  final AppUpdateDismissalStore _dismissal;
+  final AppUpdateDismissalRepository _dismissal;
 
   AppVersionGate? _gate;
   DateTime? _fetchedAt;

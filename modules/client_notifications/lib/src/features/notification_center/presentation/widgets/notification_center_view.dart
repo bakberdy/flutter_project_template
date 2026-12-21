@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/common/domain/push_received_signal.dart';
 import 'package:client_notifications/src/common/presentation/extensions/client_notifications_context_x.dart';
 import 'package:client_notifications/src/common/presentation/helpers/notification_kind_label.dart';
@@ -21,9 +22,18 @@ import 'package:shared/shared.dart';
 /// the center is open reloads it, and so does a new interface language: the
 /// data source writes the texts.
 class NotificationCenterView extends StatelessWidget {
-  const NotificationCenterView({required this.userId, this.banner, super.key});
+  const NotificationCenterView({
+    required this.userId,
+    required this.pathForTarget,
+    this.banner,
+    super.key,
+  });
 
   final String userId;
+
+  /// The path of the screen a notification target opens; null when the target
+  /// leads nowhere. The app knows its screens, the module does not.
+  final String? Function(NotificationTarget target) pathForTarget;
   final Widget? banner;
 
   @override
@@ -47,7 +57,12 @@ class NotificationCenterView extends StatelessWidget {
               silent: true,
             ),
           ),
-          child: _ReloadOnPush(child: _CenterBody(banner: banner)),
+          child: _ReloadOnPush(
+            child: _CenterBody(
+              pathForTarget: pathForTarget,
+              banner: banner,
+            ),
+          ),
         ),
       ),
     );
@@ -93,8 +108,9 @@ class _ReloadOnPushState extends State<_ReloadOnPush> {
 }
 
 class _CenterBody extends StatelessWidget {
-  const _CenterBody({this.banner});
+  const _CenterBody({required this.pathForTarget, this.banner});
 
+  final String? Function(NotificationTarget target) pathForTarget;
   final Widget? banner;
 
   @override
@@ -114,9 +130,10 @@ class _CenterBody extends StatelessWidget {
               const NotificationMarkAllNoticeShown(),
             );
           }
-          final path = state.opening;
-          if (path == null) return;
-          unawaited(context.router.pushPath(path));
+          final target = state.opening;
+          if (target == null) return;
+          final path = pathForTarget(target);
+          if (path != null) unawaited(context.router.pushPath(path));
           context.read<NotificationCenterBloc>().add(
             const NotificationOpenHandled(),
           );

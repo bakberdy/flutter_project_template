@@ -4,6 +4,7 @@ import 'package:client_app/di/session_module.dart';
 import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
+import 'package:client_notifications/client_notifications.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -161,8 +162,15 @@ class _SessionScopeState extends State<SessionScope> {
       _requestedTab.value = null;
       await sl<ClearPendingIntentUseCase>()(const NoParams());
     } finally {
-      unawaited(sl<LogOutUseCase>()(const NoParams()));
+      unawaited(sl<LogOutUseCase>()((beforeSignOut: _removePushToken)));
     }
+  }
+
+  /// The device's push token goes while the session is still valid; without
+  /// push in the container there is nothing to remove.
+  Future<void> _removePushToken() async {
+    if (!sl.isRegistered<UnregisterPushTokenUseCase>()) return;
+    await sl<UnregisterPushTokenUseCase>()(const NoParams());
   }
 
   /// The deletion flow closes and the session handles the request.
