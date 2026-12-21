@@ -14,7 +14,8 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockRepo extends Mock implements MaintenanceRepository {}
 
-class _MockStore extends Mock implements MaintenanceDismissalRepository {}
+class _MockDismissalRepository extends Mock
+    implements MaintenanceDismissalRepository {}
 
 class _MockAnalyticsProvider extends Mock implements AnalyticsProvider {}
 
@@ -53,12 +54,12 @@ void main() {
 
   group('LoadMaintenanceUseCase', () {
     late _MockRepo repo;
-    late _MockStore store;
+    late _MockDismissalRepository store;
     late LoadMaintenanceUseCase useCase;
 
     setUp(() {
       repo = _MockRepo();
-      store = _MockStore();
+      store = _MockDismissalRepository();
       when(store.read).thenAnswer((_) async => const Right(null));
       useCase = LoadMaintenanceUseCase(repo, store);
     });
@@ -165,11 +166,11 @@ void main() {
   });
 
   group('DismissMaintenanceBannerUseCase', () {
-    late _MockStore store;
+    late _MockDismissalRepository store;
     late DismissMaintenanceBannerUseCase useCase;
 
     setUp(() {
-      store = _MockStore();
+      store = _MockDismissalRepository();
       useCase = DismissMaintenanceBannerUseCase(store);
     });
 

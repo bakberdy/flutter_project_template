@@ -27,12 +27,12 @@ Analyzer lints backed by the workspace `architecture.yaml`.
 - `avoid_force_unwrap` prevents postfix null assertions (`value!`) so nullable
   values must be handled explicitly.
 - `no_try_in_use_cases` reports `try` in files under `domain/usecases/`.
-  Repository contracts return `Either` and never throw; their implementations
+  Repository interfaces return `Either` and never throw; their implementations
   catch, and a use case writes a business fallback with `fold` or `getOrElse`.
-- `either_contracts` requires every abstract member of a domain contract (files
-  in `domain/{repositories,gateways,services,providers}`, directly in `domain/`,
-  or in `lib/src/repositories`) to return `FutureEither`, `Either` or
-  `StreamEither`. A contract with no asynchronous member (no `Future` or
+- `either_contracts` requires every abstract member of a domain repository
+  interface (files in `domain/{repositories,gateways,services,providers}`,
+  directly in `domain/`, or in `lib/src/repositories`) to return `FutureEither`, `Either` or
+  `StreamEither`. An interface with no asynchronous member (no `Future` or
   `FutureEither`) is an in-memory repository: it does no I/O and cannot fail,
   so it keeps plain return types (getters, a `Stream` of values, a `void`
   write). One asynchronous member brings the rule back for the members that

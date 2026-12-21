@@ -791,6 +791,29 @@ cases of the table, and each finding was settled by the rule above:
 - [ ] The app's session tests pass with the same expectations as before,
       except those of a cold start, which expect the saved user.
 
+### Acceptance result
+
+Checked on the branch of WP9 and WP10 with Flutter 3.50.0.
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| S1 to S15 are written into `AGENTS.md` | Met, by reading | The rules S1 to S6 and S13 to S15 are in "Apps", "Features inside a module", "Feature architecture" (use cases, Blocs, data sources, DI) and "Navigation"; S7 to S12 are placement decisions and appear as their outcome (the user repository cache, no service in the vocabulary, `UserBloc` and `SessionBloc` in the list of app-level Blocs). Not covered by a command. |
+| No Bloc is provided above several screens except S13 and S15 | Met | `dart run tool/validation/check_bloc_providers.dart --strict` prints "Every Bloc is provided where a Bloc may be." Its allowed list is exactly `NavigationBloc`, `UserBloc`, `SessionBloc`, `ThemeBloc`, `LocaleBloc`, `MaintenanceBloc`, `AppUpdateBloc`. WP10 closed one gap: `BlocProvider.value` in a scope or the app is now held to the same list when the call names the Bloc (sheets may still hand on their screen's Bloc). `dart test test/tool/validation/check_bloc_providers_test.dart`: 8 tests pass. |
+| `dart analyze`, `make check`, every package's tests and `dart test test/tool` pass | Met | `dart analyze`: no errors or warnings; the remaining infos are formatting and style hints that were there before (line length, directive order, `check_brand.dart`). `make DART=dart FLUTTER=flutter check`: every validator passes. `./tool/scripts/run_all_tests.sh`: "All test suites passed." `dart test test/tool`: 181 passed, 1 skipped. |
+| No folder under `lib/` named `contracts`, `coordinators`, `gateways`, `storage`, `readers` or `services`, and no class suffix the goal rules out | Met for apps and modules | `check_vocabulary.dart --strict` passes inside `make check`. `modules/core` (`lib/storage`, `lib/api/storage`, `lib/shared/services`) and `modules/design_system` are skipped by the validator because their internals are out of scope. |
+| `apps/client_app` registers its objects through injectable only | Met | `grep` for `registerSingleton`, `registerFactory`, `registerLazy` and `registerSessionObjects` in `apps/client_app/lib` finds only `di/connect_backend_example.dart`, the documented example that a backend author copies (`docs/connect-your-backend.md`); nothing in the app calls it. The app's own objects come from `@module` classes (`app_di.dart`, `app_session_module.dart`). |
+| `ClientAppRouteGuard` takes closures and values only | Met | Its constructor takes `isSignedIn`, `isPhoneVerified`, `saveIntent`, `accountStatus`, `sessionEnded` and `nextFrame`, all closures. |
+| Every feature of `shared` declares `[]` in `architecture.yaml` | Met | The nine features of `shared` (`app_info` to `preferences`) all declare `[]`; `test/tool/validation/architecture_features_test.dart` passes. |
+| No Bloc, use case, repository or data source takes another of its kind | Met | The S6 lints run inside `dart analyze` and report nothing; the package tests pass. |
+| No file under `apps/client_app/lib/src/` needs only one module | Met | Every file imports either no feature module, or several, or the app's own router (`root_navigation_screen.dart` and `client_root_route_resolver.dart` choose between routes of the whole app, which is app-level). |
+| The app's session tests pass with the same expectations as before, except the cold start | Met | `apps/client_app` tests pass in `run_all_tests.sh`. |
+
+WP9 changes: the stale data source path in `README.md` and
+`docs/connect-your-backend.md` (it moved to `common/data/datasources/`), the
+missing example test in `packages/client_test_support/README.md`, "contract"
+for a repository or data source interface in the lint and test-support
+READMEs, and two test mocks named `_MockStore`.
+
 ## Out of scope
 
 - New behaviour: every session, sign-in and pending-intent flow works as it
