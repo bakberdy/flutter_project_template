@@ -249,6 +249,10 @@ this section applies to the features of `shared` too.
   use a `Stream` instead of a `ValueListenable` or `ChangeNotifier`), data
   nor presentation.
 - Presentation imports domain, never data.
+- No component depends on another of its own kind: a Bloc never takes a Bloc,
+  a use case never takes a use case, a repository never takes a repository
+  and a data source never takes a data source. Logic that two of them share
+  moves into the layer below.
 
 ### Use cases
 
