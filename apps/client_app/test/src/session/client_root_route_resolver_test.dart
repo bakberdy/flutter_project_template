@@ -48,6 +48,18 @@ void main() {
     );
   });
 
+  test('a user saved on the device opens the shell before the load ends', () {
+    for (final status in [
+      const StateStatus.initial(),
+      const StateStatus.loading(),
+      const StateStatus.error(UnknownFailure(source: 't')),
+    ]) {
+      expect(_names(CurrentUserState(user: _user(), status: status)), [
+        MainNavigationRoute.name,
+      ]);
+    }
+  });
+
   test('opens the shell for a guest', () {
     expect(_names(const CurrentUserState(status: StateStatus.success())), [
       MainNavigationRoute.name,

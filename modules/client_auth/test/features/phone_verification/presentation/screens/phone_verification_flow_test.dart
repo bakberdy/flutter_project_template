@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:client_auth/client_auth.dart';
 import 'package:client_auth/src/common/domain/entities/linked_account.dart';
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';
 import 'package:client_auth/src/common/domain/entities/phone_verification_outcome.dart';
@@ -86,7 +85,7 @@ void main() {
   bool refreshedUser(PhoneVerificationHarness harness) =>
       harness.navigation.sent.firstOrNull is RefreshUserCommand;
 
-  testWidgets('a verified account passes the gate with no UI', (
+  testWidgets('a verified account passes with no UI', (
     tester,
   ) async {
     harness.user = User(
@@ -103,7 +102,7 @@ void main() {
     verifyZeroInteractions(harness.repository);
   });
 
-  testWidgets('a signed-out person is refused by the gate without UI', (
+  testWidgets('a signed-out person is refused without UI', (
     tester,
   ) async {
     harness.user = null;
@@ -120,7 +119,7 @@ void main() {
     answerVerify(const Right(PhoneVerified()));
     await harness.pump(tester);
 
-    final result = harness.gate.ensureVerified();
+    final result = harness.requestVerification();
     await tester.pumpAndSettle();
     expect(find.byType(PhoneVerificationPhoneScreen), findsOneWidget);
 
@@ -154,7 +153,7 @@ void main() {
       const Left(OtpCodeInvalidFailure(attemptsLeft: 2, source: 'test')),
     );
     await harness.pump(tester);
-    final result = harness.gate.ensureVerified();
+    final result = harness.requestVerification();
     await tester.pumpAndSettle();
     await enterNumber(tester);
 
@@ -163,7 +162,7 @@ void main() {
     expect(find.text('Wrong code. 2 attempts left.'), findsOneWidget);
     expect(find.byType(PhoneVerificationCodeScreen), findsOneWidget);
 
-    // Backing out of the flow answers the gate with false.
+    // Backing out of the flow answers false.
     await tapBack(tester);
     await tester.pumpAndSettle();
     await tapBack(tester);
@@ -174,7 +173,7 @@ void main() {
 
   testWidgets('backing out of the phone step answers false', (tester) async {
     await harness.pump(tester);
-    final result = harness.gate.ensureVerified();
+    final result = harness.requestVerification();
     await tester.pumpAndSettle();
 
     await tapBack(tester);
@@ -189,7 +188,7 @@ void main() {
       (_) async => const Left(PhoneAlreadyVerifiedFailure(source: 'test')),
     );
     await harness.pump(tester);
-    final result = harness.gate.ensureVerified();
+    final result = harness.requestVerification();
     await tester.pumpAndSettle();
 
     await enterNumber(tester);
@@ -198,37 +197,13 @@ void main() {
     expect(refreshedUser(harness), isTrue);
   });
 
-  testWidgets('a gate whose push throws answers false and stays usable', (
+  testWidgets('a flow the router cannot open answers false and stays usable', (
     tester,
   ) async {
-    var throwing = true;
-    final opened = <String>[];
-    final gate = ClientPhoneVerificationGate(
-      currentUser: () async => unverifiedUser,
-      openPath: (path) async {
-        opened.add(path);
-        if (throwing) throw StateError('no router');
-        return true;
-      },
-    );
+    await harness.pump(tester, withFlow: false);
 
-    expect(await gate.ensureVerified(), isFalse);
-    throwing = false;
-
-    expect(await gate.ensureVerified(), isTrue);
-    expect(opened, [
-      ClientAuthPaths.phoneVerification,
-      ClientAuthPaths.phoneVerification,
-    ]);
-  });
-
-  testWidgets('a closed flow (null result) answers false', (tester) async {
-    final gate = ClientPhoneVerificationGate(
-      currentUser: () async => unverifiedUser,
-      openPath: (_) async => null,
-    );
-
-    expect(await gate.ensureVerified(), isFalse);
+    expect(await harness.ensureVerified(tester), isFalse);
+    expect(await harness.ensureVerified(tester), isFalse);
   });
 
   testWidgets('PHONE_ALREADY_VERIFIED on the code step is verified', (
@@ -237,7 +212,7 @@ void main() {
     answerRequest();
     answerVerify(const Left(PhoneAlreadyVerifiedFailure(source: 'test')));
     await harness.pump(tester);
-    final result = harness.gate.ensureVerified();
+    final result = harness.requestVerification();
     await tester.pumpAndSettle();
 
     await enterNumber(tester);
@@ -249,8 +224,8 @@ void main() {
 
   testWidgets('calls while the flow is open share one flow', (tester) async {
     await harness.pump(tester);
-    final first = harness.gate.ensureVerified();
-    final second = harness.gate.ensureVerified();
+    final first = harness.requestVerification();
+    final second = harness.requestVerification();
     await tester.pumpAndSettle();
 
     expect(find.byType(PhoneVerificationPhoneScreen), findsOneWidget);
@@ -266,7 +241,7 @@ void main() {
       answerRequest();
       answerVerify(Right(link));
       await harness.pump(tester);
-      final result = harness.gate.ensureVerified();
+      final result = harness.requestVerification();
       await tester.pumpAndSettle();
       await enterNumber(tester);
       await enterCode(tester, '000000');
@@ -387,7 +362,7 @@ void main() {
       'PhoneVerificationPhoneScreen meets the accessibility guidelines',
       (tester) async {
         await harness.pump(tester);
-        unawaited(harness.gate.ensureVerified());
+        unawaited(harness.requestVerification());
         await tester.pumpAndSettle();
 
         await expectAccessibilityGuidelines(tester);
@@ -400,7 +375,7 @@ void main() {
         tester.platformDispatcher.textScaleFactorTestValue = 2;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         await harness.pump(tester);
-        unawaited(harness.gate.ensureVerified());
+        unawaited(harness.requestVerification());
         await tester.pumpAndSettle();
 
         tester.view.physicalSize = Size(360, tester.view.physicalSize.height);
@@ -415,7 +390,7 @@ void main() {
       (tester) async {
         answerRequest();
         await harness.pump(tester);
-        unawaited(harness.gate.ensureVerified());
+        unawaited(harness.requestVerification());
         await tester.pumpAndSettle();
         await enterNumber(tester);
 
@@ -430,7 +405,7 @@ void main() {
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         answerRequest();
         await harness.pump(tester);
-        unawaited(harness.gate.ensureVerified());
+        unawaited(harness.requestVerification());
         await tester.pumpAndSettle();
         await enterNumber(tester);
 
@@ -447,7 +422,7 @@ void main() {
         answerRequest();
         answerVerify(Right(link));
         await harness.pump(tester);
-        unawaited(harness.gate.ensureVerified());
+        unawaited(harness.requestVerification());
         await tester.pumpAndSettle();
         await enterNumber(tester);
         await enterCode(tester, '000000');
@@ -465,7 +440,7 @@ void main() {
         answerRequest();
         answerVerify(Right(link));
         await harness.pump(tester);
-        unawaited(harness.gate.ensureVerified());
+        unawaited(harness.requestVerification());
         await tester.pumpAndSettle();
         await enterNumber(tester);
         await enterCode(tester, '000000');

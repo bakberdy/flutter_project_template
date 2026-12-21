@@ -45,6 +45,7 @@ modules:
     features:
       app_info: []
       auth: []
+      current_user: []
       guest_access: []
       main_navigation: []
       navigation: []
@@ -110,16 +111,15 @@ modules:
         - shared
         - brand
     features:
-      account_status: [current_user, support_contact]
-      current_user: []
+      account_status: [support_contact]
       data_export: []
       delete_account: []
-      log_out: [current_user]
+      log_out: []
       own_profile: [profile_photos]
       profile_editor: []
       profile_photos: []
-      profile_tab: [current_user, own_profile]
-      session: [current_user]
+      profile_tab: [own_profile]
+      session: []
       sessions: []
       support_contact: []
 

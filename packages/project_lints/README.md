@@ -35,7 +35,10 @@ Analyzer lints backed by the workspace `architecture.yaml`.
   `StreamEither`. A contract with no asynchronous member (no `Future` or
   `FutureEither`) is an in-memory repository: it does no I/O and cannot fail,
   so it keeps plain return types (getters, a `Stream` of values, a `void`
-  write). One asynchronous member brings the rule back for the whole contract.
+  write). One asynchronous member brings the rule back for the members that
+  are neither a getter nor a `void` method: those read and write the state the
+  repository holds in memory, so a repository with I/O can keep its cache
+  members plain.
 
 ## Rules that are off
 

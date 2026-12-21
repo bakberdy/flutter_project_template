@@ -14,6 +14,7 @@ dependencies:
 
   auto_route: ^11.1.0
   bloc: ^9.2.1
+  bloc_concurrency: ^0.3.0
   brand:
     path: ../../config/brand
   cached_network_image: ^4.0.7

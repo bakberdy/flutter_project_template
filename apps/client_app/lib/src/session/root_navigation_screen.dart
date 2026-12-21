@@ -17,14 +17,14 @@ class RootNavigationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      BlocListener<CurrentUserBloc, CurrentUserState>(
+      BlocListener<UserBloc, CurrentUserState>(
         listenWhen: (previous, current) =>
             previous.user == null && current.user != null,
         // A user who signed in leaves the deletion notice behind.
         listener: (context, state) => context.router.root.removeWhere(
           (route) => route.name == DeletionNoticeRoute.name,
         ),
-        child: BlocBuilder<CurrentUserBloc, CurrentUserState>(
+        child: BlocBuilder<UserBloc, CurrentUserState>(
           builder: (context, state) {
             final failure = state.lastFailure;
             return Stack(
@@ -76,8 +76,8 @@ class _SessionLoadFailure extends StatelessWidget {
       description: failure.messageTextOrDefault(context),
       primaryActionLabel: context.l10n.retry,
       primaryActionLoading: retrying,
-      onPrimaryAction: () => context.read<CurrentUserBloc>().add(
-        const CurrentUserEvent.refreshRequested(),
+      onPrimaryAction: () => context.read<UserBloc>().add(
+        const UserEvent.refreshRequested(),
       ),
     );
   }

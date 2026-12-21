@@ -533,6 +533,68 @@ has no parameter of a class type with behaviour.
 
 **Done when:** `shared/features/auth/domain/contracts/` is gone.
 
+**As built.**
+
+- **`current_user` is a `shared` feature** (`features/current_user/`, listed
+  in `architecture.yaml` as `current_user: []`): `UserRepository` and its
+  implementation, `UserRemoteDataSource` with `AccountModel` (renamed from
+  `UserProfileRemoteDataSource`; it still carries `logOut`), `UserLocalDataSource`,
+  `CurrentUserState`, the use cases (`Get`, `Refresh`, `Watch`,
+  `ClearCurrentUser`, moved unchanged apart from the repository type) and
+  `UserBloc` (events `started`, `refreshRequested`). `sharedRemoteDataSources`
+  holds `UserRemoteDataSource`; the app adds it to `appRemoteDataSources`,
+  `SampleUserRemoteDataSource` in `client_test_support` answers it and
+  `docs/connect-your-backend.md` mentions it. `shared` now builds `freezed`
+  entities (its `build.yaml` generates them) and depends on `bloc_concurrency`.
+- **One repository, with a lint refinement.** `UserRepository` holds the cache
+  (`state`, `changes`, `isClosed`, `hold`, `dispose`) and does I/O
+  (`hasSession`, `getCurrentUser`, `logOut`, `forgetSavedUser`, all `Either`).
+  `either_contracts` exempts getters and `void` methods of any contract (the
+  in-memory members), so a repository with I/O keeps a plain cache; every
+  other member still returns `Either`. `AGENTS.md`, the lint README and the
+  rule's test say so.
+- **The saved user.** `UserLocalDataSource` stores it in `SecureStorage`
+  (personal data) under `current_user`, as `AccountModel` JSON; an unreadable
+  value is removed and reads as none. `UserRepositoryImpl.create` is a
+  pre-resolved factory: the container reads the saved user once, before the
+  first route, and a storage failure counts as no saved user. Written by
+  `getCurrentUser` after the answer (a failed save is ignored). Emptied by
+  `logOut`, by `GetCurrentUserUseCase` when there is no session, and by
+  `RequestAccountDeletionUseCase`. The restriction details are not saved:
+  the use cases add the held ones at the next load. The restored state has the
+  user and an initial status, so `clientRoutesForUserState` opens the shell at
+  once (a test pins it).
+- **Behaviour change at a cold start** as described above: a signed-in person
+  sees the shell with the saved user while the load runs; a failed load keeps
+  that user (and `lastFailure`) instead of the splash with a retry.
+- **`CurrentUserReader` and `CurrentViewerScope` are gone**, and with
+  `CurrentViewerScope` the unused `ViewerChangeListener` that only read it.
+  `settings_screen.dart` reads `UserBloc`. `SessionScope` creates the one
+  `UserBloc` and no other widget does: `SignedInSwitch` moved to
+  `client_profile` `profile_tab` and reads it from the context, and the test
+  router of `client_test_support` provides it the same way.
+- **Phone verification.** `PhoneVerificationGate` and
+  `ClientPhoneVerificationGate` are gone; nothing outside tests called them.
+  `client_auth` `phone_verification` gets `CheckPhoneVerifiedUseCase`
+  (`PhoneVerificationCheck`: verified, signedOut, flowRequired, declined; it
+  waits at most 5 s for a running load), `PhoneVerificationRequirementBloc`
+  (a request checks, the closed flow reloads the user through the shared
+  `RefreshCurrentUserUseCase`, a second request while the flow is open is
+  ignored) and the self-contained widget `RequirePhoneVerification`
+  (`builder(context, verify)`, `onVerified`, optional `onNotVerified`), which
+  opens `ClientAuthPaths.phoneVerification` on the root router. The flow tests
+  run through a host page with that widget; `client_test_support` lost the
+  gate, its prompts and the `CurrentUserReader` provider.
+- **`HolderCurrentUserReader` and the `readers` folder** went with the
+  reader; `shared/features/auth/domain/` no longer exists.
+- **Vocabulary check.** `check_vocabulary.dart` now reports one finding, the
+  `services` folder of `shared` `navigation/domain/` (`NavigationController`,
+  replaced by `NavigationBloc`, S14). `make check` keeps it report-only until
+  that package lands; then add `--strict`. `AppVersionGate` is not flagged
+  and stays.
+- **Not changed:** no golden image. `LogOutUseCase`, `RefreshCurrentUserUseCase`
+  and `ClearCurrentUserUseCase` still take use cases or each other (WP8).
+
 ### WP7: Tab screens and small widgets leave the app
 
 | File | Goes to |

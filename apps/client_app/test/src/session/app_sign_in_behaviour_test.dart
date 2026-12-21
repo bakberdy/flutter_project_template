@@ -478,7 +478,7 @@ void main() {
       await app.open(ClientNotificationsPaths.settings);
       _expectSignInShown(app);
       FakeCallControl.instance.failNextOffline(
-        SampleUserProfileRemoteDataSource.getCurrentUserOp,
+        SampleUserRemoteDataSource.getCurrentUserOp,
       );
 
       await signInThroughTheApp(tester);
@@ -500,7 +500,7 @@ void main() {
       final l10n = await _l10n();
       final app = await _askFromTab(tester, l10n.mainNavigationNotifications);
       FakeCallControl.instance.failNextOffline(
-        SampleUserProfileRemoteDataSource.getCurrentUserOp,
+        SampleUserRemoteDataSource.getCurrentUserOp,
       );
 
       await signInThroughTheApp(tester);

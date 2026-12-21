@@ -56,7 +56,8 @@ you have your own data sources.
 ## What is left
 
 `appRemoteDataSources` in `apps/client_app/lib/di/di.dart` lists every data
-source interface of `core` and the modules. For each: write the implementation
+source interface of `core`, `shared` (`sharedRemoteDataSources`: the current
+user) and the modules. For each: write the implementation
 (the interface documents what to send, return and throw), register it, and add
 a test like the one above. At start `ensureRemoteDataSourcesRegistered` throws
 `MissingRemoteDataSourceError`, naming every interface that has no

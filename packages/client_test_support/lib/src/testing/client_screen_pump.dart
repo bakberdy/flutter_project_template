@@ -66,12 +66,8 @@ const List<LocalizationsDelegate<Object?>> clientTestLocalizationsDelegates = [
 /// - the real current user (loaded: the viewer of the `ClientFakeEnvironment`
 ///   as the app sees it), `LocaleBloc`, `ThemeBloc` and a recording
 ///   `NavigationController`;
-/// - `CurrentUserReader` and
-///   `MainTabReselection`; a guest wall saves its pending intent in the real
-///   repository, read back with `ClientTestRouter.pendingIntent`;
-/// - the real `PhoneVerificationGate` over the fakes: it reads the viewer's
-///   phone and asks the shell (recorded) when a prompt is due; the answer is
-///   set on the returned [ClientTestRouter].
+/// - `MainTabReselection`; a guest wall saves its pending intent in the real
+///   repository, read back with `ClientTestRouter.pendingIntent`.
 ///
 /// The screen creates its real blocs from the container: start a
 /// `ClientFakeEnvironment` first. The returned [ClientTestRouter] records
@@ -118,25 +114,17 @@ Future<ClientTestRouter> pumpClientRoutes(
   );
   addTearDown(shell.dispose);
   addTearDown(shell.tabReselection.dispose);
-  _wireGates(shell);
   final routeEntryTransitions = RouteEntryTransitions();
 
   final app = MultiRepositoryProvider(
     providers: [
       RepositoryProvider<NavigationController>.value(value: navigation),
-      RepositoryProvider<CurrentUserReader>.value(
-        value: sl<CurrentUserReader>(),
-      ),
-      RepositoryProvider<PhoneVerificationGate>.value(
-        value: shell.phoneVerificationGate,
-      ),
     ],
     child: MultiBlocProvider(
       providers: [
         // Closed with the tree, as in the app.
         BlocProvider(
-          create: (_) =>
-              sl<CurrentUserBloc>()..add(const CurrentUserEvent.started()),
+          create: (_) => sl<UserBloc>()..add(const UserEvent.started()),
         ),
         BlocProvider.value(value: localeBloc),
         BlocProvider.value(value: themeBloc),
@@ -169,22 +157,4 @@ Future<ClientTestRouter> pumpClientRoutes(
   await settleClient(tester);
   shell.recording = true;
   return shell;
-}
-
-void _wireGates(ClientTestRouter shell) {
-  final session = shell.viewerSession;
-  shell.phoneVerificationGate = ClientPhoneVerificationGate(
-    currentUser: shell.refreshUser.settled,
-    openPath: (path) async {
-      shell
-        ..phoneVerificationPrompts += 1
-        ..pushedPaths.add(path);
-      final answer = shell.phoneVerificationAnswer;
-      if (answer ?? false) {
-        session.viewer = session.viewer.copyWith(phoneVerified: true);
-        await shell.refreshUser.settled(refresh: true);
-      }
-      return answer;
-    },
-  );
 }

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/loading_button_expectations.dart';
 import 'package:client_test_support/src/testing/recording_navigation_controller.dart';
@@ -167,16 +166,6 @@ class ClientTestRouter {
 
   /// Whether the registration wall or sign-in was requested at all.
   bool get authWallRequested => authRequests.isNotEmpty;
-
-  /// How many times the phone verification was offered.
-  int phoneVerificationPrompts = 0;
-
-  /// What the phone verification answers: verified (true, and the viewer's
-  /// phone becomes verified), cancelled (false) or dismissed (null).
-  bool? phoneVerificationAnswer = true;
-
-  /// The real phone verification gate over the answer above.
-  late PhoneVerificationGate phoneVerificationGate;
 
   /// Makes the real current user read the viewer again and pumps until it has
   /// answered: use it after `ClientFakeEnvironment.setViewer` changed the

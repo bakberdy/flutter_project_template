@@ -67,7 +67,7 @@ default).
   set of a `ShownWhen` without `const`.
 - How the viewer reaches the app (nothing is mocked): `setViewer` writes or
   clears the refresh token in the real `TokenStorage`; the fake
-  `UserProfileRemoteDataSource` (its current-user request) answers with the account
+  `UserRemoteDataSource` of `shared` (its current-user request) answers with the account
   status and phone; the real current-user use cases turn that
   into the `User` every screen reads; for a restricted viewer the real
   `AccountRestrictionRepository` holds the reason and the end date. After `setViewer` on a pumped screen call
@@ -90,10 +90,8 @@ final shell = await pumpClientRoutes(
 ```
 
 It provides above the router what `app.dart` provides to screens: the real
-`CurrentUserBloc` (loaded), `LocaleBloc`, `ThemeBloc`, a recording
-`NavigationController`;
-`CurrentUserReader`; `MainTabReselection`; the real `PhoneVerificationGate`
-over the fakes. It settles with timed pumps (1 s of fake time) and returns the
+`UserBloc` (loaded), `LocaleBloc`, `ThemeBloc`, a recording
+`NavigationController` and `MainTabReselection`. It settles with timed pumps (1 s of fake time) and returns the
 handle:
 
 | `ClientTestRouter` | |
@@ -101,8 +99,6 @@ handle:
 | `pushedPaths` | every path a screen asked the shell to open (`pushPath`, `navigatePath`, `context.startSignIn`...), with its query. A path the routes under test do not contain is recorded and answered without opening anything (the screen stays on top); a path they contain opens for real. |
 | `signInRequested`, `registrationRequested`, `authWallRequested`, `authRequests` | the sign-in or registration paths a screen opened (`/sign-in?mode=…`, `/sign-up`); the shell answers them without opening a page |
 | `pendingIntent()` | the pending intent a screen saved before asking for sign-in, read from the real `PendingIntentRepository` (null when none) |
-| `phoneVerificationPrompts`, `phoneVerificationAnswer` | prompts shown; answer `true` (default: verified, the viewer's phone becomes verified), `false` (cancelled), `null` (dismissed) |
-| `phoneVerificationGate` | the gate screens read from the context, callable from a test |
 | `deletionsRequested` | dates the delete-account flow handed to the shell |
 | `currentUser`, `navigation`, `root`, `tabReselection` | the current user as the app sees it, the recording navigation controller (its `sent` commands), the real root router (e.g. `shell.root.pushPath(...)`), the tab-reselect signal |
 | `refreshViewer(tester)` | re-read the viewer after `env.setViewer` |

@@ -1,4 +1,3 @@
-import 'package:client_profile/src/common/data/models/account_model/account_model.dart';
 import 'package:client_profile/src/features/data_export/data/models/data_export_model/data_export_model.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_profile/src/features/delete_account/data/models/deletion_preview_model/deletion_preview_model.dart';
@@ -7,27 +6,9 @@ import 'package:client_profile/src/features/profile_editor/data/models/editable_
 import 'package:client_profile/src/features/sessions/data/models/device_session_model/device_session_model.dart';
 import 'package:client_profile/src/features/sessions/domain/entities/device_session.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared/shared.dart';
 
 /// Each model reads snake case keys and writes back what it read.
 void main() {
-  test('account', () {
-    final json = {
-      'id': 'user-1',
-      'email': '',
-      'status': 'active',
-      'is_verified': true,
-      'created_at': '2026-01-01T00:00:00.000Z',
-      'display_name': 'Aida',
-    };
-
-    final account = AccountModel.fromJson(json);
-
-    expect(account.status, UserStatus.active);
-    expect(account.restriction, isNull);
-    expect(account.toJson(), json);
-  });
-
   test('device session', () {
     final json = {
       'id': 's1',

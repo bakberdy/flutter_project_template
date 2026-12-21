@@ -4,7 +4,6 @@ import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/links/link_router.dart';
 import 'package:client_app/src/router/client_app_route_guard.dart';
 import 'package:client_app/src/router/client_app_router.dart';
-import 'package:client_auth/client_auth.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart' show GlobalKey, ValueNotifier;
@@ -67,20 +66,6 @@ void registerSessionObjects(GetIt sl) {
         open: (path) => unawaited(sl<ClientAppRouter>().pushPath(path)),
         onError: (error, stackTrace) =>
             sl<Talker>().error('Link not opened', error, stackTrace),
-      ),
-    )
-    ..registerLazySingleton<PhoneVerificationGate>(
-      () => ClientPhoneVerificationGate(
-        currentUser: () => sl<RefreshCurrentUserUseCase>().settled(),
-        openPath: (path) async {
-          final verified = await sl<ClientAppRouter>().pushPath<bool>(path);
-          // The refreshed user is awaited, so the next gate call sees the
-          // verified phone.
-          if (verified ?? false) {
-            await sl<RefreshCurrentUserUseCase>().settled(refresh: true);
-          }
-          return verified;
-        },
       ),
     );
 }

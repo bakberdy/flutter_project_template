@@ -36,7 +36,7 @@ class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
   }
 
   static bool _isSignedIn(BuildContext context) =>
-      context.read<CurrentUserReader>().userId != null;
+      context.read<UserBloc>().state.user != null;
 
   @override
   Widget build(BuildContext context) {

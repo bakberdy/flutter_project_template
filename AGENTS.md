@@ -283,7 +283,9 @@ this section applies to the features of `shared` too.
   written on the result (`fold`, `getOrElse`), not as a `catch`. A repository
   with no I/O that cannot fail (an in-memory one, such as the account
   restriction repository, with getters and streams of current state) keeps
-  plain return types.
+  plain return types. A repository that also does I/O keeps its in-memory members (a
+  getter, a `void` write, the user repository's cache) plain too; every other
+  member returns `Either`.
 - The current user is cached by the user repository, not by a repository of its
   own: the cache is saved on the device, written on every load and emptied at a
   log-out. Use cases read and watch it.

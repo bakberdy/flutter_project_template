@@ -495,23 +495,29 @@ void main() {
   });
 
   group('RequestAccountDeletionUseCase', () {
-    test('clears the tokens and waits for the deletion notice', () async {
-      final dueOn = DateTime.utc(2026, 12, 30);
+    test(
+      'clears the tokens and the saved user, then waits for the notice',
+      () async {
+        final dueOn = DateTime.utc(2026, 12, 30);
 
-      final result = await RequestAccountDeletionUseCase(
-        harness.repository,
-      )(dueOn);
+        final result = await RequestAccountDeletionUseCase(
+          harness.repository,
+          harness.users,
+        )(dueOn);
 
-      expect(result.isRight(), isTrue);
-      verify(harness.tokens.clearTokens).called(1);
-      expect(harness.phase, SessionDeletionNoticePending(dueOn: dueOn));
-    });
+        expect(result.isRight(), isTrue);
+        verify(harness.tokens.clearTokens).called(1);
+        verify(harness.users.forgetSavedUser).called(1);
+        expect(harness.phase, SessionDeletionNoticePending(dueOn: dueOn));
+      },
+    );
 
     test('tokens that cannot be cleared do not stop the notice', () async {
       when(harness.tokens.clearTokens).thenThrow(StateError('locked'));
 
       final result = await RequestAccountDeletionUseCase(
         harness.repository,
+        harness.users,
       )(DateTime.utc(2026, 12, 30));
 
       expect(result.isRight(), isTrue);

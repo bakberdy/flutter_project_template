@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:client_profile/src/common/domain/repositories/user_profile_repository.dart';
-import 'package:client_profile/src/features/current_user/domain/current_user_domain.dart';
 import 'package:client_profile/src/features/log_out/domain/analytics/log_out_events.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -29,7 +27,7 @@ class LogOutUseCase extends UseCase<void, LogOutParams> {
     this._restrictionRepository,
     this._clearCurrentUser,
   );
-  final UserProfileRepository _repository;
+  final UserRepository _repository;
   final AccountRestrictionRepository _restrictionRepository;
   final ClearCurrentUserUseCase _clearCurrentUser;
 
