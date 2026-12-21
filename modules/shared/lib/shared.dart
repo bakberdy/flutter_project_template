@@ -42,7 +42,6 @@ export 'src/common/presentation/widgets/system_brightness_observer.dart';
 export 'src/common/presentation/widgets/viewer_change_listener.dart';
 export 'src/features/app_info/domain/repositories/device_info_repository.dart';
 export 'src/features/app_info/domain/usecases/get_app_info_use_case.dart';
-export 'src/features/auth/domain/contracts/account_deletion_handler.dart';
 export 'src/features/auth/domain/contracts/account_restriction_holder.dart';
 export 'src/features/auth/domain/contracts/current_user_reader.dart';
 export 'src/features/auth/domain/contracts/phone_verification_gate.dart';

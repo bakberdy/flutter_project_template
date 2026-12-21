@@ -95,7 +95,7 @@ Future<void> _expectGuestHome(WidgetTester tester, ClientAppHandle app) async {
   _expectNoFlow(app);
   expect(app.rootStack, [RootNavigationRoute.name]);
   expect(app.shows('HomeTabRoute'), isTrue);
-  expect(find.text(l10n.sessionExpiredTitle), findsNothing);
+  expect(find.text(_profile.sessionExpiredTitle), findsNothing);
   await tapMainTab(tester, l10n.mainNavigationProfile);
   expect(
     find.text((await _profileL10n()).profileWallTitle),
@@ -122,10 +122,9 @@ Future<ClientAppHandle> _openSettingsPage(
 
 /// The session of the signed-in viewer expired; "Sign in" is tapped.
 Future<void> _expireAndAskToSignIn(WidgetTester tester) async {
-  final l10n = await _l10n();
   await endSessionThroughTheApp(tester);
-  expect(find.text(l10n.sessionExpiredTitle), findsOneWidget);
-  await tapAlertAction(tester, l10n.sessionExpiredSignIn);
+  expect(find.text(_profile.sessionExpiredTitle), findsOneWidget);
+  await tapAlertAction(tester, _profile.sessionExpiredSignIn);
   await settleApp(tester);
 }
 
@@ -142,7 +141,15 @@ Future<ClientAppHandle> _askFromTab(WidgetTester tester, String tab) async {
   return app;
 }
 
+late ClientProfileLocalizations _profile;
+
 void main() {
+  setUpAll(
+    () async => _profile = await ClientProfileLocalizations.delegate.load(
+      const Locale('en'),
+    ),
+  );
+
   group('a suspended account whose session expired signs in again', () {
     Future<ClientAppHandle> pumpSuspended(WidgetTester tester) async {
       final app = await pumpClientApp(

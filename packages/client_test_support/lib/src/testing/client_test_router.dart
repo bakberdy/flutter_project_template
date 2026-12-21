@@ -77,14 +77,6 @@ class _RecordingGuard extends AutoRouteGuard {
   }
 }
 
-/// An [AccountDeletionHandler] that remembers the deletion dates it was told.
-class RecordingAccountDeletionHandler implements AccountDeletionHandler {
-  final List<DateTime> dueDates = [];
-
-  @override
-  Future<void> onDeletionRequested(DateTime dueOn) async => dueDates.add(dueOn);
-}
-
 /// What a screen asked the shell to do, and what the shell answers.
 ///
 /// Returned by `pumpClientRoutes`. Read the lists after a tap; set the
@@ -138,10 +130,6 @@ class ClientTestRouter {
   /// do not contain is recorded too and answered without opening anything.
   final List<String> pushedPaths = [];
 
-  /// The deletion dates the delete-account flow handed to the shell.
-  final RecordingAccountDeletionHandler accountDeletion =
-      RecordingAccountDeletionHandler();
-
   /// Scroll-to-top signal of the main tabs; `reselect()` simulates a tap on
   /// the active tab.
   final MainTabReselection tabReselection = MainTabReselection();
@@ -154,8 +142,11 @@ class ClientTestRouter {
     return result.getOrElse(() => null);
   }
 
-  /// The deletion dates handed to the shell.
-  List<DateTime> get deletionsRequested => accountDeletion.dueDates;
+  /// The deletion dates the delete-account flow handed to the shell.
+  List<DateTime> get deletionsRequested => [
+    for (final command in navigation.sent)
+      if (command is AccountDeletionRequestedCommand) command.dueOn,
+  ];
 
   /// The recorded paths that are the sign-in or registration wall.
   List<String> get authRequests => [

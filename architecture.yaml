@@ -119,6 +119,7 @@ modules:
       profile_editor: []
       profile_photos: []
       profile_tab: [current_user, own_profile]
+      session: [current_user]
       sessions: []
       support_contact: []
 

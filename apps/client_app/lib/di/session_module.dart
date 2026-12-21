@@ -4,7 +4,6 @@ import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/links/link_router.dart';
 import 'package:client_app/src/router/client_app_route_guard.dart';
 import 'package:client_app/src/router/client_app_router.dart';
-import 'package:client_app/src/session/session_end_coordinator.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:core/core.dart';
@@ -28,10 +27,9 @@ const requestedTabName = 'requestedTab';
 /// The router and the requested tab close with the container, after the
 /// scopes that use them are gone.
 ///
-/// [SessionEndCoordinator] is here only because the guard asks it whether the
-/// session ended, and it needs the router the guard belongs to: the guard
-/// reads it lazily, at the first path it decides. `SessionScope` binds it and
-/// disposes it.
+/// The guard asks the session phase whether the session ended
+/// (`WatchSessionPhaseUseCase`); `SessionScope` and the `SessionListener` move
+/// the phase on.
 void registerSessionObjects(GetIt sl) {
   sl
     ..registerLazySingleton<ValueNotifier<ClientMainTab?>>(
@@ -55,7 +53,8 @@ void registerSessionObjects(GetIt sl) {
           },
           accountStatus: () =>
               sl<WatchCurrentUserUseCase>().current.user?.status,
-          sessionEnded: () => sl<SessionEndCoordinator>().sessionEnded,
+          sessionEnded: () =>
+              sl<WatchSessionPhaseUseCase>().current.sessionEnded,
         ),
       ),
       dispose: (router) => router.dispose(),
@@ -83,23 +82,5 @@ void registerSessionObjects(GetIt sl) {
           return verified;
         },
       ),
-    )
-    ..registerLazySingleton<SessionEndCoordinator>(
-      () => SessionEndCoordinator(
-        watchUser: sl<WatchCurrentUserUseCase>(),
-        refreshUser: sl<RefreshCurrentUserUseCase>(),
-        logOut: sl<LogOutUseCase>(),
-        router: sl<ClientAppRouter>(),
-        context: () => sl<ClientAppRouter>().navigatorKey.currentContext,
-        restrictionHolder: sl<AccountRestrictionHolder>(),
-        forgetIntent: () async {
-          sl<ValueNotifier<ClientMainTab?>>(instanceName: requestedTabName)
-                  .value =
-              null;
-          await sl<ClearPendingIntentUseCase>()(const NoParams());
-        },
-        closePages: sl<ClientAppRouter>().popUntilRoot,
-      ),
-      dispose: (coordinator) => coordinator.dispose(),
     );
 }

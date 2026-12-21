@@ -3,30 +3,29 @@ import 'dart:async';
 import 'package:client_app/di/session_module.dart';
 import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/router/client_app_router.dart';
-import 'package:client_app/src/session/app_account_deletion_handler.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
-import 'package:client_app/src/session/session_end_coordinator.dart';
-import 'package:client_app/src/session/session_start_coordinator.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The session of the app: creates, starts and
-/// disposes what reacts to the user signing in, out or losing the session,
-/// and provides what screens read from the context.
+/// The session of the app: creates, starts and disposes what reacts to the
+/// user signing in, out or losing the session, and provides what screens read
+/// from the context.
 ///
-/// - It owns the [NavigationController] and its listener, the start, end and
-///   account-state coordinators, the handlers they have on
-///   [ApiClientFactory], the account deletion handler, and the call that
-///   tells [IncomingLinks] the user is settled.
+/// - It owns the [NavigationController] and its listener, the [SessionBloc]
+///   (provided above the app, closed with this scope), the handlers it has on
+///   [ApiClientFactory], and the call that tells [IncomingLinks] the user is
+///   settled.
+/// - It reports to the [SessionBloc] what only it can see: the commands of
+///   the navigation controller, the reports of the API layer, the changes of
+///   the user and, while a re-sign-in runs, whether its flow is still on the
+///   root stack. The `SessionListener` that `AppOverlays` builds runs what each
+///   phase calls for.
 /// - It reads the objects that outlive it from the container
-///   (`registerSessionObjects`): the router, the gates, the
-///   requested tab. It never closes those; the container does, after this scope
-///   is gone.
-/// - It disposes the coordinators first, then the navigation controller. A
-///   future that was waiting then ends without touching the router or a bloc.
+///   (`registerSessionObjects`): the router, the gates, the requested tab. It
+///   never closes those; the container does, after this scope is gone.
 class SessionScope extends StatefulWidget {
   const SessionScope({required this.child, super.key});
 
@@ -44,54 +43,25 @@ class _SessionScopeState extends State<SessionScope> {
   final WatchCurrentUserUseCase _watchUser = sl<WatchCurrentUserUseCase>();
   final ValueNotifier<ClientMainTab?> _requestedTab =
       sl<ValueNotifier<ClientMainTab?>>(instanceName: requestedTabName);
-  final NavigationController _navigation = NavigationController();
-  late final SessionEndCoordinator _sessionEnd = sl<SessionEndCoordinator>();
-  late final SessionStartCoordinator _sessionStart = SessionStartCoordinator(
-    refreshUser: _refreshUser,
-    completeReSignIn: _sessionEnd.completeReSignIn,
-    closeFlows: () => AuthFlowRoutes.close(_router),
-    closePages: _router.popUntilRoot,
-    flowLeft: AuthFlowRoutes.untilLeft,
-    selectTab: (tab) => _requestedTab.value = tab,
-    resumeIntent: _resumeIntent,
-    onError: (error, stackTrace) =>
-        sl<Talker>().error('Session start failed', error, stackTrace),
-  );
-  late final AccountStateCoordinator _accountState = AccountStateCoordinator(
-    watchUser: _watchUser,
-    refreshUser: _refreshUser,
-    holdRestriction: sl<HoldAccountRestrictionUseCase>(),
-    restrictionHolder: sl<AccountRestrictionHolder>(),
-    openPath: (path) => unawaited(_router.pushPath(path)),
-    closeFlows: () => AuthFlowRoutes.close(_router),
-  );
-
-  /// A requested deletion ends the session on the server, so the tokens go,
-  /// the flow closes and the deletion-pending state shows.
-  late final AccountDeletionHandler _accountDeletion =
-      AppAccountDeletionHandler(
-        clearTokens: () async {
-          try {
-            await sl<TokenStorage>().clearTokens();
-          } on Object catch (error, stackTrace) {
-            sl<Talker>().error('Tokens not cleared', error, stackTrace);
-          }
-        },
-        closeFlow: () {
-          if (_disposed) return;
-          _router.removeWhere((route) => route.name == DeleteAccountRoute.name);
-        },
-        report: (dueOn) =>
-            _accountState.handle(AccountDeletionPendingReport(dueOn: dueOn)),
-      );
   final CurrentUserReader _currentUser = sl<CurrentUserReader>();
+  final NavigationController _navigation = NavigationController();
+  final SessionBloc _session = sl<SessionBloc>();
+
+  StreamSubscription<CurrentUserState>? _userSubscription;
+  Future<void> Function(SessionEndReason)? _endHandler;
+  Future<void> Function(AccountStateReport)? _accountStateHandler;
+
+  /// A flow was on the root stack since the re-sign-in began.
+  bool _flowSeen = false;
+  bool _watchingFlow = false;
   bool _disposed = false;
 
   @override
   void initState() {
     super.initState();
-    _sessionEnd.bind(_apiClientFactory);
-    _accountState.bind(_apiClientFactory);
+    _session.add(const SessionEvent.started());
+    _userSubscription = _watchUser().listen(_onUserChanged);
+    _bindApiClientFactory();
     unawaited(_refreshUser());
     // A link of a cold start opens once the user is known.
     WidgetsBinding.instance.addPostFrameCallback(
@@ -99,9 +69,108 @@ class _SessionScopeState extends State<SessionScope> {
     );
   }
 
-  /// Resumes the pending intent in the listener `AppOverlays` builds.
-  Future<void> _resumeIntent(User user) async =>
-      sl<GlobalKey<PendingIntentListenerState>>().currentState?.resume(user);
+  /// Reports of the factory go to the [SessionBloc]. They are not awaited: the
+  /// interceptor waits for its handler, and the dialog waits for the user.
+  void _bindApiClientFactory() {
+    Future<void> onSessionEnded(SessionEndReason reason) async {
+      if (_disposed) return;
+      final navigatorContext = _router.navigatorKey.currentContext;
+      _session.add(
+        SessionEvent.ended(
+          reason: reason,
+          userId: _watchUser.current.user?.id,
+          canShow: navigatorContext != null && navigatorContext.mounted,
+        ),
+      );
+    }
+
+    Future<void> onAccountState(AccountStateReport report) async {
+      if (_disposed) return;
+      final state = _watchUser.current;
+      _session.add(
+        SessionEvent.accountStateReported(
+          report: report,
+          userShown: state.user != null,
+          userLoading: state.status.isLoading,
+          shownRestriction: state.user?.restriction,
+        ),
+      );
+    }
+
+    _endHandler = onSessionEnded;
+    _accountStateHandler = onAccountState;
+    _apiClientFactory
+      ..registerSessionEndHandler(onSessionEnded)
+      ..registerAccountStateHandler(onAccountState);
+  }
+
+  void _onUserChanged(CurrentUserState state) {
+    if (_disposed) return;
+    _session.add(
+      SessionEvent.userChanged(
+        userId: state.user?.id,
+        load: switch (state.status) {
+          final status when status.isError => SessionUserLoad.failed,
+          final status when status.isSuccess => SessionUserLoad.loaded,
+          _ => SessionUserLoad.pending,
+        },
+      ),
+    );
+  }
+
+  /// A re-sign-in is open: looks at the root stack after every frame, so a
+  /// flow that the user leaves with Back, that a guard swaps, or that another
+  /// part of the app removes, is noticed. A number with no account swaps one
+  /// flow for the other, which keeps the re-sign-in open until the registration
+  /// completes or closes.
+  void _onPhase(BuildContext context, SessionState state) {
+    if (state.phase is! SessionReSigningIn) return;
+    if (!_watchingFlow) {
+      _watchingFlow = true;
+      _flowSeen = false;
+      WidgetsBinding.instance.addPostFrameCallback(_lookAtFlow);
+    }
+    // The push began or ended: the stack changes in the next frame.
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  /// Decides from the root stack, after the frame, whether the flow is closed:
+  /// neither `/sign-in` nor `/sign-up` is on it, after it was or its push
+  /// ended.
+  void _lookAtFlow(Duration _) {
+    final phase = _session.state.phase;
+    if (_disposed || phase is! SessionReSigningIn) {
+      _watchingFlow = false;
+      return;
+    }
+    if (AuthFlowRoutes.isOpen(_router)) {
+      _flowSeen = true;
+    } else if (_flowSeen || phase.pushEnded) {
+      _watchingFlow = false;
+      _session.add(const SessionEvent.flowClosed());
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback(_lookAtFlow);
+  }
+
+  /// The user logs out: what they were about to do is forgotten first, so it
+  /// cannot race with a later save, then the session is closed. It is not a
+  /// session end: no prompt shows.
+  Future<void> _signOut() async {
+    try {
+      _requestedTab.value = null;
+      await sl<ClearPendingIntentUseCase>()(const NoParams());
+    } finally {
+      unawaited(sl<LogOutUseCase>()(const NoParams()));
+    }
+  }
+
+  /// The deletion flow closes and the session handles the request.
+  void _onAccountDeletionRequested(DateTime dueOn) {
+    if (_disposed) return;
+    _router.removeWhere((route) => route.name == DeleteAccountRoute.name);
+    _session.add(SessionEvent.deletionRequested(dueOn: dueOn));
+  }
 
   Future<void> _markLinksReady() async {
     try {
@@ -115,9 +184,16 @@ class _SessionScopeState extends State<SessionScope> {
   @override
   void dispose() {
     _disposed = true;
-    _accountState.dispose();
-    _sessionStart.dispose();
-    _sessionEnd.dispose();
+    final endHandler = _endHandler;
+    if (endHandler != null) {
+      _apiClientFactory.unregisterSessionEndHandler(endHandler);
+    }
+    final accountStateHandler = _accountStateHandler;
+    if (accountStateHandler != null) {
+      _apiClientFactory.unregisterAccountStateHandler(accountStateHandler);
+    }
+    unawaited(_userSubscription?.cancel());
+    unawaited(_session.close());
     unawaited(_navigation.dispose());
     super.dispose();
   }
@@ -127,28 +203,39 @@ class _SessionScopeState extends State<SessionScope> {
     providers: [
       RepositoryProvider<CurrentUserReader>.value(value: _currentUser),
       RepositoryProvider.value(value: _navigation),
-      RepositoryProvider<AccountDeletionHandler>.value(
-        value: _accountDeletion,
-      ),
       RepositoryProvider<PhoneVerificationGate>.value(
         value: sl<PhoneVerificationGate>(),
       ),
     ],
-    child: BlocProvider(
-      create: (context) =>
-          context.di<CurrentUserBloc>()..add(const CurrentUserEvent.started()),
-      child: NavigationListener(
-        controller: _navigation,
-        router: _router,
-        onAuthenticated: () => unawaited(_sessionStart.onAuthenticated()),
-        onLoggedOut: () => unawaited(_sessionEnd.signOut()),
-        onRefreshUser: () => unawaited(_refreshUser()),
-        onNavigationError: (error, stackTrace) =>
-            sl<Talker>().error('Navigation command failed', error, stackTrace),
-        child: BlocSelector<CurrentUserBloc, CurrentUserState, String?>(
-          selector: (state) => state.user?.id,
-          builder: (context, userId) =>
-              CurrentViewerScope(userId: userId, child: widget.child),
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _session),
+        BlocProvider(
+          create: (context) =>
+              context.di<CurrentUserBloc>()
+                ..add(const CurrentUserEvent.started()),
+        ),
+      ],
+      child: BlocListener<SessionBloc, SessionState>(
+        listenWhen: (previous, current) => previous.phase != current.phase,
+        listener: _onPhase,
+        child: NavigationListener(
+          controller: _navigation,
+          router: _router,
+          onAuthenticated: () => _session.add(const SessionEvent.signedIn()),
+          onLoggedOut: () => unawaited(_signOut()),
+          onRefreshUser: () => unawaited(_refreshUser()),
+          onAccountDeletionRequested: _onAccountDeletionRequested,
+          onNavigationError: (error, stackTrace) => sl<Talker>().error(
+            'Navigation command failed',
+            error,
+            stackTrace,
+          ),
+          child: BlocSelector<CurrentUserBloc, CurrentUserState, String?>(
+            selector: (state) => state.user?.id,
+            builder: (context, userId) =>
+                CurrentViewerScope(userId: userId, child: widget.child),
+          ),
         ),
       ),
     ),

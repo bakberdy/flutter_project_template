@@ -409,4 +409,26 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
 
   @override
   String get sessionsDetailsSeparator => ' · ';
+
+  @override
+  String get sessionExpiredTitle => 'Your session has expired';
+
+  @override
+  String get sessionExpiredDescription =>
+      'Sign in again to continue where you left off.';
+
+  @override
+  String get sessionExpiredSignIn => 'Sign in';
+
+  @override
+  String get sessionExpiredNotNow => 'Not now';
+
+  @override
+  String get sessionRevokedTitle => 'You were signed out';
+
+  @override
+  String get sessionRevokedDescription => 'Sign in again to continue.';
+
+  @override
+  String get sessionRevokedOk => 'OK';
 }

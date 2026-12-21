@@ -17,6 +17,7 @@ class NavigationListener extends StatefulWidget {
     this.onAuthenticated,
     this.onLoggedOut,
     this.onRefreshUser,
+    this.onAccountDeletionRequested,
     this.onNavigationError,
   });
 
@@ -27,6 +28,7 @@ class NavigationListener extends StatefulWidget {
   final VoidCallback? onAuthenticated;
   final VoidCallback? onLoggedOut;
   final VoidCallback? onRefreshUser;
+  final void Function(DateTime dueOn)? onAccountDeletionRequested;
   final void Function(Object error, StackTrace stackTrace)? onNavigationError;
 
   @override
@@ -82,6 +84,8 @@ class _NavigationListenerState extends State<NavigationListener> {
           widget.onLoggedOut?.call();
         case RefreshUserCommand():
           widget.onRefreshUser?.call();
+        case AccountDeletionRequestedCommand(:final dueOn):
+          widget.onAccountDeletionRequested?.call(dueOn);
       }
     } on Object catch (error, stackTrace) {
       widget.onNavigationError?.call(error, stackTrace);

@@ -31,8 +31,6 @@ import 'package:client_profile/src/common/domain/repositories/user_profile_repos
 import 'package:client_profile/src/common/domain/support_contact.dart' as _i51;
 import 'package:client_profile/src/features/account_status/data/storage/in_memory_account_restriction_holder.dart'
     as _i82;
-import 'package:client_profile/src/features/account_status/domain/usecases/hold_account_restriction_use_case.dart'
-    as _i439;
 import 'package:client_profile/src/features/current_user/data/readers/holder_current_user_reader.dart'
     as _i507;
 import 'package:client_profile/src/features/current_user/data/storage/in_memory_current_user_holder.dart'
@@ -133,6 +131,32 @@ import 'package:client_profile/src/features/profile_tab/domain/usecases/get_app_
     as _i27;
 import 'package:client_profile/src/features/profile_tab/presentation/blocs/user_profile/user_profile_bloc.dart'
     as _i505;
+import 'package:client_profile/src/features/session/data/repositories/in_memory_session_repository.dart'
+    as _i330;
+import 'package:client_profile/src/features/session/domain/repositories/session_repository.dart'
+    as _i353;
+import 'package:client_profile/src/features/session/domain/usecases/acknowledge_session_notice_use_case.dart'
+    as _i912;
+import 'package:client_profile/src/features/session/domain/usecases/answer_session_prompt_use_case.dart'
+    as _i704;
+import 'package:client_profile/src/features/session/domain/usecases/change_session_user_use_case.dart'
+    as _i155;
+import 'package:client_profile/src/features/session/domain/usecases/close_session_flow_use_case.dart'
+    as _i853;
+import 'package:client_profile/src/features/session/domain/usecases/end_sign_in_push_use_case.dart'
+    as _i317;
+import 'package:client_profile/src/features/session/domain/usecases/report_account_state_use_case.dart'
+    as _i1007;
+import 'package:client_profile/src/features/session/domain/usecases/report_session_ended_use_case.dart'
+    as _i960;
+import 'package:client_profile/src/features/session/domain/usecases/request_account_deletion_use_case.dart'
+    as _i527;
+import 'package:client_profile/src/features/session/domain/usecases/start_session_use_case.dart'
+    as _i748;
+import 'package:client_profile/src/features/session/domain/usecases/watch_session_phase_use_case.dart'
+    as _i1011;
+import 'package:client_profile/src/features/session/presentation/blocs/session/session_bloc.dart'
+    as _i52;
 import 'package:client_profile/src/features/sessions/data/datasources/sessions_remote_data_source.dart'
     as _i279;
 import 'package:client_profile/src/features/sessions/data/repositories/sessions_repository_impl.dart'
@@ -241,6 +265,9 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i953.ExternalLinkLauncher>(),
       ),
     );
+    gh.lazySingleton<_i353.SessionRepository>(
+      () => _i330.InMemorySessionRepository(gh<_i494.TokenStorage>()),
+    );
     gh.factory<_i505.UserProfileBloc>(
       () => _i505.UserProfileBloc(gh<_i27.GetAppBuildDetailsUseCase>()),
     );
@@ -259,6 +286,31 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
       () => _i365.ProfileEditorRepositoryImpl(
         gh<_i262.ProfileEditorRemoteDataSource>(),
       ),
+    );
+    gh.lazySingleton<_i912.AcknowledgeSessionNoticeUseCase>(
+      () =>
+          _i912.AcknowledgeSessionNoticeUseCase(gh<_i353.SessionRepository>()),
+    );
+    gh.lazySingleton<_i704.AnswerSessionPromptUseCase>(
+      () => _i704.AnswerSessionPromptUseCase(gh<_i353.SessionRepository>()),
+    );
+    gh.lazySingleton<_i155.ChangeSessionUserUseCase>(
+      () => _i155.ChangeSessionUserUseCase(gh<_i353.SessionRepository>()),
+    );
+    gh.lazySingleton<_i853.CloseSessionFlowUseCase>(
+      () => _i853.CloseSessionFlowUseCase(gh<_i353.SessionRepository>()),
+    );
+    gh.lazySingleton<_i317.EndSignInPushUseCase>(
+      () => _i317.EndSignInPushUseCase(gh<_i353.SessionRepository>()),
+    );
+    gh.lazySingleton<_i527.RequestAccountDeletionUseCase>(
+      () => _i527.RequestAccountDeletionUseCase(gh<_i353.SessionRepository>()),
+    );
+    gh.lazySingleton<_i748.StartSessionUseCase>(
+      () => _i748.StartSessionUseCase(gh<_i353.SessionRepository>()),
+    );
+    gh.lazySingleton<_i1011.WatchSessionPhaseUseCase>(
+      () => _i1011.WatchSessionPhaseUseCase(gh<_i353.SessionRepository>()),
     );
     gh.lazySingleton<_i705.LoadDeletionPreviewUseCase>(
       () => _i705.LoadDeletionPreviewUseCase(
@@ -309,12 +361,6 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i811.SignOutHooks>(),
       ),
     );
-    gh.lazySingleton<_i439.HoldAccountRestrictionUseCase>(
-      () => _i439.HoldAccountRestrictionUseCase(
-        gh<_i811.AccountRestrictionHolder>(),
-        gh<_i824.WatchCurrentUserUseCase>(),
-      ),
-    );
     gh.lazySingleton<_i956.GetSessionsUseCase>(
       () => _i956.GetSessionsUseCase(gh<_i481.SessionsRepository>()),
     );
@@ -327,10 +373,36 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i996.OpenSupportContactUseCase>(),
       ),
     );
+    gh.lazySingleton<_i1007.ReportAccountStateUseCase>(
+      () => _i1007.ReportAccountStateUseCase(
+        gh<_i353.SessionRepository>(),
+        gh<_i811.AccountRestrictionHolder>(),
+      ),
+    );
+    gh.lazySingleton<_i960.ReportSessionEndedUseCase>(
+      () => _i960.ReportSessionEndedUseCase(
+        gh<_i353.SessionRepository>(),
+        gh<_i811.AccountRestrictionHolder>(),
+      ),
+    );
     gh.lazySingleton<_i685.RevokeOtherSessionsUseCase>(
       () => _i685.RevokeOtherSessionsUseCase(
         gh<_i764.RevokeSessionUseCase>(),
         gh<_i956.GetSessionsUseCase>(),
+      ),
+    );
+    gh.factory<_i52.SessionBloc>(
+      () => _i52.SessionBloc(
+        gh<_i1011.WatchSessionPhaseUseCase>(),
+        gh<_i960.ReportSessionEndedUseCase>(),
+        gh<_i704.AnswerSessionPromptUseCase>(),
+        gh<_i912.AcknowledgeSessionNoticeUseCase>(),
+        gh<_i853.CloseSessionFlowUseCase>(),
+        gh<_i317.EndSignInPushUseCase>(),
+        gh<_i748.StartSessionUseCase>(),
+        gh<_i155.ChangeSessionUserUseCase>(),
+        gh<_i1007.ReportAccountStateUseCase>(),
+        gh<_i527.RequestAccountDeletionUseCase>(),
       ),
     );
     gh.factoryParam<_i690.DeleteAccountBloc, _i450.DeletionReason, dynamic>(

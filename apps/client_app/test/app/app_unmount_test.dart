@@ -1,6 +1,5 @@
 import 'package:client_app/app/app.dart';
 import 'package:client_app/di/session_module.dart';
-import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_profile/client_profile.dart';
@@ -151,7 +150,7 @@ void main() {
   });
 
   testWidgets('it goes away during a re-sign-in', (tester) async {
-    final l10n = await ClientAppLocalizations.delegate.load(
+    final l10n = await ClientProfileLocalizations.delegate.load(
       const Locale('en'),
     );
     // The session end comes from the real factory the clients report to.
@@ -167,7 +166,7 @@ void main() {
   });
 
   testWidgets('it goes away while the expired dialog is open', (tester) async {
-    final l10n = await ClientAppLocalizations.delegate.load(
+    final l10n = await ClientProfileLocalizations.delegate.load(
       const Locale('en'),
     );
     await pump(tester, recording: false);

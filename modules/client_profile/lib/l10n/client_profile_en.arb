@@ -459,5 +459,12 @@
   "sessionsDetailsSeparator": " · ",
   "@sessionsDetailsSeparator": {
     "description": "Between the details of a session row: this device, the app version, the last activity."
-  }
+  },
+  "sessionExpiredTitle": "Your session has expired",
+  "sessionExpiredDescription": "Sign in again to continue where you left off.",
+  "sessionExpiredSignIn": "Sign in",
+  "sessionExpiredNotNow": "Not now",
+  "sessionRevokedTitle": "You were signed out",
+  "sessionRevokedDescription": "Sign in again to continue.",
+  "sessionRevokedOk": "OK"
 }

@@ -14,7 +14,8 @@ void main() {
       ..pop(result: 1)
       ..authenticated()
       ..loggedOut()
-      ..refreshUser();
+      ..refreshUser()
+      ..accountDeletionRequested(DateTime(2031));
     await pumpEventQueue();
 
     expect(sent, [
@@ -26,6 +27,11 @@ void main() {
       isA<AuthenticatedCommand>(),
       isA<LoggedOutCommand>(),
       isA<RefreshUserCommand>(),
+      isA<AccountDeletionRequestedCommand>().having(
+        (command) => command.dueOn,
+        'dueOn',
+        DateTime(2031),
+      ),
     ]);
   });
 

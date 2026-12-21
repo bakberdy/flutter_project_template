@@ -41,7 +41,15 @@ Future<void> _savePending(WidgetTester tester, PendingIntent intent) async {
   await tester.runAsync(() => sl<PendingIntentRepository>().save(intent));
 }
 
+late ClientProfileLocalizations _profile;
+
 void main() {
+  setUpAll(
+    () async => _profile = await ClientProfileLocalizations.delegate.load(
+      const Locale('en'),
+    ),
+  );
+
   group('resume after sign-in: a wall asks, the user returns to the tab', () {
     for (final tab in [
       (ClientMainTab.notifications, 'NotificationsTabRoute'),
@@ -149,9 +157,9 @@ void main() {
 
       await endSessionThroughTheApp(tester, requests: 3);
 
-      expect(find.text(l10n.sessionExpiredTitle), findsOneWidget);
-      expect(alertAction(l10n.sessionExpiredSignIn), findsOneWidget);
-      expect(alertAction(l10n.sessionExpiredNotNow), findsOneWidget);
+      expect(find.text(_profile.sessionExpiredTitle), findsOneWidget);
+      expect(alertAction(_profile.sessionExpiredSignIn), findsOneWidget);
+      expect(alertAction(_profile.sessionExpiredNotNow), findsOneWidget);
       // The screen stays mounted under the dialog.
       expect(app.shows('NotificationsTabRoute'), isTrue);
       expect(
@@ -171,10 +179,10 @@ void main() {
       await tapMainTab(tester, l10n.mainNavigationNotifications);
       await endSessionThroughTheApp(tester);
 
-      await tapAlertAction(tester, l10n.sessionExpiredNotNow);
+      await tapAlertAction(tester, _profile.sessionExpiredNotNow);
       await settleApp(tester, seconds: 3);
 
-      expect(find.text(l10n.sessionExpiredTitle), findsNothing);
+      expect(find.text(_profile.sessionExpiredTitle), findsNothing);
       expect(app.shows('HomeTabRoute'), isTrue);
       await tapMainTab(tester, l10n.mainNavigationNotifications);
       expect(
@@ -194,7 +202,7 @@ void main() {
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
       await endSessionThroughTheApp(tester);
-      await tapAlertAction(tester, l10n.sessionExpiredSignIn);
+      await tapAlertAction(tester, _profile.sessionExpiredSignIn);
       await settleApp(tester);
       expect(app.shows(AuthWrapperRoute.name), isTrue);
 
@@ -219,7 +227,7 @@ void main() {
         const PendingDestination.tab(ClientMainTab.profile),
       );
       await endSessionThroughTheApp(tester);
-      await tapAlertAction(tester, l10n.sessionExpiredSignIn);
+      await tapAlertAction(tester, _profile.sessionExpiredSignIn);
       await settleApp(tester);
 
       await signInThroughTheApp(
@@ -244,11 +252,11 @@ void main() {
 
       await endSessionThroughTheApp(tester, errorCode: 'SESSION_REVOKED');
 
-      expect(find.text(l10n.sessionRevokedTitle), findsOneWidget);
-      expect(alertAction(l10n.sessionExpiredSignIn), findsNothing);
-      await tapAlertAction(tester, l10n.sessionRevokedOk);
+      expect(find.text(_profile.sessionRevokedTitle), findsOneWidget);
+      expect(alertAction(_profile.sessionExpiredSignIn), findsNothing);
+      await tapAlertAction(tester, _profile.sessionRevokedOk);
       await settleApp(tester, seconds: 3);
-      expect(find.text(l10n.sessionRevokedTitle), findsNothing);
+      expect(find.text(_profile.sessionRevokedTitle), findsNothing);
       expect(app.shows('HomeTabRoute'), isTrue);
     });
 
@@ -256,7 +264,7 @@ void main() {
       testWidgets('the expired dialog speaks ${locale.languageCode}', (
         tester,
       ) async {
-        final l10n = await _l10n(locale);
+        final l10n = await _profileL10n(locale);
         await pumpClientApp(
           tester,
           app: const App(),
@@ -273,7 +281,6 @@ void main() {
     }
 
     testWidgets('a guest has no session to end: no dialog', (tester) async {
-      final l10n = await _l10n();
       final app = await pumpClientApp(
         tester,
         app: const App(),
@@ -282,7 +289,7 @@ void main() {
 
       await endSessionThroughTheApp(tester);
 
-      expect(find.text(l10n.sessionExpiredTitle), findsNothing);
+      expect(find.text(_profile.sessionExpiredTitle), findsNothing);
       expect(app.shows('HomeTabRoute'), isTrue);
     });
   });

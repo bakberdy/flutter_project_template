@@ -40,3 +40,11 @@ final class LoggedOutCommand extends NavigationCommand {
 final class RefreshUserCommand extends NavigationCommand {
   const RefreshUserCommand();
 }
+
+/// The person's account deletion was requested; [dueOn] is the latest date
+/// of erasure.
+final class AccountDeletionRequestedCommand extends NavigationCommand {
+  const AccountDeletionRequestedCommand(this.dueOn);
+
+  final DateTime dueOn;
+}

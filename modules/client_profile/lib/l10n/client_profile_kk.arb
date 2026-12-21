@@ -186,5 +186,12 @@
       }
     }
   },
-  "sessionsDetailsSeparator": " · "
+  "sessionsDetailsSeparator": " · ",
+  "sessionExpiredTitle": "Сессия мерзімі аяқталды",
+  "sessionExpiredDescription": "Тоқтаған жерден жалғастыру үшін қайта кіріңіз.",
+  "sessionExpiredSignIn": "Кіру",
+  "sessionExpiredNotNow": "Қазір емес",
+  "sessionRevokedTitle": "Сіз аккаунттан шықтыңыз",
+  "sessionRevokedDescription": "Жалғастыру үшін қайта кіріңіз.",
+  "sessionRevokedOk": "Түсінікті"
 }
