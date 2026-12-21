@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:client_profile/src/features/current_user/domain/contracts/current_user_holder.dart';
 import 'package:client_profile/src/features/current_user/domain/entities/current_user_state.dart';
+import 'package:client_profile/src/features/current_user/domain/repositories/current_user_repository.dart';
 import 'package:client_profile/src/features/current_user/domain/usecases/get_current_user_use_case.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
@@ -13,16 +13,16 @@ const currentUserRequestTimeout = Duration(seconds: 10);
 /// How long [RefreshCurrentUserUseCase.settled] waits for a load to end.
 const settledUserTimeout = Duration(seconds: 5);
 
-/// Loads the signed-in user into the [CurrentUserHolder].
+/// Loads the signed-in user into the [CurrentUserRepository].
 ///
 /// A new load cancels the one still running, whose answer is then dropped,
-/// so the holder always ends with the answer to the last request.
+/// so the repository always ends with the answer to the last request.
 @lazySingleton
 class RefreshCurrentUserUseCase {
-  RefreshCurrentUserUseCase(this._getCurrentUser, this._holder);
+  RefreshCurrentUserUseCase(this._getCurrentUser, this._users);
 
   final GetCurrentUserUseCase _getCurrentUser;
-  final CurrentUserHolder _holder;
+  final CurrentUserRepository _users;
 
   ApiCancelToken? _cancelToken;
   int _generation = 0;
@@ -33,7 +33,7 @@ class RefreshCurrentUserUseCase {
     _cancelToken?.cancel();
     final cancelToken = _cancelToken = ApiCancelToken();
     final generation = ++_generation;
-    _holder.hold(_holder.state.loading());
+    _users.hold(_users.state.loading());
     final running = _load(cancelToken, generation);
     _running = running;
     return running.whenComplete(() {
@@ -49,13 +49,14 @@ class RefreshCurrentUserUseCase {
   }
 
   /// Loads the user again and returns the state that load ends with, or the
-  /// state of a later load that replaced it; null once the holder is disposed.
+  /// state of a later load that replaced it; null once the repository is
+  /// disposed.
   Future<CurrentUserState?> refreshed() async {
     await call();
     for (var running = _running; running != null; running = _running) {
       await running;
     }
-    return _holder.isClosed ? null : _holder.state;
+    return _users.isClosed ? null : _users.state;
   }
 
   /// The user once no load is running: a signed-in user is not taken for a
@@ -66,16 +67,16 @@ class RefreshCurrentUserUseCase {
     bool refresh = false,
     Duration timeout = settledUserTimeout,
   }) async {
-    if (!refresh && _holder.state.isSettled) return _holder.state.user;
-    final settled = _holder.changes.firstWhere(
+    if (!refresh && _users.state.isSettled) return _users.state.user;
+    final settled = _users.changes.firstWhere(
       (state) => state.isSettled,
-      // The holder was disposed before a load ended.
-      orElse: () => _holder.state,
+      // The repository was disposed before a load ended.
+      orElse: () => _users.state,
     );
     if (refresh) unawaited(call());
     final state = await settled.timeout(
       timeout,
-      onTimeout: () => _holder.state,
+      onTimeout: () => _users.state,
     );
     return state.user;
   }
@@ -87,8 +88,8 @@ class RefreshCurrentUserUseCase {
     ));
     if (generation != _generation) return;
     _cancelToken = null;
-    final state = _holder.state;
-    _holder.hold(
+    final state = _users.state;
+    _users.hold(
       result.fold(
         state.failed,
         state.loaded,

@@ -3,8 +3,8 @@ import 'package:client_auth/src/common/data/models/app_config_model/app_config_m
 import 'package:client_auth/src/common/data/models/maintenance_window_model/maintenance_window_model.dart';
 import 'package:client_auth/src/common/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/common/domain/failures/app_update_storage_failure.dart';
+import 'package:client_auth/src/features/maintenance/data/repositories/local_maintenance_dismissal_repository.dart';
 import 'package:client_auth/src/features/maintenance/data/repositories/maintenance_repository_impl.dart';
-import 'package:client_auth/src/features/maintenance/data/storage/local_maintenance_dismissal_store.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_app_config_data_source.dart';
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';
@@ -114,7 +114,7 @@ void main() {
       ).thenAnswer((_) async => throw Exception('disk'));
       when(() => storage.read(key: any(named: 'key')))
           .thenAnswer((_) async => null);
-      final store = LocalMaintenanceDismissalStore(storage);
+      final store = LocalMaintenanceDismissalRepository(storage);
       expect(
         (await store.write('k')).swap().toOption().toNullable(),
         isA<AppUpdateStorageFailure>(),

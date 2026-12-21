@@ -1,5 +1,6 @@
-import 'package:client_auth/src/common/data/storage/in_memory_registration_token_holder.dart';
+import 'package:client_auth/src/common/data/repositories/in_memory_registration_token_repository.dart';
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';
+import 'package:client_auth/src/common/domain/entities/registration_token.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
 import 'package:client_auth/src/common/domain/entities/verify_sms_code_params.dart';
 import 'package:client_auth/src/common/domain/failures/invalid_phone_number_failure.dart';
@@ -18,11 +19,11 @@ void main() {
   setUpAll(AuthHarness.setUpAll);
 
   late MockAuthRepository repository;
-  late MockAccountRestrictionHolder restrictionHolder;
+  late MockAccountRestrictionRepository restrictions;
 
   setUp(() {
     repository = MockAuthRepository();
-    restrictionHolder = MockAccountRestrictionHolder();
+    restrictions = MockAccountRestrictionRepository();
   });
 
   group('RequestSmsCodeUseCase', () {
@@ -70,7 +71,7 @@ void main() {
     const params = VerifySmsCodeParams(otpRequestId: 'otp-1', code: '000000');
 
     test('holds the registration token of a new number', () async {
-      final holder = InMemoryRegistrationTokenHolder();
+      final holder = InMemoryRegistrationTokenRepository();
       final token = RegistrationToken(
         value: 'r' * 40,
         expiresAt: clock.now().add(const Duration(minutes: 30)),
@@ -78,13 +79,13 @@ void main() {
       when(() => repository.verifySmsCode(params))
           .thenAnswer((_) async => Right(RegistrationRequired(token: token)));
 
-      await VerifySmsCodeUseCase(repository, holder, restrictionHolder)(params);
+      await VerifySmsCodeUseCase(repository, holder, restrictions)(params);
 
       expect(holder.current, token);
     });
 
     test('drops a held token when an account signs in', () async {
-      final holder = InMemoryRegistrationTokenHolder()
+      final holder = InMemoryRegistrationTokenRepository()
         ..hold(
           RegistrationToken(
             value: 'r' * 40,
@@ -96,14 +97,14 @@ void main() {
             const Right(SignedIn(userId: 'user-1', consentRequired: false)),
       );
 
-      await VerifySmsCodeUseCase(repository, holder, restrictionHolder)(params);
+      await VerifySmsCodeUseCase(repository, holder, restrictions)(params);
 
       expect(holder.current, isNull);
-      verify(restrictionHolder.clear).called(1);
+      verify(restrictions.clear).called(1);
     });
 
     test('holds the restriction of a restricted session', () async {
-      final holder = InMemoryRegistrationTokenHolder();
+      final holder = InMemoryRegistrationTokenRepository();
       const restriction = AccountRestriction(
         status: UserStatus.suspended,
         reason: 'Spam',
@@ -118,14 +119,14 @@ void main() {
         ),
       );
 
-      await VerifySmsCodeUseCase(repository, holder, restrictionHolder)(params);
+      await VerifySmsCodeUseCase(repository, holder, restrictions)(params);
 
-      verify(() => restrictionHolder.hold(restriction)).called(1);
-      verifyNever(restrictionHolder.clear);
+      verify(() => restrictions.hold(restriction)).called(1);
+      verifyNever(restrictions.clear);
     });
 
     test('leaves the restriction alone for a new number', () async {
-      final holder = InMemoryRegistrationTokenHolder();
+      final holder = InMemoryRegistrationTokenRepository();
       when(() => repository.verifySmsCode(params)).thenAnswer(
         (_) async => Right(
           RegistrationRequired(
@@ -137,15 +138,15 @@ void main() {
         ),
       );
 
-      await VerifySmsCodeUseCase(repository, holder, restrictionHolder)(params);
+      await VerifySmsCodeUseCase(repository, holder, restrictions)(params);
 
-      verifyNever(restrictionHolder.clear);
-      verifyNever(() => restrictionHolder.hold(any()));
+      verifyNever(restrictions.clear);
+      verifyNever(() => restrictions.hold(any()));
     });
   });
 
   test('an expired registration token is not handed out', () {
-    final holder = InMemoryRegistrationTokenHolder();
+    final holder = InMemoryRegistrationTokenRepository();
     withClock(Clock.fixed(DateTime.utc(2026, 11, 27, 10)), () {
       holder.hold(
         RegistrationToken(

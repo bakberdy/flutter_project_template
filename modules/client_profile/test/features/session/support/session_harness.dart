@@ -6,7 +6,7 @@ import 'package:shared/shared.dart';
 
 class MockTokenStorage extends Mock implements TokenStorage {}
 
-class MockRestrictions extends Mock implements AccountRestrictionHolder {}
+class MockRestrictions extends Mock implements AccountRestrictionRepository {}
 
 /// The real in-memory session repository over a mocked token storage, with
 /// a helper to put the session in a phase.

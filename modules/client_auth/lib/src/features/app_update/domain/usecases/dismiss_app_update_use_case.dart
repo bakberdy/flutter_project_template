@@ -1,5 +1,5 @@
 import 'package:client_auth/src/features/app_update/domain/entities/app_update.dart';
-import 'package:client_auth/src/features/app_update/domain/repositories/app_update_dismissal_store.dart';
+import 'package:client_auth/src/features/app_update/domain/repositories/app_update_dismissal_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
@@ -12,7 +12,7 @@ import 'package:injectable/injectable.dart';
 class DismissAppUpdateUseCase extends UseCase<AppUpdate, AppUpdate> {
   DismissAppUpdateUseCase(this._store);
 
-  final AppUpdateDismissalStore _store;
+  final AppUpdateDismissalRepository _store;
 
   @override
   FutureEither<AppUpdate> call(AppUpdate params) async {

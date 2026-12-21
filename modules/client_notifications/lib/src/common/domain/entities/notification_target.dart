@@ -2,8 +2,7 @@ import 'package:equatable/equatable.dart';
 
 /// Where a notification leads: a [type] the app knows how to open and an
 /// optional [value] such as the id of the thing to show. The module does not
-/// open anything itself; a `NotificationTargetResolver` turns the target into
-/// a path.
+/// open anything itself; the app turns the target into a path.
 class NotificationTarget extends Equatable {
   const NotificationTarget({required this.type, this.value});
 

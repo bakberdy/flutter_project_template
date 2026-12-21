@@ -14,7 +14,7 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockRepo extends Mock implements MaintenanceRepository {}
 
-class _MockStore extends Mock implements MaintenanceDismissalStore {}
+class _MockStore extends Mock implements MaintenanceDismissalRepository {}
 
 class _MockAnalyticsProvider extends Mock implements AnalyticsProvider {}
 

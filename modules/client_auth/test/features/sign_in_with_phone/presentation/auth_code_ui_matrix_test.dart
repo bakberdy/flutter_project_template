@@ -1,6 +1,7 @@
 // The code step of the sign-in on the real screen, blocs, use cases and
 // repositories.
 import 'package:client_auth/client_auth.dart';
+import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart';
 import 'package:client_auth/src/common/presentation/widgets/auth_otp_limit_sheet.dart';
 import 'package:client_auth/src/common/presentation/widgets/auth_resend_countdown.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -385,8 +386,8 @@ void main() {
       await enterCode(tester, _goodCode);
       expect(authenticatedCommands(shell), 1);
       expect(shell.registrationRequested, isFalse);
-      expect(sl<AccountRestrictionHolder>().current, isNull);
-      expect(sl<RegistrationTokenHolder>().current, isNull);
+      expect(sl<AccountRestrictionRepository>().current, isNull);
+      expect(sl<RegistrationTokenRepository>().current, isNull);
     });
 
     testWidgets('a new number goes to the registration with its token held '
@@ -396,7 +397,7 @@ void main() {
       expect(shell.registrationRequested, isTrue);
       expect(authenticatedCommands(shell), 0);
       expect(
-        sl<RegistrationTokenHolder>().current?.value,
+        sl<RegistrationTokenRepository>().current?.value,
         sl<SampleAccounts>().issuedTokens.single,
       );
     });
@@ -414,7 +415,7 @@ void main() {
         final shell = await reachCodeStep(tester, account: viewer);
         await enterCode(tester, _goodCode);
         expect(authenticatedCommands(shell), 1);
-        final held = sl<AccountRestrictionHolder>().current;
+        final held = sl<AccountRestrictionRepository>().current;
         expect(held?.reason, viewer.restrictionReason);
         expect(held?.blockedUntil, viewer.blockedUntil);
         expect(held?.status, isA<UserStatus>());

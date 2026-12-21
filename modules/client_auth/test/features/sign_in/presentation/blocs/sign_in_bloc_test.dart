@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:client_auth/src/common/domain/entities/identity_provider.dart';
+import 'package:client_auth/src/common/domain/entities/registration_token.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
 import 'package:client_auth/src/common/domain/failures/invalid_phone_number_failure.dart';
 import 'package:client_auth/src/features/sign_in/presentation/blocs/sign_in/sign_in_bloc.dart';
@@ -12,7 +13,6 @@ import 'package:dartz/dartz.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:shared/shared.dart';
 
 import '../../../../support/auth_harness.dart';
 

@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 
 /// Where a person can reach the people who run the app: an email address, a
@@ -27,10 +26,4 @@ class SupportContact extends Equatable {
 
   @override
   List<Object?> get props => [label, uri];
-}
-
-/// The support contact the app was configured with.
-abstract interface class SupportContactSource {
-  /// The configured value; null or empty when the app has none.
-  FutureEither<String?> read();
 }

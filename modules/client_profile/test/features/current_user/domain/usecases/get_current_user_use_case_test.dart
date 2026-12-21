@@ -1,5 +1,5 @@
 import 'package:client_profile/src/common/domain/repositories/user_profile_repository.dart';
-import 'package:client_profile/src/features/account_status/data/storage/in_memory_account_restriction_holder.dart';
+import 'package:client_profile/src/features/account_status/data/repositories/in_memory_account_restriction_repository.dart';
 import 'package:client_profile/src/features/current_user/domain/usecases/get_current_user_use_case.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -9,7 +9,7 @@ import 'package:shared/shared.dart';
 
 void main() {
   late _MockUserProfileRepository repository;
-  late AccountRestrictionHolder holder;
+  late AccountRestrictionRepository holder;
   late GetCurrentUserUseCase useCase;
 
   setUp(() {
@@ -18,7 +18,7 @@ void main() {
     when(
       () => repository.getCurrentUser(cancelToken: any(named: 'cancelToken')),
     ).thenAnswer((_) async => Right<Failure, User>(_user));
-    holder = InMemoryAccountRestrictionHolder();
+    holder = InMemoryAccountRestrictionRepository();
     useCase = GetCurrentUserUseCase(repository, holder);
   });
 

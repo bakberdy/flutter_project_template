@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart';
 import 'package:client_auth/src/features/registration/domain/analytics/registration_events.dart';
 import 'package:client_auth/src/features/registration/domain/entities/register_user_params.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_submission.dart';
@@ -13,7 +14,6 @@ import 'package:client_auth/src/features/registration/domain/rules/display_name_
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
-import 'package:shared/shared.dart';
 
 /// Creates the account and signs in. Nothing is sent without every required
 /// consent ([ConsentRequiredFailure]), with a name outside 2–40 characters
@@ -24,10 +24,10 @@ import 'package:shared/shared.dart';
 /// tokens are stored by the repository.
 @lazySingleton
 class RegisterUserUseCase extends UseCase<String, RegisterUserParams> {
-  RegisterUserUseCase(this._repository, this._registrationTokenHolder);
+  RegisterUserUseCase(this._repository, this._registrationTokens);
 
   final RegistrationRepository _repository;
-  final RegistrationTokenHolder _registrationTokenHolder;
+  final RegistrationTokenRepository _registrationTokens;
 
   @override
   FutureEither<String> call(RegisterUserParams params) async {
@@ -45,7 +45,7 @@ class RegisterUserUseCase extends UseCase<String, RegisterUserParams> {
     final displayName = params.displayName.trim();
     final nameFailure = validateDisplayName(displayName, source: source);
     if (nameFailure != null) return Left(nameFailure);
-    final token = _registrationTokenHolder.current;
+    final token = _registrationTokens.current;
     if (token == null) {
       return Left(RegistrationTokenInvalidFailure(source: source));
     }
@@ -59,11 +59,11 @@ class RegisterUserUseCase extends UseCase<String, RegisterUserParams> {
     );
     result.fold(
       (failure) {
-        if (endsRegistration(failure)) _registrationTokenHolder.clear();
+        if (endsRegistration(failure)) _registrationTokens.clear();
         unawaited(Analytics.track(RegisterUserUseCaseEvent.failure(failure)));
       },
       (_) {
-        _registrationTokenHolder.clear();
+        _registrationTokens.clear();
         unawaited(
           Analytics.track(
             RegisterUserUseCaseEvent.success(grantedCount: granted.length),

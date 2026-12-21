@@ -11,9 +11,9 @@ import 'package:injectable/injectable.dart';
 /// ```dart
 /// final sl = GetIt.asNewInstance();
 /// await ClientNotificationsPackageModule().init(
-///   SelectiveGetItHelper(sl, MobileServices.noGms.name, {PushGateway}),
+///   SelectiveGetItHelper(sl, MobileServices.noGms.name, {PushRepository}),
 /// );
-/// expect(sl<PushGateway>(), isA<UnavailablePushGateway>());
+/// expect(sl<PushRepository>(), isA<UnavailablePushRepository>());
 /// ```
 class SelectiveGetItHelper extends GetItHelper {
   SelectiveGetItHelper(super.getIt, String super.environment, this.types);

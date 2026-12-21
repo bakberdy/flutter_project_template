@@ -259,7 +259,7 @@ void main() {
       await tester.tap(find.text(_en.dataExportDownload));
       await settleClient(tester);
       expect(_calls.calls(SampleDataExportRemoteDataSource.downloadOp), 1);
-      expect(sl<FakeExternalLinkLauncher>().opened, [
+      expect(sl<FakeExternalLinkRepository>().opened, [
         Uri.parse('https://example.com/data-exports/export-seeded.zip'),
       ]);
     });
@@ -272,14 +272,14 @@ void main() {
       await tester.tap(find.text(_en.dataExportDownload));
       await settleClient(tester);
       expect(find.byType(SnackBar), findsOneWidget);
-      expect(sl<FakeExternalLinkLauncher>().opened, isEmpty);
+      expect(sl<FakeExternalLinkRepository>().opened, isEmpty);
       expect(find.text(_en.dataExportExpired), findsOneWidget);
       expect(find.text(_en.dataExportDownload), findsNothing);
     });
 
     testWidgets('a link the system cannot open is reported', (tester) async {
       await _pump(tester, _member, export: _Export.ready);
-      sl<FakeExternalLinkLauncher>().canOpen = false;
+      sl<FakeExternalLinkRepository>().canOpen = false;
       await tester.tap(find.text(_en.dataExportDownload));
       await settleClient(tester);
       expect(find.byType(SnackBar), findsOneWidget);

@@ -1,7 +1,7 @@
 import 'package:client_notifications/src/common/domain/entities/push_permission.dart';
-import 'package:client_notifications/src/common/domain/gateways/push_gateway.dart';
+import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
 import 'package:client_notifications/src/features/push_permission/domain/entities/push_prompt.dart';
-import 'package:client_notifications/src/features/push_permission/domain/repositories/push_prompt_store.dart';
+import 'package:client_notifications/src/features/push_permission/domain/repositories/push_prompt_repository.dart';
 import 'package:injectable/injectable.dart';
 
 /// Decides what the notification center shows about push, without asking
@@ -11,13 +11,13 @@ import 'package:injectable/injectable.dart';
 /// Whatever cannot be read shows nothing, so it never fails.
 @lazySingleton
 class GetPushPromptUseCase {
-  GetPushPromptUseCase(this._gateway, this._store);
+  GetPushPromptUseCase(this._push, this._store);
 
-  final PushGateway _gateway;
-  final PushPromptStore _store;
+  final PushRepository _push;
+  final PushPromptRepository _store;
 
   Future<PushPrompt> call() async {
-    final read = await _gateway.permission();
+    final read = await _push.permission();
     final permission = read.fold<PushPermission?>((_) => null, (p) => p);
     if (permission == null || permission.allowsPush) {
       return PushPrompt.none;

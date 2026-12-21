@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
+import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/opened_notification.dart';
@@ -33,6 +34,9 @@ final _unread = AppNotification(
 final _page = NotificationList(items: [_unread], nextCursor: 'c');
 final _read = NotificationList(items: [_unread.asRead()], nextCursor: 'c');
 const _failure = NoConnectionFailure(source: 't');
+const _settings = NotificationTarget(
+  type: NotificationTarget.notificationSettings,
+);
 
 void main() {
   late _MockLoad load;
@@ -145,14 +149,14 @@ void main() {
 
   test('a tap shows the item read and opens its screen once', () async {
     when(() => open(any())).thenAnswer(
-      (_) async => Right(OpenedNotification(list: _read, path: '/settings')),
+      (_) async => Right(OpenedNotification(list: _read, target: _settings)),
     );
     await started();
 
     bloc.add(NotificationTapped(_unread));
     await settle();
     expect(bloc.state.list, _read);
-    expect(bloc.state.opening, '/settings');
+    expect(bloc.state.opening, _settings);
 
     bloc.add(const NotificationOpenHandled());
     await settle();

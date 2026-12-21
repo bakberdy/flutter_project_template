@@ -17,11 +17,11 @@ import 'package:shared/shared.dart';
 const requestedTabName = 'requestedTab';
 
 /// The objects of the session that outlive a widget or that several scopes
-/// need: the root router with its guard, the gate that holds input while a
-/// route enters, the incoming links, the gate, the pending actions and the tab
-/// a resumed action asks for. All read the one held user
-/// (`WatchCurrentUserUseCase`), so the gate of the container, the gate of the
-/// widget tree and the screens always read the same user. Nothing is registered
+/// need: the root router with its guard, the route entry transitions that hold
+/// input while a route enters, the incoming links, the pending actions and
+/// the tab a resumed action asks for. All read the one held user
+/// (`WatchCurrentUserUseCase`), so the guard of the container, the widget
+/// tree and the screens always read the same user. Nothing is registered
 /// from a widget.
 ///
 /// The router and the requested tab close with the container, after the
@@ -60,7 +60,7 @@ void registerSessionObjects(GetIt sl) {
       dispose: (router) => router.dispose(),
     )
     // Holds pointers while a route enters, for every navigator of the app.
-    ..registerLazySingleton<RouteEntryInputGate>(RouteEntryInputGate.new)
+    ..registerLazySingleton<RouteEntryTransitions>(RouteEntryTransitions.new)
     ..registerLazySingleton<IncomingLinks>(
       () => IncomingLinks(
         router: LinkRouter.brand(),

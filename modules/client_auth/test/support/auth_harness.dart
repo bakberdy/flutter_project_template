@@ -1,11 +1,12 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
-import 'package:client_auth/src/common/data/storage/in_memory_registration_token_holder.dart';
+import 'package:client_auth/src/common/data/repositories/in_memory_registration_token_repository.dart';
 import 'package:client_auth/src/common/domain/entities/apple_credential.dart';
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';
 import 'package:client_auth/src/common/domain/entities/sms_code_request.dart';
 import 'package:client_auth/src/common/domain/entities/verify_sms_code_params.dart';
 import 'package:client_auth/src/common/domain/repositories/auth_repository.dart';
+import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart';
 import 'package:client_auth/src/common/domain/usecases/watch_countdown_use_case.dart';
 import 'package:client_auth/src/common/presentation/blocs/countdown/countdown_bloc.dart';
 import 'package:client_auth/src/features/sign_in/presentation/blocs/sign_in/sign_in_bloc.dart';
@@ -29,8 +30,8 @@ import 'package:shared/shared.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
-class MockAccountRestrictionHolder extends Mock
-    implements AccountRestrictionHolder {}
+class MockAccountRestrictionRepository extends Mock
+    implements AccountRestrictionRepository {}
 
 class MockAppleIdentityProvider extends Mock implements AppleIdentityProvider {}
 
@@ -95,8 +96,8 @@ class AuthHarness {
     final requestSmsCode = RequestSmsCodeUseCase(repository);
     final verifySmsCode = VerifySmsCodeUseCase(
       repository,
-      tokenHolder,
-      restrictionHolder,
+      registrationTokens,
+      restrictions,
     );
     GetIt.instance
       ..registerFactoryParam<CountdownBloc, DateTime, void>(
@@ -110,8 +111,8 @@ class AuthHarness {
             apple,
             google,
             repository,
-            tokenHolder,
-            restrictionHolder,
+            registrationTokens,
+            restrictions,
           ),
         ),
       )
@@ -126,9 +127,10 @@ class AuthHarness {
   final MockAuthRepository repository = MockAuthRepository();
   final MockAppleIdentityProvider apple = MockAppleIdentityProvider();
   final MockGoogleIdentityProvider google = MockGoogleIdentityProvider();
-  final RegistrationTokenHolder tokenHolder = InMemoryRegistrationTokenHolder();
-  final MockAccountRestrictionHolder restrictionHolder =
-      MockAccountRestrictionHolder();
+  final RegistrationTokenRepository registrationTokens =
+      InMemoryRegistrationTokenRepository();
+  final MockAccountRestrictionRepository restrictions =
+      MockAccountRestrictionRepository();
   final RecordingNavigationController navigation =
       RecordingNavigationController();
 

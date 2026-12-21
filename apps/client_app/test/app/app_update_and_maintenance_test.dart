@@ -22,7 +22,7 @@ Future<ClientAuthLocalizations> _l10n([
   Locale locale = const Locale('en'),
 ]) => ClientAuthLocalizations.delegate.load(locale);
 
-FakeStoreOpener get _opener => sl<FakeStoreOpener>();
+FakeAppStoreRepository get _opener => sl<FakeAppStoreRepository>();
 
 /// The instant on the clock of the device.
 DateTime _local(DateTime utc) => utc.toLocal();

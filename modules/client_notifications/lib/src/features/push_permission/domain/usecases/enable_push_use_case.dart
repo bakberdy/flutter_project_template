@@ -1,7 +1,7 @@
 import 'package:client_notifications/src/common/domain/entities/push_permission.dart';
-import 'package:client_notifications/src/common/domain/gateways/push_gateway.dart';
+import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
 import 'package:client_notifications/src/features/push_permission/domain/entities/push_prompt.dart';
-import 'package:client_notifications/src/features/push_permission/domain/repositories/push_prompt_store.dart';
+import 'package:client_notifications/src/features/push_permission/domain/repositories/push_prompt_repository.dart';
 import 'package:client_notifications/src/features/push_token/domain/push_token_domain.dart';
 import 'package:injectable/injectable.dart';
 
@@ -12,10 +12,10 @@ import 'package:injectable/injectable.dart';
 /// It never fails: whatever goes wrong shows nothing more.
 @lazySingleton
 class EnablePushUseCase {
-  EnablePushUseCase(this._gateway, this._store, this._sync);
+  EnablePushUseCase(this._push, this._store, this._sync);
 
-  final PushGateway _gateway;
-  final PushPromptStore _store;
+  final PushRepository _push;
+  final PushPromptRepository _store;
   final SyncPushTokenUseCase _sync;
 
   Future<PushPrompt> call() async {
@@ -23,7 +23,7 @@ class EnablePushUseCase {
     // shown.
     final shown = await _store.markExplanationShown();
     if (shown.isLeft()) return PushPrompt.none;
-    final asked = await _gateway.requestPermission();
+    final asked = await _push.requestPermission();
     final permission = asked.fold<PushPermission?>((_) => null, (p) => p);
     if (permission == null) return PushPrompt.none;
     await _sync(const SyncPushTokenParams());

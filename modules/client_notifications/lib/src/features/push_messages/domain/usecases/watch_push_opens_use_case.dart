@@ -1,37 +1,35 @@
 import 'dart:async';
 
-import 'package:client_notifications/src/common/domain/contracts/notification_target_resolver.dart';
+import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/common/domain/entities/push_message.dart';
-import 'package:client_notifications/src/common/domain/gateways/push_gateway.dart';
 import 'package:client_notifications/src/common/domain/repositories/notification_read_state.dart';
+import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
+import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
 import 'package:client_notifications/src/common/domain/usecases/push_watch_params.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
-import 'package:shared/shared.dart';
 
 /// The screens tapped pushes open: the push that started the app first, then
 /// every later tap. The item is marked read and the badge follows (best
-/// effort, only while signed in); a push whose target is unknown to the
-/// [NotificationTargetResolver] opens nothing. The caller opens the path
-/// through the router, whose guard asks for sign-in first when the session
-/// expired.
+/// effort, only while signed in); a push without a target opens nothing. The
+/// caller turns the target into a path and opens it through the router,
+/// whose guard asks for sign-in first when the session expired.
 @lazySingleton
-class WatchPushOpensUseCase implements StreamUseCase<String, PushWatchParams> {
+class WatchPushOpensUseCase
+    implements StreamUseCase<NotificationTarget, PushWatchParams> {
   WatchPushOpensUseCase(
-    this._gateway,
+    this._push,
     this._notifications,
     this._unread,
-    this._resolver,
   );
 
-  final PushGateway _gateway;
+  final PushRepository _push;
   final NotificationReadState _notifications;
-  final NotificationUnreadTracker _unread;
-  final NotificationTargetResolver _resolver;
+  final NotificationUnreadRepository _unread;
 
   @override
-  StreamEither<String> connect(PushWatchParams params) {
+  StreamEither<NotificationTarget> connect(PushWatchParams params) {
     StreamSubscription<Object?>? subscription;
     late final StreamController<Either<Failure, PushMessage>> messages;
     // The initial push, then the later taps; a plain controller, so a
@@ -42,7 +40,7 @@ class WatchPushOpensUseCase implements StreamUseCase<String, PushWatchParams> {
           (initial) {
             if (initial != null) messages.add(Right(initial));
           },
-          onDone: () => subscription = _gateway.openedMessages.listen(
+          onDone: () => subscription = _push.openedMessages.listen(
             messages.add,
             onDone: messages.close,
           ),
@@ -54,33 +52,33 @@ class WatchPushOpensUseCase implements StreamUseCase<String, PushWatchParams> {
     );
     return messages.stream
         .asyncMap(
-          (message) => message.fold<Future<Either<Failure, String>?>>(
-            (failure) async => Left(failure),
-            (message) async {
-              final path = await _open(message, params.signedIn());
-              return path == null ? null : Right(path);
-            },
-          ),
+          (message) =>
+              message.fold<Future<Either<Failure, NotificationTarget>?>>(
+                (failure) async => Left(failure),
+                (message) async {
+                  final target = await _open(message, params.signedIn());
+                  return target == null ? null : Right(target);
+                },
+              ),
         )
         .where((result) => result != null)
-        .cast<Either<Failure, String>>();
+        .cast<Either<Failure, NotificationTarget>>();
   }
 
-  // The listener's cancel releases the gateway stream.
+  // The listener's cancel releases the push stream.
   @override
   Future<void> disconnect() async {}
 
   /// The push that opened the app; none when it cannot be read.
   Future<PushMessage?> _initial() async =>
-      (await _gateway.initialMessage()).getOrElse(() => null);
+      (await _push.initialMessage()).getOrElse(() => null);
 
-  Future<String?> _open(PushMessage message, bool signedIn) async {
+  Future<NotificationTarget?> _open(PushMessage message, bool signedIn) async {
     final id = message.notificationId;
     if (signedIn && id != null) {
       final badge = await _notifications.markRead(id);
       badge.fold((_) {}, _unread.setCount);
     }
-    final target = message.target;
-    return target == null ? null : _resolver.resolve(target);
+    return message.target;
   }
 }

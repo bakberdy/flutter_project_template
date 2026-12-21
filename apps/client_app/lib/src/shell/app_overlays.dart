@@ -2,6 +2,7 @@ import 'package:client_app/di/session_module.dart';
 import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
+import 'package:client_app/src/shell/notification_target_path.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_profile/client_profile.dart';
@@ -54,6 +55,7 @@ class AppOverlays extends StatelessWidget {
             buildWhen: (previous, next) => previous.user?.id != next.user?.id,
             builder: (context, userState) => PushHost(
               signedIn: userState.user != null,
+              pathForTarget: pathForNotificationTarget,
               onOpen: incomingLinks.open,
               child: PendingIntentListener(
                 key: sl<GlobalKey<PendingIntentListenerState>>(),

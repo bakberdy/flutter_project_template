@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
-import 'package:shared/src/features/navigation/domain/contracts/navigation_controller.dart';
 import 'package:shared/src/features/navigation/domain/entities/navigation_command.dart';
+import 'package:shared/src/features/navigation/domain/services/navigation_controller.dart';
 
 /// Runs the commands of [controller]: the navigation ones on [router], the
 /// session ones through the callbacks. A command that fails is reported to

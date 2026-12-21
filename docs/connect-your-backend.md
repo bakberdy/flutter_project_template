@@ -64,7 +64,7 @@ implementation yet, so the app runs only once the list is complete.
 
 ## Push and Google services
 
-Push is not a data source: `client_notifications` ships its gateway, Firebase
+Push is not a data source: `client_notifications` ships its push repository, Firebase
 Cloud Messaging in a `gms` build and none in a `no-gms` build (the `SERVICES`
 define). Your backend receives the token through `PushTokenDataSource` and
 sends pushes with the data keys of

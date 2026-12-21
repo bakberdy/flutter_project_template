@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:client_notifications/src/common/domain/gateways/push_gateway.dart';
+import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
 import 'package:client_notifications/src/common/domain/usecases/push_watch_params.dart';
 import 'package:client_notifications/src/features/push_token/domain/usecases/sync_push_token_use_case.dart';
 import 'package:core/core.dart';
@@ -12,15 +12,14 @@ import 'package:injectable/injectable.dart';
 @lazySingleton
 class WatchPushTokenRotationUseCase
     implements StreamUseCase<bool, PushWatchParams> {
-  WatchPushTokenRotationUseCase(this._gateway, this._sync);
+  WatchPushTokenRotationUseCase(this._push, this._sync);
 
-  final PushGateway _gateway;
+  final PushRepository _push;
   final SyncPushTokenUseCase _sync;
 
   @override
-  StreamEither<bool> connect(PushWatchParams params) => _gateway.tokenRefreshes
-      .where((_) => params.signedIn())
-      .asyncMap(_register);
+  StreamEither<bool> connect(PushWatchParams params) =>
+      _push.tokenRefreshes.where((_) => params.signedIn()).asyncMap(_register);
 
   /// A rotated token is registered; a failure is false.
   Future<Either<Failure, bool>> _register(Either<Failure, String> token) =>
@@ -33,7 +32,7 @@ class WatchPushTokenRotationUseCase
         ),
       );
 
-  // The listener's cancel releases the gateway stream.
+  // The listener's cancel releases the push stream.
   @override
   Future<void> disconnect() async {}
 }

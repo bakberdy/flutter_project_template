@@ -1,4 +1,4 @@
-import 'package:client_preferences/src/features/app_language/domain/contracts/app_language_holder.dart';
+import 'package:client_preferences/src/features/app_language/domain/repositories/selected_language_repository.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
@@ -6,9 +6,9 @@ import 'package:shared/shared.dart';
 /// "system default".
 @lazySingleton
 class WatchUserLanguageUseCase {
-  WatchUserLanguageUseCase(this._holder);
+  WatchUserLanguageUseCase(this._selected);
 
-  final AppLanguageHolder _holder;
+  final SelectedLanguageRepository _selected;
 
-  Stream<UserLanguage?> call() => _holder.watch();
+  Stream<UserLanguage?> call() => _selected.watch();
 }

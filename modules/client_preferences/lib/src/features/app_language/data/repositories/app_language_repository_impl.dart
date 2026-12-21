@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:client_preferences/src/common/config/constants/client_preferences_constants.dart';
 import 'package:client_preferences/src/common/data/datasources/user_preferences_local_data_source.dart';
-import 'package:client_preferences/src/common/domain/interface_language_sync.dart';
+import 'package:client_preferences/src/common/domain/repositories/interface_language_repository.dart';
 import 'package:client_preferences/src/features/app_language/data/datasources/system_app_language_data_source.dart';
 import 'package:client_preferences/src/features/app_language/domain/repositories/app_language_repository.dart';
 import 'package:core/core.dart';
@@ -18,7 +18,7 @@ class AppLanguageRepositoryImpl implements AppLanguageRepository {
     this._systemAppLanguage,
   );
   final UserPreferencesLocalDataSource _localDataSource;
-  final InterfaceLanguageSync _languageSync;
+  final InterfaceLanguageRepository _languageSync;
   final SystemAppLanguageDataSource _systemAppLanguage;
 
   @override

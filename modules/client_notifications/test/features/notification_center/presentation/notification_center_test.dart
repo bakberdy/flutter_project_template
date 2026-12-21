@@ -1,6 +1,7 @@
 // The real center view, hosted the way the Notifications tab hosts it, on the
 // real bloc, use cases and repository; only the data sources are samples.
 import 'package:client_notifications/client_notifications.dart';
+import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
@@ -57,7 +58,7 @@ void main() {
 
   testWidgets('reading one item updates the badge', (tester) async {
     await _start(tester);
-    final tracker = sl<NotificationUnreadTracker>();
+    final tracker = sl<NotificationUnreadRepository>();
     expect(tracker.count, 3);
     await tester.tap(_item('New sign-in'));
     await settleClient(tester);
@@ -70,7 +71,7 @@ void main() {
     final l10n = await _l10n();
     await tester.tap(find.text(l10n.notificationsMarkAllRead).first);
     await settleClient(tester);
-    expect(sl<NotificationUnreadTracker>().count, 0);
+    expect(sl<NotificationUnreadRepository>().count, 0);
     expect(
       tester.widgetList<NotificationItem>(_items).every((item) => item.read),
       isTrue,
@@ -84,7 +85,7 @@ void main() {
     await tester.tap(find.text(l10n.notificationsMarkAllRead).first);
     await settleClient(tester);
     expect(find.text(l10n.notificationsMarkAllFailed), findsOneWidget);
-    expect(sl<NotificationUnreadTracker>().count, 3);
+    expect(sl<NotificationUnreadRepository>().count, 3);
   });
 
   testWidgets('an empty list says so', (tester) async {

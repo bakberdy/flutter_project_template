@@ -60,7 +60,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 tabsRouter: tabsRouter,
                 child: ValueListenableBuilder<bool>(
                   valueListenable: _bottomNavVisible,
-                  builder: (context, visible, body) => _NotificationsBadge(
+                  builder: (context, visible, body) => NotificationsBadge(
+                    signedIn: userId != null,
                     builder: (context, notificationsBadge) =>
                         ClientMainNavigation(
                           navigationVisible: visible,
@@ -139,29 +140,4 @@ class _PendingTabOnSignInState extends State<_PendingTabOnSignIn> {
 
   @override
   Widget build(BuildContext context) => widget.child;
-}
-
-/// Builds [builder] with the Notifications badge: the unread items of the
-/// [NotificationUnreadTracker], null without a tracker or for a guest.
-class _NotificationsBadge extends StatelessWidget {
-  const _NotificationsBadge({required this.builder});
-
-  final Widget Function(BuildContext context, int? badge) builder;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!sl.isRegistered<NotificationUnreadTracker>()) {
-      return builder(context, null);
-    }
-    final tracker = sl<NotificationUnreadTracker>();
-    final signedIn = context.select<CurrentUserBloc, bool>(
-      (bloc) => bloc.state.user != null,
-    );
-    return StreamBuilder<int>(
-      stream: tracker.changes,
-      initialData: tracker.count,
-      builder: (context, _) =>
-          builder(context, signedIn ? tracker.count : null),
-    );
-  }
 }

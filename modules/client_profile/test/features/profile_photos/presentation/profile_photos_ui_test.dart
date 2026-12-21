@@ -24,13 +24,13 @@ Future<ClientTestRouter> _pump(
   bool avatar = false,
   Locale locale = const Locale('en'),
   Size size = const Size(360, 1200),
-  void Function(FakePhotoSelector selector)? picker,
+  void Function(FakePhotoSelectionRepository selector)? picker,
 }) async {
   final env = await ClientFakeEnvironment.create(viewer: _owner);
   addTearDown(env.dispose);
   _l10n = await ClientProfileLocalizations.delegate.load(locale);
   if (avatar) _account.avatarUrl = 'https://cdn.fake.test/avatar.jpg';
-  picker?.call(sl<FakePhotoSelector>());
+  picker?.call(sl<FakePhotoSelectionRepository>());
   return pumpClientRoutes(
     tester,
     routes: [ownProfileHostRoute, ...clientProfileOverlayRoutes],
@@ -69,7 +69,7 @@ void main() {
       expect(find.text(_l10n.photoFromLibrary), findsOneWidget);
       expect(find.text(_l10n.photoFromCamera), findsOneWidget);
       expect(find.text(_l10n.photoRemove), findsNothing);
-      expect(sl<FakePhotoSelector>().openedCount, 0);
+      expect(sl<FakePhotoSelectionRepository>().openedCount, 0);
     });
 
     testWidgets('with a photo the sheet offers Remove as well', (tester) async {
@@ -110,7 +110,7 @@ void main() {
         await _openSheet(tester);
         await tester.tap(find.text(label(_l10n)));
         await settleClient(tester);
-        expect(sl<FakePhotoSelector>().sources, [source]);
+        expect(sl<FakePhotoSelectionRepository>().sources, [source]);
         expect(_account.avatarUrl, isNotNull);
         expect(sl<InMemoryAvatarFiles>().stored, hasLength(2048));
         expect(findSnackbarText(_l10n.photoUpdated), findsOneWidget);
@@ -231,7 +231,7 @@ void main() {
         find.widgetWithText(DsButton, _l10n.photoAccessOpenSettings),
       );
       await settleClient(tester);
-      expect(sl<FakeAppSettingsOpener>().opened, 1);
+      expect(sl<FakeAppSettingsRepository>().opened, 1);
       await tester.tap(find.widgetWithText(DsButton, _l10n.dismiss));
       await settleClient(tester);
       expect(find.text(_l10n.photoAccessDescription), findsNothing);

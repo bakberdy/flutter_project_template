@@ -240,6 +240,80 @@ folder is
 left except those of WP3, WP4 and WP6, and every test passes unchanged apart
 from names.
 
+**As built.**
+
+- **Lint:** `either_contracts` exempts a contract with no asynchronous member
+  (no `Future` or `FutureEither` among its abstract members): it does no I/O
+  and cannot fail, so it keeps plain return types (getters, a `Stream` of
+  values, a `void` write). One asynchronous member brings the rule back for
+  the whole contract. The rule has a test and a note in the lint package's
+  README. `SessionRepository` keeps the shape WP4 gave it.
+- **In-memory repositories** (interface in `domain/repositories/`, `InMemory*`
+  in `data/repositories/`): `AccountRestrictionRepository` (`shared`
+  `common/domain/repositories/`, implementation in `client_profile`
+  `account_status`), `RegistrationTokenRepository` (`client_auth`
+  `common/`, with the `RegistrationToken` entity; only `client_auth` used it),
+  `SelectedLanguageRepository` (`client_preferences` `app_language`; the name
+  `AppLanguageRepository` was taken by the remote one), `CurrentUserRepository`
+  and `NotificationUnreadRepository`.
+- **Current user:** the holder is now `CurrentUserRepository`, an in-memory
+  repository of its own in `client_profile` `current_user`, not a cache inside
+  `UserProfileRepository` yet. Folding it into the user repository needs
+  `CurrentUserState` out of the feature, and the device cache, so both are
+  left to WP6 with the move of `current_user` to `shared`. `dispose` is a
+  `void` on the interface so the container can still dispose it.
+- **Stores and gateways:** `*DismissalRepository` (app update, maintenance),
+  `PushPromptRepository`, `DataExportIdRepository`, `PushRepository`
+  (`FirebasePushRepository`, `UnavailablePushRepository`), all implemented in
+  `data/repositories/`. `FirebasePushSetup` and the background message handler
+  are in `common/data/datasources/`.
+- **Platform wrappers became a repository over a data source:**
+  `AppStoreRepository` over `StoreLauncherDataSource` (`client_auth`),
+  `PhotoSelectionRepository` over `PhotoPickerDataSource` and
+  `AppSettingsRepository` over `AppSettingsDataSource` (`client_profile`
+  `profile_photos`); the data source calls the plugin and throws, the
+  repository maps the failure. `DeviceLocaleDataSource` (interface and
+  `PlatformDeviceLocaleDataSource`) is read by `PushTokenRepositoryImpl`
+  directly. `ExternalLinkRepository`, `SupportContactRepository`,
+  `LocalAccountDataRepository` and `InterfaceLanguageRepository` are
+  repository implementations that call the plugin or the platform themselves.
+  `LocalAccountDataRepository` takes the restriction and export id
+  repositories: a repository over repositories that WP8 (the same-kind lint)
+  has to settle.
+- **Unread count:** `NotificationUnreadRepository` is in `client_notifications`
+  `common/` (the notification center, the push features and the badge all use
+  it, so `notification_badge` alone is too narrow). The app reads it through
+  the module's `NotificationsBadge` widget, which takes `signedIn` and a
+  builder; the old `NotificationUnreadModule` is gone.
+- **`NotificationTargetResolver` is gone.** `WatchPushOpensUseCase` and
+  `OpenNotificationUseCase` return the `NotificationTarget`; `PushHost` and
+  `NotificationCenterView` take a `pathForTarget` callback, which the app
+  implements in `shell/notification_target_path.dart`. The barrel exports
+  `NotificationTarget`.
+- **`SignOutHooks` is gone.** `LogOutUseCase` takes `LogOutParams`, a record
+  with an optional `beforeSignOut` callback that it runs first and waits for
+  at most 5 seconds; `SessionScope` passes the removal of the push token
+  (`UnregisterPushTokenUseCase`, exported by `client_notifications`). Behaviour
+  difference: the deletion of an account no longer runs it (the session is
+  already gone on the server, and the device token is replaced at the next
+  sign-in), and `PushHost` no longer registers a hook.
+- **`NavigationController`** moved to `navigation/domain/services/`, as the
+  table says, so `shared` keeps a `services` folder until `NavigationBloc`
+  replaces it (S14); the vocabulary check reports it until then.
+- **`RouteEntryInputGate`** is `RouteEntryTransitions`
+  (`common/navigation/route_entry_transitions.dart`): it holds which routes are
+  still entering, and nothing else; it is no repository, so it is only renamed.
+- **Left as the spec says:** `current_user_reader`, `phone_verification_gate`
+  (WP6), and the `readers` folder of `client_profile` `current_user` with
+  `HolderCurrentUserReader`. `core` keeps `lib/storage`, `lib/api/storage` and
+  `lib/shared/services`; the table does not list them.
+- **Tests:** the fakes of `client_test_support` follow the names
+  (`FakePushRepository`, `FakeExternalLinkRepository`,
+  `FakeAppStoreRepository`, `FakePhotoSelectionRepository`,
+  `FakeAppSettingsRepository`, `FakeDeviceLocaleDataSource`). The sign-out
+  hook tests are replaced by two tests of `beforeSignOut`. No golden image
+  changed.
+
 ### WP3: Pending intent
 
 Today the feature is split: use cases, the local store and

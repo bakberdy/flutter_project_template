@@ -29,7 +29,7 @@ void main() {
     await _start(tester);
     final l10n = await _l10n();
     expect(find.text(l10n.pushExplainTitle), findsOneWidget);
-    expect(sl<FakePushGateway>().dialogsShown, 0);
+    expect(sl<FakePushRepository>().dialogsShown, 0);
   });
 
   testWidgets('turning on opens the system dialog once and hides the text', (
@@ -39,7 +39,7 @@ void main() {
     final l10n = await _l10n();
     await tester.tap(find.text(l10n.pushExplainEnable));
     await settleClient(tester);
-    expect(sl<FakePushGateway>().dialogsShown, 1);
+    expect(sl<FakePushRepository>().dialogsShown, 1);
     expect(find.text(l10n.pushExplainTitle), findsNothing);
   });
 
@@ -48,7 +48,7 @@ void main() {
     final l10n = await _l10n();
     await tester.tap(find.text(l10n.pushExplainLater));
     await settleClient(tester);
-    expect(sl<FakePushGateway>().dialogsShown, 0);
+    expect(sl<FakePushRepository>().dialogsShown, 0);
     expect(find.text(l10n.pushExplainTitle), findsNothing);
   });
 
@@ -57,7 +57,7 @@ void main() {
   ) async {
     final env = await ClientFakeEnvironment.create();
     addTearDown(env.dispose);
-    sl<FakePushGateway>().osPermission = PushPermission.denied;
+    sl<FakePushRepository>().osPermission = PushPermission.denied;
     await pumpClientRoutes(
       tester,
       routes: notificationCenterHostRoutes,
@@ -67,7 +67,7 @@ void main() {
     expect(find.text(l10n.pushDeniedTitle), findsOneWidget);
     await tester.tap(find.text(l10n.pushDeniedOpenSettings));
     await settleClient(tester);
-    expect(sl<FakePushGateway>().settingsOpened, 1);
+    expect(sl<FakePushRepository>().settingsOpened, 1);
   });
 
   testWidgets('without a push provider nothing about push is shown', (
@@ -75,7 +75,7 @@ void main() {
   ) async {
     final env = await ClientFakeEnvironment.create();
     addTearDown(env.dispose);
-    sl<FakePushGateway>().available = false;
+    sl<FakePushRepository>().available = false;
     await pumpClientRoutes(
       tester,
       routes: notificationCenterHostRoutes,

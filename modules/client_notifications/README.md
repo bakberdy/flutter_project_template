@@ -29,11 +29,12 @@ fail the next one, which is how tests exercise the screens.
 
 `NotificationKind` lists the kinds: system, security, account and general.
 Its documentation says where to add one. A notification may carry a
-`NotificationTarget`; the app registers its own `NotificationTargetResolver` to
-turn it into a screen path.
+`NotificationTarget`; the app gives the notification center and `PushHost` a
+`pathForTarget` callback that turns it into a screen path (null: it leads
+nowhere).
 
 ## Push
 
-Push is a port: `PushGateway`. The template registers
-`UnavailablePushGateway`, which offers no push. See [docs/push.md](docs/push.md)
+Push is a port: `PushRepository`. The template registers
+`UnavailablePushRepository`, which offers no push. See [docs/push.md](docs/push.md)
 for the steps to connect Firebase or another provider.

@@ -1,4 +1,4 @@
-import 'package:client_profile/src/common/domain/data_export_id_store.dart';
+import 'package:client_profile/src/common/domain/repositories/data_export_id_repository.dart';
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart';
 import 'package:client_profile/src/features/data_export/data/models/data_export_model/data_export_model.dart';
 import 'package:client_profile/src/features/data_export/data/repositories/data_export_repository_impl.dart';
@@ -12,7 +12,7 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockRemote extends Mock implements DataExportRemoteDataSource {}
 
-class _MockStore extends Mock implements DataExportIdStore {}
+class _MockStore extends Mock implements DataExportIdRepository {}
 
 DataExportModel _response(DataExportStatus status) => DataExportModel(
   id: 'e-1',

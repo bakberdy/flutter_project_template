@@ -1,7 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
-import 'package:client_auth/src/common/data/storage/in_memory_registration_token_holder.dart';
+import 'package:client_auth/src/common/data/repositories/in_memory_registration_token_repository.dart';
+import 'package:client_auth/src/common/domain/entities/registration_token.dart';
 import 'package:client_auth/src/common/domain/repositories/legal_document_text_repository.dart';
+import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart';
 import 'package:client_auth/src/common/domain/usecases/load_legal_document_text_use_case.dart';
 import 'package:client_auth/src/common/presentation/blocs/legal_document_text/legal_document_text_bloc.dart';
 import 'package:client_auth/src/features/registration/domain/entities/consent_document.dart';
@@ -106,7 +108,7 @@ class RegistrationHarness {
       () => RegistrationBloc(
         LoadRegistrationDataUseCase(legalDocuments),
         UpdateRegistrationConsentsUseCase(),
-        RegisterUserUseCase(repository, tokenHolder),
+        RegisterUserUseCase(repository, registrationTokens),
       ),
     );
   }
@@ -116,7 +118,8 @@ class RegistrationHarness {
   final MockRegistrationRepository repository = MockRegistrationRepository();
   final MockLegalDocumentsRepository legalDocuments =
       MockLegalDocumentsRepository();
-  final RegistrationTokenHolder tokenHolder = InMemoryRegistrationTokenHolder();
+  final RegistrationTokenRepository registrationTokens =
+      InMemoryRegistrationTokenRepository();
   final RecordingNavigationController navigation =
       RecordingNavigationController();
 

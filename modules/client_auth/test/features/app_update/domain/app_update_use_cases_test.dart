@@ -5,8 +5,8 @@ import 'package:client_auth/src/common/domain/failures/app_update_storage_failur
 import 'package:client_auth/src/features/app_update/domain/entities/app_update.dart';
 import 'package:client_auth/src/features/app_update/domain/failures/app_store_unavailable_failure.dart';
 import 'package:client_auth/src/features/app_update/domain/repositories/app_config_repository.dart';
-import 'package:client_auth/src/features/app_update/domain/repositories/app_update_dismissal_store.dart';
-import 'package:client_auth/src/features/app_update/domain/repositories/store_opener.dart';
+import 'package:client_auth/src/features/app_update/domain/repositories/app_store_repository.dart';
+import 'package:client_auth/src/features/app_update/domain/repositories/app_update_dismissal_repository.dart';
 import 'package:client_auth/src/features/app_update/domain/usecases/dismiss_app_update_use_case.dart';
 import 'package:client_auth/src/features/app_update/domain/usecases/load_app_update_use_case.dart';
 import 'package:client_auth/src/features/app_update/domain/usecases/open_store_use_case.dart';
@@ -19,9 +19,9 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockConfig extends Mock implements AppConfigRepository {}
 
-class _MockDismissal extends Mock implements AppUpdateDismissalStore {}
+class _MockDismissal extends Mock implements AppUpdateDismissalRepository {}
 
-class _MockOpener extends Mock implements StoreOpener {}
+class _MockStore extends Mock implements AppStoreRepository {}
 
 class _MockAnalyticsProvider extends Mock implements AnalyticsProvider {}
 
@@ -279,7 +279,7 @@ void main() {
   });
 
   group('OpenStoreUseCase', () {
-    late _MockOpener opener;
+    late _MockStore opener;
     late OpenStoreUseCase useCase;
     const unavailable = Left<Failure, Unit>(
       AppStoreUnavailableFailure(source: 'OpenStoreUseCase'),
@@ -289,7 +289,7 @@ void main() {
     );
 
     setUp(() {
-      opener = _MockOpener();
+      opener = _MockStore();
       useCase = OpenStoreUseCase(opener);
     });
 
@@ -420,7 +420,7 @@ void main() {
         const AppUpdate.optional(latestVersion: '1.4.0', storeUrl: null),
       );
       await OpenStoreUseCase(
-        _MockOpener(),
+        _MockStore(),
       )(const AppUpdate.mandatory(storeUrl: null));
       await pumpEventQueue();
 

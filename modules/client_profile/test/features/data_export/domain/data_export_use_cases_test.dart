@@ -1,5 +1,5 @@
-import 'package:client_profile/src/common/domain/external_link_launcher.dart';
 import 'package:client_profile/src/common/domain/link_not_opened_failure.dart';
+import 'package:client_profile/src/common/domain/repositories/external_link_repository.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_profile/src/features/data_export/domain/repositories/data_export_repository.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/load_data_export_use_case.dart';
@@ -14,7 +14,7 @@ import '../support/export_fixtures.dart';
 
 class _MockRepo extends Mock implements DataExportRepository {}
 
-class _MockLauncher extends Mock implements ExternalLinkLauncher {}
+class _MockLauncher extends Mock implements ExternalLinkRepository {}
 
 class _MockAnalyticsProvider extends Mock implements AnalyticsProvider {}
 

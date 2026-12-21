@@ -12,7 +12,7 @@ class DismissMaintenanceBannerUseCase
     extends UseCase<MaintenanceNotice, MaintenanceNotice> {
   DismissMaintenanceBannerUseCase(this._store);
 
-  final MaintenanceDismissalStore _store;
+  final MaintenanceDismissalRepository _store;
 
   @override
   FutureEither<MaintenanceNotice> call(MaintenanceNotice params) async {

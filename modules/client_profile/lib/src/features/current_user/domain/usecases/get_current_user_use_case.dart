@@ -12,9 +12,9 @@ typedef GetCurrentUserParams = ({
 
 @lazySingleton
 class GetCurrentUserUseCase extends UseCase<User?, GetCurrentUserParams> {
-  GetCurrentUserUseCase(this._repository, this._restrictionHolder);
+  GetCurrentUserUseCase(this._repository, this._restrictions);
   final UserProfileRepository _repository;
-  final AccountRestrictionHolder _restrictionHolder;
+  final AccountRestrictionRepository _restrictions;
 
   @override
   FutureEither<User?> call(GetCurrentUserParams params) async {
@@ -47,15 +47,15 @@ class GetCurrentUserUseCase extends UseCase<User?, GetCurrentUserParams> {
 
   /// The current-account response carries the status only: a suspended or
   /// banned account gets the held reason and end date, or just its status
-  /// when none are known. The holder is not touched here: a late answer must
-  /// not wipe fresh details. It is cleared on sign-out, sign-in, session end
-  /// and a pending deletion.
+  /// when none are known. The restriction repository is not touched here: a
+  /// late answer must not wipe fresh details. It is cleared on sign-out,
+  /// sign-in, session end and a pending deletion.
   User _withRestriction(User user) {
     if (user.status != UserStatus.suspended &&
         user.status != UserStatus.banned) {
       return user;
     }
-    final held = _restrictionHolder.current;
+    final held = _restrictions.current;
     return user.withRestriction(
       held != null && held.status == user.status
           ? held
