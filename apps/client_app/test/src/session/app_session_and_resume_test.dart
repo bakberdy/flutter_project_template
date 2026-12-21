@@ -31,12 +31,14 @@ Future<ClientProfileLocalizations> _profileL10n([
 ]) => ClientProfileLocalizations.delegate.load(locale);
 
 Future<PendingIntent?> _pending(WidgetTester tester) async {
-  final either = await tester.runAsync(() => sl<PendingIntentStore>().peek());
+  final either = await tester.runAsync(
+    () => sl<PendingIntentRepository>().peek(),
+  );
   return either?.fold((_) => null, (intent) => intent);
 }
 
 Future<void> _savePending(WidgetTester tester, PendingIntent intent) async {
-  await tester.runAsync(() => sl<PendingIntentStore>().save(intent));
+  await tester.runAsync(() => sl<PendingIntentRepository>().save(intent));
 }
 
 void main() {

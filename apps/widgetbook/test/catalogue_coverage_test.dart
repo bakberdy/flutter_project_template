@@ -50,6 +50,7 @@ const _unprefixedWidgets = <String, String>{
   'MainTabScrollToTop': 'Scroll helper without a look of its own.',
   'MainTabTickerMode': 'Ticker helper without a look of its own.',
   'NavigationListener': 'Listener without a look of its own.',
+  'PendingIntentListener': 'Listener without a look of its own.',
   'RouteEntryInputBlocker': 'Input blocker without a look of its own.',
   'ScreenReturnListener': 'Listener without a look of its own.',
   'SystemBrightnessObserver': 'Observer without a look of its own.',

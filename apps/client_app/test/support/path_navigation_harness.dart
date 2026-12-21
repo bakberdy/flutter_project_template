@@ -9,7 +9,12 @@ import 'package:shared/shared.dart';
 
 class MockStackRouter extends Mock implements StackRouter {}
 
-class MockPendingIntentWriter extends Mock implements PendingIntentWriter {}
+/// What the guard calls to save the intent of a guest.
+abstract class SaveIntent {
+  Future<void> call(PendingIntent intent);
+}
+
+class MockSaveIntent extends Mock implements SaveIntent {}
 
 class MockRouteData extends Mock implements RouteData<dynamic> {}
 
@@ -54,7 +59,7 @@ class PathNavigationHarness {
   PathNavigationHarness({this.signedIn = false}) {
     registerFallbackValue(const PendingAction(type: 'fallback'));
     registerFallbackValue((RouteData<dynamic> _) => true);
-    when(() => writer.write(any())).thenAnswer((invocation) async {
+    when(() => saveIntent(any())).thenAnswer((invocation) async {
       written.add(invocation.positionalArguments.single as PendingIntent);
       signInPushedAtWrite.add(signInPushed);
     });
@@ -78,7 +83,7 @@ class PathNavigationHarness {
     guard = ClientAppRouteGuard(
       isSignedIn: () => signedIn,
       isPhoneVerified: () => false,
-      pendingWriter: writer,
+      saveIntent: saveIntent.call,
       accountStatus: () => status,
       sessionEnded: () => sessionEnded,
       nextFrame: () {
@@ -99,7 +104,7 @@ class PathNavigationHarness {
   /// The account status of the signed-in user; null: active.
   UserStatus? status;
 
-  final MockPendingIntentWriter writer = MockPendingIntentWriter();
+  final MockSaveIntent saveIntent = MockSaveIntent();
 
   /// What the guard pushes or removes on the stack.
   final MockStackRouter stack = MockStackRouter();

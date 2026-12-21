@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:client_app/di/session_module.dart';
 import 'package:client_app/src/shell/bottom_nav_visibility_observer.dart';
 import 'package:client_app/src/shell/client_main_navigation.dart';
-import 'package:client_app/src/shell/pending_tab_selection.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_profile/client_profile.dart';
@@ -112,26 +112,29 @@ class _PendingTabOnSignIn extends StatefulWidget {
 }
 
 class _PendingTabOnSignInState extends State<_PendingTabOnSignIn> {
-  late final PendingTabSelection _selection = context
-      .read<PendingTabSelection>();
+  final ValueNotifier<ClientMainTab?> _requested =
+      sl<ValueNotifier<ClientMainTab?>>(instanceName: requestedTabName);
 
   @override
   void initState() {
     super.initState();
-    _selection.requested.addListener(_selectTab);
+    _requested.addListener(_selectTab);
     WidgetsBinding.instance.addPostFrameCallback((_) => _selectTab());
   }
 
   @override
   void dispose() {
-    _selection.requested.removeListener(_selectTab);
+    _requested.removeListener(_selectTab);
     super.dispose();
   }
 
+  /// Takes the waiting request: it is forgotten once the tab is selected.
   void _selectTab() {
     if (!mounted) return;
-    final tab = _selection.take();
-    if (tab != null) widget.tabsRouter.setActiveIndex(tab.index);
+    final tab = _requested.value;
+    if (tab == null) return;
+    _requested.value = null;
+    widget.tabsRouter.setActiveIndex(tab.index);
   }
 
   @override

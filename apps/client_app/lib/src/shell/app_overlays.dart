@@ -1,3 +1,4 @@
+import 'package:client_app/di/session_module.dart';
 import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_auth/client_auth.dart';
@@ -13,6 +14,8 @@ import 'package:shared/shared.dart';
 /// first: the developer tools, the mandatory update, the maintenance state,
 /// the push host, then the navigator.
 ///
+/// - The pending intent listener sits right above the navigator: it shows the
+///   "Continue with ...?" prompt over it.
 /// - The update overlay is above the maintenance one: a mandatory update
 ///   wins, and nothing the navigator shows escapes the blocking state
 ///  .
@@ -33,21 +36,37 @@ class AppOverlays extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DebugOverlay(
-    navigatorKey: router.navigatorKey,
-    bannerColor: context.dsColors.primary,
-    environment: Env.flavor,
-    child: MandatoryUpdateOverlay(
-      child: MaintenanceOverlay(
-        child: BlocBuilder<CurrentUserBloc, CurrentUserState>(
-          buildWhen: (previous, next) => previous.user?.id != next.user?.id,
-          builder: (context, userState) => PushHost(
-            signedIn: userState.user != null,
-            onOpen: incomingLinks.open,
-            child: child,
+  Widget build(BuildContext context) {
+    final requested = sl<ValueNotifier<ClientMainTab?>>(
+      instanceName: requestedTabName,
+    );
+    return DebugOverlay(
+      navigatorKey: router.navigatorKey,
+      bannerColor: context.dsColors.primary,
+      environment: Env.flavor,
+      child: MandatoryUpdateOverlay(
+        child: MaintenanceOverlay(
+          child: BlocBuilder<CurrentUserBloc, CurrentUserState>(
+            buildWhen: (previous, next) => previous.user?.id != next.user?.id,
+            builder: (context, userState) => PushHost(
+              signedIn: userState.user != null,
+              onOpen: incomingLinks.open,
+              child: PendingIntentListener(
+                key: sl<GlobalKey<PendingIntentListenerState>>(),
+                navigatorKey: router.navigatorKey,
+                // The template ships no pending action: add the type of each
+                // action a guest may start, its label and what it runs here.
+                actionTypes: const {},
+                actionLabel: (context, type) => type,
+                onRunAction: (context, action) async {},
+                onOpenTab: (tab) => requested.value = tab,
+                onNothingToResume: () => requested.value = null,
+                child: child,
+              ),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

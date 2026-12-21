@@ -74,4 +74,19 @@ class SharedLocalizationsRu extends SharedLocalizations {
 
   @override
   String get registrationWallDocuments => 'Документы и правила';
+
+  @override
+  String pendingActionTitle(String action) {
+    return 'Продолжить: $action?';
+  }
+
+  @override
+  String get pendingActionConfirm => 'Продолжить';
+
+  @override
+  String get pendingActionCancel => 'Отмена';
+
+  @override
+  String get pendingActionFailed =>
+      'Не удалось выполнить действие. Попробуйте ещё раз.';
 }

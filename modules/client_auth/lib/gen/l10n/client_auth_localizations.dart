@@ -602,30 +602,6 @@ abstract class ClientAuthLocalizations {
   /// **'Try again'**
   String get updateAndMaintenanceRetry;
 
-  /// Title of the prompt that offers the action a signed-out person started before signing in; the action is a bare noun phrase from the action handler.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue with {action}?'**
-  String pendingActionTitle(String action);
-
-  /// Button that runs the offered action after sign-in.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get pendingActionConfirm;
-
-  /// Button that drops the offered action after sign-in.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get pendingActionCancel;
-
-  /// Snackbar shown when the confirmed action failed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not complete the action. Try again.'**
-  String get pendingActionFailed;
-
   /// Link of the sign-in screen that opens the legal documents without sign-in.
   ///
   /// In en, this message translates to:

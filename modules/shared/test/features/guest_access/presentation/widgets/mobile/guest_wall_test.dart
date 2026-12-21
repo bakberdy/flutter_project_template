@@ -1,11 +1,13 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:dartz/dartz.dart';
 import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
+import 'package:shared/src/features/guest_access/presentation/blocs/guest_wall/guest_wall_bloc.dart';
 import 'package:shared/ui_mobile.dart';
 
 import '../../../../../../../design_system/test/support/accessibility_guidelines.dart';
@@ -13,7 +15,7 @@ import '../../../../../../../design_system/test/support/package_assets.dart';
 
 class MockStackRouter extends Mock implements StackRouter {}
 
-class MockPendingIntentWriter extends Mock implements PendingIntentWriter {}
+class MockSavePendingIntent extends Mock implements SavePendingIntentUseCase {}
 
 const _destination = PendingDestination.tab(ClientMainTab.home);
 const _register = 'Register';
@@ -27,20 +29,25 @@ void main() {
   usePackageAssets();
 
   late MockStackRouter router;
-  late MockPendingIntentWriter writer;
+  late MockSavePendingIntent save;
   late MainTabReselection reselection;
 
   setUpAll(() => registerFallbackValue(_destination));
 
-  setUp(() {
+  setUp(() async {
+    await GetIt.instance.reset();
     router = MockStackRouter();
     when(() => router.pushPath<Object?>(any())).thenAnswer((_) async => null);
-    writer = MockPendingIntentWriter();
-    when(() => writer.write(any())).thenAnswer((_) async {});
+    save = MockSavePendingIntent();
+    when(() => save(any())).thenAnswer((_) async => const Right(unit));
+    GetIt.instance.registerFactory<GuestWallBloc>(() => GuestWallBloc(save));
     reselection = MainTabReselection();
   });
 
-  tearDown(() => reselection.dispose());
+  tearDown(() async {
+    reselection.dispose();
+    await GetIt.instance.reset();
+  });
 
   Future<void> pumpWall(
     WidgetTester tester, {
@@ -54,47 +61,44 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      RepositoryProvider<PendingIntentWriter>.value(
-        value: writer,
-        child: MainTabReselectionScope(
-          reselection: reselection,
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            theme: DsTheme.light(),
-            locale: const Locale('en'),
-            localizationsDelegates: const [
-              ...GlobalMaterialLocalizations.delegates,
-              DesignSystemLocalizations.delegate,
-              SharedLocalizations.delegate,
-            ],
-            supportedLocales: SharedLocalizations.supportedLocales,
-            builder: (context, child) {
-              final media = MediaQuery.of(context);
-              return MediaQuery(
-                data: media.copyWith(
-                  textScaler: TextScaler.linear(textScale),
-                  // The shell's `extendBody` hands the bar to its pages as
-                  // bottom padding.
-                  padding: underBar
-                      ? media.padding.copyWith(bottom: _barHeight)
-                      : media.padding,
-                ),
-                child: child ?? const SizedBox.shrink(),
-              );
-            },
-            home: StackRouterScope(
-              controller: router,
-              stateHash: 0,
-              child: GuestWall(
-                title: 'Title',
-                description: 'Description',
-                benefits: [
-                  for (final benefit in benefits)
-                    (icon: DsIcons.person, label: benefit),
-                ],
-                destination: _destination,
-                backBarTitle: backBarTitle,
+      MainTabReselectionScope(
+        reselection: reselection,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: DsTheme.light(),
+          locale: const Locale('en'),
+          localizationsDelegates: const [
+            ...GlobalMaterialLocalizations.delegates,
+            DesignSystemLocalizations.delegate,
+            SharedLocalizations.delegate,
+          ],
+          supportedLocales: SharedLocalizations.supportedLocales,
+          builder: (context, child) {
+            final media = MediaQuery.of(context);
+            return MediaQuery(
+              data: media.copyWith(
+                textScaler: TextScaler.linear(textScale),
+                // The shell's `extendBody` hands the bar to its pages as
+                // bottom padding.
+                padding: underBar
+                    ? media.padding.copyWith(bottom: _barHeight)
+                    : media.padding,
               ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: StackRouterScope(
+            controller: router,
+            stateHash: 0,
+            child: GuestWall(
+              title: 'Title',
+              description: 'Description',
+              benefits: [
+                for (final benefit in benefits)
+                  (icon: DsIcons.person, label: benefit),
+              ],
+              destination: _destination,
+              backBarTitle: backBarTitle,
             ),
           ),
         ),
@@ -115,7 +119,7 @@ void main() {
     await tester.pump();
 
     verifyInOrder([
-      () => writer.write(_destination),
+      () => save(_destination),
       () => router.pushPath<Object?>(
         ClientAuthPaths.signInWith(mode: SignInMode.register.name),
       ),
@@ -131,7 +135,7 @@ void main() {
     await tester.pump();
 
     verifyInOrder([
-      () => writer.write(_destination),
+      () => save(_destination),
       () => router.pushPath<Object?>(
         ClientAuthPaths.signInWith(mode: SignInMode.signIn.name),
       ),
@@ -149,7 +153,7 @@ void main() {
     verify(
       () => router.pushPath<Object?>(ClientPreferencesPaths.legalDocuments),
     ).called(1);
-    verifyNever(() => writer.write(any()));
+    verifyNever(() => save(any()));
   });
 
   testWidgets('shows the copy and no app bar by default', (tester) async {

@@ -43,5 +43,27 @@
   "registrationWallDocuments": "Documents and rules",
   "@registrationWallDocuments": {
     "description": "Link of the guest wall that opens the legal documents without sign-in."
+  },
+  "pendingActionTitle": "Continue with {action}?",
+  "@pendingActionTitle": {
+    "description": "Title of the prompt that offers the action a signed-out person started before signing in; the action is a bare noun phrase from the action handler.",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "joining the event"
+      }
+    }
+  },
+  "pendingActionConfirm": "Continue",
+  "@pendingActionConfirm": {
+    "description": "Button that runs the offered action after sign-in."
+  },
+  "pendingActionCancel": "Cancel",
+  "@pendingActionCancel": {
+    "description": "Button that drops the offered action after sign-in."
+  },
+  "pendingActionFailed": "Could not complete the action. Try again.",
+  "@pendingActionFailed": {
+    "description": "Snackbar shown when the confirmed action failed."
   }
 }

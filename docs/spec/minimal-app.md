@@ -254,21 +254,29 @@ Today the feature is split: use cases, the local store and
   `common/data/repositories/local_pending_intent_repository.dart`.
 - **Presentation to `shared/features/pending_intent/`:** a
   `PendingIntentBloc`, created by its one widget (S13), and the `PendingIntentListener` widget, which shows the
-  "Continue with …?" prompt. They replace `PendingIntentCoordinator`.
+  "Continue with …?" prompt. They replace `PendingIntentCoordinator`. Until
+  WP4's `SessionListener` exists, the app reaches the listener through a
+  `GlobalKey<PendingIntentListenerState>` in its container and calls
+  `resume(user)`; the listener takes the known `actionTypes` too.
 - **`PendingActionRegistry` and `PendingActionHandler` go.** The listener takes
   `actionLabel` and `onRunAction` callbacks from the app, and
   `ResolvePendingIntentUseCase` takes the known action types as a
   `Set<String>`.
 - **`PendingIntentWriter` and `SavePendingIntentWriter` go.** The guard gets a
-  `saveIntent` closure (WP5); the walls call the use case through their Bloc.
+  `saveIntent` closure (WP5); the walls call the use case through their own
+  `GuestWallBloc`, and `context.startSignIn` only opens the path.
   The save's two-second timeout moves into the repository implementation.
-- **`PendingTabSelection` goes.** The requested tab is a field of the
+- **`PendingTabSelection` goes.** In WP3 the request is a
+  `ValueNotifier<ClientMainTab?>` that the app registers under the name
+  `requestedTab`; the shell takes it when it appears, and the session start
+  and the listener write it. The work that adds `NavigationBloc` replaces it
+  with this design: the requested tab is a field of the
   `NavigationBloc` state (S14), with the events `tabRequested(tab)` and
   `tabTaken()`. The shell reads it when it appears, selects the tab and adds
   `tabTaken()`, so a request made before the shell exists is kept.
 - **`guest_access` stops importing `main_navigation`** (S5): what it needs
   moves to `common`.
-- **`client_auth`:** the `pending_intent` feature is removed, with its three
+- **`client_auth`:** the `pending_intent` feature is removed, with its four
   ARB strings moved to `shared`.
 
 **Done when:** `client_auth` has no `pending_intent` folder, `guest_access`
@@ -346,10 +354,10 @@ has no parameter of a class type with behaviour.
 
 ### WP6: Current user access and phone verification
 
-- **`User`, `UserStatus` and `AccountRestriction`** move from `shared`
-  `auth/domain/entities/` to `shared` `common/domain/entities/`: `current_user`,
-  `auth` and `pending_intent` all need them, and a feature of `shared` imports
-  no other (S5).
+- **`User`, `UserStatus` and `AccountRestriction`** moved from `shared`
+  `auth/domain/entities/` to `shared` `common/domain/entities/` in WP3:
+  `current_user`, `auth` and `pending_intent` all need them, and a feature of
+  `shared` imports no other (S5).
 - **`current_user` moves to `shared`** (S9): the repository, the use cases,
   the remote data source interface with its model, and the Bloc, renamed
   `UserBloc`. `shared` gets its first remote data source, so it needs a

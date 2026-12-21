@@ -25,5 +25,4 @@ export 'src/features/maintenance/presentation/blocs/maintenance/maintenance_bloc
 export 'src/features/maintenance/presentation/widgets/maintenance_banner_host.dart';
 export 'src/features/maintenance/presentation/widgets/maintenance_overlay.dart';
 export 'src/features/maintenance/presentation/widgets/maintenance_scope.dart';
-export 'src/features/pending_intent/presentation/navigation/pending_intent_coordinator.dart';
 export 'src/features/phone_verification/presentation/navigation/client_phone_verification_gate.dart';

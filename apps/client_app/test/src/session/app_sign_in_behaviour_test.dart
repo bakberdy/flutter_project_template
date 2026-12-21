@@ -40,7 +40,9 @@ Future<ClientNotificationsLocalizations> _notificationsL10n([
 ]) => ClientNotificationsLocalizations.delegate.load(locale);
 
 Future<PendingIntent?> _pending(WidgetTester tester) async {
-  final either = await tester.runAsync(() => sl<PendingIntentStore>().peek());
+  final either = await tester.runAsync(
+    () => sl<PendingIntentRepository>().peek(),
+  );
   return either?.fold((_) => null, (intent) => intent);
 }
 

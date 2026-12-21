@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:client_app/src/shell/pending_tab_selection.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:shared/shared.dart';
@@ -26,7 +25,7 @@ class SessionStartCoordinator {
     required this.closeFlows,
     required this.closePages,
     required this.flowLeft,
-    required this.tabSelection,
+    required this.selectTab,
     required this.resumeIntent,
     this.onError,
   });
@@ -47,8 +46,8 @@ class SessionStartCoordinator {
   /// Completes once a route that was just removed has left the navigator.
   final Future<void> Function() flowLeft;
 
-  /// The shell selects the tab asked for here.
-  final PendingTabSelection tabSelection;
+  /// Asks the shell to select a tab; it keeps the request until it appears.
+  final void Function(ClientMainTab tab) selectTab;
 
   /// Resumes what the guest was about to do, for the loaded user.
   final Future<void> Function(User user) resumeIntent;
@@ -96,7 +95,7 @@ class SessionStartCoordinator {
 
     final registered = closeFlows();
     // A pending tab requested later wins over Home.
-    if (registered) tabSelection.request(ClientMainTab.home);
+    if (registered) selectTab(ClientMainTab.home);
     await flowLeft();
     if (_disposed) return;
     await resumeIntent(user);

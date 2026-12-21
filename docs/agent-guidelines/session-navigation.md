@@ -53,10 +53,11 @@ it runs is ignored.
   resumes. Another account also closes the pages above the shell and
   forgets the previous intent.
 - Otherwise the user is refreshed and the sequence waits until it settles.
-  With a loaded user the flow is removed, a registration selects the Home tab
-  (`PendingTabSelection`), the sequence waits for the route to leave the
-  navigator, then `PendingIntentCoordinator` (`client_auth`) resumes the stored intent;
-  the app gives it the handlers, a path opener and the two tab callbacks.
+  With a loaded user the flow is removed, a registration asks the shell for
+  the Home tab, the sequence waits for the route to leave the navigator, then
+  the `PendingIntentListener` (`shared`) resumes the stored intent; the app
+  gives it the known action types, the label and the run of an action and the
+  two tab callbacks.
 - When the load fails, the flow is removed and the pages above the shell
   close; the failure page with Retry shows and the intent stays stored.
 

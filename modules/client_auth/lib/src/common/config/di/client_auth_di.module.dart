@@ -80,16 +80,6 @@ import 'package:client_auth/src/features/maintenance/domain/usecases/resolve_out
     as _i463;
 import 'package:client_auth/src/features/maintenance/presentation/blocs/maintenance/maintenance_bloc.dart'
     as _i432;
-import 'package:client_auth/src/features/pending_intent/data/services/save_pending_intent_writer.dart'
-    as _i303;
-import 'package:client_auth/src/features/pending_intent/data/storage/local_pending_intent_store.dart'
-    as _i966;
-import 'package:client_auth/src/features/pending_intent/domain/usecases/clear_pending_intent_use_case.dart'
-    as _i162;
-import 'package:client_auth/src/features/pending_intent/domain/usecases/resolve_pending_intent_use_case.dart'
-    as _i806;
-import 'package:client_auth/src/features/pending_intent/domain/usecases/save_pending_intent_use_case.dart'
-    as _i517;
 import 'package:client_auth/src/features/phone_verification/domain/usecases/request_phone_verification_code_use_case.dart'
     as _i419;
 import 'package:client_auth/src/features/phone_verification/domain/usecases/resend_phone_verification_code_use_case.dart'
@@ -191,9 +181,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i101.RequestSmsCodeUseCase>(
       () => _i101.RequestSmsCodeUseCase(gh<_i760.AuthRepository>()),
     );
-    gh.singleton<_i811.PendingIntentStore>(
-      () => _i966.LocalPendingIntentStore(gh<_i494.LocalStorage>()),
-    );
     gh.singleton<_i313.MaintenanceDismissalStore>(
       () => _i945.LocalMaintenanceDismissalStore(gh<_i494.LocalStorage>()),
     );
@@ -222,15 +209,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i565.WatchCountdownUseCase>(),
         until,
       ),
-    );
-    gh.lazySingleton<_i162.ClearPendingIntentUseCase>(
-      () => _i162.ClearPendingIntentUseCase(gh<_i811.PendingIntentStore>()),
-    );
-    gh.lazySingleton<_i806.ResolvePendingIntentUseCase>(
-      () => _i806.ResolvePendingIntentUseCase(gh<_i811.PendingIntentStore>()),
-    );
-    gh.lazySingleton<_i517.SavePendingIntentUseCase>(
-      () => _i517.SavePendingIntentUseCase(gh<_i811.PendingIntentStore>()),
     );
     gh.lazySingleton<_i230.VerifySmsCodeUseCase>(
       () => _i230.VerifySmsCodeUseCase(
@@ -278,12 +256,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i749.LegalDocumentTextRepository>(
       () => _i928.LegalDocumentTextRepositoryImpl(
         gh<_i699.LegalDocumentTextRemoteDataSource>(),
-      ),
-    );
-    gh.lazySingleton<_i811.PendingIntentWriter>(
-      () => _i303.SavePendingIntentWriter(
-        gh<_i517.SavePendingIntentUseCase>(),
-        gh<_i494.Talker>(),
       ),
     );
     gh.lazySingleton<_i1044.LoadAppUpdateUseCase>(

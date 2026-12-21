@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:client_app/src/session/session_start_coordinator.dart';
-import 'package:client_app/src/shell/pending_tab_selection.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:core/core.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
@@ -32,7 +32,7 @@ const _failed = CurrentUserState(
 void main() {
   late _MockRefreshUser refreshUser;
   late StreamController<CurrentUserState> states;
-  late PendingTabSelection tabs;
+  late ValueNotifier<ClientMainTab?> tabs;
   late List<String> log;
   late bool reSigningIn;
   late bool registrationOpen;
@@ -48,9 +48,9 @@ void main() {
     reSigningIn = false;
     registrationOpen = false;
     flowLeft = Completer<void>();
-    tabs = PendingTabSelection();
-    tabs.requested.addListener(() {
-      final tab = tabs.requested.value;
+    tabs = ValueNotifier(null);
+    tabs.addListener(() {
+      final tab = tabs.value;
       if (tab != null) log.add('tab:${tab.name}');
     });
     // A refresh settles with the first state that is not loading.
@@ -73,7 +73,7 @@ void main() {
         log.add('flowLeft');
         return flowLeft.future;
       },
-      tabSelection: tabs,
+      selectTab: (tab) => tabs.value = tab,
       resumeIntent: (user) async => log.add('resume:${user.id}'),
       onError: (error, _) => errors.add(error),
     );
@@ -120,7 +120,7 @@ void main() {
       flowLeft.complete();
       await done;
 
-      expect(tabs.requested.value, isNull);
+      expect(tabs.value, isNull);
       expect(log.where((entry) => entry.startsWith('tab:')), isEmpty);
     });
 
@@ -181,7 +181,7 @@ void main() {
         await done;
 
         expect(log, ['reSignIn', 'refresh', 'closeFlows', 'closePages']);
-        expect(tabs.requested.value, isNull, reason: 'no Home on a failure');
+        expect(tabs.value, isNull, reason: 'no Home on a failure');
       });
     }
 

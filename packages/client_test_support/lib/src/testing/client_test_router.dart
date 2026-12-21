@@ -5,6 +5,7 @@ import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/loading_button_expectations.dart';
 import 'package:client_test_support/src/testing/recording_navigation_controller.dart';
+import 'package:core/core.dart' show sl;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
@@ -76,15 +77,6 @@ class _RecordingGuard extends AutoRouteGuard {
   }
 }
 
-/// A [PendingIntentWriter] that remembers what a screen wrote.
-class RecordingPendingIntentWriter implements PendingIntentWriter {
-  /// The intents written, oldest first.
-  final List<PendingIntent> written = [];
-
-  @override
-  Future<void> write(PendingIntent intent) async => written.add(intent);
-}
-
 /// An [AccountDeletionHandler] that remembers the deletion dates it was told.
 class RecordingAccountDeletionHandler implements AccountDeletionHandler {
   final List<DateTime> dueDates = [];
@@ -103,7 +95,7 @@ class RecordingAccountDeletionHandler implements AccountDeletionHandler {
 /// await tester.tap(find.byType(DsButton));
 /// await tester.pump();
 /// expect(shell.signInRequested, isTrue);
-/// expect(shell.pendingIntents.single, isA<PendingAction>());
+/// expect(await shell.pendingIntent(), isA<PendingAction>());
 /// ```
 class ClientTestRouter {
   ClientTestRouter({
@@ -146,25 +138,21 @@ class ClientTestRouter {
   /// do not contain is recorded too and answered without opening anything.
   final List<String> pushedPaths = [];
 
-  /// The pending intents screens wrote before asking for sign-in, oldest
-  /// first (what the app saves to resume after sign-in).
-  final RecordingPendingIntentWriter pendingIntentWriter =
-      RecordingPendingIntentWriter();
-
   /// The deletion dates the delete-account flow handed to the shell.
   final RecordingAccountDeletionHandler accountDeletion =
       RecordingAccountDeletionHandler();
-
-  /// The handlers of the pending actions; empty (the real app registers them
-  /// in `registerPendingActions`). Register one to test a resume.
-  final PendingActionRegistry pendingActions = PendingActionRegistry();
 
   /// Scroll-to-top signal of the main tabs; `reselect()` simulates a tap on
   /// the active tab.
   final MainTabReselection tabReselection = MainTabReselection();
 
-  /// The intents written, oldest first.
-  List<PendingIntent> get pendingIntents => pendingIntentWriter.written;
+  /// The pending intent a screen saved before asking for sign-in (what the
+  /// app resumes after sign-in), read from the real repository without
+  /// taking it; null when none.
+  Future<PendingIntent?> pendingIntent() async {
+    final result = await sl<PendingIntentRepository>().peek();
+    return result.getOrElse(() => null);
+  }
 
   /// The deletion dates handed to the shell.
   List<DateTime> get deletionsRequested => accountDeletion.dueDates;

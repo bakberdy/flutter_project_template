@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:client_app/app/localization/app_localization_config.dart';
+import 'package:client_app/di/session_module.dart';
 import 'package:client_app/src/router/client_app_route_guard.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_app/src/session/session_end_coordinator.dart';
 import 'package:client_app/src/shell/main_navigation_screen.dart';
-import 'package:client_app/src/shell/pending_tab_selection.dart';
 // The blocs of the flow steps are internal to client_auth; `testing.dart`
 // gives the test their types to mock, the way the app's DI provides them.
 import 'package:client_auth/client_auth.dart';
@@ -63,8 +63,6 @@ CurrentUserReader _stateUserReader(CurrentUserState Function() state) {
   when(() => reader.displayName).thenAnswer((_) => state().user?.displayName);
   return reader;
 }
-
-class _MockPendingWriter extends Mock implements PendingIntentWriter {}
 
 class _MockAppUpdateBloc extends Mock implements AppUpdateBloc {}
 
@@ -195,18 +193,28 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    final pendingWriter = _MockPendingWriter();
     router = ClientAppRouter(
       routeGuard: ClientAppRouteGuard(
         isSignedIn: () => userState.user != null,
         isPhoneVerified: () => false,
-        pendingWriter: pendingWriter,
+        saveIntent: (_) async {},
         sessionEnded: () => coordinator.sessionEnded,
       ),
     );
     addTearDown(router.dispose);
-    final pendingTabs = PendingTabSelection();
-    addTearDown(pendingTabs.dispose);
+    final requestedTab = ValueNotifier<ClientMainTab?>(null);
+    addTearDown(requestedTab.dispose);
+    // The shell reads the tab the session start asks for from the container.
+    sl.registerSingleton<ValueNotifier<ClientMainTab?>>(
+      requestedTab,
+      instanceName: requestedTabName,
+    );
+    addTearDown(
+      () => sl.unregister<ValueNotifier<ClientMainTab?>>(
+        instanceName: requestedTabName,
+        disposingFunction: (_) {},
+      ),
+    );
     factory = ApiClientFactory(
       tokenStorage: tokenStorage,
       talker: Talker(),
@@ -229,8 +237,6 @@ void main() {
           RepositoryProvider<CurrentUserReader>.value(
             value: _stateUserReader(() => userState),
           ),
-          RepositoryProvider<PendingIntentWriter>.value(value: pendingWriter),
-          RepositoryProvider.value(value: pendingTabs),
         ],
         child: MultiBlocProvider(
           providers: [
@@ -565,7 +571,7 @@ void main() {
       routeGuard: ClientAppRouteGuard(
         isSignedIn: () => true,
         isPhoneVerified: () => false,
-        pendingWriter: _MockPendingWriter(),
+        saveIntent: (_) async {},
       ),
     );
     addTearDown(bareRouter.dispose);
@@ -599,7 +605,7 @@ void main() {
       routeGuard: ClientAppRouteGuard(
         isSignedIn: () => true,
         isPhoneVerified: () => false,
-        pendingWriter: _MockPendingWriter(),
+        saveIntent: (_) async {},
       ),
     );
     addTearDown(bareRouter.dispose);
