@@ -1,5 +1,4 @@
 import 'package:client_app/app/app.dart';
-import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
@@ -13,6 +12,8 @@ import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
+
+import '../../support/register_app_objects.dart';
 
 Future<ClientAppLocalizations> _l10n([
   Locale locale = const Locale('en'),
@@ -61,7 +62,7 @@ void main() {
         final app = await pumpClientApp(
           tester,
           app: const App(),
-          registerApp: registerSessionObjects,
+          registerApp: registerAppObjects,
         );
         await tapMainTab(
           tester,
@@ -94,7 +95,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
       await tapVisible(
@@ -117,7 +118,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.signedIn(),
       );
       await tapMainTab(tester, l10n.mainNavigationProfile);
@@ -150,7 +151,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.signedIn(),
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
@@ -173,7 +174,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.signedIn(),
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
@@ -197,7 +198,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.signedIn(),
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
@@ -218,7 +219,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.signedIn(),
       );
       await tapMainTab(tester, l10n.mainNavigationNotifications);
@@ -245,7 +246,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
         viewer: const ClientViewer.signedIn(),
       );
       await tapMainTab(tester, l10n.mainNavigationProfile);
@@ -268,7 +269,7 @@ void main() {
         await pumpClientApp(
           tester,
           app: const App(),
-          registerApp: registerSessionObjects,
+          registerApp: registerAppObjects,
           viewer: const ClientViewer.signedIn(),
           locale: locale,
         );
@@ -284,7 +285,7 @@ void main() {
       final app = await pumpClientApp(
         tester,
         app: const App(),
-        registerApp: registerSessionObjects,
+        registerApp: registerAppObjects,
       );
 
       await endSessionThroughTheApp(tester);

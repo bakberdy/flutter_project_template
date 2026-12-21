@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
@@ -111,11 +112,11 @@ Future<void> settleApp(WidgetTester tester, {int seconds = 2}) async {
 /// is a link that starts the app (a cold start from an app link).
 ///
 /// [registerApp] registers what the app adds to the container (its session
-/// objects, `registerSessionObjects`), as `configureDependencies` does.
+/// objects, `AppSessionModule`), as `configureDependencies` does.
 Future<ClientAppHandle> pumpClientApp(
   WidgetTester tester, {
   required Widget app,
-  required void Function(GetIt sl) registerApp,
+  required FutureOr<void> Function(GetIt sl) registerApp,
   ClientViewer viewer = ClientViewer.guest,
   Locale locale = const Locale('en'),
   Size size = clientAppPhoneSize,
@@ -144,7 +145,7 @@ Future<ClientAppHandle> pumpClientApp(
   mockPathProviderPlugin(tester);
   final env = await ClientFakeEnvironment.create(viewer: viewer);
   addTearDown(env.dispose);
-  registerApp(sl);
+  await registerApp(sl);
   if (seed != null) await seed(env);
 
   await tester.pumpWidget(app);

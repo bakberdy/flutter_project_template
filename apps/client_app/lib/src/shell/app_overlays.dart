@@ -1,4 +1,4 @@
-import 'package:client_app/di/session_module.dart';
+import 'package:client_app/di/app_session_module.dart';
 import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
