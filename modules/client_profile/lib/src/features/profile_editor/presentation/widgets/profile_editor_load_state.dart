@@ -4,32 +4,36 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The editor while it loads, or after loading failed with [failure] (the
-/// offline state when there is no connection) with Retry. While [retrying]
-/// the failure stays on screen and Retry shows its loading state.
+/// The editor while it loads, or after loading failed (the offline state
+/// when there is no connection) with Retry. While Retry loads the failure
+/// stays on screen.
 class ProfileEditorLoadState extends StatelessWidget {
   const ProfileEditorLoadState({
     required this.onRetry,
-    this.failure,
-    this.retrying = false,
+    required this.status,
+    required this.retryButton,
     super.key,
   });
 
-  final Failure? failure;
-  final bool retrying;
+  /// The load; anything but an error shows the loading state.
+  final StateStatus status;
+
+  /// Retry; while a retry runs the failure stays on screen and Retry loads.
+  final ButtonStatus retryButton;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final failure = this.failure;
-    if (failure == null) {
+    final status = this.status;
+    if (status is! ErrorStateStatus) {
       return DsAnswerPage(
         status: DsAnswerPageStatus.loading,
         title: l10n.ownProfileLoadingTitle,
         description: l10n.ownProfileLoadingDescription,
       );
     }
+    final failure = status.failure;
     final offline = failure is NoConnectionFailure;
     return DsAnswerPage(
       status: offline ? DsAnswerPageStatus.offline : DsAnswerPageStatus.error,
@@ -42,7 +46,7 @@ class ProfileEditorLoadState extends StatelessWidget {
           : failure.messageTextOrDefault(context),
       primaryActionLabel: l10n.ownProfileRetry,
       onPrimaryAction: onRetry,
-      primaryActionLoading: retrying,
+      primaryActionLoading: retryButton.isLoading,
     );
   }
 }

@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// the three names must be equal.
 void main() {
   const dartFile =
-      'modules/client_preferences/lib/src/features/user_preferences/'
+      'modules/client_preferences/lib/src/features/app_language/'
       'data/datasources/system_app_language_data_source.dart';
   final kotlinFile = _mainActivity();
   const swiftFile = 'apps/client_app/ios/Runner/AppDelegate.swift';

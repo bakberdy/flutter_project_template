@@ -6,8 +6,10 @@ import 'package:client_profile/src/features/account_status/presentation/screens/
 import 'package:client_profile/src/features/data_export/presentation/screens/data_export_screen.dart';
 import 'package:client_profile/src/features/delete_account/presentation/screens/delete_account_screen.dart';
 import 'package:client_profile/src/features/profile_editor/presentation/screens/profile_editor_screen.dart';
+import 'package:client_profile/src/features/profile_photos/presentation/screens/photo_access_denied_screen.dart';
+import 'package:client_profile/src/features/profile_tab/presentation/screens/profile_tab_screen.dart';
+import 'package:client_profile/src/features/profile_tab/presentation/screens/user_profile_screen.dart';
 import 'package:client_profile/src/features/sessions/presentation/screens/sessions_screen.dart';
-import 'package:client_profile/src/profile_tab/presentation/screens/user_profile_screen.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared/shared.dart';
 
@@ -19,6 +21,8 @@ class ClientProfileRouter extends RootStackRouter {
   List<AutoRoute> get routes => [
     ...clientProfilePublicRoutes,
     ...clientProfileRootRoutes,
+    ...clientProfileTabRoutes,
+    ...clientProfileOverlayRoutes,
   ];
 }
 
@@ -52,5 +56,22 @@ final List<AutoRoute> clientProfileRootRoutes = [
   AutoRoute(
     page: AccountDeletionRoute.page,
     path: ClientProfileNavigationPaths.deletion,
+  ),
+];
+
+/// Inside the Profile tab, below its first page.
+final List<AutoRoute> clientProfileTabRoutes = [
+  AutoRoute(
+    page: ProfileEditorRoute.page,
+    path: ClientProfileNavigationPaths.profileEditor,
+  ),
+];
+
+/// Over the whole app, opened by the module itself.
+final List<AutoRoute> clientProfileOverlayRoutes = [
+  AutoRoute(
+    page: PhotoAccessDeniedRoute.page,
+    path: ClientProfileNavigationPaths.photoAccessDenied,
+    fullscreenDialog: true,
   ),
 ];

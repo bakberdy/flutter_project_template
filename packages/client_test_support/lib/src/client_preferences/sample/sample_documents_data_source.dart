@@ -2,8 +2,8 @@
 // ignore_for_file: implementation_imports
 
 import 'package:client_preferences/src/features/legal_documents/data/datasources/legal_documents_data_source.dart';
-import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_model.dart';
-import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_summary_model.dart';
+import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_model/legal_document_model.dart';
+import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_summary_model/legal_document_summary_model.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 
 /// Two short placeholder documents in ru, kk and en, so the app runs without

@@ -1,4 +1,4 @@
-import 'package:client_profile/src/common/data/models/session_record.dart';
+import 'package:client_profile/src/features/sessions/data/models/device_session_model/device_session_model.dart';
 import 'package:client_profile/src/features/sessions/domain/entities/device_session.dart';
 import 'package:client_test_support/src/client_profile/sample/sample_account_state.dart';
 import 'package:core/core.dart' show sl;
@@ -29,14 +29,14 @@ final browser = DeviceSession(
 );
 
 /// A session record of the sample account.
-SessionRecord sessionRecord({
+DeviceSessionModel sessionRecord({
   required String id,
   bool current = false,
   String? label,
   String? appVersion,
-  SessionPlatform platform = SessionPlatform.android,
+  DevicePlatform platform = DevicePlatform.android,
   DateTime? lastActiveAt,
-}) => SessionRecord(
+}) => DeviceSessionModel(
   id: id,
   platform: platform,
   deviceLabel: label,
@@ -46,6 +46,6 @@ SessionRecord sessionRecord({
 );
 
 /// Replaces the sessions of the sample account.
-void seedSessions(List<SessionRecord> sessions) {
+void seedSessions(List<DeviceSessionModel> sessions) {
   sl<SampleAccountState>().sessions = sessions;
 }

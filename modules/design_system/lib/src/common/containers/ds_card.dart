@@ -20,8 +20,9 @@ enum DsCardSize {
 /// `Shared/Card`: a `Shared/Container` that is one tap target.
 ///
 /// The whole card is the only target, so it carries no action of its own.
-/// Hovered swaps the fill to `Surface Container High`, pressed to `Surface
-/// Container Highest`; keyboard focus draws the 2 dp `Primary` ring inside;
+/// Pressed swaps the fill to `Surface Container Highest` (the Filled card
+/// adds the pressed state layer); keyboard focus draws the 2 dp `Primary`
+/// ring inside;
 /// Where the width is unbounded (a horizontal list) it is 240 wide.
 /// [onTap] null is `Availability=Disabled` (the card at 0.38 opacity, not
 /// focusable). Screen readers read the card as one button made of
@@ -58,7 +59,6 @@ class DsCard extends StatefulWidget {
 }
 
 class _DsCardState extends State<DsCard> {
-  bool _hovered = false;
   bool _pressed = false;
   bool _focused = false;
 
@@ -79,10 +79,7 @@ class _DsCardState extends State<DsCard> {
   @override
   void didUpdateWidget(DsCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_enabled) {
-      _hovered = false;
-      _pressed = false;
-    }
+    if (!_enabled) _pressed = false;
   }
 
   void _onHighlightMode(FocusHighlightMode mode) {
@@ -100,18 +97,14 @@ class _DsCardState extends State<DsCard> {
     // Filled keeps its Surface Container Highest fill under an On Surface
     // state layer; Outlined and Elevated step the fill up instead.
     final filled = widget.appearance == DsContainerAppearance.filled;
-    final background = !_enabled || !(_pressed || _hovered)
+    final background = !_enabled || !_pressed
         ? null
         : filled
         ? Color.alphaBlend(
-            scheme.onSurface.withValues(
-              alpha: _pressed ? DsState.pressed : DsState.hover,
-            ),
+            scheme.onSurface.withValues(alpha: DsState.pressed),
             scheme.surfaceContainerHighest,
           )
-        : _pressed
-        ? scheme.surfaceContainerHighest
-        : scheme.surfaceContainerHigh;
+        : scheme.surfaceContainerHighest;
     // No ink: the variants change the fill instead of drawing a layer.
     final noInk = WidgetStatePropertyAll<Color?>(
       scheme.surface.withValues(alpha: 0),
@@ -131,7 +124,6 @@ class _DsCardState extends State<DsCard> {
             child: InkWell(
               onTap: widget.onTap,
               canRequestFocus: _enabled,
-              onHover: (value) => setState(() => _hovered = value),
               onHighlightChanged: (value) => setState(() => _pressed = value),
               onFocusChange: (value) => setState(() => _focused = value),
               splashFactory: NoSplash.splashFactory,

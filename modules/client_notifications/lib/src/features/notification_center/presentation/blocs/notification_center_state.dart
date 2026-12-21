@@ -1,87 +1,83 @@
 part of 'notification_center_bloc.dart';
 
-enum NotificationCenterStatus { loading, ready, failed }
-
 class NotificationCenterState extends Equatable {
   const NotificationCenterState({
-    this.status = NotificationCenterStatus.loading,
-    this.items = const [],
-    this.nextCursor,
-    this.loadingMore = false,
-    this.loadMoreFailed = false,
-    this.fromCache = false,
-    this.failure,
+    this.status = const StateStatus.initial(),
+    this.list = const NotificationList(items: []),
+    this.nextPageStatus = const StateStatus.initial(),
+    this.nextPageButton = ButtonStatus.disabled,
+    this.loadMoreButton = ButtonStatus.enabled,
+    this.retryButton = ButtonStatus.enabled,
+    this.markAllButton = ButtonStatus.disabled,
+    this.markAllFailure,
     this.opening,
-    this.markingAll = false,
-    this.markAllFailed = false,
   });
 
-  final NotificationCenterStatus status;
+  /// The first page. An error keeps its failure while Retry runs.
+  final StateStatus status;
 
   /// Newest first, every page read so far.
-  final List<AppNotification> items;
+  final NotificationList list;
 
-  /// The cursor of the next page; null when every page was read.
-  final String? nextCursor;
+  /// The read of the next page; a failure leaves the list as it was.
+  final StateStatus nextPageStatus;
 
-  /// The next page is on its way.
-  final bool loadingMore;
+  /// Reading the next page as the end of the list comes into view: enabled
+  /// while a next page can be read, loading while it is, disabled after a
+  /// failure until "Load more" is pressed.
+  final ButtonStatus nextPageButton;
 
-  /// The last read of the next page failed; the list stays as it was.
-  final bool loadMoreFailed;
+  /// "Load more", shown after the next page failed.
+  final ButtonStatus loadMoreButton;
 
-  /// The list is the copy kept on the device.
-  final bool fromCache;
-  final Failure? failure;
+  /// Retry on the load error.
+  final ButtonStatus retryButton;
+
+  /// "Read all": enabled while some item is unread.
+  final ButtonStatus markAllButton;
+
+  /// A failed "Read all", shown once.
+  final Failure? markAllFailure;
 
   /// The screen a tap opens, once.
   final String? opening;
 
-  /// "Read all" is on its way.
-  final bool markingAll;
-
-  /// "Read all" failed; shown once.
-  final bool markAllFailed;
-
   NotificationCenterState copyWith({
-    NotificationCenterStatus? status,
-    List<AppNotification>? items,
-    String? nextCursor,
-    bool clearNextCursor = false,
-    bool? loadingMore,
-    bool? loadMoreFailed,
-    bool? fromCache,
-    Failure? failure,
+    StateStatus? status,
+    NotificationList? list,
+    StateStatus? nextPageStatus,
+    ButtonStatus? nextPageButton,
+    ButtonStatus? loadMoreButton,
+    ButtonStatus? retryButton,
+    ButtonStatus? markAllButton,
+    Failure? markAllFailure,
+    bool clearMarkAllFailure = false,
     String? opening,
     bool clearOpening = false,
-    bool? markingAll,
-    bool? markAllFailed,
   }) => NotificationCenterState(
     status: status ?? this.status,
-    items: items ?? this.items,
-    nextCursor: clearNextCursor ? null : nextCursor ?? this.nextCursor,
-    loadingMore: loadingMore ?? this.loadingMore,
-    loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
-    fromCache: fromCache ?? this.fromCache,
-    failure: status == NotificationCenterStatus.ready
+    list: list ?? this.list,
+    nextPageStatus: nextPageStatus ?? this.nextPageStatus,
+    nextPageButton: nextPageButton ?? this.nextPageButton,
+    loadMoreButton: loadMoreButton ?? this.loadMoreButton,
+    retryButton: retryButton ?? this.retryButton,
+    markAllButton: markAllButton ?? this.markAllButton,
+    markAllFailure: clearMarkAllFailure
         ? null
-        : failure ?? this.failure,
+        : markAllFailure ?? this.markAllFailure,
     opening: clearOpening ? null : opening ?? this.opening,
-    markingAll: markingAll ?? this.markingAll,
-    markAllFailed: markAllFailed ?? this.markAllFailed,
   );
 
   @override
   List<Object?> get props => [
     status,
-    items,
-    nextCursor,
-    loadingMore,
-    loadMoreFailed,
-    fromCache,
-    failure,
+    list,
+    nextPageStatus,
+    nextPageButton,
+    loadMoreButton,
+    retryButton,
+    markAllButton,
+    markAllFailure,
     opening,
-    markingAll,
-    markAllFailed,
   ];
 }

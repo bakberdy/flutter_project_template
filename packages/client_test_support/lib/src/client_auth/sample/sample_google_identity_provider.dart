@@ -1,9 +1,9 @@
 // The contracts this sample implements live in the module's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_auth/src/features/auth/domain/entities/identity_provider.dart';
-import 'package:client_auth/src/features/auth/domain/failures/provider_sign_in_failure.dart';
-import 'package:client_auth/src/features/auth/domain/providers/google_identity_provider.dart';
+import 'package:client_auth/src/common/domain/entities/identity_provider.dart';
+import 'package:client_auth/src/common/domain/failures/provider_sign_in_failure.dart';
+import 'package:client_auth/src/features/sign_in_with_provider/domain/providers/google_identity_provider.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';

@@ -1,12 +1,13 @@
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
-import 'package:client_auth/src/common/presentation/widgets/auth_bottom_action.dart';
+import 'package:client_auth/src/common/presentation/widgets/auth_action_scaffold.dart';
 import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One step of the registration: the app bar, the step number, a headline
 /// and description, the step's [children] and its primary [action] at the
-/// bottom.
+/// bottom ([AuthActionScaffold]: at a form's width on a tablet, at the end of
+/// the content in a short window).
 class RegistrationStepLayout extends StatelessWidget {
   const RegistrationStepLayout({
     required this.step,
@@ -41,47 +42,36 @@ class RegistrationStepLayout extends StatelessWidget {
     final l10n = context.l10n;
     final scheme = context.dsColors;
     final text = context.dsText;
-    return Scaffold(
+    return AuthActionScaffold(
       appBar: DsAppBar(
         title: l10n.registrationTitle,
         showBack: onBack == null ? null : true,
         onBack: onBack,
       ),
-      // The action sits in the bottom bar, so a Snackbar about it floats
-      // above it instead of hiding the button the person taps to retry.
-      bottomNavigationBar: AuthBottomAction(
-        bottomGap: DsSpacing.spacing24,
-        child: action,
+      action: action,
+      bottomGap: DsSpacing.spacing24,
+      padding: const EdgeInsets.symmetric(
+        horizontal: DsSpacing.spacing16,
+        vertical: DsSpacing.spacing24,
       ),
-      body: SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: DsSpacing.spacing16,
-            vertical: DsSpacing.spacing24,
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: spacing,
+        children: [
+          DsStepIndicator(count: steps, currentIndex: step - 1),
+          Semantics(
+            header: true,
+            child: Text(
+              headline,
+              style: text.headlineSmall?.copyWith(color: scheme.onSurface),
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: spacing,
-            children: [
-              DsStepIndicator(count: steps, currentIndex: step - 1),
-              Semantics(
-                header: true,
-                child: Text(
-                  headline,
-                  style: text.headlineSmall?.copyWith(color: scheme.onSurface),
-                ),
-              ),
-              Text(
-                description,
-                style: text.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              ...children,
-            ],
+          Text(
+            description,
+            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
-        ),
+          ...children,
+        ],
       ),
     );
   }

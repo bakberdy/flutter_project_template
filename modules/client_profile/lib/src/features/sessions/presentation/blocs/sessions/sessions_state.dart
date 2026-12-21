@@ -3,31 +3,35 @@ part of 'sessions_bloc.dart';
 @freezed
 sealed class SessionsState with _$SessionsState {
   const factory SessionsState({
-    @Default(<DeviceSession>[]) List<DeviceSession> sessions,
+    @Default(SessionList()) SessionList sessions,
+
+    /// The list's load. An error keeps its failure while Retry runs.
     @Default(StateStatus.initial()) StateStatus listStatus,
 
-    /// The last failed load. Kept while a retry runs, so the error view stays
-    /// on screen with Retry loading; cleared by a successful load.
-    Failure? listFailure,
+    /// A list was loaded: later failures leave it on screen.
+    @Default(false) bool listShown,
 
     /// The failure of the last revoke, shown once.
     Failure? transientActionFailure,
-    String? revokingSessionId,
-    @Default(false) bool revokingOthers,
 
-    /// This device's own session was revoked: the user is signed out
-    ///.
+    /// This device's own session was revoked: the user is signed out.
     @Default(false) bool signedOutThisDevice,
+
+    /// Retry on the load error.
+    @Default(ButtonStatus.enabled) ButtonStatus retryButton,
+
+    /// The revoke action of each row, keyed by the session id; all are
+    /// disabled while a revoke runs.
+    @Default(<String, ButtonStatus>{}) Map<String, ButtonStatus> revokeButtons,
+
+    /// "Sign out all other devices".
+    @Default(ButtonStatus.disabled) ButtonStatus revokeOthersButton,
+
+    /// The confirm button of the confirmation sheet.
+    @Default(ButtonStatus.enabled) ButtonStatus confirmButton,
+
+    /// The cancel button of the confirmation sheet: disabled while the
+    /// confirmed action runs.
+    @Default(ButtonStatus.enabled) ButtonStatus cancelButton,
   }) = _SessionsState;
-
-  const SessionsState._();
-
-  /// The other devices; none means the empty state and no "sign out all".
-  List<DeviceSession> get others => [
-    for (final session in sessions)
-      if (!session.isCurrent) session,
-  ];
-
-  /// An action runs: every revoke control is inert.
-  bool get busy => revokingOthers || revokingSessionId != null;
 }

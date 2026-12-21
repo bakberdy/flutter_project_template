@@ -27,7 +27,7 @@ class OwnProfileView extends StatelessWidget with UiFailureHandlerMixin {
     final bloc = context.read<OwnProfileBloc>()
       ..add(const OwnProfileEvent.retried());
     return bloc.stream.firstWhere(
-      (state) => !state.status.isLoading,
+      (state) => !state.retryButton.isLoading,
       // A bloc closed mid-refresh ends the wait instead of throwing.
       orElse: () => bloc.state,
     );
@@ -39,7 +39,7 @@ class OwnProfileView extends StatelessWidget with UiFailureHandlerMixin {
       listenWhen: (previous, current) =>
           current.profile != null &&
           current.status is ErrorStateStatus &&
-          previous.status != current.status,
+          (previous.status != current.status || previous.retryButton.isLoading),
       listener: (context, state) {
         final status = state.status;
         if (status is ErrorStateStatus) {
@@ -52,12 +52,8 @@ class OwnProfileView extends StatelessWidget with UiFailureHandlerMixin {
           return OwnProfileContent(profile: profile, photos: photos);
         }
         return OwnProfileLoadState(
-          failure: switch (state.status) {
-            ErrorStateStatus(:final failure) => failure,
-            LoadingStateStatus() => state.failure,
-            _ => null,
-          },
-          retrying: state.status.isLoading,
+          status: state.status,
+          retryButton: state.retryButton,
           onRetry: () => context.read<OwnProfileBloc>().add(
             const OwnProfileEvent.retried(),
           ),

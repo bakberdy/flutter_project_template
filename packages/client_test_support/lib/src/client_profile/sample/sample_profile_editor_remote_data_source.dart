@@ -1,8 +1,8 @@
 // The contracts this sample implements live in the module's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_profile/src/common/data/models/profile_record.dart';
 import 'package:client_profile/src/features/profile_editor/data/datasources/profile_editor_remote_data_source.dart';
+import 'package:client_profile/src/features/profile_editor/data/models/editable_profile_model/editable_profile_model.dart';
 import 'package:client_test_support/src/client_profile/sample/sample_account_state.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 
@@ -20,13 +20,13 @@ class SampleProfileEditorRemoteDataSource
   final SampleCalls _behavior;
 
   @override
-  Future<ProfileRecord> getOwnProfile() async {
+  Future<EditableProfileModel> getOwnProfile() async {
     await _behavior.enter(getOp);
-    return _account.profile;
+    return EditableProfileModel(displayName: _account.displayName);
   }
 
   @override
-  Future<ProfileRecord> updateDisplayName(String displayName) async {
+  Future<EditableProfileModel> updateDisplayName(String displayName) async {
     await _behavior.enter(updateOp);
     if (displayName.toLowerCase() == 'admin') {
       throw SampleCalls.backendError(
@@ -35,6 +35,6 @@ class SampleProfileEditorRemoteDataSource
       );
     }
     _account.displayName = displayName;
-    return _account.profile;
+    return EditableProfileModel(displayName: _account.displayName);
   }
 }

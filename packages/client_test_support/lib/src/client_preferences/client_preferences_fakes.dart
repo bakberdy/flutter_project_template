@@ -1,9 +1,9 @@
 // Fakes implement contracts that live in another package's src/.
 // ignore_for_file: implementation_imports
 
+import 'package:client_preferences/src/common/data/datasources/settings_data_source.dart';
+import 'package:client_preferences/src/features/app_language/data/datasources/system_app_language_data_source.dart';
 import 'package:client_preferences/src/features/legal_documents/data/datasources/legal_documents_data_source.dart';
-import 'package:client_preferences/src/features/user_preferences/data/datasources/settings_data_source.dart';
-import 'package:client_preferences/src/features/user_preferences/data/datasources/system_app_language_data_source.dart';
 import 'package:client_test_support/src/client_preferences/fake_system_app_language_data_source.dart';
 import 'package:client_test_support/src/client_preferences/sample/sample_documents_data_source.dart';
 import 'package:client_test_support/src/client_preferences/sample/sample_settings_data_source.dart';

@@ -34,12 +34,94 @@ void main() {
       expect(result.violations, hasLength(1));
       expect(result.violations.single.message, startsWith('Invalid YAML:'));
     });
+
+    test('reads a module feature map', () {
+      final result = ArchitectureConfigParser().parse(
+        _architecture(
+          features: '''
+    features:
+      sign_in_with_provider: []
+      sign_in_with_password:
+      sign_in: [sign_in_with_provider, sign_in_with_password]
+''',
+        ),
+      );
+
+      expect(result.violations, isEmpty);
+      expect(result.config?.modules['core']?.features, {
+        'sign_in': ['sign_in_with_provider', 'sign_in_with_password'],
+        'sign_in_with_password': <String>[],
+        'sign_in_with_provider': <String>[],
+      });
+    });
+
+    test('defaults to no features', () {
+      final result = ArchitectureConfigParser().parse(_architecture());
+
+      expect(result.config?.modules['core']?.features, isEmpty);
+    });
+
+    test('rejects an unknown feature dependency', () {
+      final result = ArchitectureConfigParser().parse(
+        _architecture(
+          features: '''
+    features:
+      sign_in: [missing]
+''',
+        ),
+      );
+
+      expect(result.config, isNull);
+      expect(
+        result.violations.map((violation) => violation.message),
+        contains('Unknown feature "missing".'),
+      );
+    });
+
+    test('rejects a feature that depends on itself', () {
+      final result = ArchitectureConfigParser().parse(
+        _architecture(
+          features: '''
+    features:
+      sign_in: [sign_in]
+''',
+        ),
+      );
+
+      expect(
+        result.violations.map((violation) => violation.message),
+        contains('A feature cannot depend on itself.'),
+      );
+    });
+
+    test('rejects a loop between features', () {
+      final result = ArchitectureConfigParser().parse(
+        _architecture(
+          features: '''
+    features:
+      first: [second]
+      second: [third]
+      third: [first]
+''',
+        ),
+      );
+
+      expect(result.config, isNull);
+      expect(
+        result.violations.map((violation) => violation.message),
+        contains(
+          'Feature dependencies form a loop: '
+          'first -> second -> third -> first.',
+        ),
+      );
+    });
   });
 }
 
 String _architecture({
   List<String> groupModules = const ['core'],
   List<String> allowedGroups = const [],
+  String features = '',
 }) {
   final groupModuleYaml = groupModules
       .map((module) => '    - $module')
@@ -58,6 +140,7 @@ modules:
     path: modules/core
     allow:
 $allowedGroupYaml
+$features
 rules:
   dependencies:
     enabled: true

@@ -42,21 +42,16 @@ class SessionsScreen extends StatelessWidget
           (!previous.signedOutThisDevice && current.signedOutThisDevice) ||
           (!previous.listStatus.isError &&
               current.listStatus.isError &&
-              current.sessions.isNotEmpty),
+              current.listShown),
       listener: _onChanged,
       builder: (context, state) {
-        final loaded = state.listStatus.isSuccess || state.sessions.isNotEmpty;
         return Scaffold(
           appBar: DsAppBar(title: context.l10n.sessionsTitle),
-          body: loaded
+          body: state.listShown
               ? _SessionsList(state: state)
               : _LoadState(
-                  failure: switch (state.listStatus) {
-                    ErrorStateStatus(:final failure) => failure,
-                    LoadingStateStatus() => state.listFailure,
-                    _ => null,
-                  },
-                  retrying: state.listStatus.isLoading,
+                  status: state.listStatus,
+                  retryButton: state.retryButton,
                 ),
         );
       },
@@ -66,9 +61,7 @@ class SessionsScreen extends StatelessWidget
   Future<void> _onChanged(BuildContext context, SessionsState state) async {
     if (state.signedOutThisDevice) {
       // Revoking this device is sign-out.
-      context.read<CoreNavigationBloc>().add(
-        const CoreNavigationEvent.loggedOut(),
-      );
+      context.read<NavigationController>().loggedOut();
       return;
     }
     final bloc = context.read<SessionsBloc>();
@@ -85,25 +78,26 @@ class SessionsScreen extends StatelessWidget
 }
 
 class _LoadState extends StatelessWidget {
-  const _LoadState({this.failure, this.retrying = false});
+  const _LoadState({required this.status, required this.retryButton});
 
-  final Failure? failure;
+  /// The load; anything but an error shows the loading state.
+  final StateStatus status;
 
-  /// A retry runs: the failure stays on screen and Retry shows its loading
-  /// state.
-  final bool retrying;
+  /// Retry; while a retry runs the failure stays on screen and Retry loads.
+  final ButtonStatus retryButton;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final failure = this.failure;
-    if (failure == null) {
+    final status = this.status;
+    if (status is! ErrorStateStatus) {
       return DsAnswerPage(
         status: DsAnswerPageStatus.loading,
         title: l10n.ownProfileLoadingTitle,
         description: l10n.ownProfileLoadingDescription,
       );
     }
+    final failure = status.failure;
     final offline = failure is NoConnectionFailure;
     return DsAnswerPage(
       status: offline ? DsAnswerPageStatus.offline : DsAnswerPageStatus.error,
@@ -114,8 +108,8 @@ class _LoadState extends StatelessWidget {
       description: failure.messageTextOrDefault(context),
       primaryActionLabel: l10n.sessionsRetry,
       onPrimaryAction: () =>
-          context.read<SessionsBloc>().add(const SessionsEvent.refreshed()),
-      primaryActionLoading: retrying,
+          context.read<SessionsBloc>().add(const SessionsEvent.retried()),
+      primaryActionLoading: retryButton.isLoading,
     );
   }
 }
@@ -129,11 +123,8 @@ class _SessionsList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final bloc = context.read<SessionsBloc>();
-    final current = [
-      for (final session in state.sessions)
-        if (session.isCurrent) session,
-    ];
-    final others = state.others;
+    final current = state.sessions.current;
+    final others = state.sessions.others;
     return DsRefreshIndicator(
       onRefresh: () async {
         bloc.add(const SessionsEvent.refreshed());
@@ -149,7 +140,9 @@ class _SessionsList extends StatelessWidget {
                 for (final session in current)
                   _SessionRow(
                     session: session,
-                    busy: state.busy,
+                    button:
+                        state.revokeButtons[session.id] ??
+                        ButtonStatus.disabled,
                     onRevoke: _confirmCurrent,
                   ),
               ],
@@ -167,7 +160,9 @@ class _SessionsList extends StatelessWidget {
                 for (final session in others)
                   _SessionRow(
                     session: session,
-                    busy: state.busy,
+                    button:
+                        state.revokeButtons[session.id] ??
+                        ButtonStatus.disabled,
                     onRevoke: _confirmOther,
                   ),
             ],
@@ -178,7 +173,7 @@ class _SessionsList extends StatelessWidget {
               DsListAction(
                 title: l10n.revokeOthers,
                 tone: DsActionTone.destructive,
-                onPressed: others.isEmpty || state.busy
+                onPressed: !state.revokeOthersButton.isEnabled
                     ? null
                     : () => unawaited(_confirmOthers(context)),
               ),
@@ -230,16 +225,16 @@ class _SessionsList extends StatelessWidget {
   );
 }
 
-/// One device in the list; the revoke action is inert while one runs.
+/// One device in the list; the revoke action is disabled while one runs.
 class _SessionRow extends StatelessWidget implements DsGroupedRow {
   const _SessionRow({
     required this.session,
-    required this.busy,
+    required this.button,
     required this.onRevoke,
   });
 
   final DeviceSession session;
-  final bool busy;
+  final ButtonStatus button;
   final Future<void> Function(BuildContext context, String id) onRevoke;
 
   @override
@@ -250,7 +245,9 @@ class _SessionRow extends StatelessWidget implements DsGroupedRow {
     key: ValueKey(session.id),
     title: session.title(context),
     subtitle: session.subtitle(context),
-    onRevoke: busy ? null : () => unawaited(onRevoke(context, session.id)),
+    onRevoke: !button.isEnabled
+        ? null
+        : () => unawaited(onRevoke(context, session.id)),
   );
 }
 
@@ -270,7 +267,7 @@ extension on DeviceSession {
     final label = deviceLabel;
     return label == null || label.trim().isEmpty
         ? platformName
-        : '$label · $platformName';
+        : context.l10n.sessionsDeviceTitle(label, platformName);
   }
 
   /// "This device", the app version and the last activity.
@@ -284,6 +281,6 @@ extension on DeviceSession {
       if (isCurrent) l10n.sessionsThisDevice,
       if (appVersion != null) appVersion,
       lastActive,
-    ].join(' · ');
+    ].join(l10n.sessionsDetailsSeparator);
   }
 }

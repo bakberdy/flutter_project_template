@@ -3,12 +3,9 @@ part of 'profile_editor_bloc.dart';
 @freezed
 sealed class ProfileEditorState with _$ProfileEditorState {
   const factory ProfileEditorState({
-    /// Loading of the profile.
-    @Default(StateStatus.initial()) StateStatus loadStatus,
-
-    /// The last failed load. Kept while a retry runs, so the error view stays
-    /// on screen with Retry loading; cleared by a successful load.
-    Failure? loadFailure,
+    /// The screen: loading the profile, or the last failure of the load or
+    /// of the save.
+    @Default(StateStatus.initial()) StateStatus status,
 
     /// The saved profile; null until loaded.
     EditableProfile? saved,
@@ -16,21 +13,17 @@ sealed class ProfileEditorState with _$ProfileEditorState {
     /// The values on screen; null until loaded.
     EditableProfile? draft,
 
-    /// The save request.
-    @Default(StateStatus.initial()) StateStatus saveStatus,
+    /// The display name field; its failure is a rejected name.
+    @Default(FieldState<String>(value: '')) FieldState<String> name,
+
+    /// The screen can be left without asking: nothing changed, or the
+    /// change is being saved.
+    @Default(true) bool leaveFreely,
+
+    /// Retry after a failed load. While it loads the error stays on screen.
+    @Default(ButtonStatus.enabled) ButtonStatus retryButton,
+
+    /// "Done": enabled while the draft differs from the saved profile.
+    @Default(ButtonStatus.disabled) ButtonStatus saveButton,
   }) = _ProfileEditorState;
-  const ProfileEditorState._();
-
-  /// The draft differs from the saved profile (a Dialog asks before leaving).
-  bool get dirty {
-    final saved = this.saved;
-    final draft = this.draft;
-    return saved != null && draft != null && draft != saved;
-  }
-
-  /// The failure of the last save, if it failed.
-  Failure? get saveFailure => switch (saveStatus) {
-    ErrorStateStatus(:final failure) => failure,
-    _ => null,
-  };
 }

@@ -1,3 +1,5 @@
+import 'package:core/config/mobile_services.dart';
+
 /// Compile-time values passed with `--dart-define` or
 /// `--dart-define-from-file=config/config.<flavor>.json`.
 abstract final class Env {
@@ -10,6 +12,15 @@ abstract final class Env {
   static const analytics = AnalyticsEnv._();
   static const crashlytics = CrashlyticsEnv._();
   static const googleSignIn = GoogleSignInEnv._();
+  static const firebase = FirebaseEnv._();
+
+  /// Whether this build has Google services (`SERVICES`: `gms` or
+  /// `no-gms`). Required: the app reads it before it builds its dependency
+  /// injection and stops with a [StateError] that says what to pass when it
+  /// is missing. iOS builds always pass `gms`; an Android build passes the
+  /// value of its `SERVICES` flavor, which the Gradle build checks.
+  static MobileServices get services =>
+      MobileServices.parse(const String.fromEnvironment('SERVICES'));
 }
 
 final class ApiEnv {
@@ -51,4 +62,28 @@ final class GoogleSignInEnv {
   /// The web (server) client id the Android ID token is issued for.
   String get serverClientId =>
       const String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+}
+
+/// The Firebase project of push (Firebase Cloud Messaging), read only by
+/// `gms` builds. All are optional: while one the platform needs is empty,
+/// Firebase is not started and push stays unavailable, as in a `no-gms`
+/// build. The values come from the Firebase console (Project settings,
+/// Your apps); no `google-services.json` or `GoogleService-Info.plist` is
+/// needed.
+final class FirebaseEnv {
+  const FirebaseEnv._();
+
+  String get apiKey => const String.fromEnvironment('FIREBASE_API_KEY');
+  String get projectId => const String.fromEnvironment('FIREBASE_PROJECT_ID');
+
+  /// The sender id, the project number.
+  String get messagingSenderId =>
+      const String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
+
+  /// The app id of the Android app (`1:<number>:android:<hash>`).
+  String get androidAppId =>
+      const String.fromEnvironment('FIREBASE_ANDROID_APP_ID');
+
+  /// The app id of the iOS app (`1:<number>:ios:<hash>`).
+  String get iosAppId => const String.fromEnvironment('FIREBASE_IOS_APP_ID');
 }

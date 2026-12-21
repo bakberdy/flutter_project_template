@@ -17,15 +17,7 @@ class LegalDocumentsRepositoryImpl implements LegalDocumentsRepository {
   }) async {
     try {
       final consents = await _remote.listConsents(languageCode: languageCode);
-      return Right([
-        for (final consent in consents)
-          ConsentDocument(
-            id: consent.id,
-            title: consent.title,
-            version: consent.version,
-            isRequired: consent.isRequired,
-          ),
-      ]);
+      return Right(consents);
     } on Exception catch (error) {
       return Left(
         await error.toFailure(source: '$runtimeType.currentConsents'),

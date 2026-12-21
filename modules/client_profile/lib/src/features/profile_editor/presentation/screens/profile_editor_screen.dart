@@ -43,8 +43,9 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
     ),
   );
 
-  void _onSaveChanged(BuildContext context, ProfileEditorState state) {
-    final status = state.saveStatus;
+  /// The save ended: it went through or failed.
+  void _onSaveEnded(BuildContext context, ProfileEditorState state) {
+    final status = state.status;
     final l10n = context.l10n;
     switch (status) {
       case SuccessStateStatus():
@@ -58,7 +59,7 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
         context.router.pop(true);
       case ErrorStateStatus(:final failure):
         // A name problem shows under the field, nothing else to say.
-        if (failure.displayNameMessage(context) != null) return;
+        if (state.name.isInvalid) return;
         DsSnackbar.show(
           context,
           message: failure.messageTextOrDefault(context),
@@ -74,18 +75,18 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
     final l10n = context.l10n;
     return BlocConsumer<ProfileEditorBloc, ProfileEditorState>(
       listenWhen: (previous, current) =>
-          previous.saveStatus != current.saveStatus,
-      listener: _onSaveChanged,
+          previous.saveButton.isLoading && !current.saveButton.isLoading,
+      listener: _onSaveEnded,
       builder: (context, state) {
         final draft = state.draft;
-        final saving = state.saveStatus.isLoading;
-        final save = state.dirty && draft != null
+        final saving = state.saveButton.isLoading;
+        final save = state.saveButton.isEnabled
             ? () => context.read<ProfileEditorBloc>().add(
                 const ProfileEditorEvent.saved(),
               )
             : null;
         return PopScope(
-          canPop: !state.dirty || saving,
+          canPop: state.leaveFreely,
           onPopInvokedWithResult: (didPop, result) async {
             if (didPop) return;
             final discard = await _confirmDiscard(context);
@@ -104,20 +105,16 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
             body: SafeArea(
               child: draft == null
                   ? ProfileEditorLoadState(
-                      failure: switch (state.loadStatus) {
-                        ErrorStateStatus(:final failure) => failure,
-                        LoadingStateStatus() => state.loadFailure,
-                        _ => null,
-                      },
-                      retrying: state.loadStatus.isLoading,
+                      status: state.status,
+                      retryButton: state.retryButton,
                       onRetry: () => context.read<ProfileEditorBloc>().add(
-                        const ProfileEditorEvent.started(),
+                        const ProfileEditorEvent.retried(),
                       ),
                     )
                   : ProfileEditorForm(
                       draft: draft,
                       saving: saving,
-                      nameError: state.saveFailure?.displayNameMessage(
+                      nameError: state.name.failure?.displayNameMessage(
                         context,
                       ),
                       onSubmit: saving ? null : save,

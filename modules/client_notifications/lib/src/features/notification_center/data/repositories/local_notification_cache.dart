@@ -1,7 +1,6 @@
 import 'dart:convert';
 
-import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
-import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
+import 'package:client_notifications/src/features/notification_center/data/models/notification_model/notification_model.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
 import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_cache.dart';
 import 'package:core/core.dart';
@@ -30,7 +29,10 @@ class LocalNotificationCache implements NotificationCache {
       _guard('write', () async {
         await _storage.write(
           key: '$keyPrefix$userId',
-          value: jsonEncode(items.map(_encode).toList()),
+          value: jsonEncode([
+            for (final item in items)
+              NotificationModel.fromEntity(item).toJson(),
+          ]),
         );
         return unit;
       });
@@ -58,39 +60,10 @@ class LocalNotificationCache implements NotificationCache {
       if (list is! List) return null;
       return [
         for (final entry in list)
-          if (entry is Map<String, Object?>) _decode(entry),
+          if (entry is Map<String, dynamic>) NotificationModel.fromJson(entry),
       ];
     } on Object {
       return null;
     }
-  }
-
-  Map<String, Object?> _encode(AppNotification n) => {
-    'id': n.id,
-    'kind': n.kind.key,
-    'title': n.title,
-    'message': n.message,
-    'created_at': n.createdAt.toIso8601String(),
-    'is_read': n.isRead,
-    'target_type': n.target?.type,
-    'target_value': n.target?.value,
-  };
-
-  AppNotification _decode(Map<String, Object?> json) {
-    final targetType = json['target_type'];
-    return AppNotification(
-      id: json['id'] as String? ?? '',
-      kind: NotificationKind.fromKey(json['kind'] as String?),
-      title: json['title'] as String? ?? '',
-      message: json['message'] as String? ?? '',
-      createdAt: DateTime.parse(json['created_at'] as String? ?? ''),
-      isRead: json['is_read'] as bool? ?? false,
-      target: targetType is String
-          ? NotificationTarget(
-              type: targetType,
-              value: json['target_value'] as String?,
-            )
-          : null,
-    );
   }
 }

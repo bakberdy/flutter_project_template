@@ -18,6 +18,7 @@ abstract final class ContainersFolder {
     'Divider',
     'Callout',
     'SectionHeader',
+    'ContentWidth',
   ];
 
   static const String title = 'Title';
@@ -36,6 +37,12 @@ abstract final class ContainersFolder {
   static const String sectionAction = 'All';
   static const String primaryAction = 'Find an item';
   static const String secondaryAction = 'Create an item';
+
+  /// The readable width of `DsContentWidth`: a page or a form.
+  static const Map<String, double> contentWidthVariants = {
+    'Page': DsSize.pageMaxWidth,
+    'Form': DsSize.contentFormMaxWidth,
+  };
 
   /// The appearance of container and card.
   static const Map<String, DsContainerAppearance> appearanceVariants = {
@@ -71,6 +78,7 @@ abstract final class ContainersFolder {
       _divider(),
       _callout(),
       _sectionHeader(),
+      _contentWidth(),
     ],
   );
 
@@ -237,6 +245,28 @@ abstract final class ContainersFolder {
                   ? secondaryAction
                   : null,
               onSecondaryAction: ActionKnobs.onPressed(context),
+            ),
+          ),
+        ),
+    ],
+  );
+
+  static WidgetbookComponent _contentWidth() => WidgetbookComponent(
+    name: 'ContentWidth',
+    useCases: [
+      for (final MapEntry(key: variant, value: maxWidth)
+          in contentWidthVariants.entries)
+        WidgetbookUseCase(
+          name: variant,
+          builder: (context) => ActionStage(
+            width: ActionKnobs.width(context),
+            child: DsContentWidth(
+              maxWidth: maxWidth,
+              child: DsContainer(
+                appearance: DsContainerAppearance.outlined,
+                title: title,
+                body: Text(_body(context)),
+              ),
             ),
           ),
         ),

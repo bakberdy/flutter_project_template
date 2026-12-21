@@ -32,12 +32,14 @@ enum NotificationType {
 /// [time] (`body/small`, both `On Surface Variant`). Unread items sit on
 /// `Surface Container` with an 8 `Primary` dot at the end and are
 /// announced as unread; read items sit on `Surface`.
+/// The glyph is announced as [typeLabel], the name of the kind.
 /// The whole item opens its target through [onTap] (the screen marks it
 /// read); without [onTap] it is static. Every text is the screen's.
 /// Without a width bound the item takes the Figma 560.
 class NotificationItem extends StatelessWidget {
   const NotificationItem({
     required this.type,
+    required this.typeLabel,
     required this.title,
     required this.message,
     required this.time,
@@ -47,6 +49,9 @@ class NotificationItem extends StatelessWidget {
   });
 
   final NotificationType type;
+
+  /// The name of the kind, read out for the glyph.
+  final String typeLabel;
 
   /// The headline of the notification.
   final String title;
@@ -76,7 +81,11 @@ class NotificationItem extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: DsSpacing.spacing12,
           children: [
-            DsIcon(type.icon, color: scheme.onSurface),
+            DsIcon(
+              type.icon,
+              color: scheme.onSurface,
+              semanticLabel: typeLabel,
+            ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

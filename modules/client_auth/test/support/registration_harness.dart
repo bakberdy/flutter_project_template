@@ -1,9 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
+import 'package:client_auth/src/common/data/storage/in_memory_registration_token_holder.dart';
 import 'package:client_auth/src/common/domain/repositories/legal_document_text_repository.dart';
 import 'package:client_auth/src/common/domain/usecases/load_legal_document_text_use_case.dart';
-import 'package:client_auth/src/common/presentation/blocs/legal_document_text_cubit.dart';
-import 'package:client_auth/src/features/auth/data/storage/in_memory_registration_token_holder.dart';
+import 'package:client_auth/src/common/presentation/blocs/legal_document_text/legal_document_text_bloc.dart';
 import 'package:client_auth/src/features/registration/domain/entities/consent_document.dart';
 import 'package:client_auth/src/features/registration/domain/entities/register_user_params.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_data.dart';
@@ -12,7 +12,9 @@ import 'package:client_auth/src/features/registration/domain/repositories/legal_
 import 'package:client_auth/src/features/registration/domain/repositories/registration_repository.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/load_registration_data_use_case.dart';
 import 'package:client_auth/src/features/registration/domain/usecases/register_user_use_case.dart';
+import 'package:client_auth/src/features/registration/domain/usecases/update_registration_consents_use_case.dart';
 import 'package:client_auth/src/features/registration/presentation/blocs/registration/registration_bloc.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:design_system/design_system.dart';
@@ -95,14 +97,15 @@ class RegistrationHarness {
         languageCode: any(named: 'languageCode'),
       ),
     ).thenAnswer((_) async => const Left(InvalidResponseFailure(source: 't')));
-    GetIt.instance.registerFactory<LegalDocumentTextCubit>(
-      () => LegalDocumentTextCubit(
+    GetIt.instance.registerFactory<LegalDocumentTextBloc>(
+      () => LegalDocumentTextBloc(
         LoadLegalDocumentTextUseCase(legalDocumentTexts),
       ),
     );
     GetIt.instance.registerFactory<RegistrationBloc>(
       () => RegistrationBloc(
         LoadRegistrationDataUseCase(legalDocuments),
+        UpdateRegistrationConsentsUseCase(),
         RegisterUserUseCase(repository, tokenHolder),
       ),
     );
@@ -114,7 +117,8 @@ class RegistrationHarness {
   final MockLegalDocumentsRepository legalDocuments =
       MockLegalDocumentsRepository();
   final RegistrationTokenHolder tokenHolder = InMemoryRegistrationTokenHolder();
-  final CoreNavigationBloc navigation = CoreNavigationBloc();
+  final RecordingNavigationController navigation =
+      RecordingNavigationController();
 
   /// The auth paths the flow pushed, as the app router receives them.
   final List<String> openedPaths = [];
@@ -150,7 +154,7 @@ class RegistrationHarness {
       when(() => repository.register(any())).thenAnswer((_) async => result);
 
   Future<void> dispose() async {
-    await navigation.close();
+    await navigation.dispose();
     await GetIt.instance.reset();
   }
 
@@ -163,7 +167,7 @@ class RegistrationHarness {
     router = RegistrationTestRouter(openedPaths);
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      BlocProvider.value(
+      RepositoryProvider<NavigationController>.value(
         value: navigation,
         child: MaterialApp.router(
           routerConfig: router.config(

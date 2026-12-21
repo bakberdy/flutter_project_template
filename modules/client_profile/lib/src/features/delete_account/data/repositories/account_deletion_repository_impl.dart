@@ -14,17 +14,11 @@ class AccountDeletionRepositoryImpl implements AccountDeletionRepository {
   final AccountDeletionRemoteDataSource _remote;
 
   @override
-  FutureEither<DeletionPreview> preview() => _run('preview', () async {
-    final record = await _remote.preview();
-    return DeletionPreview(erasureDays: record.erasureDays);
-  });
+  FutureEither<DeletionPreview> preview() => _run('preview', _remote.preview);
 
   @override
   FutureEither<DeletionRequested> request(DeletionReason reason) =>
-      _run('request', () async {
-        final record = await _remote.request(reason);
-        return DeletionRequested(dueOn: record.dueOn);
-      });
+      _run('request', () => _remote.request(reason));
 
   FutureEither<T> _run<T>(String operation, Future<T> Function() body) async {
     try {

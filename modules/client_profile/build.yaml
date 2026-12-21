@@ -7,6 +7,11 @@ targets:
             - unnecessary_null_checks
             - document_ignores
 
+      json_serializable:
+        options:
+          field_rename: snake
+          explicit_to_json: true
+
       freezed:
         generate_for:
           - lib/src/features/**/domain/entities/**.dart
@@ -30,7 +35,6 @@ targets:
       auto_route_generator:auto_route_generator:
         generate_for:
           - lib/src/features/**/presentation/screens/**.dart
-          - lib/src/profile_tab/presentation/screens/**.dart
 
       auto_route_generator:auto_router_generator:
         generate_for:

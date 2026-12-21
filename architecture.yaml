@@ -42,6 +42,14 @@ modules:
         - core
         - ui
         - brand
+    features:
+      app_info: []
+      auth: []
+      guest_access: [main_navigation]
+      main_navigation: []
+      navigation: []
+      notifications: []
+      preferences: []
 
   client_auth:
     path: modules/client_auth
@@ -51,6 +59,16 @@ modules:
         - ui
         - shared
         - brand
+    features:
+      account_link: []
+      app_update: []
+      maintenance: []
+      pending_intent: []
+      phone_verification: []
+      registration: []
+      sign_in: [sign_in_with_phone, sign_in_with_provider]
+      sign_in_with_phone: []
+      sign_in_with_provider: []
 
   client_notifications:
     path: modules/client_notifications
@@ -60,6 +78,13 @@ modules:
         - ui
         - shared
         - brand
+    features:
+      notification_badge: []
+      notification_center: []
+      notification_settings: []
+      push_messages: [push_token]
+      push_permission: [push_token]
+      push_token: []
 
   client_preferences:
     path: modules/client_preferences
@@ -69,6 +94,12 @@ modules:
         - ui
         - shared
         - brand
+    features:
+      app_language: []
+      app_theme: []
+      consents: []
+      legal_documents: []
+      settings: [app_language, consents]
 
   client_profile:
     path: modules/client_profile
@@ -78,6 +109,18 @@ modules:
         - ui
         - shared
         - brand
+    features:
+      account_status: [current_user, support_contact]
+      current_user: []
+      data_export: []
+      delete_account: []
+      log_out: [current_user]
+      own_profile: [profile_photos]
+      profile_editor: []
+      profile_photos: []
+      profile_tab: [current_user, own_profile]
+      sessions: []
+      support_contact: []
 
 rules:
   dependencies:

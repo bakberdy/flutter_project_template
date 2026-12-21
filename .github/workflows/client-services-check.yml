@@ -1,0 +1,113 @@
+name: Client Services Check
+
+# Proves that an Android build without Google services ships none: the client
+# app is built as productionGms and productionNogms (release, so R8 runs),
+# and the classes each APK defines are listed. The gms APK must define
+# Google services and Firebase classes (the check sees them), the nogms APK
+# none.
+
+on:
+  workflow_call:
+    inputs:
+      source_sha:
+        description: "Full source commit SHA"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  services:
+    name: Services Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out approved repository source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.source_sha }}
+          persist-credentials: false
+
+      - name: Validate source revision
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          [[ "${SOURCE_SHA}" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::source_sha must be a full lowercase Git SHA."
+            exit 1
+          }
+          test "$(git rev-parse HEAD)" = "${SOURCE_SHA}"
+
+      - name: Set up Flutter workspace once
+        uses: ./.github/actions/setup-flutter
+
+      - name: Refuse a build whose define does not match its flavor
+        working-directory: apps/client_app
+        run: |
+          set -uo pipefail
+          # The Gradle build checks SERVICES before it builds: a nogms build
+          # with SERVICES=gms must stop there.
+          if flutter build apk --debug --flavor productionNogms \
+            --dart-define=SERVICES=gms \
+            --dart-define-from-file=../../config/env/client/config.example.json \
+            --dart-define-from-file=../../config/brand/brand.production.json \
+            > "${RUNNER_TEMP}/mismatch.log" 2>&1; then
+            echo "::error::A productionNogms build with SERVICES=gms was not refused."
+            exit 1
+          fi
+          grep -q "needs --dart-define=SERVICES=no-gms" "${RUNNER_TEMP}/mismatch.log" || {
+            cat "${RUNNER_TEMP}/mismatch.log"
+            echo "::error::The build failed for another reason than the SERVICES check."
+            exit 1
+          }
+
+      - name: Build the gms and nogms APKs
+        working-directory: apps/client_app
+        run: |
+          set -euo pipefail
+          # Release builds without secrets: the Gradle build signs with the
+          # debug key when there is no key.properties file.
+          for services in gms no-gms; do
+            flavor="productionGms"
+            [ "${services}" = "no-gms" ] && flavor="productionNogms"
+            flutter build apk --release --flavor "${flavor}" \
+              --dart-define=SERVICES="${services}" \
+              --dart-define-from-file=../../config/env/client/config.example.json \
+              --dart-define-from-file=../../config/brand/brand.production.json
+            apk="$(find build/app/outputs/flutter-apk -iname "*${flavor}*-release.apk" | head -1)"
+            [ -n "${apk}" ] || { echo "::error::No APK for ${flavor}."; exit 1; }
+            cp "${apk}" "${RUNNER_TEMP}/${services}.apk"
+          done
+
+      - name: Check the classes each APK defines
+        run: |
+          set -euo pipefail
+          build_tools="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          google='^L(com/google/android/gms|com/google/firebase)/'
+          classes() {
+            local dir="${RUNNER_TEMP}/$1"
+            mkdir -p "${dir}"
+            unzip -q -o "${RUNNER_TEMP}/$1.apk" 'classes*.dex' -d "${dir}"
+            for dex in "${dir}"/classes*.dex; do
+              "${build_tools}/dexdump" "${dex}" |
+                sed -nE "s/^ *Class descriptor *: '([^']*)'.*/\1/p"
+            done
+          }
+          gms_count="$(classes gms | grep -Ec "${google}" || true)"
+          nogms="$(classes no-gms | grep -E "${google}" || true)"
+          echo "gms APK: ${gms_count} Google services and Firebase classes."
+          if [ "${gms_count}" -eq 0 ]; then
+            echo "::error::The gms APK defines no Google services class: the check cannot see them."
+            exit 1
+          fi
+          if [ -n "${nogms}" ]; then
+            echo "::error::The nogms APK defines Google services classes:"
+            echo "${nogms}" | head -50
+            exit 1
+          fi
+          echo "The nogms APK defines no Google services or Firebase class."

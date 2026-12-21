@@ -1,20 +1,22 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
-import 'package:client_auth/src/features/auth/data/storage/in_memory_registration_token_holder.dart';
-import 'package:client_auth/src/features/auth/domain/entities/apple_credential.dart';
-import 'package:client_auth/src/features/auth/domain/entities/phone_number.dart';
-import 'package:client_auth/src/features/auth/domain/entities/sms_code_request.dart';
-import 'package:client_auth/src/features/auth/domain/entities/verify_sms_code_params.dart';
-import 'package:client_auth/src/features/auth/domain/providers/apple_identity_provider.dart';
-import 'package:client_auth/src/features/auth/domain/providers/google_identity_provider.dart';
-import 'package:client_auth/src/features/auth/domain/repositories/auth_repository.dart';
-import 'package:client_auth/src/features/auth/domain/usecases/request_sms_code_use_case.dart';
-import 'package:client_auth/src/features/auth/domain/usecases/sign_in_with_apple_use_case.dart';
-import 'package:client_auth/src/features/auth/domain/usecases/sign_in_with_google_use_case.dart';
-import 'package:client_auth/src/features/auth/domain/usecases/verify_sms_code_use_case.dart';
-import 'package:client_auth/src/features/auth/presentation/blocs/auth_code/auth_code_bloc.dart';
-import 'package:client_auth/src/features/auth/presentation/blocs/auth_phone/auth_phone_bloc.dart';
-import 'package:client_auth/src/features/auth/presentation/blocs/auth_provider/auth_provider_bloc.dart';
+import 'package:client_auth/src/common/data/storage/in_memory_registration_token_holder.dart';
+import 'package:client_auth/src/common/domain/entities/apple_credential.dart';
+import 'package:client_auth/src/common/domain/entities/phone_number.dart';
+import 'package:client_auth/src/common/domain/entities/sms_code_request.dart';
+import 'package:client_auth/src/common/domain/entities/verify_sms_code_params.dart';
+import 'package:client_auth/src/common/domain/repositories/auth_repository.dart';
+import 'package:client_auth/src/common/domain/usecases/watch_countdown_use_case.dart';
+import 'package:client_auth/src/common/presentation/blocs/countdown/countdown_bloc.dart';
+import 'package:client_auth/src/features/sign_in/presentation/blocs/sign_in/sign_in_bloc.dart';
+import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/request_sms_code_use_case.dart';
+import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/verify_sms_code_use_case.dart';
+import 'package:client_auth/src/features/sign_in_with_phone/presentation/blocs/auth_code/auth_code_bloc.dart';
+import 'package:client_auth/src/features/sign_in_with_provider/domain/providers/apple_identity_provider.dart';
+import 'package:client_auth/src/features/sign_in_with_provider/domain/providers/google_identity_provider.dart';
+import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/get_auth_providers_use_case.dart';
+import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/sign_in_with_provider_use_case.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:design_system/design_system.dart';
@@ -97,16 +99,15 @@ class AuthHarness {
       restrictionHolder,
     );
     GetIt.instance
-      ..registerFactory<AuthPhoneBloc>(() => AuthPhoneBloc(requestSmsCode))
-      ..registerFactory<AuthProviderBloc>(
-        () => AuthProviderBloc(
-          SignInWithAppleUseCase(
+      ..registerFactoryParam<CountdownBloc, DateTime, void>(
+        (until, _) => CountdownBloc(const WatchCountdownUseCase(), until),
+      )
+      ..registerFactory<SignInBloc>(
+        () => SignInBloc(
+          GetAuthProvidersUseCase(apple, google),
+          requestSmsCode,
+          SignInWithProviderUseCase(
             apple,
-            repository,
-            tokenHolder,
-            restrictionHolder,
-          ),
-          SignInWithGoogleUseCase(
             google,
             repository,
             tokenHolder,
@@ -128,7 +129,8 @@ class AuthHarness {
   final RegistrationTokenHolder tokenHolder = InMemoryRegistrationTokenHolder();
   final MockAccountRestrictionHolder restrictionHolder =
       MockAccountRestrictionHolder();
-  final CoreNavigationBloc navigation = CoreNavigationBloc();
+  final RecordingNavigationController navigation =
+      RecordingNavigationController();
 
   /// The auth paths the flow pushed, as the app router receives them.
   final List<String> openedPaths = [];
@@ -148,7 +150,7 @@ class AuthHarness {
   }
 
   Future<void> dispose() async {
-    await navigation.close();
+    await navigation.dispose();
     await GetIt.instance.reset();
   }
 
@@ -167,7 +169,7 @@ class AuthHarness {
     router = AuthTestRouter(openedPaths);
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      BlocProvider.value(
+      RepositoryProvider<NavigationController>.value(
         value: navigation,
         child: MaterialApp.router(
           routerConfig: router.config(

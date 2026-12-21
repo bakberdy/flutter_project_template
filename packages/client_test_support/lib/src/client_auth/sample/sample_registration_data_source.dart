@@ -1,11 +1,11 @@
 // The contracts this sample implements live in the module's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_auth/src/common/data/models/device_description.dart';
-import 'package:client_auth/src/common/data/models/session_tokens.dart';
+import 'package:client_auth/src/common/data/models/device_description_model/device_description_model.dart';
+import 'package:client_auth/src/common/data/models/session_tokens_model/session_tokens_model.dart';
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart';
-import 'package:client_auth/src/features/registration/data/models/consent_grant_model.dart';
-import 'package:client_auth/src/features/registration/data/models/registration_result_model.dart';
+import 'package:client_auth/src/features/registration/data/models/consent_grant_model/consent_grant_model.dart';
+import 'package:client_auth/src/features/registration/data/models/registration_result_model/registration_result_model.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_accounts.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_consent_catalog.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
@@ -44,7 +44,7 @@ class SampleRegistrationDataSource implements RegistrationRemoteDataSource {
     required String registrationToken,
     required String displayName,
     required List<ConsentGrantModel> consents,
-    required DeviceDescription device,
+    required DeviceDescriptionModel device,
   }) async {
     await behavior.enter(registerOp);
     Never refuse(String errorCode, int statusCode) =>
@@ -80,7 +80,7 @@ class SampleRegistrationDataSource implements RegistrationRemoteDataSource {
     registrations.add((displayName: name, consents: consents));
     return RegistrationResultModel(
       userId: account.userId,
-      tokens: const SessionTokens(
+      tokens: const SessionTokensModel(
         accessToken: 'sample-access-token',
         refreshToken: 'sample-refresh-token',
       ),

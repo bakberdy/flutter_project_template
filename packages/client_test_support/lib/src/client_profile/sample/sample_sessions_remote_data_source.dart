@@ -1,8 +1,8 @@
 // The contracts this sample implements live in the module's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_profile/src/common/data/models/session_record.dart';
 import 'package:client_profile/src/features/sessions/data/datasources/sessions_remote_data_source.dart';
+import 'package:client_profile/src/features/sessions/data/models/device_session_model/device_session_model.dart';
 import 'package:client_test_support/src/client_profile/sample/sample_account_state.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 
@@ -19,7 +19,7 @@ class SampleSessionsRemoteDataSource implements SessionsRemoteDataSource {
   final SampleCalls _behavior;
 
   @override
-  Future<List<SessionRecord>> list() async {
+  Future<List<DeviceSessionModel>> list() async {
     await _behavior.enter(listOp);
     return List.of(_account.sessions);
   }

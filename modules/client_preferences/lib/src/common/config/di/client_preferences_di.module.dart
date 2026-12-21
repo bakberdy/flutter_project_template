@@ -6,8 +6,60 @@
 
 import 'dart:async' as _i687;
 
+import 'package:client_preferences/src/common/data/datasources/settings_data_source.dart'
+    as _i890;
+import 'package:client_preferences/src/common/data/datasources/user_preferences_local_data_source.dart'
+    as _i1037;
+import 'package:client_preferences/src/common/data/services/interface_language_sync_impl.dart'
+    as _i567;
 import 'package:client_preferences/src/common/domain/interface_language_sync.dart'
     as _i883;
+import 'package:client_preferences/src/features/app_language/data/datasources/system_app_language_data_source.dart'
+    as _i1040;
+import 'package:client_preferences/src/features/app_language/data/interceptors/accept_language_headers_provider.dart'
+    as _i272;
+import 'package:client_preferences/src/features/app_language/data/repositories/app_language_repository_impl.dart'
+    as _i157;
+import 'package:client_preferences/src/features/app_language/data/storage/in_memory_app_language_holder.dart'
+    as _i535;
+import 'package:client_preferences/src/features/app_language/domain/app_language_domain.dart'
+    as _i724;
+import 'package:client_preferences/src/features/app_language/domain/contracts/app_language_holder.dart'
+    as _i337;
+import 'package:client_preferences/src/features/app_language/domain/repositories/app_language_repository.dart'
+    as _i876;
+import 'package:client_preferences/src/features/app_language/domain/usecases/get_user_language_use_case.dart'
+    as _i19;
+import 'package:client_preferences/src/features/app_language/domain/usecases/set_user_language_use_case.dart'
+    as _i318;
+import 'package:client_preferences/src/features/app_language/domain/usecases/watch_user_language_use_case.dart'
+    as _i741;
+import 'package:client_preferences/src/features/app_language/presentation/blocs/locale/locale_bloc.dart'
+    as _i1025;
+import 'package:client_preferences/src/features/app_theme/data/repositories/app_theme_repository_impl.dart'
+    as _i956;
+import 'package:client_preferences/src/features/app_theme/domain/repositories/app_theme_repository.dart'
+    as _i540;
+import 'package:client_preferences/src/features/app_theme/domain/usecases/get_user_theme_use_case.dart'
+    as _i225;
+import 'package:client_preferences/src/features/app_theme/domain/usecases/load_user_theme_use_case.dart'
+    as _i525;
+import 'package:client_preferences/src/features/app_theme/domain/usecases/resolve_applied_theme_use_case.dart'
+    as _i628;
+import 'package:client_preferences/src/features/app_theme/domain/usecases/set_user_theme_use_case.dart'
+    as _i1052;
+import 'package:client_preferences/src/features/app_theme/presentation/blocs/theme/theme_bloc.dart'
+    as _i40;
+import 'package:client_preferences/src/features/consents/data/repositories/consents_repository_impl.dart'
+    as _i60;
+import 'package:client_preferences/src/features/consents/domain/consents_domain.dart'
+    as _i543;
+import 'package:client_preferences/src/features/consents/domain/repositories/consents_repository.dart'
+    as _i88;
+import 'package:client_preferences/src/features/consents/domain/usecases/load_consents_use_case.dart'
+    as _i112;
+import 'package:client_preferences/src/features/consents/domain/usecases/set_consent_use_case.dart'
+    as _i160;
 import 'package:client_preferences/src/features/legal_documents/data/datasources/legal_documents_data_source.dart'
     as _i986;
 import 'package:client_preferences/src/features/legal_documents/data/datasources/legal_documents_local_data_source.dart'
@@ -24,44 +76,8 @@ import 'package:client_preferences/src/features/legal_documents/presentation/blo
     as _i564;
 import 'package:client_preferences/src/features/legal_documents/presentation/blocs/legal_documents/legal_documents_bloc.dart'
     as _i740;
-import 'package:client_preferences/src/features/user_preferences/data/datasources/settings_data_source.dart'
-    as _i945;
-import 'package:client_preferences/src/features/user_preferences/data/datasources/system_app_language_data_source.dart'
-    as _i915;
-import 'package:client_preferences/src/features/user_preferences/data/datasources/user_preferences_local_data_source.dart'
-    as _i937;
-import 'package:client_preferences/src/features/user_preferences/data/interceptors/accept_language_headers_provider.dart'
-    as _i176;
-import 'package:client_preferences/src/features/user_preferences/data/repositories/settings_repository_impl.dart'
-    as _i690;
-import 'package:client_preferences/src/features/user_preferences/data/repositories/user_preferences_repository_impl.dart'
-    as _i233;
-import 'package:client_preferences/src/features/user_preferences/data/services/interface_language_sync_impl.dart'
-    as _i433;
-import 'package:client_preferences/src/features/user_preferences/domain/repositories/settings_repository.dart'
-    as _i762;
-import 'package:client_preferences/src/features/user_preferences/domain/repositories/user_preferences_repository.dart'
-    as _i796;
-import 'package:client_preferences/src/features/user_preferences/domain/usecases/get_user_language_use_case.dart'
-    as _i973;
-import 'package:client_preferences/src/features/user_preferences/domain/usecases/get_user_theme_use_case.dart'
-    as _i434;
-import 'package:client_preferences/src/features/user_preferences/domain/usecases/load_consents_use_case.dart'
-    as _i922;
-import 'package:client_preferences/src/features/user_preferences/domain/usecases/load_user_theme_use_case.dart'
-    as _i180;
-import 'package:client_preferences/src/features/user_preferences/domain/usecases/set_consent_use_case.dart'
-    as _i225;
-import 'package:client_preferences/src/features/user_preferences/domain/usecases/set_user_language_use_case.dart'
-    as _i73;
-import 'package:client_preferences/src/features/user_preferences/domain/usecases/set_user_theme_use_case.dart'
-    as _i212;
-import 'package:client_preferences/src/features/user_preferences/presentation/blocs/locale/locale_bloc.dart'
-    as _i1005;
-import 'package:client_preferences/src/features/user_preferences/presentation/blocs/settings/settings_bloc.dart'
-    as _i656;
-import 'package:client_preferences/src/features/user_preferences/presentation/blocs/theme/theme_bloc.dart'
-    as _i86;
+import 'package:client_preferences/src/features/settings/presentation/blocs/settings/settings_bloc.dart'
+    as _i1019;
 import 'package:core/core.dart' as _i494;
 import 'package:injectable/injectable.dart' as _i526;
 
@@ -69,31 +85,47 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
   // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
-    gh.singleton<_i762.SettingsRepository>(
-      () => _i690.SettingsRepositoryImpl(gh<_i945.SettingsDataSource>()),
+    gh.lazySingleton<_i628.ResolveAppliedThemeUseCase>(
+      () => const _i628.ResolveAppliedThemeUseCase(),
     );
-    gh.singleton<_i937.UserPreferencesLocalDataSource>(
-      () => _i937.UserPreferencesLocalDataSourceImpl(
-        localStorage: gh<_i494.LocalStorage>(),
-      ),
+    gh.singleton<_i1040.SystemAppLanguageDataSource>(
+      () => _i1040.SystemAppLanguageDataSourceImpl(),
     );
-    gh.singleton<_i915.SystemAppLanguageDataSource>(
-      () => _i915.SystemAppLanguageDataSourceImpl(),
+    gh.singleton<_i337.AppLanguageHolder>(
+      () => _i535.InMemoryAppLanguageHolder(),
     );
     gh.singleton<_i1065.LegalDocumentsLocalDataSource>(
       () => _i1065.LegalDocumentsLocalDataSourceImpl(gh<_i494.LocalStorage>()),
     );
+    gh.singleton<_i1037.UserPreferencesLocalDataSource>(
+      () => _i1037.UserPreferencesLocalDataSourceImpl(
+        localStorage: gh<_i494.LocalStorage>(),
+      ),
+    );
     gh.singleton<_i883.InterfaceLanguageSync>(
-      () => _i433.InterfaceLanguageSyncImpl(gh<_i945.SettingsDataSource>()),
+      () => _i567.InterfaceLanguageSyncImpl(gh<_i890.SettingsDataSource>()),
     );
-    gh.lazySingleton<_i922.LoadConsentsUseCase>(
-      () => _i922.LoadConsentsUseCase(gh<_i762.SettingsRepository>()),
+    gh.lazySingleton<_i272.AcceptLanguageHeadersProvider>(
+      () => _i272.AcceptLanguageHeadersProvider(gh<_i494.LocalStorage>()),
     );
-    gh.lazySingleton<_i225.SetConsentUseCase>(
-      () => _i225.SetConsentUseCase(gh<_i762.SettingsRepository>()),
+    gh.singleton<_i88.ConsentsRepository>(
+      () => _i60.ConsentsRepositoryImpl(gh<_i890.SettingsDataSource>()),
     );
-    gh.lazySingleton<_i176.AcceptLanguageHeadersProvider>(
-      () => _i176.AcceptLanguageHeadersProvider(gh<_i494.LocalStorage>()),
+    gh.lazySingleton<_i741.WatchUserLanguageUseCase>(
+      () => _i741.WatchUserLanguageUseCase(gh<_i337.AppLanguageHolder>()),
+    );
+    gh.lazySingleton<_i112.LoadConsentsUseCase>(
+      () => _i112.LoadConsentsUseCase(gh<_i88.ConsentsRepository>()),
+    );
+    gh.lazySingleton<_i160.SetConsentUseCase>(
+      () => _i160.SetConsentUseCase(gh<_i88.ConsentsRepository>()),
+    );
+    gh.singleton<_i876.AppLanguageRepository>(
+      () => _i157.AppLanguageRepositoryImpl(
+        gh<_i1037.UserPreferencesLocalDataSource>(),
+        gh<_i883.InterfaceLanguageSync>(),
+        gh<_i1040.SystemAppLanguageDataSource>(),
+      ),
     );
     gh.singleton<_i123.LegalDocumentsRepository>(
       () => _i959.LegalDocumentsRepositoryImpl(
@@ -101,30 +133,10 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
         gh<_i1065.LegalDocumentsLocalDataSource>(),
       ),
     );
-    gh.singleton<_i796.UserPreferencesRepository>(
-      () => _i233.UserPreferencesRepositoryImpl(
-        gh<_i937.UserPreferencesLocalDataSource>(),
-        gh<_i883.InterfaceLanguageSync>(),
-        gh<_i915.SystemAppLanguageDataSource>(),
+    gh.singleton<_i540.AppThemeRepository>(
+      () => _i956.AppThemeRepositoryImpl(
+        gh<_i1037.UserPreferencesLocalDataSource>(),
       ),
-    );
-    gh.factory<_i656.SettingsBloc>(
-      () => _i656.SettingsBloc(
-        gh<_i922.LoadConsentsUseCase>(),
-        gh<_i225.SetConsentUseCase>(),
-      ),
-    );
-    gh.lazySingleton<_i973.GetUserLanguageUseCase>(
-      () => _i973.GetUserLanguageUseCase(gh<_i796.UserPreferencesRepository>()),
-    );
-    gh.lazySingleton<_i434.GetUserThemeUseCase>(
-      () => _i434.GetUserThemeUseCase(gh<_i796.UserPreferencesRepository>()),
-    );
-    gh.lazySingleton<_i73.SetUserLanguageUseCase>(
-      () => _i73.SetUserLanguageUseCase(gh<_i796.UserPreferencesRepository>()),
-    );
-    gh.lazySingleton<_i212.SetUserThemeUseCase>(
-      () => _i212.SetUserThemeUseCase(gh<_i796.UserPreferencesRepository>()),
     );
     gh.lazySingleton<_i1072.LoadLegalDocumentUseCase>(
       () =>
@@ -134,28 +146,54 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
       () =>
           _i930.LoadLegalDocumentsUseCase(gh<_i123.LegalDocumentsRepository>()),
     );
-    gh.factory<_i1005.LocaleBloc>(
-      () => _i1005.LocaleBloc(
-        gh<_i973.GetUserLanguageUseCase>(),
-        gh<_i73.SetUserLanguageUseCase>(),
+    gh.lazySingleton<_i19.GetUserLanguageUseCase>(
+      () => _i19.GetUserLanguageUseCase(
+        gh<_i876.AppLanguageRepository>(),
+        gh<_i337.AppLanguageHolder>(),
+      ),
+    );
+    gh.lazySingleton<_i318.SetUserLanguageUseCase>(
+      () => _i318.SetUserLanguageUseCase(
+        gh<_i876.AppLanguageRepository>(),
+        gh<_i337.AppLanguageHolder>(),
       ),
     );
     gh.factory<_i564.LegalDocumentBloc>(
       () => _i564.LegalDocumentBloc(gh<_i1072.LoadLegalDocumentUseCase>()),
     );
-    gh.lazySingleton<_i180.LoadUserThemeUseCase>(
-      () => _i180.LoadUserThemeUseCase(
-        gh<_i434.GetUserThemeUseCase>(),
-        gh<_i212.SetUserThemeUseCase>(),
+    gh.factory<_i1019.SettingsBloc>(
+      () => _i1019.SettingsBloc(
+        gh<_i543.LoadConsentsUseCase>(),
+        gh<_i543.SetConsentUseCase>(),
+        gh<_i724.WatchUserLanguageUseCase>(),
+      ),
+    );
+    gh.lazySingleton<_i225.GetUserThemeUseCase>(
+      () => _i225.GetUserThemeUseCase(gh<_i540.AppThemeRepository>()),
+    );
+    gh.lazySingleton<_i1052.SetUserThemeUseCase>(
+      () => _i1052.SetUserThemeUseCase(gh<_i540.AppThemeRepository>()),
+    );
+    gh.factory<_i1025.LocaleBloc>(
+      () => _i1025.LocaleBloc(
+        gh<_i19.GetUserLanguageUseCase>(),
+        gh<_i318.SetUserLanguageUseCase>(),
       ),
     );
     gh.factory<_i740.LegalDocumentsBloc>(
       () => _i740.LegalDocumentsBloc(gh<_i930.LoadLegalDocumentsUseCase>()),
     );
-    gh.factory<_i86.ThemeBloc>(
-      () => _i86.ThemeBloc(
-        gh<_i180.LoadUserThemeUseCase>(),
-        gh<_i212.SetUserThemeUseCase>(),
+    gh.lazySingleton<_i525.LoadUserThemeUseCase>(
+      () => _i525.LoadUserThemeUseCase(
+        gh<_i225.GetUserThemeUseCase>(),
+        gh<_i1052.SetUserThemeUseCase>(),
+      ),
+    );
+    gh.factory<_i40.ThemeBloc>(
+      () => _i40.ThemeBloc(
+        gh<_i525.LoadUserThemeUseCase>(),
+        gh<_i1052.SetUserThemeUseCase>(),
+        gh<_i628.ResolveAppliedThemeUseCase>(),
       ),
     );
   }

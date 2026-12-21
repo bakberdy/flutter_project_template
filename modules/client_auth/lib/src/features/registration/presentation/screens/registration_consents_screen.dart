@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:brand/brand_config.dart';
-import 'package:client_auth/src/common/config/router/client_auth_router.dart';
+import 'package:client_auth/src/common/config/constants/client_auth_navigation_paths.dart';
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
 import 'package:client_auth/src/common/presentation/widgets/legal_document_link.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_data.dart';
@@ -36,16 +36,13 @@ class RegistrationConsentsScreen extends StatelessWidget {
         if (data != null) {
           return _ConsentsStep(
             data: data,
-            grantedIds: state.grantedIds,
+            continueButton: state.continueButton,
             onClose: close,
           );
         }
         return _RegistrationLoadState(
-          failure: switch (state.loadStatus) {
-            ErrorStateStatus(:final failure) => failure,
-            _ => null,
-          },
-          retrying: state.retrying,
+          status: state.loadStatus,
+          retryButton: state.retryButton,
           onClose: close,
         );
       },
@@ -56,12 +53,12 @@ class RegistrationConsentsScreen extends StatelessWidget {
 class _ConsentsStep extends StatelessWidget {
   const _ConsentsStep({
     required this.data,
-    required this.grantedIds,
+    required this.continueButton,
     required this.onClose,
   });
 
   final RegistrationData data;
-  final Set<String> grantedIds;
+  final ButtonStatus continueButton;
   final VoidCallback? onClose;
 
   @override
@@ -75,10 +72,12 @@ class _ConsentsStep extends StatelessWidget {
       onBack: onClose,
       action: DsButton(
         label: l10n.registrationContinue,
-        onPressed: data.requiredGranted(grantedIds)
+        onPressed: continueButton.isEnabled
             ? () => unawaited(
                 // Navigate, not push: a double tap opens it once.
-                context.router.navigate(const RegistrationProfileRoute()),
+                context.router.navigatePath(
+                  ClientAuthNavigationPaths.registrationProfile,
+                ),
               )
             : null,
       ),
@@ -89,7 +88,7 @@ class _ConsentsStep extends StatelessWidget {
             spacing: DsSpacing.spacing8,
             children: [
               DsCheckbox(
-                selection: grantedIds.contains(consent.id)
+                selection: data.grantedIds.contains(consent.id)
                     ? DsCheckboxSelection.checked
                     : DsCheckboxSelection.unchecked,
                 label: consent.title,
@@ -115,25 +114,25 @@ class _ConsentsStep extends StatelessWidget {
   }
 }
 
-/// The documents are loading, or failed with [failure] and
-/// can be retried.
+/// The documents are loading, or failed and can be retried with
+/// [retryButton].
 class _RegistrationLoadState extends StatelessWidget {
   const _RegistrationLoadState({
+    required this.status,
+    required this.retryButton,
     required this.onClose,
-    this.failure,
-    this.retrying = false,
   });
 
-  final Failure? failure;
+  final StateStatus status;
 
-  /// Retry is running: the error stays and its button shows the load.
-  final bool retrying;
+  /// Retry: while it runs, the error stays and the button shows the load.
+  final ButtonStatus retryButton;
   final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final failure = this.failure;
+    final status = this.status;
     return Scaffold(
       appBar: DsAppBar(
         title: l10n.registrationTitle,
@@ -141,28 +140,32 @@ class _RegistrationLoadState extends StatelessWidget {
         onBack: onClose,
       ),
       body: SafeArea(
-        child: failure == null
+        child: status is! ErrorStateStatus
             ? DsAnswerPage(
                 status: DsAnswerPageStatus.loading,
                 title: l10n.registrationLoadingTitle,
                 description: l10n.registrationLoadingDescription,
               )
             : DsAnswerPage(
-                status: failure is NoConnectionFailure
+                status: status.failure is NoConnectionFailure
                     ? DsAnswerPageStatus.offline
                     : DsAnswerPageStatus.error,
-                illustration: failure is NoConnectionFailure
+                illustration: status.failure is NoConnectionFailure
                     ? StatusIllustration.offline
                     : StatusIllustration.error,
                 title: l10n.registrationLoadErrorTitle,
-                description: failure.messageTextOrDefault(context),
+                description: status.failure.messageTextOrDefault(context),
                 primaryActionLabel: l10n.registrationRetry,
-                primaryActionLoading: retrying,
-                onPrimaryAction: () => context.read<RegistrationBloc>().add(
-                  RegistrationEvent.started(
-                    languageCode: Localizations.localeOf(context).languageCode,
-                  ),
-                ),
+                primaryActionLoading: retryButton.isLoading,
+                onPrimaryAction: () {
+                  context.read<RegistrationBloc>().add(
+                    RegistrationEvent.retried(
+                      languageCode: Localizations.localeOf(
+                        context,
+                      ).languageCode,
+                    ),
+                  );
+                },
               ),
       ),
     );

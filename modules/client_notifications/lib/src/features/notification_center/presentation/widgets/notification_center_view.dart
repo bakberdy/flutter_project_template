@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-
 import 'package:client_notifications/src/common/domain/push_received_signal.dart';
 import 'package:client_notifications/src/common/presentation/extensions/client_notifications_context_x.dart';
+import 'package:client_notifications/src/common/presentation/helpers/notification_kind_label.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
 import 'package:client_notifications/src/features/notification_center/presentation/blocs/notification_center_bloc.dart';
 import 'package:client_notifications/src/features/notification_center/presentation/helpers/notification_format.dart';
 import 'package:clock/clock.dart';
-import 'package:core/core.dart' show sl;
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,12 +37,12 @@ class NotificationCenterView extends StatelessWidget {
       child: InterfaceLanguageListener(
         onChanged: (context, languageCode) =>
             context.read<NotificationCenterBloc>().add(
-              NotificationCenterStarted(languageCode: languageCode),
+              NotificationCenterRefreshed(languageCode: languageCode),
             ),
         // Opened again: the list and the tab badge are read anew.
         child: ScreenReturnListener(
           onReturn: (context) => context.read<NotificationCenterBloc>().add(
-            NotificationCenterStarted(
+            NotificationCenterRefreshed(
               languageCode: context.l10n.localeName,
               silent: true,
             ),
@@ -65,26 +65,26 @@ class _ReloadOnPush extends StatefulWidget {
 }
 
 class _ReloadOnPushState extends State<_ReloadOnPush> {
-  PushReceivedSignal? _signal;
+  StreamSubscription<void>? _pushes;
 
   @override
   void initState() {
     super.initState();
     if (sl.isRegistered<PushReceivedSignal>()) {
-      _signal = sl<PushReceivedSignal>()..addListener(_reload);
+      _pushes = sl<PushReceivedSignal>().received.listen((_) => _reload());
     }
   }
 
   @override
   void dispose() {
-    _signal?.removeListener(_reload);
+    unawaited(_pushes?.cancel());
     super.dispose();
   }
 
   void _reload() {
     if (!mounted) return;
     context.read<NotificationCenterBloc>().add(
-      NotificationCenterStarted(languageCode: context.l10n.localeName),
+      NotificationCenterRefreshed(languageCode: context.l10n.localeName),
     );
   }
 
@@ -102,9 +102,9 @@ class _CenterBody extends StatelessWidget {
       BlocConsumer<NotificationCenterBloc, NotificationCenterState>(
         listenWhen: (previous, current) =>
             (previous.opening != current.opening && current.opening != null) ||
-            (!previous.markAllFailed && current.markAllFailed),
+            (previous.markAllFailure == null && current.markAllFailure != null),
         listener: (context, state) {
-          if (state.markAllFailed) {
+          if (state.markAllFailure != null) {
             DsSnackbar.show(
               context,
               message: context.l10n.notificationsMarkAllFailed,
@@ -131,18 +131,19 @@ class _CenterBody extends StatelessWidget {
                 // large text they never push the list off the screen.
                 ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxHeight: constraints.maxHeight * _topShare,
+                    maxHeight:
+                        constraints.maxHeight *
+                        (context.dsWindowSize.short
+                            ? _shortTopShare
+                            : _topShare),
                   ),
                   child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _Header(
-                          canMarkAll: state.items.any((item) => !item.isRead),
-                          markingAll: state.markingAll,
-                        ),
+                        _Header(markAllButton: state.markAllButton),
                         ?banner,
-                        if (state.fromCache)
+                        if (state.list.fromCache)
                           DsBanner(
                             title: context.l10n.notificationsOfflineBanner,
                             tone: DsBannerTone.offline,
@@ -164,17 +165,19 @@ class _CenterBody extends StatelessWidget {
 /// the rest.
 const double _topShare = 0.6;
 
-class _Header extends StatelessWidget {
-  const _Header({required this.canMarkAll, required this.markingAll});
+/// [_topShare] in a short window (a phone in landscape), where the list
+/// would otherwise keep too few rows.
+const double _shortTopShare = 0.4;
 
-  final bool canMarkAll;
-  final bool markingAll;
+class _Header extends StatelessWidget {
+  const _Header({required this.markAllButton});
+
+  final ButtonStatus markAllButton;
 
   @override
   Widget build(BuildContext context) {
     final actions = _HeaderActions(
-      canMarkAll: canMarkAll,
-      markingAll: markingAll,
+      markAllButton: markAllButton,
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -185,9 +188,13 @@ class _Header extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) =>
-            _stacks(context, constraints.maxWidth, canMarkAll || markingAll)
+            _stacks(
+              context,
+              constraints.maxWidth,
+              markAllButton != ButtonStatus.disabled,
+            )
             // The actions move under the title, at the end edge, at large
-            // text (200 % on a phone width) and when the title and
+            // text on a phone width (200 %) and when the title and
             // the whole mark-all label do not fit on one line (Kazakh).
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -218,7 +225,12 @@ class _Header extends StatelessWidget {
 
   bool _stacks(BuildContext context, double maxWidth, bool hasMarkAll) {
     final scaler = MediaQuery.textScalerOf(context);
-    if (scaler.scale(1) >= _stackedTextScale) return true;
+    // On a phone width large text stacks the header; a wider window keeps
+    // the row as long as it fits.
+    if (context.dsWindowSize.isCompact &&
+        scaler.scale(1) >= _stackedTextScale) {
+      return true;
+    }
     double widthOf(String text, TextStyle? style) {
       final painter = TextPainter(
         text: TextSpan(text: text, style: style),
@@ -263,10 +275,9 @@ class _HeaderTitle extends StatelessWidget {
 }
 
 class _HeaderActions extends StatelessWidget {
-  const _HeaderActions({required this.canMarkAll, required this.markingAll});
+  const _HeaderActions({required this.markAllButton});
 
-  final bool canMarkAll;
-  final bool markingAll;
+  final ButtonStatus markAllButton;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -274,17 +285,19 @@ class _HeaderActions extends StatelessWidget {
     children: [
       // Nothing to read, nothing to offer. The label ellipsizes rather than
       // overflow the line.
-      if (canMarkAll || markingAll)
+      if (markAllButton != ButtonStatus.disabled)
         Flexible(
           child: DsButton(
             label: context.l10n.notificationsMarkAllRead,
             type: DsButtonType.text,
             size: DsButtonSize.small,
             expand: false,
-            loading: markingAll,
-            onPressed: () => context.read<NotificationCenterBloc>().add(
-              const NotificationsMarkAllPressed(),
-            ),
+            loading: markAllButton.isLoading,
+            onPressed: markAllButton.isEnabled
+                ? () => context.read<NotificationCenterBloc>().add(
+                    const NotificationsMarkAllPressed(),
+                  )
+                : null,
           ),
         ),
       DsIconButton(
@@ -307,12 +320,11 @@ class _Content extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     switch (state.status) {
-      case NotificationCenterStatus.loading when state.failure == null:
+      case InitialStateStatus() || LoadingStateStatus():
         return const Center(
           child: DsProgress(type: DsProgressType.circular),
         );
-      case NotificationCenterStatus.loading:
-      case NotificationCenterStatus.failed:
+      case ErrorStateStatus():
         return Center(
           child: DsStateView(
             illustration: StatusIllustration.serverError,
@@ -320,13 +332,13 @@ class _Content extends StatelessWidget {
             description: context.l10n.notificationsLoadFailedDescription,
             actionLabel: context.l10n.notificationsRetry,
             onAction: () => context.read<NotificationCenterBloc>().add(
-              NotificationCenterStarted(languageCode: context.l10n.localeName),
+              NotificationCenterRetried(languageCode: context.l10n.localeName),
             ),
-            actionLoading: state.status == NotificationCenterStatus.loading,
+            actionLoading: state.retryButton.isLoading,
           ),
         );
-      case NotificationCenterStatus.ready:
-        if (state.items.isEmpty) {
+      case SuccessStateStatus():
+        if (state.list.items.isEmpty) {
           return _PullToRefresh(
             builder: (physics) => LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
@@ -357,10 +369,9 @@ class _Groups extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = state.items;
     final now = clock.now();
-    final today = items.where((i) => isToday(i.createdAt, now)).toList();
-    final earlier = items.where((i) => !isToday(i.createdAt, now)).toList();
+    final today = state.list.today(now);
+    final earlier = state.list.earlier(now);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final rows = <Widget>[
       if (today.isNotEmpty) ...[
@@ -377,9 +388,7 @@ class _Groups extends StatelessWidget {
         // The next page is read a little before the end of the list.
         onNotification: (notification) {
           final metrics = notification.metrics;
-          if (state.nextCursor != null &&
-              !state.loadingMore &&
-              !state.loadMoreFailed &&
+          if (state.nextPageButton.isEnabled &&
               metrics.extentAfter < _nextPageDistance) {
             context.read<NotificationCenterBloc>().add(
               NotificationNextPageRequested(
@@ -398,23 +407,26 @@ class _Groups extends StatelessWidget {
           ),
           children: [
             ...rows,
-            if (state.loadingMore)
+            if (state.nextPageStatus.isLoading)
               const Padding(
                 padding: EdgeInsets.all(DsSpacing.spacing16),
                 child: Center(child: DsProgress(type: DsProgressType.circular)),
               ),
-            if (state.loadMoreFailed)
+            if (state.nextPageStatus.isError)
               Padding(
                 padding: const EdgeInsets.all(DsSpacing.spacing16),
                 child: DsButton(
                   label: context.l10n.notificationsLoadMore,
                   type: DsButtonType.text,
                   expand: false,
-                  onPressed: () => context.read<NotificationCenterBloc>().add(
-                    NotificationNextPageRequested(
-                      languageCode: context.l10n.localeName,
-                    ),
-                  ),
+                  loading: state.loadMoreButton.isLoading,
+                  onPressed: state.loadMoreButton.isEnabled
+                      ? () => context.read<NotificationCenterBloc>().add(
+                          NotificationLoadMorePressed(
+                            languageCode: context.l10n.localeName,
+                          ),
+                        )
+                      : null,
                 ),
               ),
           ],
@@ -439,7 +451,9 @@ class _PullToRefresh extends StatelessWidget {
   Widget build(BuildContext context) => DsRefreshIndicator(
     onRefresh: () async {
       final bloc = context.read<NotificationCenterBloc>()
-        ..add(NotificationCenterStarted(languageCode: context.l10n.localeName));
+        ..add(
+          NotificationCenterRefreshed(languageCode: context.l10n.localeName),
+        );
       await bloc.stream.first.timeout(
         _refreshTimeout,
         onTimeout: () => bloc.state,
@@ -495,9 +509,10 @@ class _Row extends StatelessWidget {
     ),
     child: NotificationItem(
       type: item.kind.glyph,
+      typeLabel: notificationKindLabel(context.l10n, item.kind),
       title: item.title,
       message: item.message,
-      time: notificationTimeLabel(item.createdAt, now, locale),
+      time: notificationTimeLabel(item, now, locale),
       read: item.isRead,
       onTap: () => unawaited(
         Future<void>.sync(

@@ -1,5 +1,6 @@
 // UI matrix of the full-screen account states on the real screens,
-// `UserBloc`, use cases and repository; only the remote data source is a fake.
+// current-user Bloc, use cases and repository; only the remote data source is
+// a fake.
 // The host route plays what the app's root resolver
 // does (`clientRoutesForUserState` of `apps/client_app`, tested there): a
 // suspended or banned user gets the restricted state, a pending or deleted
@@ -58,13 +59,15 @@ String _untilPrefix() =>
 /// Words no account status text may use: the app makes no such check.
 const _forbidden = ['проверено', 'безопасно', 'checked'];
 
-/// The page the resolver of the app opens for the user the real `UserBloc`
-/// holds.
+/// The page the resolver of the app opens for the user the real
+/// `CurrentUserBloc` holds.
 class _Host extends StatelessWidget {
   const _Host();
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<UserBloc, UserState>(
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<CurrentUserBloc, CurrentUserState>(
     builder: (context, state) {
       final user = state.user;
       if (user == null) return const SizedBox.shrink(key: Key('main-shell'));
@@ -72,7 +75,7 @@ class _Host extends StatelessWidget {
         UserStatus.suspended || UserStatus.banned => AccountRestrictedScreen(
           restriction:
               user.restriction ?? AccountRestriction(status: user.status),
-        ).wrappedRoute(context),
+        ),
         UserStatus.deletionRequested => const AccountDeletionScreen(),
         UserStatus.deleted => const AccountDeletionScreen(isDeleted: true),
         UserStatus.active => const SizedBox.shrink(key: Key('main-shell')),
@@ -81,7 +84,7 @@ class _Host extends StatelessWidget {
   );
 }
 
-/// The restricted page with the cubit its route provides.
+/// The restricted page.
 class _Restricted extends StatelessWidget {
   const _Restricted({required this.restriction});
 
@@ -89,7 +92,7 @@ class _Restricted extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      AccountRestrictedScreen(restriction: restriction).wrappedRoute(context);
+      AccountRestrictedScreen(restriction: restriction);
 }
 
 final _hostRoutes = <AutoRoute>[

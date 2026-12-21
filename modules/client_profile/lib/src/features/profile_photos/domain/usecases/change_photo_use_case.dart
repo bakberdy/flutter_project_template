@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:client_profile/src/common/domain/own_profile_changes.dart';
 import 'package:client_profile/src/features/profile_photos/domain/analytics/profile_photos_events.dart';
+import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
+import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
@@ -30,17 +32,15 @@ class ChangePhotoParams extends Equatable {
   List<Object?> get props => [source, editorTitle];
 }
 
-/// What happened to a [ChangePhotoUseCase] run that did not fail.
-enum PhotoChangeOutcome { changed, cancelled }
-
 /// Changes the avatar: the user picks and crops a photo, the file is checked
 /// (JPEG, PNG or HEIC, at most 10 MB), uploaded and attached. Nothing is
 /// attached unless every step succeeds, so the previous photo stays. A changed
 /// photo tells [OwnProfileChanges], so the own profile reloads. A failure is
-/// tracked once, without any file value.
+/// tracked once, without any file value. The [PhotoOutcome] says what to
+/// show: a cancelled picker is unchanged, and denied access to the library or
+/// the camera is its own outcome; any other failure is returned.
 @lazySingleton
-class ChangePhotoUseCase
-    extends UseCase<PhotoChangeOutcome, ChangePhotoParams> {
+class ChangePhotoUseCase extends UseCase<PhotoOutcome, ChangePhotoParams> {
   ChangePhotoUseCase(this._selector, this._repository, this._changes);
 
   /// The largest photo a service is expected to take.
@@ -53,15 +53,15 @@ class ChangePhotoUseCase
   final OwnProfileChanges _changes;
 
   @override
-  FutureEither<PhotoChangeOutcome> call(ChangePhotoParams params) async {
+  FutureEither<PhotoOutcome> call(ChangePhotoParams params) async {
     final selected = await _selector.select(
       source: params.source,
       editorTitle: params.editorTitle,
     );
-    return selected.fold<FutureEither<PhotoChangeOutcome>>(
+    return selected.fold<FutureEither<PhotoOutcome>>(
       (failure) async => _failed(failure),
       (file) async {
-        if (file == null) return const Right(PhotoChangeOutcome.cancelled);
+        if (file == null) return const Right(PhotoOutcome.unchanged());
         final invalid = _check(file);
         if (invalid != null) return _failed(invalid);
         final uploaded = await _repository.upload(
@@ -70,7 +70,7 @@ class ChangePhotoUseCase
         );
         return uploaded.fold(_failed, (_) {
           _changes.notify();
-          return const Right(PhotoChangeOutcome.changed);
+          return const Right(PhotoOutcome.updated());
         });
       },
     );
@@ -86,10 +86,13 @@ class ChangePhotoUseCase
     return null;
   }
 
-  Either<Failure, PhotoChangeOutcome> _failed(Failure failure) {
+  Either<Failure, PhotoOutcome> _failed(Failure failure) {
     unawaited(
       Analytics.track(ProfilePhotosUseCaseEvent.failure('change', failure)),
     );
+    if (failure is PhotoAccessDeniedFailure) {
+      return const Right(PhotoOutcome.accessDenied());
+    }
     return Left(failure);
   }
 }

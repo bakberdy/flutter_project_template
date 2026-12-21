@@ -17,15 +17,10 @@ class LegalDocumentTextRepositoryImpl implements LegalDocumentTextRepository {
     required String languageCode,
   }) async {
     try {
-      final text = await _remote.getCurrent(
-        documentId: documentId,
-        languageCode: languageCode,
-      );
       return Right(
-        LegalDocumentText(
-          title: text.title,
-          summary: text.summary,
-          body: text.body,
+        await _remote.getCurrent(
+          documentId: documentId,
+          languageCode: languageCode,
         ),
       );
     } on Exception catch (error) {

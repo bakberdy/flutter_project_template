@@ -1,7 +1,7 @@
 import 'package:client_app/app/app.dart';
 import 'package:client_app/di/session_module.dart';
 import 'package:client_app/gen/l10n/client_app_localizations.dart';
-import 'package:client_app/src/shell/client_main_navigation_bar.dart';
+import 'package:client_app/src/shell/client_main_navigation.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
@@ -29,7 +29,7 @@ Future<SharedLocalizations> _sharedL10n([
 
 /// The full-screen state replaced the whole app: no shell, no bar, no tab.
 void _expectNoShell(ClientAppHandle app) {
-  expect(find.byType(ClientMainNavigationBar), findsNothing);
+  expect(find.byType(ClientMainNavigation), findsNothing);
   expect(app.shows('MainNavigationRoute'), isFalse);
   for (final route in [
     'HomeTabRoute',

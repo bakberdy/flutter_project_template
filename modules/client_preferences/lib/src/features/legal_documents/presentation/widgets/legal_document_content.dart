@@ -15,6 +15,7 @@ class LegalDocumentContent extends StatefulWidget {
     required this.details,
     required this.onLanguage,
     this.loadingLanguage,
+    this.selectedLanguage,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class LegalDocumentContent extends StatefulWidget {
   /// The language being loaded: its chip is selected and the text of the
   /// other language is replaced by placeholders.
   final String? loadingLanguage;
+
+  /// The language whose chip is selected.
+  final String? selectedLanguage;
   final ValueChanged<String> onLanguage;
 
   @override
@@ -60,9 +64,7 @@ class _LegalDocumentContentState extends State<LegalDocumentContent> {
           for (final language in languages)
             DsFilterChip(
               label: context.legalLanguageName(language.languageCode),
-              selected:
-                  language.languageCode ==
-                  (loadingLanguage ?? document.language),
+              selected: language.languageCode == widget.selectedLanguage,
               onSelected: (_) => widget.onLanguage(language.languageCode),
             ),
         ],

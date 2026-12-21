@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
+import '../../../../../design_system/test/support/accessibility_guidelines.dart';
 import '../../../../../design_system/test/support/package_assets.dart';
 import '../support/export_fixtures.dart';
 
@@ -38,10 +39,11 @@ void main() {
     WidgetTester tester,
     DataExportState state, {
     String locale = 'en',
+    Size size = const Size(600, 1800),
     DateTime? now,
   }) async {
     when(() => bloc.state).thenReturn(state);
-    tester.view.physicalSize = const Size(600, 1800);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await withClock(
@@ -123,8 +125,9 @@ void main() {
   ) async {
     await pump(
       tester,
-      loaded(exportOf(DataExportStatus.expired)),
-      now: DateTime.utc(2026, 11, 29, 20),
+      loaded(
+        exportOf(DataExportStatus.expired),
+      ).copyWith(requestButton: ButtonStatus.disabled),
     );
 
     expect(find.textContaining('expired'), findsOneWidget);
@@ -138,11 +141,7 @@ void main() {
   testWidgets('expired and 24 h passed: a new request is possible', (
     tester,
   ) async {
-    await pump(
-      tester,
-      loaded(exportOf(DataExportStatus.expired)),
-      now: DateTime.utc(2026, 12, 10),
-    );
+    await pump(tester, loaded(exportOf(DataExportStatus.expired)));
 
     expect(
       tester.widget<DsButton>(button('Request a new copy')).onPressed,
@@ -154,7 +153,9 @@ void main() {
   testWidgets('buttons are inert while an action runs', (tester) async {
     await pump(
       tester,
-      loaded(exportOf(DataExportStatus.ready)).copyWith(working: true),
+      loaded(
+        exportOf(DataExportStatus.ready),
+      ).copyWith(downloadButton: ButtonStatus.loading),
     );
 
     expect(tester.widget<DsButton>(button('Download')).onPressed, isNull);
@@ -173,7 +174,7 @@ void main() {
     await tester.pump();
     expect(
       verify(() => bloc.add(captureAny())).captured.single,
-      const DataExportEvent.started(),
+      const DataExportEvent.retried(),
     );
   });
 
@@ -183,8 +184,8 @@ void main() {
     await pump(
       tester,
       const DataExportState(
-        loadStatus: StateStatus.loading(),
-        loadFailure: NoConnectionFailure(source: 't'),
+        loadStatus: StateStatus.error(NoConnectionFailure(source: 't')),
+        retryButton: ButtonStatus.loading,
       ),
     );
 
@@ -201,5 +202,29 @@ void main() {
       await pump(tester, loaded(), locale: locale);
       expect(find.text(title), findsOneWidget);
     }
+  });
+
+  group('accessibility', () {
+    testWidgets('meets the tap-target, label and contrast guidelines', (
+      tester,
+    ) async {
+      await pump(tester, loaded(exportOf(DataExportStatus.ready)));
+
+      await expectAccessibilityGuidelines(tester);
+    });
+
+    testWidgets('reflows without clipping at 200 % text on a phone width', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(
+        tester,
+        loaded(exportOf(DataExportStatus.ready)),
+        size: const Size(360, 800),
+      );
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }

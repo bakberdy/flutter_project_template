@@ -1,6 +1,5 @@
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:client_profile/src/features/delete_account/presentation/blocs/delete_account/delete_account_bloc.dart';
-import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,7 +33,7 @@ class _Content extends StatelessWidget {
     final bloc = context.read<DeleteAccountBloc>();
     return BlocConsumer<DeleteAccountBloc, DeleteAccountState>(
       listenWhen: (previous, current) =>
-          previous.requestStatus.isLoading && !current.requestStatus.isLoading,
+          previous.deleteButton.isLoading && !current.deleteButton.isLoading,
       listener: (context, state) {
         // Close only this sheet, and only while it is the top route.
         if (ModalRoute.of(context)?.isCurrent ?? false) {
@@ -42,7 +41,6 @@ class _Content extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        final busy = state.requestStatus.isLoading;
         return DsBottomSheet<void>(
           type: DsBottomSheetType.alert,
           title: l10n.deleteAccountDialogTitle,
@@ -52,13 +50,13 @@ class _Content extends StatelessWidget {
             label: l10n.deleteAccountConfirm,
             destructive: true,
             closes: false,
-            loading: busy,
-            enabled: !busy,
+            loading: state.deleteButton.isLoading,
+            enabled: state.deleteButton.isEnabled,
             onPressed: () => bloc.add(const DeleteAccountEvent.confirmed()),
           ),
           secondaryAction: DsOverlayAction<void>(
             label: l10n.dismiss,
-            enabled: !busy,
+            enabled: state.cancelButton.isEnabled,
           ),
         );
       },

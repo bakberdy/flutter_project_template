@@ -5,9 +5,8 @@ name: Deploy Widgetbook
 #   gh workflow run widgetbook-pages.yml --ref <branch>
 # GitHub Pages must use the "GitHub Actions" source (Settings > Pages).
 #
-# The catalogue is an Android and iOS app and has no `web/` folder in the
-# repository. The web runner is generated inside the CI checkout only and is
-# never committed.
+# The catalogue is a web-only developer tool; its `web/` folder is part of the
+# repository.
 
 on:
   workflow_dispatch:
@@ -39,10 +38,6 @@ jobs:
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-
-      - name: Generate the web runner (not committed)
-        working-directory: apps/widgetbook
-        run: flutter create --platforms web --project-name design_system_widgetbook .
 
       - name: Build
         working-directory: apps/widgetbook

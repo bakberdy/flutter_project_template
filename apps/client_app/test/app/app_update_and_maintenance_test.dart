@@ -1,6 +1,6 @@
 import 'package:client_app/app/app.dart';
 import 'package:client_app/di/session_module.dart';
-import 'package:client_app/src/shell/client_main_navigation_bar.dart';
+import 'package:client_app/src/shell/client_main_navigation.dart';
 import 'package:client_auth/gen/l10n/client_auth_localizations.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -37,7 +37,7 @@ Finder _banner() => find.byType(DsBanner);
 Finder _button(String label) => find.widgetWithText(DsButton, label);
 
 /// A window that starts in [startsIn] and lasts [lasts].
-MaintenanceModel _window(Duration startsIn, Duration lasts) {
+MaintenanceWindowModel _window(Duration startsIn, Duration lasts) {
   final start = DateTime.now().toUtc().add(startsIn);
   return maintenanceWindow(startsAt: start, endsAt: start.add(lasts));
 }
@@ -88,7 +88,7 @@ void main() {
           expect(find.text(l10n.appUpdateBannerTitle), findsOneWidget);
           expect(_button(l10n.appUpdateAction), findsOneWidget);
           // The app stays usable: the shell and its bar are there.
-          expect(find.byType(ClientMainNavigationBar), findsOneWidget);
+          expect(find.byType(ClientMainNavigation), findsOneWidget);
           expect(app.shows('HomeTabRoute'), isTrue);
         });
       }
@@ -265,7 +265,7 @@ void main() {
               );
         expect(find.text(title), findsOneWidget);
         expect(app.shows('HomeTabRoute'), isTrue, reason: 'the app is usable');
-        expect(find.byType(ClientMainNavigationBar), findsOneWidget);
+        expect(find.byType(ClientMainNavigation), findsOneWidget);
       });
     }
 

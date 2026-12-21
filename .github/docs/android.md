@@ -50,7 +50,7 @@ keytool -list -v -keystore apps/client_app/android/keystores/production/upload.j
 
 Committed template (no secrets): `[apps/client_app/android/key.properties.example](../../apps/client_app/android/key.properties.example)`. Copy to `apps/client_app/android/key.production.properties` and/or `apps/client_app/android/key.development.properties`, set `storePassword` and `keyPassword`, and point `storeFile` at each flavor’s `.jks` (see comments in the example).
 
-`build.gradle.kts` resolves signing in this order, so you can keep all three files on disk simultaneously and `flutter build appbundle --flavor <flavor>` automatically picks the right one — **no swapping needed**:
+`build.gradle.kts` resolves signing in this order, so you can keep all three files on disk simultaneously and `flutter build appbundle --flavor <flavor>Gms` (or `<flavor>Nogms`) automatically picks the right one — **no swapping needed**:
 
 1. `apps/client_app/android/key.<flavor>.properties` — flavor-specific signing config (preferred)
 2. `apps/client_app/android/key.properties` — shared fallback for any flavor without its own file
@@ -100,9 +100,10 @@ Bump `apps/client_app/pubspec.yaml` first (`version: <name>+<buildNumber>`). The
 ```bash
 cd apps/client_app
 flutter clean && cd ../.. && flutter pub get && cd apps/client_app
-flutter build appbundle --release --flavor production \
+flutter build appbundle --release --flavor productionGms \
+  --dart-define=SERVICES=gms \
   --dart-define-from-file=../../config/env/client/config.production.json
-# Output: apps/client_app/build/app/outputs/bundle/productionRelease/app-production-release.aab
+# Output: apps/client_app/build/app/outputs/bundle/productionGmsRelease/app-production-gms-release.aab
 ```
 
 #### development
@@ -110,9 +111,10 @@ flutter build appbundle --release --flavor production \
 ```bash
 cd apps/client_app
 flutter clean && cd ../.. && flutter pub get && cd apps/client_app
-flutter build appbundle --release --flavor development \
+flutter build appbundle --release --flavor developmentGms \
+  --dart-define=SERVICES=gms \
   --dart-define-from-file=../../config/env/client/config.development.json
-# Output: apps/client_app/build/app/outputs/bundle/developmentRelease/app-development-release.aab
+# Output: apps/client_app/build/app/outputs/bundle/developmentGmsRelease/app-development-gms-release.aab
 ```
 
 ## Step A4 — Upload the AAB
@@ -131,7 +133,7 @@ Play Console → the flavor's app → **Testing → Internal testing → Create 
 
 ```bash
 fastlane supply \
-  --aab apps/client_app/build/app/outputs/bundle/productionRelease/app-production-release.aab \
+  --aab apps/client_app/build/app/outputs/bundle/productionGmsRelease/app-production-gms-release.aab \
   --package_name <BRAND_BUNDLE_ID of brand.production.json> \
   --track internal \
   --json_key apps/client_app/android/keys/play-service-account.json \
@@ -145,7 +147,7 @@ fastlane supply \
 
 ```bash
 fastlane supply \
-  --aab apps/client_app/build/app/outputs/bundle/developmentRelease/app-development-release.aab \
+  --aab apps/client_app/build/app/outputs/bundle/developmentGmsRelease/app-development-gms-release.aab \
   --package_name <BRAND_BUNDLE_ID of brand.development.json> \
   --track internal \
   --json_key apps/client_app/android/keys/play-service-account.json \
@@ -316,7 +318,7 @@ If the alias prints, the secret value will work in CI.
 
 | Output / artifact              | Path                                                                |
 | ------------------------------ | ------------------------------------------------------------------- |
-| Release AAB                    | `apps/client_app/build/app/outputs/bundle/<flavor>Release/app-<flavor>-release.aab` |
+| Release AAB                    | `apps/client_app/build/app/outputs/bundle/<flavor>GmsRelease/app-<flavor>-gms-release.aab` |
 | Decoded upload keystore in CI  | `${RUNNER_TEMP}/upload.jks`                                         |
 | Generated signing config in CI | `apps/client_app/android/key.<flavor>.properties` (CI-written; gitignored)          |
 

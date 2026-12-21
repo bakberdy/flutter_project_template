@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/router/client_app_router.dart';
-import 'package:client_app/src/session/account_state_coordinator.dart';
 import 'package:client_app/src/session/app_account_deletion_handler.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
 import 'package:client_app/src/session/session_end_coordinator.dart';
@@ -19,16 +18,16 @@ import 'package:shared/shared.dart';
 /// disposes what reacts to the user signing in, out or losing the session,
 /// and provides what screens read from the context.
 ///
-/// - It owns the [CoreNavigationBloc] and its listener, the start, end and
+/// - It owns the [NavigationController] and its listener, the start, end and
 ///   account-state coordinators, the handlers they have on
 ///   [ApiClientFactory], the account deletion handler, and the call that
 ///   tells [IncomingLinks] the user is settled.
 /// - It reads the objects that outlive it from the container
-///   (`registerSessionObjects`): the router, the `UserBloc`, the gates, the
+///   (`registerSessionObjects`): the router, the gates, the
 ///   registries. It never closes those; the container does, after this scope
 ///   is gone.
-/// - It disposes the coordinators first, then the navigation bloc. A future
-///   that was waiting then ends without touching the router or a bloc.
+/// - It disposes the coordinators first, then the navigation controller. A
+///   future that was waiting then ends without touching the router or a bloc.
 class SessionScope extends StatefulWidget {
   const SessionScope({required this.child, super.key});
 
@@ -41,14 +40,16 @@ class SessionScope extends StatefulWidget {
 class _SessionScopeState extends State<SessionScope> {
   final ApiClientFactory _apiClientFactory = sl<ApiClientFactory>();
   final ClientAppRouter _router = sl<ClientAppRouter>();
-  final UserBloc _userBloc = sl<UserBloc>();
+  final RefreshCurrentUserUseCase _refreshUser =
+      sl<RefreshCurrentUserUseCase>();
+  final WatchCurrentUserUseCase _watchUser = sl<WatchCurrentUserUseCase>();
   final PendingTabSelection _tabSelection = sl<PendingTabSelection>();
   final PendingActionRegistry _pendingActions = sl<PendingActionRegistry>();
   final PendingIntentWriter _pendingWriter = sl<PendingIntentWriter>();
-  final CoreNavigationBloc _navigation = CoreNavigationBloc();
+  final NavigationController _navigation = NavigationController();
   late final SessionEndCoordinator _sessionEnd = sl<SessionEndCoordinator>();
   late final SessionStartCoordinator _sessionStart = SessionStartCoordinator(
-    userBloc: _userBloc,
+    refreshUser: _refreshUser,
     completeReSignIn: _sessionEnd.completeReSignIn,
     closeFlows: () => AuthFlowRoutes.close(_router),
     closePages: _router.popUntilRoot,
@@ -59,7 +60,9 @@ class _SessionScopeState extends State<SessionScope> {
         sl<Talker>().error('Session start failed', error, stackTrace),
   );
   late final AccountStateCoordinator _accountState = AccountStateCoordinator(
-    userBloc: _userBloc,
+    watchUser: _watchUser,
+    refreshUser: _refreshUser,
+    holdRestriction: sl<HoldAccountRestrictionUseCase>(),
     restrictionHolder: sl<AccountRestrictionHolder>(),
     openPath: (path) => unawaited(_router.pushPath(path)),
     closeFlows: () => AuthFlowRoutes.close(_router),
@@ -83,9 +86,7 @@ class _SessionScopeState extends State<SessionScope> {
         report: (dueOn) =>
             _accountState.handle(AccountDeletionPendingReport(dueOn: dueOn)),
       );
-  late final CurrentUserReader _currentUser = UserBlocCurrentUserReader(
-    _userBloc,
-  );
+  final CurrentUserReader _currentUser = sl<CurrentUserReader>();
   bool _disposed = false;
 
   @override
@@ -93,7 +94,7 @@ class _SessionScopeState extends State<SessionScope> {
     super.initState();
     _sessionEnd.bind(_apiClientFactory);
     _accountState.bind(_apiClientFactory);
-    _userBloc.add(const UserEvent.refreshUser());
+    unawaited(_refreshUser());
     // A link of a cold start opens once the user is known.
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => unawaited(_markLinksReady()),
@@ -102,7 +103,7 @@ class _SessionScopeState extends State<SessionScope> {
 
   Future<void> _markLinksReady() async {
     try {
-      await settledUser(_userBloc);
+      await _refreshUser.settled();
     } on Object catch (error, stackTrace) {
       sl<Talker>().error('User not settled for links', error, stackTrace);
     }
@@ -115,7 +116,7 @@ class _SessionScopeState extends State<SessionScope> {
     _accountState.dispose();
     _sessionStart.dispose();
     _sessionEnd.dispose();
-    unawaited(_navigation.close());
+    unawaited(_navigation.dispose());
     super.dispose();
   }
 
@@ -123,6 +124,7 @@ class _SessionScopeState extends State<SessionScope> {
   Widget build(BuildContext context) => MultiRepositoryProvider(
     providers: [
       RepositoryProvider<CurrentUserReader>.value(value: _currentUser),
+      RepositoryProvider.value(value: _navigation),
       RepositoryProvider<PendingIntentWriter>.value(value: _pendingWriter),
       RepositoryProvider<AccountDeletionHandler>.value(
         value: _accountDeletion,
@@ -133,19 +135,18 @@ class _SessionScopeState extends State<SessionScope> {
         value: sl<PhoneVerificationGate>(),
       ),
     ],
-    child: MultiBlocProvider(
-      providers: [
-        BlocProvider.value(value: _navigation),
-        BlocProvider.value(value: _userBloc),
-      ],
-      child: CoreNavigationListener(
+    child: BlocProvider(
+      create: (context) =>
+          context.di<CurrentUserBloc>()..add(const CurrentUserEvent.started()),
+      child: NavigationListener(
+        controller: _navigation,
         router: _router,
         onAuthenticated: () => unawaited(_sessionStart.onAuthenticated()),
         onLoggedOut: () => unawaited(_sessionEnd.signOut()),
-        onRefreshUser: () => _userBloc.add(const UserEvent.refreshUser()),
+        onRefreshUser: () => unawaited(_refreshUser()),
         onNavigationError: (error, stackTrace) =>
             sl<Talker>().error('Navigation command failed', error, stackTrace),
-        child: BlocSelector<UserBloc, UserState, String?>(
+        child: BlocSelector<CurrentUserBloc, CurrentUserState, String?>(
           selector: (state) => state.user?.id,
           builder: (context, userId) =>
               CurrentViewerScope(userId: userId, child: widget.child),

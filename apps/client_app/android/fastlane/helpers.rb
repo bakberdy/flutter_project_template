@@ -37,6 +37,24 @@ DART_DEFINE_KEYS = %w[
   ENABLE_CRASHLYTICS
 ].freeze
 
+# Optional in CI: passed when the secret is set. Without them push stays
+# unavailable (see config/env/client/config.example.json).
+OPTIONAL_DART_DEFINE_KEYS = %w[
+  FIREBASE_API_KEY
+  FIREBASE_PROJECT_ID
+  FIREBASE_MESSAGING_SENDER_ID
+  FIREBASE_ANDROID_APP_ID
+].freeze
+
+SERVICES_FLAVORS = { "gms" => "Gms", "no-gms" => "Nogms" }.freeze
+
+# The Gradle flavor of an environment and a SERVICES value, as Flutter's
+# --flavor names it: development + no-gms → developmentNogms.
+def android_variant(flavor, services)
+  suffix = SERVICES_FLAVORS[services] || UI.user_error!("Unknown services: #{services}. Use gms or no-gms.")
+  "#{flavor}#{suffix}"
+end
+
 DEFAULT_PLAY_TRACK = "internal".freeze
 
 def flavor_config(flavor)
@@ -122,7 +140,11 @@ def flutter_dart_define_args(flavor)
       end
       "--dart-define=#{key}=#{val}"
     end
-    args + ["--dart-define=FLAVOR=#{flavor}"] + brand_dart_define_args(flavor)
+    optional = OPTIONAL_DART_DEFINE_KEYS.filter_map do |key|
+      val = ENV["#{sfx}_#{key}"].to_s
+      "--dart-define=#{key}=#{val}" unless val.empty?
+    end
+    args + optional + ["--dart-define=FLAVOR=#{flavor}"] + brand_dart_define_args(flavor)
   else
     rel = cfg[:dart_define_file]
     full = File.join(PROJECT_ROOT, rel)
@@ -223,17 +245,17 @@ def play_service_account_json_data
   File.read(path)
 end
 
-def aab_path(flavor)
-  File.join(PROJECT_ROOT, "build/app/outputs/bundle/#{flavor}Release/app-#{flavor}-release.aab")
+# The AAB folder of a variant (developmentGms → bundle/developmentGmsRelease).
+def aab_dir(variant)
+  File.join(PROJECT_ROOT, "build/app/outputs/bundle/#{variant}Release")
 end
 
-def find_built_aab(flavor)
-  path = aab_path(flavor)
-  File.file?(path) ? path : nil
+def find_built_aab(variant)
+  Dir.glob(File.join(aab_dir(variant), "*.aab")).first
 end
 
-def clean_previous_aab(flavor)
-  Dir.glob(File.join(PROJECT_ROOT, "build/app/outputs/bundle/#{flavor}Release/*.aab")).each { |f| File.delete(f) }
+def clean_previous_aab(variant)
+  Dir.glob(File.join(aab_dir(variant), "*.aab")).each { |f| File.delete(f) }
 end
 
 def resolve_track(value)

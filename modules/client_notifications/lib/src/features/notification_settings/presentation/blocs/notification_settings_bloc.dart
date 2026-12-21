@@ -1,6 +1,7 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/entities/notification_setting.dart';
+import 'package:client_notifications/src/features/notification_settings/domain/entities/notification_setting_list.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/usecases/load_notification_settings_use_case.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/usecases/set_notification_kind_use_case.dart';
 import 'package:core/core.dart';
@@ -18,7 +19,16 @@ class NotificationSettingsBloc
     extends Bloc<NotificationSettingsEvent, NotificationSettingsState> {
   NotificationSettingsBloc(this._load, this._setKind)
     : super(const NotificationSettingsState()) {
-    on<NotificationSettingsStarted>(_onStarted, transformer: restartable());
+    on<NotificationSettingsStarted>(
+      (event, emit) =>
+          _onLoad(emit, state.copyWith(status: const StateStatus.loading())),
+      transformer: restartable(),
+    );
+    on<NotificationSettingsRetried>(
+      (event, emit) =>
+          _onLoad(emit, state.copyWith(retryButton: ButtonStatus.loading)),
+      transformer: restartable(),
+    );
     on<NotificationKindToggled>(_onKindToggled, transformer: sequential());
     on<NotificationSettingsNoticeShown>(
       (event, emit) => emit(state.copyWith(clearFailure: true)),
@@ -28,25 +38,28 @@ class NotificationSettingsBloc
   final LoadNotificationSettingsUseCase _load;
   final SetNotificationKindUseCase _setKind;
 
-  Future<void> _onStarted(
-    NotificationSettingsStarted event,
+  Future<void> _onLoad(
     Emitter<NotificationSettingsState> emit,
+    NotificationSettingsState loading,
   ) async {
-    // A retry keeps the load failure, so the error stays on screen (its
-    // Retry button shows the loading state) until the answer replaces it.
-    emit(NotificationSettingsState(loadFailure: state.loadFailure));
+    emit(loading);
     final result = await _load(const NoParams());
     result.fold(
       (failure) => emit(
-        NotificationSettingsState(
-          status: NotificationSettingsStatus.failed,
-          loadFailure: failure,
+        state.copyWith(
+          status: StateStatus.error(failure),
+          retryButton: ButtonStatus.enabled,
         ),
       ),
       (settings) => emit(
-        NotificationSettingsState(
-          status: NotificationSettingsStatus.ready,
+        state.copyWith(
+          status: const StateStatus.success(),
           settings: settings,
+          retryButton: ButtonStatus.enabled,
+          toggleButtons: {
+            for (final setting in settings.optional)
+              setting.kind: ButtonStatus.enabled,
+          },
         ),
       ),
     );
@@ -56,19 +69,26 @@ class NotificationSettingsBloc
     NotificationKindToggled event,
     Emitter<NotificationSettingsState> emit,
   ) async {
-    if (state.settings == null) return;
     final kind = event.setting.kind;
-    emit(state.copyWith(saving: {...state.saving, kind}));
+    emit(
+      state.copyWith(
+        toggleButtons: {...state.toggleButtons, kind: ButtonStatus.loading},
+      ),
+    );
     final result = await _setKind(
       SetNotificationKindParams(
         setting: event.setting,
         enabled: event.enabled,
       ),
     );
-    final saving = {...state.saving}..remove(kind);
+    final toggleButtons = {...state.toggleButtons, kind: ButtonStatus.enabled};
     result.fold(
-      (failure) => emit(state.copyWith(saving: saving, failure: failure)),
-      (settings) => emit(state.copyWith(saving: saving, settings: settings)),
+      (failure) => emit(
+        state.copyWith(toggleButtons: toggleButtons, failure: failure),
+      ),
+      (settings) => emit(
+        state.copyWith(toggleButtons: toggleButtons, settings: settings),
+      ),
     );
   }
 }

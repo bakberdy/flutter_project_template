@@ -1,5 +1,4 @@
 import 'package:client_notifications/src/features/notification_center/data/datasources/notification_data_source.dart';
-import 'package:client_notifications/src/features/notification_center/data/mappers/notification_mapper.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
 import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_repository.dart';
 import 'package:core/core.dart';
@@ -26,7 +25,7 @@ class NotificationRepositoryImpl implements NotificationRepository {
       cursor: cursor,
     );
     return NotificationList(
-      items: [for (final model in page.items) model.toEntity()],
+      items: page.items,
       nextCursor: page.nextCursor,
     );
   });

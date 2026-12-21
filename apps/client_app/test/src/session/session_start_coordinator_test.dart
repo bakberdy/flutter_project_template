@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
-class _MockUserBloc extends Mock implements UserBloc {}
+class _MockRefreshUser extends Mock implements RefreshCurrentUserUseCase {}
 
 User _user(String id) => User(
   id: id,
@@ -18,21 +18,20 @@ User _user(String id) => User(
   createdAt: DateTime.utc(2026),
 );
 
-UserState _loaded(String id) =>
-    UserState(user: _user(id), status: const StateStatus.success());
+CurrentUserState _loaded(String id) =>
+    CurrentUserState(user: _user(id), status: const StateStatus.success());
 
-const _loading = UserState(status: StateStatus.loading());
-const _guest = UserState(status: StateStatus.success());
-const _failed = UserState(
+const _loading = CurrentUserState(status: StateStatus.loading());
+const _guest = CurrentUserState(status: StateStatus.success());
+const _failed = CurrentUserState(
   status: StateStatus.error(UnknownFailure(source: 'test')),
 );
 
 /// What the sequence after `authenticated` does: one refresh, the wait ends
 /// when the user settles, the flow leaves before the intent resumes.
 void main() {
-  late _MockUserBloc userBloc;
-  late StreamController<UserState> states;
-  late UserState current;
+  late _MockRefreshUser refreshUser;
+  late StreamController<CurrentUserState> states;
   late PendingTabSelection tabs;
   late List<String> log;
   late bool reSigningIn;
@@ -41,12 +40,9 @@ void main() {
   late SessionStartCoordinator coordinator;
   late List<Object> errors;
 
-  setUpAll(() => registerFallbackValue(const UserEvent.refreshUser()));
-
   setUp(() {
-    userBloc = _MockUserBloc();
-    states = StreamController<UserState>.broadcast();
-    current = _guest;
+    refreshUser = _MockRefreshUser();
+    states = StreamController<CurrentUserState>.broadcast();
     log = [];
     errors = [];
     reSigningIn = false;
@@ -57,11 +53,13 @@ void main() {
       final tab = tabs.requested.value;
       if (tab != null) log.add('tab:${tab.name}');
     });
-    when(() => userBloc.state).thenAnswer((_) => current);
-    when(() => userBloc.stream).thenAnswer((_) => states.stream);
-    when(() => userBloc.add(any())).thenAnswer((_) => log.add('refresh'));
+    // A refresh settles with the first state that is not loading.
+    when(() => refreshUser.refreshed()).thenAnswer((_) {
+      log.add('refresh');
+      return states.stream.firstWhere((state) => !state.status.isLoading);
+    });
     coordinator = SessionStartCoordinator(
-      userBloc: userBloc,
+      refreshUser: refreshUser,
       completeReSignIn: () {
         log.add('reSignIn');
         return reSigningIn;
@@ -86,13 +84,13 @@ void main() {
     await states.close();
   });
 
-  void emit(UserState state) {
-    current = state;
+  void emit(CurrentUserState state) {
     states.add(state);
   }
 
-  /// What the real bloc does for one refresh: a loading state, then [result].
-  Future<void> load(UserState result) async {
+  /// What the current-user holder shows for one refresh: a loading state,
+  /// then [result].
+  Future<void> load(CurrentUserState result) async {
     emit(_loading);
     await pumpEventQueue();
     emit(result);
@@ -187,8 +185,8 @@ void main() {
       });
     }
 
-    test('a bloc that throws counts as a failed load', () async {
-      when(() => userBloc.stream).thenThrow(StateError('broke'));
+    test('a refresh that throws counts as a failed load', () async {
+      when(() => refreshUser.refreshed()).thenThrow(StateError('broke'));
 
       await coordinator.onAuthenticated();
 
@@ -196,11 +194,13 @@ void main() {
       expect(errors, hasLength(1));
     });
 
-    test('a closed bloc ends the sequence and touches nothing', () async {
-      final done = coordinator.onAuthenticated();
-      await pumpEventQueue();
-      await states.close();
-      await done;
+    test('a closed holder ends the sequence and touches nothing', () async {
+      when(() => refreshUser.refreshed()).thenAnswer((_) async {
+        log.add('refresh');
+        return null;
+      });
+
+      await coordinator.onAuthenticated();
 
       expect(log, ['reSignIn', 'refresh']);
     });
@@ -236,38 +236,6 @@ void main() {
 
       emit(_loaded('user-1'));
       await tester.pump();
-
-      expect(log.last, 'resume:user-1');
-    });
-
-    test('an older load that ends first is not the result of the new '
-        'refresh', () async {
-      // A load of the cold start is still running when the person signs in.
-      current = _loading;
-      final done = coordinator.onAuthenticated();
-      // The older load ends with a guest before the bloc handles the refresh.
-      emit(_guest);
-      await pumpEventQueue();
-
-      expect(log, ['reSignIn', 'refresh'], reason: 'the guest is not ours');
-
-      // The bloc handles the refresh: its own load starts and ends.
-      flowLeft.complete();
-      await load(_loaded('user-1'));
-      await done;
-
-      expect(log.last, 'resume:user-1');
-      expect(log, isNot(contains('closePages')));
-    });
-
-    test('a load that was running and goes on is the one waited for', () async {
-      // The refresh replaces the running load: the state stays loading.
-      current = _loading;
-      flowLeft.complete();
-      final done = coordinator.onAuthenticated();
-      await pumpEventQueue();
-      emit(_loaded('user-1'));
-      await done;
 
       expect(log.last, 'resume:user-1');
     });

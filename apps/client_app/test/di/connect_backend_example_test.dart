@@ -7,25 +7,20 @@ import 'package:client_test_support/src/core/sample/sample_session_refresher.dar
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:mocktail/mocktail.dart';
 
-class _MemoryTokens implements TokenStorage {
-  @override
-  Future<String?> getAccessToken() async => null;
+class _MockTokens extends Mock implements TokenStorage {}
 
-  @override
-  Future<String?> getRefreshToken() async => null;
+/// The sample data source the example replaces; never asked.
+class _MockAppConfigSource extends Mock implements AppConfigRemoteDataSource {}
 
-  @override
-  Future<bool> containsRefreshToken() async => false;
-
-  @override
-  Future<void> saveAccessToken(String token) async {}
-
-  @override
-  Future<void> saveRefreshToken(String token) async {}
-
-  @override
-  Future<void> clearTokens() async {}
+/// No user is signed in: no token is stored.
+TokenStorage _noTokens() {
+  final tokens = _MockTokens();
+  when(tokens.getAccessToken).thenAnswer((_) async => null);
+  when(tokens.getRefreshToken).thenAnswer((_) async => null);
+  when(tokens.containsRefreshToken).thenAnswer((_) async => false);
+  return tokens;
 }
 
 /// The worked example of "Connect your backend": the app configuration read
@@ -55,7 +50,7 @@ void main() {
       await request.response.close();
     });
     final factory = ApiClientFactory(
-      tokenStorage: _MemoryTokens(),
+      tokenStorage: _noTokens(),
       talker: Talker(),
       refresher: SampleSessionRefresher(),
       errors: const StatusApiErrorInterpreter(),
@@ -67,9 +62,7 @@ void main() {
         ),
         instanceName: 'publicApiClient',
       )
-      ..registerSingleton<AppConfigRemoteDataSource>(
-        _SampleStandIn(),
-      );
+      ..registerSingleton<AppConfigRemoteDataSource>(_MockAppConfigSource());
     await useHttpAppConfig(container);
   });
 
@@ -87,21 +80,21 @@ void main() {
 
   test('it reads the version gate and the maintenance notice', () async {
     answer = {
-      'versionGate': {
-        'update': 'required',
-        'latestVersion': '2.0.0',
-        'storeUrl': 'https://store.example/app',
+      'version_gate': {
+        'kind': 'required',
+        'latest_version': '2.0.0',
+        'store_url': 'https://store.example/app',
       },
       'maintenance': {
-        'startsAt': '2026-03-01T10:00:00Z',
-        'endsAt': '2026-03-01T12:00:00Z',
+        'starts_at': '2026-03-01T10:00:00Z',
+        'ends_at': '2026-03-01T12:00:00Z',
       },
     };
 
     final config = await _read(container);
 
     expect(requested, ['GET /app-config']);
-    expect(config.versionGate?.update, UpdatePolicy.required);
+    expect(config.versionGate?.kind, AppUpdateKind.mandatory);
     expect(config.versionGate?.latestVersion, '2.0.0');
     expect(config.versionGate?.storeUrl, 'https://store.example/app');
     expect(config.maintenance?.startsAt, DateTime.utc(2026, 3, 1, 10));
@@ -117,7 +110,7 @@ void main() {
 
   test('an answer that cannot be read is a format error', () async {
     answer = {
-      'versionGate': {'update': 'sometimes', 'latestVersion': '2.0.0'},
+      'version_gate': {'kind': 'sometimes', 'latest_version': '2.0.0'},
     };
 
     await expectLater(_read(container), throwsFormatException);
@@ -132,9 +125,3 @@ void main() {
 
 Future<AppConfigModel> _read(GetIt container) =>
     container<AppConfigRemoteDataSource>().getConfig();
-
-class _SampleStandIn implements AppConfigRemoteDataSource {
-  @override
-  Future<AppConfigModel> getConfig({bool force = false}) async =>
-      const AppConfigModel();
-}

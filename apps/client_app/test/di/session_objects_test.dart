@@ -11,8 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
 /// The session objects live in the container (`registerSessionObjects`) over
-/// the one `UserBloc`: the gate of the container, the gate of the widget tree
-/// and the screens read the same user.
+/// the one current-user holder: the gate of the container, the gate of the
+/// widget tree and the screens read the same user.
 void main() {
   Future<ClientAppHandle> pump(WidgetTester tester, ClientViewer viewer) =>
       pumpClientApp(
@@ -25,17 +25,19 @@ void main() {
   BuildContext treeContext() => find.byType(Navigator).evaluate().first;
 
   testWidgets('the container, the widget tree and the screens read one '
-      'UserBloc and one pair of gates', (tester) async {
+      'user and one pair of gates', (tester) async {
     await pump(tester, const ClientViewer.signedIn());
     final context = treeContext();
 
-    expect(context.read<UserBloc>(), same(sl<UserBloc>()));
+    expect(
+      context.read<CurrentUserBloc>().state,
+      sl<WatchCurrentUserUseCase>().current,
+    );
     expect(
       context.read<PhoneVerificationGate>(),
       same(sl<PhoneVerificationGate>()),
     );
-    expect(sl<UserBloc>().state.user?.id, isNotNull);
-    expect(sl<UserBloc>().isClosed, isFalse);
+    expect(sl<WatchCurrentUserUseCase>().current.user?.id, isNotNull);
   });
 
   testWidgets('the phone gate asks an unverified phone for its code', (

@@ -24,7 +24,7 @@ const String clientAppPhoneE164 = '+1$clientAppPhoneDigits';
 /// asks for the code, types the valid code of the sample data.
 ///
 /// [account] is who the number belongs to; the sample data answers with it
-/// and the real `UserBloc` then loads it.
+/// and the real current-user use cases then load it.
 Future<void> signInThroughTheApp(
   WidgetTester tester, {
   ClientViewer account = const ClientViewer.signedIn(),
@@ -65,10 +65,10 @@ Future<void> _typePhoneAndCode(WidgetTester tester) async {
 }
 
 /// Signs the user out the way the account screens do: asks the app's
-/// `CoreNavigationBloc` for the logout, which the real `App` turns into the
+/// `NavigationController` for the logout, which the real `App` turns into the
 /// session end (pending intent cleared, tokens cleared, guest shell).
 Future<void> signOutThroughTheApp(WidgetTester tester) async {
   final context = tester.element(find.byType(Navigator).first);
-  context.read<CoreNavigationBloc>().add(const CoreNavigationEvent.loggedOut());
+  context.read<NavigationController>().loggedOut();
   await settleApp(tester, seconds: 3);
 }

@@ -15,26 +15,31 @@ part 'legal_documents_state.dart';
 class LegalDocumentsBloc
     extends Bloc<LegalDocumentsEvent, LegalDocumentsState> {
   LegalDocumentsBloc(this._load) : super(const LegalDocumentsState()) {
-    on<_Started>(_onStarted, transformer: droppable());
+    on<LegalDocumentsEvent>(_onLoad, transformer: droppable());
   }
 
   final LoadLegalDocumentsUseCase _load;
 
-  Future<void> _onStarted(
-    _Started event,
+  Future<void> _onLoad(
+    LegalDocumentsEvent event,
     Emitter<LegalDocumentsState> emit,
   ) async {
-    emit(state.copyWith(status: const StateStatus.loading()));
+    emit(
+      switch (event) {
+        _Started() => state.copyWith(status: const StateStatus.loading()),
+        _Retried() => state.copyWith(retryButton: ButtonStatus.loading),
+      },
+    );
     final result = await _load(event.languageCode);
     emit(
       result.fold(
         (failure) => state.copyWith(
           status: StateStatus.error(failure),
-          failure: failure,
+          retryButton: ButtonStatus.enabled,
         ),
         (list) => state.copyWith(
           status: const StateStatus.success(),
-          failure: null,
+          retryButton: ButtonStatus.enabled,
           list: list,
         ),
       ),

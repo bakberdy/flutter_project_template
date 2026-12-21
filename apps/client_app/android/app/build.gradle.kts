@@ -1,5 +1,6 @@
 import java.io.File
 import java.io.FileInputStream
+import java.util.Base64
 import java.util.Properties
 import org.gradle.api.GradleException
 
@@ -77,6 +78,32 @@ fun xmlAttribute(value: String): String =
 val developmentIdentity = appIdentity("development")
 val productionIdentity = appIdentity("production")
 
+// The --dart-define values Flutter hands to Gradle (`-Pdart-defines`, each
+// `KEY=value` Base64-encoded), to check that a build passes the SERVICES value
+// of its flavor.
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?).orEmpty()
+        .split(",")
+        .filter { it.isNotBlank() }
+        .map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
+        .mapNotNull { define ->
+            define.indexOf('=').takeIf { it > 0 }?.let {
+                define.substring(0, it) to define.substring(it + 1)
+            }
+        }
+        .toMap()
+
+// The Google libraries a SERVICES=nogms build leaves out. Flutter adds every
+// plugin to every flavor, so google_sign_in and firebase_messaging stay in the
+// app, but without the libraries they call; the Dart code of a no-gms build
+// never calls them (`Env.services`).
+val googleServicesLibraries = listOf(
+    "com.google.android.gms" to null,
+    "com.google.firebase" to null,
+    "com.google.android.libraries.identity.googleid" to null,
+    "androidx.credentials" to "credentials-play-services-auth",
+)
+
 val productionKeyProps = loadKeyProps("key.production.properties")
 val developmentKeyProps = loadKeyProps("key.development.properties")
 val sharedKeyProps = loadKeyProps("key.properties")
@@ -126,7 +153,11 @@ android {
         }
     }
 
-    flavorDimensions += "ENVIRONMENT"
+    // ENVIRONMENT picks the backend and the brand values, SERVICES whether the
+    // build has Google services: `developmentGms`, `productionNogms`, ...
+    // Flutter's --flavor names both (`--flavor productionGms`), and each
+    // build passes the matching --dart-define=SERVICES (gms or no-gms).
+    flavorDimensions += listOf("ENVIRONMENT", "SERVICES")
     productFlavors {
         create("development") {
             dimension = "ENVIRONMENT"
@@ -147,6 +178,15 @@ android {
                 ?: signingConfigs.findByName("release")
                 ?: signingConfigs.getByName("debug")
         }
+        create("gms") {
+            dimension = "SERVICES"
+        }
+        create("nogms") {
+            dimension = "SERVICES"
+            // R8 sees the plugins call the libraries left out; nothing runs
+            // those calls in this build.
+            proguardFile("proguard-nogms.pro")
+        }
     }
 
     buildTypes {
@@ -155,6 +195,39 @@ android {
             // as higher priority than productFlavor for signingConfig, so any value
             // set here would override the per-flavor cascade above.
         }
+    }
+}
+
+configurations.configureEach {
+    if (name.contains("Nogms") && name.endsWith("RuntimeClasspath")) {
+        googleServicesLibraries.forEach { (group, module) ->
+            if (module == null) exclude(group = group) else exclude(group = group, module = module)
+        }
+    }
+}
+
+// Each variant checks, before it builds, that the build passed the SERVICES
+// define of its flavor: the Dart code (`Env.services`) and the native
+// libraries must agree.
+androidComponents {
+    onVariants { variant ->
+        val flavor = variant.productFlavors.firstOrNull { it.first == "SERVICES" }?.second
+            ?: return@onVariants
+        val expected = if (flavor == "nogms") "no-gms" else "gms"
+        val passed = dartDefines["SERVICES"]
+        val variantLabel = variant.name
+        val variantName = variantLabel.replaceFirstChar { it.uppercase() }
+        val check = tasks.register("check${variantName}ServicesDefine") {
+            doLast {
+                if (passed != expected) {
+                    throw GradleException(
+                        "The $variantLabel build needs --dart-define=SERVICES=$expected " +
+                            "(it got ${passed?.let { "SERVICES=$it" } ?: "none"}).",
+                    )
+                }
+            }
+        }
+        tasks.matching { it.name == "pre${variantName}Build" }.configureEach { dependsOn(check) }
     }
 }
 

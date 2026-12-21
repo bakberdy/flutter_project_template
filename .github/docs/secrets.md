@@ -33,6 +33,13 @@ ignored `config.<flavor>.json` does not exist in CI; Fastlane passes each as a
 `--dart-define` and fails naming the secret when one is empty. Brand values
 are not secrets: they come from the committed `config/brand/brand.<flavor>.json`.
 
+The Firebase keys of push are optional secrets: `<FLAVOR>_FIREBASE_API_KEY`,
+`<FLAVOR>_FIREBASE_PROJECT_ID`, `<FLAVOR>_FIREBASE_MESSAGING_SENDER_ID` and
+`<FLAVOR>_FIREBASE_ANDROID_APP_ID` (Android) or `<FLAVOR>_FIREBASE_IOS_APP_ID`
+(iOS). The workflows pass each one that is set; without them push stays
+unavailable. Store builds pass `SERVICES=gms` themselves: Google Play and the
+App Store get the build with Google services.
+
 An env key the workflows do not pass is empty in a store build. To pass
 another key, for example `GOOGLE_IOS_CLIENT_ID` and `GOOGLE_SERVER_CLIENT_ID`
 for Google sign-in, add it to `config.example.json`, to `DART_DEFINE_KEYS` in

@@ -10,17 +10,32 @@ import "lanes/build.rb"
 import "lanes/deploy.rb"
 
 platform :android do
+  # Google Play builds have Google services (SERVICES gms).
   desc "Build and upload development AAB to Google Play"
   lane :beta_development do |options|
     prepare(flavor: "development")
-    build(flavor: "development")
-    deploy(flavor: "development", track: options[:track], release_status: options[:release_status])
+    build(flavor: "development", services: "gms")
+    deploy(flavor: "development", services: "gms", track: options[:track], release_status: options[:release_status])
   end
 
   desc "Build and upload production AAB to Google Play"
   lane :beta_production do |options|
     prepare(flavor: "production")
-    build(flavor: "production")
-    deploy(flavor: "production", track: options[:track], release_status: options[:release_status])
+    build(flavor: "production", services: "gms")
+    deploy(flavor: "production", services: "gms", track: options[:track], release_status: options[:release_status])
+  end
+
+  # Builds for stores of devices without Google services (SERVICES no-gms).
+  # They are not uploaded: each such store has its own upload.
+  desc "Build a signed development AAB without Google services"
+  lane :nogms_development do
+    prepare(flavor: "development")
+    UI.success("AAB: #{build(flavor: "development", services: "no-gms")}")
+  end
+
+  desc "Build a signed production AAB without Google services"
+  lane :nogms_production do
+    prepare(flavor: "production")
+    UI.success("AAB: #{build(flavor: "production", services: "no-gms")}")
   end
 end

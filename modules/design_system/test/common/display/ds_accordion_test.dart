@@ -179,7 +179,9 @@ void main() {
       expect(shape.borderRadius, DsShape.radiusMedium);
     });
 
-    testWidgets('hover shows Surface Container Low', (tester) async {
+    testWidgets('hover keeps Surface: touch devices have no hover', (
+      tester,
+    ) async {
       await pumpAction(tester, const _Host(), layout: _at(358));
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
@@ -187,7 +189,7 @@ void main() {
       await mouse.moveTo(tester.getCenter(find.text(_title)));
       await tester.pump();
       final scheme = tester.element(find.byType(DsAccordion)).dsColors;
-      expect(_background(tester), scheme.surfaceContainerLow);
+      expect(_background(tester), scheme.surface);
     });
 
     testWidgets('announced as a button with its expanded state', (

@@ -1,5 +1,6 @@
 import 'package:client_profile/src/common/domain/linked_provider.dart';
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,7 +12,7 @@ class AccountHeader extends StatelessWidget {
     this.avatar,
     this.phoneNumber,
     this.linkedProvider,
-    this.uploading = false,
+    this.changeButton = ButtonStatus.enabled,
     this.uploadProgress,
     this.onChangePhoto,
     super.key,
@@ -22,9 +23,9 @@ class AccountHeader extends StatelessWidget {
   final String? phoneNumber;
   final LinkedProvider? linkedProvider;
 
-  /// The photo is uploading: the button shows its loading state and tells
-  /// screen readers the progress.
-  final bool uploading;
+  /// The change button; while it loads (the photo uploads) it tells screen
+  /// readers the progress.
+  final ButtonStatus changeButton;
 
   /// Share (0..1) of the bytes sent, null before the first byte.
   final double? uploadProgress;
@@ -81,11 +82,11 @@ class AccountHeader extends StatelessWidget {
             type: DsButtonType.outlined,
             size: DsButtonSize.small,
             expand: false,
-            loading: uploading,
-            semanticLabel: uploading && progress != null
+            loading: changeButton.isLoading,
+            semanticLabel: changeButton.isLoading && progress != null
                 ? l10n.photoUploading((progress * 100).round())
                 : null,
-            onPressed: uploading ? null : onChangePhoto,
+            onPressed: changeButton.isEnabled ? onChangePhoto : null,
           ),
         ],
       ),

@@ -1,11 +1,10 @@
 import 'package:equatable/equatable.dart';
 
 /// One legal document in one language: the short summary and the full text,
-/// both Markdown.
+/// both Markdown. The language is the one `LegalDocumentDetails` names.
 class LegalDocument extends Equatable {
   const LegalDocument({
     required this.code,
-    required this.language,
     required this.version,
     required this.title,
     required this.summary,
@@ -14,9 +13,6 @@ class LegalDocument extends Equatable {
   });
 
   final String code;
-
-  /// `ru`, `kk` or `en`: the language the text was asked in.
-  final String language;
   final String version;
   final String title;
   final String summary;
@@ -26,7 +22,6 @@ class LegalDocument extends Equatable {
   @override
   List<Object?> get props => [
     code,
-    language,
     version,
     title,
     summary,

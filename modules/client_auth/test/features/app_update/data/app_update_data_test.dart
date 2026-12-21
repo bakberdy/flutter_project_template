@@ -1,9 +1,10 @@
-import 'package:client_auth/src/features/app_update/data/datasources/app_config_remote_data_source.dart';
-import 'package:client_auth/src/features/app_update/data/models/app_config_model.dart';
+import 'package:client_auth/src/common/data/datasources/app_config_remote_data_source.dart';
+import 'package:client_auth/src/common/data/models/app_config_model/app_config_model.dart';
+import 'package:client_auth/src/common/data/models/app_version_gate_model/app_version_gate_model.dart';
+import 'package:client_auth/src/common/domain/entities/app_version_gate.dart';
+import 'package:client_auth/src/common/domain/failures/app_update_storage_failure.dart';
 import 'package:client_auth/src/features/app_update/data/repositories/app_config_repository_impl.dart';
 import 'package:client_auth/src/features/app_update/data/storage/local_app_update_dismissal_store.dart';
-import 'package:client_auth/src/features/app_update/domain/entities/app_version_gate.dart';
-import 'package:client_auth/src/features/app_update/domain/failures/app_update_storage_failure.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -17,9 +18,9 @@ class _MockStorage extends Mock implements LocalStorage {}
 
 const _storeUrl = 'https://store.example/app';
 
-AppConfigModel _config(UpdatePolicy update) => AppConfigModel(
-  versionGate: VersionGateModel(
-    update: update,
+AppConfigModel _config(AppUpdateKind update) => AppConfigModel(
+  versionGate: AppVersionGateModel(
+    kind: update,
     latestVersion: '1.4.0',
     storeUrl: _storeUrl,
   ),
@@ -54,9 +55,9 @@ void main() {
     });
 
     for (final (update, kind) in [
-      (UpdatePolicy.none, AppUpdateKind.none),
-      (UpdatePolicy.optional, AppUpdateKind.optional),
-      (UpdatePolicy.required, AppUpdateKind.mandatory),
+      (AppUpdateKind.none, AppUpdateKind.none),
+      (AppUpdateKind.optional, AppUpdateKind.optional),
+      (AppUpdateKind.mandatory, AppUpdateKind.mandatory),
     ]) {
       test('maps update "${update.name}" to $kind', () async {
         when(() => remote.getConfig()).thenAnswer((_) async => _config(update));
@@ -65,7 +66,7 @@ void main() {
 
         expect(
           result.getOrElse(() => null),
-          AppVersionGate(
+          AppVersionGateModel(
             kind: kind,
             latestVersion: '1.4.0',
             storeUrl: _storeUrl,
@@ -125,15 +126,15 @@ void main() {
 
     for (final (state, kind) in [
       (SampleAppState.normal, null),
-      (SampleAppState.optionalUpdate, UpdatePolicy.optional),
-      (SampleAppState.requiredUpdate, UpdatePolicy.required),
+      (SampleAppState.optionalUpdate, AppUpdateKind.optional),
+      (SampleAppState.requiredUpdate, AppUpdateKind.mandatory),
     ]) {
       test('${state.name} answers the matching version gate', () async {
         source.state = state;
 
         final config = await source.getConfig();
 
-        expect(config.versionGate?.update, kind);
+        expect(config.versionGate?.kind, kind);
         expect(config.maintenance, isNull);
       });
     }

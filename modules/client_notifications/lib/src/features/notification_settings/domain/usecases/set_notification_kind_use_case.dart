@@ -1,4 +1,5 @@
 import 'package:client_notifications/src/features/notification_settings/domain/entities/notification_setting.dart';
+import 'package:client_notifications/src/features/notification_settings/domain/entities/notification_setting_list.dart';
 import 'package:client_notifications/src/features/notification_settings/domain/repositories/notification_settings_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -23,19 +24,23 @@ class SetNotificationKindParams extends Equatable {
 /// an unchanged switch sends nothing.
 @lazySingleton
 class SetNotificationKindUseCase
-    extends UseCase<List<NotificationSetting>?, SetNotificationKindParams> {
+    extends UseCase<NotificationSettingList?, SetNotificationKindParams> {
   SetNotificationKindUseCase(this._settings);
 
   final NotificationSettingsRepository _settings;
 
   /// Null when nothing was sent.
   @override
-  FutureEither<List<NotificationSetting>?> call(
+  FutureEither<NotificationSettingList?> call(
     SetNotificationKindParams params,
   ) async {
     final setting = params.setting;
     if (setting.enabled == params.enabled) return const Right(null);
     if (!setting.canDisable && !params.enabled) return const Right(null);
-    return _settings.update(kind: setting.kind, enabled: params.enabled);
+    final result = await _settings.update(
+      kind: setting.kind,
+      enabled: params.enabled,
+    );
+    return result.map(NotificationSettingList.new);
   }
 }

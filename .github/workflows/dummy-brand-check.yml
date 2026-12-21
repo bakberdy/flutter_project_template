@@ -73,7 +73,8 @@ jobs:
           # A release build compiles the Dart code to libapp.so, which is what
           # ships and what the check scans. It needs no secrets: without a
           # key.properties file the Gradle build signs with the debug key.
-          flutter build apk --release --flavor production \
+          flutter build apk --release --flavor productionGms \
+            --dart-define=SERVICES=gms \
             --dart-define-from-file=../../config/env/client/config.example.json \
             --dart-define-from-file=../../config/brand/brand.production.json
 
@@ -81,8 +82,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "${RUNNER_TEMP}/apk"
-          unzip -q apps/client_app/build/app/outputs/flutter-apk/app-production-release.apk \
-            -d "${RUNNER_TEMP}/apk"
+          apk="$(find apps/client_app/build/app/outputs/flutter-apk -name '*-release.apk' | head -1)"
+          unzip -q "${apk}" -d "${RUNNER_TEMP}/apk"
 
       - name: Check the built apps hold no word and no image of the real brand
         run: |

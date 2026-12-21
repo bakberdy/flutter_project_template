@@ -6,17 +6,16 @@ or navigation caused by user/session state changes.
 ## Logout
 
 Treat logout as an explicit user action. Whenever the user can see and activate
-a localized logout label, dispatch `CoreNavigationEvent.loggedOut()` through
-`CoreNavigationBloc`.
+a localized logout label, call `loggedOut()` on the `NavigationController`
+(`context.read<NavigationController>()`).
 
-Never use the logout event for account deletion or any other non-logout
+Never use the logout command for account deletion or any other non-logout
 operation.
 
 ## Other Account-State Changes
 
 After account deletion or another non-logout operation changes the current
-user's state, dispatch `CoreNavigationEvent.refreshUser()` through
-`CoreNavigationBloc`.
+user's state, call `refreshUser()` on the `NavigationController`.
 
 ## Opening sign-in, registration and the deletion notice
 
@@ -44,7 +43,7 @@ being pushed. Opening one of the three removes the other two first.
   never contains a flow. The suspended, banned and deleted account screens
   are driven by user state, not by paths.
 
-## After `CoreNavigationEvent.authenticated()`
+## After `NavigationController.authenticated()`
 
 `SessionStartCoordinator` runs one sequence; a second `authenticated` while
 it runs is ignored.

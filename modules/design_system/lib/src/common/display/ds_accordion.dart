@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// 20 dp arrow, and [content] shown below it while [expanded].
 ///
 /// The surface is `Surface` with Corner/Medium, padding 16 and gap 8;
-/// hover, focus and press turn it `Surface Container Low`, and keyboard
+/// focus and press turn it `Surface Container Low`, and keyboard
 /// focus adds the 2 dp `Primary` ring. The whole header (at least 48 dp
 /// high) is the button: a tap, Enter or Space reports the new state to
 /// [onExpansionChanged], and screen readers hear it as a button with its
@@ -65,7 +65,6 @@ class _DsAccordionState extends State<DsAccordion>
     skipTraversal: true,
   );
   bool _focused = false;
-  bool _hovered = false;
   bool _pressed = false;
 
   @override
@@ -106,8 +105,6 @@ class _DsAccordionState extends State<DsAccordion>
 
   void _onFocusChange(bool focused) => setState(() => _focused = focused);
 
-  void _onHover(bool hovered) => setState(() => _hovered = hovered);
-
   void _onHighlight(bool pressed) => setState(() => _pressed = pressed);
 
   void _toggle() => widget.onExpansionChanged?.call(!widget.expanded);
@@ -131,7 +128,6 @@ class _DsAccordionState extends State<DsAccordion>
         focusNode: _headerFocus,
         canRequestFocus: enabled,
         onFocusChange: _onFocusChange,
-        onHover: _onHover,
         onHighlightChanged: _onHighlight,
         customBorder: DsShape.shapeMedium,
         splashFactory: NoSplash.splashFactory,
@@ -196,7 +192,7 @@ class _DsAccordionState extends State<DsAccordion>
       ),
     );
 
-    final active = enabled && (_hovered || _focused || _pressed);
+    final active = enabled && (_focused || _pressed);
     Widget body = DecoratedBox(
       decoration: ShapeDecoration(
         shape: DsShape.shapeMedium,

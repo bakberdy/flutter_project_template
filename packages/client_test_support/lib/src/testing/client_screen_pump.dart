@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
@@ -6,6 +8,7 @@ import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/src/testing/client_test_router.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/loading_button_expectations.dart';
+import 'package:client_test_support/src/testing/recording_navigation_controller.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,6 +21,19 @@ const Size clientPhoneSize = Size(360, 800);
 
 /// A 320 x 640 phone: the narrowest size the app supports.
 const Size clientNarrowPhoneSize = Size(320, 640);
+
+/// A phone in landscape: a short window, where the main navigation is a
+/// rail.
+const Size clientPhoneLandscapeSize = Size(800, 360);
+
+/// A tablet in portrait (a medium window).
+const Size clientTabletSize = Size(768, 1024);
+
+/// A tablet in landscape (an expanded window).
+const Size clientTabletLandscapeSize = Size(1024, 768);
+
+/// A large tablet in landscape.
+const Size clientLargeTabletSize = Size(1366, 1024);
 
 /// The interface languages of the app.
 const List<Locale> clientTestLocales = [
@@ -47,8 +63,9 @@ const List<LocalizationsDelegate<Object?>> clientTestLocalizationsDelegates = [
 ///
 /// - the `RouteEntryInputBlocker` with its gate on every navigator: a tap
 ///   while a route is entering is absorbed;
-/// - the real `UserBloc` (loaded: the viewer of the `ClientFakeEnvironment`
-///   as the app sees it), `LocaleBloc`, `ThemeBloc` and `CoreNavigationBloc`;
+/// - the real current user (loaded: the viewer of the `ClientFakeEnvironment`
+///   as the app sees it), `LocaleBloc`, `ThemeBloc` and a recording
+///   `NavigationController`;
 /// - `CurrentUserReader`, `PendingIntentWriter` (recording),
 ///   `AccountDeletionHandler` (recording), `PendingActionRegistry` (empty) and
 ///   `MainTabReselection`;
@@ -81,22 +98,23 @@ Future<ClientTestRouter> pumpClientRoutes(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
   final session = sl<ClientViewerSession>();
-  final userBloc = sl<UserBloc>()..add(const UserEvent.refreshUser());
+  final refreshUser = sl<RefreshCurrentUserUseCase>();
+  unawaited(refreshUser());
   final localeBloc = sl<LocaleBloc>();
   final themeBloc = sl<ThemeBloc>();
-  final coreNavigation = CoreNavigationBloc();
+  final navigation = RecordingNavigationController();
   addTearDown(() async {
-    // The container closes the `UserBloc`: it is a singleton.
     await localeBloc.close();
     await themeBloc.close();
-    await coreNavigation.close();
+    await navigation.dispose();
   });
 
   final shell = ClientTestRouter(
     routes: routes,
-    userBloc: userBloc,
+    watchUser: sl<WatchCurrentUserUseCase>(),
+    refreshUser: refreshUser,
     viewerSession: session,
-    coreNavigation: coreNavigation,
+    navigation: navigation,
   );
   addTearDown(shell.dispose);
   addTearDown(shell.tabReselection.dispose);
@@ -105,8 +123,9 @@ Future<ClientTestRouter> pumpClientRoutes(
 
   final app = MultiRepositoryProvider(
     providers: [
+      RepositoryProvider<NavigationController>.value(value: navigation),
       RepositoryProvider<CurrentUserReader>.value(
-        value: UserBlocCurrentUserReader(userBloc),
+        value: sl<CurrentUserReader>(),
       ),
       RepositoryProvider<PendingIntentWriter>.value(
         value: shell.pendingIntentWriter,
@@ -121,8 +140,11 @@ Future<ClientTestRouter> pumpClientRoutes(
     ],
     child: MultiBlocProvider(
       providers: [
-        BlocProvider.value(value: coreNavigation),
-        BlocProvider.value(value: userBloc),
+        // Closed with the tree, as in the app.
+        BlocProvider(
+          create: (_) =>
+              sl<CurrentUserBloc>()..add(const CurrentUserEvent.started()),
+        ),
         BlocProvider.value(value: localeBloc),
         BlocProvider.value(value: themeBloc),
       ],
@@ -157,7 +179,7 @@ Future<ClientTestRouter> pumpClientRoutes(
 void _wireGates(ClientTestRouter shell) {
   final session = shell.viewerSession;
   shell.phoneVerificationGate = ClientPhoneVerificationGate(
-    currentUser: () => settledUser(shell.userBloc),
+    currentUser: shell.refreshUser.settled,
     openPath: (path) async {
       shell
         ..phoneVerificationPrompts += 1
@@ -165,7 +187,7 @@ void _wireGates(ClientTestRouter shell) {
       final answer = shell.phoneVerificationAnswer;
       if (answer ?? false) {
         session.viewer = session.viewer.copyWith(phoneVerified: true);
-        await settledUser(shell.userBloc, refresh: true);
+        await shell.refreshUser.settled(refresh: true);
       }
       return answer;
     },

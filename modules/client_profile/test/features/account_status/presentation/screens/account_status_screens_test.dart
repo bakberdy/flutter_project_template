@@ -1,12 +1,12 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
 import 'package:client_profile/src/common/domain/support_contact.dart';
-import 'package:client_profile/src/features/account_status/domain/usecases/get_support_contact_use_case.dart';
-import 'package:client_profile/src/features/account_status/domain/usecases/open_support_contact_use_case.dart';
-import 'package:client_profile/src/features/account_status/presentation/blocs/support_contact/support_contact_cubit.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/account_deletion_screen.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/account_restricted_screen.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/deletion_notice_screen.dart';
+import 'package:client_profile/src/features/support_contact/domain/usecases/get_support_contact_use_case.dart';
+import 'package:client_profile/src/features/support_contact/domain/usecases/open_support_contact_use_case.dart';
+import 'package:client_profile/src/features/support_contact/presentation/blocs/support_contact/support_contact_bloc.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart' hide id;
@@ -17,6 +17,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
+import '../../../../../../design_system/test/support/accessibility_guidelines.dart';
+
 PopScope<Object?> _popScope(WidgetTester tester) =>
     tester.widget<PopScope<Object?>>(
       find.byWidgetPredicate(
@@ -26,14 +28,9 @@ PopScope<Object?> _popScope(WidgetTester tester) =>
 
 class _MockStackRouter extends Mock implements StackRouter {}
 
-class _Source implements SupportContactSource {
-  String? value;
+class _MockSource extends Mock implements SupportContactSource {}
 
-  @override
-  FutureEither<String?> read() async => Right(value);
-}
-
-/// The restricted page with the cubit its route provides.
+/// The restricted page.
 class _Restricted extends StatelessWidget {
   const _Restricted({required this.restriction});
 
@@ -41,32 +38,33 @@ class _Restricted extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      AccountRestrictedScreen(restriction: restriction).wrappedRoute(context);
+      AccountRestrictedScreen(restriction: restriction);
 }
 
 void main() {
-  late CoreNavigationBloc navigation;
+  late RecordingNavigationController navigation;
   late _MockStackRouter router;
-  late _Source source;
+  late _MockSource source;
   late FakeExternalLinkLauncher launcher;
 
   setUp(() {
-    source = _Source();
+    source = _MockSource();
+    when(source.read).thenAnswer((_) async => const Right(null));
     launcher = FakeExternalLinkLauncher();
     sl.registerFactory(
-      () => SupportContactCubit(
+      () => SupportContactBloc(
         GetSupportContactUseCase(source),
         OpenSupportContactUseCase(source, launcher),
       ),
     );
-    navigation = CoreNavigationBloc();
+    navigation = RecordingNavigationController();
     router = _MockStackRouter();
     when(() => router.pushPath<Object?>(any())).thenAnswer((_) async => null);
   });
 
   tearDown(() async {
     await sl.reset();
-    await navigation.close();
+    await navigation.dispose();
   });
 
   Future<void> pump(
@@ -78,7 +76,7 @@ void main() {
       StackRouterScope(
         controller: router,
         stateHash: 0,
-        child: BlocProvider.value(
+        child: RepositoryProvider<NavigationController>.value(
           value: navigation,
           child: MaterialApp(
             locale: locale,
@@ -147,7 +145,9 @@ void main() {
     });
 
     testWidgets('with a support contact the entry opens it', (tester) async {
-      source.value = 'help@example.com';
+      when(
+        source.read,
+      ).thenAnswer((_) async => const Right('help@example.com'));
       await pump(
         tester,
         restricted(const AccountRestriction(status: UserStatus.suspended)),
@@ -160,7 +160,9 @@ void main() {
     });
 
     testWidgets('a contact that cannot be opened says so', (tester) async {
-      source.value = 'help@example.com';
+      when(
+        source.read,
+      ).thenAnswer((_) async => const Right('help@example.com'));
       launcher.canOpen = false;
       await pump(
         tester,
@@ -185,7 +187,7 @@ void main() {
       await tester.tap(find.text('Sign out'));
       await tester.pump();
 
-      expect(navigation.state.nextCommand, isA<LoggedOutNavigationCommand>());
+      expect(navigation.sent.firstOrNull, isA<LoggedOutCommand>());
     });
 
     testWidgets('Check again refreshes the user', (tester) async {
@@ -197,7 +199,7 @@ void main() {
       await tester.tap(find.text('Check again'));
       await tester.pump();
 
-      expect(navigation.state.nextCommand, isA<RefreshUserNavigationCommand>());
+      expect(navigation.sent.firstOrNull, isA<RefreshUserCommand>());
     });
 
     testWidgets('a past end date shows no date', (tester) async {
@@ -333,7 +335,7 @@ void main() {
       await tester.tap(find.text('Sign out'));
       await tester.pump();
 
-      expect(navigation.state.nextCommand, isA<LoggedOutNavigationCommand>());
+      expect(navigation.sent.firstOrNull, isA<LoggedOutCommand>());
     });
 
     testWidgets('a pending deletion without a date shows no date', (
@@ -372,5 +374,51 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  group('accessibility', () {
+    final screens = <String, Widget Function()>{
+      'AccountRestrictedScreen': () => _Restricted(
+        restriction: AccountRestriction(
+          status: UserStatus.suspended,
+          blockedUntil: DateTime(2099, 12, 12, 12),
+        ),
+      ),
+      'DeletionNoticeScreen': () =>
+          const DeletionNoticeScreen(dueOn: '2026-12-27'),
+      'AccountDeletionScreen': () =>
+          AccountDeletionScreen(dueOn: DateTime(2026, 12, 27)),
+    };
+
+    for (final MapEntry(key: name, value: screen) in screens.entries) {
+      testWidgets('$name meets the tap-target, label and contrast guidelines', (
+        tester,
+      ) async {
+        when(
+          source.read,
+        ).thenAnswer((_) async => const Right('help@example.com'));
+        await pump(tester, screen());
+        await tester.pump();
+
+        await expectAccessibilityGuidelines(tester);
+      });
+
+      testWidgets('$name reflows without clipping at 200 % text on a phone', (
+        tester,
+      ) async {
+        when(
+          source.read,
+        ).thenAnswer((_) async => const Right('help@example.com'));
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pump(tester, screen());
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

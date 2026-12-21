@@ -1,9 +1,9 @@
 import 'package:characters/characters.dart';
-import 'package:client_auth/src/common/data/models/device_description.dart';
-import 'package:client_auth/src/common/data/models/session_tokens.dart';
+import 'package:client_auth/src/common/data/models/device_description_model/device_description_model.dart';
+import 'package:client_auth/src/common/data/models/session_tokens_model/session_tokens_model.dart';
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart';
 import 'package:client_auth/src/features/registration/data/mappers/registration_failure_mapper.dart';
-import 'package:client_auth/src/features/registration/data/models/consent_grant_model.dart';
+import 'package:client_auth/src/features/registration/data/models/consent_grant_model/consent_grant_model.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_submission.dart';
 import 'package:client_auth/src/features/registration/domain/failures/registration_session_not_saved_failure.dart';
 import 'package:client_auth/src/features/registration/domain/repositories/registration_repository.dart';
@@ -48,7 +48,7 @@ class RegistrationRepositoryImpl implements RegistrationRepository {
 
   /// Stores the pair, refresh token first; on any write failure clears
   /// both, so no half-written session is left behind.
-  Future<bool> _saveTokens(SessionTokens tokens) async {
+  Future<bool> _saveTokens(SessionTokensModel tokens) async {
     try {
       await _tokenStorage.saveRefreshToken(tokens.refreshToken);
       await _tokenStorage.saveAccessToken(tokens.accessToken);
@@ -66,14 +66,14 @@ class RegistrationRepositoryImpl implements RegistrationRepository {
   /// The session-list label only: platform and model, no identifier. A
   /// failing device lookup never blocks the registration: the label is
   /// then null.
-  Future<DeviceDescription> _device() async {
+  Future<DeviceDescriptionModel> _device() async {
     String model;
     try {
       model = (await _deviceInfoService.getDeviceInfo()).model.trim();
     } on Object {
       model = '';
     }
-    return DeviceDescription(
+    return DeviceDescriptionModel(
       platform: switch (ClientPlatform.name) {
         'ios' => DevicePlatform.ios,
         'android' => DevicePlatform.android,
@@ -82,7 +82,9 @@ class RegistrationRepositoryImpl implements RegistrationRepository {
       // By characters, so a surrogate pair or emoji is never split.
       label: model.isEmpty
           ? null
-          : model.characters.take(DeviceDescription.maxLabelLength).toString(),
+          : model.characters
+                .take(DeviceDescriptionModel.maxLabelLength)
+                .toString(),
     );
   }
 

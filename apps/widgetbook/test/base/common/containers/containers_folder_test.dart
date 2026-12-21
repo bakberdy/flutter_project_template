@@ -29,6 +29,7 @@ void main() {
     'Divider': DsDivider,
     'Callout': DsCallout,
     'SectionHeader': DsSectionHeader,
+    'ContentWidth': DsContentWidth,
   };
 
   List<WidgetbookComponent> components() => [
@@ -56,6 +57,7 @@ void main() {
       'Large Outlined',
     ]);
     expect(useCases['SectionHeader'], ['Default']);
+    expect(useCases['ContentWidth'], ['Page', 'Form']);
   });
 
   final variants = <String, void Function(WidgetTester, String)>{
@@ -72,6 +74,13 @@ void main() {
         reason: reason,
       ),
     },
+    for (final MapEntry(key: name, value: maxWidth)
+        in ContainersFolder.contentWidthVariants.entries)
+      'ContentWidth/$name': (tester, reason) => expect(
+        first<DsContentWidth>(tester).maxWidth,
+        maxWidth,
+        reason: reason,
+      ),
     for (final MapEntry(key: name, value: inset)
         in ContainersFolder.dividerVariants.entries)
       'Divider/$name': (tester, reason) =>

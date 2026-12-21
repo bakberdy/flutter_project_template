@@ -103,11 +103,9 @@ class AccountRestrictedRoute extends PageRouteInfo<AccountRestrictedRouteArgs> {
     name,
     builder: (data) {
       final args = data.argsAs<AccountRestrictedRouteArgs>();
-      return WrappedRoute(
-        child: AccountRestrictedScreen(
-          restriction: args.restriction,
-          key: args.key,
-        ),
+      return AccountRestrictedScreen(
+        restriction: args.restriction,
+        key: args.key,
       );
     },
   );
@@ -253,6 +251,22 @@ class DeletionNoticeRouteArgs {
 }
 
 /// generated route for
+/// [PhotoAccessDeniedScreen]
+class PhotoAccessDeniedRoute extends PageRouteInfo<void> {
+  const PhotoAccessDeniedRoute({List<PageRouteInfo>? children})
+    : super(PhotoAccessDeniedRoute.name, initialChildren: children);
+
+  static const String name = 'PhotoAccessDeniedRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const PhotoAccessDeniedScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [ProfileEditorScreen]
 class ProfileEditorRoute extends PageRouteInfo<void> {
   const ProfileEditorRoute({List<PageRouteInfo>? children})
@@ -264,6 +278,22 @@ class ProfileEditorRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return WrappedRoute(child: const ProfileEditorScreen());
+    },
+  );
+}
+
+/// generated route for
+/// [ProfileTabScreen]
+class ProfileTabRoute extends PageRouteInfo<void> {
+  const ProfileTabRoute({List<PageRouteInfo>? children})
+    : super(ProfileTabRoute.name, initialChildren: children);
+
+  static const String name = 'ProfileTabRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ProfileTabScreen();
     },
   );
 }

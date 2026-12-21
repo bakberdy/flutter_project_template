@@ -2,16 +2,19 @@ import 'dart:async';
 
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
 import 'package:client_profile/src/features/sessions/domain/entities/device_session.dart';
+import 'package:client_profile/src/features/sessions/domain/entities/session_list.dart';
 import 'package:client_profile/src/features/sessions/presentation/blocs/sessions/sessions_bloc.dart';
 import 'package:client_profile/src/features/sessions/presentation/screens/sessions_screen.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
+import '../../../../../design_system/test/support/accessibility_guidelines.dart';
 import '../../../../../design_system/test/support/package_assets.dart';
 import '../support/session_fixtures.dart';
 
@@ -37,9 +40,10 @@ void main() {
     WidgetTester tester,
     SessionsState state, {
     String locale = 'en',
+    Size size = const Size(600, 1600),
   }) async {
     when(() => bloc.state).thenReturn(state);
-    tester.view.physicalSize = const Size(600, 1600);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -62,10 +66,20 @@ void main() {
     await tester.pump();
   }
 
-  SessionsState loaded(List<DeviceSession> sessions) => SessionsState(
-    listStatus: const StateStatus.success(),
-    sessions: sessions,
-  );
+  SessionsState loaded(List<DeviceSession> sessions) {
+    final list = SessionList(sessions);
+    return SessionsState(
+      listStatus: const StateStatus.success(),
+      listShown: true,
+      sessions: list,
+      revokeButtons: {
+        for (final session in sessions) session.id: ButtonStatus.enabled,
+      },
+      revokeOthersButton: ButtonStatus.fromEnabled(
+        enabled: list.canRevokeOthers,
+      ),
+    );
+  }
 
   Finder revokeOthers() =>
       find.widgetWithText(DsListAction, 'Sign out all other devices');
@@ -111,10 +125,35 @@ void main() {
     );
   });
 
-  testWidgets('the action is inert while a revoke runs', (tester) async {
+  testWidgets('a screen reader offers End session on a device row', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, loaded([thisDevice, tablet]));
+
+    final row = tester.getSemantics(
+      find.bySemanticsLabel(RegExp('Pixel Tablet')),
+    );
+    expect(
+      row,
+      isSemantics(
+        customActions: const [CustomSemanticsAction(label: 'End session')],
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('the action is disabled while a revoke runs', (tester) async {
     await pump(
       tester,
-      loaded([thisDevice, tablet]).copyWith(revokingSessionId: 's-2'),
+      loaded([thisDevice, tablet]).copyWith(
+        revokeButtons: {
+          thisDevice.id: ButtonStatus.disabled,
+          tablet.id: ButtonStatus.disabled,
+        },
+        revokeOthersButton: ButtonStatus.disabled,
+        confirmButton: ButtonStatus.loading,
+      ),
     );
 
     expect(tester.widget<DsListAction>(revokeOthers()).onPressed, isNull);
@@ -134,7 +173,7 @@ void main() {
 
     expect(
       verify(() => bloc.add(captureAny())).captured.single,
-      const SessionsEvent.refreshed(),
+      const SessionsEvent.retried(),
     );
   });
 
@@ -144,8 +183,8 @@ void main() {
     await pump(
       tester,
       const SessionsState(
-        listStatus: StateStatus.loading(),
-        listFailure: NoConnectionFailure(source: 't'),
+        listStatus: StateStatus.error(NoConnectionFailure(source: 't')),
+        retryButton: ButtonStatus.loading,
       ),
     );
 
@@ -162,5 +201,29 @@ void main() {
       await pump(tester, loaded([thisDevice]), locale: locale);
       expect(find.text(title), findsOneWidget);
     }
+  });
+
+  group('accessibility', () {
+    testWidgets('meets the tap-target, label and contrast guidelines', (
+      tester,
+    ) async {
+      await pump(tester, loaded([thisDevice, tablet, browser]));
+
+      await expectAccessibilityGuidelines(tester);
+    });
+
+    testWidgets('reflows without clipping at 200 % text on a phone width', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(
+        tester,
+        loaded([thisDevice, tablet, browser]),
+        size: const Size(360, 800),
+      );
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }

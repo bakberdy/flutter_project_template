@@ -231,18 +231,68 @@ class _DsTabsState extends State<DsTabs> {
       fallback: DsSize.tabsDefaultWidth,
       child: fixed && enlarged
           ? LayoutBuilder(
-              builder: (context, constraints) => _buildBar(
-                context,
+              builder: (context, constraints) => _TabsBar(
+                tabs: widget.tabs,
+                appearance: widget.appearance,
+                selectedIndex: widget.selectedIndex,
+                isEnabled: _isEnabled,
+                focusNodes: _nodes,
+                onSelect: _select,
+                onMove: _move,
+                onJump: _jump,
+                scrollController: _scroll,
                 scrollable: !_labelsFit(constraints.maxWidth),
+                semanticLabel: widget.semanticLabel,
               ),
             )
-          : _buildBar(context, scrollable: !fixed),
+          : _TabsBar(
+              tabs: widget.tabs,
+              appearance: widget.appearance,
+              selectedIndex: widget.selectedIndex,
+              isEnabled: _isEnabled,
+              focusNodes: _nodes,
+              onSelect: _select,
+              onMove: _move,
+              onJump: _jump,
+              scrollController: _scroll,
+              scrollable: !fixed,
+              semanticLabel: widget.semanticLabel,
+            ),
     );
   }
+}
 
-  Widget _buildBar(BuildContext context, {required bool scrollable}) {
-    final tabs = widget.tabs;
-    final filled = widget.appearance == DsTabsAppearance.filled;
+/// The row of tabs, scrolling sideways when [scrollable].
+class _TabsBar extends StatelessWidget {
+  const _TabsBar({
+    required this.tabs,
+    required this.appearance,
+    required this.selectedIndex,
+    required this.isEnabled,
+    required this.focusNodes,
+    required this.onSelect,
+    required this.onMove,
+    required this.onJump,
+    required this.scrollController,
+    required this.scrollable,
+    this.semanticLabel,
+  });
+
+  final List<DsTab> tabs;
+  final DsTabsAppearance appearance;
+  final int selectedIndex;
+  final bool Function(int index) isEnabled;
+  final List<FocusNode> focusNodes;
+  final ValueChanged<int> onSelect;
+  final ValueChanged<int> onMove;
+  final void Function({required bool last}) onJump;
+  final ScrollController scrollController;
+  final bool scrollable;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final filled = appearance == DsTabsAppearance.filled;
     final gap = filled ? DsSpacing.spacing8 : DsSpacing.spacing0;
     final children = <Widget>[
       for (var i = 0; i < tabs.length; i++) ...[
@@ -252,12 +302,12 @@ class _DsTabsState extends State<DsTabs> {
           flex: scrollable ? 0 : 1,
           child: DsTabItem(
             tab: tabs[i],
-            appearance: widget.appearance,
-            selected: i == widget.selectedIndex,
-            enabled: _isEnabled(i),
+            appearance: appearance,
+            selected: i == selectedIndex,
+            enabled: isEnabled(i),
             hug: scrollable,
-            focusNode: _nodes[i],
-            onTap: () => _select(i),
+            focusNode: focusNodes[i],
+            onTap: () => onSelect(i),
           ),
         ),
       ],
@@ -266,7 +316,7 @@ class _DsTabsState extends State<DsTabs> {
       role: SemanticsRole.tabBar,
       container: true,
       explicitChildNodes: true,
-      label: widget.semanticLabel,
+      label: semanticLabel,
       child: Row(
         mainAxisSize: scrollable ? MainAxisSize.min : MainAxisSize.max,
         children: children,
@@ -274,11 +324,11 @@ class _DsTabsState extends State<DsTabs> {
     );
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.arrowRight): () => _move(1),
-        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _move(-1),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () => onMove(1),
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => onMove(-1),
         const SingleActivator(LogicalKeyboardKey.home): () =>
-            _jump(last: false),
-        const SingleActivator(LogicalKeyboardKey.end): () => _jump(last: true),
+            onJump(last: false),
+        const SingleActivator(LogicalKeyboardKey.end): () => onJump(last: true),
       },
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: DsSize.tabsMinWidth),
@@ -286,7 +336,7 @@ class _DsTabsState extends State<DsTabs> {
           color: context.dsColors.surface,
           child: scrollable
               ? SingleChildScrollView(
-                  controller: _scroll,
+                  controller: scrollController,
                   scrollDirection: Axis.horizontal,
                   child: bar,
                 )

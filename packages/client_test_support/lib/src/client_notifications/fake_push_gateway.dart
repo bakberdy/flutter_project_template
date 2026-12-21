@@ -3,10 +3,10 @@
 
 import 'dart:async';
 
-import 'package:client_notifications/src/features/push/domain/entities/push_message.dart';
-import 'package:client_notifications/src/features/push/domain/entities/push_permission.dart';
-import 'package:client_notifications/src/features/push/domain/failures/push_unavailable_failure.dart';
-import 'package:client_notifications/src/features/push/domain/gateways/push_gateway.dart';
+import 'package:client_notifications/src/common/domain/entities/push_message.dart';
+import 'package:client_notifications/src/common/domain/entities/push_permission.dart';
+import 'package:client_notifications/src/common/domain/failures/push_unavailable_failure.dart';
+import 'package:client_notifications/src/common/domain/gateways/push_gateway.dart';
 import 'package:client_test_support/src/testing/fake_call_control.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';

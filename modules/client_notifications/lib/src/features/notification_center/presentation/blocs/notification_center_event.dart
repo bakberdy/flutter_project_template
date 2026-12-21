@@ -7,15 +7,26 @@ sealed class NotificationCenterEvent extends Equatable {
   List<Object?> get props => const [];
 }
 
-/// The center opened, or the user pulled to refresh or tapped "Try again", or
-/// the interface language changed. Reads the first page again.
+/// The center opened. Reads the first page.
 class NotificationCenterStarted extends NotificationCenterEvent {
-  const NotificationCenterStarted({
+  const NotificationCenterStarted({required this.languageCode});
+
+  /// The language of the texts.
+  final String languageCode;
+
+  @override
+  List<Object?> get props => [languageCode];
+}
+
+/// Pull to refresh, a push, the interface language changed, or the person
+/// came back to the center. Reads the first page again, keeping the list on
+/// screen while it loads.
+class NotificationCenterRefreshed extends NotificationCenterEvent {
+  const NotificationCenterRefreshed({
     required this.languageCode,
     this.silent = false,
   });
 
-  /// The language of the texts.
   final String languageCode;
 
   /// The person came back to a list already shown: a failure keeps it.
@@ -25,9 +36,29 @@ class NotificationCenterStarted extends NotificationCenterEvent {
   List<Object?> get props => [languageCode, silent];
 }
 
+/// "Try again" on the load error.
+class NotificationCenterRetried extends NotificationCenterEvent {
+  const NotificationCenterRetried({required this.languageCode});
+
+  final String languageCode;
+
+  @override
+  List<Object?> get props => [languageCode];
+}
+
 /// The end of the list came into view: reads the next page.
 class NotificationNextPageRequested extends NotificationCenterEvent {
   const NotificationNextPageRequested({required this.languageCode});
+
+  final String languageCode;
+
+  @override
+  List<Object?> get props => [languageCode];
+}
+
+/// "Load more" after the next page failed.
+class NotificationLoadMorePressed extends NotificationCenterEvent {
+  const NotificationLoadMorePressed({required this.languageCode});
 
   final String languageCode;
 

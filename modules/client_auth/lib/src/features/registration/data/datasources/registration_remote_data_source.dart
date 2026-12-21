@@ -1,6 +1,6 @@
-import 'package:client_auth/src/common/data/models/device_description.dart';
-import 'package:client_auth/src/features/registration/data/models/consent_grant_model.dart';
-import 'package:client_auth/src/features/registration/data/models/registration_result_model.dart';
+import 'package:client_auth/src/common/data/models/device_description_model/device_description_model.dart';
+import 'package:client_auth/src/features/registration/data/models/consent_grant_model/consent_grant_model.dart';
+import 'package:client_auth/src/features/registration/data/models/registration_result_model/registration_result_model.dart';
 
 /// Creates the account of a verified identity.
 ///
@@ -19,6 +19,6 @@ abstract interface class RegistrationRemoteDataSource {
     required String registrationToken,
     required String displayName,
     required List<ConsentGrantModel> consents,
-    required DeviceDescription device,
+    required DeviceDescriptionModel device,
   });
 }

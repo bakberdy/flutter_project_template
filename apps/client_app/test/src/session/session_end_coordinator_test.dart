@@ -30,20 +30,39 @@ import '../../support/route_stack.dart';
 
 /// Asks the test server, which refuses everything: the refresh fails and the
 /// session ends.
-class _ServerSessionRefresher implements SessionRefresher {
-  const _ServerSessionRefresher();
+class _MockSessionRefresher extends Mock implements SessionRefresher {}
 
-  @override
-  Future<RefreshedSession> refresh({
-    required Dio dio,
-    required String refreshToken,
-  }) async {
+/// A refresher that asks the test server, which refuses every request.
+SessionRefresher _serverSessionRefresher() {
+  final refresher = _MockSessionRefresher();
+  when(
+    () => refresher.refresh(
+      dio: any(named: 'dio'),
+      refreshToken: any(named: 'refreshToken'),
+    ),
+  ).thenAnswer((invocation) async {
+    final dio = invocation.namedArguments[#dio] as Dio;
     await dio.post<void>('/session/refresh');
     throw StateError('The test server refuses every request');
-  }
+  });
+  return refresher;
 }
 
-class _MockUserBloc extends Mock implements UserBloc {}
+class _MockWatchUser extends Mock implements WatchCurrentUserUseCase {}
+
+class _MockRefreshUser extends Mock implements RefreshCurrentUserUseCase {}
+
+class _MockLogOut extends Mock implements LogOutUseCase {}
+
+class _MockUserReader extends Mock implements CurrentUserReader {}
+
+/// A reader of the user in [state], whatever it is when asked.
+CurrentUserReader _stateUserReader(CurrentUserState Function() state) {
+  final reader = _MockUserReader();
+  when(() => reader.userId).thenAnswer((_) => state().user?.id);
+  when(() => reader.displayName).thenAnswer((_) => state().user?.displayName);
+  return reader;
+}
 
 class _MockPendingWriter extends Mock implements PendingIntentWriter {}
 
@@ -55,13 +74,11 @@ class _MockTokenStorage extends Mock implements TokenStorage {}
 
 class _MockRestrictionHolder extends Mock implements AccountRestrictionHolder {}
 
-class _MockAuthPhoneBloc extends Mock implements AuthPhoneBloc {}
-
-class _MockAuthProviderBloc extends Mock implements AuthProviderBloc {}
+class _MockSignInBloc extends Mock implements SignInBloc {}
 
 class _MockRegistrationBloc extends Mock implements RegistrationBloc {}
 
-UserState _signedInAs(String id) => UserState(
+CurrentUserState _signedInAs(String id) => CurrentUserState(
   user: User(
     id: id,
     email: 'user@example.com',
@@ -73,16 +90,21 @@ UserState _signedInAs(String id) => UserState(
 );
 
 final _signedIn = _signedInAs('user-1');
-final _otherUser = _signedInAs('user-2');
+// What the current-user use cases hold when user-2 replaces user-1.
+final _otherUser = _signedIn.loaded(_signedInAs('user-2').user);
 
 void main() {
+  setUpAll(() => registerFallbackValue(Dio()));
+
   usePackageAssets();
 
-  late _MockUserBloc userBloc;
+  late _MockWatchUser watchUser;
+  late _MockRefreshUser refreshUser;
+  late _MockLogOut logOut;
   late _MockAppUpdateBloc appUpdateBloc;
   late _MockMaintenanceBloc maintenanceBloc;
-  late StreamController<UserState> userStates;
-  late UserState userState;
+  late StreamController<CurrentUserState> userStates;
+  late CurrentUserState userState;
   late ClientAppRouter router;
   late SessionEndCoordinator coordinator;
   late ApiClientFactory factory;
@@ -91,12 +113,15 @@ void main() {
   late int otherAccountSignIns;
   late int pagesClosed;
 
-  setUpAll(() {
-    registerFallbackValue(const UserEvent.refreshUser());
-  });
-
   setUp(() {
-    userBloc = _MockUserBloc();
+    watchUser = _MockWatchUser();
+    refreshUser = _MockRefreshUser();
+    when(() => refreshUser()).thenAnswer((_) async {});
+    logOut = _MockLogOut();
+    // The log-out never ends here: the coordinator does not wait for it.
+    when(
+      () => logOut(const NoParams()),
+    ).thenAnswer((_) => Completer<Never>().future);
     // Nothing to say about the app version in these tests.
     maintenanceBloc = _MockMaintenanceBloc();
     when(() => maintenanceBloc.state).thenReturn(const MaintenanceState());
@@ -114,23 +139,23 @@ void main() {
     when(tokenStorage.getRefreshToken).thenAnswer((_) async => 'refresh');
     when(tokenStorage.containsRefreshToken).thenAnswer((_) async => true);
     when(tokenStorage.clearTokens).thenAnswer((_) async {});
-    userStates = StreamController<UserState>.broadcast();
+    userStates = StreamController<CurrentUserState>.broadcast();
     userState = _signedIn;
-    when(() => userBloc.state).thenAnswer((_) => userState);
-    when(() => userBloc.stream).thenAnswer((_) => userStates.stream);
-    when(() => userBloc.close()).thenAnswer((_) async {});
-    final authPhoneBloc = _MockAuthPhoneBloc();
-    when(() => authPhoneBloc.state).thenReturn(const AuthPhoneState());
-    when(() => authPhoneBloc.stream).thenAnswer((_) => const Stream.empty());
-    when(authPhoneBloc.close).thenAnswer((_) async {});
-    GetIt.instance.registerSingleton<AuthPhoneBloc>(authPhoneBloc);
-    final authProviderBloc = _MockAuthProviderBloc();
-    when(() => authProviderBloc.state).thenReturn(
-      const AuthProviderState(appleAvailable: false, googleAvailable: false),
+    when(() => watchUser.current).thenAnswer((_) => userState);
+    when(() => watchUser()).thenAnswer((_) => userStates.stream);
+    // A refresh ends with the next state that is not loading; null once the
+    // user's holder is gone.
+    when(() => refreshUser.refreshed()).thenAnswer(
+      (_) => userStates.stream.cast<CurrentUserState?>().firstWhere(
+        (state) => state != null && !state.status.isLoading,
+        orElse: () => null,
+      ),
     );
-    when(() => authProviderBloc.stream).thenAnswer((_) => const Stream.empty());
-    when(authProviderBloc.close).thenAnswer((_) async {});
-    GetIt.instance.registerSingleton<AuthProviderBloc>(authProviderBloc);
+    final signInBloc = _MockSignInBloc();
+    when(() => signInBloc.state).thenReturn(const SignInState());
+    when(() => signInBloc.stream).thenAnswer((_) => const Stream.empty());
+    when(signInBloc.close).thenAnswer((_) async {});
+    GetIt.instance.registerSingleton<SignInBloc>(signInBloc);
     // The registration after a number with no account: loaded, on its first
     // step.
     final registrationBloc = _MockRegistrationBloc();
@@ -160,7 +185,7 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  Future<void> pumpApp(WidgetTester tester, {UserState? state}) async {
+  Future<void> pumpApp(WidgetTester tester, {CurrentUserState? state}) async {
     userState = state ?? _signedIn;
     tester.view.physicalSize = const Size(400, 700);
     tester.view.devicePixelRatio = 1;
@@ -185,11 +210,13 @@ void main() {
     factory = ApiClientFactory(
       tokenStorage: tokenStorage,
       talker: Talker(),
-      refresher: const _ServerSessionRefresher(),
+      refresher: _serverSessionRefresher(),
       errors: const SampleApiErrorInterpreter(),
     );
     coordinator = SessionEndCoordinator(
-      userBloc: userBloc,
+      watchUser: watchUser,
+      refreshUser: refreshUser,
+      logOut: logOut,
       router: router,
       context: () => router.navigatorKey.currentContext,
       restrictionHolder: restrictionHolder,
@@ -200,14 +227,18 @@ void main() {
       MultiRepositoryProvider(
         providers: [
           RepositoryProvider<CurrentUserReader>.value(
-            value: UserBlocCurrentUserReader(userBloc),
+            value: _stateUserReader(() => userState),
           ),
           RepositoryProvider<PendingIntentWriter>.value(value: pendingWriter),
           RepositoryProvider.value(value: pendingTabs),
         ],
         child: MultiBlocProvider(
           providers: [
-            BlocProvider<UserBloc>.value(value: userBloc),
+            BlocProvider<CurrentUserBloc>(
+              create: (_) =>
+                  CurrentUserBloc(watchUser, refreshUser)
+                    ..add(const CurrentUserEvent.started()),
+            ),
             BlocProvider<AppUpdateBloc>.value(value: appUpdateBloc),
             BlocProvider<MaintenanceBloc>.value(value: maintenanceBloc),
           ],
@@ -268,7 +299,7 @@ void main() {
     // The user signs in again: the flow closes onto the same screen.
     expect(coordinator.completeReSignIn(), isTrue);
     await tester.pump();
-    verify(() => userBloc.add(any())).called(1);
+    verify(() => refreshUser.refreshed()).called(1);
     userStates.add(_signedIn);
     await tester.pumpAndSettle();
 
@@ -291,7 +322,7 @@ void main() {
     await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
 
-    verify(() => userBloc.add(const UserEvent.refreshUser())).called(1);
+    verify(() => refreshUser()).called(1);
     expectRouteGone(router, AuthWrapperRoute.name);
   });
 
@@ -308,7 +339,7 @@ void main() {
     await tester.pumpAndSettle();
     expectRouteGone(router, AuthWrapperRoute.name);
 
-    verify(() => userBloc.add(const UserEvent.refreshUser())).called(1);
+    verify(() => refreshUser()).called(1);
     expect(pagesClosed, 1, reason: 'guest mode closes the pages above');
   });
 
@@ -323,26 +354,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('You were signed out'), findsOneWidget);
-    verifyNever(() => userBloc.add(any()));
+    verifyNever(() => refreshUser());
 
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
 
     expect(find.text('You were signed out'), findsNothing);
-    verify(() => userBloc.add(const UserEvent.refreshUser())).called(1);
+    verify(() => refreshUser()).called(1);
   });
 
   testWidgets('a guest sees no dialog, only a reload', (tester) async {
     await pumpApp(
       tester,
-      state: const UserState(status: StateStatus.success()),
+      state: const CurrentUserState(status: StateStatus.success()),
     );
 
     await coordinator.handle(SessionEndReason.expired);
     await tester.pumpAndSettle();
 
     expect(find.text('Your session has expired'), findsNothing);
-    verify(() => userBloc.add(const UserEvent.refreshUser())).called(1);
+    verify(() => refreshUser()).called(1);
   });
 
   testWidgets('a second report after Not now opens no second dialog', (
@@ -407,7 +438,7 @@ void main() {
     userStates.add(_signedIn);
     await tester.pumpAndSettle();
 
-    verify(() => userBloc.add(any())).called(1);
+    verify(() => refreshUser.refreshed()).called(1);
     expectRouteGone(router, AuthWrapperRoute.name);
 
     // Not busy any more: a new session end shows the dialog again.
@@ -423,15 +454,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
-    var streamReads = 0;
-    when(() => userBloc.stream).thenAnswer((_) {
-      streamReads++;
-      throw StateError('bloc broke');
-    });
+    when(() => refreshUser.refreshed()).thenThrow(StateError('broke'));
     coordinator.completeReSignIn();
     await tester.pumpAndSettle();
 
-    expect(streamReads, 1);
+    verify(() => refreshUser.refreshed()).called(1);
+    verify(() => refreshUser()).called(1);
     expectRouteGone(router, AuthWrapperRoute.name);
   });
 
@@ -452,7 +480,7 @@ void main() {
 
       expectRouteShown(router, RegistrationRoute.name);
       expectRouteGone(router, AuthWrapperRoute.name);
-      verifyNever(() => userBloc.add(any()));
+      verifyNever(() => refreshUser());
       expect(pagesClosed, 0, reason: 'not guest mode: the flow is still open');
       expect(coordinator.sessionEnded, isTrue, reason: 'the stale user stays');
 
@@ -461,7 +489,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expectRouteGone(router, RegistrationRoute.name);
-      verify(() => userBloc.add(const UserEvent.refreshUser())).called(1);
+      verify(() => refreshUser()).called(1);
       expect(pagesClosed, 1);
     },
   );
@@ -499,7 +527,7 @@ void main() {
 
     expect(coordinator.completeReSignIn(), isTrue);
     await tester.pump();
-    userState = const UserState(status: StateStatus.success());
+    userState = const CurrentUserState(status: StateStatus.success());
     userStates.add(userState);
     await tester.pumpAndSettle();
 
@@ -529,8 +557,9 @@ void main() {
 
   test('signing out forgets the intent first, then logs out', () async {
     final log = <String>[];
-    when(() => userBloc.add(any())).thenAnswer((invocation) {
-      log.add('bloc:${invocation.positionalArguments.single}');
+    when(() => logOut(const NoParams())).thenAnswer((_) {
+      log.add('log out');
+      return Completer<Never>().future;
     });
     final bareRouter = ClientAppRouter(
       routeGuard: ClientAppRouteGuard(
@@ -541,7 +570,9 @@ void main() {
     );
     addTearDown(bareRouter.dispose);
     coordinator = SessionEndCoordinator(
-      userBloc: userBloc,
+      watchUser: watchUser,
+      refreshUser: refreshUser,
+      logOut: logOut,
       router: bareRouter,
       context: () => null,
       forgetIntent: () async => log.add('forget'),
@@ -549,7 +580,7 @@ void main() {
 
     await coordinator.signOut();
 
-    expect(log, ['forget', 'bloc:${const UserEvent.logout()}']);
+    expect(log, ['forget', 'log out']);
   });
 
   testWidgets('a popup that cannot be shown still reloads the user', (
@@ -573,14 +604,16 @@ void main() {
     );
     addTearDown(bareRouter.dispose);
     coordinator = SessionEndCoordinator(
-      userBloc: userBloc,
+      watchUser: watchUser,
+      refreshUser: refreshUser,
+      logOut: logOut,
       router: bareRouter,
       context: () => bare,
     );
 
     await coordinator.handle(SessionEndReason.revoked);
 
-    verify(() => userBloc.add(const UserEvent.refreshUser())).called(1);
+    verify(() => refreshUser()).called(1);
   });
 
   testWidgets('a session end through the API client factory shows the '

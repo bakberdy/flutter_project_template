@@ -7,10 +7,16 @@ targets:
             - unnecessary_null_checks
             - document_ignores
 
+      json_serializable:
+        options:
+          field_rename: snake
+          explicit_to_json: true
+
       freezed:
         generate_for:
           - lib/src/features/**/domain/entities/**.dart
           - lib/src/features/**/presentation/blocs/**.dart
+          - lib/src/common/presentation/blocs/**.dart
         options:
           to_json: false
           from_json: false

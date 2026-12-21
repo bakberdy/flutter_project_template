@@ -76,12 +76,15 @@ mixin UiFailureHandlerMixin {
       );
   }
 
+  /// A full-screen dialog over the whole app, not a page: like the alert, it
+  /// opens over the current page and closes back to it.
   Future<void> _showFullscreen(BuildContext context, String message) {
     final l10n = context.l10n;
-    return Navigator.of(context, rootNavigator: true).push<void>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (pageContext) => PopScope(
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => Dialog.fullscreen(
+        child: PopScope(
           canPop: false,
           child: Scaffold(
             body: SafeArea(
@@ -91,7 +94,7 @@ mixin UiFailureHandlerMixin {
                 title: l10n.failureTitle,
                 description: message,
                 primaryActionLabel: l10n.commonDismiss,
-                onPrimaryAction: () => Navigator.of(pageContext).pop(),
+                onPrimaryAction: () => Navigator.of(dialogContext).pop(),
               ),
             ),
           ),

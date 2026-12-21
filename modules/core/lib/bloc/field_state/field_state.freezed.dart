@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$FieldState<T> {
 
- T get value; FieldStatus get status; String? get error; bool get isDirty; bool get enabled;
+ T get value; FieldStatus get status;/// Why the value is invalid; the widget shows its localized text.
+ Failure? get failure; bool get isDirty; bool get enabled;
 /// Create a copy of FieldState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +28,20 @@ $FieldStateCopyWith<T, FieldState<T>> get copyWith => _$FieldStateCopyWithImpl<T
 @override
 bool operator ==(Object other) {
   final _this = this as FieldState<T>;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FieldState<T>&&const DeepCollectionEquality().equals(other.value, _this.value)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.isDirty, _this.isDirty) || other.isDirty == _this.isDirty)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FieldState<T>&&const DeepCollectionEquality().equals(other.value, _this.value)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.failure, _this.failure) || other.failure == _this.failure)&&(identical(other.isDirty, _this.isDirty) || other.isDirty == _this.isDirty)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled));
 }
 
 
 @override
 int get hashCode {
   final _this = this as FieldState<T>;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.value),_this.status,_this.error,_this.isDirty,_this.enabled);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.value),_this.status,_this.failure,_this.isDirty,_this.enabled);
 }
 
 @override
 String toString() {
   final _this = this as FieldState<T>;
-  return 'FieldState<$T>(value: ${_this.value}, status: ${_this.status}, error: ${_this.error}, isDirty: ${_this.isDirty}, enabled: ${_this.enabled})';
+  return 'FieldState<$T>(value: ${_this.value}, status: ${_this.status}, failure: ${_this.failure}, isDirty: ${_this.isDirty}, enabled: ${_this.enabled})';
 }
 
 
@@ -51,7 +52,7 @@ abstract mixin class $FieldStateCopyWith<T,$Res>  {
   factory $FieldStateCopyWith(FieldState<T> value, $Res Function(FieldState<T>) _then) = _$FieldStateCopyWithImpl;
 @useResult
 $Res call({
- T value, FieldStatus status, String? error, bool isDirty, bool enabled
+ T value, FieldStatus status, Failure? failure, bool isDirty, bool enabled
 });
 
 
@@ -68,12 +69,12 @@ class _$FieldStateCopyWithImpl<T,$Res>
 
 /// Create a copy of FieldState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? value = freezed,Object? status = null,Object? error = freezed,Object? isDirty = null,Object? enabled = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? value = freezed,Object? status = null,Object? failure = freezed,Object? isDirty = null,Object? enabled = null,}) {
   return _then(FieldState(
 value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as T,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as FieldStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,isDirty: null == isDirty ? _self.isDirty : isDirty // ignore: cast_nullable_to_non_nullable
+as FieldStatus,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as Failure?,isDirty: null == isDirty ? _self.isDirty : isDirty // ignore: cast_nullable_to_non_nullable
 as bool,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
@@ -87,12 +88,13 @@ as bool,
 
 
 class _FieldState<T> implements FieldState<T> {
-  const _FieldState({required this.value, this.status = FieldStatus.pure, this.error, this.isDirty = false, this.enabled = true});
+  const _FieldState({required this.value, this.status = FieldStatus.pure, this.failure, this.isDirty = false, this.enabled = true});
   
 
 @override final  T value;
 @override@JsonKey() final  FieldStatus status;
-@override final  String? error;
+/// Why the value is invalid; the widget shows its localized text.
+@override final  Failure? failure;
 @override@JsonKey() final  bool isDirty;
 @override@JsonKey() final  bool enabled;
 
@@ -106,18 +108,18 @@ _$FieldStateCopyWith<T, _FieldState<T>> get copyWith => __$FieldStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FieldState<T>&&const DeepCollectionEquality().equals(other.value, value)&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&(identical(other.isDirty, isDirty) || other.isDirty == isDirty)&&(identical(other.enabled, enabled) || other.enabled == enabled));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FieldState<T>&&const DeepCollectionEquality().equals(other.value, value)&&(identical(other.status, status) || other.status == status)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.isDirty, isDirty) || other.isDirty == isDirty)&&(identical(other.enabled, enabled) || other.enabled == enabled));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(value),status,error,isDirty,enabled);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(value),status,failure,isDirty,enabled);
 }
 
 @override
 String toString() {
-    return 'FieldState<$T>(value: $value, status: $status, error: $error, isDirty: $isDirty, enabled: $enabled)';
+    return 'FieldState<$T>(value: $value, status: $status, failure: $failure, isDirty: $isDirty, enabled: $enabled)';
 }
 
 
@@ -128,7 +130,7 @@ abstract mixin class _$FieldStateCopyWith<T,$Res> implements $FieldStateCopyWith
   factory _$FieldStateCopyWith(_FieldState<T> value, $Res Function(_FieldState<T>) _then) = __$FieldStateCopyWithImpl;
 @override @useResult
 $Res call({
- T value, FieldStatus status, String? error, bool isDirty, bool enabled
+ T value, FieldStatus status, Failure? failure, bool isDirty, bool enabled
 });
 
 
@@ -145,12 +147,12 @@ class __$FieldStateCopyWithImpl<T,$Res>
 
 /// Create a copy of FieldState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? value = freezed,Object? status = null,Object? error = freezed,Object? isDirty = null,Object? enabled = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? value = freezed,Object? status = null,Object? failure = freezed,Object? isDirty = null,Object? enabled = null,}) {
   return _then(_FieldState<T>(
 value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as T,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as FieldStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,isDirty: null == isDirty ? _self.isDirty : isDirty // ignore: cast_nullable_to_non_nullable
+as FieldStatus,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as Failure?,isDirty: null == isDirty ? _self.isDirty : isDirty // ignore: cast_nullable_to_non_nullable
 as bool,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
 as bool,
   ));

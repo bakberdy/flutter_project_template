@@ -1,7 +1,7 @@
 // The contracts this sample implements live in the module's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_notifications/src/features/push/data/datasources/push_token_data_source.dart';
+import 'package:client_notifications/src/features/push_token/data/datasources/push_token_data_source.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 
 /// Keeps the registered token in memory, so the app runs without a server. An

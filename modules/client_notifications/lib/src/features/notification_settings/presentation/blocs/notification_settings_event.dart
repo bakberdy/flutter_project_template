@@ -7,9 +7,14 @@ sealed class NotificationSettingsEvent extends Equatable {
   List<Object?> get props => const [];
 }
 
-/// The screen opened, or "Try again" was tapped.
+/// The screen opened.
 class NotificationSettingsStarted extends NotificationSettingsEvent {
   const NotificationSettingsStarted();
+}
+
+/// "Try again" on the load error.
+class NotificationSettingsRetried extends NotificationSettingsEvent {
+  const NotificationSettingsRetried();
 }
 
 /// A switch was tapped.

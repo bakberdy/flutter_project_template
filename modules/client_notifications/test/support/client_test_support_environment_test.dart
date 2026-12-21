@@ -1,6 +1,6 @@
 // Checks the shared package itself (`packages/client_test_support`) on the
 // small notification settings route: how each viewer reaches the real
-// `UserBloc`, what the shell double records and answers, and that nothing
+// current user, what the shell double records and answers, and that nothing
 // reaches the network. Module tests do not copy this file.
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -22,10 +22,10 @@ void main() {
     return (env, shell);
   }
 
-  group('the viewer reaches the real UserBloc', () {
+  group('the viewer reaches the real current user', () {
     testWidgets('a guest has no user', (tester) async {
       final (_, shell) = await start(tester, ClientViewer.guest);
-      expect(shell.userBloc.state.user, isNull);
+      expect(shell.currentUser.user, isNull);
     });
 
     testWidgets('a signed-in viewer is an active verified user', (
@@ -35,7 +35,7 @@ void main() {
         tester,
         const ClientViewer.signedIn(userId: 'u-7'),
       );
-      final user = shell.userBloc.state.user;
+      final user = shell.currentUser.user;
       expect(user?.id, 'u-7');
       expect(user?.status, UserStatus.active);
       expect(user?.isVerified, isTrue);
@@ -46,7 +46,7 @@ void main() {
         tester,
         const ClientViewer.signedIn(phoneVerified: false),
       );
-      expect(shell.userBloc.state.user?.isVerified, isFalse);
+      expect(shell.currentUser.user?.isVerified, isFalse);
     });
 
     testWidgets('a suspended account carries its restriction', (tester) async {
@@ -58,7 +58,7 @@ void main() {
           blockedUntil: until,
         ),
       );
-      final user = shell.userBloc.state.user;
+      final user = shell.currentUser.user;
       expect(user?.status, UserStatus.suspended);
       expect(user?.restriction?.reason, 'Spam');
       expect(user?.restriction?.blockedUntil, until);
@@ -68,18 +68,18 @@ void main() {
       tester,
     ) async {
       final (env, shell) = await start(tester, const ClientViewer.banned());
-      expect(shell.userBloc.state.user?.status, UserStatus.banned);
+      expect(shell.currentUser.user?.status, UserStatus.banned);
       await env.setViewer(
         ClientViewer.deletionPending(dueOn: DateTime.utc(2027, 2)),
       );
       await shell.refreshViewer(tester);
-      expect(shell.userBloc.state.user?.status, UserStatus.deletionRequested);
+      expect(shell.currentUser.user?.status, UserStatus.deletionRequested);
       await env.setViewer(const ClientViewer.deleted());
       await shell.refreshViewer(tester);
-      expect(shell.userBloc.state.user?.status, UserStatus.deleted);
+      expect(shell.currentUser.user?.status, UserStatus.deleted);
       await env.setViewer(ClientViewer.guest);
       await shell.refreshViewer(tester);
-      expect(shell.userBloc.state.user, isNull);
+      expect(shell.currentUser.user, isNull);
     });
   });
 

@@ -2,6 +2,7 @@
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
+import 'package:client_notifications/src/features/notification_center/domain/usecases/load_next_notifications_use_case.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/load_notifications_use_case.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/mark_all_notifications_read_use_case.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/open_notification_use_case.dart';
@@ -26,14 +27,22 @@ void main() {
     source = sl<SampleNotificationDataSource>();
   });
 
-  Future<Either<Failure, NotificationList>> load({String? cursor}) =>
+  Future<Either<Failure, NotificationList>> load() =>
       sl<LoadNotificationsUseCase>()(
-        LoadNotificationsParams(
-          userId: 'u-1',
-          languageCode: 'en',
-          cursor: cursor,
-        ),
+        const LoadNotificationsParams(userId: 'u-1', languageCode: 'en'),
       );
+
+  Future<Either<Failure, NotificationList>> next(NotificationList shown) =>
+      sl<LoadNextNotificationsUseCase>()(
+        LoadNextNotificationsParams(shown: shown, languageCode: 'en'),
+      );
+
+  Future<String?> open(NotificationList shown, AppNotification item) async =>
+      must(
+        await sl<OpenNotificationUseCase>()(
+          OpenNotificationParams(shown: shown, tapped: item),
+        ),
+      ).path;
 
   test('the first page is newest first and sets the badge', () async {
     final page = must(await load());
@@ -44,15 +53,23 @@ void main() {
     expect(sl<NotificationUnreadTracker>().count, 3);
   });
 
-  test('a long list comes page by page', () async {
+  test('a long list comes page by page, each added to the list', () async {
     source.seed(45);
-    final first = ok(await load());
-    expect(first?.items.length, 20);
-    final second = ok(await load(cursor: first?.nextCursor));
-    expect(second?.items.first.id, 'n20');
-    final third = ok(await load(cursor: second?.nextCursor));
-    expect(third?.items.length, 5);
-    expect(third?.nextCursor, isNull);
+    final first = must(await load());
+    expect(first.items.length, 20);
+    final second = must(await next(first));
+    expect(second.items.length, 40);
+    expect(second.items[20].id, 'n20');
+    final third = must(await next(second));
+    expect(third.items.length, 45);
+    expect(third.nextCursor, isNull);
+    expect(third.canLoadMore, isFalse);
+    expect(must(await next(third)), third);
+  });
+
+  test('the kept copy reads no next page', () async {
+    const kept = NotificationList(items: [], nextCursor: 'c', fromCache: true);
+    expect(must(await next(kept)), kept);
   });
 
   test('offline the kept first page is shown, marked as kept', () async {
@@ -71,32 +88,37 @@ void main() {
   test('opening an unread item reads it and follows its target', () async {
     final page = must(await load());
     final item = page.items.firstWhere((i) => i.id == 'sample-system');
-    final path = ok(await sl<OpenNotificationUseCase>()(item));
-    expect(path, ClientNotificationsPaths.settings);
+    final opened = must(
+      await sl<OpenNotificationUseCase>()(
+        OpenNotificationParams(shown: page, tapped: item),
+      ),
+    );
+    expect(opened.path, ClientNotificationsPaths.settings);
+    expect(
+      opened.list.items.firstWhere((i) => i.id == 'sample-system').isRead,
+      isTrue,
+    );
     expect(sl<NotificationUnreadTracker>().count, 2);
   });
 
   test('an item without a target leads nowhere', () async {
     final page = must(await load());
     final item = page.items.firstWhere((i) => i.target == null);
-    expect(ok(await sl<OpenNotificationUseCase>()(item)), isNull);
+    expect(await open(page, item), isNull);
   });
 
   test('a failed read never blocks the target', () async {
     final page = must(await load());
     final item = page.items.firstWhere((i) => i.id == 'sample-system');
     source.calls.failNextOffline(SampleNotificationDataSource.markReadOp);
-    final path = ok(await sl<OpenNotificationUseCase>()(item));
-    expect(path, ClientNotificationsPaths.settings);
+    expect(await open(page, item), ClientNotificationsPaths.settings);
     expect(sl<NotificationUnreadTracker>().count, 3);
   });
 
   test('read all clears the badge', () async {
-    await load();
-    final count = ok(
-      await sl<MarkAllNotificationsReadUseCase>()(const NoParams()),
-    );
-    expect(count, 0);
+    final page = must(await load());
+    final read = must(await sl<MarkAllNotificationsReadUseCase>()(page));
+    expect(read.hasUnread, isFalse);
     expect(sl<NotificationUnreadTracker>().count, 0);
     expect(
       ok(await load())?.items.every((AppNotification i) => i.isRead),

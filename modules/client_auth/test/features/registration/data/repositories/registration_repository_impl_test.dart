@@ -1,8 +1,8 @@
-import 'package:client_auth/src/common/data/models/device_description.dart';
-import 'package:client_auth/src/common/data/models/session_tokens.dart';
+import 'package:client_auth/src/common/data/models/device_description_model/device_description_model.dart';
+import 'package:client_auth/src/common/data/models/session_tokens_model/session_tokens_model.dart';
 import 'package:client_auth/src/features/registration/data/datasources/registration_remote_data_source.dart';
-import 'package:client_auth/src/features/registration/data/models/consent_grant_model.dart';
-import 'package:client_auth/src/features/registration/data/models/registration_result_model.dart';
+import 'package:client_auth/src/features/registration/data/models/consent_grant_model/consent_grant_model.dart';
+import 'package:client_auth/src/features/registration/data/models/registration_result_model/registration_result_model.dart';
 import 'package:client_auth/src/features/registration/data/repositories/registration_repository_impl.dart';
 import 'package:client_auth/src/features/registration/domain/entities/consent_document.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_submission.dart';
@@ -54,14 +54,14 @@ const _userId = '0b8c2c1e-0d1f-4f6e-9a39-2a1d1c3e4f50';
 
 const _response = RegistrationResultModel(
   userId: _userId,
-  tokens: SessionTokens(accessToken: 'access', refreshToken: 'refresh'),
+  tokens: SessionTokensModel(accessToken: 'access', refreshToken: 'refresh'),
 );
 
 void main() {
   setUp(useSampleApiErrors);
   setUpAll(() {
     registerFallbackValue(
-      const DeviceDescription(platform: DevicePlatform.ios),
+      const DeviceDescriptionModel(platform: DevicePlatform.ios),
     );
   });
 
@@ -139,7 +139,7 @@ void main() {
       ConsentGrantModel(id: 'news', version: '1.0'),
     ]);
     // The model only; never the hardware id.
-    final device = captured[1] as DeviceDescription;
+    final device = captured[1] as DeviceDescriptionModel;
     expect(device.label, 'iPhone 15');
     expect(device.props, isNot(contains('hardware-id')));
   });
@@ -182,7 +182,7 @@ void main() {
       ),
     );
 
-    Future<DeviceDescription> sentDevice() async {
+    Future<DeviceDescriptionModel> sentDevice() async {
       stubRegister(() async => _response);
       final result = await repository.register(submission());
       expect(result.isRight(), isTrue);
@@ -194,7 +194,7 @@ void main() {
               device: captureAny(named: 'device'),
             ),
           ).captured.single
-          as DeviceDescription;
+          as DeviceDescriptionModel;
     }
 
     test('sends the exact platform value', () async {
@@ -204,7 +204,7 @@ void main() {
 
       expect(
         device,
-        const DeviceDescription(
+        const DeviceDescriptionModel(
           platform: DevicePlatform.android,
           label: 'Pixel 9',
         ),

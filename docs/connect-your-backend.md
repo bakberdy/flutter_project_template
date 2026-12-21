@@ -62,6 +62,15 @@ a test like the one above. At start `ensureRemoteDataSourcesRegistered` throws
 `MissingRemoteDataSourceError`, naming every interface that has no
 implementation yet, so the app runs only once the list is complete.
 
+## Push and Google services
+
+Push is not a data source: `client_notifications` ships its gateway, Firebase
+Cloud Messaging in a `gms` build and none in a `no-gms` build (the `SERVICES`
+define). Your backend receives the token through `PushTokenDataSource` and
+sends pushes with the data keys of
+[`modules/client_notifications/docs/push.md`](../modules/client_notifications/docs/push.md),
+which also lists the `FIREBASE_*` env keys to fill in.
+
 ## Samples in tests
 
 The in-memory samples of every data source live in

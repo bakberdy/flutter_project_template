@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:client_app/src/router/client_app_route_meta.dart';
 import 'package:flutter/widgets.dart';
 
 class BottomNavVisibilityObserver extends AutoRouterObserver {
@@ -25,6 +26,8 @@ class BottomNavVisibilityObserver extends AutoRouterObserver {
   }
 
   void _sync(Route<dynamic>? route) {
-    onVisibilityChanged(route?.data?.meta['showBottomNav'] == true);
+    onVisibilityChanged(
+      route?.data?.meta[ClientAppRouteMeta.showBottomNav] == true,
+    );
   }
 }

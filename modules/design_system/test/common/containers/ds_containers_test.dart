@@ -195,7 +195,7 @@ void main() {
       );
     });
 
-    testWidgets('hovered and pressed swap the fill', (tester) async {
+    testWidgets('pressed swaps the fill; hover does not', (tester) async {
       await pumpAction(
         tester,
         DsCard(title: _title, body: const Text(_body), onTap: () {}),
@@ -213,7 +213,8 @@ void main() {
       await mouse.addPointer(location: Offset.zero);
       await mouse.moveTo(tester.getCenter(find.byType(DsCard)));
       await tester.pump();
-      expect(_surface(tester, DsCard).color, layered(DsState.hover));
+      // Hover keeps the resting fill: touch devices have no hover.
+      expect(_surface(tester, DsCard).color, scheme.surfaceContainerHighest);
 
       final press = await tester.startGesture(
         tester.getCenter(find.byType(DsCard)),

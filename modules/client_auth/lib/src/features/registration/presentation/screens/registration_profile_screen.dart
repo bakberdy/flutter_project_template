@@ -30,7 +30,7 @@ class RegistrationProfileScreen extends StatefulWidget {
 
 class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
   late final TextEditingController _name = TextEditingController(
-    text: context.read<RegistrationBloc>().state.displayName,
+    text: context.read<RegistrationBloc>().state.name.value,
   );
   final _form = GlobalKey<DsFormScopeState>();
 
@@ -47,9 +47,7 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
     switch (state.submitStatus) {
       case SuccessStateStatus():
         // The app closes the flow once the user has loaded.
-        context.read<CoreNavigationBloc>().add(
-          const CoreNavigationEvent.authenticated(),
-        );
+        context.read<NavigationController>().authenticated();
       case ErrorStateStatus(:final failure):
         final bloc = context.read<RegistrationBloc>();
         final languageCode = Localizations.localeOf(context).languageCode;
@@ -69,10 +67,7 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
           case DocumentVersionNotCurrentFailure():
             _showError(context, failure);
             bloc.add(
-              RegistrationEvent.started(
-                languageCode: languageCode,
-                resetConsents: true,
-              ),
+              RegistrationEvent.documentsChanged(languageCode: languageCode),
             );
             context.router.popUntilRoot();
           default:
@@ -99,14 +94,7 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
           previous.submitStatus != current.submitStatus,
       listener: _onSubmitChanged,
       builder: (context, state) {
-        final data = state.data;
-        final submitting = state.submitStatus.isLoading;
-        final nameError = switch (state.submitStatus) {
-          ErrorStateStatus(:final failure) => failure.displayNameMessage(
-            context,
-          ),
-          _ => null,
-        };
+        final submitButton = state.submitButton;
         return RegistrationStepLayout(
           step: 2,
           spacing: DsSpacing.spacing16,
@@ -114,13 +102,13 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
           description: l10n.registrationProfileDescription,
           action: DsButton(
             label: l10n.registrationSubmit,
-            loading: submitting,
-            onPressed: data == null ? null : _submit,
+            loading: submitButton.isLoading,
+            onPressed: submitButton.isEnabled ? _submit : null,
           ),
           children: [
             DsFormScope(
               key: _form,
-              onSubmit: data == null || submitting ? null : _submit,
+              onSubmit: submitButton.isEnabled ? _submit : null,
               child: DsTextField(
                 label: l10n.registrationNameLabel,
                 controller: _name,
@@ -129,9 +117,10 @@ class _RegistrationProfileScreenState extends State<RegistrationProfileScreen> {
                   DisplayNameRule.minLength,
                   DisplayNameRule.maxLength,
                 ),
-                errorText: nameError,
+                errorText: state.name.failure?.displayNameMessage(context),
                 maxLength: DisplayNameRule.maxLength,
                 showCounter: true,
+                keyboardType: TextInputType.name,
                 textCapitalization: TextCapitalization.words,
                 autocorrect: false,
                 autofillHints: const [AutofillHints.name],

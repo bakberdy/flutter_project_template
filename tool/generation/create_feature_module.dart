@@ -65,7 +65,7 @@ Future<void> main(List<String> arguments) async {
     featureName: featureName,
   );
   _addWorkspaceEntry(repositoryRoot, moduleName);
-  _addArchitectureEntry(repositoryRoot, moduleName);
+  _addArchitectureEntry(repositoryRoot, moduleName, featureName);
 
   stdout
     ..writeln('Repository: ${repositoryRoot.path}')
@@ -515,9 +515,14 @@ String _sortImports(String source) {
   ].join('\n');
 }
 
-/// Registers the module in `architecture.yaml`: in the `features` group and as
-/// a module that may use `core`, `ui`, `shared` and `brand`.
-void _addArchitectureEntry(Directory repositoryRoot, String moduleName) {
+/// Registers the module in `architecture.yaml`: in the `features` group, as
+/// a module that may use `core`, `ui`, `shared` and `brand`, and with its
+/// first feature in its `features` map.
+void _addArchitectureEntry(
+  Directory repositoryRoot,
+  String moduleName,
+  String featureName,
+) {
   final file = File.fromUri(repositoryRoot.uri.resolve('architecture.yaml'));
   if (!file.existsSync()) {
     stderr.writeln(
@@ -545,6 +550,8 @@ void _addArchitectureEntry(Directory repositoryRoot, String moduleName) {
         - ui
         - shared
         - brand
+    features:
+      $featureName: []
 ''';
   source = source.replaceRange(rules + 1, rules + 1, '$entry\n');
   source = source.replaceRange(

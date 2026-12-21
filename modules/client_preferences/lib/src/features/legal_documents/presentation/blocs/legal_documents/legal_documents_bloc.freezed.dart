@@ -69,7 +69,7 @@ class _$LegalDocumentsEventCopyWithImpl<$Res>
 /// Create a copy of LegalDocumentsEvent
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? languageCode = null,}) {
-  return _then(LegalDocumentsEvent.started(
+  return _then(_self.copyWith(
 languageCode: null == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
 as String,
   ));
@@ -148,11 +148,78 @@ as String,
 }
 
 /// @nodoc
+
+
+class _Retried implements LegalDocumentsEvent {
+  const _Retried({required this.languageCode});
+  
+
+@override final  String languageCode;
+
+/// Create a copy of LegalDocumentsEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$RetriedCopyWith<_Retried> get copyWith => __$RetriedCopyWithImpl<_Retried>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Retried&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,languageCode);
+}
+
+@override
+String toString() {
+    return 'LegalDocumentsEvent.retried(languageCode: $languageCode)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$RetriedCopyWith<$Res> implements $LegalDocumentsEventCopyWith<$Res> {
+  factory _$RetriedCopyWith(_Retried value, $Res Function(_Retried) _then) = __$RetriedCopyWithImpl;
+@override @useResult
+$Res call({
+ String languageCode
+});
+
+
+
+
+}
+/// @nodoc
+class __$RetriedCopyWithImpl<$Res>
+    implements _$RetriedCopyWith<$Res> {
+  __$RetriedCopyWithImpl(this._self, this._then);
+
+  final _Retried _self;
+  final $Res Function(_Retried) _then;
+
+/// Create a copy of LegalDocumentsEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? languageCode = null,}) {
+  return _then(_Retried(
+languageCode: null == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$LegalDocumentsState {
 
- StateStatus get status;/// The last failed load. Kept while a retry runs, so the error view stays
-/// on screen with Retry loading; cleared by a successful load.
- Failure? get failure;/// The documents shown; null until loaded.
+ StateStatus get status;/// Retry. While it loads the error stays on screen.
+ ButtonStatus get retryButton;/// The documents shown; null until loaded.
  LegalDocumentsList? get list;
 /// Create a copy of LegalDocumentsState
 /// with the given fields replaced by the non-null parameter values.
@@ -165,20 +232,20 @@ $LegalDocumentsStateCopyWith<LegalDocumentsState> get copyWith => _$LegalDocumen
 @override
 bool operator ==(Object other) {
   final _this = this as LegalDocumentsState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LegalDocumentsState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.failure, _this.failure) || other.failure == _this.failure)&&(identical(other.list, _this.list) || other.list == _this.list));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LegalDocumentsState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&(identical(other.list, _this.list) || other.list == _this.list));
 }
 
 
 @override
 int get hashCode {
   final _this = this as LegalDocumentsState;
-  return Object.hash(runtimeType,_this.status,_this.failure,_this.list);
+  return Object.hash(runtimeType,_this.status,_this.retryButton,_this.list);
 }
 
 @override
 String toString() {
   final _this = this as LegalDocumentsState;
-  return 'LegalDocumentsState(status: ${_this.status}, failure: ${_this.failure}, list: ${_this.list})';
+  return 'LegalDocumentsState(status: ${_this.status}, retryButton: ${_this.retryButton}, list: ${_this.list})';
 }
 
 
@@ -189,7 +256,7 @@ abstract mixin class $LegalDocumentsStateCopyWith<$Res>  {
   factory $LegalDocumentsStateCopyWith(LegalDocumentsState value, $Res Function(LegalDocumentsState) _then) = _$LegalDocumentsStateCopyWithImpl;
 @useResult
 $Res call({
- StateStatus status, Failure? failure, LegalDocumentsList? list
+ StateStatus status, ButtonStatus retryButton, LegalDocumentsList? list
 });
 
 
@@ -206,11 +273,11 @@ class _$LegalDocumentsStateCopyWithImpl<$Res>
 
 /// Create a copy of LegalDocumentsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? failure = freezed,Object? list = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? retryButton = null,Object? list = freezed,}) {
   return _then(LegalDocumentsState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as StateStatus,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as Failure?,list: freezed == list ? _self.list : list // ignore: cast_nullable_to_non_nullable
+as StateStatus,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,list: freezed == list ? _self.list : list // ignore: cast_nullable_to_non_nullable
 as LegalDocumentsList?,
   ));
 }
@@ -232,13 +299,12 @@ $StateStatusCopyWith<$Res> get status {
 
 
 class _LegalDocumentsState implements LegalDocumentsState {
-  const _LegalDocumentsState({this.status = const StateStatus.initial(), this.failure, this.list});
+  const _LegalDocumentsState({this.status = const StateStatus.initial(), this.retryButton = ButtonStatus.enabled, this.list});
   
 
 @override@JsonKey() final  StateStatus status;
-/// The last failed load. Kept while a retry runs, so the error view stays
-/// on screen with Retry loading; cleared by a successful load.
-@override final  Failure? failure;
+/// Retry. While it loads the error stays on screen.
+@override@JsonKey() final  ButtonStatus retryButton;
 /// The documents shown; null until loaded.
 @override final  LegalDocumentsList? list;
 
@@ -252,18 +318,18 @@ _$LegalDocumentsStateCopyWith<_LegalDocumentsState> get copyWith => __$LegalDocu
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LegalDocumentsState&&(identical(other.status, status) || other.status == status)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.list, list) || other.list == list));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LegalDocumentsState&&(identical(other.status, status) || other.status == status)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&(identical(other.list, list) || other.list == list));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,failure,list);
+    return Object.hash(runtimeType,status,retryButton,list);
 }
 
 @override
 String toString() {
-    return 'LegalDocumentsState(status: $status, failure: $failure, list: $list)';
+    return 'LegalDocumentsState(status: $status, retryButton: $retryButton, list: $list)';
 }
 
 
@@ -274,7 +340,7 @@ abstract mixin class _$LegalDocumentsStateCopyWith<$Res> implements $LegalDocume
   factory _$LegalDocumentsStateCopyWith(_LegalDocumentsState value, $Res Function(_LegalDocumentsState) _then) = __$LegalDocumentsStateCopyWithImpl;
 @override @useResult
 $Res call({
- StateStatus status, Failure? failure, LegalDocumentsList? list
+ StateStatus status, ButtonStatus retryButton, LegalDocumentsList? list
 });
 
 
@@ -291,11 +357,11 @@ class __$LegalDocumentsStateCopyWithImpl<$Res>
 
 /// Create a copy of LegalDocumentsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? failure = freezed,Object? list = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? retryButton = null,Object? list = freezed,}) {
   return _then(_LegalDocumentsState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as StateStatus,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as Failure?,list: freezed == list ? _self.list : list // ignore: cast_nullable_to_non_nullable
+as StateStatus,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,list: freezed == list ? _self.list : list // ignore: cast_nullable_to_non_nullable
 as LegalDocumentsList?,
   ));
 }

@@ -39,7 +39,7 @@ class AppOverlays extends StatelessWidget {
     environment: Env.flavor,
     child: MandatoryUpdateOverlay(
       child: MaintenanceOverlay(
-        child: BlocBuilder<UserBloc, UserState>(
+        child: BlocBuilder<CurrentUserBloc, CurrentUserState>(
           buildWhen: (previous, next) => previous.user?.id != next.user?.id,
           builder: (context, userState) => PushHost(
             signedIn: userState.user != null,

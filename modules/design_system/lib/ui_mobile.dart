@@ -2,6 +2,7 @@
 
 library;
 
+export 'src/mobile/navigation/ds_navigation_rail.dart';
 export 'src/mobile/navigation/ds_pagination.dart';
 export 'src/mobile/overlays/ds_bottom_sheet.dart';
 export 'src/mobile/overlays/ds_permission_dialog.dart';

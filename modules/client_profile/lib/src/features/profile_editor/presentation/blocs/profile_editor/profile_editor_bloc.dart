@@ -1,7 +1,9 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_profile/src/features/profile_editor/domain/entities/editable_profile.dart';
+import 'package:client_profile/src/features/profile_editor/domain/failures/display_name_failure.dart';
 import 'package:client_profile/src/features/profile_editor/domain/usecases/load_profile_editor_use_case.dart';
 import 'package:client_profile/src/features/profile_editor/domain/usecases/save_profile_use_case.dart';
+import 'package:client_profile/src/features/profile_editor/domain/usecases/update_profile_draft_use_case.dart';
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -15,9 +17,18 @@ part 'profile_editor_state.dart';
 /// saving each call one use case.
 @injectable
 class ProfileEditorBloc extends Bloc<ProfileEditorEvent, ProfileEditorState> {
-  ProfileEditorBloc(this._load, this._save)
+  ProfileEditorBloc(this._load, this._save, this._updateDraft)
     : super(const ProfileEditorState()) {
-    on<_Started>(_onStarted, transformer: droppable());
+    on<_Started>(
+      (event, emit) =>
+          _onLoad(emit, state.copyWith(status: const StateStatus.loading())),
+      transformer: droppable(),
+    );
+    on<_Retried>(
+      (event, emit) =>
+          _onLoad(emit, state.copyWith(retryButton: ButtonStatus.loading)),
+      transformer: droppable(),
+    );
     on<_NameChanged>(_onNameChanged);
     // A second tap while the request runs is dropped.
     on<_Saved>(_onSaved, transformer: droppable());
@@ -25,37 +36,44 @@ class ProfileEditorBloc extends Bloc<ProfileEditorEvent, ProfileEditorState> {
 
   final LoadProfileEditorUseCase _load;
   final SaveProfileUseCase _save;
+  final UpdateProfileDraftUseCase _updateDraft;
 
   /// A change after a failed save clears the failure.
   void _onNameChanged(_NameChanged event, Emitter<ProfileEditorState> emit) {
+    final saved = state.saved;
     final draft = state.draft;
-    if (draft == null || state.saveStatus.isLoading) return;
+    if (saved == null || draft == null || state.saveButton.isLoading) return;
+    final updated = _updateDraft(saved: saved, draft: draft, name: event.name);
     emit(
       state.copyWith(
-        draft: draft.copyWith(displayName: event.name),
-        saveStatus: const StateStatus.initial(),
+        draft: updated.value,
+        name: FieldState(value: event.name, isDirty: true),
+        leaveFreely: !updated.dirty,
+        saveButton: ButtonStatus.fromEnabled(enabled: updated.dirty),
+        status: const StateStatus.success(),
       ),
     );
   }
 
-  Future<void> _onStarted(
-    _Started event,
+  Future<void> _onLoad(
     Emitter<ProfileEditorState> emit,
+    ProfileEditorState loading,
   ) async {
-    emit(state.copyWith(loadStatus: const StateStatus.loading()));
+    emit(loading);
     final result = await _load(const NoParams());
     result.fold(
       (failure) => emit(
         state.copyWith(
-          loadStatus: StateStatus.error(failure),
-          loadFailure: failure,
+          status: StateStatus.error(failure),
+          retryButton: ButtonStatus.enabled,
         ),
       ),
       (EditableProfile profile) => emit(
         ProfileEditorState(
-          loadStatus: const StateStatus.success(),
+          status: const StateStatus.success(),
           saved: profile,
           draft: profile,
+          name: FieldState(value: profile.displayName),
         ),
       ),
     );
@@ -63,16 +81,33 @@ class ProfileEditorBloc extends Bloc<ProfileEditorEvent, ProfileEditorState> {
 
   Future<void> _onSaved(_Saved event, Emitter<ProfileEditorState> emit) async {
     final draft = state.draft;
-    if (state.saved == null || draft == null) return;
-    emit(state.copyWith(saveStatus: const StateStatus.loading()));
+    if (draft == null || !state.saveButton.isEnabled) return;
+    emit(state.copyWith(saveButton: ButtonStatus.loading, leaveFreely: true));
     final result = await _save(draft);
     result.fold(
-      (failure) => emit(state.copyWith(saveStatus: StateStatus.error(failure))),
+      (failure) => emit(
+        state.copyWith(
+          status: StateStatus.error(failure),
+          saveButton: ButtonStatus.enabled,
+          leaveFreely: false,
+          // A rejected name shows under its field.
+          name: switch (failure) {
+            DisplayNameFailure() => state.name.copyWith(
+              status: FieldStatus.invalid,
+              failure: failure,
+            ),
+            _ => state.name,
+          },
+        ),
+      ),
       (saved) => emit(
         state.copyWith(
           saved: saved,
           draft: saved,
-          saveStatus: const StateStatus.success(),
+          name: FieldState(value: saved.displayName),
+          leaveFreely: true,
+          saveButton: ButtonStatus.disabled,
+          status: const StateStatus.success(),
         ),
       ),
     );

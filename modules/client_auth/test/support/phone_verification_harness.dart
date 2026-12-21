@@ -1,16 +1,20 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
-import 'package:client_auth/src/features/auth/domain/entities/phone_number.dart';
-import 'package:client_auth/src/features/auth/domain/entities/phone_verification_outcome.dart';
-import 'package:client_auth/src/features/auth/domain/entities/sms_code_request.dart';
-import 'package:client_auth/src/features/auth/domain/entities/verify_sms_code_params.dart';
-import 'package:client_auth/src/features/auth/domain/repositories/phone_verification_repository.dart';
-import 'package:client_auth/src/features/auth/domain/usecases/confirm_account_link_use_case.dart';
-import 'package:client_auth/src/features/auth/domain/usecases/request_phone_verification_code_use_case.dart';
-import 'package:client_auth/src/features/auth/domain/usecases/verify_phone_use_case.dart';
-import 'package:client_auth/src/features/auth/presentation/blocs/phone_verification_code/phone_verification_code_bloc.dart';
-import 'package:client_auth/src/features/auth/presentation/blocs/phone_verification_link/phone_verification_link_bloc.dart';
-import 'package:client_auth/src/features/auth/presentation/blocs/phone_verification_phone/phone_verification_phone_bloc.dart';
+import 'package:client_auth/src/common/domain/entities/phone_number.dart';
+import 'package:client_auth/src/common/domain/entities/phone_verification_outcome.dart';
+import 'package:client_auth/src/common/domain/entities/sms_code_request.dart';
+import 'package:client_auth/src/common/domain/entities/verify_sms_code_params.dart';
+import 'package:client_auth/src/common/domain/repositories/phone_verification_repository.dart';
+import 'package:client_auth/src/common/domain/usecases/watch_countdown_use_case.dart';
+import 'package:client_auth/src/common/presentation/blocs/countdown/countdown_bloc.dart';
+import 'package:client_auth/src/features/account_link/domain/usecases/confirm_account_link_use_case.dart';
+import 'package:client_auth/src/features/account_link/presentation/blocs/phone_verification_link/phone_verification_link_bloc.dart';
+import 'package:client_auth/src/features/phone_verification/domain/usecases/request_phone_verification_code_use_case.dart';
+import 'package:client_auth/src/features/phone_verification/domain/usecases/resend_phone_verification_code_use_case.dart';
+import 'package:client_auth/src/features/phone_verification/domain/usecases/verify_phone_use_case.dart';
+import 'package:client_auth/src/features/phone_verification/presentation/blocs/phone_verification_code/phone_verification_code_bloc.dart';
+import 'package:client_auth/src/features/phone_verification/presentation/blocs/phone_verification_phone/phone_verification_phone_bloc.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +45,9 @@ class PhoneVerificationHarness {
   PhoneVerificationHarness() {
     final requestCode = RequestPhoneVerificationCodeUseCase(repository);
     GetIt.instance
+      ..registerFactoryParam<CountdownBloc, DateTime, void>(
+        (until, _) => CountdownBloc(const WatchCountdownUseCase(), until),
+      )
       ..registerFactory<PhoneVerificationPhoneBloc>(
         () => PhoneVerificationPhoneBloc(requestCode),
       )
@@ -51,7 +58,7 @@ class PhoneVerificationHarness {
       >(
         (phone, request) => PhoneVerificationCodeBloc(
           VerifyPhoneUseCase(repository),
-          requestCode,
+          ResendPhoneVerificationCodeUseCase(requestCode),
           phone,
           request,
         ),
@@ -77,7 +84,8 @@ class PhoneVerificationHarness {
 
   final MockPhoneVerificationRepository repository =
       MockPhoneVerificationRepository();
-  final CoreNavigationBloc navigation = CoreNavigationBloc();
+  final RecordingNavigationController navigation =
+      RecordingNavigationController();
   final List<String> openedPaths = [];
   late final ClientPhoneVerificationGate gate;
   late PhoneVerificationTestRouter router;
@@ -91,7 +99,7 @@ class PhoneVerificationHarness {
   }
 
   Future<void> dispose() async {
-    await navigation.close();
+    await navigation.dispose();
     await GetIt.instance.reset();
   }
 
@@ -103,7 +111,7 @@ class PhoneVerificationHarness {
     router = PhoneVerificationTestRouter();
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      BlocProvider.value(
+      RepositoryProvider<NavigationController>.value(
         value: navigation,
         child: MaterialApp.router(
           routerConfig: router.config(),

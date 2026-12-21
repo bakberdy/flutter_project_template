@@ -5,11 +5,14 @@ plugins:
     path: ./packages/project_lints
     diagnostics:
       avoid_force_unwrap: error
+      bloc_dependencies: error
       class_name_matches_file_name: error
       common_feature_import: error
       cross_feature_import: error
       either_contracts: error
+      feature_layer_file: error
       invalid_module_dependency: error
+      no_cubit: error
       no_try_in_use_cases: error
 
 analyzer:

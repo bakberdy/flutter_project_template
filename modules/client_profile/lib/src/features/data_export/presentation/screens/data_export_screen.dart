@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_profile/src/features/data_export/presentation/blocs/data_export/data_export_bloc.dart';
-import 'package:clock/clock.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
@@ -49,12 +48,8 @@ class DataExportScreen extends StatelessWidget implements AutoRouteWrapper {
           child: state.loadStatus.isSuccess
               ? _ExportBody(state: state)
               : _LoadState(
-                  failure: switch (state.loadStatus) {
-                    ErrorStateStatus(:final failure) => failure,
-                    LoadingStateStatus() => state.loadFailure,
-                    _ => null,
-                  },
-                  retrying: state.loadStatus.isLoading,
+                  status: state.loadStatus,
+                  retryButton: state.retryButton,
                 ),
         ),
       ),
@@ -63,25 +58,26 @@ class DataExportScreen extends StatelessWidget implements AutoRouteWrapper {
 }
 
 class _LoadState extends StatelessWidget {
-  const _LoadState({this.failure, this.retrying = false});
+  const _LoadState({required this.status, required this.retryButton});
 
-  final Failure? failure;
+  /// The load; anything but an error shows the loading state.
+  final StateStatus status;
 
-  /// A retry runs: the failure stays on screen and Retry shows its loading
-  /// state.
-  final bool retrying;
+  /// Retry; while a retry runs the failure stays on screen and Retry loads.
+  final ButtonStatus retryButton;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final failure = this.failure;
-    if (failure == null) {
+    final status = this.status;
+    if (status is! ErrorStateStatus) {
       return DsAnswerPage(
         status: DsAnswerPageStatus.loading,
         title: l10n.dataExportLoadingTitle,
         description: l10n.ownProfileLoadingDescription,
       );
     }
+    final failure = status.failure;
     final offline = failure is NoConnectionFailure;
     return DsAnswerPage(
       status: offline ? DsAnswerPageStatus.offline : DsAnswerPageStatus.error,
@@ -92,9 +88,9 @@ class _LoadState extends StatelessWidget {
       description: failure.messageTextOrDefault(context),
       primaryActionLabel: l10n.sessionsRetry,
       onPrimaryAction: () => context.read<DataExportBloc>().add(
-        const DataExportEvent.started(),
+        const DataExportEvent.retried(),
       ),
-      primaryActionLoading: retrying,
+      primaryActionLoading: retryButton.isLoading,
     );
   }
 }
@@ -128,7 +124,7 @@ class _ExportBody extends StatelessWidget {
         },
       if (export != null &&
           export.status == DataExportStatus.expired &&
-          !export.canRequestAgain(clock.now()))
+          state.requestButton == ButtonStatus.disabled)
         l10n.dataExportNextRequest(when(export.nextRequestAvailableAt)),
     ];
     return ListView(
@@ -169,34 +165,34 @@ class _ExportAction extends StatelessWidget {
     final l10n = context.l10n;
     final bloc = context.read<DataExportBloc>();
     final export = state.export;
-    final request = state.working
-        ? null
-        : () => bloc.add(const DataExportEvent.requested());
+    final request = state.requestButton.isEnabled
+        ? () => bloc.add(const DataExportEvent.requested())
+        : null;
     final action = export == null
         ? DsBottomAction(
             label: l10n.dataExportRequest,
-            loading: state.working,
+            loading: state.requestButton.isLoading,
             onPressed: request,
           )
         : switch (export.status) {
             DataExportStatus.preparing => DsBottomAction(
               label: l10n.dataExportRefresh,
-              loading: state.working,
-              onPressed: state.working
-                  ? null
-                  : () => bloc.add(const DataExportEvent.refreshed()),
+              loading: state.refreshButton.isLoading,
+              onPressed: state.refreshButton.isEnabled
+                  ? () => bloc.add(const DataExportEvent.refreshed())
+                  : null,
             ),
             DataExportStatus.ready => DsBottomAction(
               label: l10n.dataExportDownload,
-              loading: state.working,
-              onPressed: state.working
-                  ? null
-                  : () => bloc.add(const DataExportEvent.downloadRequested()),
+              loading: state.downloadButton.isLoading,
+              onPressed: state.downloadButton.isEnabled
+                  ? () => bloc.add(const DataExportEvent.downloadRequested())
+                  : null,
             ),
             DataExportStatus.expired => DsBottomAction(
               label: l10n.dataExportRequestNew,
-              loading: state.working,
-              onPressed: export.canRequestAgain(clock.now()) ? request : null,
+              loading: state.requestButton.isLoading,
+              onPressed: request,
             ),
           };
     return DsBottomActionBar(primary: action);

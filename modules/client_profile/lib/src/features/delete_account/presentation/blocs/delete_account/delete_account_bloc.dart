@@ -24,7 +24,16 @@ class DeleteAccountBloc extends Bloc<DeleteAccountEvent, DeleteAccountState> {
     this._loadPreview,
     this._request,
   ) : super(const DeleteAccountState()) {
-    on<_Started>(_onStarted, transformer: droppable());
+    on<_Started>(
+      (event, emit) =>
+          _onLoad(emit, state.copyWith(status: const StateStatus.loading())),
+      transformer: droppable(),
+    );
+    on<_Retried>(
+      (event, emit) =>
+          _onLoad(emit, state.copyWith(retryButton: ButtonStatus.loading)),
+      transformer: droppable(),
+    );
     on<_Confirmed>(_onConfirmed, transformer: droppable());
   }
 
@@ -34,24 +43,25 @@ class DeleteAccountBloc extends Bloc<DeleteAccountEvent, DeleteAccountState> {
   final LoadDeletionPreviewUseCase _loadPreview;
   final SubmitAccountDeletionUseCase _request;
 
-  Future<void> _onStarted(
-    _Started event,
+  Future<void> _onLoad(
     Emitter<DeleteAccountState> emit,
+    DeleteAccountState loading,
   ) async {
-    emit(state.copyWith(previewStatus: const StateStatus.loading()));
+    emit(loading);
     final result = await _loadPreview(const NoParams());
     result.fold(
       (failure) => emit(
         state.copyWith(
-          previewStatus: StateStatus.error(failure),
-          previewFailure: failure,
+          status: StateStatus.error(failure),
+          retryButton: ButtonStatus.enabled,
         ),
       ),
       (DeletionPreview preview) => emit(
         state.copyWith(
-          previewStatus: const StateStatus.success(),
+          status: const StateStatus.success(),
           preview: preview,
-          previewFailure: null,
+          retryButton: ButtonStatus.enabled,
+          deleteButton: ButtonStatus.enabled,
         ),
       ),
     );
@@ -61,16 +71,28 @@ class DeleteAccountBloc extends Bloc<DeleteAccountEvent, DeleteAccountState> {
     _Confirmed event,
     Emitter<DeleteAccountState> emit,
   ) async {
-    if (state.preview == null || state.requested != null) return;
-    emit(state.copyWith(requestStatus: const StateStatus.loading()));
+    if (!state.deleteButton.isEnabled) return;
+    emit(
+      state.copyWith(
+        deleteButton: ButtonStatus.loading,
+        cancelButton: ButtonStatus.disabled,
+      ),
+    );
     final result = await _request(reason);
     result.fold(
-      (failure) =>
-          emit(state.copyWith(requestStatus: StateStatus.error(failure))),
+      (failure) => emit(
+        state.copyWith(
+          status: StateStatus.error(failure),
+          deleteButton: ButtonStatus.enabled,
+          cancelButton: ButtonStatus.enabled,
+        ),
+      ),
       (DeletionRequested requested) => emit(
         state.copyWith(
-          requestStatus: const StateStatus.success(),
+          status: const StateStatus.success(),
           requested: requested,
+          deleteButton: ButtonStatus.disabled,
+          cancelButton: ButtonStatus.enabled,
         ),
       ),
     );

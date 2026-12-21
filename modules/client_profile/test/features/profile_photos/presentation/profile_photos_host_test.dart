@@ -1,21 +1,32 @@
 import 'dart:async';
 
+import 'package:auto_route/auto_route.dart';
+import 'package:client_profile/client_profile.dart'
+    show clientProfileOverlayRoutes;
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
 import 'package:client_profile/src/common/presentation/models/own_profile_photos.dart';
+import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
+import 'package:client_profile/src/features/profile_photos/domain/usecases/open_app_settings_use_case.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
+import 'package:client_profile/src/features/profile_photos/presentation/screens/photo_access_denied_screen.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/widgets/profile_photos_host.dart';
+import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
 import 'package:design_system/design_system.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
+import '../../../../../design_system/test/support/accessibility_guidelines.dart';
 import '../../../../../design_system/test/support/package_assets.dart';
 
 class _MockBloc extends Mock implements ProfilePhotosBloc {}
+
+class _MockSettings extends Mock implements OpenAppSettingsUseCase {}
 
 void main() {
   usePackageAssets();
@@ -24,9 +35,11 @@ void main() {
   late StreamController<ProfilePhotosState> states;
   late OwnProfilePhotos? photos;
   late bool shown;
+  late _MockSettings settings;
 
   setUpAll(() {
-    registerFallbackValue(const ProfilePhotosEvent.settingsRequested());
+    registerFallbackValue(const ProfilePhotosEvent.removeRequested());
+    registerFallbackValue(const NoParams());
   });
 
   setUp(() {
@@ -34,33 +47,37 @@ void main() {
     states = StreamController<ProfilePhotosState>.broadcast();
     photos = null;
     shown = true;
+    settings = _MockSettings();
+    when(() => settings(any())).thenAnswer((_) async => const Right(unit));
     when(() => bloc.state).thenReturn(const ProfilePhotosState());
     when(() => bloc.stream).thenAnswer((_) => states.stream);
     when(() => bloc.add(any())).thenReturn(null);
     when(bloc.close).thenAnswer((_) async {});
+    GetIt.instance
+      ..registerFactory<ProfilePhotosBloc>(() => bloc)
+      ..registerSingleton<OpenAppSettingsUseCase>(settings);
   });
 
-  tearDown(() => states.close());
+  tearDown(() async {
+    await GetIt.instance.reset();
+    await states.close();
+  });
 
-  Future<void> pump(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(600, 1600);
+  Future<void> pump(
+    WidgetTester tester, {
+    Size size = const Size(600, 1600),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        theme: DsTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          ClientProfileLocalizations.delegate,
-          DesignSystemLocalizations.delegate,
-          SharedLocalizations.delegate,
-        ],
-        supportedLocales: ClientProfileLocalizations.supportedLocales,
-        home: Scaffold(
-          body: BlocProvider<ProfilePhotosBloc>.value(
-            value: bloc,
-            child: ProfilePhotosHost(
+    final router = RootStackRouter.build(
+      routes: [
+        NamedRouteDef(
+          name: 'PhotosHostRoute',
+          path: '/',
+          initial: true,
+          builder: (context, data) => Scaffold(
+            body: ProfilePhotosHost(
               hasPhoto: () => shown,
               builder: (context, value) {
                 photos = value;
@@ -76,6 +93,22 @@ void main() {
             ),
           ),
         ),
+        ...clientProfileOverlayRoutes,
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router.config(),
+        locale: const Locale('en'),
+        theme: DsTheme.light(),
+        localizationsDelegates: const [
+          ...GlobalMaterialLocalizations.delegates,
+          ClientProfileLocalizations.delegate,
+          DesignSystemLocalizations.delegate,
+          SharedLocalizations.delegate,
+        ],
+        supportedLocales: ClientProfileLocalizations.supportedLocales,
       ),
     );
     await tester.pump();
@@ -158,20 +191,23 @@ void main() {
     await emit(
       tester,
       const ProfilePhotosState(
-        uploading: true,
+        changeButton: ButtonStatus.loading,
         progress: 0.4,
         hidden: true,
       ),
     );
 
-    expect(photos?.uploading, isTrue);
+    expect(photos?.changeButton, ButtonStatus.loading);
     expect(photos?.uploadProgress, 0.4);
     expect(photos?.hideAvatar, isTrue);
   });
 
   testWidgets('no tap while an upload runs', (tester) async {
     when(() => bloc.state).thenReturn(
-      const ProfilePhotosState(uploading: true, progress: 0.1),
+      const ProfilePhotosState(
+        changeButton: ButtonStatus.loading,
+        progress: 0.1,
+      ),
     );
     await pump(tester);
 
@@ -244,12 +280,49 @@ void main() {
       ),
     );
 
+    await tester.pumpAndSettle();
+    expect(find.byType(PhotoAccessDeniedScreen), findsOneWidget);
     expect(find.text('Allow access'), findsWidgets);
     await tester.tap(find.text('Open settings'));
     await tester.pump();
-    expect(
-      lastEvent(),
-      const ProfilePhotosEvent.settingsRequested(),
-    );
+    verify(() => settings(any())).called(1);
+
+    await tester.tap(find.text('Dismiss'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PhotoAccessDeniedScreen), findsNothing);
+  });
+
+  group('PhotoAccessDeniedScreen accessibility', () {
+    Future<void> showDenied(WidgetTester tester) async {
+      await emit(
+        tester,
+        const ProfilePhotosState(
+          outcome: PhotoOutcome.accessDenied(),
+          outcomeSerial: 1,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PhotoAccessDeniedScreen), findsOneWidget);
+    }
+
+    testWidgets('meets the tap-target, label and contrast guidelines', (
+      tester,
+    ) async {
+      await pump(tester);
+      await showDenied(tester);
+
+      await expectAccessibilityGuidelines(tester);
+    });
+
+    testWidgets('reflows without clipping at 200 % text on a phone width', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(tester, size: const Size(360, 800));
+      await showDenied(tester);
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }

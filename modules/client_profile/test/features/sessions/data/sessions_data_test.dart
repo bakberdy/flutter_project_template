@@ -1,5 +1,5 @@
-import 'package:client_profile/src/common/data/models/session_record.dart';
 import 'package:client_profile/src/features/sessions/data/datasources/sessions_remote_data_source.dart';
+import 'package:client_profile/src/features/sessions/data/models/device_session_model/device_session_model.dart';
 import 'package:client_profile/src/features/sessions/data/repositories/sessions_repository_impl.dart';
 import 'package:client_profile/src/features/sessions/domain/entities/device_session.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,12 +7,12 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockRemote extends Mock implements SessionsRemoteDataSource {}
 
-SessionRecord _record(
+DeviceSessionModel _record(
   String id,
-  SessionPlatform platform,
+  DevicePlatform platform,
   DateTime at, {
   bool current = false,
-}) => SessionRecord(
+}) => DeviceSessionModel(
   id: id,
   platform: platform,
   deviceLabel: current ? 'iPhone 17' : null,
@@ -33,10 +33,10 @@ void main() {
   test('list maps the sessions and puts the most recent first', () async {
     when(() => remote.list()).thenAnswer(
       (_) async => [
-        _record('a', SessionPlatform.other, DateTime.utc(2026, 11, 20, 9)),
+        _record('a', DevicePlatform.other, DateTime.utc(2026, 11, 20, 9)),
         _record(
           'b',
-          SessionPlatform.ios,
+          DevicePlatform.ios,
           DateTime.utc(2026, 11, 29, 10),
           current: true,
         ),

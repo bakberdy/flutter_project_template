@@ -2,13 +2,19 @@ part of 'registration_bloc.dart';
 
 @freezed
 sealed class RegistrationEvent with _$RegistrationEvent {
-  /// Load the consents in [languageCode]; also the retry and
-  /// the reload. [resetConsents] unticks every consent (new document
-  /// versions).
-  const factory RegistrationEvent.started({
+  /// Load the consents in [languageCode]: the flow opened or the interface
+  /// language changed. A newer load wins over one still running.
+  const factory RegistrationEvent.started({required String languageCode}) =
+      _Started;
+
+  /// Retry on the load error.
+  const factory RegistrationEvent.retried({required String languageCode}) =
+      _Retried;
+
+  /// New document versions: load them and untick every consent.
+  const factory RegistrationEvent.documentsChanged({
     required String languageCode,
-    @Default(false) bool resetConsents,
-  }) = _Started;
+  }) = _DocumentsChanged;
 
   /// The consent [id] was ticked or unticked.
   const factory RegistrationEvent.consentChanged({

@@ -376,6 +376,18 @@ abstract final class DsSize {
   /// screen width; system tab bars stop growing too.
   static const double bottomNavigationMaxTextScale = 1.3;
 
+  /// Width of the navigation rail: a navigation item's 80 slot with 8 on
+  /// each side.
+  static const double navigationRailWidth = 96;
+
+  /// Largest text scale of the navigation rail, whose items keep the 80
+  /// slot of the bottom navigation.
+  static const double navigationRailMaxTextScale = 1.3;
+
+  /// Readable width of a form or a single column of content on a wide
+  /// window (`DsContentWidth.form`).
+  static const double contentFormMaxWidth = 480;
+
   /// Width of product rows and blocks; used only when the parent gives no
   /// width.
   static const double productListWidth = 408;

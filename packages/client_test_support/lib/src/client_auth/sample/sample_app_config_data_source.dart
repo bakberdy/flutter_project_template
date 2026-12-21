@@ -1,8 +1,11 @@
 // The contracts this sample implements live in the module's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_auth/src/features/app_update/data/datasources/app_config_remote_data_source.dart';
-import 'package:client_auth/src/features/app_update/data/models/app_config_model.dart';
+import 'package:client_auth/src/common/data/datasources/app_config_remote_data_source.dart';
+import 'package:client_auth/src/common/data/models/app_config_model/app_config_model.dart';
+import 'package:client_auth/src/common/data/models/app_version_gate_model/app_version_gate_model.dart';
+import 'package:client_auth/src/common/data/models/maintenance_window_model/maintenance_window_model.dart';
+import 'package:client_auth/src/common/domain/entities/app_version_gate.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:clock/clock.dart';
 
@@ -60,27 +63,27 @@ class SampleAppConfigDataSource implements AppConfigRemoteDataSource {
     return switch (state) {
       SampleAppState.normal => const AppConfigModel(),
       SampleAppState.optionalUpdate => const AppConfigModel(
-        versionGate: VersionGateModel(
-          update: UpdatePolicy.optional,
+        versionGate: AppVersionGateModel(
+          kind: AppUpdateKind.optional,
           latestVersion: '99.0.0',
           storeUrl: _storeUrl,
         ),
       ),
       SampleAppState.requiredUpdate => const AppConfigModel(
-        versionGate: VersionGateModel(
-          update: UpdatePolicy.required,
+        versionGate: AppVersionGateModel(
+          kind: AppUpdateKind.mandatory,
           latestVersion: '99.0.0',
           storeUrl: _storeUrl,
         ),
       ),
       SampleAppState.maintenanceSoon => AppConfigModel(
-        maintenance: MaintenanceModel(
+        maintenance: MaintenanceWindowModel(
           startsAt: now.add(const Duration(hours: 1)),
           endsAt: now.add(const Duration(hours: 3)),
         ),
       ),
       SampleAppState.maintenanceNow => AppConfigModel(
-        maintenance: MaintenanceModel(
+        maintenance: MaintenanceWindowModel(
           startsAt: now.subtract(const Duration(minutes: 5)),
           endsAt: now.add(const Duration(hours: 1)),
         ),

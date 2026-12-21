@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
+import '../../../../../design_system/test/support/accessibility_guidelines.dart';
 import '../../../../../design_system/test/support/package_assets.dart';
 import '../support/deletion_fixtures.dart';
 
@@ -46,9 +47,10 @@ void main() {
     WidgetTester tester,
     DeleteAccountState state, {
     String locale = 'en',
+    Size size = const Size(600, 1800),
   }) async {
     when(() => bloc.state).thenReturn(state);
-    tester.view.physicalSize = const Size(600, 1800);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -75,7 +77,8 @@ void main() {
   }
 
   const loaded = DeleteAccountState(
-    previewStatus: StateStatus.success(),
+    status: StateStatus.success(),
+    deleteButton: ButtonStatus.enabled,
     preview: preview,
   );
 
@@ -120,7 +123,13 @@ void main() {
   ) async {
     await pump(tester, loaded);
 
-    final done = loaded.copyWith(requested: requested);
+    final requesting = loaded.copyWith(deleteButton: ButtonStatus.loading);
+    states.add(requesting);
+    await tester.pump();
+    final done = loaded.copyWith(
+      requested: requested,
+      deleteButton: ButtonStatus.disabled,
+    );
     when(() => bloc.state).thenReturn(done);
     states.add(done);
     await tester.pump();
@@ -133,8 +142,10 @@ void main() {
   testWidgets('a failed request says why and the screen stays', (tester) async {
     await pump(tester, loaded);
 
+    states.add(loaded.copyWith(deleteButton: ButtonStatus.loading));
+    await tester.pump();
     final failed = loaded.copyWith(
-      requestStatus: const StateStatus.error(NoConnectionFailure(source: 't')),
+      status: const StateStatus.error(NoConnectionFailure(source: 't')),
     );
     when(() => bloc.state).thenReturn(failed);
     states.add(failed);
@@ -149,7 +160,7 @@ void main() {
     await pump(
       tester,
       const DeleteAccountState(
-        previewStatus: StateStatus.error(NoConnectionFailure(source: 't')),
+        status: StateStatus.error(NoConnectionFailure(source: 't')),
       ),
     );
 
@@ -158,7 +169,7 @@ void main() {
 
     expect(
       verify(() => bloc.add(captureAny())).captured.single,
-      const DeleteAccountEvent.started(),
+      const DeleteAccountEvent.retried(),
     );
   });
 
@@ -168,8 +179,8 @@ void main() {
     await pump(
       tester,
       const DeleteAccountState(
-        previewStatus: StateStatus.loading(),
-        previewFailure: NoConnectionFailure(source: 't'),
+        status: StateStatus.error(NoConnectionFailure(source: 't')),
+        retryButton: ButtonStatus.loading,
       ),
     );
 
@@ -186,5 +197,25 @@ void main() {
       await pump(tester, loaded, locale: locale);
       expect(find.text(title), findsWidgets);
     }
+  });
+
+  group('accessibility', () {
+    testWidgets('meets the tap-target, label and contrast guidelines', (
+      tester,
+    ) async {
+      await pump(tester, loaded);
+
+      await expectAccessibilityGuidelines(tester);
+    });
+
+    testWidgets('reflows without clipping at 200 % text on a phone width', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(tester, loaded, size: const Size(360, 800));
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }

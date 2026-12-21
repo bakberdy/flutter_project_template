@@ -443,5 +443,21 @@
     "description": "Shown only when the app has a support contact."
   },
   "accountRestrictedContactFailed": "Could not open the contact. Try again later.",
-  "sessionsPlatformOther": "Other device"
+  "sessionsPlatformOther": "Other device",
+  "sessionsDeviceTitle": "{label} · {platform}",
+  "@sessionsDeviceTitle": {
+    "description": "A session row title: the device label, then the platform.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsDetailsSeparator": " · ",
+  "@sessionsDetailsSeparator": {
+    "description": "Between the details of a session row: this device, the app version, the last activity."
+  }
 }

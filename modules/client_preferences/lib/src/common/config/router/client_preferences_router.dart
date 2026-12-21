@@ -1,9 +1,9 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:client_preferences/src/features/app_language/presentation/screens/user_preferences_locale_screen.dart';
+import 'package:client_preferences/src/features/app_theme/presentation/screens/user_preferences_appearance_screen.dart';
 import 'package:client_preferences/src/features/legal_documents/presentation/screens/legal_document_screen.dart';
 import 'package:client_preferences/src/features/legal_documents/presentation/screens/legal_documents_screen.dart';
-import 'package:client_preferences/src/features/user_preferences/presentation/screens/settings_screen.dart';
-import 'package:client_preferences/src/features/user_preferences/presentation/screens/user_preferences_appearance_screen.dart';
-import 'package:client_preferences/src/features/user_preferences/presentation/screens/user_preferences_locale_screen.dart';
+import 'package:client_preferences/src/features/settings/presentation/screens/settings_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared/shared.dart';
 

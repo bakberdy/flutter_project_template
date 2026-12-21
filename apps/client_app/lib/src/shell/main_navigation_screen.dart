@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_app/src/shell/bottom_nav_visibility_observer.dart';
-import 'package:client_app/src/shell/client_main_navigation_bar.dart';
+import 'package:client_app/src/shell/client_main_navigation.dart';
 import 'package:client_app/src/shell/pending_tab_selection.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
@@ -10,9 +10,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// The main shell: the three-item navigation over the tabs, for guests and
-/// users alike. Re-tapping the active tab scrolls its root to the top; a route
-/// without `showBottomNav: true` hides the bar. Signing out lands on Home.
+/// The main shell: the three-item navigation with the tabs, for guests and
+/// users alike: a bottom bar on a phone in portrait, a rail on a tablet or a
+/// phone in landscape. Re-tapping the active tab scrolls its root to the
+/// top; a route without `ClientAppRouteMeta.showBottomNav` hides the bar or
+/// the rail. Signing out lands on Home.
 @RoutePage()
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -41,7 +43,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       ],
       builder: (context, child) {
         final tabsRouter = context.tabsRouter;
-        return BlocListener<UserBloc, UserState>(
+        return BlocListener<CurrentUserBloc, CurrentUserState>(
           listenWhen: (previous, current) =>
               previous.user != null && current.user == null,
           listener: (context, state) {
@@ -50,36 +52,33 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           },
           // The id is the only thing the badges read of the user; they stay
           // mounted, with everything below, when it changes.
-          child: BlocSelector<UserBloc, UserState, String?>(
+          child: BlocSelector<CurrentUserBloc, CurrentUserState, String?>(
             selector: (state) => state.user?.id,
             builder: (context, userId) => NotificationBadgeSync(
               userId: userId,
               child: _PendingTabOnSignIn(
                 tabsRouter: tabsRouter,
-                child: Scaffold(
-                  extendBody: true,
-                  body: MaintenanceBannerHost(
-                    child: AppUpdateBannerHost(child: child),
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: _bottomNavVisible,
+                  builder: (context, visible, body) => _NotificationsBadge(
+                    builder: (context, notificationsBadge) =>
+                        ClientMainNavigation(
+                          navigationVisible: visible,
+                          notificationsBadgeCount: notificationsBadge,
+                          selectedTab:
+                              ClientMainTab.values[tabsRouter.activeIndex],
+                          onTabSelected: (tab) {
+                            if (tab.index == tabsRouter.activeIndex) {
+                              _reselection.reselect();
+                            } else {
+                              tabsRouter.setActiveIndex(tab.index);
+                            }
+                          },
+                          body: body ?? const SizedBox.shrink(),
+                        ),
                   ),
-                  bottomNavigationBar: ValueListenableBuilder<bool>(
-                    valueListenable: _bottomNavVisible,
-                    builder: (context, visible, child) => visible
-                        ? _NotificationsBadge(
-                            builder: (context, notificationsBadge) =>
-                                ClientMainNavigationBar(
-                                  notificationsBadgeCount: notificationsBadge,
-                                  selectedTab: ClientMainTab
-                                      .values[tabsRouter.activeIndex],
-                                  onTabSelected: (tab) {
-                                    if (tab.index == tabsRouter.activeIndex) {
-                                      _reselection.reselect();
-                                    } else {
-                                      tabsRouter.setActiveIndex(tab.index);
-                                    }
-                                  },
-                                ),
-                          )
-                        : const SizedBox.shrink(),
+                  child: MaintenanceBannerHost(
+                    child: AppUpdateBannerHost(child: child),
                   ),
                 ),
               ),
@@ -152,11 +151,12 @@ class _NotificationsBadge extends StatelessWidget {
       return builder(context, null);
     }
     final tracker = sl<NotificationUnreadTracker>();
-    final signedIn = context.select<UserBloc, bool>(
+    final signedIn = context.select<CurrentUserBloc, bool>(
       (bloc) => bloc.state.user != null,
     );
-    return ListenableBuilder(
-      listenable: tracker,
+    return StreamBuilder<int>(
+      stream: tracker.changes,
+      initialData: tracker.count,
       builder: (context, _) =>
           builder(context, signedIn ? tracker.count : null),
     );

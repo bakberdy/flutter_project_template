@@ -2,7 +2,7 @@
 // ignore_for_file: implementation_imports
 
 import 'package:client_notifications/src/features/notification_settings/data/datasources/notification_settings_data_source.dart';
-import 'package:client_notifications/src/features/notification_settings/data/models/notification_setting_model.dart';
+import 'package:client_notifications/src/features/notification_settings/data/models/notification_setting_model/notification_setting_model.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 
 /// The switches of the four kinds in memory, so the app runs without a
@@ -58,7 +58,7 @@ class SampleNotificationSettingsDataSource
   List<NotificationSettingModel> _all() => [
     for (final MapEntry(key: kind, value: enabled) in _enabled.entries)
       NotificationSettingModel(
-        kind: kind,
+        kindKey: kind,
         enabled: enabled,
         canDisable: !_locked.contains(kind),
       ),

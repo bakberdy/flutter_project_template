@@ -23,6 +23,18 @@ class AccountRestriction extends Equatable {
   /// End of a suspension; null for a ban or when not known.
   final DateTime? blockedUntil;
 
+  /// A ban, not a suspension.
+  bool get isBan => status == UserStatus.banned;
+
+  /// The end of a suspension worth showing at [now]: null for a ban, when
+  /// the end is not known, or when it has passed (a date in the past says
+  /// nothing).
+  DateTime? endShownAt(DateTime now) {
+    final until = blockedUntil;
+    if (isBan || until == null || until.isBefore(now)) return null;
+    return until;
+  }
+
   @override
   List<Object?> get props => [status, reason, blockedUntil];
 }

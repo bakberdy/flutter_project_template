@@ -111,23 +111,15 @@ Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
 }
 
 /// How many times the flow told the shell that a sign-in or registration
-/// completed (`CoreNavigationEvent.authenticated`), after which the root
+/// completed (`NavigationController.authenticated`), after which the root
 /// resolver drops the flow.
-int authenticatedCommands(ClientTestRouter shell) => shell
-    .coreNavigation
-    .state
-    .pendingCommands
-    .whereType<AuthenticatedNavigationCommand>()
-    .length;
+int authenticatedCommands(ClientTestRouter shell) =>
+    shell.navigation.sent.whereType<AuthenticatedCommand>().length;
 
 /// How many times the flow asked the shell to read the user again (a
 /// verified phone, a confirmed link).
-int refreshUserCommands(ClientTestRouter shell) => shell
-    .coreNavigation
-    .state
-    .pendingCommands
-    .whereType<RefreshUserNavigationCommand>()
-    .length;
+int refreshUserCommands(ClientTestRouter shell) =>
+    shell.navigation.sent.whereType<RefreshUserCommand>().length;
 
 /// The back (or close) button of the app bar, found by its screen-reader
 /// label in [locale].

@@ -1,6 +1,5 @@
 import 'package:client_profile/src/common/domain/data_export_id_store.dart';
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart';
-import 'package:client_profile/src/features/data_export/data/models/data_export_record.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_profile/src/features/data_export/domain/repositories/data_export_repository.dart';
 import 'package:core/core.dart';
@@ -25,7 +24,7 @@ class DataExportRepositoryImpl implements DataExportRepository {
 
   FutureEither<DataExport?> _read(String id) => _run('current', () async {
     try {
-      return (await _remote.get(id)).toEntity();
+      return await _remote.get(id);
     } on Object catch (error) {
       if (error is Exception) {
         final failure = await error.toFailure(source: '$runtimeType.current');
@@ -44,7 +43,7 @@ class DataExportRepositoryImpl implements DataExportRepository {
   FutureEither<DataExport> request() async {
     final requested = await _run(
       'request',
-      () async => (await _remote.request()).toEntity(),
+      _remote.request,
     );
     return requested.fold(
       (failure) => Future.value(Left(failure)),
@@ -71,16 +70,4 @@ class DataExportRepositoryImpl implements DataExportRepository {
       return Left(InvalidResponseFailure(source: '$runtimeType.$operation'));
     }
   }
-}
-
-extension on DataExportRecord {
-  DataExport toEntity() => DataExport(
-    id: id,
-    status: status,
-    requestedAt: requestedAt,
-    dueOn: dueOn,
-    nextRequestAvailableAt: nextRequestAvailableAt,
-    readyAt: readyAt,
-    linkExpiresAt: linkExpiresAt,
-  );
 }

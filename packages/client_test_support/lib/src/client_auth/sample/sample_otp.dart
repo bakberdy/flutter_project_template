@@ -1,7 +1,7 @@
 // The contracts this sample implements live in the module's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_auth/src/features/auth/data/models/sms_code_challenge.dart';
+import 'package:client_auth/src/common/data/models/sms_code_request_model/sms_code_request_model.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_accounts.dart';
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:clock/clock.dart';
@@ -49,7 +49,7 @@ class SampleOtpDesk {
   final List<String> requestedPhones = [];
 
   /// Sends a code to [phone], or throws the error of the rule it breaks.
-  SmsCodeChallenge request(String phone) {
+  SmsCodeRequestModel request(String phone) {
     if (!SampleOtp.isValidPhone(phone)) {
       throw SampleCalls.backendError(
         statusCode: 422,
@@ -101,7 +101,7 @@ class SampleOtpDesk {
         ? now.subtract(const Duration(seconds: 1))
         : now.add(SampleOtp.lifetime);
     _latest[phone] = _codes[id] = SentCode(phone: phone, expiresAt: expiresAt);
-    return SmsCodeChallenge(
+    return SmsCodeRequestModel(
       otpRequestId: id,
       codeLength: SampleOtp.validCode.length,
       expiresAt: expiresAt,

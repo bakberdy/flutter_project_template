@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:client_auth/src/common/presentation/blocs/legal_document_text_cubit.dart';
+import 'package:client_auth/src/common/presentation/blocs/legal_document_text/legal_document_text_bloc.dart';
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,8 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
 /// A link to a consent document: opens it in a `DsBottomSheet` that shows
-/// [title] while the text of the document loads, and the summary and the full
-/// text in the interface language once it has.
+/// [title] while the text of the document loads, the summary and the full
+/// text in the interface language once it has, and the error when it could
+/// not be loaded.
 class LegalDocumentLink extends StatelessWidget {
   const LegalDocumentLink({
     required this.label,
@@ -46,13 +48,13 @@ Future<void> showLegalDocumentSheet(
     context,
     useRootNavigator: true,
     builder: (_) => BlocProvider(
-      create: (context) {
-        final cubit = context.di<LegalDocumentTextCubit>();
-        unawaited(
-          cubit.load(documentId: documentId, languageCode: languageCode),
-        );
-        return cubit;
-      },
+      create: (context) => context.di<LegalDocumentTextBloc>()
+        ..add(
+          LegalDocumentTextEvent.started(
+            documentId: documentId,
+            languageCode: languageCode,
+          ),
+        ),
       child: _LegalDocumentSheet(title: title),
     ),
   );
@@ -65,19 +67,15 @@ class _LegalDocumentSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      BlocBuilder<LegalDocumentTextCubit, LegalDocumentTextState>(
-        builder: (context, state) {
-          final text = state.text;
-          final loadedTitle = text?.title ?? '';
-          return DsBottomSheet<void>(
-            title: loadedTitle.isEmpty ? title : loadedTitle,
-            content: text == null
-                ? ''
-                : [
-                    text.summary,
-                    text.body,
-                  ].where((part) => part.isNotEmpty).join('\n\n'),
-          );
-        },
+      BlocBuilder<LegalDocumentTextBloc, LegalDocumentTextState>(
+        builder: (context, state) => DsBottomSheet<void>(
+          title: state.text?.titleOr(title) ?? title,
+          content: switch (state.status) {
+            ErrorStateStatus(:final failure) => failure.messageTextOrDefault(
+              context,
+            ),
+            _ => state.text?.content ?? '',
+          },
+        ),
       );
 }

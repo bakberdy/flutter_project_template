@@ -14,15 +14,18 @@ class CrossFeatureImportRule extends AnalysisRule {
       super(
         name: 'cross_feature_import',
         description:
-            'Prevents one feature folder from importing another feature '
-            'folder in the same module.',
+            'Lets a feature import another feature of its module only along '
+            'a declared dependency, through its layer files, from a matching '
+            'layer.',
       );
 
   static const code = LintCode(
     'cross_feature_import',
-    'Feature "{0}" cannot import feature "{1}".',
+    'Feature "{0}" cannot import "{1}": {2}',
     correctionMessage:
-        "Move the shared contract to this module's common folder.",
+        "Declare the dependency under the module's features in "
+        'architecture.yaml and import only its domain/<feature>_domain.dart '
+        'or presentation/<feature>_presentation.dart, from a matching layer.',
     uniqueName: 'ProjectLints.crossFeatureImport',
   );
 
@@ -42,15 +45,15 @@ class CrossFeatureImportRule extends AnalysisRule {
     if (policy == null || !policy.config.rules.importsEnabled) return;
     final module = policy.moduleForPath(sourcePath);
     if (module == null) return;
-    final sourceFeature = policy.featureForPath(module, sourcePath);
-    if (sourceFeature == null) return;
+    final source = policy.featureLocationForPath(module, sourcePath);
+    if (source == null) return;
 
     final visitor = _CrossFeatureImportVisitor(
       rule: this,
       policy: policy,
       module: module,
       sourcePath: sourcePath,
-      sourceFeature: sourceFeature,
+      source: source,
     );
     registry
       ..addImportDirective(this, visitor)
@@ -64,14 +67,14 @@ class _CrossFeatureImportVisitor extends SimpleAstVisitor<void> {
     required this.policy,
     required this.module,
     required this.sourcePath,
-    required this.sourceFeature,
+    required this.source,
   });
 
   final CrossFeatureImportRule rule;
   final ArchitecturePolicy policy;
   final ModuleConfig module;
   final String sourcePath;
-  final String sourceFeature;
+  final FeatureLocation source;
 
   @override
   void visitExportDirective(ExportDirective node) {
@@ -86,12 +89,37 @@ class _CrossFeatureImportVisitor extends SimpleAstVisitor<void> {
   void _check(UriBasedDirective node) {
     final uri = node.uri.stringValue;
     if (uri == null) return;
-    final importedFeature = policy.importedFeature(
+    final target = policy.importedFeatureLocation(
       module: module,
       sourcePath: sourcePath,
       uri: uri,
     );
-    if (importedFeature == null || importedFeature == sourceFeature) return;
-    rule.reportAtNode(node.uri, arguments: [sourceFeature, importedFeature]);
+    if (target == null || target.feature == source.feature) return;
+
+    final reason = _reason(target);
+    if (reason == null) return;
+    rule.reportAtNode(
+      node.uri,
+      arguments: [source.feature, target.path.join('/'), reason],
+    );
+  }
+
+  String? _reason(FeatureLocation target) {
+    final declared = module.features[source.feature] ?? const <String>[];
+    if (!declared.contains(target.feature)) {
+      return '"${target.feature}" is not a declared dependency.';
+    }
+    final layer = source.layer;
+    final allowed = switch (layer) {
+      'domain' => target.isLayerFile('domain'),
+      'presentation' =>
+        target.isLayerFile('domain') || target.isLayerFile('presentation'),
+      _ => false,
+    };
+    if (allowed) return null;
+    if (!target.isLayerFile('domain') && !target.isLayerFile('presentation')) {
+      return 'only the layer files of "${target.feature}" may be imported.';
+    }
+    return 'the ${layer ?? 'feature root'} layer cannot import it.';
   }
 }

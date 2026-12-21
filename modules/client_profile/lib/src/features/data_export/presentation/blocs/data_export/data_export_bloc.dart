@@ -1,7 +1,8 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
+import 'package:client_profile/src/features/data_export/domain/usecases/can_request_data_export_use_case.dart';
+import 'package:client_profile/src/features/data_export/domain/usecases/download_data_export_use_case.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/load_data_export_use_case.dart';
-import 'package:client_profile/src/features/data_export/domain/usecases/open_data_export_use_case.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/request_data_export_use_case.dart';
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,9 +18,20 @@ part 'data_export_state.dart';
 /// calls one use case. One action at a time.
 @injectable
 class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
-  DataExportBloc(this._load, this._request, this._open)
+  DataExportBloc(this._load, this._request, this._download, this._canRequest)
     : super(const DataExportState()) {
-    on<_Started>(_onStarted, transformer: restartable());
+    on<_Started>(
+      (event, emit) => _onLoad(
+        emit,
+        state.copyWith(loadStatus: const StateStatus.loading()),
+      ),
+      transformer: restartable(),
+    );
+    on<_Retried>(
+      (event, emit) =>
+          _onLoad(emit, state.copyWith(retryButton: ButtonStatus.loading)),
+      transformer: droppable(),
+    );
     on<_Refreshed>(_onRefreshed, transformer: droppable());
     on<_Requested>(_onRequested, transformer: droppable());
     on<_DownloadRequested>(_onDownload, transformer: droppable());
@@ -27,23 +39,32 @@ class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
 
   final LoadDataExportUseCase _load;
   final RequestDataExportUseCase _request;
-  final OpenDataExportUseCase _open;
+  final DownloadDataExportUseCase _download;
+  final CanRequestDataExportUseCase _canRequest;
 
-  Future<void> _onStarted(_Started event, Emitter<DataExportState> emit) async {
-    emit(state.copyWith(loadStatus: const StateStatus.loading()));
+  /// [export] on screen; "Request" is enabled once a copy can be requested.
+  DataExportState _shown(DataExport? export) => state.copyWith(
+    export: export,
+    requestButton: ButtonStatus.fromEnabled(enabled: _canRequest(export)),
+  );
+
+  Future<void> _onLoad(
+    Emitter<DataExportState> emit,
+    DataExportState loading,
+  ) async {
+    emit(loading);
     final result = await _load(const NoParams());
     result.fold(
       (failure) => emit(
         state.copyWith(
           loadStatus: StateStatus.error(failure),
-          loadFailure: failure,
+          retryButton: ButtonStatus.enabled,
         ),
       ),
       (export) => emit(
-        state.copyWith(
+        _shown(export).copyWith(
           loadStatus: const StateStatus.success(),
-          export: export,
-          loadFailure: null,
+          retryButton: ButtonStatus.enabled,
         ),
       ),
     );
@@ -53,11 +74,14 @@ class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
     _Refreshed event,
     Emitter<DataExportState> emit,
   ) async {
-    emit(state.copyWith(working: true));
+    emit(state.copyWith(refreshButton: ButtonStatus.loading));
     final result = await _load(const NoParams());
     result.fold(
-      (failure) => emit(_failed(failure)),
-      (export) => emit(state.copyWith(working: false, export: export)),
+      (failure) => emit(
+        _failed(failure).copyWith(refreshButton: ButtonStatus.enabled),
+      ),
+      (export) =>
+          emit(_shown(export).copyWith(refreshButton: ButtonStatus.enabled)),
     );
   }
 
@@ -65,11 +89,13 @@ class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
     _Requested event,
     Emitter<DataExportState> emit,
   ) async {
-    emit(state.copyWith(working: true));
+    emit(state.copyWith(requestButton: ButtonStatus.loading));
     final result = await _request(const NoParams());
     result.fold(
-      (failure) => emit(_failed(failure)),
-      (export) => emit(state.copyWith(working: false, export: export)),
+      (failure) => emit(
+        _failed(failure).copyWith(requestButton: ButtonStatus.enabled),
+      ),
+      (export) => emit(_shown(export)),
     );
   }
 
@@ -78,25 +104,31 @@ class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
     Emitter<DataExportState> emit,
   ) async {
     final export = state.export;
-    if (export == null || export.status != DataExportStatus.ready) return;
-    emit(state.copyWith(working: true));
-    final result = await _open(export.id);
-    final failure = result.fold<Failure?>((failure) => failure, (_) => null);
-    if (failure == null) {
-      emit(state.copyWith(working: false));
-      return;
-    }
-    emit(_failed(failure));
-    // The link may have expired meanwhile: show where the export is now.
-    final code = failure.details?.errorCode;
-    if (code == 'DATA_EXPORT_EXPIRED' || code == 'DATA_EXPORT_NOT_READY') {
-      final again = await _load(const NoParams());
-      again.fold((_) {}, (reloaded) => emit(state.copyWith(export: reloaded)));
-    }
+    if (export == null) return;
+    emit(state.copyWith(downloadButton: ButtonStatus.loading));
+    final result = await _download(export);
+    result.fold(
+      (failure) => emit(
+        _failed(failure).copyWith(downloadButton: ButtonStatus.enabled),
+      ),
+      (download) {
+        final failure = download.failure;
+        final done = _shown(
+          download.export,
+        ).copyWith(downloadButton: ButtonStatus.enabled);
+        emit(
+          failure == null
+              ? done
+              : done.copyWith(
+                  actionFailure: failure,
+                  failureSerial: state.failureSerial + 1,
+                ),
+        );
+      },
+    );
   }
 
   DataExportState _failed(Failure failure) => state.copyWith(
-    working: false,
     actionFailure: failure,
     failureSerial: state.failureSerial + 1,
   );

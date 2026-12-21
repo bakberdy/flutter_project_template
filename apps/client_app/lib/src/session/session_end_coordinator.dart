@@ -9,10 +9,11 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// What the app does when the session ends. It is not a user logout: no logout event is dispatched.
+/// What the app does when the session ends. It is not a user logout: no logout
+/// event is dispatched.
 ///
 /// - [SessionEndReason.expired]: a "Sign in" dialog over the current
-///   screen. The stale user stays in the [UserBloc] while it is open, so
+///   screen. The stale user stays held while it is open, so
 ///   the screen and its form stay mounted. "Sign in" opens `/sign-in` over
 ///   it; signing in closes the flow onto the same screen. "Not now" or a
 ///   flow closed without signing in end in guest mode. The flow counts as
@@ -25,20 +26,29 @@ import 'package:shared/shared.dart';
 ///
 /// Only one dialog or popup is open at a time, and a guest sees none. After
 /// the first report no further one is shown while the stale user is still
-/// there; it is forgotten once the user bloc emits a guest or another user.
+/// there; it is forgotten once the held user becomes a guest or another user.
 class SessionEndCoordinator {
   SessionEndCoordinator({
-    required this.userBloc,
+    required this.watchUser,
+    required this.refreshUser,
+    required this.logOut,
     required this.router,
     required this.context,
     this.restrictionHolder,
     this.forgetIntent,
     this.closePages,
   }) {
-    _userSubscription = userBloc.stream.listen(_onUserState);
+    _userSubscription = watchUser().listen(_onUserState);
   }
 
-  final UserBloc userBloc;
+  /// The held user and its changes.
+  final WatchCurrentUserUseCase watchUser;
+
+  /// Loads the user again.
+  final RefreshCurrentUserUseCase refreshUser;
+
+  /// Signs out on this device.
+  final LogOutUseCase logOut;
 
   /// The root router: it opens `/sign-in` and tells whether a flow is open.
   final StackRouter router;
@@ -60,7 +70,7 @@ class SessionEndCoordinator {
   /// The context of the root navigator, or null before it exists.
   final BuildContext? Function() context;
 
-  StreamSubscription<UserState>? _userSubscription;
+  StreamSubscription<CurrentUserState>? _userSubscription;
   ApiClientFactory? _factory;
   Future<void> Function(SessionEndReason)? _factoryHandler;
 
@@ -108,7 +118,7 @@ class SessionEndCoordinator {
     try {
       await forgetIntent?.call();
     } finally {
-      userBloc.add(const UserEvent.logout());
+      unawaited(logOut(const NoParams()));
     }
   }
 
@@ -119,11 +129,11 @@ class SessionEndCoordinator {
     restrictionHolder?.clear();
     if (_busy || _ended) return;
     final overlayContext = context();
-    final user = userBloc.state.user;
+    final user = watchUser.current.user;
     if (user == null || overlayContext == null || !overlayContext.mounted) {
       // A guest or a session that is still loading has no screen to keep:
       // the user is reloaded as a guest.
-      userBloc.add(const UserEvent.refreshUser());
+      unawaited(refreshUser());
       return;
     }
 
@@ -256,11 +266,11 @@ class SessionEndCoordinator {
   }
 
   Future<void> _closeSignInAfterRefresh() async {
-    UserState? fresh;
+    CurrentUserState? fresh;
     try {
-      fresh = await refreshedUserState(userBloc);
+      fresh = await refreshUser.refreshed();
     } on Object {
-      if (!_disposed) userBloc.add(const UserEvent.refreshUser());
+      if (!_disposed) unawaited(refreshUser());
     } finally {
       _reSigningIn = false;
       _closing = false;
@@ -273,7 +283,7 @@ class SessionEndCoordinator {
   }
 
   /// Closes the flow onto the screen that fits [fresh], the loaded state.
-  void _closeReSignIn(UserState? fresh) {
+  void _closeReSignIn(CurrentUserState? fresh) {
     AuthFlowRoutes.close(router);
     if (fresh == null) return;
     final user = fresh.user;
@@ -288,11 +298,11 @@ class SessionEndCoordinator {
   void _enterGuestMode() {
     // The app went away while a dialog was open: nothing is left to show.
     if (_disposed) return;
-    userBloc.add(const UserEvent.refreshUser());
+    unawaited(refreshUser());
     closePages?.call();
   }
 
-  void _onUserState(UserState state) {
+  void _onUserState(CurrentUserState state) {
     if (!_ended || _busy) return;
     final user = state.user;
     if (user == null || user.id != _staleUserId) _ended = false;

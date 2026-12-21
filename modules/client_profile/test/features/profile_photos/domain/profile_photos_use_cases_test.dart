@@ -1,4 +1,5 @@
 import 'package:client_profile/src/common/domain/own_profile_changes.dart';
+import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
@@ -74,7 +75,7 @@ void main() {
       ),
     ).thenAnswer((_) async => Right(file));
 
-    Future<Either<Failure, PhotoChangeOutcome>> run() => useCase(
+    Future<Either<Failure, PhotoOutcome>> run() => useCase(
       ChangePhotoParams(
         source: source,
         editorTitle: 'Crop',
@@ -87,7 +88,7 @@ void main() {
 
       final result = await run();
 
-      expect(result.toOption().toNullable(), PhotoChangeOutcome.changed);
+      expect(result.toOption().toNullable(), const PhotoOutcome.updated());
       expect(notified, 1);
       verify(
         () => repo.upload(
@@ -116,7 +117,7 @@ void main() {
 
       final result = await run();
 
-      expect(result.toOption().toNullable(), PhotoChangeOutcome.cancelled);
+      expect(result.toOption().toNullable(), const PhotoOutcome.unchanged());
       expect(notified, 0);
       verifyNever(
         () => repo.upload(
@@ -159,7 +160,7 @@ void main() {
       });
     }
 
-    test('denied library access is passed on', () async {
+    test('denied library access is its own outcome', () async {
       when(
         () => selector.select(
           source: any(named: 'source'),
@@ -169,9 +170,12 @@ void main() {
         (_) async => const Left(PhotoAccessDeniedFailure(source: 't')),
       );
 
-      final failure = (await run()).swap().toOption().toNullable();
+      final result = await run();
 
-      expect(failure, isA<PhotoAccessDeniedFailure>());
+      expect(
+        result.toOption().toNullable(),
+        const PhotoOutcome.accessDenied(),
+      );
       verify(() => analytics.track(any())).called(1);
     });
 

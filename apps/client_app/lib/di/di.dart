@@ -30,8 +30,12 @@ const appRemoteDataSources = <Type>[
     ExternalModule(ClientNotificationsPackageModule),
   ],
 )
+/// Builds the dependency injection for the services of this build
+/// (`Env.services`): a `gms` build gets the implementations that need Google
+/// services, a `no-gms` build their stand-ins. A build without the `SERVICES`
+/// define stops here with a message that says what to pass.
 Future<void> configureDependencies() async {
-  await sl.init();
+  await sl.init(environment: Env.services.name);
   ensureRemoteDataSourcesRegistered(
     sl,
     remoteDataSources: appRemoteDataSources,

@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,9 +11,13 @@ LogoutOptions _options({
   VoidCallback? onHere,
   VoidCallback? onEverywhere,
   VoidCallback? onCancel,
-  LogoutScope? signingOut,
+  ButtonStatus thisDeviceButton = ButtonStatus.enabled,
+  ButtonStatus allDevicesButton = ButtonStatus.enabled,
+  ButtonStatus cancelButton = ButtonStatus.enabled,
 }) => LogoutOptions(
-  signingOut: signingOut,
+  thisDeviceButton: thisDeviceButton,
+  allDevicesButton: allDevicesButton,
+  cancelButton: cancelButton,
   thisDeviceLabel: 'Только на этом устройстве',
   thisDeviceDescription: 'На других устройствах вход сохранится',
   onThisDevice: onHere ?? () {},
@@ -70,12 +75,15 @@ void main() {
   testWidgets('signing out: the tapped option loads, the rest is off', (
     tester,
   ) async {
-    for (final scope in LogoutScope.values) {
+    for (final here in [true, false]) {
+      final scope = here ? 'this device' : 'all devices';
       final calls = <String>[];
       await pumpProduct(
         tester,
         _options(
-          signingOut: scope,
+          thisDeviceButton: here ? ButtonStatus.loading : ButtonStatus.disabled,
+          allDevicesButton: here ? ButtonStatus.disabled : ButtonStatus.loading,
+          cancelButton: ButtonStatus.disabled,
           onHere: () => calls.add('here'),
           onEverywhere: () => calls.add('everywhere'),
           onCancel: () => calls.add('cancel'),
@@ -84,9 +92,8 @@ void main() {
       final rows = tester
           .widgetList<DsSettingsRow>(find.byType(DsSettingsRow))
           .toList();
-      final here = scope == LogoutScope.thisDevice;
-      expect(rows.map((row) => row.loading), [here, !here], reason: '$scope');
-      expect(rows.map((row) => row.enabled), [here, !here], reason: '$scope');
+      expect(rows.map((row) => row.loading), [here, !here], reason: scope);
+      expect(rows.map((row) => row.enabled), [here, !here], reason: scope);
       expect(
         tester.widget<DsButton>(find.byType(DsButton)).onPressed,
         isNull,
@@ -94,7 +101,7 @@ void main() {
       await tester.tap(find.text('Только на этом устройстве'));
       await tester.tap(find.text('На всех устройствах'));
       await tester.tap(find.text('Отмена'));
-      expect(calls, isEmpty, reason: '$scope');
+      expect(calls, isEmpty, reason: scope);
     }
   });
 

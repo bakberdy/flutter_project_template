@@ -110,6 +110,38 @@ String toString() {
 /// @nodoc
 
 
+class _Retried implements SessionsEvent {
+  const _Retried();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Retried);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SessionsEvent.retried()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
 class _SessionRevokeRequested implements SessionsEvent {
   const _SessionRevokeRequested(this.sessionId);
   
@@ -242,12 +274,18 @@ String toString() {
 /// @nodoc
 mixin _$SessionsState {
 
- List<DeviceSession> get sessions; StateStatus get listStatus;/// The last failed load. Kept while a retry runs, so the error view stays
-/// on screen with Retry loading; cleared by a successful load.
- Failure? get listFailure;/// The failure of the last revoke, shown once.
- Failure? get transientActionFailure; String? get revokingSessionId; bool get revokingOthers;/// This device's own session was revoked: the user is signed out
-///.
- bool get signedOutThisDevice;
+ SessionList get sessions;/// The list's load. An error keeps its failure while Retry runs.
+ StateStatus get listStatus;/// A list was loaded: later failures leave it on screen.
+ bool get listShown;/// The failure of the last revoke, shown once.
+ Failure? get transientActionFailure;/// This device's own session was revoked: the user is signed out.
+ bool get signedOutThisDevice;/// Retry on the load error.
+ ButtonStatus get retryButton;/// The revoke action of each row, keyed by the session id; all are
+/// disabled while a revoke runs.
+ Map<String, ButtonStatus> get revokeButtons;/// "Sign out all other devices".
+ ButtonStatus get revokeOthersButton;/// The confirm button of the confirmation sheet.
+ ButtonStatus get confirmButton;/// The cancel button of the confirmation sheet: disabled while the
+/// confirmed action runs.
+ ButtonStatus get cancelButton;
 /// Create a copy of SessionsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -259,20 +297,20 @@ $SessionsStateCopyWith<SessionsState> get copyWith => _$SessionsStateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as SessionsState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionsState&&const DeepCollectionEquality().equals(other.sessions, _this.sessions)&&(identical(other.listStatus, _this.listStatus) || other.listStatus == _this.listStatus)&&(identical(other.listFailure, _this.listFailure) || other.listFailure == _this.listFailure)&&(identical(other.transientActionFailure, _this.transientActionFailure) || other.transientActionFailure == _this.transientActionFailure)&&(identical(other.revokingSessionId, _this.revokingSessionId) || other.revokingSessionId == _this.revokingSessionId)&&(identical(other.revokingOthers, _this.revokingOthers) || other.revokingOthers == _this.revokingOthers)&&(identical(other.signedOutThisDevice, _this.signedOutThisDevice) || other.signedOutThisDevice == _this.signedOutThisDevice));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionsState&&(identical(other.sessions, _this.sessions) || other.sessions == _this.sessions)&&(identical(other.listStatus, _this.listStatus) || other.listStatus == _this.listStatus)&&(identical(other.listShown, _this.listShown) || other.listShown == _this.listShown)&&(identical(other.transientActionFailure, _this.transientActionFailure) || other.transientActionFailure == _this.transientActionFailure)&&(identical(other.signedOutThisDevice, _this.signedOutThisDevice) || other.signedOutThisDevice == _this.signedOutThisDevice)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&const DeepCollectionEquality().equals(other.revokeButtons, _this.revokeButtons)&&(identical(other.revokeOthersButton, _this.revokeOthersButton) || other.revokeOthersButton == _this.revokeOthersButton)&&(identical(other.confirmButton, _this.confirmButton) || other.confirmButton == _this.confirmButton)&&(identical(other.cancelButton, _this.cancelButton) || other.cancelButton == _this.cancelButton));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SessionsState;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.sessions),_this.listStatus,_this.listFailure,_this.transientActionFailure,_this.revokingSessionId,_this.revokingOthers,_this.signedOutThisDevice);
+  return Object.hash(runtimeType,_this.sessions,_this.listStatus,_this.listShown,_this.transientActionFailure,_this.signedOutThisDevice,_this.retryButton,const DeepCollectionEquality().hash(_this.revokeButtons),_this.revokeOthersButton,_this.confirmButton,_this.cancelButton);
 }
 
 @override
 String toString() {
   final _this = this as SessionsState;
-  return 'SessionsState(sessions: ${_this.sessions}, listStatus: ${_this.listStatus}, listFailure: ${_this.listFailure}, transientActionFailure: ${_this.transientActionFailure}, revokingSessionId: ${_this.revokingSessionId}, revokingOthers: ${_this.revokingOthers}, signedOutThisDevice: ${_this.signedOutThisDevice})';
+  return 'SessionsState(sessions: ${_this.sessions}, listStatus: ${_this.listStatus}, listShown: ${_this.listShown}, transientActionFailure: ${_this.transientActionFailure}, signedOutThisDevice: ${_this.signedOutThisDevice}, retryButton: ${_this.retryButton}, revokeButtons: ${_this.revokeButtons}, revokeOthersButton: ${_this.revokeOthersButton}, confirmButton: ${_this.confirmButton}, cancelButton: ${_this.cancelButton})';
 }
 
 
@@ -283,7 +321,7 @@ abstract mixin class $SessionsStateCopyWith<$Res>  {
   factory $SessionsStateCopyWith(SessionsState value, $Res Function(SessionsState) _then) = _$SessionsStateCopyWithImpl;
 @useResult
 $Res call({
- List<DeviceSession> sessions, StateStatus listStatus, Failure? listFailure, Failure? transientActionFailure, String? revokingSessionId, bool revokingOthers, bool signedOutThisDevice
+ SessionList sessions, StateStatus listStatus, bool listShown, Failure? transientActionFailure, bool signedOutThisDevice, ButtonStatus retryButton, Map<String, ButtonStatus> revokeButtons, ButtonStatus revokeOthersButton, ButtonStatus confirmButton, ButtonStatus cancelButton
 });
 
 
@@ -300,16 +338,19 @@ class _$SessionsStateCopyWithImpl<$Res>
 
 /// Create a copy of SessionsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? sessions = null,Object? listStatus = null,Object? listFailure = freezed,Object? transientActionFailure = freezed,Object? revokingSessionId = freezed,Object? revokingOthers = null,Object? signedOutThisDevice = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? sessions = null,Object? listStatus = null,Object? listShown = null,Object? transientActionFailure = freezed,Object? signedOutThisDevice = null,Object? retryButton = null,Object? revokeButtons = null,Object? revokeOthersButton = null,Object? confirmButton = null,Object? cancelButton = null,}) {
   return _then(SessionsState(
 sessions: null == sessions ? _self.sessions : sessions // ignore: cast_nullable_to_non_nullable
-as List<DeviceSession>,listStatus: null == listStatus ? _self.listStatus : listStatus // ignore: cast_nullable_to_non_nullable
-as StateStatus,listFailure: freezed == listFailure ? _self.listFailure : listFailure // ignore: cast_nullable_to_non_nullable
-as Failure?,transientActionFailure: freezed == transientActionFailure ? _self.transientActionFailure : transientActionFailure // ignore: cast_nullable_to_non_nullable
-as Failure?,revokingSessionId: freezed == revokingSessionId ? _self.revokingSessionId : revokingSessionId // ignore: cast_nullable_to_non_nullable
-as String?,revokingOthers: null == revokingOthers ? _self.revokingOthers : revokingOthers // ignore: cast_nullable_to_non_nullable
-as bool,signedOutThisDevice: null == signedOutThisDevice ? _self.signedOutThisDevice : signedOutThisDevice // ignore: cast_nullable_to_non_nullable
-as bool,
+as SessionList,listStatus: null == listStatus ? _self.listStatus : listStatus // ignore: cast_nullable_to_non_nullable
+as StateStatus,listShown: null == listShown ? _self.listShown : listShown // ignore: cast_nullable_to_non_nullable
+as bool,transientActionFailure: freezed == transientActionFailure ? _self.transientActionFailure : transientActionFailure // ignore: cast_nullable_to_non_nullable
+as Failure?,signedOutThisDevice: null == signedOutThisDevice ? _self.signedOutThisDevice : signedOutThisDevice // ignore: cast_nullable_to_non_nullable
+as bool,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,revokeButtons: null == revokeButtons ? _self.revokeButtons : revokeButtons // ignore: cast_nullable_to_non_nullable
+as Map<String, ButtonStatus>,revokeOthersButton: null == revokeOthersButton ? _self.revokeOthersButton : revokeOthersButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,confirmButton: null == confirmButton ? _self.confirmButton : confirmButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,cancelButton: null == cancelButton ? _self.cancelButton : cancelButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,
   ));
 }
 /// Create a copy of SessionsState
@@ -329,28 +370,39 @@ $StateStatusCopyWith<$Res> get listStatus {
 /// @nodoc
 
 
-class _SessionsState extends SessionsState {
-  const _SessionsState({ List<DeviceSession> sessions = const <DeviceSession>[], this.listStatus = const StateStatus.initial(), this.listFailure, this.transientActionFailure, this.revokingSessionId, this.revokingOthers = false, this.signedOutThisDevice = false}): _sessions = sessions,super._();
+class _SessionsState implements SessionsState {
+  const _SessionsState({this.sessions = const SessionList(), this.listStatus = const StateStatus.initial(), this.listShown = false, this.transientActionFailure, this.signedOutThisDevice = false, this.retryButton = ButtonStatus.enabled,  Map<String, ButtonStatus> revokeButtons = const <String, ButtonStatus>{}, this.revokeOthersButton = ButtonStatus.disabled, this.confirmButton = ButtonStatus.enabled, this.cancelButton = ButtonStatus.enabled}): _revokeButtons = revokeButtons;
   
 
- final  List<DeviceSession> _sessions;
-@override@JsonKey() List<DeviceSession> get sessions {
-  if (_sessions is EqualUnmodifiableListView) return _sessions;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_sessions);
-}
-
+@override@JsonKey() final  SessionList sessions;
+/// The list's load. An error keeps its failure while Retry runs.
 @override@JsonKey() final  StateStatus listStatus;
-/// The last failed load. Kept while a retry runs, so the error view stays
-/// on screen with Retry loading; cleared by a successful load.
-@override final  Failure? listFailure;
+/// A list was loaded: later failures leave it on screen.
+@override@JsonKey() final  bool listShown;
 /// The failure of the last revoke, shown once.
 @override final  Failure? transientActionFailure;
-@override final  String? revokingSessionId;
-@override@JsonKey() final  bool revokingOthers;
-/// This device's own session was revoked: the user is signed out
-///.
+/// This device's own session was revoked: the user is signed out.
 @override@JsonKey() final  bool signedOutThisDevice;
+/// Retry on the load error.
+@override@JsonKey() final  ButtonStatus retryButton;
+/// The revoke action of each row, keyed by the session id; all are
+/// disabled while a revoke runs.
+ final  Map<String, ButtonStatus> _revokeButtons;
+/// The revoke action of each row, keyed by the session id; all are
+/// disabled while a revoke runs.
+@override@JsonKey() Map<String, ButtonStatus> get revokeButtons {
+  if (_revokeButtons is EqualUnmodifiableMapView) return _revokeButtons;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_revokeButtons);
+}
+
+/// "Sign out all other devices".
+@override@JsonKey() final  ButtonStatus revokeOthersButton;
+/// The confirm button of the confirmation sheet.
+@override@JsonKey() final  ButtonStatus confirmButton;
+/// The cancel button of the confirmation sheet: disabled while the
+/// confirmed action runs.
+@override@JsonKey() final  ButtonStatus cancelButton;
 
 /// Create a copy of SessionsState
 /// with the given fields replaced by the non-null parameter values.
@@ -362,18 +414,18 @@ _$SessionsStateCopyWith<_SessionsState> get copyWith => __$SessionsStateCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SessionsState&&const DeepCollectionEquality().equals(other.sessions, _sessions)&&(identical(other.listStatus, listStatus) || other.listStatus == listStatus)&&(identical(other.listFailure, listFailure) || other.listFailure == listFailure)&&(identical(other.transientActionFailure, transientActionFailure) || other.transientActionFailure == transientActionFailure)&&(identical(other.revokingSessionId, revokingSessionId) || other.revokingSessionId == revokingSessionId)&&(identical(other.revokingOthers, revokingOthers) || other.revokingOthers == revokingOthers)&&(identical(other.signedOutThisDevice, signedOutThisDevice) || other.signedOutThisDevice == signedOutThisDevice));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SessionsState&&(identical(other.sessions, sessions) || other.sessions == sessions)&&(identical(other.listStatus, listStatus) || other.listStatus == listStatus)&&(identical(other.listShown, listShown) || other.listShown == listShown)&&(identical(other.transientActionFailure, transientActionFailure) || other.transientActionFailure == transientActionFailure)&&(identical(other.signedOutThisDevice, signedOutThisDevice) || other.signedOutThisDevice == signedOutThisDevice)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&const DeepCollectionEquality().equals(other.revokeButtons, _revokeButtons)&&(identical(other.revokeOthersButton, revokeOthersButton) || other.revokeOthersButton == revokeOthersButton)&&(identical(other.confirmButton, confirmButton) || other.confirmButton == confirmButton)&&(identical(other.cancelButton, cancelButton) || other.cancelButton == cancelButton));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_sessions),listStatus,listFailure,transientActionFailure,revokingSessionId,revokingOthers,signedOutThisDevice);
+    return Object.hash(runtimeType,sessions,listStatus,listShown,transientActionFailure,signedOutThisDevice,retryButton,const DeepCollectionEquality().hash(_revokeButtons),revokeOthersButton,confirmButton,cancelButton);
 }
 
 @override
 String toString() {
-    return 'SessionsState(sessions: $sessions, listStatus: $listStatus, listFailure: $listFailure, transientActionFailure: $transientActionFailure, revokingSessionId: $revokingSessionId, revokingOthers: $revokingOthers, signedOutThisDevice: $signedOutThisDevice)';
+    return 'SessionsState(sessions: $sessions, listStatus: $listStatus, listShown: $listShown, transientActionFailure: $transientActionFailure, signedOutThisDevice: $signedOutThisDevice, retryButton: $retryButton, revokeButtons: $revokeButtons, revokeOthersButton: $revokeOthersButton, confirmButton: $confirmButton, cancelButton: $cancelButton)';
 }
 
 
@@ -384,7 +436,7 @@ abstract mixin class _$SessionsStateCopyWith<$Res> implements $SessionsStateCopy
   factory _$SessionsStateCopyWith(_SessionsState value, $Res Function(_SessionsState) _then) = __$SessionsStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<DeviceSession> sessions, StateStatus listStatus, Failure? listFailure, Failure? transientActionFailure, String? revokingSessionId, bool revokingOthers, bool signedOutThisDevice
+ SessionList sessions, StateStatus listStatus, bool listShown, Failure? transientActionFailure, bool signedOutThisDevice, ButtonStatus retryButton, Map<String, ButtonStatus> revokeButtons, ButtonStatus revokeOthersButton, ButtonStatus confirmButton, ButtonStatus cancelButton
 });
 
 
@@ -401,16 +453,19 @@ class __$SessionsStateCopyWithImpl<$Res>
 
 /// Create a copy of SessionsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? sessions = null,Object? listStatus = null,Object? listFailure = freezed,Object? transientActionFailure = freezed,Object? revokingSessionId = freezed,Object? revokingOthers = null,Object? signedOutThisDevice = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? sessions = null,Object? listStatus = null,Object? listShown = null,Object? transientActionFailure = freezed,Object? signedOutThisDevice = null,Object? retryButton = null,Object? revokeButtons = null,Object? revokeOthersButton = null,Object? confirmButton = null,Object? cancelButton = null,}) {
   return _then(_SessionsState(
-sessions: null == sessions ? _self._sessions : sessions // ignore: cast_nullable_to_non_nullable
-as List<DeviceSession>,listStatus: null == listStatus ? _self.listStatus : listStatus // ignore: cast_nullable_to_non_nullable
-as StateStatus,listFailure: freezed == listFailure ? _self.listFailure : listFailure // ignore: cast_nullable_to_non_nullable
-as Failure?,transientActionFailure: freezed == transientActionFailure ? _self.transientActionFailure : transientActionFailure // ignore: cast_nullable_to_non_nullable
-as Failure?,revokingSessionId: freezed == revokingSessionId ? _self.revokingSessionId : revokingSessionId // ignore: cast_nullable_to_non_nullable
-as String?,revokingOthers: null == revokingOthers ? _self.revokingOthers : revokingOthers // ignore: cast_nullable_to_non_nullable
-as bool,signedOutThisDevice: null == signedOutThisDevice ? _self.signedOutThisDevice : signedOutThisDevice // ignore: cast_nullable_to_non_nullable
-as bool,
+sessions: null == sessions ? _self.sessions : sessions // ignore: cast_nullable_to_non_nullable
+as SessionList,listStatus: null == listStatus ? _self.listStatus : listStatus // ignore: cast_nullable_to_non_nullable
+as StateStatus,listShown: null == listShown ? _self.listShown : listShown // ignore: cast_nullable_to_non_nullable
+as bool,transientActionFailure: freezed == transientActionFailure ? _self.transientActionFailure : transientActionFailure // ignore: cast_nullable_to_non_nullable
+as Failure?,signedOutThisDevice: null == signedOutThisDevice ? _self.signedOutThisDevice : signedOutThisDevice // ignore: cast_nullable_to_non_nullable
+as bool,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,revokeButtons: null == revokeButtons ? _self._revokeButtons : revokeButtons // ignore: cast_nullable_to_non_nullable
+as Map<String, ButtonStatus>,revokeOthersButton: null == revokeOthersButton ? _self.revokeOthersButton : revokeOthersButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,confirmButton: null == confirmButton ? _self.confirmButton : confirmButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,cancelButton: null == cancelButton ? _self.cancelButton : cancelButton // ignore: cast_nullable_to_non_nullable
+as ButtonStatus,
   ));
 }
 

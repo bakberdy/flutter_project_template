@@ -53,7 +53,8 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final bloc = context.read<SessionsBloc>();
     return BlocConsumer<SessionsBloc, SessionsState>(
-      listenWhen: (previous, current) => previous.busy && !current.busy,
+      listenWhen: (previous, current) =>
+          previous.confirmButton.isLoading && !current.confirmButton.isLoading,
       listener: (context, state) {
         // Close only this sheet, and only while it is the top route.
         if (ModalRoute.of(context)?.isCurrent ?? false) {
@@ -69,13 +70,13 @@ class _Content extends StatelessWidget {
           label: action,
           destructive: true,
           closes: false,
-          loading: state.busy,
-          enabled: !state.busy,
+          loading: state.confirmButton.isLoading,
+          enabled: state.confirmButton.isEnabled,
           onPressed: () => bloc.add(event),
         ),
         secondaryAction: DsOverlayAction<void>(
           label: context.l10n.dismiss,
-          enabled: !state.busy,
+          enabled: state.cancelButton.isEnabled,
         ),
       ),
     );

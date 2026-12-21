@@ -14,12 +14,12 @@ import 'package:shared/shared.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 /// The objects of the session that outlive a widget or that several scopes
-/// need: the root router with its guard, the gate
-/// that holds input while a route enters, the incoming links, the gate,
-/// the pending actions and the tab a resumed action
-/// asks for. All are lazy singletons over the one `UserBloc`, so the gate of
-/// the container, the gate of the widget tree and the screens always read the
-/// same user. Nothing is registered from a widget.
+/// need: the root router with its guard, the gate that holds input while a
+/// route enters, the incoming links, the gate, the pending actions and the tab
+/// a resumed action asks for. All read the one held user
+/// (`WatchCurrentUserUseCase`), so the gate of the container, the gate of the
+/// widget tree and the screens always read the same user. Nothing is registered
+/// from a widget.
 ///
 /// The router and the tab selection close with the container, after the
 /// scopes that use them are gone.
@@ -38,10 +38,12 @@ void registerSessionObjects(GetIt sl) {
     ..registerLazySingleton<ClientAppRouter>(
       () => ClientAppRouter(
         routeGuard: ClientAppRouteGuard(
-          isSignedIn: () => sl<UserBloc>().state.user != null,
-          isPhoneVerified: () => sl<UserBloc>().state.user?.isVerified ?? false,
+          isSignedIn: () => sl<WatchCurrentUserUseCase>().current.user != null,
+          isPhoneVerified: () =>
+              sl<WatchCurrentUserUseCase>().current.user?.isVerified ?? false,
           pendingWriter: sl<PendingIntentWriter>(),
-          accountStatus: () => sl<UserBloc>().state.user?.status,
+          accountStatus: () =>
+              sl<WatchCurrentUserUseCase>().current.user?.status,
           sessionEnded: () => sl<SessionEndCoordinator>().sessionEnded,
         ),
       ),
@@ -59,13 +61,13 @@ void registerSessionObjects(GetIt sl) {
     )
     ..registerLazySingleton<PhoneVerificationGate>(
       () => ClientPhoneVerificationGate(
-        currentUser: () => settledUser(sl<UserBloc>()),
+        currentUser: () => sl<RefreshCurrentUserUseCase>().settled(),
         openPath: (path) async {
           final verified = await sl<ClientAppRouter>().pushPath<bool>(path);
           // The refreshed user is awaited, so the next gate call sees the
           // verified phone.
           if (verified ?? false) {
-            await settledUser(sl<UserBloc>(), refresh: true);
+            await sl<RefreshCurrentUserUseCase>().settled(refresh: true);
           }
           return verified;
         },
@@ -81,7 +83,9 @@ void registerSessionObjects(GetIt sl) {
     )
     ..registerLazySingleton<SessionEndCoordinator>(
       () => SessionEndCoordinator(
-        userBloc: sl<UserBloc>(),
+        watchUser: sl<WatchCurrentUserUseCase>(),
+        refreshUser: sl<RefreshCurrentUserUseCase>(),
+        logOut: sl<LogOutUseCase>(),
         router: sl<ClientAppRouter>(),
         context: () => sl<ClientAppRouter>().navigatorKey.currentContext,
         restrictionHolder: sl<AccountRestrictionHolder>(),
