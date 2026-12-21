@@ -295,10 +295,19 @@ The first count missed that no module used `json_serializable`: every model wrot
 
 ### WP7: Platforms, devices and UI rules
 
-**Build variants** (open)
-- Add a second Android flavor dimension, `SERVICES` (`gms`, `nogms`), next to `ENVIRONMENT` in `apps/client_app/android/app/build.gradle.kts`, plus a Dart define, `make` targets, Fastlane lanes and CI.
-- `google_sign_in` is the only Google services dependency (`client_auth/pubspec.yaml`). The `nogms` build registers no Google provider and contains no `com.google.android.gms` classes; CI checks this on the `nogms` APK.
-- Not started: Flutter cannot leave a plugin out of one flavor, so the `nogms` build needs a decision on how the Google sign-in plugin is left out, and every step needs an Android build to check, which this work had no SDK for.
+**Build variants and Firebase push** (open, planned)
+- **The services value.** `Env.services` reads a `SERVICES` Dart define, `gms` or `no-gms`, into a `MobileServices` enum in `core` (`gms`, `noGms`). It is passed as its own `--dart-define=SERVICES=<value>` next to the env file, because one environment is built both ways. iOS builds always pass `gms`.
+- **Android variants.** A second flavor dimension, `SERVICES` (`gms`, `nogms`: Gradle names allow no hyphen), next to `ENVIRONMENT` in `apps/client_app/android/app/build.gradle.kts`. Each variant passes the matching `SERVICES` define.
+- **Firebase push source.** `FirebasePushGateway` in `client_notifications/lib/src/common/data/gateways/` implements `PushGateway` on `firebase_messaging` and maps every platform error to a failure.
+  - It is marked `gms`: registered with the injectable environment `gms`, while `UnavailablePushGateway` is registered with `no-gms`. The app picks the environment from `Env.services`.
+  - It works only on iOS and Android: on any other platform it answers as `UnavailablePushGateway` does (no permission, no token, no messages).
+  - Firebase starts only in `gms` builds, with `FirebaseOptions` from new env keys (`FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID`) in `config/env/client/config.example.json`. No `google-services.json`, `GoogleService-Info.plist` or Google services Gradle plugin goes into the repository.
+  - iOS gets the push capability and the remote-notification background mode.
+- **Google sign-in** is registered only in `gms` builds too.
+- **The `nogms` APK.** Flutter adds every plugin to every flavor, so the `nogms` variant drops the Google libraries from its runtime classpath (`com.google.android.gms`, `com.google.firebase`, `com.google.android.libraries.identity.googleid`, `androidx.credentials:credentials-play-services-auth`), with R8 told not to warn about them. Dart never calls them there. CI fails when the `nogms` APK contains any of these classes.
+- **Tooling.** `make` targets take `SERVICES=` (default `gms`); Fastlane lanes and the CI build matrix cover both Android variants; `docs/push.md`, the env README and `docs/connect-your-backend.md` describe the setup.
+- **Tests.** The gateway against a mocked `FirebaseMessaging`, its answer off iOS and Android, and the DI picking the gateway for each services value.
+- **Not verifiable here:** no Android SDK or Xcode in this container, so the Android and iOS builds and the APK check run only in CI.
 
 **Tablets and landscape**
 - Kept: the only `android:screenOrientation="portrait"` left is on the image cropper's `UCropActivity`, as that library documents; the app's own activity rotates. iOS already allows every orientation and the iPad device family.
@@ -382,7 +391,7 @@ The codebase follows `AGENTS.md` completely when:
 - [ ] No widget derives state or keeps a `setState` copy of Bloc state.
 - [ ] No literal path or cross-module route object is left.
 - [ ] Every model is in its own folder, extends its entity and converts with `fromEntity`; no domain file imports Flutter.
-- [ ] The `gms` and `nogms` Android builds exist, and the `nogms` build contains no Google services code.
+- [ ] The `gms` and `nogms` Android builds exist, `Env.services` carries `gms` or `no-gms`, the `gms` builds push through Firebase on iOS and Android, and the `nogms` build contains no Google services code.
 - [ ] Every screen adapts to tablet widths and landscape, and Android is no longer locked to portrait.
 - [ ] Every screen has an accessibility test at 200 % text on 360 dp.
 
