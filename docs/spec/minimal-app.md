@@ -108,6 +108,9 @@ before the next one starts.
   - "DI and routing": the guard rule (S3 and S8) and the app DI rule (S4).
   - "UI component placement": the `shared` feature rule (S5).
   - "Navigation": `NavigationBloc` replaces `NavigationController` (S14).
+  - "Blocs": `NavigationBloc` is the one exception to "a handler calls one
+    use case": it calls none and only passes navigation and session commands
+    on (S14).
   - "Layers" and the structure guide: remove "services" from the domain and
     data layers (S10).
 - **`docs/agent-guidelines/session-navigation.md`:** rewritten by WP4; it names
