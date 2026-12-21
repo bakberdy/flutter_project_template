@@ -1,0 +1,336 @@
+# Specification: a minimal app and one vocabulary
+
+This plan makes `apps/client_app` hold only app-level code and brings every
+package down to one small set of concepts. It lists the decisions behind it,
+the gaps in the code and the work that closes each one. It adds no rule by
+itself: every rule it names is written into [`AGENTS.md`](../../AGENTS.md) by
+WP1, and `AGENTS.md` is the authority afterwards.
+
+It continues [`rules-compliance.md`](rules-compliance.md). Where it changes
+one of that plan's decisions (D1, D2), it says so.
+
+## Baseline
+
+- **Audited revision:** `main` at `17b053f`, plus the rule "no component
+  depends on another of its own kind" (`86016bc`).
+- **Method:** by reading the code and searching it. Read in full: `AGENTS.md`,
+  `session-navigation.md`, `rules-compliance.md`, the app's `session_module`,
+  `session_scope` and route guard, `NavigationController`, and the file lists
+  of every module. Read at an earlier revision (`a0031bd`) only: the bodies of
+  the two app coordinators, `PendingIntentCoordinator` and
+  `AccountStateCoordinator`. Not read: `guest_access`, `RouteEntryInputGate`,
+  `IncomingLinks`, the phone verification gate and the twelve use cases of WP8.
+  Each work package starts by reading what it changes.
+- **Checks:** none ran. WP0 runs them.
+
+## Progress
+
+| Package | State |
+| --- | --- |
+| Decisions | S1 to S6 are settled. S7 to S12 are open: each has a recommendation and waits for an answer |
+| WP0 to WP9 | Not started |
+
+## Goal
+
+- `apps/client_app` holds only what must know several modules or controls the
+  whole app: bootstrap, root DI, the root router and its guard, the scopes,
+  localization and theme. It holds no module logic.
+- Every package uses one vocabulary: entity, failure, repository, data source,
+  model, use case, Bloc (with events and state), screen, widget, scope, DI
+  module, route and path class. Nothing is named or shaped as a coordinator,
+  contract, holder, store, gate, hook, tracker, registry, reader, writer,
+  resolver or gateway.
+
+## Decisions
+
+### Settled
+
+| # | Decision |
+| --- | --- |
+| S1 | The app holds only app-level code (see "Goal"). |
+| S2 | One vocabulary (see "Goal"). Session logic that today sits in coordinators is split: the decision in use cases, the state in a Bloc, the execution in a listener widget. The state is a phase (what is true), never a command (what to do). |
+| S3 | A route guard takes only closures and values (primitives, enums, entities) through its constructor. It never receives a Bloc, use case, repository or any other object with behaviour. |
+| S4 | The app's own DI goes through injectable annotations, like every module. No hand-written `registerSessionObjects`. |
+| S5 | A feature of `shared` imports no other feature of `shared`. What several of them need lives in `shared/lib/src/common/`. `core` and `design_system` stay allowed. |
+| S6 | No component depends on another of its own kind (Bloc, use case, repository, data source). Already in `AGENTS.md`. |
+
+### Open
+
+Each needs an answer before its work package starts. S7 to S9 exist because
+`main` already decided the same questions the other way (`rules-compliance.md`
+D1 and D2), after S2 was discussed on an older revision.
+
+| # | Question | On `main` today | Recommendation |
+| --- | --- | --- | --- |
+| S7 | Where does state that the whole app reads live, if nothing is a holder? | A domain holder (`CurrentUserHolder`, `AccountRestrictionHolder`), and "a Bloc is never a singleton" | Keep D1's design and make each holder a repository: interface in `domain/repositories/`, in-memory implementation in `data/repositories/`. No Bloc becomes a singleton. |
+| S8 | What do the guard's closures read? An earlier answer was "the state of a Bloc". | `WatchCurrentUserUseCase().current`, because no app-wide Bloc exists | The closures call use cases. Reading a Bloc would need a singleton Bloc, which S7 rules out. |
+| S9 | Is there one app-wide `UserBloc` with the user in its state? | `CurrentUserBloc`, created per widget, follows the holder; `SessionScope` provides one to the shell | Keep it. Screens read `state.user` from it as before. |
+| S10 | Is "service" part of the vocabulary? `NavigationController` is "a service, not a Bloc" (D2), and `AGENTS.md` names domain and data services. | Used, under `domain/contracts/` | Yes, for an object with behaviour and no state of its own. It lives in `domain/services/` (interface) and `data/services/`. `NavigationController`, `SignOutHooks` and `NotificationTargetResolver` become services. |
+| S11 | Where does the session feature live? | The app (`src/session/`) and `client_profile` (`account_status/presentation/coordinators/`) | `client_profile`, as a feature `session`. It needs the current user, which `shared` may not import. |
+| S12 | Where does the Home tab go? | `apps/client_app/lib/src/shell/home_tab_screen.dart`, an empty-state screen | A new module `client_home`, made with `create_feature_module.dart`, as the place a real Home starts from. |
+
+## Work packages
+
+The order matters: WP1 writes the rules the others follow, WP2 renames what
+WP3 to WP6 edit, and WP5 needs the use cases of WP3 and WP4.
+
+### WP0: Baseline checks
+
+1. Install the Flutter version in `.fvmrc`.
+2. Run `dart analyze`, `make check`,
+   `dart run tool/validation/check_leftovers.dart`,
+   `./tool/scripts/run_all_tests.sh` and `dart test test/tool` on `main`.
+3. Record every failure here.
+
+**Done when:** the results are recorded.
+
+### WP1: Rules and checks
+
+- **`AGENTS.md`:**
+  - "Apps": state the goal (S1).
+  - "Layers": name the vocabulary (S2) and where each concept lives. Remove
+    "contracts" from the domain list and from "UI component placement"
+    ("trackers, gates and hooks in `domain/contracts/`").
+  - "Use cases": replace "in-memory holders such as `AccountRestrictionHolder`"
+    with in-memory repositories (S7).
+  - "Blocs": replace "lives in a domain holder" with "lives in an in-memory
+    repository" (S7).
+  - "DI and routing": the guard rule (S3 and S8) and the app DI rule (S4).
+  - "UI component placement": the `shared` feature rule (S5).
+  - "Navigation": `NavigationController` is a domain service (S10).
+- **`docs/agent-guidelines/session-navigation.md`:** rewritten by WP4; it names
+  the four coordinators today.
+- **`docs/architecture/feature-module-structure.md`:** drop the folders the
+  vocabulary no longer has.
+- **Lints and tests:**
+  - Extend `bloc_dependencies_rule` or add a rule for S6: a use case takes no
+    use case, a repository no repository, a data source no data source.
+  - `test/tool/validation/architecture_features_test.dart`: every feature of
+    `shared` declares `[]` (S5).
+  - A validator rejects the folder names `contracts`, `coordinators`,
+    `gateways`, `storage` and `readers` under `lib/`, and the class-name
+    suffixes of "Goal".
+
+**Done when:** the rules are in `AGENTS.md` and the new checks fail on `main`
+exactly where WP2 to WP8 list a gap.
+
+### WP2: Repositories and services in place of holders, stores and gateways
+
+Renames and moves only; no behaviour changes.
+
+| Today | Becomes |
+| --- | --- |
+| `client_profile` `current_user/domain/contracts/current_user_holder.dart`, `data/storage/in_memory_current_user_holder.dart` | `current_user/domain/repositories/current_user_repository.dart`, `data/repositories/` |
+| `shared` `auth/domain/contracts/account_restriction_holder.dart`; `client_profile` `account_status/data/storage/in_memory_account_restriction_holder.dart` | `shared` `common/domain/repositories/account_restriction_repository.dart`; the implementation in `client_profile` `account_status/data/repositories/` |
+| `shared` `auth/domain/contracts/registration_token_holder.dart`; `client_auth` `common/data/storage/in_memory_registration_token_holder.dart` | Wholly in `client_auth`: `common/domain/{entities,repositories}/`, `common/data/repositories/` (confirm that only `client_auth` uses it) |
+| `client_preferences` `app_language/domain/contracts/app_language_holder.dart`, `data/storage/in_memory_app_language_holder.dart` | `app_language/domain/repositories/`, `data/repositories/` |
+| `client_auth` `app_update/domain/repositories/app_update_dismissal_store.dart`, `data/storage/local_app_update_dismissal_store.dart`, `maintenance/data/storage/local_maintenance_dismissal_store.dart` | `*_dismissal_repository.dart`, implementations in `data/repositories/` |
+| `client_notifications` `push_permission/domain/repositories/push_prompt_store.dart`, `data/repositories/local_push_prompt_store.dart` | `push_prompt_repository.dart`, `local_push_prompt_repository.dart` |
+| `client_profile` `common/domain/data_export_id_store.dart`, `common/data/services/local_data_export_id_store.dart` | `common/domain/repositories/data_export_id_repository.dart`, `common/data/repositories/` |
+| `client_notifications` `common/domain/gateways/push_gateway.dart`, `common/data/gateways/{firebase_push_gateway,unavailable_push_gateway}.dart` | `common/domain/repositories/push_repository.dart`, `common/data/repositories/` |
+| `client_notifications` `common/data/gateways/{firebase_push_setup,firebase_background_message_handler}.dart` | `common/data/datasources/` |
+| `client_notifications` `push_token/domain/contracts/device_locale_reader.dart`, `data/gateways/platform_device_locale_reader.dart` | A data source in `push_token/data/datasources/` |
+| `shared` `notifications/domain/contracts/notification_unread_tracker.dart` | A repository with a stream in `client_notifications` `notification_badge`; the app shows the module's badge widget (confirm how `main_navigation_screen.dart` reads it) |
+| `shared` `navigation/domain/contracts/navigation_controller.dart` | `navigation/domain/services/` (S10) |
+| `shared` `auth/domain/contracts/sign_out_hooks.dart` | `common/domain/services/` (S10) |
+| `client_notifications` `common/domain/contracts/{notification_target_resolver,default_notification_target_resolver}.dart` | `common/domain/services/`, `common/data/services/` (S10) |
+
+Left for later packages: `pending_intent_store` (WP3), `account_deletion_handler`
+(WP4), `current_user_reader` and `phone_verification_gate` (WP6).
+
+Read first, then decide: `shared` `common/navigation/route_entry_input_gate.dart`.
+
+**Done when:** no `contracts`, `gateways`, `storage` or `readers` folder is
+left except those of WP3, WP4 and WP6, and every test passes unchanged apart
+from names.
+
+### WP3: Pending intent
+
+Today the feature is split: use cases, the local store and
+`PendingIntentCoordinator` in `client_auth`; the store contract and
+`PendingActionRegistry` in `shared` `guest_access`; `PendingIntentWriter` in
+`shared` `common/navigation`; `PendingTabSelection` in the app.
+
+- **Domain to `shared/lib/src/common/`:** the `PendingIntent` entities, the
+  failure, `PendingIntentRepository` (from `pending_intent_store.dart`) and the
+  three use cases. The guest walls of `guest_access` and the new feature both
+  need them, so `common` is their place (S5). The implementation goes to
+  `common/data/repositories/local_pending_intent_repository.dart`.
+- **Presentation to `shared/features/pending_intent/`:** a per-widget
+  `PendingIntentBloc` and the `PendingIntentListener` widget, which shows the
+  "Continue with …?" prompt. They replace `PendingIntentCoordinator`.
+- **`PendingActionRegistry` and `PendingActionHandler` go.** The listener takes
+  `actionLabel` and `onRunAction` callbacks from the app, and
+  `ResolvePendingIntentUseCase` takes the known action types as a
+  `Set<String>`.
+- **`PendingIntentWriter` and `SavePendingIntentWriter` go.** The guard gets a
+  `saveIntent` closure (WP5); the walls call the use case through their Bloc.
+  The save's two-second timeout moves into the repository implementation.
+- **`PendingTabSelection` goes.** The requested tab is kept in an in-memory
+  repository of `shared` `main_navigation`, with use cases to request, take
+  and watch it; the shell follows it.
+- **`guest_access` stops importing `main_navigation`** (S5): what it needs
+  moves to `common`.
+- **`client_auth`:** the `pending_intent` feature is removed, with its three
+  ARB strings moved to `shared`.
+
+**Done when:** `client_auth` has no `pending_intent` folder, `guest_access`
+declares `[]`, and the app's session tests pass.
+
+### WP4: Session
+
+Today: `SessionEndCoordinator` (310 lines) and `SessionStartCoordinator` (111
+lines) in the app, `AccountStateCoordinator` in `client_profile`,
+`AppAccountDeletionHandler` in the app with its contract in `shared`.
+
+New feature `client_profile/lib/src/features/session/` (S11):
+
+| Piece | Concept | What it does |
+| --- | --- | --- |
+| `SessionPhase` | Entity (sealed) | `active`, `starting`, `expiredPrompt`, `revokedNotice`, `reSigningIn`, `closing`, `endedSettling`, `deletionNoticePending`; each carries the stale user id where needed |
+| `SessionRepository` | Repository, in memory | Holds the current phase and its stream (S7) |
+| One use case per event | Use case | Reads the phase, decides the next one and stores it: session ended, prompt answered, notice acknowledged, flow closed, signed in, user changed, account state reported, deletion requested |
+| `WatchSessionPhaseUseCase` | Use case | The current phase and its changes; the guard's `sessionEnded` closure reads it |
+| `SessionBloc` | Bloc, per widget | Follows the phase, as `CurrentUserBloc` follows the user |
+| `SessionListener` | Widget | Sits below the root navigator. Shows the dialog of a phase, opens `/sign-in` by path, reports answers as events, and calls the app's callbacks |
+
+- **Use cases take primitives.** The user id and the load status come in as
+  parameters from `SessionScope`, so no use case takes another (S6).
+- **Callbacks the app passes to `SessionListener`:** `closeFlows`, `closePages`,
+  `resumeIntent`, `selectTab`. Reloading the user goes through
+  `RefreshCurrentUserUseCase`.
+- **Router mechanics stay in the app.** Watching the root stack for "the flow
+  closed without a sign-in" (`AuthFlowRoutes`) is part of `SessionScope`, which
+  reports it as an event.
+- **`AccountDeletionHandler` goes.** `NavigationController` gets an
+  `accountDeletionRequested(dueOn)` command; it already carries "a screen that
+  ends the session". `SessionScope` passes it to the session use case, which
+  clears the tokens through `SessionRepository`.
+- **Dialog strings** move from the app's ARB files to `client_profile`'s.
+- **`session-navigation.md`** is rewritten around phases, with the same
+  behaviour.
+
+Removed: `session_end_coordinator.dart`, `session_start_coordinator.dart`,
+`app_account_deletion_handler.dart`,
+`account_status/presentation/coordinators/`,
+`shared` `auth/domain/contracts/account_deletion_handler.dart`.
+
+Two steps, each its own pull request: first the coordinators call the new use
+cases with no behaviour change; then the Bloc and the listener replace the
+coordinators.
+
+**Done when:** no class is named `*Coordinator`, the phase rules are covered by
+use-case tests without a router, and the app's session tests pass unchanged.
+
+### WP5: App DI and the guard
+
+- `apps/client_app/lib/di/app_session_module.dart`: an injectable `@module`
+  that builds the guard, the router, `IncomingLinks` and what else
+  `registerSessionObjects` registers today. `session_module.dart` and the call
+  in `di.dart` go.
+- `ClientAppRouteGuard` takes only closures and values (S3):
+
+  | Parameter | Type | Calls (S8) |
+  | --- | --- | --- |
+  | `isSignedIn` | `bool Function()` | `WatchCurrentUserUseCase` |
+  | `isPhoneVerified` | `bool Function()` | `WatchCurrentUserUseCase` |
+  | `accountStatus` | `UserStatus? Function()` | `WatchCurrentUserUseCase` |
+  | `sessionEnded` | `bool Function()` | `WatchSessionPhaseUseCase` |
+  | `saveIntent` | `Future<void> Function(PendingIntent)` | `SavePendingIntentUseCase` |
+
+- With WP4 done nothing below the guard needs the router, so the registration
+  has no cycle and needs no lazy lookup through `sl`.
+- Confirm with `build_runner` that a module method accepts
+  `@LazySingleton(dispose: ...)`; otherwise use `@disposeMethod`.
+
+**Done when:** the app registers nothing by hand and the guard's constructor
+has no parameter of a class type with behaviour.
+
+### WP6: Current user access and phone verification
+
+- **`CurrentUserReader`** (`shared` contract, `HolderCurrentUserReader` in
+  `client_profile` `data/readers/`) goes. Its one reader,
+  `settings_screen.dart` in `client_preferences`, takes the id and the display
+  name from `CurrentViewerScope`, which gains `displayName`.
+- **`PhoneVerificationGate`** (`shared` contract,
+  `ClientPhoneVerificationGate` in `client_auth`, wired by the app) moves into
+  `client_auth` `phone_verification` as a use case and a per-widget Bloc. Read
+  the gate and its callers first; the shape is not designed yet.
+
+**Done when:** `shared/features/auth/domain/contracts/` is gone.
+
+### WP7: Tab screens and small widgets leave the app
+
+| File | Goes to |
+| --- | --- |
+| `shell/home_tab_screen.dart` and its two ARB strings | `client_home` (S12) |
+| `shell/notifications_tab_screen.dart` | `client_notifications`; it reads the user id from `CurrentViewerScope` in place of `CurrentUserBloc` |
+| `shell/page_width_limit.dart` | `shared` `common/presentation/widgets/`, if it needs only `design_system` |
+
+Stay in the app: `main_navigation_screen.dart`, `client_main_navigation.dart`,
+`app_overlays.dart`, `bottom_nav_visibility_observer.dart`, `splash_screen.dart`,
+`root_navigation_screen.dart`, `client_root_route_resolver.dart`, `links/`.
+
+**Done when:** every file left under `apps/client_app/lib/src/` imports two or
+more modules or the root router.
+
+### WP8: No use case takes a use case
+
+Twelve use cases break S6:
+
+| Use case | Takes |
+| --- | --- |
+| `client_preferences` `app_theme/load_user_theme` | `GetUserThemeUseCase`, `SetUserThemeUseCase` |
+| `client_profile` `profile_tab/get_app_build_details` | `GetAppInfoUseCase` (`shared`) |
+| `client_profile` `current_user/clear_current_user` | `RefreshCurrentUserUseCase` |
+| `client_profile` `current_user/refresh_current_user` | `GetCurrentUserUseCase` |
+| `client_profile` `sessions/revoke_other_sessions` | `RevokeSessionUseCase`, `GetSessionsUseCase` |
+| `client_profile` `log_out/log_out` | `ClearCurrentUserUseCase` |
+| `client_profile` `account_status/hold_account_restriction` | `WatchCurrentUserUseCase` |
+| `client_profile` `data_export/download_data_export` | `OpenDataExportUseCase`, `LoadDataExportUseCase` |
+| `client_auth` `phone_verification/resend_phone_verification_code` | `RequestPhoneVerificationCodeUseCase` |
+| `client_auth` `maintenance/resolve_outage` | `LoadMaintenanceUseCase` |
+| `client_notifications` `push_permission/enable_push` | `SyncPushTokenUseCase` |
+| `client_notifications` `push_token/watch_push_token_rotation` | `SyncPushTokenUseCase` |
+
+For each: call the repositories directly, or move the shared logic into the
+repository. Four cross a feature boundary (`profile_tab`, `log_out`,
+`account_status`, `push_permission`): a layer file exports no repository, so
+the repository they share moves to the module's `common/domain/repositories/`.
+
+**Done when:** the S6 lint of WP1 passes.
+
+### WP9: Tests and documents
+
+- Update the fakes in `packages/client_test_support` and the tests that name
+  a removed class.
+- Update `docs/connect-your-backend.md` and `tool/README.md` where they name
+  one.
+- Run `./tool/scripts/run_all_tests.sh` and `dart test test/tool`: the change
+  touches `core`'s users, `shared` and root configuration.
+
+## Acceptance criteria
+
+- [ ] S7 to S12 are answered and written into `AGENTS.md`.
+- [ ] `dart analyze`, `make check`, every package's tests and
+      `dart test test/tool` pass.
+- [ ] No folder under `lib/` is named `contracts`, `coordinators`, `gateways`,
+      `storage` or `readers`, and no class carries a suffix "Goal" rules out.
+- [ ] `apps/client_app` registers its objects through injectable only.
+- [ ] `ClientAppRouteGuard` takes closures and values only.
+- [ ] Every feature of `shared` declares `[]` in `architecture.yaml`.
+- [ ] No Bloc, use case, repository or data source takes another of its kind.
+- [ ] No file under `apps/client_app/lib/src/` needs only one module.
+- [ ] The app's session tests pass with the same expectations as before.
+
+## Out of scope
+
+- New behaviour: every session, sign-in and pending-intent flow works as it
+  does today.
+- `modules/core` and `modules/design_system` internals.
+- Names that only sound like a removed concept and are something else: the
+  `AppVersionGate`, `LanguageSelection` and `ThemeSelection` entities,
+  `ui_failure_handler_mixin.dart`, `supported_locale_resolver.dart`,
+  `client_root_route_resolver.dart`.
+- Golden images, regenerated with the `Update Goldens` workflow where a move
+  changes them.

@@ -23,6 +23,8 @@ app under your own brand. [`AGENTS.md`](../AGENTS.md) holds the working rules.
 
 - [Rules compliance](spec/rules-compliance.md) — every gap between the code
   and `AGENTS.md`, the decisions it needs and the work that closes it.
+- [Minimal app](spec/minimal-app.md) — the work that leaves only app-level
+  code in `client_app` and one vocabulary in every package.
 
 ## Agent Guidelines
 
