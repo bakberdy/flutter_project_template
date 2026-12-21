@@ -209,7 +209,7 @@ Today the feature is split: use cases, the local store and
   `tabTaken()`, so a request made before the shell exists is kept.
 - **`guest_access` stops importing `main_navigation`** (S5): what it needs
   moves to `common`.
-- **`client_auth`:** the `pending_intent` feature is removed, with its three
+- **`client_auth`:** the `pending_intent` feature is removed, with its four
   ARB strings moved to `shared`.
 
 **Done when:** `client_auth` has no `pending_intent` folder, `guest_access`
