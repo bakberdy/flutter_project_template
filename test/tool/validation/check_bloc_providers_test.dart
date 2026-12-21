@@ -83,6 +83,21 @@ void main() {
     );
   });
 
+  test('holds BlocProvider.value in a scope to the same list', () {
+    const scope = 'apps/client_app/lib/src/a_scope.dart';
+    write(
+      scope,
+      'BlocProvider<UserBloc>.value(value: a, child: c);\n'
+      'BlocProvider<ABloc>.value(value: b, child: c);\n'
+      'BlocProvider.value(value: unnamed, child: c);\n',
+    );
+
+    final notAllowed =
+        'is provided by a scope or the app but is not one of '
+        '${appLevelBlocs.join(', ')}';
+    expect(blocProviderViolations(repository), ['$scope: ABloc $notAllowed']);
+  });
+
   test('rejects an app-level Bloc created outside its scope', () {
     write(screen, 'BlocProvider(create: (_) => UserBloc(), child: View());\n');
 

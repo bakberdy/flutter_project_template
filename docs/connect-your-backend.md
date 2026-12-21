@@ -28,7 +28,7 @@ planned?" through `AppConfigRemoteDataSource`. The example is
 `HttpAppConfigRemoteDataSource`:
 
 1. **The implementation**
-   (`modules/client_auth/lib/src/features/app_update/data/datasources/http_app_config_remote_data_source.dart`)
+   (`modules/client_auth/lib/src/features/common/data/datasources/http_app_config_remote_data_source.dart`)
    calls `GET /app-config` with the public `ApiClient`, reads the JSON of its
    doc comment into `AppConfigModel` and throws `FormatException` for an answer
    it cannot read. The repository above it already turns `ApiException` and

@@ -10,7 +10,8 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockRemote extends Mock implements DataExportRemoteDataSource {}
 
-class _MockStore extends Mock implements DataExportIdLocalDataSource {}
+class _MockIdLocalDataSource extends Mock
+    implements DataExportIdLocalDataSource {}
 
 DataExportModel _response(DataExportStatus status) => DataExportModel(
   id: 'e-1',
@@ -46,12 +47,12 @@ DioException _backend(int status, String code) {
 void main() {
   setUp(useSampleApiErrors);
   late _MockRemote remote;
-  late _MockStore store;
+  late _MockIdLocalDataSource store;
   late DataExportRepositoryImpl repository;
 
   setUp(() {
     remote = _MockRemote();
-    store = _MockStore();
+    store = _MockIdLocalDataSource();
     repository = DataExportRepositoryImpl(remote, store);
     when(() => store.write(any())).thenAnswer((_) async {});
     when(store.clear).thenAnswer((_) async {});

@@ -167,7 +167,7 @@ not. In-memory samples of every data source exist only for tests, in
 **The worked example** is one feature end to end: the app configuration (the
 update gate and the maintenance notice) of the `client_auth` module.
 
-- `modules/client_auth/lib/src/features/app_update/data/datasources/http_app_config_remote_data_source.dart`
+- `modules/client_auth/lib/src/features/common/data/datasources/http_app_config_remote_data_source.dart`
   implements `AppConfigRemoteDataSource` over HTTP with the public client of
   `core`.
 - `apps/client_app/lib/di/connect_backend_example.dart` registers it

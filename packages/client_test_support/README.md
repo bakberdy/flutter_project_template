@@ -8,7 +8,7 @@ mobile app (`apps/client_app` and `modules/client_*`).
   checks it).
 - The repo rule "no handwritten fakes" is overridden for this package only.
 - Import `package:client_test_support/client_test_support.dart`. Import a data
-  source contract of a module from its `src/` only inside a fake (with
+  source interface of a module from its `src/` only inside a fake (with
   `// ignore_for_file: implementation_imports`).
 
 ## What a UI test runs on
@@ -217,16 +217,15 @@ overflow or any other Flutter exception. Create the environment inside the body
 
 ## A complete worked example
 
-`modules/client_notifications/test/features/notification_settings/presentation/notification_settings_ui_matrix_test.dart`
-(the notification settings screen): a guest/signed-in `ShownWhen` matrix in en
-and ru, an offline load, `expectActionLoadsOnItsButton` for success and failure
-(the Retry button), and the layout matrix. Copy it to start. The package itself
+`modules/client_auth/test/features/sign_in_with_phone/presentation/auth_code_ui_matrix_test.dart`
+(the code screen of the phone sign-in): a `ShownWhen` matrix, an offline answer,
+`expectActionLoadsOnItsButton` for success and failure, and the layout matrix. Copy it to start. The package itself
 is checked by `modules/client_notifications/test/support/client_test_support_environment_test.dart`
 (viewers, shell double, offline data layer, catalog).
 
 ## How to write a fake
 
-A fake replaces one `*RemoteDataSource` contract (the interface of the module's
+A fake replaces one `*RemoteDataSource` interface (the interface of the module's
 `data/datasources`) and keeps the state a server would keep.
 
 ```dart
@@ -255,7 +254,7 @@ class FakeSomeRemoteDataSource implements SomeRemoteDataSource {
 }
 ```
 
-- **Naming:** `Fake<Contract>` in `lib/src/<module>/…/fake_<contract>.dart`; one
+- **Naming:** `Fake<Interface>` in `lib/src/<module>/…/fake_<interface>.dart`; one
   public class per file (a project lint); operation constants are
   `static const <method>Op = '<feature>.<method>'`.
 - **`enter(op)` first thing in each method**, before any rule, so hold, count and
@@ -271,7 +270,7 @@ class FakeSomeRemoteDataSource implements SomeRemoteDataSource {
   ```dart
   final fake = FakeSomeRemoteDataSource(sl<ClientViewerSession>());
   sl.registerSingleton<FakeSomeRemoteDataSource>(fake);          // for seeding
-  await registerFake<SomeRemoteDataSource>(sl, fake);            // the contract
+  await registerFake<SomeRemoteDataSource>(sl, fake);            // the interface
   ```
   The registration functions run BEFORE the modules start; a module skips any
   type that is already registered (`FakeAwareGetItHelper`). This is needed
@@ -280,7 +279,7 @@ class FakeSomeRemoteDataSource implements SomeRemoteDataSource {
   resolve lazily when it answers.
 - **No timers in a fake** (`Future.delayed`): widget tests run on a fake clock.
   Use `FakeCallControl.hold` to look at a loading state.
-- Fake the data source contract, not the Dio.
+- Fake the data source interface, not the Dio.
 
 ## Facts about the app that tests meet
 
