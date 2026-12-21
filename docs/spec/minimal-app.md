@@ -27,7 +27,7 @@ one of that plan's decisions (D1, D2), it says so.
 
 | Package | State |
 | --- | --- |
-| Decisions | S1 to S6 are settled. S7 to S12 are open: each has a recommendation and waits for an answer |
+| Decisions | Done: S1 to S12 are settled; WP1 writes them into `AGENTS.md` |
 | WP0 to WP9 | Not started |
 
 ## Goal
@@ -43,7 +43,7 @@ one of that plan's decisions (D1, D2), it says so.
 
 ## Decisions
 
-### Settled
+### Set at the start
 
 | # | Decision |
 | --- | --- |
@@ -54,13 +54,13 @@ one of that plan's decisions (D1, D2), it says so.
 | S5 | A feature of `shared` imports no other feature of `shared`. What several of them need lives in `shared/lib/src/common/`. `core` and `design_system` stay allowed. |
 | S6 | No component depends on another of its own kind (Bloc, use case, repository, data source). Already in `AGENTS.md`. |
 
-### Open
+### Settled against `main`
 
-Each needs an answer before its work package starts. S7 to S9 exist because
-`main` already decided the same questions the other way (`rules-compliance.md`
-D1 and D2), after S2 was discussed on an older revision.
+S7 to S9 exist because `main` already decided the same questions
+(`rules-compliance.md` D1 and D2), after S2 was discussed on an older
+revision. Each was decided as below.
 
-| # | Question | On `main` today | Recommendation |
+| # | Question | On `main` today | Decision |
 | --- | --- | --- | --- |
 | S7 | Where does state that the whole app reads live, if nothing is a holder? | A domain holder (`CurrentUserHolder`, `AccountRestrictionHolder`), and "a Bloc is never a singleton" | Keep D1's design and make each holder a repository: interface in `domain/repositories/`, in-memory implementation in `data/repositories/`. No Bloc becomes a singleton. |
 | S8 | What do the guard's closures read? An earlier answer was "the state of a Bloc". | `WatchCurrentUserUseCase().current`, because no app-wide Bloc exists | The closures call use cases. Reading a Bloc would need a singleton Bloc, which S7 rules out. |
@@ -311,7 +311,7 @@ the repository they share moves to the module's `common/domain/repositories/`.
 
 ## Acceptance criteria
 
-- [ ] S7 to S12 are answered and written into `AGENTS.md`.
+- [ ] S1 to S12 are written into `AGENTS.md`.
 - [ ] `dart analyze`, `make check`, every package's tests and
       `dart test test/tool` pass.
 - [ ] No folder under `lib/` is named `contracts`, `coordinators`, `gateways`,
