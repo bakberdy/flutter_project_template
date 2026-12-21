@@ -28,7 +28,7 @@ one of that plan's decisions (D1, D2), it says so.
 | Package | State |
 | --- | --- |
 | Decisions | Done: S1 to S15 are settled; WP1 writes them into `AGENTS.md` |
-| WP0 to WP10 | Not started |
+| WP0 to WP10 | Done: merged in order WP0, WP1, WP3, WP4, WP2, WP6, WP5, WP7 (with `NavigationBloc`), WP8, then WP9 and WP10 together. The acceptance results are listed below |
 
 ## Goal
 
