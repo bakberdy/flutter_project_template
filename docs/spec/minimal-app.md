@@ -187,9 +187,10 @@ Today the feature is split: use cases, the local store and
 - **`PendingIntentWriter` and `SavePendingIntentWriter` go.** The guard gets a
   `saveIntent` closure (WP5); the walls call the use case through their Bloc.
   The save's two-second timeout moves into the repository implementation.
-- **`PendingTabSelection` goes.** The requested tab is kept in an in-memory
-  repository of `shared` `main_navigation`, with use cases to request, take
-  and watch it; the shell follows it.
+- **`PendingTabSelection` goes.** The requested tab is a field of the
+  `NavigationBloc` state (S14), with the events `tabRequested(tab)` and
+  `tabTaken()`. The shell reads it when it appears, selects the tab and adds
+  `tabTaken()`, so a request made before the shell exists is kept.
 - **`guest_access` stops importing `main_navigation`** (S5): what it needs
   moves to `common`.
 - **`client_auth`:** the `pending_intent` feature is removed, with its three
