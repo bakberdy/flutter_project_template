@@ -661,7 +661,8 @@ more modules or the root router.
   with the screen into the module (`notifications_tab/presentation/navigation/`)
   and the barrel exports it, so the app's `PushHost` still uses it.
 - **`PageWidthLimit`** moved to `shared` `common/presentation/widgets/`, with its
-  test.
+  test; `main` later removed it (the tablet rail layout in `shared` centres the
+  page itself), so it is gone.
 - **`NavigationBloc` (S14)** replaces `NavigationController` in `shared`
   `navigation/presentation/blocs/navigation/`; the `services` folder is gone,
   so the vocabulary check is clean. Every command is an event (`openPath`,

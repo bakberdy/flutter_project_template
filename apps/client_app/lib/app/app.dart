@@ -41,9 +41,7 @@ class App extends StatelessWidget {
                         // page, sheet or dialog the first one opened.
                         child: RouteEntryInputBlocker(
                           transitions: routeEntryTransitions,
-                          child: PageWidthLimit(
-                            child: navigator ?? const SizedBox.shrink(),
-                          ),
+                          child: navigator ?? const SizedBox.shrink(),
                         ),
                       ),
                       debugShowCheckedModeBanner: false,

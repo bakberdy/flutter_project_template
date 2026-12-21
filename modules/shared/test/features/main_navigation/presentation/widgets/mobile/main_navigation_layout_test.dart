@@ -60,6 +60,27 @@ void main() {
     child: layout(visible: visible, onSelected: onSelected),
   );
 
+  testWidgets('on a wide tablet the rail sits at the window edge and the page '
+      'stays at its maximum width, centred beside it', (tester) async {
+    await pumpLayout(tester, const Size(1366, 1024));
+    final rail = tester.getRect(find.byType(DsNavigationRail));
+    expect(rail.left, 0);
+    final body = tester.getRect(find.text('Body'));
+    expect(body.width, DsSize.pageMaxWidth);
+    const room = 1366 - DsSize.navigationRailWidth;
+    expect(
+      body.left,
+      DsSize.navigationRailWidth + (room - DsSize.pageMaxWidth) / 2,
+    );
+  });
+
+  testWidgets('beside the rail a page narrower than the maximum fills the '
+      'space', (tester) async {
+    await pumpLayout(tester, const Size(700, 1000));
+    final body = tester.getRect(find.text('Body'));
+    expect(body.width, 700 - DsSize.navigationRailWidth);
+  });
+
   testWidgets('a phone in portrait gets the bottom bar', (tester) async {
     await pumpLayout(tester, const Size(360, 800));
     expect(find.byType(BottomNavigation), findsOneWidget);
@@ -78,9 +99,11 @@ void main() {
       expect(find.byType(DsNavigationRail), findsOneWidget);
       expect(find.byType(BottomNavigation), findsNothing);
       expect(tester.getTopLeft(find.byType(DsNavigationRail)).dx, 0);
+      final room = size.width - DsSize.navigationRailWidth;
       expect(
         tester.getTopLeft(find.text('Body')).dx,
-        DsSize.navigationRailWidth,
+        DsSize.navigationRailWidth +
+            (room > DsSize.pageMaxWidth ? (room - DsSize.pageMaxWidth) / 2 : 0),
       );
     });
   }

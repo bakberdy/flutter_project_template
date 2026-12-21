@@ -18,9 +18,6 @@ const _notInCatalogue = <String, String>{
   'DsFieldInput':
       'Bare input inside the fields and the message composer; shown '
       'through them.',
-  'PageWidthLimit':
-      'App-level layout wrapper without a look of its own; keeps the pages '
-      'at the page width and centers them on a tablet.',
   'OverscrollPin':
       'Scroll helper without a look of its own; holds the top of a screen '
       'in place while the page is pulled.',

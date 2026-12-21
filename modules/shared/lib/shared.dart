@@ -37,7 +37,6 @@ export 'src/common/presentation/widgets/debug_overlay.dart';
 export 'src/common/presentation/widgets/interface_language_listener.dart';
 export 'src/common/presentation/widgets/main_tab_reselection.dart';
 export 'src/common/presentation/widgets/overscroll_pin.dart';
-export 'src/common/presentation/widgets/page_width_limit.dart';
 export 'src/common/presentation/widgets/route_entry_input_blocker.dart';
 export 'src/common/presentation/widgets/screen_return_listener.dart';
 export 'src/common/presentation/widgets/system_brightness_observer.dart';
