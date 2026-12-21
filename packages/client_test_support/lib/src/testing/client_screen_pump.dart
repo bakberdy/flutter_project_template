@@ -66,7 +66,7 @@ const List<LocalizationsDelegate<Object?>> clientTestLocalizationsDelegates = [
 /// - the real current user (loaded: the viewer of the `ClientFakeEnvironment`
 ///   as the app sees it), `LocaleBloc`, `ThemeBloc` and a recording
 ///   `NavigationController`;
-/// - `CurrentUserReader`, `AccountDeletionHandler` (recording) and
+/// - `CurrentUserReader` and
 ///   `MainTabReselection`; a guest wall saves its pending intent in the real
 ///   repository, read back with `ClientTestRouter.pendingIntent`;
 /// - the real `PhoneVerificationGate` over the fakes: it reads the viewer's
@@ -126,9 +126,6 @@ Future<ClientTestRouter> pumpClientRoutes(
       RepositoryProvider<NavigationController>.value(value: navigation),
       RepositoryProvider<CurrentUserReader>.value(
         value: sl<CurrentUserReader>(),
-      ),
-      RepositoryProvider<AccountDeletionHandler>.value(
-        value: shell.accountDeletion,
       ),
       RepositoryProvider<PhoneVerificationGate>.value(
         value: shell.phoneVerificationGate,

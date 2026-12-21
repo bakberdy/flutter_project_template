@@ -36,6 +36,8 @@ void main() {
       onAuthenticated: () => calls.add('authenticated'),
       onLoggedOut: () => calls.add('loggedOut'),
       onRefreshUser: () => calls.add('refreshUser'),
+      onAccountDeletionRequested: (dueOn) =>
+          calls.add('deletion ${dueOn.year}'),
       onNavigationError: (error, _) => errors.add(error),
       child: const SizedBox(),
     ),
@@ -61,10 +63,16 @@ void main() {
     controller
       ..authenticated()
       ..loggedOut()
-      ..refreshUser();
+      ..refreshUser()
+      ..accountDeletionRequested(DateTime(2031));
     await tester.pump();
 
-    expect(calls, ['authenticated', 'loggedOut', 'refreshUser']);
+    expect(calls, [
+      'authenticated',
+      'loggedOut',
+      'refreshUser',
+      'deletion 2031',
+    ]);
   });
 
   testWidgets('reports a failed command and runs the next one', (

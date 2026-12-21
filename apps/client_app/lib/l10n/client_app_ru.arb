@@ -6,12 +6,5 @@
   "mainNavigationNotifications": "Уведомления",
   "mainNavigationProfile": "Профиль",
   "sessionLoadFailureTitle": "Не удалось загрузить сессию",
-  "retry": "Повторить",
-  "sessionExpiredTitle": "Сессия истекла",
-  "sessionExpiredDescription": "Войдите снова, чтобы продолжить с того же места.",
-  "sessionExpiredSignIn": "Войти",
-  "sessionExpiredNotNow": "Не сейчас",
-  "sessionRevokedTitle": "Вы вышли из аккаунта",
-  "sessionRevokedDescription": "Войдите снова, чтобы продолжить.",
-  "sessionRevokedOk": "Понятно"
+  "retry": "Повторить"
 }

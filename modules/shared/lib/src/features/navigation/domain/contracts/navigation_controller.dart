@@ -36,6 +36,11 @@ class NavigationController {
   /// The signed-in user must be loaded again.
   void refreshUser() => _send(const RefreshUserCommand());
 
+  /// The account deletion was requested; [dueOn] is when the account is
+  /// erased.
+  void accountDeletionRequested(DateTime dueOn) =>
+      _send(AccountDeletionRequestedCommand(dueOn));
+
   /// Later commands are dropped.
   Future<void> dispose() => _commands.close();
 

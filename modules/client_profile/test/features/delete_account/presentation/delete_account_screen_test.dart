@@ -17,14 +17,14 @@ import '../support/deletion_fixtures.dart';
 
 class _MockBloc extends Mock implements DeleteAccountBloc {}
 
-class _MockHandler extends Mock implements AccountDeletionHandler {}
+class _MockNavigation extends Mock implements NavigationController {}
 
 void main() {
   usePackageAssets();
 
   late _MockBloc bloc;
   late StreamController<DeleteAccountState> states;
-  late _MockHandler handler;
+  late _MockNavigation handler;
 
   setUpAll(() {
     registerFallbackValue(const DeleteAccountEvent.started());
@@ -34,8 +34,8 @@ void main() {
   setUp(() {
     bloc = _MockBloc();
     states = StreamController<DeleteAccountState>.broadcast();
-    handler = _MockHandler();
-    when(() => handler.onDeletionRequested(any())).thenAnswer((_) async {});
+    handler = _MockNavigation();
+    when(() => handler.accountDeletionRequested(any())).thenReturn(null);
     when(() => bloc.stream).thenAnswer((_) => states.stream);
     when(() => bloc.add(any())).thenReturn(null);
     when(bloc.close).thenAnswer((_) async {});
@@ -64,7 +64,7 @@ void main() {
           SharedLocalizations.delegate,
         ],
         supportedLocales: ClientProfileLocalizations.supportedLocales,
-        home: RepositoryProvider<AccountDeletionHandler>.value(
+        home: RepositoryProvider<NavigationController>.value(
           value: handler,
           child: BlocProvider<DeleteAccountBloc>.value(
             value: bloc,
@@ -135,7 +135,7 @@ void main() {
     await tester.pump();
 
     verify(
-      () => handler.onDeletionRequested(DateTime(2026, 12, 21)),
+      () => handler.accountDeletionRequested(DateTime(2026, 12, 21)),
     ).called(1);
   });
 
@@ -152,7 +152,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    verifyNever(() => handler.onDeletionRequested(any()));
+    verifyNever(() => handler.accountDeletionRequested(any()));
     expect(find.text('Delete your account?'), findsOneWidget);
   });
 

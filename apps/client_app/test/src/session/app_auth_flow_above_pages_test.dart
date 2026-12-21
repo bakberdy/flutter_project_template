@@ -4,6 +4,7 @@ import 'package:client_app/gen/l10n/client_app_localizations.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
+import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
 import 'package:client_test_support/src/client_app/client_app_session_end.dart';
@@ -60,7 +61,15 @@ void _expectBackOn(ClientAppHandle app, String route) {
   expect(_routeCount(app, route), 1);
 }
 
+late ClientProfileLocalizations _profile;
+
 void main() {
+  setUpAll(
+    () async => _profile = await ClientProfileLocalizations.delegate.load(
+      const Locale('en'),
+    ),
+  );
+
   group('a guest asks for an account page', () {
     Future<ClientAppHandle> openAccountPage(WidgetTester tester) async {
       final app = await pumpClientApp(
@@ -159,9 +168,9 @@ void main() {
       final (app, l10n) = await openPage(tester);
       final page = app.rootStack.last;
       await endSessionThroughTheApp(tester);
-      expect(find.text(l10n.sessionExpiredTitle), findsOneWidget);
+      expect(find.text(_profile.sessionExpiredTitle), findsOneWidget);
 
-      await tapAlertAction(tester, l10n.sessionExpiredSignIn);
+      await tapAlertAction(tester, _profile.sessionExpiredSignIn);
       await settleApp(tester);
 
       _expectFlowAbove(app, page);
@@ -171,7 +180,7 @@ void main() {
       expect(app.rootStack.last, page, reason: 'the same page, still mounted');
       expect(app.shows(AuthWrapperRoute.name), isFalse);
       expect(_routeCount(app, page), 1);
-      expect(find.text(l10n.sessionExpiredTitle), findsNothing);
+      expect(find.text(_profile.sessionExpiredTitle), findsNothing);
       expect(await _pending(tester), isNull, reason: 'resumes nothing');
     });
 
@@ -179,12 +188,12 @@ void main() {
       final (app, l10n) = await openPage(tester);
       await endSessionThroughTheApp(tester);
 
-      await tapAlertAction(tester, l10n.sessionExpiredNotNow);
+      await tapAlertAction(tester, _profile.sessionExpiredNotNow);
       await settleApp(tester, seconds: 3);
 
       expect(app.rootStack, [RootNavigationRoute.name]);
       expect(app.shows('HomeTabRoute'), isTrue);
-      expect(find.text(l10n.sessionExpiredTitle), findsNothing);
+      expect(find.text(_profile.sessionExpiredTitle), findsNothing);
     });
 
     testWidgets('revoked: OK closes the page and lands on Home', (
@@ -192,9 +201,9 @@ void main() {
     ) async {
       final (app, l10n) = await openPage(tester);
       await endSessionThroughTheApp(tester, errorCode: 'SESSION_REVOKED');
-      expect(find.text(l10n.sessionRevokedTitle), findsOneWidget);
+      expect(find.text(_profile.sessionRevokedTitle), findsOneWidget);
 
-      await tapAlertAction(tester, l10n.sessionRevokedOk);
+      await tapAlertAction(tester, _profile.sessionRevokedOk);
       await settleApp(tester, seconds: 3);
 
       expect(app.rootStack, [RootNavigationRoute.name]);
@@ -206,7 +215,7 @@ void main() {
       final (app, l10n) = await openPage(tester);
       final page = app.rootStack.last;
       await endSessionThroughTheApp(tester);
-      await tapAlertAction(tester, l10n.sessionExpiredSignIn);
+      await tapAlertAction(tester, _profile.sessionExpiredSignIn);
       await settleApp(tester);
       _expectFlowAbove(app, page);
       final sent = <String>[];
@@ -216,7 +225,7 @@ void main() {
 
       expect(app.shows(AuthWrapperRoute.name), isFalse);
       expect(_signInFlow, findsNothing);
-      expect(find.text(l10n.sessionExpiredTitle), findsNothing);
+      expect(find.text(_profile.sessionExpiredTitle), findsNothing);
       expect(
         app.rootStack,
         [RootNavigationRoute.name],

@@ -328,6 +328,70 @@ coordinators.
 **Done when:** no class is named `*Coordinator`, the phase rules are covered by
 use-case tests without a router, and the app's session tests pass unchanged.
 
+**As built.** Both steps landed in one pull request. The feature is
+`client_profile/lib/src/features/session/` (declared in `architecture.yaml` as
+`session: [current_user]`); `docs/agent-guidelines/session-navigation.md` is
+rewritten around the phases.
+
+- **Phases** (`SessionPhase`, sealed, in `Equatable` form) are the eight of the
+  table, with a little data so the listener never decides anything:
+  `SessionStarting(load)` and `SessionClosing(staleUserId, accountChange)` carry
+  the answer of the reload they asked for, `SessionReSigningIn` carries
+  `pushEnded` (the push of `/sign-in` ended), and
+  `SessionDeletionNoticePending(dueOn, userSettled)` carries whether the guest
+  loaded. `sessionEnded` is true for the five phases that hold a stale user id.
+- **`SessionRepository`** (in memory) exposes `phase` and `changes` as abstract
+  final fields, `hold` returning `Either` and `clearTokens` returning
+  `FutureEither`: the `either_contracts` lint cannot be silenced with an
+  `// ignore` (plugin diagnostics ignore it) and has no exemption for the
+  in-memory repository that `AGENTS.md` allows, so the interface is shaped to
+  pass it. A lint exemption would let it keep plain return types. WP2 meets the
+  same gap for the holders it turns into repositories.
+- **Use cases:** `ReportSessionEnded`, `AnswerSessionPrompt`,
+  `AcknowledgeSessionNotice`, `CloseSessionFlow`, `EndSignInPush`,
+  `StartSession` (the sign-in event), `ChangeSessionUser` (the user-changed
+  event, plus the answer to the reload a phase asked for, `reloaded: true`),
+  `ReportAccountState`, `RequestAccountDeletion` and `WatchSessionPhase`. Those
+  that may ask for a reload of the user return how many (0 or 1);
+  `SessionBloc` adds it to `SessionState.userReloads`, and the listener
+  reloads once per increase. `HoldAccountRestrictionUseCase` is folded into
+  `ReportAccountState` (it took `WatchCurrentUserUseCase`; the shown user comes
+  in as primitives now).
+- **`SessionListener`** (in `client_profile`, built in `AppOverlays` inside the
+  `PendingIntentListener`) takes `navigatorKey`, `openPath`, `closeFlows`,
+  `flowLeft`, `closePages`, `resumeIntent` and `selectTab` (nullable: null
+  drops a waiting request) and an optional `onError`. Two callbacks beyond the
+  four of the table: `openPath` (the listener opens `/sign-in` and the deletion
+  notice by path through the root router) and `flowLeft` (the wait for a removed
+  route to leave, kept between `selectTab(home)` and `resumeIntent`). The
+  previous account's intent is forgotten by the listener itself
+  (`ClearPendingIntentUseCase` and `selectTab(null)`); the container closure
+  `forgetIntent` is gone.
+- **`SessionScope`** creates and closes the `SessionBloc`, reports the API
+  layer's session ends and account states, the changes of the user, the
+  `signedIn` and `deletionRequested` commands, and watches the root stack while
+  a re-sign-in runs (`flowClosed`).
+- **`NavigationController`** (`NavigationBloc` does not exist yet) gets
+  `accountDeletionRequested(dueOn)` with an `AccountDeletionRequestedCommand`
+  and a `NavigationListener.onAccountDeletionRequested` callback; the later
+  `NavigationBloc` keeps the same event. `DeleteAccountScreen` calls it;
+  `AccountDeletionHandler` and `RecordingAccountDeletionHandler` are gone
+  (`ClientTestRouter.deletionsRequested` reads the recorded commands).
+- **Guard:** `sessionEnded` reads `WatchSessionPhaseUseCase().current`;
+  `SessionEndCoordinator` is no longer registered.
+- **Strings:** the seven `sessionExpired*` and `sessionRevoked*` keys moved to
+  `client_profile`'s ARB files (ru, kk, en); the app tests read them from
+  `ClientProfileLocalizations`.
+- **Removed:** `session_end_coordinator.dart`, `session_start_coordinator.dart`,
+  `app_account_deletion_handler.dart`, `account_state_coordinator.dart`,
+  `hold_account_restriction_use_case.dart` and `AccountDeletionHandler`, with
+  their tests; the use-case, repository, Bloc and listener tests replace them.
+- **Behaviour differences:** none intended. The old one-refresh-at-a-time
+  guard of the account state coordinator is gone because every refresh cancels
+  the load before it. A pending deletion notice gives up after 15 seconds as
+  before, and a session end that arrives while a sign-in is starting reloads
+  the user instead of opening a prompt.
+
 ### WP5: App DI and the guard
 
 - `apps/client_app/lib/di/app_session_module.dart`: an injectable `@module`

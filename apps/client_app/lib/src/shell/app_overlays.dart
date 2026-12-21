@@ -1,6 +1,7 @@
 import 'package:client_app/di/session_module.dart';
 import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/router/client_app_router.dart';
+import 'package:client_app/src/session/auth_flow_routes.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_profile/client_profile.dart';
@@ -16,6 +17,9 @@ import 'package:shared/shared.dart';
 ///
 /// - The pending intent listener sits right above the navigator: it shows the
 ///   "Continue with ...?" prompt over it.
+/// - The session listener sits inside it, right above the navigator: it shows
+///   the dialogs of the session and runs what each phase of the session calls
+///   for.
 /// - The update overlay is above the maintenance one: a mandatory update
 ///   wins, and nothing the navigator shows escapes the blocking state
 ///  .
@@ -61,7 +65,27 @@ class AppOverlays extends StatelessWidget {
                 onRunAction: (context, action) async {},
                 onOpenTab: (tab) => requested.value = tab,
                 onNothingToResume: () => requested.value = null,
-                child: child,
+                child: SessionListener(
+                  navigatorKey: router.navigatorKey,
+                  openPath: (path) async {
+                    await router.pushPath<Object?>(path);
+                  },
+                  closeFlows: () => AuthFlowRoutes.close(router),
+                  flowLeft: AuthFlowRoutes.untilLeft,
+                  closePages: router.popUntilRoot,
+                  resumeIntent: (user) async {
+                    await sl<GlobalKey<PendingIntentListenerState>>()
+                        .currentState
+                        ?.resume(user);
+                  },
+                  selectTab: (tab) => requested.value = tab,
+                  onError: (error, stackTrace) => sl<Talker>().error(
+                    'Session step failed',
+                    error,
+                    stackTrace,
+                  ),
+                  child: child,
+                ),
               ),
             ),
           ),

@@ -92,8 +92,7 @@ final shell = await pumpClientRoutes(
 It provides above the router what `app.dart` provides to screens: the real
 `CurrentUserBloc` (loaded), `LocaleBloc`, `ThemeBloc`, a recording
 `NavigationController`;
-`CurrentUserReader`; `AccountDeletionHandler`
-(recording); `MainTabReselection`; the real `PhoneVerificationGate`
+`CurrentUserReader`; `MainTabReselection`; the real `PhoneVerificationGate`
 over the fakes. It settles with timed pumps (1 s of fake time) and returns the
 handle:
 
