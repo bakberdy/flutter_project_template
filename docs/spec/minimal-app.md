@@ -78,6 +78,9 @@ revision. Each was decided as below.
 The order matters: WP1 writes the rules the others follow, WP2 renames what
 WP3 to WP6 edit, and WP5 needs the use cases of WP3 and WP4.
 
+Each work package is its own branch and pull request, checked and merged
+before the next one starts.
+
 ### WP0: Baseline checks
 
 1. Install the Flutter version in `.fvmrc`.
