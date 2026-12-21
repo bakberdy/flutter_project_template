@@ -4,8 +4,8 @@
 import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
 import 'package:client_notifications/src/features/notification_center/data/datasources/notification_data_source.dart';
 import 'package:client_notifications/src/features/notification_settings/data/datasources/notification_settings_data_source.dart';
-import 'package:client_notifications/src/features/push_token/data/datasources/device_locale_data_source.dart';
-import 'package:client_notifications/src/features/push_token/data/datasources/push_token_data_source.dart';
+import 'package:client_notifications/src/common/data/datasources/device_locale_data_source.dart';
+import 'package:client_notifications/src/common/data/datasources/push_token_data_source.dart';
 import 'package:client_test_support/src/client_notifications/fake_device_locale_data_source.dart';
 import 'package:client_test_support/src/client_notifications/fake_push_repository.dart';
 import 'package:client_test_support/src/client_notifications/sample/sample_notification_data_source.dart';

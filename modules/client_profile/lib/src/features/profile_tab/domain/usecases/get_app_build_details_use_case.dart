@@ -7,13 +7,13 @@ import 'package:shared/shared.dart';
 /// builds and in the development flavor.
 @LazySingleton()
 class GetAppBuildDetailsUseCase extends UseCase<AppBuildDetails, NoParams> {
-  GetAppBuildDetailsUseCase(this._getAppInfo);
+  GetAppBuildDetailsUseCase(this._deviceInfo);
 
-  final GetAppInfoUseCase _getAppInfo;
+  final DeviceInfoRepository _deviceInfo;
 
   @override
   FutureEither<AppBuildDetails> call(NoParams params) async {
-    final result = await _getAppInfo(params);
+    final result = await _deviceInfo.getAppInfo();
     return result.map(
       (appInfo) => AppBuildDetails(
         appInfo: appInfo,

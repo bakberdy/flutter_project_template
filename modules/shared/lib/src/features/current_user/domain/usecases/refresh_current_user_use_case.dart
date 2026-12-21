@@ -1,11 +1,15 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
+import 'package:shared/src/common/domain/entities/account_restriction.dart';
 import 'package:shared/src/common/domain/entities/user.dart';
+import 'package:shared/src/common/domain/entities/user_status.dart';
+import 'package:shared/src/common/domain/repositories/account_restriction_repository.dart';
 import 'package:shared/src/features/current_user/domain/entities/current_user_state.dart';
 import 'package:shared/src/features/current_user/domain/repositories/user_repository.dart';
-import 'package:shared/src/features/current_user/domain/usecases/get_current_user_use_case.dart';
+import 'package:shared/src/features/current_user/domain/usecases/user_profile_use_case_tracking.dart';
 
 /// How long one load of the current user may take.
 const currentUserRequestTimeout = Duration(seconds: 10);
@@ -19,33 +23,23 @@ const settledUserTimeout = Duration(seconds: 5);
 /// so the repository always ends with the answer to the last request.
 @lazySingleton
 class RefreshCurrentUserUseCase {
-  RefreshCurrentUserUseCase(this._getCurrentUser, this._users);
+  RefreshCurrentUserUseCase(this._users, this._restrictions);
 
-  final GetCurrentUserUseCase _getCurrentUser;
   final UserRepository _users;
+  final AccountRestrictionRepository _restrictions;
 
-  ApiCancelToken? _cancelToken;
-  int _generation = 0;
   Future<void>? _running;
 
   /// Loads the user; completes when this load has ended or was replaced.
   Future<void> call() {
-    _cancelToken?.cancel();
-    final cancelToken = _cancelToken = ApiCancelToken();
-    final generation = ++_generation;
+    final cancelToken = ApiCancelToken();
+    _users.startLoad(cancelToken);
     _users.hold(_users.state.loading());
-    final running = _load(cancelToken, generation);
+    final running = _load(cancelToken);
     _running = running;
     return running.whenComplete(() {
       if (identical(_running, running)) _running = null;
     });
-  }
-
-  /// Stops the running load: its answer is dropped.
-  void cancel() {
-    _cancelToken?.cancel();
-    _cancelToken = null;
-    _generation++;
   }
 
   /// Loads the user again and returns the state that load ends with, or the
@@ -81,19 +75,61 @@ class RefreshCurrentUserUseCase {
     return state.user;
   }
 
-  Future<void> _load(ApiCancelToken cancelToken, int generation) async {
-    final result = await _getCurrentUser((
-      cancelToken: cancelToken,
-      timeout: currentUserRequestTimeout,
-    ));
-    if (generation != _generation) return;
-    _cancelToken = null;
+  Future<void> _load(ApiCancelToken cancelToken) async {
+    final result = await _fetch(cancelToken);
+    if (!identical(_users.loadToken, cancelToken)) return;
+    _users.endLoad();
     final state = _users.state;
     _users.hold(
       result.fold(
         state.failed,
         state.loaded,
       ),
+    );
+  }
+
+  /// The user of the stored session, none when nobody is signed in. A
+  /// request that takes longer than [currentUserRequestTimeout] fails.
+  FutureEither<User?> _fetch(ApiCancelToken cancelToken) async {
+    final session = await _users.hasSession();
+    final failure = session.fold<Failure?>((failure) => failure, (_) => null);
+    if (failure != null) return Left(failure);
+    if (!session.getOrElse(() => false)) {
+      // Nobody is signed in: the user saved on the device is stale.
+      await _users.forgetSavedUser();
+      return const Right(null);
+    }
+    return trackUserProfileUseCase(
+      _users
+          .getCurrentUser(cancelToken: cancelToken)
+          .then((result) => result.map(_withRestriction)),
+      'get_current_user',
+    ).timeout(
+      currentUserRequestTimeout,
+      onTimeout: () => const Left(
+        TimeoutFailure(
+          source: 'RefreshCurrentUserUseCase.timeout',
+          details: FailureDetails(statusCode: 0),
+        ),
+      ),
+    );
+  }
+
+  /// The current-account response carries the status only: a suspended or
+  /// banned account gets the held reason and end date, or just its status
+  /// when none are known. The restriction repository is not touched here: a
+  /// late answer must not wipe fresh details. It is cleared on sign-out,
+  /// sign-in, session end and a pending deletion.
+  User _withRestriction(User user) {
+    if (user.status != UserStatus.suspended &&
+        user.status != UserStatus.banned) {
+      return user;
+    }
+    final held = _restrictions.current;
+    return user.withRestriction(
+      held != null && held.status == user.status
+          ? held
+          : AccountRestriction(status: user.status),
     );
   }
 }

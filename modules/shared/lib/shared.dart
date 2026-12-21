@@ -51,7 +51,6 @@ export 'src/features/current_user/data/datasources/user_remote_data_source.dart'
 export 'src/features/current_user/data/models/account_model/account_model.dart';
 export 'src/features/current_user/domain/entities/current_user_state.dart';
 export 'src/features/current_user/domain/repositories/user_repository.dart';
-export 'src/features/current_user/domain/usecases/clear_current_user_use_case.dart';
 export 'src/features/current_user/domain/usecases/refresh_current_user_use_case.dart';
 export 'src/features/current_user/domain/usecases/watch_current_user_use_case.dart';
 export 'src/features/current_user/presentation/blocs/user/user_bloc.dart';

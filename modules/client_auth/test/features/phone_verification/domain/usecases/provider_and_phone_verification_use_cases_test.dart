@@ -244,9 +244,9 @@ void main() {
         () => phoneRepository.requestCode(kzPhone),
       ).thenAnswer((_) async => Right(sent));
 
-      final result = await ResendPhoneVerificationCodeUseCase(
-        RequestPhoneVerificationCodeUseCase(phoneRepository),
-      )(ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown));
+      final result = await ResendPhoneVerificationCodeUseCase(phoneRepository)(
+        ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown),
+      );
 
       expect(
         result,
@@ -260,9 +260,9 @@ void main() {
         (_) async => const Left(PhoneAlreadyVerifiedFailure(source: 'test')),
       );
 
-      final result = await ResendPhoneVerificationCodeUseCase(
-        RequestPhoneVerificationCodeUseCase(phoneRepository),
-      )(ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown));
+      final result = await ResendPhoneVerificationCodeUseCase(phoneRepository)(
+        ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown),
+      );
 
       expect(
         result,
@@ -278,9 +278,9 @@ void main() {
         (_) async => const Left(NoConnectionFailure(source: 'test')),
       );
 
-      final result = await ResendPhoneVerificationCodeUseCase(
-        RequestPhoneVerificationCodeUseCase(phoneRepository),
-      )(ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown));
+      final result = await ResendPhoneVerificationCodeUseCase(phoneRepository)(
+        ResendPhoneVerificationCodeParams(phone: kzPhone, shown: shown),
+      );
 
       expect(result.isLeft(), isTrue);
     });

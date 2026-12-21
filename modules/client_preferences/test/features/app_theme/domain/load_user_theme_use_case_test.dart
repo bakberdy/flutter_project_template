@@ -1,64 +1,53 @@
-import 'package:client_preferences/src/features/app_theme/domain/usecases/get_user_theme_use_case.dart';
+import 'package:client_preferences/src/features/app_theme/domain/repositories/app_theme_repository.dart';
 import 'package:client_preferences/src/features/app_theme/domain/usecases/load_user_theme_use_case.dart';
-import 'package:client_preferences/src/features/app_theme/domain/usecases/set_user_theme_use_case.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
 
-class _MockGet extends Mock implements GetUserThemeUseCase {}
-
-class _MockSet extends Mock implements SetUserThemeUseCase {}
+class _MockRepo extends Mock implements AppThemeRepository {}
 
 void main() {
-  late _MockGet get;
-  late _MockSet set;
+  late _MockRepo repo;
   late LoadUserThemeUseCase useCase;
 
   setUpAll(() {
-    registerFallbackValue(const NoParams());
-    registerFallbackValue(
-      const SetUserThemeUseCaseParams(theme: UserTheme.system),
-    );
+    registerFallbackValue(UserTheme.system);
   });
 
   setUp(() {
-    get = _MockGet();
-    set = _MockSet();
-    useCase = LoadUserThemeUseCase(get, set);
-    when(() => set(any())).thenAnswer((_) async => const Right(null));
+    repo = _MockRepo();
+    useCase = LoadUserThemeUseCase(repo);
+    when(() => repo.setTheme(any())).thenAnswer((_) async => const Right(null));
   });
 
   test('returns the stored theme and stores nothing', () async {
     when(
-      () => get(any()),
+      () => repo.getTheme(),
     ).thenAnswer((_) async => const Right<Failure, UserTheme>(UserTheme.dark));
 
     expect(
       await useCase(const NoParams()),
       const Right<Failure, UserTheme>(UserTheme.dark),
     );
-    verifyNever(() => set(any()));
+    verifyNever(() => repo.setTheme(any()));
   });
 
   test('without a stored theme, stores and returns the system theme', () async {
-    when(() => get(any())).thenAnswer((_) async => const Right(null));
+    when(() => repo.getTheme()).thenAnswer((_) async => const Right(null));
 
     expect(
       await useCase(const NoParams()),
       const Right<Failure, UserTheme>(UserTheme.system),
     );
-    final params =
-        verify(() => set(captureAny())).captured.single
-            as SetUserThemeUseCaseParams;
-    expect(params.theme, UserTheme.system);
+    verify(() => repo.setTheme(UserTheme.system)).called(1);
   });
 
   test('a failure to store the default does not fail the load', () async {
-    when(() => get(any())).thenAnswer((_) async => const Right(null));
+    when(() => repo.getTheme()).thenAnswer((_) async => const Right(null));
     when(
-      () => set(any()),
+      () => repo.setTheme(any()),
     ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
 
     expect(
@@ -69,12 +58,12 @@ void main() {
 
   test('a read failure is returned and nothing is stored', () async {
     const failure = NoConnectionFailure(source: 't');
-    when(() => get(any())).thenAnswer((_) async => const Left(failure));
+    when(() => repo.getTheme()).thenAnswer((_) async => const Left(failure));
 
     expect(
       await useCase(const NoParams()),
       const Left<Failure, UserTheme>(failure),
     );
-    verifyNever(() => set(any()));
+    verifyNever(() => repo.setTheme(any()));
   });
 }

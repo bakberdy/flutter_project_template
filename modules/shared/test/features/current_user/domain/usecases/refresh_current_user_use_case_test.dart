@@ -1,29 +1,34 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
-import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
-import 'package:shared/src/features/current_user/domain/usecases/get_current_user_use_case.dart';
 
 import '../../../../support/user_repository_fixture.dart';
 
 void main() {
-  late _MockGetCurrentUser getCurrentUser;
+  late MockUserRemoteDataSource remote;
+  late MockTokenStorage tokens;
+  late _HeldRestriction restrictions;
   late UserRepository holder;
   late RefreshCurrentUserUseCase refresh;
-  late List<Completer<Either<Failure, User?>>> loads;
+  late List<Completer<AccountModel>> loads;
 
-  setUpAll(() => registerFallbackValue(_params));
+  setUpAll(() => registerFallbackValue(ApiCancelToken()));
 
   setUp(() {
-    getCurrentUser = _MockGetCurrentUser();
-    holder = newUserRepository();
-    refresh = RefreshCurrentUserUseCase(getCurrentUser, holder);
+    remote = MockUserRemoteDataSource();
+    tokens = MockTokenStorage();
+    restrictions = _HeldRestriction();
+    holder = newUserRepository(remote: remote, tokenStorage: tokens);
+    refresh = RefreshCurrentUserUseCase(holder, restrictions);
     loads = [];
-    when(() => getCurrentUser(any())).thenAnswer((_) {
-      final load = Completer<Either<Failure, User?>>();
+    when(tokens.containsRefreshToken).thenAnswer((_) async => true);
+    when(
+      () => remote.getCurrentUser(cancelToken: any(named: 'cancelToken')),
+    ).thenAnswer((_) {
+      final load = Completer<AccountModel>();
       loads.add(load);
       return load.future;
     });
@@ -36,7 +41,8 @@ void main() {
     holder.changes.listen(states.add);
 
     final done = refresh();
-    loads.single.complete(Right(_user));
+    await pumpEventQueue();
+    loads.single.complete(_user);
     await done;
     await pumpEventQueue();
 
@@ -49,11 +55,13 @@ void main() {
 
   test('a failed load keeps the user and shows the failure', () async {
     final first = refresh();
-    loads.single.complete(Right(_user));
+    await pumpEventQueue();
+    loads.single.complete(_user);
     await first;
 
     final second = refresh();
-    loads.last.complete(const Left(UnknownFailure(source: 'test')));
+    await pumpEventQueue();
+    loads.last.completeError(Exception('offline'));
     await second;
 
     expect(holder.state.user, _user);
@@ -64,11 +72,15 @@ void main() {
     final older = refresh();
     final newer = refresh();
 
-    loads.first.complete(const Right(null));
+    await pumpEventQueue();
+
+    loads.first.complete(_user);
     await older;
     expect(holder.state.status.isLoading, isTrue, reason: 'still waiting');
 
-    loads.last.complete(Right(_user));
+    await pumpEventQueue();
+
+    loads.last.complete(_user);
     await newer;
 
     expect(holder.state.user, _user);
@@ -80,9 +92,11 @@ void main() {
     await pumpEventQueue();
     // A newer load starts while the first one runs.
     unawaited(refresh());
-    loads.first.complete(const Right(null));
     await pumpEventQueue();
-    loads.last.complete(Right(_user));
+    loads.first.complete(_user);
+    await pumpEventQueue();
+    await pumpEventQueue();
+    loads.last.complete(_user);
 
     expect((await answer)?.user, _user);
   });
@@ -90,36 +104,43 @@ void main() {
   test('refreshed returns null once the holder is disposed', () async {
     final answer = refresh.refreshed();
     holder.dispose();
-    loads.single.complete(Right(_user));
+    await pumpEventQueue();
+    loads.single.complete(_user);
 
     expect(await answer, isNull);
   });
 
   test('settled returns a settled user at once', () async {
     final done = refresh();
-    loads.single.complete(Right(_user));
+    await pumpEventQueue();
+    loads.single.complete(_user);
     await done;
 
     expect(await refresh.settled(), _user);
-    verify(() => getCurrentUser(any())).called(1);
+    verify(
+      () => remote.getCurrentUser(cancelToken: any(named: 'cancelToken')),
+    ).called(1);
   });
 
   test('settled waits for the running load', () async {
     unawaited(refresh());
     final answer = refresh.settled();
-    loads.single.complete(Right(_user));
+    await pumpEventQueue();
+    loads.single.complete(_user);
 
     expect(await answer, _user);
   });
 
   test('settled with refresh waits for a new load', () async {
     final first = refresh();
-    loads.single.complete(const Right(null));
+    await pumpEventQueue();
+    loads.single.complete(_user);
     await first;
 
     final answer = refresh.settled(refresh: true);
     await pumpEventQueue();
-    loads.last.complete(Right(_user));
+    await pumpEventQueue();
+    loads.last.complete(_user);
 
     expect(await answer, _user);
   });
@@ -137,8 +158,11 @@ void main() {
 
   test('clearing drops the running load and holds a guest', () async {
     final done = refresh();
-    ClearCurrentUserUseCase(refresh, holder)();
-    loads.single.complete(Right(_user));
+    holder
+      ..cancelLoad()
+      ..hold(holder.state.signedOut());
+    await pumpEventQueue();
+    loads.single.complete(_user);
     await done;
 
     expect(
@@ -149,11 +173,115 @@ void main() {
       ),
     );
   });
+
+  group('the loaded user', () {
+    AccountModel statusOf(UserStatus status) => AccountModel(
+      id: 'user-id',
+      status: status,
+      isVerified: true,
+      createdAt: DateTime.utc(2026),
+    );
+
+    Future<User?> load(UserStatus status) async {
+      final done = refresh();
+      await pumpEventQueue();
+      loads.single.complete(statusOf(status));
+      await done;
+      return holder.state.user;
+    }
+
+    test(
+      'nobody signed in is a guest, and the saved user is forgotten',
+      () async {
+        when(tokens.containsRefreshToken).thenAnswer((_) async => false);
+
+        await refresh();
+
+        expect(holder.state.user, isNull);
+        expect(holder.state.status.isSuccess, isTrue);
+        verifyNever(
+          () => remote.getCurrentUser(cancelToken: any(named: 'cancelToken')),
+        );
+      },
+    );
+
+    test('an unreadable session is a failure', () async {
+      when(tokens.containsRefreshToken).thenThrow(Exception('storage'));
+
+      await refresh();
+
+      expect(holder.state.status.isError, isTrue);
+      verifyNever(
+        () => remote.getCurrentUser(cancelToken: any(named: 'cancelToken')),
+      );
+    });
+
+    test('adds the held details to a suspended account', () async {
+      final restriction = AccountRestriction(
+        status: UserStatus.suspended,
+        reason: 'Spam',
+        blockedUntil: DateTime.utc(2026, 12, 12),
+      );
+      restrictions.hold(restriction);
+
+      final user = await load(UserStatus.suspended);
+
+      expect(user?.restriction, restriction);
+    });
+
+    test('a banned account without held details gets its status', () async {
+      final user = await load(UserStatus.banned);
+
+      expect(
+        user?.restriction,
+        const AccountRestriction(status: UserStatus.banned),
+      );
+    });
+
+    test('details of another status are not used', () async {
+      restrictions.hold(
+        const AccountRestriction(status: UserStatus.suspended, reason: 'old'),
+      );
+
+      final user = await load(UserStatus.banned);
+
+      expect(
+        user?.restriction,
+        const AccountRestriction(status: UserStatus.banned),
+      );
+    });
+
+    test('an active answer does not wipe freshly held details', () async {
+      const held = AccountRestriction(status: UserStatus.suspended);
+      restrictions.hold(held);
+
+      final user = await load(UserStatus.active);
+
+      expect(user?.restriction, isNull);
+      expect(restrictions.current, held);
+    });
+
+    test('restricted, then deleted: no restriction on the user', () async {
+      restrictions.hold(const AccountRestriction(status: UserStatus.suspended));
+
+      final user = await load(UserStatus.deleted);
+
+      expect(user?.restriction, isNull);
+    });
+
+    test('a guest leaves the holder alone', () async {
+      const held = AccountRestriction(status: UserStatus.suspended);
+      restrictions.hold(held);
+      when(tokens.containsRefreshToken).thenAnswer((_) async => false);
+
+      await refresh();
+
+      expect(restrictions.current, held);
+    });
+  });
 }
 
-const GetCurrentUserParams _params = (cancelToken: null, timeout: null);
-
-final _user = User(
+final _user = AccountModel(
   id: 'user-1',
   email: 'user@example.com',
   status: UserStatus.active,
@@ -161,4 +289,13 @@ final _user = User(
   createdAt: DateTime.utc(2026),
 );
 
-class _MockGetCurrentUser extends Mock implements GetCurrentUserUseCase {}
+class _HeldRestriction extends Fake implements AccountRestrictionRepository {
+  @override
+  AccountRestriction? current;
+
+  @override
+  void hold(AccountRestriction restriction) => current = restriction;
+
+  @override
+  void clear() => current = null;
+}

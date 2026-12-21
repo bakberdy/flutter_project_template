@@ -42,6 +42,7 @@ class UserRepositoryImpl implements UserRepository {
   final TokenStorage _tokenStorage;
   final _changes = StreamController<CurrentUserState>.broadcast();
   CurrentUserState _state;
+  ApiCancelToken? _loadToken;
 
   @override
   CurrentUserState get state => _state;
@@ -57,6 +58,24 @@ class UserRepositoryImpl implements UserRepository {
     if (isClosed || state == _state) return;
     _state = state;
     _changes.add(state);
+  }
+
+  @override
+  ApiCancelToken? get loadToken => _loadToken;
+
+  @override
+  void startLoad(ApiCancelToken token) {
+    _loadToken?.cancel();
+    _loadToken = token;
+  }
+
+  @override
+  void endLoad() => _loadToken = null;
+
+  @override
+  void cancelLoad() {
+    _loadToken?.cancel();
+    _loadToken = null;
   }
 
   @override

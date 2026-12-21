@@ -1,7 +1,7 @@
 import 'package:client_notifications/src/common/domain/entities/push_permission.dart';
-import 'package:client_notifications/src/features/push_token/data/datasources/device_locale_data_source.dart';
-import 'package:client_notifications/src/features/push_token/data/datasources/push_token_data_source.dart';
-import 'package:client_notifications/src/features/push_token/domain/repositories/push_token_repository.dart';
+import 'package:client_notifications/src/common/data/datasources/device_locale_data_source.dart';
+import 'package:client_notifications/src/common/data/datasources/push_token_data_source.dart';
+import 'package:client_notifications/src/common/domain/repositories/push_token_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';

@@ -1,5 +1,5 @@
+import 'package:client_preferences/src/common/data/datasources/settings_data_source.dart';
 import 'package:client_preferences/src/common/data/datasources/user_preferences_local_data_source.dart';
-import 'package:client_preferences/src/common/domain/repositories/interface_language_repository.dart';
 import 'package:client_preferences/src/features/app_language/data/datasources/system_app_language_data_source.dart';
 import 'package:client_preferences/src/features/app_language/data/repositories/app_language_repository_impl.dart';
 import 'package:core/core.dart';
@@ -10,7 +10,7 @@ import 'package:shared/shared.dart';
 
 class _MockLocal extends Mock implements UserPreferencesLocalDataSource {}
 
-class _MockSync extends Mock implements InterfaceLanguageRepository {}
+class _MockSync extends Mock implements SettingsDataSource {}
 
 class _MockSystem extends Mock implements SystemAppLanguageDataSource {}
 
@@ -46,7 +46,7 @@ void main() {
     when(
       () => local.removeUserPreference(key: any(named: 'key')),
     ).thenAnswer((_) async {});
-    when(() => sync.push(any())).thenAnswer((_) async => const Right(unit));
+    when(() => sync.updateInterfaceLanguage(any())).thenAnswer((_) async {});
   });
 
   test('a chosen language is stored and sent to the settings', () async {
@@ -57,7 +57,7 @@ void main() {
     verify(
       () => local.setUserPreference(key: 'language_code', value: 'kk'),
     ).called(1);
-    verify(() => sync.push('kk')).called(1);
+    verify(() => sync.updateInterfaceLanguage('kk')).called(1);
   });
 
   test('"system default" removes the stored language and says so', () async {
@@ -66,13 +66,13 @@ void main() {
 
     expect(result.isRight(), isTrue);
     verify(() => local.removeUserPreference(key: 'language_code')).called(1);
-    verify(() => sync.push(null)).called(1);
+    verify(() => sync.updateInterfaceLanguage(null)).called(1);
   });
 
   test('a guest or an offline device keeps the choice on the device', () async {
     when(
-      () => sync.push(any()),
-    ).thenAnswer((_) async => const Left(UnknownFailure(source: 'test')));
+      () => sync.updateInterfaceLanguage(any()),
+    ).thenAnswer((_) async => throw Exception('offline'));
 
     final result = await repository.setLanguage(UserLanguage.ru);
     await Future<void>.delayed(Duration.zero);
@@ -128,7 +128,7 @@ void main() {
           value: any(named: 'value'),
         ),
       );
-      verifyNever(() => sync.push(any()));
+      verifyNever(() => sync.updateInterfaceLanguage(any()));
     });
 
     test(
@@ -154,7 +154,7 @@ void main() {
         verify(
           () => local.setUserPreference(key: 'language_code', value: 'kk'),
         ).called(1);
-        verify(() => sync.push('kk')).called(1);
+        verify(() => sync.updateInterfaceLanguage('kk')).called(1);
       },
     );
 
@@ -170,7 +170,7 @@ void main() {
         expect(result, const Right<Failure, UserLanguage?>(null));
         verify(() => local.removeUserPreference(key: 'language_code'))
             .called(1);
-        verify(() => sync.push(null)).called(1);
+        verify(() => sync.updateInterfaceLanguage(null)).called(1);
       },
     );
 
@@ -182,7 +182,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(result, const Right<Failure, UserLanguage?>(UserLanguage.en));
-      verifyNever(() => sync.push(any()));
+      verifyNever(() => sync.updateInterfaceLanguage(any()));
       verifyNever(() => system.write(any()));
     });
 

@@ -1,6 +1,6 @@
 import 'package:client_notifications/src/common/domain/entities/push_permission.dart';
 import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
-import 'package:client_notifications/src/features/push_token/domain/repositories/push_token_repository.dart';
+import 'package:client_notifications/src/common/domain/repositories/push_token_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';

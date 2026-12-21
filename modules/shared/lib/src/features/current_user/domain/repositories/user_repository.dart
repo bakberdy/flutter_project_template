@@ -39,6 +39,20 @@ abstract interface class UserRepository {
   /// Replaces the held state with [state].
   void hold(CurrentUserState state);
 
+  /// The token of the running load; null when none runs. A load whose
+  /// token is not this one was replaced or cancelled, so its answer is not
+  /// to be held.
+  ApiCancelToken? get loadToken;
+
+  /// Starts a load with [token]: the one still running is cancelled.
+  void startLoad(ApiCancelToken token);
+
+  /// Ends the running load.
+  void endLoad();
+
+  /// Stops the running load: its answer is dropped.
+  void cancelLoad();
+
   /// Ends [changes]; later states are ignored.
   void dispose();
 }

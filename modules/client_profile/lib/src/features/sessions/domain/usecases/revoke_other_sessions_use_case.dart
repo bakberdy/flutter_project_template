@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:client_profile/src/features/sessions/domain/analytics/sessions_events.dart';
 import 'package:client_profile/src/features/sessions/domain/entities/session_list.dart';
 import 'package:client_profile/src/features/sessions/domain/entities/sessions_change.dart';
-import 'package:client_profile/src/features/sessions/domain/usecases/get_sessions_use_case.dart';
-import 'package:client_profile/src/features/sessions/domain/usecases/revoke_session_use_case.dart';
+import 'package:client_profile/src/features/sessions/domain/repositories/sessions_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
@@ -17,25 +16,24 @@ import 'package:injectable/injectable.dart';
 /// fails keeps the list shown).
 @lazySingleton
 class RevokeOtherSessionsUseCase extends UseCase<SessionsChange, SessionList> {
-  RevokeOtherSessionsUseCase(this._revoke, this._get);
+  RevokeOtherSessionsUseCase(this._repository);
 
-  final RevokeSessionUseCase _revoke;
-  final GetSessionsUseCase _get;
+  final SessionsRepository _repository;
 
   @override
   FutureEither<SessionsChange> call(SessionList params) async {
     for (final session in params.others) {
-      final result = await _revoke(
-        RevokeSessionParams(sessions: params, sessionId: session.id),
-      );
+      final result = await _repository.revoke(session.id);
       final failure = result.fold<Failure?>((failure) => failure, (_) => null);
-      if (failure != null) {
+      // `SESSION_NOT_FOUND`: another device or the server ended it.
+      if (failure != null &&
+          failure.details?.errorCode != 'SESSION_NOT_FOUND') {
         unawaited(
           Analytics.track(
             SessionsUseCaseEvent.failure('revoke_others', failure),
           ),
         );
-        final again = await _get(const NoParams());
+        final again = (await _repository.list()).map(SessionList.new);
         return Right(
           SessionsChange(
             sessions: again.getOrElse(() => params),

@@ -36,7 +36,6 @@ class LoadMaintenanceUseCase
   final MaintenanceDismissalRepository _dismissal;
 
   /// The window last read; null when none is known.
-  MaintenanceWindow? get window => _window;
   MaintenanceWindow? _window;
 
   @override
