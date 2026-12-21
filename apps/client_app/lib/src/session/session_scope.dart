@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:client_app/di/app_session_module.dart';
 import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
@@ -15,19 +14,19 @@ import 'package:shared/shared.dart';
 /// user signing in, out or losing the session, and provides what screens read
 /// from the context.
 ///
-/// - It owns the [NavigationController] and its listener, the [SessionBloc]
+/// - It owns the [NavigationBloc] and its listener, the [SessionBloc]
 ///   (provided above the app, closed with this scope), the handlers it has on
 ///   [ApiClientFactory], and the call that tells [IncomingLinks] the user is
 ///   settled.
 /// - It reports to the [SessionBloc] what only it can see: the commands of
-///   the navigation controller, the reports of the API layer, the changes of
+///   the navigation Bloc, the reports of the API layer, the changes of
 ///   the user and, while a re-sign-in runs, whether its flow is still on the
 ///   root stack. The `SessionListener` that `AppOverlays` builds runs what each
 ///   phase calls for.
 /// - It creates the one [UserBloc] of the app and provides it above the app;
 ///   every screen reads it from the context.
 /// - It reads the objects that outlive it from the container
-///   (`registerAppObjects`): the router, the requested tab. It
+///   (`registerAppObjects`): the router. It
 ///   never closes those; the container does, after this scope is gone.
 class SessionScope extends StatefulWidget {
   const SessionScope({required this.child, super.key});
@@ -44,9 +43,7 @@ class _SessionScopeState extends State<SessionScope> {
   final RefreshCurrentUserUseCase _refreshUser =
       sl<RefreshCurrentUserUseCase>();
   final WatchCurrentUserUseCase _watchUser = sl<WatchCurrentUserUseCase>();
-  final ValueNotifier<ClientMainTab?> _requestedTab =
-      sl<ValueNotifier<ClientMainTab?>>(instanceName: requestedTabName);
-  final NavigationController _navigation = NavigationController();
+  final NavigationBloc _navigation = sl<NavigationBloc>();
   final SessionBloc _session = sl<SessionBloc>();
 
   StreamSubscription<CurrentUserState>? _userSubscription;
@@ -160,7 +157,7 @@ class _SessionScopeState extends State<SessionScope> {
   /// session end: no prompt shows.
   Future<void> _signOut() async {
     try {
-      _requestedTab.value = null;
+      _navigation.add(const NavigationEvent.tabTaken());
       await sl<ClearPendingIntentUseCase>()(const NoParams());
     } finally {
       unawaited(sl<LogOutUseCase>()((beforeSignOut: _removePushToken)));
@@ -203,40 +200,35 @@ class _SessionScopeState extends State<SessionScope> {
     }
     unawaited(_userSubscription?.cancel());
     unawaited(_session.close());
-    unawaited(_navigation.dispose());
+    unawaited(_navigation.close());
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => MultiRepositoryProvider(
+  Widget build(BuildContext context) => MultiBlocProvider(
     providers: [
-      RepositoryProvider.value(value: _navigation),
+      BlocProvider.value(value: _navigation),
+      BlocProvider.value(value: _session),
+      BlocProvider(
+        create: (context) =>
+            context.di<UserBloc>()..add(const UserEvent.started()),
+      ),
     ],
-    child: MultiBlocProvider(
-      providers: [
-        BlocProvider.value(value: _session),
-        BlocProvider(
-          create: (context) =>
-              context.di<UserBloc>()..add(const UserEvent.started()),
+    child: BlocListener<SessionBloc, SessionState>(
+      listenWhen: (previous, current) => previous.phase != current.phase,
+      listener: _onPhase,
+      child: NavigationListener(
+        router: _router,
+        onAuthenticated: () => _session.add(const SessionEvent.signedIn()),
+        onLoggedOut: () => unawaited(_signOut()),
+        onRefreshUser: () => unawaited(_refreshUser()),
+        onAccountDeletionRequested: _onAccountDeletionRequested,
+        onNavigationError: (error, stackTrace) => sl<Talker>().error(
+          'Navigation command failed',
+          error,
+          stackTrace,
         ),
-      ],
-      child: BlocListener<SessionBloc, SessionState>(
-        listenWhen: (previous, current) => previous.phase != current.phase,
-        listener: _onPhase,
-        child: NavigationListener(
-          controller: _navigation,
-          router: _router,
-          onAuthenticated: () => _session.add(const SessionEvent.signedIn()),
-          onLoggedOut: () => unawaited(_signOut()),
-          onRefreshUser: () => unawaited(_refreshUser()),
-          onAccountDeletionRequested: _onAccountDeletionRequested,
-          onNavigationError: (error, stackTrace) => sl<Talker>().error(
-            'Navigation command failed',
-            error,
-            stackTrace,
-          ),
-          child: widget.child,
-        ),
+        child: widget.child,
       ),
     ),
   );

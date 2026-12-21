@@ -37,6 +37,7 @@ export 'src/common/presentation/widgets/debug_overlay.dart';
 export 'src/common/presentation/widgets/interface_language_listener.dart';
 export 'src/common/presentation/widgets/main_tab_reselection.dart';
 export 'src/common/presentation/widgets/overscroll_pin.dart';
+export 'src/common/presentation/widgets/page_width_limit.dart';
 export 'src/common/presentation/widgets/route_entry_input_blocker.dart';
 export 'src/common/presentation/widgets/screen_return_listener.dart';
 export 'src/common/presentation/widgets/system_brightness_observer.dart';
@@ -56,8 +57,9 @@ export 'src/features/current_user/domain/usecases/watch_current_user_use_case.da
 export 'src/features/current_user/presentation/blocs/user/user_bloc.dart';
 export 'src/features/guest_access/presentation/widgets/common/registration_wall.dart';
 export 'src/features/navigation/domain/entities/navigation_command.dart';
-export 'src/features/navigation/domain/services/navigation_controller.dart';
-export 'src/features/navigation/presentation/navigation/navigation_listener.dart';
+export 'src/features/navigation/presentation/blocs/navigation/navigation_bloc.dart'
+    show NavigationBloc, NavigationEvent, NavigationState;
+export 'src/features/navigation/presentation/widgets/navigation_listener.dart';
 export 'src/features/notifications/presentation/widgets/common/notification_item.dart';
 export 'src/features/pending_intent/presentation/widgets/common/pending_intent_listener.dart';
 export 'src/features/preferences/domain/entities/user_preferences.dart';

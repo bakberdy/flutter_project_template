@@ -1,8 +1,6 @@
 {
   "@@locale": "kk",
   "mainNavigationHome": "Басты бет",
-  "homeTitle": "Қолданбаңыз осы жерден басталады",
-  "homeDescription": "Модуль генераторымен алғашқы функцияңызды қосып, оны осы экранда көрсетіңіз. Қайдан бастау керегі README файлында жазылған.",
   "mainNavigationNotifications": "Хабарлар",
   "mainNavigationProfile": "Профиль",
   "sessionLoadFailureTitle": "Сессияны жүктеу мүмкін болмады",

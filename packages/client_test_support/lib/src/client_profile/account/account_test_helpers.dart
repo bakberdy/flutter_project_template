@@ -18,15 +18,15 @@ import 'package:shared/shared.dart';
 Future<ClientProfileLocalizations> loadProfileL10n(Locale locale) =>
     ClientProfileLocalizations.delegate.load(locale);
 
-/// What a screen asked the shell to do through the navigation controller.
+/// What a screen asked the shell to do through the navigation Bloc.
 extension AccountShellCommands on ClientTestRouter {
-  /// Sign-out was requested (`NavigationController.loggedOut`).
+  /// Sign-out was requested (`NavigationEvent.loggedOut`).
   bool get signOutRequested => navigation.sent.any(
     (command) => command is LoggedOutCommand,
   );
 
   /// A reload of the account state was requested
-  /// (`NavigationController.refreshUser`).
+  /// (`NavigationEvent.userRefreshRequested`).
   bool get userRefreshRequested => navigation.sent.any(
     (command) => command is RefreshUserCommand,
   );

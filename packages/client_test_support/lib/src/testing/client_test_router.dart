@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/loading_button_expectations.dart';
-import 'package:client_test_support/src/testing/recording_navigation_controller.dart';
+import 'package:client_test_support/src/testing/recording_navigation_bloc.dart';
 import 'package:core/core.dart' show sl;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -118,7 +118,7 @@ class ClientTestRouter {
 
   /// The navigation controller of the shell; its `sent` commands are what a
   /// screen asked for (authenticated, logged out, refresh user).
-  final RecordingNavigationController navigation;
+  final RecordingNavigationBloc navigation;
 
   /// Whether navigations are recorded: false while the first screen opens.
   bool recording = false;

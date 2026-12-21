@@ -102,6 +102,14 @@ jobs:
         if: steps.scope.outputs.code == 'true'
         run: dart run tool/validation/check_leftovers.dart
 
+      - name: Check the vocabulary
+        if: steps.scope.outputs.code == 'true'
+        run: dart run tool/validation/check_vocabulary.dart --strict
+
+      - name: Check where Blocs are provided
+        if: steps.scope.outputs.code == 'true'
+        run: dart run tool/validation/check_bloc_providers.dart --strict
+
       - name: Check design_system barrels are current
         if: steps.scope.outputs.code == 'true'
         working-directory: modules/design_system

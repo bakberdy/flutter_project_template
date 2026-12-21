@@ -25,3 +25,19 @@ class NotificationSettingsRoute extends PageRouteInfo<void> {
     },
   );
 }
+
+/// generated route for
+/// [NotificationsTabScreen]
+class NotificationsTabRoute extends PageRouteInfo<void> {
+  const NotificationsTabRoute({List<PageRouteInfo>? children})
+    : super(NotificationsTabRoute.name, initialChildren: children);
+
+  static const String name = 'NotificationsTabRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const NotificationsTabScreen();
+    },
+  );
+}

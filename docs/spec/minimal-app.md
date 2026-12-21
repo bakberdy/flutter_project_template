@@ -641,6 +641,52 @@ Stay in the app: `main_navigation_screen.dart`, `client_main_navigation.dart`,
 **Done when:** every file left under `apps/client_app/lib/src/` imports two or
 more modules or the root router.
 
+**As built.**
+
+- **`client_home`** was made with `create_feature_module.dart` (feature
+  `home_tab`); the generator's placeholder data source, repository and use
+  case were removed, because the Home tab needs no backend, so the module
+  registers no remote data source. It holds `HomeTabScreen`, its two strings
+  (ru, kk, en) and `ClientHomeRouter`, which carries the generated
+  `HomeTabRoute` that the app router places in the tab shell. It is listed in
+  `architecture.yaml`, the root workspace, the app `pubspec.yaml`, the app's
+  `configureDependencies`, the app's localization delegates and
+  `client_test_support` (delegates).
+- **`NotificationsTabScreen`** moved to `client_notifications` as a feature of
+  its own, `notifications_tab` (it combines `notification_center` and
+  `push_permission`, declared in `architecture.yaml`). Those two features each
+  got one public presentation file (`notification_center_presentation.dart`,
+  `push_permission_presentation.dart`), and the module barrel no longer exports
+  their widgets or `NotificationCenterBloc`. `pathForNotificationTarget` moved
+  with the screen into the module (`notifications_tab/presentation/navigation/`)
+  and the barrel exports it, so the app's `PushHost` still uses it.
+- **`PageWidthLimit`** moved to `shared` `common/presentation/widgets/`, with its
+  test.
+- **`NavigationBloc` (S14)** replaces `NavigationController` in `shared`
+  `navigation/presentation/blocs/navigation/`; the `services` folder is gone,
+  so the vocabulary check is clean. Every command is an event (`openPath`,
+  `pushPath`, `pop`, `authenticated`, `loggedOut`, `userRefreshRequested`,
+  `accountDeletionRequested`) that its handler passes on by emitting a state
+  with the command and a growing `commandCount`, so two equal commands in a row
+  both reach the listener. `NavigationListener` is now a stateless
+  `BlocListener` on the Bloc above it (`navigation/presentation/widgets/`).
+  `requestedTab` is a field of the state with the events `tabRequested(tab)` and
+  `tabTaken()`; the shell takes it when it appears (state at the first frame
+  plus a listener) and adds `tabTaken()`. `AppSessionModule` lost
+  `requestedTab` and `requestedTabName`.
+- **`SessionScope`** gets the Bloc from the container (`@injectable`, never a
+  singleton), provides it with `BlocProvider.value` and closes it. The screens
+  of `client_auth` and `client_profile` add events through `context.read`.
+- **`client_test_support`**: `RecordingNavigationBloc` replaces
+  `RecordingNavigationController`; `ClientTestRouter.navigation.sent` keeps its
+  meaning.
+- **Checks:** `check_vocabulary.dart --strict` and
+  `check_bloc_providers.dart --strict` are now in `make check` and in the
+  repository checks workflow (both pass); `AGENTS.md`, `tool/README.md` and
+  `docs/agent-guidelines/session-navigation.md` say so.
+- **Not changed:** no golden image. What stays in `apps/client_app/lib/src/`
+  is the list above.
+
 ### WP8: No use case takes a use case
 
 Twelve use cases break S6:

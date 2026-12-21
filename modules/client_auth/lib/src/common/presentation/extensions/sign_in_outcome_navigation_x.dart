@@ -17,7 +17,7 @@ extension SignInOutcomeNavigationX on BuildContext {
   void routeSignInOutcome(SignInOutcome outcome) {
     switch (outcome) {
       case SignedIn():
-        read<NavigationController>().authenticated();
+        read<NavigationBloc>().add(const NavigationEvent.authenticated());
       case RegistrationRequired():
         unawaited(router.pushPath(ClientAuthPaths.signUp));
     }

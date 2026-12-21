@@ -113,7 +113,7 @@ Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
 }
 
 /// How many times the flow told the shell that a sign-in or registration
-/// completed (`NavigationController.authenticated`), after which the root
+/// completed (`NavigationEvent.authenticated`), after which the root
 /// resolver drops the flow.
 int authenticatedCommands(ClientTestRouter shell) =>
     shell.navigation.sent.whereType<AuthenticatedCommand>().length;

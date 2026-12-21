@@ -1,8 +1,6 @@
 {
   "@@locale": "ru",
   "mainNavigationHome": "Главная",
-  "homeTitle": "Ваше приложение начинается здесь",
-  "homeDescription": "Добавьте первую функцию генератором модулей и покажите её на этом экране. С чего начать, описано в README.",
   "mainNavigationNotifications": "Уведомления",
   "mainNavigationProfile": "Профиль",
   "sessionLoadFailureTitle": "Не удалось загрузить сессию",

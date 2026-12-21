@@ -15,13 +15,6 @@ class ClientAppLocalizationsRu extends ClientAppLocalizations {
   String get mainNavigationHome => 'Главная';
 
   @override
-  String get homeTitle => 'Ваше приложение начинается здесь';
-
-  @override
-  String get homeDescription =>
-      'Добавьте первую функцию генератором модулей и покажите её на этом экране. С чего начать, описано в README.';
-
-  @override
   String get mainNavigationNotifications => 'Уведомления';
 
   @override

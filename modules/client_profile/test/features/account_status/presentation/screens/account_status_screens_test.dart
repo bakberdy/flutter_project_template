@@ -42,7 +42,7 @@ class _Restricted extends StatelessWidget {
 }
 
 void main() {
-  late RecordingNavigationController navigation;
+  late RecordingNavigationBloc navigation;
   late _MockStackRouter router;
   late _MockSource source;
   late FakeExternalLinkRepository launcher;
@@ -57,14 +57,14 @@ void main() {
         OpenSupportContactUseCase(source, launcher),
       ),
     );
-    navigation = RecordingNavigationController();
+    navigation = RecordingNavigationBloc();
     router = _MockStackRouter();
     when(() => router.pushPath<Object?>(any())).thenAnswer((_) async => null);
   });
 
   tearDown(() async {
     await sl.reset();
-    await navigation.dispose();
+    await navigation.close();
   });
 
   Future<void> pump(
@@ -76,7 +76,7 @@ void main() {
       StackRouterScope(
         controller: router,
         stateHash: 0,
-        child: RepositoryProvider<NavigationController>.value(
+        child: BlocProvider<NavigationBloc>.value(
           value: navigation,
           child: MaterialApp(
             locale: locale,

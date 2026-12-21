@@ -1,8 +1,6 @@
-import 'package:client_app/di/app_session_module.dart';
 import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
-import 'package:client_app/src/shell/notification_target_path.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_profile/client_profile.dart';
@@ -42,9 +40,7 @@ class AppOverlays extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final requested = sl<ValueNotifier<ClientMainTab?>>(
-      instanceName: requestedTabName,
-    );
+    final navigation = context.read<NavigationBloc>();
     return DebugOverlay(
       navigatorKey: router.navigatorKey,
       bannerColor: context.dsColors.primary,
@@ -65,8 +61,10 @@ class AppOverlays extends StatelessWidget {
                 actionTypes: const {},
                 actionLabel: (context, type) => type,
                 onRunAction: (context, action) async {},
-                onOpenTab: (tab) => requested.value = tab,
-                onNothingToResume: () => requested.value = null,
+                onOpenTab: (tab) =>
+                    navigation.add(NavigationEvent.tabRequested(tab)),
+                onNothingToResume: () =>
+                    navigation.add(const NavigationEvent.tabTaken()),
                 child: SessionListener(
                   navigatorKey: router.navigatorKey,
                   openPath: (path) async {
@@ -80,7 +78,11 @@ class AppOverlays extends StatelessWidget {
                         .currentState
                         ?.resume(user);
                   },
-                  selectTab: (tab) => requested.value = tab,
+                  selectTab: (tab) => navigation.add(
+                    tab == null
+                        ? const NavigationEvent.tabTaken()
+                        : NavigationEvent.tabRequested(tab),
+                  ),
                   onError: (error, stackTrace) => sl<Talker>().error(
                     'Session step failed',
                     error,

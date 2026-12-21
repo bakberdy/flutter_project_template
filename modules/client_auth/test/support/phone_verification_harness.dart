@@ -87,8 +87,7 @@ class PhoneVerificationHarness {
 
   final MockPhoneVerificationRepository repository =
       MockPhoneVerificationRepository();
-  final RecordingNavigationController navigation =
-      RecordingNavigationController();
+  final RecordingNavigationBloc navigation = RecordingNavigationBloc();
   late PhoneVerificationTestRouter router;
   late final _users = _HeldUsers(this);
   final _refreshUser = _MockRefreshUser();
@@ -114,7 +113,7 @@ class PhoneVerificationHarness {
   }
 
   Future<void> dispose() async {
-    await navigation.dispose();
+    await navigation.close();
     await GetIt.instance.reset();
   }
 
@@ -126,7 +125,7 @@ class PhoneVerificationHarness {
     router = PhoneVerificationTestRouter(this, withFlow: withFlow);
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      RepositoryProvider<NavigationController>.value(
+      BlocProvider<NavigationBloc>.value(
         value: navigation,
         child: MaterialApp.router(
           routerConfig: router.config(),

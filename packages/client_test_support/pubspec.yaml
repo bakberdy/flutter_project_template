@@ -22,6 +22,8 @@ dependencies:
   bloc: ^9.2.1
   client_auth:
     path: ../../modules/client_auth
+  client_home:
+    path: ../../modules/client_home
   client_notifications:
     path: ../../modules/client_notifications
   client_preferences:

@@ -10,7 +10,7 @@ extension PhoneVerificationFinishX on BuildContext {
   /// link) reloads the current user first.
   void finishPhoneVerification({required bool verified}) {
     if (verified) {
-      read<NavigationController>().refreshUser();
+      read<NavigationBloc>().add(const NavigationEvent.userRefreshRequested());
     }
     router.root.pop<bool>(verified);
   }

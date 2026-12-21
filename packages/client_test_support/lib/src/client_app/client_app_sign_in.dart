@@ -65,10 +65,10 @@ Future<void> _typePhoneAndCode(WidgetTester tester) async {
 }
 
 /// Signs the user out the way the account screens do: asks the app's
-/// `NavigationController` for the logout, which the real `App` turns into the
+/// `NavigationBloc` for the logout, which the real `App` turns into the
 /// session end (pending intent cleared, tokens cleared, guest shell).
 Future<void> signOutThroughTheApp(WidgetTester tester) async {
   final context = tester.element(find.byType(Navigator).first);
-  context.read<NavigationController>().loggedOut();
+  context.read<NavigationBloc>().add(const NavigationEvent.loggedOut());
   await settleApp(tester, seconds: 3);
 }

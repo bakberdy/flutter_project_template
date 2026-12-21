@@ -7,8 +7,8 @@ What to check in all rows: natural everyday wording (not a word-by-word translat
 | Key | File | Text | What to check |
 |---|---|---|---|
 | `mainNavigationHome` | `apps/client_app/lib/l10n/client_app_kk.arb` | Басты бет | Natural wording; same meaning as the English text |
-| `homeTitle` | `apps/client_app/lib/l10n/client_app_kk.arb` | Қолданбаңыз осы жерден басталады | Short, natural title |
-| `homeDescription` | `apps/client_app/lib/l10n/client_app_kk.arb` | Модуль генераторымен алғашқы функцияңызды қосып, оны осы экранда көрсетіңіз. Қайдан бастау керегі README файлында жазылған. | Natural sentence; same meaning as the English text |
+| `homeTitle` | `modules/client_home/lib/l10n/client_home_kk.arb` | Қолданбаңыз осы жерден басталады | Short, natural title |
+| `homeDescription` | `modules/client_home/lib/l10n/client_home_kk.arb` | Модуль генераторымен алғашқы функцияңызды қосып, оны осы экранда көрсетіңіз. Қайдан бастау керегі README файлында жазылған. | Natural sentence; same meaning as the English text |
 | `registrationConsentsSummary` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Аккаунт ашу үшін төмендегі құжаттарды оқып, қабылдаңыз. | Legal tone; «қабылдау» vs «келісу» for accepting a document |
 | `registrationReadDocument` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Құжатты оқу | Natural wording; same meaning as the English text |
 | `registrationNameNotAllowed` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Бұл атты пайдалануға болмайды. Басқасын таңдаңыз. | Natural wording; same meaning as the English text |

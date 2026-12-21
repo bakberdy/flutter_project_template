@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
+import 'package:client_home/client_home.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_preferences/client_preferences.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/src/testing/client_test_router.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/loading_button_expectations.dart';
-import 'package:client_test_support/src/testing/recording_navigation_controller.dart';
+import 'package:client_test_support/src/testing/recording_navigation_bloc.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -48,6 +49,7 @@ const List<Locale> clientTestLocales = [
 const List<LocalizationsDelegate<Object?>> clientTestLocalizationsDelegates = [
   ...GlobalMaterialLocalizations.delegates,
   ClientAuthLocalizations.delegate,
+  ClientHomeLocalizations.delegate,
   ClientNotificationsLocalizations.delegate,
   ClientProfileLocalizations.delegate,
   ClientPreferencesLocalizations.delegate,
@@ -98,11 +100,11 @@ Future<ClientTestRouter> pumpClientRoutes(
   unawaited(refreshUser());
   final localeBloc = sl<LocaleBloc>();
   final themeBloc = sl<ThemeBloc>();
-  final navigation = RecordingNavigationController();
+  final navigation = RecordingNavigationBloc();
   addTearDown(() async {
     await localeBloc.close();
     await themeBloc.close();
-    await navigation.dispose();
+    await navigation.close();
   });
 
   final shell = ClientTestRouter(
@@ -116,39 +118,35 @@ Future<ClientTestRouter> pumpClientRoutes(
   addTearDown(shell.tabReselection.dispose);
   final routeEntryTransitions = RouteEntryTransitions();
 
-  final app = MultiRepositoryProvider(
+  final app = MultiBlocProvider(
     providers: [
-      RepositoryProvider<NavigationController>.value(value: navigation),
+      BlocProvider<NavigationBloc>.value(value: navigation),
+      // Closed with the tree, as in the app.
+      BlocProvider(
+        create: (_) => sl<UserBloc>()..add(const UserEvent.started()),
+      ),
+      BlocProvider.value(value: localeBloc),
+      BlocProvider.value(value: themeBloc),
     ],
-    child: MultiBlocProvider(
-      providers: [
-        // Closed with the tree, as in the app.
-        BlocProvider(
-          create: (_) => sl<UserBloc>()..add(const UserEvent.started()),
+    child: MainTabReselectionScope(
+      reselection: shell.tabReselection,
+      child: MaterialApp.router(
+        // As the app: input waits while a route enters.
+        builder: (context, navigator) => RouteEntryInputBlocker(
+          transitions: routeEntryTransitions,
+          child: navigator ?? const SizedBox.shrink(),
         ),
-        BlocProvider.value(value: localeBloc),
-        BlocProvider.value(value: themeBloc),
-      ],
-      child: MainTabReselectionScope(
-        reselection: shell.tabReselection,
-        child: MaterialApp.router(
-          // As the app: input waits while a route enters.
-          builder: (context, navigator) => RouteEntryInputBlocker(
-            transitions: routeEntryTransitions,
-            child: navigator ?? const SizedBox.shrink(),
-          ),
-          debugShowCheckedModeBanner: false,
-          theme: DsTheme.light(),
-          locale: locale,
-          localizationsDelegates: clientTestLocalizationsDelegates,
-          supportedLocales: clientTestLocales,
-          routerConfig: shell.root.config(
-            includePrefixMatches: true,
-            deepLinkBuilder: (_) => DeepLink.path(path),
-            navigatorObservers: () => [
-              RouteEntryObserver(routeEntryTransitions),
-            ],
-          ),
+        debugShowCheckedModeBanner: false,
+        theme: DsTheme.light(),
+        locale: locale,
+        localizationsDelegates: clientTestLocalizationsDelegates,
+        supportedLocales: clientTestLocales,
+        routerConfig: shell.root.config(
+          includePrefixMatches: true,
+          deepLinkBuilder: (_) => DeepLink.path(path),
+          navigatorObservers: () => [
+            RouteEntryObserver(routeEntryTransitions),
+          ],
         ),
       ),
     ),

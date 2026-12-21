@@ -131,8 +131,7 @@ class AuthHarness {
       InMemoryRegistrationTokenRepository();
   final MockAccountRestrictionRepository restrictions =
       MockAccountRestrictionRepository();
-  final RecordingNavigationController navigation =
-      RecordingNavigationController();
+  final RecordingNavigationBloc navigation = RecordingNavigationBloc();
 
   /// The auth paths the flow pushed, as the app router receives them.
   final List<String> openedPaths = [];
@@ -152,7 +151,7 @@ class AuthHarness {
   }
 
   Future<void> dispose() async {
-    await navigation.dispose();
+    await navigation.close();
     await GetIt.instance.reset();
   }
 
@@ -171,7 +170,7 @@ class AuthHarness {
     router = AuthTestRouter(openedPaths);
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      RepositoryProvider<NavigationController>.value(
+      BlocProvider<NavigationBloc>.value(
         value: navigation,
         child: MaterialApp.router(
           routerConfig: router.config(

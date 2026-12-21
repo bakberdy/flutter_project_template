@@ -18,6 +18,7 @@ groups:
     - client_notifications
     - client_preferences
     - client_profile
+    - client_home
 
 modules:
   brand:
@@ -83,6 +84,7 @@ modules:
       notification_badge: []
       notification_center: []
       notification_settings: []
+      notifications_tab: [notification_center, push_permission]
       push_messages: [push_token]
       push_permission: [push_token]
       push_token: []
@@ -122,6 +124,17 @@ modules:
       session: []
       sessions: []
       support_contact: []
+
+  client_home:
+    path: modules/client_home
+    allow:
+      groups:
+        - core
+        - ui
+        - shared
+        - brand
+    features:
+      home_tab: []
 
 rules:
   dependencies:
