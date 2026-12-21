@@ -63,7 +63,7 @@ revision. Each was decided as below.
 
 | # | Question | On `main` today | Decision |
 | --- | --- | --- | --- |
-| S7 | Where does state that the whole app reads live, if nothing is a holder? | A domain holder (`CurrentUserHolder`, `AccountRestrictionHolder`), and "a Bloc is never a singleton" | Keep D1's design and make each holder a repository: interface in `domain/repositories/`, in-memory implementation in `data/repositories/`. No Bloc becomes a singleton. The current user is not a repository of its own: it is a cache inside the user repository, written each time a user is loaded and emptied at a log-out. Use cases read it and watch it; `UserBloc` follows it and the guard's closures read it (S8). |
+| S7 | Where does state that the whole app reads live, if nothing is a holder? | A domain holder (`CurrentUserHolder`, `AccountRestrictionHolder`), and "a Bloc is never a singleton" | Keep D1's design and make each holder a repository: interface in `domain/repositories/`, in-memory implementation in `data/repositories/`. No Bloc becomes a singleton. The current user is not a repository of its own: it is a cache inside the user repository, saved on the device, written each time a user is loaded and emptied at a log-out. Use cases read it and watch it; `UserBloc` follows it and the guard's closures read it (S8). |
 | S8 | What do the guard's closures read? An earlier answer was "the state of a Bloc". | `WatchCurrentUserUseCase().current`, because no app-wide Bloc exists | The closures call use cases. Reading a Bloc would need a singleton Bloc, which S7 rules out. |
 | S9 | Is there one app-wide `UserBloc` with the user in its state? | `CurrentUserBloc` in `client_profile`, created per widget, follows the holder; `SessionScope` provides one to the shell | Yes: one `UserBloc` for the app, with the user in its state. It is never a singleton: `SessionScope` creates it once and provides it above the app, and every screen reads it from the context. It follows the user repository of S7, which the guard reads through use cases (S8). So that every module can read it, the `current_user` feature moves from `client_profile` to `shared` (WP6). |
 | S10 | Is "service" part of the vocabulary? `NavigationController` is "a service, not a Bloc" (D2), and `AGENTS.md` names domain and data services. | Used: `NavigationController`, `SignOutHooks`, `NotificationTargetResolver`, and eight files under `data/services/` | No. Nothing outside the vocabulary of "Goal" is used. Each service becomes a repository, a data source, a Bloc or a callback (WP2, S14). This reverses D2. |
@@ -130,7 +130,7 @@ Renames and moves only; no behaviour changes.
 
 | Today | Becomes |
 | --- | --- |
-| `client_profile` `current_user/domain/contracts/current_user_holder.dart`, `data/storage/in_memory_current_user_holder.dart` | Removed. The user repository caches the user it loads: its implementation writes the cache on every load and empties it on log-out, and its interface exposes the cached user and its stream (S7). An ended session does not empty it, so the stale user stays shown until the next load |
+| `client_profile` `current_user/domain/contracts/current_user_holder.dart`, `data/storage/in_memory_current_user_holder.dart` | Removed. The user repository caches the user it loads: its implementation writes the cache on every load and empties it on log-out, and its interface exposes the cached user and its stream (S7). The cache is saved on the device (WP6). An ended session does not empty it, so the stale user stays shown until the next load |
 | `shared` `auth/domain/contracts/account_restriction_holder.dart`; `client_profile` `account_status/data/storage/in_memory_account_restriction_holder.dart` | `shared` `common/domain/repositories/account_restriction_repository.dart`; the implementation in `client_profile` `account_status/data/repositories/` |
 | `shared` `auth/domain/contracts/registration_token_holder.dart`; `client_auth` `common/data/storage/in_memory_registration_token_holder.dart` | Wholly in `client_auth`: `common/domain/{entities,repositories}/`, `common/data/repositories/` (confirm that only `client_auth` uses it) |
 | `client_preferences` `app_language/domain/contracts/app_language_holder.dart`, `data/storage/in_memory_app_language_holder.dart` | `app_language/domain/repositories/`, `data/repositories/` |
@@ -278,6 +278,24 @@ has no parameter of a class type with behaviour.
   the fake in `packages/client_test_support` and
   `docs/connect-your-backend.md` follow. `SessionScope` creates the one
   `UserBloc` and provides it; no other widget creates one.
+- **The user cache is saved on the device.**
+  - A local data source in `current_user/data/datasources/` stores the user
+    as JSON through its model. The repository also keeps the value in memory,
+    because the guard reads it synchronously.
+  - At start the repository reads the saved user once, before the first
+    route is decided. A storage failure counts as no saved user.
+  - Written: after every successful load of the user.
+  - Emptied: at a log-out, when a load answers that there is no session, and
+    when an account deletion is requested. Another account signing in
+    overwrites it.
+  - **This changes behaviour at a cold start:** a person who was signed in
+    sees the app at once with the saved user, not the splash, while the load
+    runs. Until it ends the saved user may be out of date: a changed name, or
+    an account restricted meanwhile. The load then corrects it, and the root
+    stack follows.
+  - The saved user is personal data on the device. Decide while implementing
+    whether it goes to `SecureStorage` or `LocalStorage` of `core`; the
+    recommendation is `SecureStorage`.
 - **`CurrentUserReader`** (`shared` contract, `HolderCurrentUserReader` in
   `client_profile` `data/readers/`) goes. Its one reader,
   `settings_screen.dart` in `client_preferences`, reads `UserBloc`.
@@ -365,12 +383,13 @@ the repository they share moves to the module's `common/domain/repositories/`.
 - [ ] Every feature of `shared` declares `[]` in `architecture.yaml`.
 - [ ] No Bloc, use case, repository or data source takes another of its kind.
 - [ ] No file under `apps/client_app/lib/src/` needs only one module.
-- [ ] The app's session tests pass with the same expectations as before.
+- [ ] The app's session tests pass with the same expectations as before,
+      except those of a cold start, which expect the saved user.
 
 ## Out of scope
 
 - New behaviour: every session, sign-in and pending-intent flow works as it
-  does today.
+  does today, except the cold start with a saved user (WP6).
 - `modules/core` and `modules/design_system` internals.
 - Names that only sound like a removed concept and are something else: the
   `AppVersionGate`, `LanguageSelection` and `ThemeSelection` entities,
