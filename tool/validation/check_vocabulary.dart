@@ -113,8 +113,8 @@ void _scan(Directory root, Directory lib, List<String> violations) {
       if (below.first == 'gen' || _isGenerated(path)) continue;
       final source = entity.readAsStringSync();
       for (final match in _classDeclaration.allMatches(source)) {
-        final name = match.group(1)!;
-        if (allowedClassNames.contains(name)) continue;
+        final name = match.group(1);
+        if (name == null || allowedClassNames.contains(name)) continue;
         final suffix = forbiddenSuffixes.where(name.endsWith).firstOrNull;
         if (suffix != null && name != suffix) {
           violations.add('$path: class "$name" ends in "$suffix"');
