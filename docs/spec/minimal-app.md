@@ -27,8 +27,8 @@ one of that plan's decisions (D1, D2), it says so.
 
 | Package | State |
 | --- | --- |
-| Decisions | Done: S1 to S12 are settled; WP1 writes them into `AGENTS.md` |
-| WP0 to WP9 | Not started |
+| Decisions | S1 to S13 are settled; WP1 writes them into `AGENTS.md`. S14 and S15 are open |
+| WP0 to WP10 | Not started |
 
 ## Goal
 
@@ -68,6 +68,14 @@ revision. Each was decided as below.
 | S10 | Is "service" part of the vocabulary? `NavigationController` is "a service, not a Bloc" (D2), and `AGENTS.md` names domain and data services. | Used, under `domain/contracts/` | Yes, for an object with behaviour and no state of its own. It lives in `domain/services/` (interface) and `data/services/`. `NavigationController`, `SignOutHooks` and `NotificationTargetResolver` become services. |
 | S11 | Where does the session feature live? | The app (`src/session/`) and `client_profile` (`account_status/presentation/coordinators/`) | `client_profile`, as a feature `session`. It needs the current user, which `shared` may not import. |
 | S12 | Where does the Home tab go? | `apps/client_app/lib/src/shell/home_tab_screen.dart`, an empty-state screen | A new module `client_home`, made with `create_feature_module.dart`, as the place a real Home starts from. |
+| S13 | May several screens share one Bloc? | `AGENTS.md`: "belongs to one screen or one self-contained widget"; five Blocs are provided above the app by scopes | No. A Bloc serves one screen or one self-contained widget and is never a singleton. One module may provide a Bloc in a tab route for the pages of that tab. The only Blocs provided above the app are the navigation Bloc (S14), `UserBloc` and `SessionBloc`. |
+
+### Open
+
+| # | Question | Found | Recommendation |
+| --- | --- | --- | --- |
+| S14 | S13 names a navigation Bloc, but `main` has none: `CoreNavigationBloc` became the `NavigationController` service (`rules-compliance.md` D2, kept by S10). | `shared` `navigation/domain/contracts/navigation_controller.dart` | Keep the service. It holds no state, so there is nothing for a Bloc to hold, and S13's exceptions are then `UserBloc` and `SessionBloc`. |
+| S15 | Four more Blocs are provided above the app by scope widgets and are not among S13's exceptions. | `ThemeBloc` (`app_theme_scope.dart`) and `LocaleBloc` (`locale_scope.dart`) are also read by one settings screen each, and `LocaleBloc` by `app.dart`. `MaintenanceBloc` and `AppUpdateBloc` are read only by the banner and overlay widgets of their own feature. | Theme and language: the applied value moves to an in-memory repository (`AppLanguageHolder` already is one); the scope and the settings screen each get their own Bloc that follows it. Maintenance and app update: allowed as they are, because no screen reads them and the scope with its banner and overlay is one self-contained widget. |
 
 ## Work packages
 
@@ -93,10 +101,8 @@ WP3 to WP6 edit, and WP5 needs the use cases of WP3 and WP4.
     ("trackers, gates and hooks in `domain/contracts/`").
   - "Use cases": replace "in-memory holders such as `AccountRestrictionHolder`"
     with in-memory repositories (S7).
-  - "Blocs": a Bloc is never registered as a singleton. A Bloc that several
-    screens read is created once by the scope that owns it and provided above
-    them (S9); this replaces "belongs to one screen or one self-contained
-    widget". Replace "lives in a domain holder" with "lives in an in-memory
+  - "Blocs": the Bloc scope rule (S13), in place of "belongs to one screen or
+    one self-contained widget and is never a singleton". Replace "lives in a domain holder" with "lives in an in-memory
     repository" (S7).
   - "DI and routing": the guard rule (S3 and S8) and the app DI rule (S4).
   - "UI component placement": the `shared` feature rule (S5).
@@ -160,8 +166,7 @@ Today the feature is split: use cases, the local store and
   need them, so `common` is their place (S5). The implementation goes to
   `common/data/repositories/local_pending_intent_repository.dart`.
 - **Presentation to `shared/features/pending_intent/`:** a
-  `PendingIntentBloc`, created once by `SessionScope` and provided above the
-  app (S9), and the `PendingIntentListener` widget, which shows the
+  `PendingIntentBloc`, created by its one widget (S13), and the `PendingIntentListener` widget, which shows the
   "Continue with …?" prompt. They replace `PendingIntentCoordinator`.
 - **`PendingActionRegistry` and `PendingActionHandler` go.** The listener takes
   `actionLabel` and `onRunAction` callbacks from the app, and
@@ -322,9 +327,21 @@ the repository they share moves to the module's `common/domain/repositories/`.
 - Run `./tool/scripts/run_all_tests.sh` and `dart test test/tool`: the change
   touches `core`'s users, `shared` and root configuration.
 
+### WP10: No Bloc above several screens
+
+- Apply S15 once it is answered.
+- Check every `BlocProvider` against S13. Found so far besides S15: the
+  confirm sheets of `delete_account` and `sessions` reuse their own screen's
+  Bloc with `BlocProvider.value`, which S13 allows.
+- Add a test or lint that lists the Blocs provided outside a screen, a
+  self-contained widget or a tab route, and allows only S13's exceptions.
+
+**Done when:** the check passes.
+
 ## Acceptance criteria
 
-- [ ] S1 to S12 are written into `AGENTS.md`.
+- [ ] S14 and S15 are answered, and S1 to S15 are written into `AGENTS.md`.
+- [ ] No Bloc is provided above several screens except those S13 names.
 - [ ] `dart analyze`, `make check`, every package's tests and
       `dart test test/tool` pass.
 - [ ] No folder under `lib/` is named `contracts`, `coordinators`, `gateways`,
