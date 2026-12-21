@@ -27,7 +27,7 @@ one of that plan's decisions (D1, D2), it says so.
 
 | Package | State |
 | --- | --- |
-| Decisions | S1 to S13 and S15 are settled; WP1 writes them into `AGENTS.md`. S14 is open |
+| Decisions | Done: S1 to S15 are settled; WP1 writes them into `AGENTS.md` |
 | WP0 to WP10 | Not started |
 
 ## Goal
@@ -38,7 +38,8 @@ one of that plan's decisions (D1, D2), it says so.
 - Every package uses one vocabulary: entity, failure, repository, data source,
   model, use case, Bloc (with events and state), screen, widget, scope, DI
   module, route and path class. Nothing is named or shaped as a coordinator,
-  contract, holder, store, gate, hook, tracker, registry, reader, writer,
+  contract, holder, service, store, gate, hook, tracker, registry, reader,
+  writer,
   resolver or gateway.
 
 ## Decisions
@@ -65,17 +66,12 @@ revision. Each was decided as below.
 | S7 | Where does state that the whole app reads live, if nothing is a holder? | A domain holder (`CurrentUserHolder`, `AccountRestrictionHolder`), and "a Bloc is never a singleton" | Keep D1's design and make each holder a repository: interface in `domain/repositories/`, in-memory implementation in `data/repositories/`. No Bloc becomes a singleton. |
 | S8 | What do the guard's closures read? An earlier answer was "the state of a Bloc". | `WatchCurrentUserUseCase().current`, because no app-wide Bloc exists | The closures call use cases. Reading a Bloc would need a singleton Bloc, which S7 rules out. |
 | S9 | Is there one app-wide `UserBloc` with the user in its state? | `CurrentUserBloc` in `client_profile`, created per widget, follows the holder; `SessionScope` provides one to the shell | Yes: one `UserBloc` for the app, with the user in its state. It is never a singleton: `SessionScope` creates it once and provides it above the app, and every screen reads it from the context. It follows the user repository of S7, which the guard reads through use cases (S8). So that every module can read it, the `current_user` feature moves from `client_profile` to `shared` (WP6). |
-| S10 | Is "service" part of the vocabulary? `NavigationController` is "a service, not a Bloc" (D2), and `AGENTS.md` names domain and data services. | Used, under `domain/contracts/` | Yes, for an object with behaviour and no state of its own. It lives in `domain/services/` (interface) and `data/services/`. `NavigationController`, `SignOutHooks` and `NotificationTargetResolver` become services. |
+| S10 | Is "service" part of the vocabulary? `NavigationController` is "a service, not a Bloc" (D2), and `AGENTS.md` names domain and data services. | Used: `NavigationController`, `SignOutHooks`, `NotificationTargetResolver`, and eight files under `data/services/` | No. Nothing outside the vocabulary of "Goal" is used. Each service becomes a repository, a data source, a Bloc or a callback (WP2, S14). This reverses D2. |
 | S11 | Where does the session feature live? | The app (`src/session/`) and `client_profile` (`account_status/presentation/coordinators/`) | `client_profile`, as a feature `session`. It needs the current user, which `shared` may not import. |
 | S12 | Where does the Home tab go? | `apps/client_app/lib/src/shell/home_tab_screen.dart`, an empty-state screen | A new module `client_home`, made with `create_feature_module.dart`, as the place a real Home starts from. |
 | S13 | May several screens share one Bloc? | `AGENTS.md`: "belongs to one screen or one self-contained widget"; five Blocs are provided above the app by scopes | No. A Bloc serves one screen or one self-contained widget and is never a singleton. One module may provide a Bloc in a tab route for the pages of that tab. The only Blocs provided above the app are the navigation Bloc (S14), `UserBloc`, `SessionBloc`, and the four scope Blocs of S15: `ThemeBloc`, `LocaleBloc`, `MaintenanceBloc` and `AppUpdateBloc`. |
+| S14 | S13 names a navigation Bloc, but `main` has none: `CoreNavigationBloc` became the `NavigationController` service (D2). | `shared` `navigation/domain/contracts/navigation_controller.dart`, `domain/entities/navigation_command.dart`, `presentation/navigation/navigation_listener.dart` | `navigation/presentation/blocs/navigation/` (`NavigationBloc`, events, state) and the listener widget (S14) |
 | S15 | Four more Blocs are provided above the app by scope widgets. Are they allowed? | `ThemeBloc` (`app_theme_scope.dart`) and `LocaleBloc` (`locale_scope.dart`) are also read by one settings screen each, and `LocaleBloc` by `app.dart`. `MaintenanceBloc` and `AppUpdateBloc` are read by the banner and overlay widgets of their own feature. | Yes: all four are exceptions to S13 and stay as they are. Their scope creates and provides each one; none is a singleton. |
-
-### Open
-
-| # | Question | Found | Recommendation |
-| --- | --- | --- | --- |
-| S14 | S13 names a navigation Bloc, but `main` has none: `CoreNavigationBloc` became the `NavigationController` service (`rules-compliance.md` D2, kept by S10). | `shared` `navigation/domain/contracts/navigation_controller.dart` | Keep the service. It holds no state, so there is nothing for a Bloc to hold, and the navigation Bloc drops out of S13's exceptions. |
 
 ## Work packages
 
@@ -106,7 +102,9 @@ WP3 to WP6 edit, and WP5 needs the use cases of WP3 and WP4.
     repository" (S7).
   - "DI and routing": the guard rule (S3 and S8) and the app DI rule (S4).
   - "UI component placement": the `shared` feature rule (S5).
-  - "Navigation": `NavigationController` is a domain service (S10).
+  - "Navigation": `NavigationBloc` replaces `NavigationController` (S14).
+  - "Layers" and the structure guide: remove "services" from the domain and
+    data layers (S10).
 - **`docs/agent-guidelines/session-navigation.md`:** rewritten by WP4; it names
   the four coordinators today.
 - **`docs/architecture/feature-module-structure.md`:** drop the folders the
@@ -123,7 +121,7 @@ WP3 to WP6 edit, and WP5 needs the use cases of WP3 and WP4.
 **Done when:** the rules are in `AGENTS.md` and the new checks fail on `main`
 exactly where WP2 to WP8 list a gap.
 
-### WP2: Repositories and services in place of holders, stores and gateways
+### WP2: Repositories and data sources in place of holders, stores, services and gateways
 
 Renames and moves only; no behaviour changes.
 
@@ -141,8 +139,18 @@ Renames and moves only; no behaviour changes.
 | `client_notifications` `push_token/domain/contracts/device_locale_reader.dart`, `data/gateways/platform_device_locale_reader.dart` | A data source in `push_token/data/datasources/` |
 | `shared` `notifications/domain/contracts/notification_unread_tracker.dart` | A repository with a stream in `client_notifications` `notification_badge`; the app shows the module's badge widget (confirm how `main_navigation_screen.dart` reads it) |
 | `shared` `navigation/domain/contracts/navigation_controller.dart` | `navigation/domain/services/` (S10) |
-| `shared` `auth/domain/contracts/sign_out_hooks.dart` | `common/domain/services/` (S10) |
-| `client_notifications` `common/domain/contracts/{notification_target_resolver,default_notification_target_resolver}.dart` | `common/domain/services/`, `common/data/services/` (S10) |
+| `shared` `auth/domain/contracts/sign_out_hooks.dart` | Removed. `SessionScope` passes a `beforeSignOut` callback that runs the push-token removal of `client_notifications` before the log-out (WP4) |
+| `client_notifications` `common/domain/contracts/{notification_target_resolver,default_notification_target_resolver}.dart` | Removed. The use cases return the target, and the module's widgets take a `pathForTarget` callback from the app |
+
+The files under `data/services/` (S10). Read each first; the target below is
+the expected one:
+
+| Today | Becomes |
+| --- | --- |
+| `client_profile` `common/data/services/{env_support_contact_source,url_launcher_external_link_launcher,device_local_account_data}.dart` | Data sources or repository implementations |
+| `client_profile` `profile_photos/data/services/{image_picker_photo_selector,app_settings_opener_impl}.dart` | Data sources |
+| `client_auth` `app_update/data/services/url_launcher_store_opener.dart` | A data source |
+| `client_preferences` `common/data/services/interface_language_sync_impl.dart` | A repository implementation |
 
 Left for later packages: `pending_intent_store` (WP3), `account_deletion_handler`
 (WP4), `current_user_reader` and `phone_verification_gate` (WP6).
@@ -212,9 +220,9 @@ New feature `client_profile/lib/src/features/session/` (S11):
 - **Router mechanics stay in the app.** Watching the root stack for "the flow
   closed without a sign-in" (`AuthFlowRoutes`) is part of `SessionScope`, which
   reports it as an event.
-- **`AccountDeletionHandler` goes.** `NavigationController` gets an
-  `accountDeletionRequested(dueOn)` command; it already carries "a screen that
-  ends the session". `SessionScope` passes it to the session use case, which
+- **`AccountDeletionHandler` goes.** `NavigationBloc` gets an
+  `accountDeletionRequested(dueOn)` event; it already carries the session
+  commands of screens. `SessionScope` passes it to the session use case, which
   clears the tokens through `SessionRepository`.
 - **Dialog strings** move from the app's ARB files to `client_profile`'s.
 - **`session-navigation.md`** is rewritten around phases, with the same
@@ -339,13 +347,14 @@ the repository they share moves to the module's `common/domain/repositories/`.
 
 ## Acceptance criteria
 
-- [ ] S14 is answered, and S1 to S15 are written into `AGENTS.md`.
+- [ ] S1 to S15 are written into `AGENTS.md`.
 - [ ] No Bloc is provided above several screens except those S13 and S15
       name.
 - [ ] `dart analyze`, `make check`, every package's tests and
       `dart test test/tool` pass.
 - [ ] No folder under `lib/` is named `contracts`, `coordinators`, `gateways`,
-      `storage` or `readers`, and no class carries a suffix "Goal" rules out.
+      `storage`, `readers` or `services`, and no class carries a suffix "Goal"
+      rules out.
 - [ ] `apps/client_app` registers its objects through injectable only.
 - [ ] `ClientAppRouteGuard` takes closures and values only.
 - [ ] Every feature of `shared` declares `[]` in `architecture.yaml`.
