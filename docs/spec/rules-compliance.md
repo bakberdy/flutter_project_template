@@ -28,7 +28,7 @@ Line numbers below refer to the audited revision.
 | WP4 | Done: widgets render the `StateStatus`, `FieldState` and `ButtonStatus` values of their Blocs; the root stack's session history lives in `CurrentUserState` |
 | WP5 | Done: paths come from the path classes, settings and the photo access page open by path, and the declarative root stack keeps its route objects (D2) |
 | WP6 | Done: every model sits in its own folder, uses `json_serializable` and extends its entity where one exists; no domain file imports Flutter |
-| WP7 | In progress: web and desktop leftovers, widget methods, forms, localization and accessibility done; build variants and wide layouts open |
+| WP7 | Done: web and desktop leftovers, widget methods, forms, localization and accessibility, tablet and landscape layouts with a navigation rail, and the `gms`/`no-gms` builds with Firebase push (the Android and iOS builds are checked in CI) |
 | WP8 | Done, with the six app tab guideline checks skipped (see WP8) |
 
 ## Decisions
@@ -396,15 +396,15 @@ double is left outside the places D4 allows.
 The codebase follows `AGENTS.md` completely when:
 
 - [x] Decisions D1 to D7 are written into `AGENTS.md`.
-- [ ] `dart analyze` reports nothing with the new lints enabled, and `make check`, `check_leftovers.dart`, every package's tests and `dart test test/tool` pass.
-- [ ] Every feature of every module and of `shared` is listed in `architecture.yaml`, does one job, and imports another feature only through a declared dependency's layer files.
-- [ ] No `Cubit` is left; every Bloc holds only `StateStatus`, `FieldState`, returned data and one `ButtonStatus` per button; no Bloc holds business logic.
-- [ ] No widget derives state or keeps a `setState` copy of Bloc state.
-- [ ] No literal path or cross-module route object is left.
-- [ ] Every model is in its own folder, extends its entity and converts with `fromEntity`; no domain file imports Flutter.
+- [ ] `dart analyze` reports no error or warning with the new lints enabled (20 infos remain from before this work), and `make check`, `check_leftovers.dart`, every package's tests and `dart test test/tool` pass.
+- [x] Every feature of every module and of `shared` is listed in `architecture.yaml`, does one job, and imports another feature only through a declared dependency's layer files.
+- [x] No `Cubit` is left; every Bloc holds only `StateStatus`, `FieldState`, returned data and one `ButtonStatus` per button; no Bloc holds business logic.
+- [x] No widget derives state or keeps a `setState` copy of Bloc state.
+- [x] No literal path or cross-module route object is left.
+- [x] Every model is in its own folder, extends its entity and converts with `fromEntity`; no domain file imports Flutter.
 - [x] The `gms` and `nogms` Android builds exist, `Env.services` carries `gms` or `no-gms`, the `gms` builds push through Firebase on iOS and Android, and the `nogms` build contains no Google services code (the Android and iOS builds are checked in CI).
-- [ ] Every screen adapts to tablet widths and landscape, and Android is no longer locked to portrait.
-- [ ] Every screen has an accessibility test at 200 % text on 360 dp.
+- [x] Every screen adapts to tablet widths and landscape, and Android is no longer locked to portrait.
+- [x] Every screen has an accessibility test at 200 % text on 360 dp (the guideline check of the three app tabs is skipped, see WP8).
 
 ## Out of scope
 
