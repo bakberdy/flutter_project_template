@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:client_home/src/common/config/constants/client_home_navigation_paths.dart';
 import 'package:client_home/src/features/home_tab/presentation/screens/home_tab_screen.dart';
 
 part 'client_home_router.gr.dart';
@@ -9,6 +10,9 @@ part 'client_home_router.gr.dart';
 class ClientHomeRouter extends RootStackRouter {
   @override
   List<AutoRoute> get routes => [
-    AutoRoute(page: HomeTabRoute.page, path: '/'),
+    AutoRoute(
+      page: HomeTabRoute.page,
+      path: ClientHomeNavigationPaths.homeTab,
+    ),
   ];
 }

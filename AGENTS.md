@@ -596,7 +596,7 @@ Run from the repository root unless a `cd` is shown.
 | `make client-dev` | Run the app with `config/env/client/config.development.json` and `config/brand/brand.development.json` (`PLATFORM=ios`, `SERVICES=no-gms`) |
 | `make widgetbook` | Run the design system catalogue in Chrome |
 | `make config` | Write the generated config files (idempotent). Run and build targets warn when they are stale, CI fails on it (`apply_config.dart --check`) |
-| `make check` | Run every validator: config freshness, ARB completeness, hardcoded UI strings, design tokens and brand words. Release builds and deploys run it first |
+| `make check` | Run every validator: config freshness, ARB completeness, hardcoded UI strings, design tokens, brand words, leftovers, vocabulary and Bloc providers. Release builds and deploys run it first |
 | `dart analyze` | Static analysis, including the architecture lints |
 | `dart format .` | Format Dart sources (CI runs `dart format --set-exit-if-changed .`) |
 | `flutter test modules/<package> --dart-define-from-file=config/brand/brand.production.json` | Test one package |
@@ -609,7 +609,7 @@ Run from the repository root unless a `cd` is shown.
 | `dart run tool/validation/check_brand.dart [--details]` | Reject a brand word outside `config/` |
 | `dart run tool/validation/check_vocabulary.dart [--strict]` | List folders and class names outside the vocabulary (part of `make check` with `--strict`; report only without it) |
 | `dart run tool/validation/check_bloc_providers.dart [--strict]` | List Blocs provided outside a screen, widget, tab route or their scope (part of `make check` with `--strict`; report only without it) |
-| `dart run tool/validation/check_leftovers.dart` | Reject an API description or generated API client (not part of `make check`) |
+| `dart run tool/validation/check_leftovers.dart` | Reject an API description or generated API client (part of `make check`) |
 | `dart run tool/generation/create_feature_module.dart <module_name>` | Create a feature module |
 | `cd <package> && dart run build_runner build --delete-conflicting-outputs` | Regenerate package code |
 | `cd <package> && flutter gen-l10n` | Regenerate package-local localization |

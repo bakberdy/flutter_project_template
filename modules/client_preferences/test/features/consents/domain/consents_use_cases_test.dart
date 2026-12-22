@@ -20,7 +20,8 @@ void main() {
   });
 
   Future<List<Consent>> load(String language) async =>
-      (await sl<LoadConsentsUseCase>()(language)).getOrElse(() => []);
+      (await sl<LoadConsentsUseCase>()(language))
+          .fold((_) => [], (choices) => choices.consents);
 
   test('the consents come in the asked language', () async {
     expect(
@@ -44,7 +45,7 @@ void main() {
         languageCode: 'en',
       ),
     );
-    final updated = ok(result);
+    final updated = ok(result)?.consents;
     expect(updated?.map((c) => c.code), all.map((c) => c.code));
     expect(updated?.firstWhere((c) => c.code == 'diagnostics').granted, isTrue);
     expect(source.recorded, ['diagnostics:true']);
@@ -64,7 +65,7 @@ void main() {
             languageCode: 'en',
           ),
         );
-        expect(ok(result), all);
+        expect(ok(result)?.consents, all);
       }
       expect(source.recorded, isEmpty);
       expect(source.calls.calls(SampleSettingsDataSource.recordConsentOp), 0);
