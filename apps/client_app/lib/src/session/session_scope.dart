@@ -50,6 +50,9 @@ class _SessionScopeState extends State<SessionScope> {
   Future<void> Function(SessionEndReason)? _endHandler;
   Future<void> Function(AccountStateReport)? _accountStateHandler;
 
+  /// The user shown last, null for a guest.
+  String? _userId;
+
   /// A flow was on the root stack since the re-sign-in began.
   bool _flowSeen = false;
   bool _watchingFlow = false;
@@ -58,6 +61,7 @@ class _SessionScopeState extends State<SessionScope> {
   @override
   void initState() {
     super.initState();
+    _userId = _watchUser.current.user?.id;
     _session.add(const SessionEvent.started());
     _userSubscription = _watchUser
         .connect(const NoParams())
@@ -107,9 +111,14 @@ class _SessionScopeState extends State<SessionScope> {
 
   void _onUserChanged(CurrentUserState state) {
     if (_disposed) return;
+    final userId = state.user?.id;
+    final knownGuest = userId == null && state.status.isSuccess;
+    final replaced = _userId != null && userId != _userId;
+    _userId = userId;
+    if (knownGuest || replaced) unawaited(_forgetNotifications());
     _session.add(
       SessionEvent.userChanged(
-        userId: state.user?.id,
+        userId: userId,
         load: switch (state.status) {
           final status when status.isError => SessionUserLoad.failed,
           final status when status.isSuccess => SessionUserLoad.loaded,
@@ -172,10 +181,19 @@ class _SessionScopeState extends State<SessionScope> {
     await sl<UnregisterPushTokenUseCase>()(const NoParams());
   }
 
-  /// The deletion flow closes and the session handles the request.
+  /// The notifications kept on the device belong to the user who left: they go
+  /// after a log-out, an ended session and an account deletion.
+  Future<void> _forgetNotifications() async {
+    if (!sl.isRegistered<ForgetNotificationsUseCase>()) return;
+    await sl<ForgetNotificationsUseCase>()(const NoParams());
+  }
+
+  /// The deletion flow closes and the session handles the request. The kept
+  /// notifications go at once: the reload that finds the guest may fail.
   void _onAccountDeletionRequested(DateTime dueOn) {
     if (_disposed) return;
     _router.removeWhere((route) => route.name == DeleteAccountRoute.name);
+    unawaited(_forgetNotifications());
     _session.add(SessionEvent.deletionRequested(dueOn: dueOn));
   }
 
