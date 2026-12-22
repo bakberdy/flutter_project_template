@@ -76,4 +76,42 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
   @override
   String get authBrowserRefused =>
       'The sign-in service did not let you in. Try again.';
+
+  @override
+  String get authChangePasswordTitle => 'Change password';
+
+  @override
+  String get authChangePasswordDescription =>
+      'The page for the new password opens in your browser. Sign in there with this account first, then enter the new password.';
+
+  @override
+  String get authChangePasswordAccount => 'Your account';
+
+  @override
+  String get authChangePasswordDone => 'Password changed';
+
+  @override
+  String get authChangeEmailTitle => 'Change e-mail address';
+
+  @override
+  String get authChangeEmailDescription =>
+      'The page for the new address opens in your browser. Sign in there with this account first, then enter the new address.';
+
+  @override
+  String get authChangeEmailConfirmation =>
+      'We will send a link to the new address. Until you open it, the old address stays. When the page says that the e-mail was sent, you can close the browser.';
+
+  @override
+  String get authChangeEmailCurrent => 'Current address';
+
+  @override
+  String get authChangeContinue => 'Continue in browser';
+
+  @override
+  String get authChangeAnotherAccount =>
+      'You signed in to another account in the browser, and the change was made there. This account stays as it was.';
+
+  @override
+  String get authChangeUnavailable =>
+      'The change was not made. Try again later.';
 }

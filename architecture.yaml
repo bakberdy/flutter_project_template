@@ -64,6 +64,7 @@ modules:
         - brand
     features:
       app_update: []
+      change_sign_in_detail: []
       maintenance: []
       sign_in_with_browser: []
 

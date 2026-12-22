@@ -1,7 +1,7 @@
 import 'dart:async';
 
+import 'package:client_auth/src/common/domain/failures/browser_sign_in_failure.dart';
 import 'package:client_auth/src/features/sign_in_with_browser/domain/analytics/browser_sign_in_events.dart';
-import 'package:client_auth/src/features/sign_in_with_browser/domain/failures/browser_sign_in_failure.dart';
 import 'package:client_auth/src/features/sign_in_with_browser/domain/repositories/browser_sign_in_repository.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';

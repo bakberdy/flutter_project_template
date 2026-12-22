@@ -1,15 +1,20 @@
 # client_auth
 
-Sign-in through Keycloak, app update and maintenance notices, and the intent a signed-out person leaves behind when a wall sends them to sign-in.
+Sign-in through Keycloak, changing the password and the e-mail address there, app update and maintenance notices, and the intent a signed-out person leaves behind when a wall sends them to sign-in.
 
 Profile, sessions, account status and preferences do not belong to this module. The package exposes only localization delegates, DI registration and route contracts.
 
 ## Sign-in
 
 The `sign_in_with_browser` feature opens Keycloak's page in the system browser
-([`docs/keycloak.md`](../../docs/keycloak.md)). Its data source,
-`BrowserAuthorizationDataSource`, is implemented here with `flutter_appauth`;
-tests replace it with `FakeBrowserAuthorizationDataSource`.
+([`docs/keycloak.md`](../../docs/keycloak.md)). The
+`change_sign_in_detail` feature opens the pages for a new password and a new
+e-mail address the same way; other modules open its screens by path
+(`ClientAuthPaths.changePassword`, `ClientAuthPaths.changeEmail`).
+
+Both use `BrowserAuthorizationDataSource` (in `common`), which is implemented
+here with `flutter_appauth`; tests replace it with
+`FakeBrowserAuthorizationDataSource`.
 
 ## Data sources
 

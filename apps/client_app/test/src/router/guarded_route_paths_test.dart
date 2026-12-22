@@ -1,3 +1,4 @@
+import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_preferences/client_preferences.dart';
 import 'package:client_profile/client_profile.dart';
@@ -13,6 +14,8 @@ void main() {
   setUp(() => harness = PathNavigationHarness());
 
   final accountPaths = <String, String>{
+    ClientAuthPaths.changePassword: ChangePasswordRoute.name,
+    ClientAuthPaths.changeEmail: ChangeEmailRoute.name,
     ClientProfilePaths.dataExport: DataExportRoute.name,
     ClientProfilePaths.deleteAccount: DeleteAccountRoute.name,
     ClientProfilePaths.devices: SessionsRoute.name,

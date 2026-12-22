@@ -1,4 +1,5 @@
 import 'package:core/api/models/account_state_report.dart';
+import 'package:core/api/session/session_lock.dart';
 import 'package:core/api/session/session_refresher.dart';
 import 'package:core/api/storage/token_storage.dart';
 import 'package:dio/dio.dart';
@@ -10,6 +11,7 @@ class AuthTokenRefresher {
     this._dio,
     this._tokenStorage,
     this._refresher, {
+    required this._lock,
     this.onAccountState,
   });
 
@@ -17,10 +19,26 @@ class AuthTokenRefresher {
   final TokenStorage _tokenStorage;
   final SessionRefresher _refresher;
 
+  /// Shared with everything else that replaces the pair.
+  final SessionLock _lock;
+
   /// Told about the account state a successful refresh reported.
   final Future<void> Function(AccountStateReport report)? onAccountState;
 
   Future<void> refresh() async {
+    final state = await _lock.run(_rotate);
+    if (state != null) {
+      try {
+        await onAccountState?.call(state);
+      } on Object {
+        // A failing listener must not fail a refresh that succeeded.
+      }
+    }
+  }
+
+  /// Exchanges the stored refresh token and saves the new pair. Returns the
+  /// account state the answer reported.
+  Future<AccountStateReport?> _rotate() async {
     final refreshToken = await _tokenStorage.getRefreshToken();
     if (refreshToken == null) {
       throw StateError('No refresh token');
@@ -41,14 +59,6 @@ class AuthTokenRefresher {
       await _tokenStorage.clearTokens();
       rethrow;
     }
-
-    final state = session.accountState;
-    if (state != null) {
-      try {
-        await onAccountState?.call(state);
-      } on Object {
-        // A failing listener must not fail a refresh that succeeded.
-      }
-    }
+    return session.accountState;
   }
 }

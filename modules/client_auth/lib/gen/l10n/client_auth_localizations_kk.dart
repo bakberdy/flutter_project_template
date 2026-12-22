@@ -76,4 +76,42 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
   @override
   String get authBrowserRefused =>
       'Кіру қызметі сұранысты қабылдамады. Қайталап көріңіз.';
+
+  @override
+  String get authChangePasswordTitle => 'Құпиясөзді өзгерту';
+
+  @override
+  String get authChangePasswordDescription =>
+      'Жаңа құпиясөз беті браузерде ашылады. Алдымен сол жерде осы аккаунтқа кіріңіз, содан кейін жаңа құпиясөзді енгізіңіз.';
+
+  @override
+  String get authChangePasswordAccount => 'Сіздің аккаунтыңыз';
+
+  @override
+  String get authChangePasswordDone => 'Құпиясөз өзгертілді';
+
+  @override
+  String get authChangeEmailTitle => 'Эл. поштаны өзгерту';
+
+  @override
+  String get authChangeEmailDescription =>
+      'Жаңа мекенжай беті браузерде ашылады. Алдымен сол жерде осы аккаунтқа кіріңіз, содан кейін жаңа мекенжайды енгізіңіз.';
+
+  @override
+  String get authChangeEmailConfirmation =>
+      'Жаңа мекенжайға сілтеме жібереміз. Оны ашқанша ескі мекенжай қолданыста қалады. Бетте хат жіберілді деген хабар шыққанда, браузерді жабуға болады.';
+
+  @override
+  String get authChangeEmailCurrent => 'Қазіргі мекенжай';
+
+  @override
+  String get authChangeContinue => 'Браузерде жалғастыру';
+
+  @override
+  String get authChangeAnotherAccount =>
+      'Браузерде басқа аккаунтқа кірдіңіз, өзгеріс сол аккаунтта жасалды. Бұл аккаунт өзгерген жоқ.';
+
+  @override
+  String get authChangeUnavailable =>
+      'Өзгеріс жасалмады. Кейінірек қайталап көріңіз.';
 }

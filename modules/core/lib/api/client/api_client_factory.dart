@@ -7,6 +7,7 @@ class ApiClientFactory {
     required this.tokenStorage,
     required this.talker,
     required this.refresher,
+    required this.sessionLock,
     required this.errors,
   });
 
@@ -15,6 +16,9 @@ class ApiClientFactory {
 
   /// Rotates the tokens of a protected client.
   final SessionRefresher refresher;
+
+  /// Keeps a renewal apart from everything else that replaces the tokens.
+  final SessionLock sessionLock;
 
   /// Reads the error answers of the backend.
   final ApiErrorInterpreter errors;
@@ -88,6 +92,7 @@ class ApiClientFactory {
           refreshDio,
           tokenStorage,
           refresher,
+          lock: sessionLock,
           onAccountState: _notifyAccountState,
         ),
         tokenStorage,

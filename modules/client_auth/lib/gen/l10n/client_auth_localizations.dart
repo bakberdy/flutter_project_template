@@ -211,6 +211,72 @@ abstract class ClientAuthLocalizations {
   /// In en, this message translates to:
   /// **'The sign-in service did not let you in. Try again.'**
   String get authBrowserRefused;
+
+  /// No description provided for @authChangePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get authChangePasswordTitle;
+
+  /// No description provided for @authChangePasswordDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The page for the new password opens in your browser. Sign in there with this account first, then enter the new password.'**
+  String get authChangePasswordDescription;
+
+  /// Header above the e-mail address of the signed-in account, on the page that opens the browser to change the password.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get authChangePasswordAccount;
+
+  /// No description provided for @authChangePasswordDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get authChangePasswordDone;
+
+  /// No description provided for @authChangeEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change e-mail address'**
+  String get authChangeEmailTitle;
+
+  /// No description provided for @authChangeEmailDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The page for the new address opens in your browser. Sign in there with this account first, then enter the new address.'**
+  String get authChangeEmailDescription;
+
+  /// Second paragraph of the page that opens the browser to change the e-mail address. The page in the browser ends with such a message and has no way back to the app.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send a link to the new address. Until you open it, the old address stays. When the page says that the e-mail was sent, you can close the browser.'**
+  String get authChangeEmailConfirmation;
+
+  /// No description provided for @authChangeEmailCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current address'**
+  String get authChangeEmailCurrent;
+
+  /// Button that opens the browser to change the password or the e-mail address.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue in browser'**
+  String get authChangeContinue;
+
+  /// Shown after the person signed in with another account in the browser and changed that one.
+  ///
+  /// In en, this message translates to:
+  /// **'You signed in to another account in the browser, and the change was made there. This account stays as it was.'**
+  String get authChangeAnotherAccount;
+
+  /// Shown when the sign-in service did not make the change.
+  ///
+  /// In en, this message translates to:
+  /// **'The change was not made. Try again later.'**
+  String get authChangeUnavailable;
 }
 
 class _ClientAuthLocalizationsDelegate

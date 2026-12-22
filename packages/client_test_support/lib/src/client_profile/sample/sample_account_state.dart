@@ -25,6 +25,9 @@ class SampleAccountState {
   /// The one code-free sample phone number (reserved for fiction).
   static const phoneNumber = '+1 202 555 0143';
 
+  /// The address the account starts with.
+  static const emailAddress = 'alex@example.com';
+
   final SampleWorld _world;
 
   /// Used while the world holds no signed-in person.
@@ -78,9 +81,20 @@ class SampleAccountState {
     UserStatus.deleted => SampleAccountStatus.deleted,
   };
 
+  String _email = emailAddress;
   String? _avatarUrl;
   List<DeviceSessionModel> _sessions = [];
   SampleExportRequest? _exportRequest;
+
+  String get email {
+    _follow();
+    return _email;
+  }
+
+  set email(String value) {
+    _follow();
+    _email = value;
+  }
 
   String? get avatarUrl {
     _follow();
@@ -116,7 +130,8 @@ class SampleAccountState {
   void signOut() => _world.current = null;
 
   /// Puts the account back to its start: an active account named "Alex
-  /// Morgan" with a phone number, no picture, three sessions, no data export.
+  /// Morgan" with a phone number and an e-mail address, no picture, three
+  /// sessions, no data export.
   /// The world's signed-in person, if any, is left as it is.
   void reset() {
     _own = SampleIdentity(
@@ -130,6 +145,7 @@ class SampleAccountState {
   }
 
   void _resetAccountData() {
+    _email = emailAddress;
     _avatarUrl = null;
     _exportRequest = null;
     final now = clock.now();

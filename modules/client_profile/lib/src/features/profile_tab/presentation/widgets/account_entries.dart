@@ -12,6 +12,8 @@ import 'package:shared/shared.dart';
 class AccountEntries extends StatelessWidget {
   const AccountEntries({
     required this.onEdit,
+    required this.onEmail,
+    required this.onPassword,
     required this.onDevices,
     required this.onSettings,
     required this.onExport,
@@ -20,6 +22,8 @@ class AccountEntries extends StatelessWidget {
   });
 
   final VoidCallback onEdit;
+  final VoidCallback onEmail;
+  final VoidCallback onPassword;
   final VoidCallback onDevices;
   final VoidCallback onSettings;
   final VoidCallback onExport;
@@ -53,6 +57,18 @@ class AccountEntries extends StatelessWidget {
               leadingIcon: DsIcons.pencil,
               leadingTone: DsSettingsLeadingTone.primary,
               onTap: onEdit,
+            ),
+            DsSettingsRow(
+              title: l10n.accountChangeEmail,
+              leadingIcon: DsIcons.chatsOutline,
+              leadingTone: DsSettingsLeadingTone.primary,
+              onTap: onEmail,
+            ),
+            DsSettingsRow(
+              title: l10n.accountChangePassword,
+              leadingIcon: DsIcons.visibilityOff,
+              leadingTone: DsSettingsLeadingTone.primary,
+              onTap: onPassword,
             ),
             DsSettingsRow(
               title: l10n.sessionsTitle,

@@ -12,8 +12,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
 /// The Profile tab: the account page. The header shows who the account is;
-/// below it are the entries for editing the profile, the devices, settings,
-/// the data export, signing out and deleting the account.
+/// below it are the entries for editing the profile, the e-mail address, the
+/// password, the devices, settings, the data export, signing out and deleting
+/// the account.
 @RoutePage()
 class UserProfileScreen extends StatefulWidget implements AutoRouteWrapper {
   const UserProfileScreen({super.key});
@@ -53,6 +54,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               child: AccountEntries(
                 onEdit: () =>
                     pushPath(ClientProfileNavigationPaths.profileEditor),
+                onEmail: () => pushPath(ClientAuthPaths.changeEmail),
+                onPassword: () => pushPath(ClientAuthPaths.changePassword),
                 onDevices: () => pushPath(ClientProfilePaths.devices),
                 onSettings: () => pushPath(ClientPreferencesPaths.settings),
                 onExport: () => pushPath(ClientProfilePaths.dataExport),

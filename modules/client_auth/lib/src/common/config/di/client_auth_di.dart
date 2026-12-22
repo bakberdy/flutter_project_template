@@ -12,6 +12,7 @@ import 'package:shared/shared.dart';
     ApiClient,
     Talker,
     TokenStorage,
+    SessionLock,
     KeycloakConfig,
     KeycloakDiscoverySupport,
     AccountRestrictionRepository,

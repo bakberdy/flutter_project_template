@@ -34,6 +34,7 @@ void main() {
             refreshDio,
             tokenStorage,
             const PostingSessionRefresher(),
+            lock: SessionLock(),
           ),
           tokenStorage,
           const SampleApiErrorInterpreter(),
@@ -80,6 +81,7 @@ void main() {
               refreshDio,
               tokenStorage,
               const PostingSessionRefresher(),
+              lock: SessionLock(),
             ),
             tokenStorage,
             const SampleApiErrorInterpreter(),
@@ -130,6 +132,7 @@ void main() {
             refreshDio,
             tokenStorage,
             const PostingSessionRefresher(),
+            lock: SessionLock(),
           ),
           tokenStorage,
           const SampleApiErrorInterpreter(),
@@ -174,6 +177,7 @@ void main() {
             refreshDio,
             tokenStorage,
             const PostingSessionRefresher(),
+            lock: SessionLock(),
           ),
           tokenStorage,
           const SampleApiErrorInterpreter(),
@@ -256,6 +260,36 @@ void main() {
     expect(harness.reasons, isEmpty);
     verifyNever(harness.tokenStorage.clearTokens);
   });
+
+  test(
+    'a refresh waits for the pair another operation is saving and spends '
+    'the new refresh token',
+    () async {
+      final harness = _Harness(refreshStatus: 200);
+      final saved = Completer<void>();
+      final replacing = harness.lock.run(() async {
+        await saved.future;
+        harness.tokenState
+          ..accessToken = 'access-from-the-browser'
+          ..refreshToken = 'refresh-from-the-browser';
+      });
+
+      final request = harness.dio.get<void>('/account');
+      await pumpEventQueue();
+      expect(harness.refreshState.calls, 0);
+
+      saved.complete();
+      await replacing;
+      expect((await request).statusCode, 200);
+
+      expect(harness.refreshState.calls, 1);
+      expect(harness.refreshState.body, {
+        'refreshToken': 'refresh-from-the-browser',
+      });
+      expect(harness.reasons, isEmpty);
+      verifyNever(harness.tokenStorage.clearTokens);
+    },
+  );
 
   test('a refresh network failure keeps the tokens and the session', () async {
     final harness = _Harness(refreshStatus: 200, connectionFails: true);
@@ -550,6 +584,7 @@ class _Harness {
           refreshDio,
           tokenStorage,
           const PostingSessionRefresher(),
+          lock: lock,
           onAccountState: (report) async => reports.add(report),
         ),
         tokenStorage,
@@ -560,6 +595,7 @@ class _Harness {
     );
   }
 
+  final lock = SessionLock();
   final tokenStorage = _MockTokenStorage();
   final reasons = <SessionEndReason>[];
   final reports = <AccountStateReport>[];

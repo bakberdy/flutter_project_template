@@ -359,6 +359,12 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
   String get accountEditProfile => 'Профильді өзгерту';
 
   @override
+  String get accountChangeEmail => 'Эл. поштаны өзгерту';
+
+  @override
+  String get accountChangePassword => 'Құпиясөзді өзгерту';
+
+  @override
   String get accountSignOut => 'Шығу';
 
   @override

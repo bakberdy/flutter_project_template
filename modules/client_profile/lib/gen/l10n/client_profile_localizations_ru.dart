@@ -364,6 +364,12 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
   String get accountEditProfile => 'Изменить профиль';
 
   @override
+  String get accountChangeEmail => 'Изменить эл. почту';
+
+  @override
+  String get accountChangePassword => 'Изменить пароль';
+
+  @override
   String get accountSignOut => 'Выйти';
 
   @override

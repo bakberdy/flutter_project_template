@@ -22,6 +22,7 @@ void main() {
       tokenStorage: tokenStorage,
       talker: Talker(),
       refresher: const PostingSessionRefresher(),
+      sessionLock: SessionLock(),
       errors: const SampleApiErrorInterpreter(),
     );
   });
@@ -233,6 +234,7 @@ void main() {
       tokenStorage: tokenStorage,
       talker: talker,
       refresher: const PostingSessionRefresher(),
+      sessionLock: SessionLock(),
       errors: const SampleApiErrorInterpreter(),
     );
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);

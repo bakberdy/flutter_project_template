@@ -47,7 +47,11 @@ default).
 The app signs people in through Keycloak. The browser is
 `sl<FakeBrowserAuthorizationDataSource>()`: it records what was asked, makes
 the viewer signed in, `cancelNext()` closes it, `error` is thrown by the next
-try and `hold` keeps it open. `registerSampleBackend(sl)` gives a running app
+try and `hold` keeps it open. For the pages that change the password or the
+e-mail address, `outcome` says how the page ends, `session` whose session it
+brings back, `openedPages` what was opened and `endedSessions` which sessions
+the app ended; `fakeToken` builds a token with the claims the app reads.
+`registerSampleBackend(sl)` gives a running app
 sample data for everything a realm does not answer
 (`apps/client_app/dev/sample_backend_main.dart`).
 

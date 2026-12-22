@@ -53,6 +53,7 @@ void main() {
       tokenStorage: _noTokens(),
       talker: Talker(),
       refresher: SampleSessionRefresher(),
+      sessionLock: SessionLock(),
       errors: const StatusApiErrorInterpreter(),
     );
     container = GetIt.asNewInstance()

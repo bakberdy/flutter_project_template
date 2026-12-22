@@ -13,6 +13,7 @@ import 'package:get_it/get_it.dart';
 export 'package:client_test_support/src/client_auth/fake_app_store_repository.dart';
 export 'package:client_test_support/src/client_auth/fake_browser_authorization_data_source.dart';
 export 'package:client_test_support/src/client_auth/fake_device_info_service.dart';
+export 'package:client_test_support/src/client_auth/fake_token.dart';
 export 'package:client_test_support/src/client_auth/sample/sample_app_config_data_source.dart';
 
 /// Registers what `client_auth` needs in an environment: the module's own

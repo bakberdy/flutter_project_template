@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:client_auth/src/common/presentation/extensions/browser_sign_in_failure_text_x.dart';
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
 import 'package:client_auth/src/common/presentation/widgets/auth_hero_animation.dart';
 import 'package:client_auth/src/features/sign_in_with_browser/presentation/blocs/browser_sign_in/browser_sign_in_bloc.dart';
-import 'package:client_auth/src/features/sign_in_with_browser/presentation/extensions/browser_sign_in_failure_text_x.dart';
 import 'package:client_auth/src/features/sign_in_with_browser/presentation/widgets/browser_sign_in_button.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';

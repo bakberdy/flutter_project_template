@@ -132,6 +132,7 @@ void main() {
         tokenStorage: storage,
         talker: Talker(settings: TalkerSettings(useConsoleLogs: false)),
         refresher: refresher,
+        sessionLock: SessionLock(),
         errors: _NoErrorBody(),
       )..registerSessionEndHandler((reason) async => ended.add(reason));
       client = factory.createProtected(

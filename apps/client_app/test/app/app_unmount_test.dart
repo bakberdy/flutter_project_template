@@ -21,6 +21,7 @@ class _RecordingFactory extends ApiClientFactory {
   _RecordingFactory({required super.tokenStorage, required super.talker})
     : super(
         refresher: SampleSessionRefresher(),
+        sessionLock: SessionLock(),
         errors: const SampleApiErrorInterpreter(),
       );
 
