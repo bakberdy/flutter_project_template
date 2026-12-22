@@ -46,6 +46,7 @@ void main() {
       tokenStorage: storage,
       talker: Talker(settings: TalkerSettings(useConsoleLogs: false)),
       refresher: _NoRefresh(),
+      sessionLock: SessionLock(),
       errors: _NoErrorBody(),
     );
     final apiConfig = ApiConfig(baseUrl: '$origin/api');

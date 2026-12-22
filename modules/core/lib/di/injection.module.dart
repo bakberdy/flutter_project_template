@@ -8,6 +8,7 @@ import 'dart:async' as _i687;
 
 import 'package:core/api/api.dart' as _i229;
 import 'package:core/api/errors/api_error_interpreter.dart' as _i325;
+import 'package:core/api/session/session_lock.dart' as _i929;
 import 'package:core/api/session/session_refresher.dart' as _i34;
 import 'package:core/api/storage/token_storage.dart' as _i610;
 import 'package:core/api/storage/token_storage_impl.dart' as _i511;
@@ -34,22 +35,24 @@ class CorePackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i558.FlutterSecureStorage>(() => coreModule.secureStorage);
     gh.singleton<_i207.Talker>(() => coreModule.talker);
     gh.singleton<_i19.DeviceInfoService>(() => _i19.DeviceInfoService());
+    gh.lazySingleton<_i929.SessionLock>(() => _i929.SessionLock());
     gh.lazySingleton<_i423.SecureStorage>(
       () => _i181.FlutterSecureStorageImpl(gh<_i558.FlutterSecureStorage>()),
     );
     gh.singleton<_i610.TokenStorage>(
       () => _i511.TokenStorageImpl(gh<_i558.FlutterSecureStorage>()),
     );
-    gh.singleton<_i2.LocalStorage>(
-      () => _i862.SharedPreferencesStorage(gh<_i460.SharedPreferences>()),
-    );
     gh.lazySingleton<_i229.ApiClientFactory>(
       () => coreModule.apiClientFactory(
         gh<_i229.TokenStorage>(),
         gh<_i207.Talker>(),
         gh<_i34.SessionRefresher>(),
+        gh<_i929.SessionLock>(),
         gh<_i325.ApiErrorInterpreter>(),
       ),
+    );
+    gh.singleton<_i2.LocalStorage>(
+      () => _i862.SharedPreferencesStorage(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i229.ApiClient>(
       () => coreModule.protectedApiClient(gh<_i229.ApiClientFactory>()),

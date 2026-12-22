@@ -1,5 +1,6 @@
 import 'package:core/api/api.dart';
 import 'package:core/api/errors/api_error_interpreter.dart';
+import 'package:core/api/session/session_lock.dart';
 import 'package:core/api/session/session_refresher.dart';
 import 'package:core/config/env.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -25,11 +26,13 @@ abstract class CoreModule {
     TokenStorage tokenStorage,
     Talker talker,
     SessionRefresher refresher,
+    SessionLock sessionLock,
     ApiErrorInterpreter errors,
   ) => ApiClientFactory(
     tokenStorage: tokenStorage,
     talker: talker,
     refresher: refresher,
+    sessionLock: sessionLock,
     errors: errors,
   );
 

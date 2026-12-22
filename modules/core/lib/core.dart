@@ -19,6 +19,7 @@ export 'api/models/api_progress_callback.dart';
 export 'api/models/api_request.dart';
 export 'api/models/api_response.dart';
 export 'api/models/session_end_reason.dart';
+export 'api/session/session_lock.dart';
 export 'api/session/session_refresher.dart';
 export 'api/storage/token_storage.dart';
 export 'api/storage/token_storage_impl.dart';
