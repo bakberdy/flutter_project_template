@@ -16,7 +16,9 @@ class User extends Equatable {
   final String email;
   final UserStatus status;
   final bool isVerified;
-  final DateTime createdAt;
+
+  /// When the account was created; null when the source does not carry it.
+  final DateTime? createdAt;
 
   /// The name others see; null when the source does not carry it.
   final String? displayName;

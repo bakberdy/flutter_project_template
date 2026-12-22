@@ -364,4 +364,25 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
 
   @override
   String get authDocuments => 'Legal documents';
+
+  @override
+  String get authBrowserHeadline => 'Sign in or create an account';
+
+  @override
+  String get authBrowserDescription =>
+      'The sign-in page opens in your browser. You come back to the app when you are done.';
+
+  @override
+  String get authBrowserSignIn => 'Sign in';
+
+  @override
+  String get authBrowserRegister => 'Create account';
+
+  @override
+  String get authBrowserNoBrowser =>
+      'This device has no browser. Install or turn on a browser and try again.';
+
+  @override
+  String get authBrowserRefused =>
+      'The sign-in service did not let you in. Try again.';
 }

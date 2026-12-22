@@ -607,6 +607,42 @@ abstract class ClientAuthLocalizations {
   /// In en, this message translates to:
   /// **'Legal documents'**
   String get authDocuments;
+
+  /// No description provided for @authBrowserHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account'**
+  String get authBrowserHeadline;
+
+  /// No description provided for @authBrowserDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in page opens in your browser. You come back to the app when you are done.'**
+  String get authBrowserDescription;
+
+  /// No description provided for @authBrowserSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authBrowserSignIn;
+
+  /// No description provided for @authBrowserRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authBrowserRegister;
+
+  /// No description provided for @authBrowserNoBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no browser. Install or turn on a browser and try again.'**
+  String get authBrowserNoBrowser;
+
+  /// No description provided for @authBrowserRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in service did not let you in. Try again.'**
+  String get authBrowserRefused;
 }
 
 class _ClientAuthLocalizationsDelegate

@@ -44,6 +44,14 @@ env.apiRequestsWithoutFake;  // 'GET /path' of every request no fake or sample a
 every test or `setUp`. `logging: true` turns the Talker log on (silent by
 default).
 
+`keycloak: true` (also on `pumpClientApp`) makes the app sign people in through
+Keycloak, as a build with `OIDC_ISSUER` does. The browser is
+`sl<FakeBrowserAuthorizationDataSource>()`: it records what was asked, makes
+the viewer signed in, `cancelNext()` closes it, `error` is thrown by the next
+try and `hold` keeps it open. `registerSampleBackend(sl)` gives a running app
+sample data for everything a realm does not answer
+(`apps/client_app/dev/sample_backend_main.dart`).
+
 ### `ClientViewer`: who looks at the screen
 
 | Viewer | Code |

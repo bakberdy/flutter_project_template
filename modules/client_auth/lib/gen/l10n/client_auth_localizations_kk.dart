@@ -360,4 +360,25 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
 
   @override
   String get authDocuments => 'Құқықтық құжаттар';
+
+  @override
+  String get authBrowserHeadline => 'Кіріңіз немесе тіркеліңіз';
+
+  @override
+  String get authBrowserDescription =>
+      'Кіру беті браузерде ашылады. Одан кейін қолданбаға ораласыз.';
+
+  @override
+  String get authBrowserSignIn => 'Кіру';
+
+  @override
+  String get authBrowserRegister => 'Тіркелу';
+
+  @override
+  String get authBrowserNoBrowser =>
+      'Құрылғыда браузер жоқ. Оны орнатыңыз немесе қосыңыз да, қайталап көріңіз.';
+
+  @override
+  String get authBrowserRefused =>
+      'Кіру қызметі сұранысты қабылдамады. Қайталап көріңіз.';
 }

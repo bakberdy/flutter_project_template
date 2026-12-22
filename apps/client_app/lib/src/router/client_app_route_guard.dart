@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
 import 'package:client_auth/client_auth.dart'
-    show AuthPhoneRoute, RegistrationConsentsRoute;
+    show AuthPhoneRoute, BrowserSignInRoute, RegistrationConsentsRoute;
 import 'package:flutter/widgets.dart';
 import 'package:shared/shared.dart';
 
@@ -259,6 +259,7 @@ class ClientAppRouteGuard extends AutoRouteGuard {
   /// them.
   static const Set<String> _firstSteps = {
     AuthPhoneRoute.name,
+    BrowserSignInRoute.name,
     RegistrationConsentsRoute.name,
   };
 

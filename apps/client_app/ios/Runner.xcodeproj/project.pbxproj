@@ -178,6 +178,7 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
+				A7C5D1E92F0B4C6A9D3E5F10 /* Local HTTP (development) */,
 			);
 			buildRules = (
 			);
@@ -289,6 +290,22 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+		};
+		A7C5D1E92F0B4C6A9D3E5F10 /* Local HTTP (development) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}",
+			);
+			name = "Local HTTP (development)";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Development builds may call a server on this machine or the local network\n# over plain HTTP (a local Keycloak). Production builds keep the default.\ncase \"$CONFIGURATION\" in\n  *-development)\n    plist=\"$TARGET_BUILD_DIR/$INFOPLIST_PATH\"\n    /usr/libexec/PlistBuddy -c \"Add :NSAppTransportSecurity dict\" \"$plist\" 2>/dev/null || true\n    /usr/libexec/PlistBuddy -c \"Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true\" \"$plist\" 2>/dev/null || true\n    ;;\nesac\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

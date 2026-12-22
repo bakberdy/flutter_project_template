@@ -22,5 +22,6 @@ export 'src/testing/layout_expectations.dart';
 export 'src/testing/loading_button_expectations.dart';
 export 'src/testing/recording_navigation_bloc.dart';
 export 'src/testing/sample_api_errors.dart';
+export 'src/testing/sample_backend.dart';
 export 'src/testing/selective_get_it_helper.dart';
 export 'src/testing/shown_when.dart';

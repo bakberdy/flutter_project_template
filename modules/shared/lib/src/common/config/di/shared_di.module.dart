@@ -8,8 +8,15 @@ import 'dart:async' as _i687;
 
 import 'package:core/core.dart' as _i494;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:shared/src/common/config/constants/keycloak_config.dart'
+    as _i906;
+import 'package:shared/src/common/config/di/keycloak_module.dart' as _i373;
+import 'package:shared/src/common/data/datasources/keycloak_session_refresher.dart'
+    as _i782;
 import 'package:shared/src/common/data/repositories/pending_intent_repository_impl.dart'
     as _i589;
+import 'package:shared/src/common/data/support/keycloak_discovery_support.dart'
+    as _i548;
 import 'package:shared/src/common/domain/repositories/account_restriction_repository.dart'
     as _i843;
 import 'package:shared/src/common/domain/repositories/pending_intent_repository.dart'
@@ -26,6 +33,8 @@ import 'package:shared/src/features/app_info/domain/repositories/device_info_rep
     as _i127;
 import 'package:shared/src/features/app_info/domain/usecases/get_app_info_use_case.dart'
     as _i567;
+import 'package:shared/src/features/current_user/data/datasources/keycloak_user_remote_data_source.dart'
+    as _i75;
 import 'package:shared/src/features/current_user/data/datasources/user_local_data_source.dart'
     as _i660;
 import 'package:shared/src/features/current_user/data/datasources/user_remote_data_source.dart'
@@ -47,16 +56,44 @@ import 'package:shared/src/features/navigation/presentation/blocs/navigation/nav
 import 'package:shared/src/features/pending_intent/presentation/blocs/pending_intent/pending_intent_bloc.dart'
     as _i588;
 
+const String _keycloak = 'keycloak';
+
 class SharedPackageModule extends _i526.MicroPackageModule {
   // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) async {
+    final keycloakModule = _$KeycloakModule();
+    gh.lazySingleton<_i494.SessionRefresher>(
+      () => _i782.KeycloakSessionRefresher(
+        gh<_i906.KeycloakConfig>(),
+        gh<_i548.KeycloakDiscoverySupport>(),
+      ),
+      registerFor: {_keycloak},
+    );
     gh.factory<_i125.NavigationBloc>(() => _i125.NavigationBloc());
+    gh.singleton<_i906.KeycloakConfig>(
+      () => _i906.KeycloakConfig.fromEnv(),
+      registerFor: {_keycloak},
+    );
     gh.lazySingleton<_i660.UserLocalDataSource>(
       () => _i660.UserLocalDataSourceImpl(gh<_i494.SecureStorage>()),
     );
     gh.lazySingleton<_i127.DeviceInfoRepository>(
       () => _i401.DeviceInfoRepositoryImpl(gh<_i494.DeviceInfoService>()),
+    );
+    gh.lazySingleton<_i548.KeycloakDiscoverySupport>(
+      () => keycloakModule.discovery(gh<_i906.KeycloakConfig>()),
+      registerFor: {_keycloak},
+    );
+    gh.lazySingleton<_i964.UserRemoteDataSource>(
+      () => _i75.KeycloakUserRemoteDataSource(
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+        gh<_i494.ApiClient>(instanceName: 'publicApiClient'),
+        gh<_i906.KeycloakConfig>(),
+        gh<_i548.KeycloakDiscoverySupport>(),
+        gh<_i494.TokenStorage>(),
+      ),
+      registerFor: {_keycloak},
     );
     await gh.singletonAsync<_i96.UserRepository>(
       () => _i12.UserRepositoryImpl.create(
@@ -111,3 +148,5 @@ class SharedPackageModule extends _i526.MicroPackageModule {
     );
   }
 }
+
+class _$KeycloakModule extends _i373.KeycloakModule {}

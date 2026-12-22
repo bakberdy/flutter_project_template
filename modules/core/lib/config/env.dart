@@ -8,6 +8,7 @@ abstract final class Env {
   static const isProduction = flavor == 'production';
 
   static const api = ApiEnv._();
+  static const oidc = OidcEnv._();
   static const logging = LoggingEnv._();
   static const analytics = AnalyticsEnv._();
   static const crashlytics = CrashlyticsEnv._();
@@ -27,6 +28,22 @@ final class ApiEnv {
   const ApiEnv._();
 
   String get url => const String.fromEnvironment('API_URL');
+}
+
+/// The OpenID Connect provider that signs people in (Keycloak). Both values
+/// are optional: while the issuer is empty the app signs people in itself,
+/// with data sources of your own.
+final class OidcEnv {
+  const OidcEnv._();
+
+  /// The issuer of the realm, for example `https://id.example.com/realms/app`.
+  String get issuer => const String.fromEnvironment('OIDC_ISSUER');
+
+  /// The public client of the app in that realm.
+  String get clientId => const String.fromEnvironment('OIDC_CLIENT_ID');
+
+  /// Whether the app signs people in through the provider.
+  bool get isConfigured => issuer.isNotEmpty;
 }
 
 final class LoggingEnv {

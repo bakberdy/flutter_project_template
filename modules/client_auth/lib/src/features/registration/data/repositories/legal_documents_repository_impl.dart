@@ -5,7 +5,7 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-@Singleton(as: LegalDocumentsRepository)
+@LazySingleton(as: LegalDocumentsRepository)
 class LegalDocumentsRepositoryImpl implements LegalDocumentsRepository {
   LegalDocumentsRepositoryImpl(this._remote);
 

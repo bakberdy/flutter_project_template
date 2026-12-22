@@ -10,7 +10,7 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-@Singleton(as: PhoneVerificationRepository)
+@LazySingleton(as: PhoneVerificationRepository)
 class PhoneVerificationRepositoryImpl implements PhoneVerificationRepository {
   PhoneVerificationRepositoryImpl(
     this._remoteDataSource,

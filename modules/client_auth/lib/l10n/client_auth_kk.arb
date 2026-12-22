@@ -105,5 +105,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "authBrowserHeadline": "Кіріңіз немесе тіркеліңіз",
+  "authBrowserDescription": "Кіру беті браузерде ашылады. Одан кейін қолданбаға ораласыз.",
+  "authBrowserSignIn": "Кіру",
+  "authBrowserRegister": "Тіркелу",
+  "authBrowserNoBrowser": "Құрылғыда браузер жоқ. Оны орнатыңыз немесе қосыңыз да, қайталап көріңіз.",
+  "authBrowserRefused": "Кіру қызметі сұранысты қабылдамады. Қайталап көріңіз."
 }

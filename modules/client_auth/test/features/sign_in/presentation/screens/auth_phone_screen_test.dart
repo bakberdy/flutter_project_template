@@ -1,8 +1,8 @@
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';
 import 'package:client_auth/src/common/domain/failures/otp_delivery_failed_failure.dart';
 import 'package:client_auth/src/common/domain/failures/otp_limit_failure.dart';
+import 'package:client_auth/src/common/presentation/widgets/auth_hero_animation.dart';
 import 'package:client_auth/src/common/presentation/widgets/auth_otp_limit_sheet.dart';
-import 'package:client_auth/src/features/sign_in/presentation/widgets/auth_hero_animation.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/presentation/screens/auth_code_screen.dart';
 import 'package:clock/clock.dart';
 import 'package:dartz/dartz.dart';

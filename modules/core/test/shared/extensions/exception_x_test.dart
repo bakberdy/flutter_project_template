@@ -47,6 +47,18 @@ void main() {
       expect(failure.details?.type, FailureType.snackbar);
     });
 
+    test('a 401 no interpreter reads says the session is refused', () async {
+      const exception = ApiException(
+        type: ApiExceptionType.badResponse,
+        response: ApiResponse<String>(data: '', statusCode: 401),
+      );
+
+      final failure = await exception.toFailure(source: 'users.me');
+
+      expect(failure, isA<UnauthorizedFailure>());
+      expect(failure.details?.statusCode, 401);
+    });
+
     test('maps backend json error responses', () async {
       const exception = ApiException(
         type: ApiExceptionType.badResponse,

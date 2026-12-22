@@ -1,5 +1,7 @@
 {
   "API_URL": "YOUR_API_URL",
+  "OIDC_ISSUER": "",
+  "OIDC_CLIENT_ID": "mobile-app",
   "FLAVOR": "development",
   "ENABLE_LOGGING": true,
   "ENABLE_ANALYTICS": false,
