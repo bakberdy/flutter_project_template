@@ -1,10 +1,10 @@
-import 'package:client_notifications/src/common/data/repositories/unavailable_push_repository.dart';
+import 'package:client_notifications/src/common/data/repositories/unavailable_push_repository_impl.dart';
 import 'package:client_notifications/src/common/domain/failures/push_unavailable_failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final gateway = UnavailablePushRepository();
+  final gateway = UnavailablePushRepositoryImpl();
 
   test('the permission cannot be read or asked', () async {
     final read = await gateway.permission();

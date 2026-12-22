@@ -36,7 +36,9 @@ void main() {
     enable = _MockEnable();
     dismiss = _MockDismiss();
     settings = _MockSettings();
-    when(() => get()).thenAnswer((_) async => PushPrompt.explain);
+    when(
+      () => get(any()),
+    ).thenAnswer((_) async => const Right(PushPrompt.explain));
     when(() => dismiss(any())).thenAnswer((_) async => const Right(null));
     bloc = PushPromptBloc(get, enable, dismiss, settings);
   });
@@ -46,8 +48,8 @@ void main() {
   Future<void> settle() => Future<void>.delayed(Duration.zero);
 
   test('"Turn on" loads and disables "Not now" until answered', () async {
-    final pending = Completer<PushPrompt>();
-    when(() => enable()).thenAnswer((_) => pending.future);
+    final pending = Completer<Either<Failure, PushPrompt>>();
+    when(() => enable(any())).thenAnswer((_) => pending.future);
     bloc.add(const PushPromptChecked());
     await settle();
     expect(bloc.state.prompt, PushPrompt.explain);
@@ -57,7 +59,7 @@ void main() {
     expect(bloc.state.enableButton, ButtonStatus.loading);
     expect(bloc.state.dismissButton, ButtonStatus.disabled);
 
-    pending.complete(PushPrompt.denied);
+    pending.complete(const Right(PushPrompt.denied));
     await settle();
     expect(bloc.state.prompt, PushPrompt.denied);
     expect(bloc.state.enableButton, ButtonStatus.enabled);
@@ -67,7 +69,9 @@ void main() {
   test('"Open settings" loads while the settings open', () async {
     final pending = Completer<Either<Failure, void>>();
     when(() => settings(any())).thenAnswer((_) => pending.future);
-    when(() => get()).thenAnswer((_) async => PushPrompt.denied);
+    when(
+      () => get(any()),
+    ).thenAnswer((_) async => const Right(PushPrompt.denied));
     bloc.add(const PushPromptChecked());
     await settle();
 

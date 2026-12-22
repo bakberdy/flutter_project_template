@@ -1,9 +1,9 @@
-import 'package:client_notifications/src/common/data/repositories/in_memory_notification_unread_repository.dart';
+import 'package:client_notifications/src/common/data/repositories/notification_unread_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('reports each change of the count once, never below zero', () async {
-    final tracker = InMemoryNotificationUnreadRepository();
+    final tracker = NotificationUnreadRepositoryImpl();
     final changes = <int>[];
     tracker.changes.listen(changes.add);
 

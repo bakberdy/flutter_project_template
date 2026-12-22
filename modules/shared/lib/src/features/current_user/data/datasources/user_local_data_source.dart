@@ -7,16 +7,25 @@ import 'package:shared/src/features/current_user/data/models/account_model/accou
 /// The user saved on the device, as one JSON value of the [SecureStorage]: it
 /// is personal data. Every method throws when the storage fails; the
 /// repository maps that.
-@lazySingleton
-class UserLocalDataSource {
-  const UserLocalDataSource(this._storage);
+abstract interface class UserLocalDataSource {
+  /// The saved user; null when none is saved or the value is unreadable (it
+  /// is then removed).
+  Future<AccountModel?> read();
+
+  Future<void> write(AccountModel user);
+
+  Future<void> delete();
+}
+
+@LazySingleton(as: UserLocalDataSource)
+class UserLocalDataSourceImpl implements UserLocalDataSource {
+  const UserLocalDataSourceImpl(this._storage);
 
   static const key = 'current_user';
 
   final SecureStorage _storage;
 
-  /// The saved user; null when none is saved or the value is unreadable (it
-  /// is then removed).
+  @override
   Future<AccountModel?> read() async {
     final value = await _storage.read(key: key);
     if (value == null) return null;
@@ -28,8 +37,10 @@ class UserLocalDataSource {
     }
   }
 
+  @override
   Future<void> write(AccountModel user) =>
       _storage.write(key: key, value: jsonEncode(user.toJson()));
 
+  @override
   Future<void> delete() => _storage.delete(key: key);
 }

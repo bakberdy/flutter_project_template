@@ -14,15 +14,33 @@ import 'package:shared/src/features/current_user/domain/usecases/user_profile_us
 /// How long one load of the current user may take.
 const currentUserRequestTimeout = Duration(seconds: 10);
 
-/// How long [RefreshCurrentUserUseCase.settled] waits for a load to end.
+/// How long [CurrentUserRefresh.settle] waits for a load to end.
 const settledUserTimeout = Duration(seconds: 5);
+
+/// What one call of the [RefreshCurrentUserUseCase] does.
+enum CurrentUserRefresh {
+  /// Loads the user; the call ends when this load has ended or was replaced.
+  load,
+
+  /// Loads the user and follows every later load that replaces this one, so
+  /// the call ends with the state of the last load.
+  loadAndFollow,
+
+  /// Loads nothing: the call ends once no load is running, so a signed-in
+  /// user is not taken for a guest while the first load runs. After
+  /// [settledUserTimeout] the held user is used.
+  settle,
+}
 
 /// Loads the signed-in user into the [UserRepository].
 ///
 /// A new load cancels the one still running, whose answer is then dropped,
-/// so the repository always ends with the answer to the last request.
+/// so the repository always ends with the answer to the last request. The
+/// result is the state held when the call ends, null once the repository is
+/// disposed. It never fails: a failed load is in the held state.
 @lazySingleton
-class RefreshCurrentUserUseCase {
+class RefreshCurrentUserUseCase
+    extends UseCase<CurrentUserState?, CurrentUserRefresh> {
   RefreshCurrentUserUseCase(this._users, this._restrictions);
 
   final UserRepository _users;
@@ -30,8 +48,24 @@ class RefreshCurrentUserUseCase {
 
   Future<void>? _running;
 
-  /// Loads the user; completes when this load has ended or was replaced.
-  Future<void> call() {
+  @override
+  FutureEither<CurrentUserState?> call(CurrentUserRefresh params) async {
+    switch (params) {
+      case CurrentUserRefresh.load:
+        await _start();
+      case CurrentUserRefresh.loadAndFollow:
+        await _start();
+        for (var running = _running; running != null; running = _running) {
+          await running;
+        }
+      case CurrentUserRefresh.settle:
+        await _settle();
+    }
+    return Right(_users.isClosed ? null : _users.state);
+  }
+
+  /// Starts a load; completes when it has ended or was replaced.
+  Future<void> _start() {
     final cancelToken = ApiCancelToken();
     _users.startLoad(cancelToken);
     _users.hold(_users.state.loading());
@@ -42,37 +76,17 @@ class RefreshCurrentUserUseCase {
     });
   }
 
-  /// Loads the user again and returns the state that load ends with, or the
-  /// state of a later load that replaced it; null once the repository is
-  /// disposed.
-  Future<CurrentUserState?> refreshed() async {
-    await call();
-    for (var running = _running; running != null; running = _running) {
-      await running;
-    }
-    return _users.isClosed ? null : _users.state;
-  }
-
-  /// The user once no load is running: a signed-in user is not taken for a
-  /// guest while the first load runs, and a verified phone is seen right
-  /// after the flow closes. With [refresh] a new load is started first and its
-  /// result awaited. After [timeout] the held user is used.
-  Future<User?> settled({
-    bool refresh = false,
-    Duration timeout = settledUserTimeout,
-  }) async {
-    if (!refresh && _users.state.isSettled) return _users.state.user;
-    final settled = _users.changes.firstWhere(
-      (state) => state.isSettled,
-      // The repository was disposed before a load ended.
-      orElse: () => _users.state,
-    );
-    if (refresh) unawaited(call());
-    final state = await settled.timeout(
-      timeout,
-      onTimeout: () => _users.state,
-    );
-    return state.user;
+  /// Completes once the held state is settled, or after
+  /// [settledUserTimeout].
+  Future<void> _settle() async {
+    if (_users.state.isSettled) return;
+    await _users.changes
+        .firstWhere(
+          (state) => state.isSettled,
+          // The repository was disposed before a load ended.
+          orElse: () => _users.state,
+        )
+        .timeout(settledUserTimeout, onTimeout: () => _users.state);
   }
 
   Future<void> _load(ApiCancelToken cancelToken) async {

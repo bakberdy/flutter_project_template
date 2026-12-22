@@ -138,7 +138,7 @@ storage failure and the illustration both overlays show are in `common`.
 Done. `push_permission` and `push_messages` depend on `push_token` (enabling
 push and the push host sync the token). The push gateway, its entities and
 `PushWatchParams` are in `common`, since all three push features use them. The
-badge reads the unread count through `NotificationReadState` in `common`, so
+badge reads the unread count through `NotificationReadStateRepository` in `common`, so
 it imports nothing from `notification_center`.
 
 **`client_preferences`**
@@ -302,7 +302,7 @@ The first count missed that no module used `json_serializable`: every model wrot
 - **The `nogms` APK.** Its runtime classpath leaves out `com.google.android.gms`, `com.google.firebase`, `com.google.android.libraries.identity.googleid` and `androidx.credentials:credentials-play-services-auth`; `proguard-nogms.pro` tells R8 not to warn about them. The `google_sign_in` and `firebase_*` plugin wrappers stay; the Dart code of a `no-gms` build never calls them.
 - **Firebase push.** `FirebasePushGateway` (`client_notifications/lib/src/common/data/gateways/`) implements `PushGateway` on `firebase_messaging`; every platform error is a failure and the streams never error. It is registered with `@gmsServices`, `UnavailablePushGateway` with `@noGmsServices`, and the app builds the container with `sl.init(environment: Env.services.name)`.
   - Off iOS and Android, or while the Firebase project is not configured, it answers as `UnavailablePushGateway`.
-  - Firebase starts on the gateway's first call (`FirebasePushSetup`), not in `main`: the app knows nothing of Firebase. Its options come from the new env keys `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_ANDROID_APP_ID` and `FIREBASE_IOS_APP_ID`; no `google-services.json`, `GoogleService-Info.plist` or Google services Gradle plugin is in the repository. The background handler, `firebaseBackgroundMessageHandler`, is registered there too.
+  - Firebase starts on the gateway's first call (`FirebasePushSetupDataSource`), not in `main`: the app knows nothing of Firebase. Its options come from the new env keys `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_ANDROID_APP_ID` and `FIREBASE_IOS_APP_ID`; no `google-services.json`, `GoogleService-Info.plist` or Google services Gradle plugin is in the repository. The background handler, `firebaseBackgroundMessageHandler`, is registered there too.
   - A push carries `notification_id`, `kind`, `target_type` and `target_value` in its data part (`PushMessageModel`).
   - It keeps FCM's registration token API, which `firebase_messaging` 17 marks deprecated for installation ids: that successor is opt-in per app, turns the token API off and needs a backend that sends to installation ids.
   - iOS has the `aps-environment` entitlement and the `remote-notification` background mode.

@@ -1,4 +1,5 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
@@ -28,11 +29,14 @@ class UserBloc extends Bloc<UserEvent, CurrentUserState> {
     Emitter<CurrentUserState> emit,
   ) async {
     emit(_watch.current);
-    await emit.forEach(_watch(), onData: (state) => state);
+    await emit.forEach(
+      _watch.connect(const NoParams()),
+      onData: (change) => change.getOrElse(() => state),
+    );
   }
 
   Future<void> _onRefreshRequested(
     UserRefreshRequested event,
     Emitter<CurrentUserState> emit,
-  ) => _refresh();
+  ) => _refresh(CurrentUserRefresh.load);
 }

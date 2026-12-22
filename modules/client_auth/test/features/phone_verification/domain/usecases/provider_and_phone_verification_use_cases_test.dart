@@ -1,4 +1,4 @@
-import 'package:client_auth/src/common/data/repositories/in_memory_registration_token_repository.dart';
+import 'package:client_auth/src/common/data/repositories/registration_token_repository_impl.dart';
 import 'package:client_auth/src/common/domain/entities/apple_credential.dart';
 import 'package:client_auth/src/common/domain/entities/identity_provider.dart';
 import 'package:client_auth/src/common/domain/entities/phone_code_request_outcome.dart';
@@ -40,7 +40,7 @@ void main() {
     repository = MockAuthRepository();
     apple = MockAppleIdentityProvider();
     google = MockGoogleIdentityProvider();
-    holder = InMemoryRegistrationTokenRepository();
+    holder = RegistrationTokenRepositoryImpl();
     restrictions = MockAccountRestrictionRepository();
   });
 
@@ -88,15 +88,18 @@ void main() {
       expect(holder.current, token);
     });
 
-    test('offers the providers that say they are available', () {
+    test('offers the providers that say they are available', () async {
       when(() => apple.isAvailable).thenReturn(const Right(true));
       when(
         () => google.isAvailable,
       ).thenReturn(const Left(UnknownFailure(source: 'test')));
 
-      expect(GetAuthProvidersUseCase(apple, google)(), [
-        IdentityProvider.apple,
-      ]);
+      final offered = await GetAuthProvidersUseCase(
+        apple,
+        google,
+      )(const NoParams());
+
+      expect(offered.toOption().toNullable(), [IdentityProvider.apple]);
     });
   });
 

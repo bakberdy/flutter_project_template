@@ -1,4 +1,4 @@
-import 'package:client_auth/src/common/data/repositories/in_memory_registration_token_repository.dart';
+import 'package:client_auth/src/common/data/repositories/registration_token_repository_impl.dart';
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';
 import 'package:client_auth/src/common/domain/entities/registration_token.dart';
 import 'package:client_auth/src/common/domain/entities/sign_in_outcome.dart';
@@ -71,7 +71,7 @@ void main() {
     const params = VerifySmsCodeParams(otpRequestId: 'otp-1', code: '000000');
 
     test('holds the registration token of a new number', () async {
-      final holder = InMemoryRegistrationTokenRepository();
+      final holder = RegistrationTokenRepositoryImpl();
       final token = RegistrationToken(
         value: 'r' * 40,
         expiresAt: clock.now().add(const Duration(minutes: 30)),
@@ -85,7 +85,7 @@ void main() {
     });
 
     test('drops a held token when an account signs in', () async {
-      final holder = InMemoryRegistrationTokenRepository()
+      final holder = RegistrationTokenRepositoryImpl()
         ..hold(
           RegistrationToken(
             value: 'r' * 40,
@@ -104,7 +104,7 @@ void main() {
     });
 
     test('holds the restriction of a restricted session', () async {
-      final holder = InMemoryRegistrationTokenRepository();
+      final holder = RegistrationTokenRepositoryImpl();
       const restriction = AccountRestriction(
         status: UserStatus.suspended,
         reason: 'Spam',
@@ -126,7 +126,7 @@ void main() {
     });
 
     test('leaves the restriction alone for a new number', () async {
-      final holder = InMemoryRegistrationTokenRepository();
+      final holder = RegistrationTokenRepositoryImpl();
       when(() => repository.verifySmsCode(params)).thenAnswer(
         (_) async => Right(
           RegistrationRequired(
@@ -146,7 +146,7 @@ void main() {
   });
 
   test('an expired registration token is not handed out', () {
-    final holder = InMemoryRegistrationTokenRepository();
+    final holder = RegistrationTokenRepositoryImpl();
     withClock(Clock.fixed(DateTime.utc(2026, 11, 27, 10)), () {
       holder.hold(
         RegistrationToken(

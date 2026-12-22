@@ -33,7 +33,8 @@ class PushPromptBloc extends Bloc<PushPromptEvent, PushPromptState> {
     PushPromptChecked event,
     Emitter<PushPromptState> emit,
   ) async {
-    emit(PushPromptState(prompt: await _get()));
+    final result = await _get(const NoParams());
+    result.fold((_) {}, (prompt) => emit(PushPromptState(prompt: prompt)));
   }
 
   Future<void> _onEnable(
@@ -46,7 +47,8 @@ class PushPromptBloc extends Bloc<PushPromptEvent, PushPromptState> {
         dismissButton: ButtonStatus.disabled,
       ),
     );
-    emit(PushPromptState(prompt: await _enable()));
+    final result = await _enable(const NoParams());
+    result.fold((_) {}, (prompt) => emit(PushPromptState(prompt: prompt)));
   }
 
   Future<void> _onDismissed(

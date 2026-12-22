@@ -9,21 +9,26 @@ void main() {
   final canRequest = CanRequestDataExportUseCase();
   final expired = exportOf(DataExportStatus.expired);
 
-  bool at(DateTime now, DataExport? export) =>
-      withClock(Clock.fixed(now), () => canRequest(export));
+  Future<bool?> at(DateTime now, DataExport? export) async {
+    final result = await withClock(
+      Clock.fixed(now),
+      () => canRequest(export),
+    );
+    return result.toOption().toNullable();
+  }
 
-  test('with no export a copy can be requested', () {
-    expect(at(DateTime.utc(2026, 11, 29, 12), null), isTrue);
+  test('with no export a copy can be requested', () async {
+    expect(await at(DateTime.utc(2026, 11, 29, 12), null), isTrue);
   });
 
-  test('an expired copy waits 24 h before a new request', () {
-    expect(at(DateTime.utc(2026, 11, 29, 20), expired), isFalse);
-    expect(at(DateTime.utc(2026, 12, 10), expired), isTrue);
+  test('an expired copy waits 24 h before a new request', () async {
+    expect(await at(DateTime.utc(2026, 11, 29, 20), expired), isFalse);
+    expect(await at(DateTime.utc(2026, 12, 10), expired), isTrue);
   });
 
-  test('a copy that is preparing or ready takes no new request', () {
+  test('a copy that is preparing or ready takes no new request', () async {
     final now = DateTime.utc(2026, 12, 10);
-    expect(at(now, exportOf(DataExportStatus.preparing)), isFalse);
-    expect(at(now, exportOf(DataExportStatus.ready)), isFalse);
+    expect(await at(now, exportOf(DataExportStatus.preparing)), isFalse);
+    expect(await at(now, exportOf(DataExportStatus.ready)), isFalse);
   });
 }

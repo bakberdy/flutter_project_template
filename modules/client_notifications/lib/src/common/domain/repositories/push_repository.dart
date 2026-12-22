@@ -5,7 +5,7 @@ import 'package:dartz/dartz.dart';
 
 /// What the device offers for push, through a provider such as Firebase Cloud
 /// Messaging. The app registers an implementation in the dependency injection;
-/// `UnavailablePushRepository` is registered until one is connected (see
+/// `UnavailablePushRepositoryImpl` is registered until one is connected (see
 /// `docs/push.md` of the module).
 ///
 /// A repository without a provider answers every permission call with a

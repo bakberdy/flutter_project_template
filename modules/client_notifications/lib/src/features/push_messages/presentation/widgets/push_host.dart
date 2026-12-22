@@ -42,7 +42,7 @@ class PushHost extends StatefulWidget {
 
 class _PushHostState extends State<PushHost> {
   final List<StreamSubscription<Object?>> _subscriptions = [];
-  final List<StreamUseCase<Object?, Object?>> _watchers = [];
+  final List<ObservableUseCase<Object?, Object?>> _watchers = [];
 
   @override
   void initState() {

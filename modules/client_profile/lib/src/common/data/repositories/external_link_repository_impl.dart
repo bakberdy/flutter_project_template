@@ -7,8 +7,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// Opens a link with the system, outside the app.
 @Singleton(as: ExternalLinkRepository)
-class UrlLauncherExternalLinkRepository implements ExternalLinkRepository {
-  const UrlLauncherExternalLinkRepository();
+class ExternalLinkRepositoryImpl implements ExternalLinkRepository {
+  const ExternalLinkRepositoryImpl();
 
   @override
   FutureEither<Unit> open(Uri uri) async {

@@ -2,26 +2,30 @@ import 'dart:async';
 
 import 'package:client_auth/src/common/domain/entities/countdown.dart';
 import 'package:clock/clock.dart';
+import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
 /// Counts down to a moment by the clock, one step a second.
 @lazySingleton
-class WatchCountdownUseCase {
+class WatchCountdownUseCase implements ObservableUseCase<Countdown, DateTime> {
   const WatchCountdownUseCase();
-
-  /// The time left until [until] now.
-  Countdown at(DateTime until) {
-    final remaining = until.difference(clock.now());
-    return Countdown(remaining.isNegative ? Duration.zero : remaining);
-  }
 
   /// The time left until [until], every second; it ends once it is over.
   /// Cancelling the subscription stops the clock.
-  Stream<Countdown> call(DateTime until) {
+  @override
+  StreamEither<Countdown> connect(DateTime until) =>
+      _ticks(until).map(Right<Failure, Countdown>.new);
+
+  // The listener's cancel stops the clock.
+  @override
+  Future<void> disconnect() async {}
+
+  Stream<Countdown> _ticks(DateTime until) {
     Timer? timer;
     late final StreamController<Countdown> controller;
     void tick() {
-      final countdown = at(until);
+      final countdown = Countdown.until(until, now: clock.now());
       controller.add(countdown);
       if (countdown.isOver) {
         timer?.cancel();

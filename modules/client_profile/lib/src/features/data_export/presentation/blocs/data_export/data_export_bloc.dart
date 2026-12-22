@@ -43,10 +43,15 @@ class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
   final CanRequestDataExportUseCase _canRequest;
 
   /// [export] on screen; "Request" is enabled once a copy can be requested.
-  DataExportState _shown(DataExport? export) => state.copyWith(
-    export: export,
-    requestButton: ButtonStatus.fromEnabled(enabled: _canRequest(export)),
-  );
+  FutureEither<DataExportState> _shown(DataExport? export) async {
+    final canRequest = await _canRequest(export);
+    return canRequest.map(
+      (enabled) => state.copyWith(
+        export: export,
+        requestButton: ButtonStatus.fromEnabled(enabled: enabled),
+      ),
+    );
+  }
 
   Future<void> _onLoad(
     Emitter<DataExportState> emit,
@@ -54,19 +59,27 @@ class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
   ) async {
     emit(loading);
     final result = await _load(const NoParams());
-    result.fold(
-      (failure) => emit(
-        state.copyWith(
-          loadStatus: StateStatus.error(failure),
-          retryButton: ButtonStatus.enabled,
+    await result.fold(
+      (failure) => Future.sync(
+        () => emit(
+          state.copyWith(
+            loadStatus: StateStatus.error(failure),
+            retryButton: ButtonStatus.enabled,
+          ),
         ),
       ),
-      (export) => emit(
-        _shown(export).copyWith(
-          loadStatus: const StateStatus.success(),
-          retryButton: ButtonStatus.enabled,
-        ),
-      ),
+      (export) async {
+        final shown = await _shown(export);
+        shown.fold(
+          (_) {},
+          (next) => emit(
+            next.copyWith(
+              loadStatus: const StateStatus.success(),
+              retryButton: ButtonStatus.enabled,
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -76,12 +89,19 @@ class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
   ) async {
     emit(state.copyWith(refreshButton: ButtonStatus.loading));
     final result = await _load(const NoParams());
-    result.fold(
-      (failure) => emit(
-        _failed(failure).copyWith(refreshButton: ButtonStatus.enabled),
+    await result.fold(
+      (failure) => Future.sync(
+        () => emit(
+          _failed(failure).copyWith(refreshButton: ButtonStatus.enabled),
+        ),
       ),
-      (export) =>
-          emit(_shown(export).copyWith(refreshButton: ButtonStatus.enabled)),
+      (export) async {
+        final shown = await _shown(export);
+        shown.fold(
+          (_) {},
+          (next) => emit(next.copyWith(refreshButton: ButtonStatus.enabled)),
+        );
+      },
     );
   }
 
@@ -91,11 +111,16 @@ class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
   ) async {
     emit(state.copyWith(requestButton: ButtonStatus.loading));
     final result = await _request(const NoParams());
-    result.fold(
-      (failure) => emit(
-        _failed(failure).copyWith(requestButton: ButtonStatus.enabled),
+    await result.fold(
+      (failure) => Future.sync(
+        () => emit(
+          _failed(failure).copyWith(requestButton: ButtonStatus.enabled),
+        ),
       ),
-      (export) => emit(_shown(export)),
+      (export) async {
+        final shown = await _shown(export);
+        shown.fold((_) {}, emit.call);
+      },
     );
   }
 
@@ -107,23 +132,26 @@ class DataExportBloc extends Bloc<DataExportEvent, DataExportState> {
     if (export == null) return;
     emit(state.copyWith(downloadButton: ButtonStatus.loading));
     final result = await _download(export);
-    result.fold(
-      (failure) => emit(
-        _failed(failure).copyWith(downloadButton: ButtonStatus.enabled),
+    await result.fold(
+      (failure) => Future.sync(
+        () => emit(
+          _failed(failure).copyWith(downloadButton: ButtonStatus.enabled),
+        ),
       ),
-      (download) {
+      (download) async {
         final failure = download.failure;
-        final done = _shown(
-          download.export,
-        ).copyWith(downloadButton: ButtonStatus.enabled);
-        emit(
-          failure == null
-              ? done
-              : done.copyWith(
-                  actionFailure: failure,
-                  failureSerial: state.failureSerial + 1,
-                ),
-        );
+        final shown = await _shown(download.export);
+        shown.fold((_) {}, (next) {
+          final done = next.copyWith(downloadButton: ButtonStatus.enabled);
+          emit(
+            failure == null
+                ? done
+                : done.copyWith(
+                    actionFailure: failure,
+                    failureSerial: state.failureSerial + 1,
+                  ),
+          );
+        });
       },
     );
   }

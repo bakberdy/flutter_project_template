@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:app_settings/app_settings.dart';
-import 'package:client_notifications/src/common/data/datasources/firebase_push_setup.dart';
+import 'package:client_notifications/src/common/data/datasources/firebase_push_setup_data_source.dart';
 import 'package:client_notifications/src/common/data/models/push_message_model/push_message_model.dart';
 import 'package:client_notifications/src/common/domain/entities/push_message.dart';
 import 'package:client_notifications/src/common/domain/entities/push_permission.dart';
@@ -15,16 +15,16 @@ import 'package:injectable/injectable.dart';
 /// The [PushRepository] of a `gms` build: Firebase Cloud Messaging on iOS and
 /// Android.
 ///
-/// Firebase starts on the first call ([FirebasePushSetup]). Off iOS and
-/// Android, or while the Firebase project is not configured, it answers as
-/// `UnavailablePushRepository` does: no permission, no token, no message. A
-/// platform error is a failure and the streams never error.
+/// Firebase starts on the first call ([FirebasePushSetupDataSource]). Off iOS
+/// and Android, or while the Firebase project is not configured, it answers as
+/// `UnavailablePushRepositoryImpl` does: no permission, no token, no message.
+/// A platform error is a failure and the streams never error.
 @gmsServices
 @LazySingleton(as: PushRepository)
-class FirebasePushRepository implements PushRepository {
+class FirebasePushRepositoryImpl implements PushRepository {
   /// `messaging`, `foregroundMessages` and `openedMessages` are read only
   /// after Firebase started.
-  FirebasePushRepository(
+  FirebasePushRepositoryImpl(
     this._setup, {
     required this._messaging,
     required this._foregroundMessages,
@@ -32,19 +32,20 @@ class FirebasePushRepository implements PushRepository {
   });
 
   @factoryMethod
-  factory FirebasePushRepository.firebase(FirebasePushSetup setup) =>
-      FirebasePushRepository(
-        setup,
-        messaging: () => FirebaseMessaging.instance,
-        foregroundMessages: () => FirebaseMessaging.onMessage,
-        openedMessages: () => FirebaseMessaging.onMessageOpenedApp,
-      );
+  factory FirebasePushRepositoryImpl.firebase(
+    FirebasePushSetupDataSource setup,
+  ) => FirebasePushRepositoryImpl(
+    setup,
+    messaging: () => FirebaseMessaging.instance,
+    foregroundMessages: () => FirebaseMessaging.onMessage,
+    openedMessages: () => FirebaseMessaging.onMessageOpenedApp,
+  );
 
-  static const _source = 'FirebasePushRepository';
+  static const _source = 'FirebasePushRepositoryImpl';
   static const _unavailable = PushUnavailableFailure(source: _source);
   static const _failed = UnknownFailure(source: _source);
 
-  final FirebasePushSetup _setup;
+  final FirebasePushSetupDataSource _setup;
   final FirebaseMessaging Function() _messaging;
   final Stream<RemoteMessage> Function() _foregroundMessages;
   final Stream<RemoteMessage> Function() _openedMessages;
@@ -57,9 +58,8 @@ class FirebasePushRepository implements PushRepository {
       : _setup.start();
 
   @override
-  FutureEither<PushPermission> permission() => _permission(
-    (messaging) => messaging.getNotificationSettings(),
-  );
+  FutureEither<PushPermission> permission() =>
+      _permission((messaging) => messaging.getNotificationSettings());
 
   @override
   FutureEither<PushPermission> requestPermission() =>

@@ -6,8 +6,8 @@ import 'package:injectable/injectable.dart';
 /// The answers on the device's [LocalStorage]; they outlive a sign-out, as
 /// the OS permission does.
 @Singleton(as: PushPromptRepository)
-class LocalPushPromptRepository implements PushPromptRepository {
-  LocalPushPromptRepository(this._storage);
+class PushPromptRepositoryImpl implements PushPromptRepository {
+  PushPromptRepositoryImpl(this._storage);
 
   static const explanationKey = 'push_explanation_shown';
   static const deniedBannerKey = 'push_denied_banner_dismissed';

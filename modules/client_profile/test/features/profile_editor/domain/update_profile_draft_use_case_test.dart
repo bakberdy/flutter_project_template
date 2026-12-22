@@ -7,15 +7,17 @@ import '../support/profile_editor_fixtures.dart';
 void main() {
   const update = UpdateProfileDraftUseCase();
 
-  test('a different name is a dirty draft', () {
-    final draft = update(
-      saved: savedProfile,
-      draft: savedProfile,
-      name: 'Aida',
+  test('a different name is a dirty draft', () async {
+    final draft = await update(
+      const UpdateProfileDraftParams(
+        saved: savedProfile,
+        draft: savedProfile,
+        name: 'Aida',
+      ),
     );
 
     expect(
-      draft,
+      draft.toOption().toNullable(),
       ProfileDraft(
         value: savedProfile.copyWith(displayName: 'Aida'),
         dirty: true,
@@ -23,15 +25,20 @@ void main() {
     );
   });
 
-  test('the saved name again is a clean draft', () {
+  test('the saved name again is a clean draft', () async {
     final edited = savedProfile.copyWith(displayName: 'Aida');
 
-    final draft = update(
-      saved: savedProfile,
-      draft: edited,
-      name: savedProfile.displayName,
+    final draft = await update(
+      UpdateProfileDraftParams(
+        saved: savedProfile,
+        draft: edited,
+        name: savedProfile.displayName,
+      ),
     );
 
-    expect(draft, const ProfileDraft(value: savedProfile, dirty: false));
+    expect(
+      draft.toOption().toNullable(),
+      const ProfileDraft(value: savedProfile, dirty: false),
+    );
   });
 }

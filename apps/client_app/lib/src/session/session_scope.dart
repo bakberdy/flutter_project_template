@@ -46,7 +46,7 @@ class _SessionScopeState extends State<SessionScope> {
   final NavigationBloc _navigation = sl<NavigationBloc>();
   final SessionBloc _session = sl<SessionBloc>();
 
-  StreamSubscription<CurrentUserState>? _userSubscription;
+  StreamSubscription<Object?>? _userSubscription;
   Future<void> Function(SessionEndReason)? _endHandler;
   Future<void> Function(AccountStateReport)? _accountStateHandler;
 
@@ -59,9 +59,11 @@ class _SessionScopeState extends State<SessionScope> {
   void initState() {
     super.initState();
     _session.add(const SessionEvent.started());
-    _userSubscription = _watchUser().listen(_onUserChanged);
+    _userSubscription = _watchUser
+        .connect(const NoParams())
+        .listen((change) => change.fold((_) {}, _onUserChanged));
     _bindApiClientFactory();
-    unawaited(_refreshUser());
+    unawaited(_refreshUser(CurrentUserRefresh.load));
     // A link of a cold start opens once the user is known.
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => unawaited(_markLinksReady()),
@@ -180,7 +182,7 @@ class _SessionScopeState extends State<SessionScope> {
 
   Future<void> _markLinksReady() async {
     try {
-      await _refreshUser.settled();
+      await _refreshUser(CurrentUserRefresh.settle);
     } on Object catch (error, stackTrace) {
       sl<Talker>().error('User not settled for links', error, stackTrace);
     }
@@ -221,7 +223,7 @@ class _SessionScopeState extends State<SessionScope> {
         router: _router,
         onAuthenticated: () => _session.add(const SessionEvent.signedIn()),
         onLoggedOut: () => unawaited(_signOut()),
-        onRefreshUser: () => unawaited(_refreshUser()),
+        onRefreshUser: () => unawaited(_refreshUser(CurrentUserRefresh.load)),
         onAccountDeletionRequested: _onAccountDeletionRequested,
         onNavigationError: (error, stackTrace) => sl<Talker>().error(
           'Navigation command failed',

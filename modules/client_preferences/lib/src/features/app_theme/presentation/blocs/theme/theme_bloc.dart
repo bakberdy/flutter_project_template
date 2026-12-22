@@ -55,26 +55,33 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
     final result = await _loadUserThemeUseCase(const NoParams());
     if (emit.isDone) return;
 
-    result.fold(
-      (Failure failure) {
-        emit(
+    await result.fold(
+      (Failure failure) => Future.sync(
+        () => emit(
           state.copyWith(
             status: StateStatus.error(failure),
             themeButtons: _buttons(state.themeMode),
           ),
-        );
-      },
-      (UserTheme userTheme) {
-        emit(
-          state.copyWith(
+        ),
+      ),
+      (UserTheme userTheme) async {
+        final applied = await _resolveAppliedTheme(
+          ResolveAppliedThemeParams(
             themeMode: userTheme,
             systemThemeMode: event.systemThemeMode,
-            appliedThemeMode: _resolveAppliedTheme(
+          ),
+        );
+        if (emit.isDone) return;
+        applied.fold(
+          (_) {},
+          (appliedThemeMode) => emit(
+            state.copyWith(
               themeMode: userTheme,
               systemThemeMode: event.systemThemeMode,
+              appliedThemeMode: appliedThemeMode,
+              status: const StateStatus.success(),
+              themeButtons: _buttons(userTheme),
             ),
-            status: const StateStatus.success(),
-            themeButtons: _buttons(userTheme),
           ),
         );
       },
@@ -85,16 +92,22 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
     ThemeModeChanged event,
     Emitter<ThemeState> emit,
   ) async {
-    emit(
-      state.copyWith(
+    final applied = await _resolveAppliedTheme(
+      ResolveAppliedThemeParams(
         themeMode: event.mode,
         systemThemeMode: state.systemThemeMode,
-        appliedThemeMode: _resolveAppliedTheme(
+      ),
+    );
+    applied.fold(
+      (_) {},
+      (appliedThemeMode) => emit(
+        state.copyWith(
           themeMode: event.mode,
           systemThemeMode: state.systemThemeMode,
+          appliedThemeMode: appliedThemeMode,
+          status: const StateStatus.loading(),
+          themeButtons: _storing(event.mode),
         ),
-        status: const StateStatus.loading(),
-        themeButtons: _storing(event.mode),
       ),
     );
 
@@ -123,16 +136,24 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
   }
 
   /// An unchanged theme emits an equal state, which the Bloc drops.
-  void _onSystemRefreshed(
+  Future<void> _onSystemRefreshed(
     ThemeSystemRefreshed event,
     Emitter<ThemeState> emit,
-  ) => emit(
-    state.copyWith(
-      systemThemeMode: event.systemThemeMode,
-      appliedThemeMode: _resolveAppliedTheme(
+  ) async {
+    final applied = await _resolveAppliedTheme(
+      ResolveAppliedThemeParams(
         themeMode: state.themeMode,
         systemThemeMode: event.systemThemeMode,
       ),
-    ),
-  );
+    );
+    applied.fold(
+      (_) {},
+      (appliedThemeMode) => emit(
+        state.copyWith(
+          systemThemeMode: event.systemThemeMode,
+          appliedThemeMode: appliedThemeMode,
+        ),
+      ),
+    );
+  }
 }

@@ -43,7 +43,9 @@ void main() {
   setUp(() {
     load = _MockLoad();
     set = _MockSet();
-    bloc = SettingsBloc(load, set, _MockWatch());
+    final watch = _MockWatch();
+    when(watch.disconnect).thenAnswer((_) async {});
+    bloc = SettingsBloc(load, set, watch);
   });
 
   tearDown(() => bloc.close());

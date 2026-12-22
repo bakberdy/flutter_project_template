@@ -42,12 +42,15 @@ class PhoneVerificationRequirementBloc
         check: null,
       ),
     );
-    final check = await _check();
-    emit(
-      state.copyWith(
-        status: const StateStatus.success(),
-        requests: state.requests + 1,
-        check: check,
+    final result = await _check(const NoParams());
+    result.fold(
+      (failure) => emit(state.copyWith(status: StateStatus.error(failure))),
+      (check) => emit(
+        state.copyWith(
+          status: const StateStatus.success(),
+          requests: state.requests + 1,
+          check: check,
+        ),
       ),
     );
   }
@@ -58,7 +61,7 @@ class PhoneVerificationRequirementBloc
   ) async {
     final verified = event.verified;
     // The refreshed user is awaited, so the next request sees the phone.
-    if (verified) await _refresh.refreshed();
+    if (verified) await _refresh(CurrentUserRefresh.loadAndFollow);
     emit(
       state.copyWith(
         requests: state.requests + 1,

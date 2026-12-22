@@ -1,4 +1,4 @@
-import 'package:client_notifications/src/common/data/repositories/in_memory_notification_unread_repository.dart';
+import 'package:client_notifications/src/common/data/repositories/notification_unread_repository_impl.dart';
 import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
 import 'package:client_notifications/src/features/notification_badge/domain/usecases/refresh_notification_badge_use_case.dart';
 import 'package:client_notifications/src/features/notification_badge/presentation/widgets/notification_badge_sync.dart';
@@ -25,13 +25,13 @@ class _ProbeState extends State<_Probe> {
 
 void main() {
   late _MockRefresh refresh;
-  late InMemoryNotificationUnreadRepository tracker;
+  late NotificationUnreadRepositoryImpl tracker;
 
   setUpAll(() => registerFallbackValue(const NoParams()));
 
   setUp(() async {
     refresh = _MockRefresh();
-    tracker = InMemoryNotificationUnreadRepository()..setCount(4);
+    tracker = NotificationUnreadRepositoryImpl()..setCount(4);
     when(() => refresh(any())).thenAnswer((_) async => const Right(4));
     await GetIt.instance.reset();
     GetIt.instance

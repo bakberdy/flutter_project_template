@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
-import 'package:client_auth/src/common/data/repositories/in_memory_registration_token_repository.dart';
+import 'package:client_auth/src/common/data/repositories/registration_token_repository_impl.dart';
 import 'package:client_auth/src/common/domain/entities/registration_token.dart';
 import 'package:client_auth/src/common/domain/repositories/legal_document_text_repository.dart';
 import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart';
@@ -119,7 +119,7 @@ class RegistrationHarness {
   final MockLegalDocumentsRepository legalDocuments =
       MockLegalDocumentsRepository();
   final RegistrationTokenRepository registrationTokens =
-      InMemoryRegistrationTokenRepository();
+      RegistrationTokenRepositoryImpl();
   final RecordingNavigationBloc navigation = RecordingNavigationBloc();
 
   /// The auth paths the flow pushed, as the app router receives them.

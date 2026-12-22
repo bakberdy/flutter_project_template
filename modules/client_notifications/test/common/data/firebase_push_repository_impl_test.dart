@@ -1,11 +1,11 @@
 // The gateway uses the registration token API, which Firebase deprecated
-// (see `FirebasePushRepository.token`).
+// (see `FirebasePushRepositoryImpl.token`).
 // ignore_for_file: deprecated_member_use
 
 import 'dart:async';
 
-import 'package:client_notifications/src/common/data/datasources/firebase_push_setup.dart';
-import 'package:client_notifications/src/common/data/repositories/firebase_push_repository.dart';
+import 'package:client_notifications/src/common/data/datasources/firebase_push_setup_data_source.dart';
+import 'package:client_notifications/src/common/data/repositories/firebase_push_repository_impl.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/common/domain/entities/push_message.dart';
@@ -18,7 +18,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockSetup extends Mock implements FirebasePushSetup {}
+class _MockSetup extends Mock implements FirebasePushSetupDataSource {}
 
 class _MockMessaging extends Mock implements FirebaseMessaging {}
 
@@ -29,7 +29,7 @@ void main() {
   late _MockMessaging messaging;
   late StreamController<RemoteMessage> foreground;
   late StreamController<RemoteMessage> opened;
-  late FirebasePushRepository gateway;
+  late FirebasePushRepositoryImpl gateway;
 
   setUp(() {
     setup = _MockSetup();
@@ -37,7 +37,7 @@ void main() {
     foreground = StreamController<RemoteMessage>.broadcast();
     opened = StreamController<RemoteMessage>.broadcast();
     when(() => setup.start()).thenAnswer((_) async => true);
-    gateway = FirebasePushRepository(
+    gateway = FirebasePushRepositoryImpl(
       setup,
       messaging: () => messaging,
       foregroundMessages: () => foreground.stream,
@@ -139,17 +139,13 @@ void main() {
     });
 
     test('tokenRefreshes delivers each new token', () async {
-      when(() => messaging.onTokenRefresh).thenAnswer(
-        (_) => Stream.fromIterable(['first', 'second']),
-      );
+      when(() => messaging.onTokenRefresh)
+          .thenAnswer((_) => Stream.fromIterable(['first', 'second']));
 
-      expect(
-        await gateway.tokenRefreshes.toList(),
-        const [
-          Right<Failure, String>('first'),
-          Right<Failure, String>('second'),
-        ],
-      );
+      expect(await gateway.tokenRefreshes.toList(), const [
+        Right<Failure, String>('first'),
+        Right<Failure, String>('second'),
+      ]);
     });
   });
 

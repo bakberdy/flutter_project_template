@@ -5,8 +5,7 @@ import 'package:shared/shared.dart';
 /// sign-in, a refresh or a refused operation and are asked for again after a
 /// restart.
 @Singleton(as: AccountRestrictionRepository)
-class InMemoryAccountRestrictionRepository
-    implements AccountRestrictionRepository {
+class AccountRestrictionRepositoryImpl implements AccountRestrictionRepository {
   AccountRestriction? _restriction;
 
   @override

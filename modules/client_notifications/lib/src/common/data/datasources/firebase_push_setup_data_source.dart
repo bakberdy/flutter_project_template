@@ -4,16 +4,24 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:injectable/injectable.dart';
 
+abstract interface class FirebasePushSetupDataSource {
+  /// Starts Firebase and registers the background message handler. False
+  /// when the project is not configured or Firebase cannot start; it never
+  /// throws.
+  Future<bool> start();
+}
+
 /// Starts Firebase for push in a `gms` build, once, from the `FIREBASE_*`
 /// defines (`Env.firebase`); nothing reads `google-services.json` or
 /// `GoogleService-Info.plist`.
 @gmsServices
-@lazySingleton
-class FirebasePushSetup {
-  FirebasePushSetup(this.options);
+@LazySingleton(as: FirebasePushSetupDataSource)
+class FirebasePushSetupDataSourceImpl implements FirebasePushSetupDataSource {
+  FirebasePushSetupDataSourceImpl(this.options);
 
   @factoryMethod
-  factory FirebasePushSetup.fromEnv() => FirebasePushSetup(optionsFromEnv());
+  factory FirebasePushSetupDataSourceImpl.fromEnv() =>
+      FirebasePushSetupDataSourceImpl(optionsFromEnv());
 
   /// The project of this platform, or null when one of its values is empty
   /// (push then stays unavailable).
@@ -39,9 +47,7 @@ class FirebasePushSetup {
     );
   }
 
-  /// Starts Firebase and registers the background message handler. False
-  /// when the project is not configured or Firebase cannot start; it never
-  /// throws.
+  @override
   Future<bool> start() async {
     final options = this.options;
     if (options == null) return false;

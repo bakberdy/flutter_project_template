@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:client_notifications/src/common/domain/entities/push_message.dart';
 import 'package:client_notifications/src/common/domain/push_received_signal.dart';
-import 'package:client_notifications/src/common/domain/repositories/notification_read_state.dart';
+import 'package:client_notifications/src/common/domain/repositories/notification_read_state_repository.dart';
 import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
 import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
 import 'package:core/core.dart';
@@ -13,7 +13,7 @@ import 'package:injectable/injectable.dart';
 /// [PushReceivedSignal], so an open center reloads.
 @lazySingleton
 class WatchForegroundPushUseCase
-    implements StreamUseCase<PushMessage, NoParams> {
+    implements ObservableUseCase<PushMessage, NoParams> {
   WatchForegroundPushUseCase(
     this._push,
     this._notifications,
@@ -22,7 +22,7 @@ class WatchForegroundPushUseCase
   );
 
   final PushRepository _push;
-  final NotificationReadState _notifications;
+  final NotificationReadStateRepository _notifications;
   final NotificationUnreadRepository _unread;
   final PushReceivedSignal _received;
 

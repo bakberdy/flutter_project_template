@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/common/domain/entities/push_message.dart';
-import 'package:client_notifications/src/common/domain/repositories/notification_read_state.dart';
+import 'package:client_notifications/src/common/domain/repositories/notification_read_state_repository.dart';
 import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
 import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
 import 'package:client_notifications/src/common/domain/usecases/push_watch_params.dart';
@@ -17,7 +17,7 @@ import 'package:injectable/injectable.dart';
 /// whose guard asks for sign-in first when the session expired.
 @lazySingleton
 class WatchPushOpensUseCase
-    implements StreamUseCase<NotificationTarget, PushWatchParams> {
+    implements ObservableUseCase<NotificationTarget, PushWatchParams> {
   WatchPushOpensUseCase(
     this._push,
     this._notifications,
@@ -25,7 +25,7 @@ class WatchPushOpensUseCase
   );
 
   final PushRepository _push;
-  final NotificationReadState _notifications;
+  final NotificationReadStateRepository _notifications;
   final NotificationUnreadRepository _unread;
 
   @override

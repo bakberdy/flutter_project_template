@@ -24,6 +24,7 @@ void main() {
   setUpAll(() {
     AuthHarness.setUpAll();
     registerFallbackValue(IdentityProvider.apple);
+    registerFallbackValue(const NoParams());
   });
 
   late MockAuthRepository repository;
@@ -35,9 +36,10 @@ void main() {
     repository = MockAuthRepository();
     providers = _MockProviders();
     signIn = _MockSignIn();
-    when(
-      () => providers(),
-    ).thenReturn([IdentityProvider.apple, IdentityProvider.google]);
+    when(() => providers(any())).thenAnswer(
+      (_) async =>
+          const Right([IdentityProvider.apple, IdentityProvider.google]),
+    );
     bloc = SignInBloc(providers, RequestSmsCodeUseCase(repository), signIn);
     addTearDown(bloc.close);
     bloc.add(const SignInEvent.started());
@@ -55,9 +57,8 @@ void main() {
   test('Get code loads and disables the provider buttons; one request per '
       'tap', () async {
     final pending = Completer<SmsCodeRequestResult>();
-    when(
-      () => repository.requestSmsCode(any()),
-    ).thenAnswer((_) => pending.future);
+    when(() => repository.requestSmsCode(any()))
+        .thenAnswer((_) => pending.future);
 
     bloc
       ..add(SignInEvent.numberChanged(kzPhone.nationalNumber))
@@ -91,9 +92,8 @@ void main() {
     'a failed code request enables the buttons; editing clears it',
     () async {
       const failure = NoConnectionFailure(source: 'test');
-      when(
-        () => repository.requestSmsCode(any()),
-      ).thenAnswer((_) async => const Left(failure));
+      when(() => repository.requestSmsCode(any()))
+          .thenAnswer((_) async => const Left(failure));
 
       bloc
         ..add(SignInEvent.numberChanged(kzPhone.nationalNumber))

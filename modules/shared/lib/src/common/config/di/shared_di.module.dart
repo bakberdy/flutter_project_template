@@ -8,8 +8,8 @@ import 'dart:async' as _i687;
 
 import 'package:core/core.dart' as _i494;
 import 'package:injectable/injectable.dart' as _i526;
-import 'package:shared/src/common/data/repositories/local_pending_intent_repository.dart'
-    as _i724;
+import 'package:shared/src/common/data/repositories/pending_intent_repository_impl.dart'
+    as _i589;
 import 'package:shared/src/common/domain/repositories/account_restriction_repository.dart'
     as _i843;
 import 'package:shared/src/common/domain/repositories/pending_intent_repository.dart'
@@ -52,14 +52,8 @@ class SharedPackageModule extends _i526.MicroPackageModule {
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) async {
     gh.factory<_i125.NavigationBloc>(() => _i125.NavigationBloc());
-    gh.singleton<_i612.PendingIntentRepository>(
-      () => _i724.LocalPendingIntentRepository(
-        gh<_i494.LocalStorage>(),
-        gh<_i494.Talker>(),
-      ),
-    );
     gh.lazySingleton<_i660.UserLocalDataSource>(
-      () => _i660.UserLocalDataSource(gh<_i494.SecureStorage>()),
+      () => _i660.UserLocalDataSourceImpl(gh<_i494.SecureStorage>()),
     );
     gh.lazySingleton<_i127.DeviceInfoRepository>(
       () => _i401.DeviceInfoRepositoryImpl(gh<_i494.DeviceInfoService>()),
@@ -72,6 +66,12 @@ class SharedPackageModule extends _i526.MicroPackageModule {
       ),
       preResolve: true,
       dispose: (i) => i.dispose(),
+    );
+    gh.singleton<_i612.PendingIntentRepository>(
+      () => _i589.PendingIntentRepositoryImpl(
+        gh<_i494.LocalStorage>(),
+        gh<_i494.Talker>(),
+      ),
     );
     gh.lazySingleton<_i377.ClearPendingIntentUseCase>(
       () =>

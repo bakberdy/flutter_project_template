@@ -7,8 +7,8 @@ import 'package:injectable/injectable.dart';
 /// Clears the tokens and the remembered data export of the account from this
 /// device.
 @Singleton(as: LocalAccountDataRepository)
-class DeviceLocalAccountDataRepository implements LocalAccountDataRepository {
-  DeviceLocalAccountDataRepository(this._tokens, this._exportId);
+class LocalAccountDataRepositoryImpl implements LocalAccountDataRepository {
+  LocalAccountDataRepositoryImpl(this._tokens, this._exportId);
 
   final TokenStorage _tokens;
   final DataExportIdLocalDataSource _exportId;

@@ -1,4 +1,6 @@
 import 'package:client_auth/src/features/phone_verification/domain/entities/phone_verification_check.dart';
+import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
@@ -13,17 +15,21 @@ const phoneCheckTimeout = Duration(seconds: 5);
 /// check waits for the load to end, and uses the held user after
 /// [phoneCheckTimeout].
 @lazySingleton
-class CheckPhoneVerifiedUseCase {
+class CheckPhoneVerifiedUseCase
+    extends UseCase<PhoneVerificationCheck, NoParams> {
   const CheckPhoneVerifiedUseCase(this._users);
 
   final UserRepository _users;
 
-  Future<PhoneVerificationCheck> call() async {
+  @override
+  FutureEither<PhoneVerificationCheck> call(NoParams params) async {
     final user = await _settledUser();
-    if (user == null) return PhoneVerificationCheck.signedOut;
-    return user.isVerified
-        ? PhoneVerificationCheck.verified
-        : PhoneVerificationCheck.flowRequired;
+    if (user == null) return const Right(PhoneVerificationCheck.signedOut);
+    return Right(
+      user.isVerified
+          ? PhoneVerificationCheck.verified
+          : PhoneVerificationCheck.flowRequired,
+    );
   }
 
   Future<User?> _settledUser() async {

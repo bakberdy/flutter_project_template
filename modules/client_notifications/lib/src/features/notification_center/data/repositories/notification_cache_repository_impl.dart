@@ -2,16 +2,16 @@ import 'dart:convert';
 
 import 'package:client_notifications/src/features/notification_center/data/models/notification_model/notification_model.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
-import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_cache.dart';
+import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_cache_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
 /// The first page on the device's [LocalStorage], one key per user id. An
 /// unreadable value reads as no list; a storage error is a failure.
-@Singleton(as: NotificationCache)
-class LocalNotificationCache implements NotificationCache {
-  LocalNotificationCache(this._storage);
+@Singleton(as: NotificationCacheRepository)
+class NotificationCacheRepositoryImpl implements NotificationCacheRepository {
+  NotificationCacheRepositoryImpl(this._storage);
 
   static const keyPrefix = 'notification_center_';
 

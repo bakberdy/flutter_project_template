@@ -20,6 +20,7 @@ import 'package:client_auth/src/features/phone_verification/presentation/blocs/p
 import 'package:client_auth/src/features/phone_verification/presentation/blocs/phone_verification_requirement/phone_verification_requirement_bloc.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -169,7 +170,9 @@ class PhoneVerificationHarness {
 
 class _MockRefreshUser extends Mock implements RefreshCurrentUserUseCase {
   _MockRefreshUser() {
-    when(refreshed).thenAnswer((_) async => null);
+    when(
+      () => call(CurrentUserRefresh.loadAndFollow),
+    ).thenAnswer((_) async => const Right(null));
   }
 }
 

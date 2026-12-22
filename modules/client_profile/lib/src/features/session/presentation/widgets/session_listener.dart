@@ -108,7 +108,7 @@ class _SessionListenerState extends State<SessionListener> {
   void _onState(BuildContext context, SessionState state) {
     if (state.userReloads != _reloads) {
       _reloads = state.userReloads;
-      unawaited(_refresh());
+      unawaited(_refresh(CurrentUserRefresh.load));
     }
     if (state.phase == _phase) return;
     _phase = state.phase;
@@ -140,11 +140,11 @@ class _SessionListenerState extends State<SessionListener> {
       case SessionClosing(:final accountChange?):
         _finishReSignIn(accountChange);
       case SessionEndedSettling():
-        unawaited(_refresh());
+        unawaited(_refresh(CurrentUserRefresh.load));
         widget.closePages();
       case SessionDeletionNoticePending(userSettled: false):
         widget.closeFlows();
-        unawaited(_refresh());
+        unawaited(_refresh(CurrentUserRefresh.load));
         _noticeTimer = Timer(
           _noticeTimeout,
           () => _bloc.add(const SessionEvent.noticeAcknowledged()),
@@ -159,7 +159,8 @@ class _SessionListenerState extends State<SessionListener> {
     SessionUserLoad load;
     String? userId;
     try {
-      final state = await _refresh.refreshed();
+      final refreshed = await _refresh(CurrentUserRefresh.loadAndFollow);
+      final state = refreshed.toOption().toNullable();
       // The repository is disposed: the app is going away.
       if (state == null) return;
       userId = state.user?.id;

@@ -5,8 +5,7 @@ import 'package:injectable/injectable.dart';
 
 /// Holds the registration token in memory only.
 @Singleton(as: RegistrationTokenRepository)
-class InMemoryRegistrationTokenRepository
-    implements RegistrationTokenRepository {
+class RegistrationTokenRepositoryImpl implements RegistrationTokenRepository {
   RegistrationToken? _token;
 
   @override

@@ -6,7 +6,7 @@ import 'package:dartz/dartz.dart';
 /// shows something offline. Keyed by the user so an account switch never
 /// shows another person's items. A storage error is a failure; an unreadable
 /// value reads as no list.
-abstract interface class NotificationCache {
+abstract interface class NotificationCacheRepository {
   FutureEither<List<AppNotification>?> read(String userId);
 
   FutureEither<Unit> write(String userId, List<AppNotification> items);

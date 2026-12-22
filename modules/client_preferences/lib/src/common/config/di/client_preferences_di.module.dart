@@ -16,8 +16,8 @@ import 'package:client_preferences/src/features/app_language/data/interceptors/a
     as _i272;
 import 'package:client_preferences/src/features/app_language/data/repositories/app_language_repository_impl.dart'
     as _i157;
-import 'package:client_preferences/src/features/app_language/data/repositories/in_memory_selected_language_repository.dart'
-    as _i600;
+import 'package:client_preferences/src/features/app_language/data/repositories/selected_language_repository_impl.dart'
+    as _i287;
 import 'package:client_preferences/src/features/app_language/domain/app_language_domain.dart'
     as _i724;
 import 'package:client_preferences/src/features/app_language/domain/repositories/app_language_repository.dart'
@@ -87,11 +87,11 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i1040.SystemAppLanguageDataSource>(
       () => _i1040.SystemAppLanguageDataSourceImpl(),
     );
-    gh.singleton<_i850.SelectedLanguageRepository>(
-      () => _i600.InMemorySelectedLanguageRepository(),
-    );
     gh.singleton<_i1065.LegalDocumentsLocalDataSource>(
       () => _i1065.LegalDocumentsLocalDataSourceImpl(gh<_i494.LocalStorage>()),
+    );
+    gh.singleton<_i850.SelectedLanguageRepository>(
+      () => _i287.SelectedLanguageRepositoryImpl(),
     );
     gh.singleton<_i1037.UserPreferencesLocalDataSource>(
       () => _i1037.UserPreferencesLocalDataSourceImpl(

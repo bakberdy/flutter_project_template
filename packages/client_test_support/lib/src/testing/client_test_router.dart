@@ -171,7 +171,7 @@ class ClientTestRouter {
   /// answered: use it after `ClientFakeEnvironment.setViewer` changed the
   /// viewer while a screen is on the screen.
   Future<void> refreshViewer(WidgetTester tester) async {
-    unawaited(refreshUser());
+    unawaited(refreshUser(CurrentUserRefresh.load));
     await settleClient(tester);
   }
 

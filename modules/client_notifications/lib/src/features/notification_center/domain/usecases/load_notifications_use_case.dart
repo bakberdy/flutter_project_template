@@ -1,6 +1,6 @@
 import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
-import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_cache.dart';
+import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_cache_repository.dart';
 import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -30,7 +30,7 @@ class LoadNotificationsUseCase
   LoadNotificationsUseCase(this._repository, this._cache, this._unread);
 
   final NotificationRepository _repository;
-  final NotificationCache _cache;
+  final NotificationCacheRepository _cache;
   final NotificationUnreadRepository _unread;
 
   @override
