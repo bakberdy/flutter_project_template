@@ -191,6 +191,10 @@ refuses an `http` issuer.
 | Keycloak refused the sign-in | Says so |
 | Opened the link of the registration in another window of the same browser | Signs the person in. The window that the app opened may end with `temporarily_unavailable` or with the answer to an older request, which is never accepted: the app then asks once more, without `prompt=create`, and Keycloak answers without a page |
 | Opened that link in another browser or on another device. On iOS this is always so: Safari does not share the session of the app's window | Hears nothing of it. The person closes the window and signs in with the new password |
+| Closed the app's page and only then opened that link, in the same browser | Comes to the front, still signed out and without an error, because the answer belongs to a request that has ended. "Sign in" then needs no page; "Create account" would open an empty form |
+| Did not set the first password before Keycloak's page expired (5 minutes by default) | Hears nothing of it. The address is confirmed: the person chooses "Sign in" and then "Forgot Password?" |
+| Chose "Forgot Password?" and opened the link in the same browser | Takes the answer from the window of the link: signs the person in, or says that the password was changed. For a new address that window asks for it next, as the app's page would have |
+| Opened the link of "Forgot Password?" in another browser, on iOS always | Hears nothing of it. The password is changed: the person signs in with it on the app's page, or closes that page if a new password was all they wanted |
 | Signed in with another account to change the password or the address | Says that the other account was changed; the session of the app stays |
 | Has not opened the link sent to a new address | The old address stays. Every sign-in, "Change password" too, first stops at Keycloak's page "Update email"; entering the old address there cancels the change |
 | Ticked "Sign out from other devices" for a new address | The session of the app ends when the link is opened: the session-end prompt |
