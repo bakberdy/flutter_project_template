@@ -12,7 +12,9 @@ AccountModel _$AccountModelFromJson(Map<String, dynamic> json) => AccountModel(
   id: json['id'] as String,
   status: $enumDecode(_$UserStatusEnumMap, json['status']),
   isVerified: json['is_verified'] as bool,
-  createdAt: DateTime.parse(json['created_at'] as String),
+  createdAt: json['created_at'] == null
+      ? null
+      : DateTime.parse(json['created_at'] as String),
   email: json['email'] as String? ?? '',
   displayName: json['display_name'] as String?,
 );
@@ -23,7 +25,7 @@ Map<String, dynamic> _$AccountModelToJson(AccountModel instance) =>
       'email': instance.email,
       'status': _$UserStatusEnumMap[instance.status]!,
       'is_verified': instance.isVerified,
-      'created_at': instance.createdAt.toIso8601String(),
+      'created_at': instance.createdAt?.toIso8601String(),
       'display_name': instance.displayName,
     };
 

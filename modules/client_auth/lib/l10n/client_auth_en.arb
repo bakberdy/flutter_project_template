@@ -394,5 +394,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "authBrowserHeadline": "Sign in or create an account",
+  "authBrowserDescription": "The sign-in page opens in your browser. You come back to the app when you are done.",
+  "authBrowserSignIn": "Sign in",
+  "authBrowserRegister": "Create account",
+  "authBrowserNoBrowser": "This device has no browser. Install or turn on a browser and try again.",
+  "authBrowserRefused": "The sign-in service did not let you in. Try again."
 }

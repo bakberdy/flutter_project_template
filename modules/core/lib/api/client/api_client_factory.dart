@@ -160,10 +160,19 @@ class ApiClientFactory {
           hiddenHeaders: {'authorization'},
           printRequestHeaders: true,
           printResponseTime: true,
+          requestFilter: _logsRequest,
+          responseFilter: _logsResponse,
         ),
       ),
     );
 
     return dio;
   }
+
+  /// Secrets stay out of the log (`ApiConstants.sensitiveRequestExtra`).
+  static bool _logsRequest(RequestOptions options) =>
+      options.extra[ApiConstants.sensitiveRequestExtra] != true;
+
+  static bool _logsResponse(Response<dynamic> response) =>
+      _logsRequest(response.requestOptions);
 }

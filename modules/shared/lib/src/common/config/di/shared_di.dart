@@ -7,6 +7,7 @@ import 'package:shared/src/common/config/di/shared_di.module.dart';
 @InjectableInit.microPackage(
   ignoreUnregisteredTypes: [
     ...sharedRemoteDataSources,
+    ApiClient,
     DeviceInfoService,
     LocalStorage,
     SecureStorage,

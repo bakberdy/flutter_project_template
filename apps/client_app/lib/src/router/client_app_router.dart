@@ -15,7 +15,12 @@ part 'client_app_router.gr.dart';
 
 @AutoRouterConfig(replaceInRouteName: 'Screen,Route')
 class ClientAppRouter extends RootStackRouter {
-  ClientAppRouter({required this.routeGuard});
+  ClientAppRouter({required this.routeGuard, this.browserSignIn = false});
+
+  /// Whether people sign in on the page of a provider in the browser
+  /// (Keycloak). Its flow replaces the app's own sign-in, registration and
+  /// phone verification.
+  final bool browserSignIn;
 
   /// Decides what a path does for a guest, for a signed-in user and for the
   /// auth routes (see [ClientAppRouteGuard]).
@@ -27,7 +32,7 @@ class ClientAppRouter extends RootStackRouter {
   @override
   List<AutoRoute> get routes => [
     // Over the whole app, pushed by the phone verification gate.
-    ...clientAuthPhoneVerificationRoutes,
+    if (!browserSignIn) ...clientAuthPhoneVerificationRoutes,
     // Opened by path (`ClientNotificationsPaths`).
     ...clientNotificationsRoutes,
     // Account pages opened by path (`ClientProfilePaths`).
@@ -39,7 +44,7 @@ class ClientAppRouter extends RootStackRouter {
     ...clientPreferencesLegalRoutes,
     // The sign-in flow and the registration (`ClientAuthPaths.signIn`,
     // `signUp`): real root routes above whatever the person sees.
-    ...clientAuthFlowRoutes,
+    ...browserSignIn ? clientAuthBrowserFlowRoutes : clientAuthFlowRoutes,
     AutoRoute(
       page: RootNavigationRoute.page,
       path: ClientAppPaths.root,

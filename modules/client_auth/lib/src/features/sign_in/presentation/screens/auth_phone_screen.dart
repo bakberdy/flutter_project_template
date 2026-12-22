@@ -10,9 +10,9 @@ import 'package:client_auth/src/common/presentation/extensions/auth_failure_text
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
 import 'package:client_auth/src/common/presentation/extensions/sign_in_outcome_navigation_x.dart';
 import 'package:client_auth/src/common/presentation/widgets/auth_country_picker.dart';
+import 'package:client_auth/src/common/presentation/widgets/auth_hero_animation.dart';
 import 'package:client_auth/src/common/presentation/widgets/auth_otp_limit_sheet.dart';
 import 'package:client_auth/src/features/sign_in/presentation/blocs/sign_in/sign_in_bloc.dart';
-import 'package:client_auth/src/features/sign_in/presentation/widgets/auth_hero_animation.dart';
 import 'package:client_auth/src/features/sign_in_with_provider/presentation/sign_in_with_provider_presentation.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';

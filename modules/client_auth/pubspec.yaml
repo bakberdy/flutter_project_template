@@ -42,6 +42,10 @@ dependencies:
   crypto: ^3.0.8
   sign_in_with_apple: ^8.2.0
   url_launcher: ^6.3.2
+  # Pinned: its iOS part needs exactly AppAuth 3.0.0, the version Google
+  # Sign-In already brings into the build. 13.2 moves to AppAuth 3.1.0, so
+  # raise both together.
+  flutter_appauth: 13.1.0
 
 dev_dependencies:
   client_test_support:

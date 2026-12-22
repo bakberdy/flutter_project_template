@@ -14,6 +14,12 @@ What to check in all rows: natural everyday wording (not a word-by-word translat
 | `registrationNameNotAllowed` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Бұл атты пайдалануға болмайды. Басқасын таңдаңыз. | Natural wording; same meaning as the English text |
 | `registrationErrorConsentRequired` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Жалғастыру үшін міндетті құжаттарды қабылдаңыз. | Legal tone; «қабылдау» vs «келісу» for accepting a document |
 | `phoneVerificationDescription` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Жалғастыру үшін телефон нөміріңізді растаңыз. Біз SMS арқылы код жібереміз. | Natural sentence; same meaning as the English text |
+| `authBrowserHeadline` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Кіріңіз немесе тіркеліңіз | Short, natural title |
+| `authBrowserDescription` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Кіру беті браузерде ашылады. Одан кейін қолданбаға ораласыз. | Natural sentence; same meaning as the English text |
+| `authBrowserSignIn` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Кіру | Button label; same action as the other sign-in buttons |
+| `authBrowserRegister` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Тіркелу | Button label for creating an account |
+| `authBrowserNoBrowser` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Құрылғыда браузер жоқ. Оны орнатыңыз немесе қосыңыз да, қайталап көріңіз. | Natural sentence; same meaning as the English text |
+| `authBrowserRefused` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Кіру қызметі сұранысты қабылдамады. Қайталап көріңіз. | «Кіру қызметі» for the sign-in service; same meaning as the English text |
 | `notificationsEmptyDescription` | `modules/client_notifications/lib/l10n/client_notifications_kk.arb` | Қолданба мен аккаунтыңыз туралы хабарлар осында көрсетіледі. | Natural sentence; same meaning as the English text |
 | `pushExplainMessage` | `modules/client_notifications/lib/l10n/client_notifications_kk.arb` | {appName} қолданба жабық кезде де маңызды өзгерістер туралы хабарлайды. | Natural wording; same meaning as the English text |
 | `notificationSettingsOptionalFooter` | `modules/client_notifications/lib/l10n/client_notifications_kk.arb` | Өшірілген түр бойынша пуш келмейді және «Хабарландырулар» ішінде жазба болмайды. | Natural wording; same meaning as the English text |

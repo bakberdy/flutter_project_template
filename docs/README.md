@@ -16,6 +16,8 @@ app under your own brand. [`AGENTS.md`](../AGENTS.md) holds the working rules.
 
 - [Connect your backend](connect-your-backend.md) — what `core` expects from an
   app, the worked example of one feature on HTTP, and what is left.
+- [Sign in with Keycloak](keycloak.md) — what a build with `OIDC_ISSUER` does,
+  how to set up the realm and how to run it locally.
 - [Kazakh review](kazakh-review.md) — the Kazakh sentences that wait for a
   native speaker.
 

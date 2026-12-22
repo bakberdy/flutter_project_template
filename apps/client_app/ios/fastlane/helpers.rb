@@ -37,13 +37,16 @@ DART_DEFINE_KEYS = %w[
   ENABLE_CRASHLYTICS
 ].freeze
 
-# Optional in CI: passed when the secret is set. Without them push stays
-# unavailable (see config/env/client/config.example.json).
+# Optional in CI: passed when the secret is set. Without the Firebase keys push
+# stays unavailable; with OIDC_ISSUER people sign in through that provider
+# (see config/env/client/config.example.json).
 OPTIONAL_DART_DEFINE_KEYS = %w[
   FIREBASE_API_KEY
   FIREBASE_PROJECT_ID
   FIREBASE_MESSAGING_SENDER_ID
   FIREBASE_IOS_APP_ID
+  OIDC_ISSUER
+  OIDC_CLIENT_ID
 ].freeze
 
 # iOS builds always have Google services (Firebase push, Google sign-in).

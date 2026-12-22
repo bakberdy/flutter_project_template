@@ -11,7 +11,7 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-@Singleton(as: RegistrationRepository)
+@LazySingleton(as: RegistrationRepository)
 class RegistrationRepositoryImpl implements RegistrationRepository {
   RegistrationRepositoryImpl(
     this._remoteDataSource,

@@ -365,12 +365,15 @@ this section applies to the features of `shared` too.
 
 - A remote data source is a Dart interface in `data/datasources/` that speaks
   in the models of its module. No module ships an implementation: the app
-  registers its own.
+  registers its own. Signing in with Keycloak is the exception: `shared` and
+  `client_auth` ship its implementations, registered only in a build with
+  `OIDC_ISSUER` ([`docs/keycloak.md`](docs/keycloak.md)).
 - A module lists its interfaces in `common/config/di/<module>_data_sources.dart`
   (ignored by its `@InjectableInit`); the app gathers the lists in
   `appRemoteDataSources` and refuses to start while one is not registered
   (`ensureRemoteDataSourcesRegistered`).
-- In-memory samples belong to tests only: they live in
+- In-memory samples are for tests and for the development entry points in
+  `apps/client_app/dev/`, never for a release: they live in
   `packages/client_test_support` and share one world through `SampleWorld`
   there, never in `lib/` of a module or app.
 - `core` has no server knowledge: error answers, token refresh and request

@@ -120,6 +120,20 @@ import 'package:client_auth/src/features/registration/presentation/blocs/registr
     as _i261;
 import 'package:client_auth/src/features/sign_in/presentation/blocs/sign_in/sign_in_bloc.dart'
     as _i277;
+import 'package:client_auth/src/features/sign_in_with_browser/data/datasources/app_auth_browser_authorization_data_source.dart'
+    as _i987;
+import 'package:client_auth/src/features/sign_in_with_browser/data/datasources/browser_authorization_data_source.dart'
+    as _i927;
+import 'package:client_auth/src/features/sign_in_with_browser/data/di/browser_authorization_module.dart'
+    as _i500;
+import 'package:client_auth/src/features/sign_in_with_browser/data/repositories/browser_sign_in_repository_impl.dart'
+    as _i678;
+import 'package:client_auth/src/features/sign_in_with_browser/domain/repositories/browser_sign_in_repository.dart'
+    as _i49;
+import 'package:client_auth/src/features/sign_in_with_browser/domain/usecases/sign_in_with_browser_use_case.dart'
+    as _i105;
+import 'package:client_auth/src/features/sign_in_with_browser/presentation/blocs/browser_sign_in/browser_sign_in_bloc.dart'
+    as _i499;
 import 'package:client_auth/src/features/sign_in_with_phone/domain/sign_in_with_phone_domain.dart'
     as _i431;
 import 'package:client_auth/src/features/sign_in_with_phone/domain/usecases/request_sms_code_use_case.dart'
@@ -143,10 +157,12 @@ import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/g
 import 'package:client_auth/src/features/sign_in_with_provider/domain/usecases/sign_in_with_provider_use_case.dart'
     as _i754;
 import 'package:core/core.dart' as _i494;
+import 'package:flutter_appauth/flutter_appauth.dart' as _i337;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared/shared.dart' as _i811;
 
 const String _noGms = 'noGms';
+const String _keycloak = 'keycloak';
 const String _gms = 'gms';
 
 class ClientAuthPackageModule extends _i526.MicroPackageModule {
@@ -154,6 +170,7 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     final identityProviderModule = _$IdentityProviderModule();
+    final browserAuthorizationModule = _$BrowserAuthorizationModule();
     gh.factory<_i794.GoogleClientIds>(() => _i794.GoogleClientIds.fromEnv());
     gh.singleton<_i959.AppleIdentityProvider>(
       () => identityProviderModule.appleIdentityProvider(),
@@ -170,14 +187,14 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i313.MaintenanceDismissalRepository>(
       () => _i693.MaintenanceDismissalRepositoryImpl(gh<_i494.LocalStorage>()),
     );
-    gh.singleton<_i961.RegistrationRepository>(
+    gh.lazySingleton<_i961.RegistrationRepository>(
       () => _i68.RegistrationRepositoryImpl(
         gh<_i740.RegistrationRemoteDataSource>(),
         gh<_i494.TokenStorage>(),
         gh<_i494.DeviceInfoService>(),
       ),
     );
-    gh.singleton<_i760.AuthRepository>(
+    gh.lazySingleton<_i760.AuthRepository>(
       () => _i657.AuthRepositoryImpl(
         gh<_i663.AuthRemoteDataSource>(),
         gh<_i494.TokenStorage>(),
@@ -193,6 +210,10 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     );
     gh.singleton<_i933.AppUpdateDismissalRepository>(
       () => _i355.AppUpdateDismissalRepositoryImpl(gh<_i494.LocalStorage>()),
+    );
+    gh.lazySingleton<_i337.FlutterAppAuth>(
+      () => browserAuthorizationModule.appAuth,
+      registerFor: {_keycloak},
     );
     gh.singleton<_i474.RegistrationTokenRepository>(
       () => _i817.RegistrationTokenRepositoryImpl(),
@@ -236,14 +257,22 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i313.MaintenanceDismissalRepository>(),
       ),
     );
-    gh.singleton<_i712.PhoneVerificationRepository>(
+    gh.lazySingleton<_i712.PhoneVerificationRepository>(
       () => _i12.PhoneVerificationRepositoryImpl(
         gh<_i824.PhoneVerificationRemoteDataSource>(),
         gh<_i494.TokenStorage>(),
         gh<_i494.DeviceInfoService>(),
       ),
     );
-    gh.singleton<_i413.LegalDocumentsRepository>(
+    gh.lazySingleton<_i927.BrowserAuthorizationDataSource>(
+      () => _i987.AppAuthBrowserAuthorizationDataSource(
+        gh<_i337.FlutterAppAuth>(),
+        gh<_i811.KeycloakDiscoverySupport>(),
+        gh<_i811.KeycloakConfig>(),
+      ),
+      registerFor: {_keycloak},
+    );
+    gh.lazySingleton<_i413.LegalDocumentsRepository>(
       () => _i319.LegalDocumentsRepositoryImpl(
         gh<_i124.LegalDocumentsRemoteDataSource>(),
       ),
@@ -258,7 +287,7 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
       () =>
           _i755.AppConfigRepositoryImpl(gh<_i838.AppConfigRemoteDataSource>()),
     );
-    gh.singleton<_i749.LegalDocumentTextRepository>(
+    gh.lazySingleton<_i749.LegalDocumentTextRepository>(
       () => _i928.LegalDocumentTextRepositoryImpl(
         gh<_i699.LegalDocumentTextRemoteDataSource>(),
       ),
@@ -338,6 +367,15 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i413.LegalDocumentsRepository>(),
       ),
     );
+    gh.lazySingleton<_i49.BrowserSignInRepository>(
+      () => _i678.BrowserSignInRepositoryImpl(
+        gh<_i927.BrowserAuthorizationDataSource>(),
+        gh<_i494.Talker>(),
+        gh<_i494.TokenStorage>(),
+        gh<_i494.DeviceInfoService>(),
+      ),
+      registerFor: {_keycloak},
+    );
     gh.lazySingleton<_i970.ConfirmAccountLinkUseCase>(
       () => _i970.ConfirmAccountLinkUseCase(
         gh<_i712.PhoneVerificationRepository>(),
@@ -355,6 +393,13 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     );
     gh.lazySingleton<_i250.VerifyPhoneUseCase>(
       () => _i250.VerifyPhoneUseCase(gh<_i712.PhoneVerificationRepository>()),
+    );
+    gh.lazySingleton<_i105.SignInWithBrowserUseCase>(
+      () => _i105.SignInWithBrowserUseCase(
+        gh<_i49.BrowserSignInRepository>(),
+        gh<_i811.AccountRestrictionRepository>(),
+      ),
+      registerFor: {_keycloak},
     );
     gh.factory<_i261.RegistrationBloc>(
       () => _i261.RegistrationBloc(
@@ -414,7 +459,13 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
       () =>
           _i344.LegalDocumentTextBloc(gh<_i65.LoadLegalDocumentTextUseCase>()),
     );
+    gh.factory<_i499.BrowserSignInBloc>(
+      () => _i499.BrowserSignInBloc(gh<_i105.SignInWithBrowserUseCase>()),
+      registerFor: {_keycloak},
+    );
   }
 }
 
 class _$IdentityProviderModule extends _i888.IdentityProviderModule {}
+
+class _$BrowserAuthorizationModule extends _i500.BrowserAuthorizationModule {}

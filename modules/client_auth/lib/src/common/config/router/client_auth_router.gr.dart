@@ -103,6 +103,57 @@ class AuthWrapperRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [BrowserSignInScreen]
+class BrowserSignInRoute extends PageRouteInfo<BrowserSignInRouteArgs> {
+  BrowserSignInRoute({String? mode, Key? key, List<PageRouteInfo>? children})
+    : super(
+        BrowserSignInRoute.name,
+        args: BrowserSignInRouteArgs(mode: mode, key: key),
+        rawQueryParams: {'mode': mode},
+        initialChildren: children,
+      );
+
+  static const String name = 'BrowserSignInRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final queryParams = data.queryParams;
+      final args = data.argsAs<BrowserSignInRouteArgs>(
+        orElse: () =>
+            BrowserSignInRouteArgs(mode: queryParams.optString('mode')),
+      );
+      return WrappedRoute(
+        child: BrowserSignInScreen(mode: args.mode, key: args.key),
+      );
+    },
+  );
+}
+
+class BrowserSignInRouteArgs {
+  const BrowserSignInRouteArgs({this.mode, this.key});
+
+  final String? mode;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'BrowserSignInRouteArgs{mode: $mode, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! BrowserSignInRouteArgs) return false;
+    return mode == other.mode && key == other.key;
+  }
+
+  @override
+  int get hashCode => mode.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [PhoneVerificationCodeScreen]
 class PhoneVerificationCodeRoute
     extends PageRouteInfo<PhoneVerificationCodeRouteArgs> {

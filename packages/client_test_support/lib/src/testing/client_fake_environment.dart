@@ -18,6 +18,7 @@ import 'package:client_test_support/src/testing/offline_http_client_adapter.dart
 import 'package:core/core.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -59,11 +60,17 @@ class ClientFakeEnvironment {
   /// viewer. Resets the container and [FakeCallControl] first, so call it in
   /// every test (or `setUp`) and `dispose` in `tearDown`.
   ///
+  /// With [keycloak] the app signs people in through Keycloak, as a build with
+  /// `OIDC_ISSUER` does: the browser is
+  /// `sl<FakeBrowserAuthorizationDataSource>` and a successful try makes the
+  /// viewer signed in.
+  ///
   /// The Talker log of the app (requests, errors) is silent unless [logging]
   /// is true: turn it on to see what a screen asked of the data layer.
   static Future<ClientFakeEnvironment> create({
     ClientViewer viewer = ClientViewer.guest,
     bool logging = false,
+    bool keycloak = false,
   }) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await sl.reset();
@@ -83,7 +90,11 @@ class ClientFakeEnvironment {
       )
       ..registerSingleton<SessionRefresher>(SampleSessionRefresher());
 
-    final gh = FakeAwareGetItHelper(sl);
+    final gh = FakeAwareGetItHelper(
+      sl,
+      null,
+      keycloak ? NoEnvOrContains(keycloakSignIn.name) : null,
+    );
     await CorePackageModule().init(gh);
 
     if (!logging) sl<Talker>().disable();
@@ -100,6 +111,7 @@ class ClientFakeEnvironment {
     await registerAccountFakes(sl);
     await registerClientPreferencesFakes(sl);
     await registerClientNotificationsFakes(sl);
+    if (keycloak) _registerKeycloak(session);
 
     // The order of `apps/client_app/lib/di/di.config.dart`.
     await SharedPackageModule().init(gh);
@@ -111,6 +123,23 @@ class ClientFakeEnvironment {
     final environment = ClientFakeEnvironment._(session, offline);
     await environment.setViewer(viewer);
     return environment;
+  }
+
+  static void _registerKeycloak(ClientViewerSession session) {
+    final browser = FakeBrowserAuthorizationDataSource(
+      onSignedIn: () => session.viewer = const ClientViewer.signedIn(),
+    );
+    sl
+      ..registerSingleton<KeycloakConfig>(
+        KeycloakConfig(
+          issuer: 'https://id.example.com/realms/app',
+          clientId: 'mobile-app',
+          bundleId: 'com.example.app',
+          isDevelopment: false,
+        ),
+      )
+      ..registerSingleton<FakeBrowserAuthorizationDataSource>(browser)
+      ..registerSingleton<BrowserAuthorizationDataSource>(browser);
   }
 
   /// Makes [viewer] the viewer: writes or clears the session tokens, makes

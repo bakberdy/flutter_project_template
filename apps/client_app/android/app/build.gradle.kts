@@ -75,6 +75,12 @@ fun Properties.requireValue(key: String, flavor: String): String =
 fun xmlAttribute(value: String): String =
     value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
+// The browser brings the person back to the app after signing in through the
+// scheme of the redirect address: the application id in lower case (RFC 8252),
+// as `KeycloakConfig.redirectUrl` builds it.
+fun redirectScheme(identity: Properties, flavor: String): String =
+    identity.requireValue("PRODUCT_BUNDLE_IDENTIFIER", flavor).lowercase()
+
 val developmentIdentity = appIdentity("development")
 val productionIdentity = appIdentity("production")
 
@@ -94,14 +100,17 @@ val dartDefines: Map<String, String> =
         .toMap()
 
 // The Google libraries a SERVICES=nogms build leaves out. Flutter adds every
-// plugin to every flavor, so google_sign_in and firebase_messaging stay in the
-// app, but without the libraries they call; the Dart code of a no-gms build
-// never calls them (`Env.services`).
+// plugin to every flavor, so firebase_messaging stays in the app, but without
+// the libraries it calls; the Dart code of a no-gms build never calls it
+// (`Env.services`). google_sign_in cannot even be created without its library,
+// and a plugin that fails to load stops every plugin listed after it, so its
+// module is left out as well and `src/nogms` stands in for its entry class.
 val googleServicesLibraries = listOf(
     "com.google.android.gms" to null,
     "com.google.firebase" to null,
     "com.google.android.libraries.identity.googleid" to null,
     "androidx.credentials" to "credentials-play-services-auth",
+    "io.flutter.plugins.googlesignin" to "google_sign_in_android",
 )
 
 val productionKeyProps = loadKeyProps("key.production.properties")
@@ -162,6 +171,8 @@ android {
         create("development") {
             dimension = "ENVIRONMENT"
             applicationId = developmentIdentity.requireValue("PRODUCT_BUNDLE_IDENTIFIER", "development")
+            manifestPlaceholders["appAuthRedirectScheme"] =
+                redirectScheme(developmentIdentity, "development")
             manifestPlaceholders["appName"] =
                 xmlAttribute(developmentIdentity.requireValue("APP_DISPLAY_NAME", "development"))
             versionNameSuffix = "-development"
@@ -172,6 +183,8 @@ android {
         create("production") {
             dimension = "ENVIRONMENT"
             applicationId = productionIdentity.requireValue("PRODUCT_BUNDLE_IDENTIFIER", "production")
+            manifestPlaceholders["appAuthRedirectScheme"] =
+                redirectScheme(productionIdentity, "production")
             manifestPlaceholders["appName"] =
                 xmlAttribute(productionIdentity.requireValue("APP_DISPLAY_NAME", "production"))
             signingConfig = signingConfigs.findByName("production")

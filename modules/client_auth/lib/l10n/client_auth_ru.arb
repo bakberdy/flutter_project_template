@@ -105,5 +105,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "authBrowserHeadline": "Войдите или создайте аккаунт",
+  "authBrowserDescription": "Страница входа откроется в браузере. После этого вы вернётесь в приложение.",
+  "authBrowserSignIn": "Войти",
+  "authBrowserRegister": "Создать аккаунт",
+  "authBrowserNoBrowser": "На устройстве нет браузера. Установите или включите его и попробуйте ещё раз.",
+  "authBrowserRefused": "Сервис входа отклонил запрос. Попробуйте ещё раз."
 }

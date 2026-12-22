@@ -1,4 +1,4 @@
-import 'package:client_auth/src/features/sign_in/presentation/widgets/auth_hero_animation.dart';
+import 'package:client_auth/src/common/presentation/widgets/auth_hero_animation.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lottie/lottie.dart';

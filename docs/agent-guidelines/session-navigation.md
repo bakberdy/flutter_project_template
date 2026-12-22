@@ -44,6 +44,10 @@ stack. Open them by path, like every cross-module page (see "Navigation" in
 | `/sign-up` | `ClientAuthPaths.signUp` | the same |
 | `/deletion-notice?dueOn=` | `ClientProfilePaths.deletionNotice` | a guest only |
 
+A build with `OIDC_ISSUER` has no `/sign-up`: `/sign-in` opens Keycloak's page
+in the browser, where the person signs in or creates an account
+(`ClientAuthPaths.signInWith(mode: 'register')` puts "Create account" first).
+
 `ClientAppRouteGuard` refuses every other case, a later step opened by path
 (`/sign-in/code`, `/sign-up/profile`) and a flow that is already open or
 being pushed. Opening one of the three removes the other two first.

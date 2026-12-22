@@ -24,6 +24,7 @@ dependencies:
   dartz: ^0.10.1
   design_system:
     path: ../design_system
+  dio: ^5.9.0
   equatable: ^3.0.0
   flutter_bloc: ^9.1.1
   freezed_annotation: ^3.1.0

@@ -8,6 +8,13 @@ Profile, sessions, account status and preferences do not belong to this module. 
 
 Every remote call is a Dart interface in `data/datasources/`. Each interface documents what a real implementation must send, return and throw. The module ships no implementation of them: the app registers its own (the module lists them in `clientAuthRemoteDataSources`, and the app refuses to start while one is missing); the mappers, repositories, use cases and screens stay. The Apple and Google identity providers are the SDK ones.
 
+A build with `OIDC_ISSUER` signs people in through Keycloak instead
+([`docs/keycloak.md`](../../docs/keycloak.md)): the `sign_in_with_browser`
+feature opens Keycloak's page in the system browser, and the data sources of
+the app's own sign-in (`clientAuthOwnSignInDataSources`) are not required. Its
+data source, `BrowserAuthorizationDataSource`, is implemented here with
+`flutter_appauth`; tests replace it with `FakeBrowserAuthorizationDataSource`.
+
 For tests, `packages/client_test_support` holds an in-memory sample of each interface:
 
 | Interface | Sample (tests only) |
