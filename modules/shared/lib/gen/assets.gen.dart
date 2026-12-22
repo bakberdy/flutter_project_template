@@ -20,15 +20,12 @@ class $AssetsIllustrationsGen {
 class $AssetsMediaGen {
   const $AssetsMediaGen();
 
-  /// File path: assets/media/auth_hero.svg
-  String get authHero => 'packages/shared/assets/media/auth_hero.svg';
-
   /// File path: assets/media/cover_mountains.svg
   String get coverMountains =>
       'packages/shared/assets/media/cover_mountains.svg';
 
   /// List of all assets
-  List<String> get values => [authHero, coverMountains];
+  List<String> get values => [coverMountains];
 }
 
 class $AssetsIllustrationsStatusGen {

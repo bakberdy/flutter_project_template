@@ -27,7 +27,6 @@ void main() {
     'Tabs': DsTabs,
     'NavigationItem': DsNavigationItem,
     'Stepper': DsStepper,
-    'StepIndicator': DsStepIndicator,
   };
 
   List<WidgetbookComponent> components() => [
@@ -51,7 +50,6 @@ void main() {
     expect(useCases['Tabs'], hasLength(20));
     expect(useCases['NavigationItem'], NavigationFolder.itemVariants.keys);
     expect(useCases['Stepper'], NavigationFolder.stepperVariants.keys);
-    expect(useCases['StepIndicator'], ['1', '2', '3']);
   });
 
   final variants = <String, void Function(WidgetTester, String)>{
@@ -80,13 +78,6 @@ void main() {
         expect(stepper.currentIndex, current, reason: reason);
         expect(stepper.hasError, error, reason: reason);
       },
-    for (final MapEntry(key: name, value: current)
-        in NavigationFolder.indicatorVariants.entries)
-      'StepIndicator/$name': (tester, reason) => expect(
-        first<DsStepIndicator>(tester).currentIndex,
-        current,
-        reason: reason,
-      ),
   };
 
   testWidgets('every use case renders its component in a stage', (

@@ -11,10 +11,8 @@ const _notInCatalogue = <String, String>{
   'DsArrowFocusGroup':
       'Keyboard-focus helper without a look of its own; shown through the '
       'shell use cases.',
-  'DsAuthHeroArt': 'Art of the AuthHero; shown in the AuthHero use case.',
   'DsRecoloredSvg':
-      'Recolouring picture inside DsIllustration and DsAuthHeroArt; shown '
-      'through them.',
+      'Recolouring picture inside DsIllustration; shown through it.',
   'DsFieldInput':
       'Bare input inside the fields and the message composer; shown '
       'through them.',

@@ -5,8 +5,8 @@ import 'package:flutter/widgets.dart';
 ///
 /// The design system holds no scene of its own: a module that owns an
 /// SVG file describes it with this contract and passes it to
-/// `DsIllustration`, `DsStateView`, `DsAnswerPage`,
-/// `DsAuthHeroArt` or `DsCoverArt`. The role map of the file (which
+/// `DsIllustration`, `DsStateView`, `DsAnswerPage` or
+/// `DsCoverArt`. The role map of the file (which
 /// exported colour is which theme role) lives with the file, in the module
 /// that owns it.
 abstract interface class DsIllustrationArt {

@@ -89,9 +89,6 @@ abstract final class DsSize {
   static const double numberFieldTextMinWidth = 120;
   static const double numberFieldValueMinWidth = 32;
 
-  /// `.Shared/Internal/OTPCell` height.
-  static const double otpCell = 64;
-
   /// `.Internal/TimeSegment`: one row of the time wheel.
   static const double timeWheelRowWidth = 96;
   static const double timeWheelRowHeight = 44;
@@ -322,14 +319,10 @@ abstract final class DsSize {
   static const double stepMarkerIcon = 20;
   static const double stepConnector = 2;
 
-  /// `Shared/StepIndicator`: height of one progress segment.
-  static const double stepIndicatorSegment = 4;
-
   /// Width the navigation parts fall back to inside an unbounded row
-  /// (Tabs 390, Stepper 560, StepIndicator 358).
+  /// (Tabs 390, Stepper 560).
   static const double tabsDefaultWidth = 390;
   static const double stepperDefaultWidth = 560;
-  static const double stepIndicatorDefaultWidth = 358;
 
   /// `Mobile/AppBar/Large` height: padding 8 + heading 48 + padding 16.
   static const double appBarLarge = 72;
@@ -388,9 +381,6 @@ abstract final class DsSize {
 
   /// Fallback width of wide product panels.
   static const double productPanelWidth = 560;
-
-  /// Fallback width of product overlay contents laid in a 440 sheet with a
-  /// 24 padding.
 
   /// Welcome art frame of a sign-in screen.
   static const Size authHero = Size(392, 340);

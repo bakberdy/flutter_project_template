@@ -21,7 +21,6 @@ void main() {
     components: AccountFolder.components,
     declared: AccountFolder.families,
     families: const {
-      'AuthHero': AuthHero,
       'LogoutOptions': LogoutOptions,
       'NotificationItem': NotificationItem,
     },
@@ -33,7 +32,6 @@ void main() {
       for (final component in AccountFolder.components())
         component.name: component.useCases.map((useCase) => useCase.name),
     };
-    expect(useCases['AuthHero'], ['Default']);
     expect(useCases['LogoutOptions'], AccountFolder.logoutVariants.keys);
     expect(
       useCases['NotificationItem'],

@@ -483,7 +483,6 @@ and tablets) in portrait and landscape.
   scope.
 - Give each field the `keyboardType` and `autofillHints` of its value (name,
   e-mail, phone, new or current password).
-- `DsOtpInput` always uses Done, and Done on a full code submits it.
 - After a submit that returns field errors, call `focusFirstError()` on the
   scope (through a `GlobalKey<DsFormScopeState>`, after the frame that shows
   the errors), so the keyboard opens on the first wrong field and a screen

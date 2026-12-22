@@ -287,7 +287,6 @@ const expectedComponentSizes = <String, double>{
   'fieldDefaultWidth': 320,
   'numberFieldTextMinWidth': 120,
   'numberFieldValueMinWidth': 32,
-  'otpCell': 64,
 };
 
 /// `DsElevation.materialLevel*` arguments for Material `elevation`.

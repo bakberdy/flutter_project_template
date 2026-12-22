@@ -165,32 +165,6 @@ void main() {
       ),
       ('TextArea', DsTextArea(label: text, helperText: text, maxLength: 9)),
       (
-        'PhoneField',
-        DsPhoneField(
-          label: text,
-          helperText: text,
-          onCountryPressed: () {},
-        ),
-      ),
-      ('OtpInput', DsOtpInput(label: text, helperText: text)),
-      (
-        'OtpResend',
-        DsOtpResend(
-          status: DsOtpResendStatus.error,
-          label: text,
-          cooldownLabel: text,
-          errorText: text,
-          onPressed: () {},
-        ),
-      ),
-      (
-        'CountryList',
-        DsCountryList(
-          selected: DsCountry.kazakhstan,
-          onSelected: (_) {},
-        ),
-      ),
-      (
         'FormField',
         DsFormField(
           label: text,

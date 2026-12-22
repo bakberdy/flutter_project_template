@@ -185,7 +185,7 @@ Pins the whole rule: one request, this button alone shows the loading state
 other spinner, bar, skeleton or overlay appears, and the button is back to normal
 afterwards. Call it once for success and once with `failWith` for every action.
 `isLoadingAction` covers `DsButton`, `DsIconButton`, `DsSplitButton`,
-`DsSettingsRow`, `DsOtpInput`, `DsAvatar`, `DsSearchBar` and
+`DsSettingsRow`, `DsAvatar`, `DsSearchBar` and
 `DsPagination` (`DsFab` and `DsToggleIconButton` have no loading state).
 Dialog and sheet actions
 (`DsOverlayAction`), `DsBottomAction` and the action of `DsStateView`

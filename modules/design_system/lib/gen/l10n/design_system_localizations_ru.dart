@@ -30,21 +30,6 @@ class DesignSystemLocalizationsRu extends DesignSystemLocalizations {
   String get numberDecrease => 'Уменьшить';
 
   @override
-  String get phoneCountryCode => 'Код страны';
-
-  @override
-  String get countryKazakhstan => 'Казахстан';
-
-  @override
-  String get countryRussia => 'Россия';
-
-  @override
-  String get countryUnitedStates => 'США';
-
-  @override
-  String get countryUnitedKingdom => 'Великобритания';
-
-  @override
   String fieldCounter(int count, int max) {
     return '$count / $max';
   }
@@ -218,11 +203,6 @@ class DesignSystemLocalizationsRu extends DesignSystemLocalizations {
 
   @override
   String get stepError => 'Нужно исправить';
-
-  @override
-  String stepIndicatorText(int current, int count) {
-    return 'Шаг $current из $count';
-  }
 
   @override
   String get stepLater => 'Предстоит';

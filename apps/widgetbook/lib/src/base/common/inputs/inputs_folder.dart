@@ -17,16 +17,12 @@ abstract final class InputsFolder {
   /// Families in catalogue order.
   static const List<String> families = [
     'TextField',
-    'PhoneField',
     'PasswordField',
     'NumberField',
     'TextArea',
-    'OTP/Input',
-    'OTP/Resend',
     'FormField',
     'FormGroup',
     'FormScope',
-    'CountryList',
     ...SelectionFieldUseCases.families,
     ...SliderUseCases.families,
   ];
@@ -56,16 +52,12 @@ abstract final class InputsFolder {
     name: name,
     children: [
       _textField(),
-      _phoneField(),
       _passwordField(),
       _numberField(),
       _textArea(),
-      _otpInput(),
-      _otpResend(),
       _formField(),
       _formGroup(),
       _formScope(),
-      _countryList(),
       ...SelectionFieldUseCases.components(),
       ...SliderUseCases.components(),
     ],
@@ -105,37 +97,6 @@ abstract final class InputsFolder {
             );
           },
         ),
-    ],
-  );
-
-  static WidgetbookComponent _phoneField() => WidgetbookComponent(
-    name: 'PhoneField',
-    useCases: [
-      WidgetbookUseCase(
-        name: 'Default',
-        builder: (context) {
-          final validation = InputKnobs.validation(context);
-          return ActionStage(
-            width: ActionKnobs.width(context),
-            child: DsPhoneField(
-              label: InputKnobs.label(context, InputKnobs.phoneLabel),
-              country: context.knobs.object.dropdown(
-                // Widgetbook knob name. hardcoded-ui-text: allow
-                label: 'Country',
-                options: DsCountry.values,
-                labelBuilder: (value) => value.isoCode,
-              ),
-              placeholder: InputKnobs.phonePlaceholder,
-              helperText: InputKnobs.helper,
-              errorText: InputKnobs.errorOf(validation),
-              successText: InputKnobs.successOf(validation),
-              availability: InputKnobs.availability(context),
-              required: InputKnobs.required(context),
-              onCountryPressed: () {},
-            ),
-          );
-        },
-      ),
     ],
   );
 
@@ -215,49 +176,6 @@ abstract final class InputsFolder {
     ],
   );
 
-  static WidgetbookComponent _otpInput() => WidgetbookComponent(
-    name: 'OTP/Input',
-    useCases: [
-      for (final length in [4, 6])
-        WidgetbookUseCase(
-          name: 'Length $length',
-          builder: (context) => ActionStage(
-            width: ActionKnobs.width(context),
-            child: DsOtpInput(
-              length: length,
-              label: InputKnobs.label(context, InputKnobs.otpLabel),
-              helperText: InputKnobs.otpHelper,
-              errorText: InputKnobs.validation(context) == InputValidation.error
-                  ? InputKnobs.error
-                  : null,
-              loading: ActionKnobs.loading(context),
-              availability: InputKnobs.availability(context),
-            ),
-          ),
-        ),
-    ],
-  );
-
-  static WidgetbookComponent _otpResend() => WidgetbookComponent(
-    name: 'OTP/Resend',
-    useCases: [
-      for (final status in DsOtpResendStatus.values)
-        WidgetbookUseCase(
-          name: _title(status.name),
-          builder: (context) => ActionStage(
-            width: ActionKnobs.width(context),
-            child: DsOtpResend(
-              status: status,
-              label: InputKnobs.label(context, InputKnobs.resendLabel),
-              cooldownLabel: InputKnobs.resendCooldown,
-              errorText: InputKnobs.resendError,
-              onPressed: () {},
-            ),
-          ),
-        ),
-    ],
-  );
-
   static WidgetbookComponent _formField() => WidgetbookComponent(
     name: 'FormField',
     useCases: [
@@ -308,9 +226,10 @@ abstract final class InputsFolder {
                 label: InputKnobs.shortLabel,
                 placeholder: InputKnobs.placeholder,
               ),
-              DsPhoneField(
+              DsTextField(
                 label: InputKnobs.phoneLabel,
                 placeholder: InputKnobs.phonePlaceholder,
+                keyboardType: TextInputType.phone,
               ),
             ],
           ),
@@ -339,9 +258,11 @@ abstract final class InputsFolder {
                   placeholder: InputKnobs.placeholder,
                   autofillHints: [AutofillHints.name],
                 ),
-                DsPhoneField(
+                DsTextField(
                   label: InputKnobs.phoneLabel,
                   placeholder: InputKnobs.phonePlaceholder,
+                  keyboardType: TextInputType.phone,
+                  autofillHints: [AutofillHints.telephoneNumber],
                 ),
                 DsPasswordField(
                   label: InputKnobs.passwordLabel,
@@ -354,28 +275,4 @@ abstract final class InputsFolder {
       ),
     ],
   );
-
-  static WidgetbookComponent _countryList() => WidgetbookComponent(
-    name: 'CountryList',
-    useCases: [
-      WidgetbookUseCase(
-        name: 'Default',
-        builder: (context) => ActionStage(
-          width: ActionKnobs.width(context),
-          child: DsCountryList(
-            selected: context.knobs.object.dropdown<DsCountry>(
-              // Widgetbook knob name. hardcoded-ui-text: allow
-              label: 'Selected',
-              options: DsCountry.values,
-              labelBuilder: (value) => value.isoCode,
-            ),
-            onSelected: (_) {},
-          ),
-        ),
-      ),
-    ],
-  );
-
-  static String _title(String name) =>
-      '${name[0].toUpperCase()}${name.substring(1)}';
 }
