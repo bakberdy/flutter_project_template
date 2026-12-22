@@ -1,7 +1,6 @@
 // The contracts this sample implements live in the module's src/.
 // ignore_for_file: implementation_imports
 
-import 'package:client_profile/src/common/domain/linked_provider.dart';
 import 'package:client_profile/src/features/sessions/data/models/device_session_model/device_session_model.dart';
 import 'package:client_profile/src/features/sessions/domain/entities/device_session.dart';
 import 'package:client_test_support/src/core/sample/sample_world.dart';
@@ -80,7 +79,6 @@ class SampleAccountState {
   };
 
   String? _avatarUrl;
-  LinkedProvider? _linkedProvider;
   List<DeviceSessionModel> _sessions = [];
   SampleExportRequest? _exportRequest;
 
@@ -92,16 +90,6 @@ class SampleAccountState {
   set avatarUrl(String? value) {
     _follow();
     _avatarUrl = value;
-  }
-
-  LinkedProvider? get linkedProvider {
-    _follow();
-    return _linkedProvider;
-  }
-
-  set linkedProvider(LinkedProvider? value) {
-    _follow();
-    _linkedProvider = value;
   }
 
   List<DeviceSessionModel> get sessions {
@@ -143,7 +131,6 @@ class SampleAccountState {
 
   void _resetAccountData() {
     _avatarUrl = null;
-    _linkedProvider = null;
     _exportRequest = null;
     final now = clock.now();
     _sessions = [

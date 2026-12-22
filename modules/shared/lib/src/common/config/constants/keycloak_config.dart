@@ -1,10 +1,8 @@
 import 'package:brand/brand_config.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
-import 'package:shared/src/common/config/di/keycloak_environment.dart';
 
 /// The Keycloak realm of the build: where people sign in and as which client.
-@keycloakSignIn
 @singleton
 class KeycloakConfig {
   /// Checks the values of a build. Throws a [StateError] that says what is
@@ -15,6 +13,12 @@ class KeycloakConfig {
     required String bundleId,
     required bool isDevelopment,
   }) {
+    if (issuer.trim().isEmpty) {
+      throw StateError(
+        'OIDC_ISSUER is missing: the app signs people in through Keycloak '
+        '(docs/keycloak.md).',
+      );
+    }
     final trimmed = issuer.trim().replaceFirst(RegExp(r'/+$'), '');
     final uri = Uri.tryParse(trimmed);
     if (uri == null || !uri.hasAuthority) {

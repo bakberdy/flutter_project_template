@@ -410,14 +410,6 @@
     }
   },
   "profileSettings": "Settings",
-  "accountSignedInWithApple": "Signed in with Apple",
-  "@accountSignedInWithApple": {
-    "description": "How the account signs in when it has no phone number."
-  },
-  "accountSignedInWithGoogle": "Signed in with Google",
-  "@accountSignedInWithGoogle": {
-    "description": "How the account signs in when it has no phone number."
-  },
   "accountEditProfile": "Edit profile",
   "accountSignOut": "Sign out",
   "accountSignOutDialogTitle": "Sign out?",

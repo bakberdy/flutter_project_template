@@ -3,7 +3,7 @@ import 'package:design_system/design_system.dart' hide Assets;
 import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The welcome art of the phone sign-in screen, the looping
+/// The welcome art of the sign-in screen, the looping
 /// motion version of `AuthHero`: the badges float, the dotted routes
 /// run to the meeting point, the point pulses and the sparkles twinkle.
 ///

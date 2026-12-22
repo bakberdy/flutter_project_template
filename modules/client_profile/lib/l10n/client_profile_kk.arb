@@ -162,8 +162,6 @@
     }
   },
   "profileSettings": "Баптаулар",
-  "accountSignedInWithApple": "Apple арқылы кірдіңіз",
-  "accountSignedInWithGoogle": "Google арқылы кірдіңіз",
   "accountEditProfile": "Профильді өзгерту",
   "accountSignOut": "Шығу",
   "accountSignOutDialogTitle": "Шығасыз ба?",

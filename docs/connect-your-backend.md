@@ -14,12 +14,13 @@ through three interfaces.
 | Interface | Your job | Without your own |
 | --- | --- | --- |
 | `ApiErrorInterpreter` | Read an error answer: the typed `Failure` for a screen, why a session ended, whether the account is restricted or waits for its deletion, whether the service is unavailable. Return `null` for the request that reads the current user, so a refused answer cannot report itself again. | The app does not start. `StatusApiErrorInterpreter` (status code only) is a ready one to register while you write yours. |
-| `SessionRefresher` | Renew the tokens: post the refresh token with the `Dio` you are given and return the new pair (and the account state the answer carries). | The app does not start. |
+| `SessionRefresher` | Renew the tokens: post the refresh token with the `Dio` you are given and return the new pair (and the account state the answer carries). | The Keycloak one is registered. |
 | `ApiRequestHeadersProvider` | Add request headers (language, client version, anything your server wants). Register it on `ApiClientFactory` in `configureDependencies`. | `AcceptLanguageHeadersProvider` only |
 
-With Keycloak (`OIDC_ISSUER`) the template answers token renewal and the
-current user itself and asks for fewer data sources: see
-[Sign in with Keycloak](keycloak.md).
+Sign-in goes through Keycloak, and the template answers token renewal and the
+current user from it, so it brings its own `SessionRefresher`: see
+[Sign in with Keycloak](keycloak.md). Register your own only if your product
+renews tokens in another way.
 
 Register your implementations as singletons for the interface, in the app (or a
 module of yours): with an `@Singleton(as: ...)` annotation in a package the
@@ -61,10 +62,9 @@ you have your own data sources.
 
 `appRemoteDataSources` in `apps/client_app/lib/di/di.dart` lists every data
 source interface of `core`, `shared` (`sharedRemoteDataSources`: the current
-user) and the modules; a build with `OIDC_ISSUER` needs fewer
-([Sign in with Keycloak](keycloak.md#what-the-app-no-longer-shows)). For each: write the implementation
-(the interface documents what to send, return and throw), register it, and add
-a test like the one above. At start `ensureRemoteDataSourcesRegistered` throws
+user, answered by Keycloak) and the modules. For each one the template does not
+answer itself: write the implementation (the interface documents what to send,
+return and throw), register it, and add a test like the one above. At start `ensureRemoteDataSourcesRegistered` throws
 `MissingRemoteDataSourceError`, naming every interface that has no
 implementation yet, so the app runs only once the list is complete.
 
@@ -83,6 +83,6 @@ The in-memory samples of every data source live in
 `packages/client_test_support`, a dev dependency that shipped code never
 imports. `ClientFakeEnvironment` registers them, so widget and app tests run
 without a server. They behave as one world (`SampleWorld`): the account that
-signs in is the profile account, its consents are the settings consents, and
+is signed in is the profile account, its consents are the settings consents, and
 deleting it ends the session. Keep your own implementations consistent with
 each other the same way your server does.

@@ -1,29 +1,5 @@
 {
   "@@locale": "en",
-  "appleButtonSignIn": "Sign in with Apple",
-  "@appleButtonSignIn": {
-    "description": "Title of Shared/Button/Apple, purpose sign in. Wording fixed by Apple HIG."
-  },
-  "appleButtonSignUp": "Sign up with Apple",
-  "@appleButtonSignUp": {
-    "description": "Title of Shared/Button/Apple, purpose sign up. Wording fixed by Apple HIG."
-  },
-  "appleButtonContinue": "Continue with Apple",
-  "@appleButtonContinue": {
-    "description": "Title of Shared/Button/Apple, purpose continue. Wording fixed by Apple HIG."
-  },
-  "googleButtonSignIn": "Sign in with Google",
-  "@googleButtonSignIn": {
-    "description": "Title of Shared/Button/Google, purpose sign in. Wording fixed by Google branding guidelines."
-  },
-  "googleButtonSignUp": "Sign up with Google",
-  "@googleButtonSignUp": {
-    "description": "Title of Shared/Button/Google, purpose sign up. Wording fixed by Google branding guidelines."
-  },
-  "googleButtonContinue": "Continue with Google",
-  "@googleButtonContinue": {
-    "description": "Title of Shared/Button/Google, purpose continue. Wording fixed by Google branding guidelines."
-  },
   "actionLoading": "Loading",
   "@actionLoading": {
     "description": "Accessibility value of an action while its operation is running."

@@ -12,7 +12,6 @@ abstract final class Env {
   static const logging = LoggingEnv._();
   static const analytics = AnalyticsEnv._();
   static const crashlytics = CrashlyticsEnv._();
-  static const googleSignIn = GoogleSignInEnv._();
   static const firebase = FirebaseEnv._();
 
   /// Whether this build has Google services (`SERVICES`: `gms` or
@@ -63,22 +62,6 @@ final class CrashlyticsEnv {
   const CrashlyticsEnv._();
 
   bool get enabled => const bool.fromEnvironment('ENABLE_CRASHLYTICS');
-}
-
-/// The OAuth client ids of "Continue with Google". Both are optional: without
-/// the id a platform needs, the Google button is hidden and the other
-/// sign-in methods stay.
-final class GoogleSignInEnv {
-  const GoogleSignInEnv._();
-
-  /// The iOS client id; its reversed form is `GOOGLE_REVERSED_CLIENT_ID`
-  /// of the app-identity xcconfig.
-  String get iosClientId =>
-      const String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
-
-  /// The web (server) client id the Android ID token is issued for.
-  String get serverClientId =>
-      const String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
 }
 
 /// The Firebase project of push (Firebase Cloud Messaging), read only by

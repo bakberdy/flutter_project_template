@@ -32,25 +32,23 @@ After account deletion, add `NavigationEvent.accountDeletionRequested(dueOn)` in
 reaches the session as an event (see "Account deletion" below), which clears
 the tokens and shows the deletion-pending state; never log out for it.
 
-## Opening sign-in, registration and the deletion notice
+## Opening sign-in and the deletion notice
 
-Three paths are ordinary routes of the root router, always above the root
+Two paths are ordinary routes of the root router, always above the root
 stack. Open them by path, like every cross-module page (see "Navigation" in
 [`AGENTS.md`](../../AGENTS.md)), never with a flag:
 
 | Path | Constant | Opens for |
 |---|---|---|
 | `/sign-in` | `ClientAuthPaths.signIn` | a guest, or a person whose session ended and whose stale user is still shown |
-| `/sign-up` | `ClientAuthPaths.signUp` | the same |
 | `/deletion-notice?dueOn=` | `ClientProfilePaths.deletionNotice` | a guest only |
 
-A build with `OIDC_ISSUER` has no `/sign-up`: `/sign-in` opens Keycloak's page
-in the browser, where the person signs in or creates an account
+There is no registration path: `/sign-in` opens Keycloak's page in the
+browser, where the person signs in or creates an account
 (`ClientAuthPaths.signInWith(mode: 'register')` puts "Create account" first).
 
-`ClientAppRouteGuard` refuses every other case, a later step opened by path
-(`/sign-in/code`, `/sign-up/profile`) and a flow that is already open or
-being pushed. Opening one of the three removes the other two first.
+`ClientAppRouteGuard` refuses every other case and a flow that is already open
+or being pushed. Opening one of the two removes the other first.
 
 - No flag may open a flow. The guard, the session and the screens hold
   no "open sign-in" state; a guest action writes the pending intent and then
@@ -80,7 +78,7 @@ each other.
 | Phase | Means | The listener |
 |---|---|---|
 | `active` | Nothing is going on | nothing |
-| `starting` | A sign-in or registration: the user loads | reloads the user; once a user loaded it closes the flow, selects Home after a registration, waits for the route to leave and resumes the intent; a failed load closes the flow and the pages above the shell (the failure page with Retry shows, the intent stays stored) |
+| `starting` | A sign-in: the user loads | reloads the user; once a user loaded it closes the flow, waits for the route to leave and resumes the intent; a failed load closes the flow and the pages above the shell (the failure page with Retry shows, the intent stays stored) |
 | `expiredPrompt(staleUserId)` | The session expired | shows the "Sign in" dialog and reports the answer |
 | `revokedNotice(staleUserId)` | The session was revoked | shows the "You were signed out" popup and reports it closed |
 | `reSigningIn(staleUserId)` | "Sign in" was chosen | opens `/sign-in` by path and reports when its push ended |
@@ -112,8 +110,8 @@ a session that has already ended or a pending deletion notice show nothing.
 - Expired: a "Sign in" dialog; "Sign in" opens `/sign-in` by path. Watching
   the root stack is part of `SessionScope` (router mechanics stay in the app):
   after every frame while the phase is `reSigningIn`, the flow is closed when
-  neither `/sign-in` nor `/sign-up` is on the stack after it was seen or its
-  push ended; `SessionScope` then reports `flowClosed`. Closed without a
+  `/sign-in` is not on the stack after it was seen or its push
+  ended; `SessionScope` then reports `flowClosed`. Closed without a
   sign-in means guest mode (`endedSettling`), which ends once the held user is
   a guest or another user.
 - Revoked: a popup, then guest mode.
@@ -134,8 +132,7 @@ refuses it then.
 
 The listener sits right above the root navigator (`AppOverlays`). Beside the
 navigator key it takes the callbacks for what only the app can do:
-`openPath` (push a path on the root stack), `closeFlows` (remove `/sign-in`
-and `/sign-up`, true when the registration was open), `flowLeft` (wait for the
+`openPath` (push a path on the root stack), `closeFlows` (remove `/sign-in`), `flowLeft` (wait for the
 removed route to leave), `closePages`, `resumeIntent` and `selectTab`. It
 reloads the user through `RefreshCurrentUserUseCase`.
 

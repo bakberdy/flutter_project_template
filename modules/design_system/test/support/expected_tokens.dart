@@ -277,8 +277,6 @@ const expectedComponentSizes = <String, double>{
   'strokeEmphasized': 2,
   'buttonMinWidth': 64,
   'fab': 56,
-  'brandButtonMinWidth': 140,
-  'googleLogo': 20,
   'iconSmall': 16,
   'progressCircular': 20,
   'progressCircularStroke': 2.5,

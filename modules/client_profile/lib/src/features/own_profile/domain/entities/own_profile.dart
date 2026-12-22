@@ -1,14 +1,12 @@
-import 'package:client_profile/src/common/domain/linked_provider.dart';
 import 'package:equatable/equatable.dart';
 
-/// The signed-in user's own profile: the display name, the avatar and how
-/// the account signs in.
+/// The signed-in user's own profile: the display name, the avatar and the
+/// phone number.
 class OwnProfile extends Equatable {
   const OwnProfile({
     required this.displayName,
     this.avatarUrl,
     this.phoneNumber,
-    this.linkedProvider,
   });
 
   final String displayName;
@@ -17,17 +15,9 @@ class OwnProfile extends Equatable {
   /// device; null when there is none.
   final String? avatarUrl;
 
-  /// The phone number the account signs in with; null when it has none.
+  /// The phone number of the account; null when it has none.
   final String? phoneNumber;
 
-  /// The provider the account is linked to; null when none is.
-  final LinkedProvider? linkedProvider;
-
   @override
-  List<Object?> get props => [
-    displayName,
-    avatarUrl,
-    phoneNumber,
-    linkedProvider,
-  ];
+  List<Object?> get props => [displayName, avatarUrl, phoneNumber];
 }

@@ -35,10 +35,8 @@ abstract class AppSessionModule {
     WatchSessionPhaseUseCase sessionPhase,
     SavePendingIntentUseCase savePendingIntent,
   ) => ClientAppRouter(
-    browserSignIn: sl.isRegistered<KeycloakConfig>(),
     routeGuard: ClientAppRouteGuard(
       isSignedIn: () => currentUser.current.user != null,
-      isPhoneVerified: () => currentUser.current.user?.isVerified ?? false,
       accountStatus: () => currentUser.current.user?.status,
       sessionEnded: () => sessionPhase.current.sessionEnded,
       saveIntent: (intent) async {

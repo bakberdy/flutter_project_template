@@ -104,42 +104,6 @@ abstract class DesignSystemLocalizations {
     Locale('ru'),
   ];
 
-  /// Title of Shared/Button/Apple, purpose sign in. Wording fixed by Apple HIG.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in with Apple'**
-  String get appleButtonSignIn;
-
-  /// Title of Shared/Button/Apple, purpose sign up. Wording fixed by Apple HIG.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign up with Apple'**
-  String get appleButtonSignUp;
-
-  /// Title of Shared/Button/Apple, purpose continue. Wording fixed by Apple HIG.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue with Apple'**
-  String get appleButtonContinue;
-
-  /// Title of Shared/Button/Google, purpose sign in. Wording fixed by Google branding guidelines.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in with Google'**
-  String get googleButtonSignIn;
-
-  /// Title of Shared/Button/Google, purpose sign up. Wording fixed by Google branding guidelines.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign up with Google'**
-  String get googleButtonSignUp;
-
-  /// Title of Shared/Button/Google, purpose continue. Wording fixed by Google branding guidelines.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue with Google'**
-  String get googleButtonContinue;
-
   /// Accessibility value of an action while its operation is running.
   ///
   /// In en, this message translates to:

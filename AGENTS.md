@@ -56,7 +56,7 @@ main checkout.
 | Create a feature module | [`docs/architecture/feature-module-structure.md`](docs/architecture/feature-module-structure.md), then run `create_feature_module.dart`; never hand-scaffold a module the generator supports |
 | Workspace layout, package ownership, module placement, structural changes | [`docs/architecture/workspace_structure.md`](docs/architecture/workspace_structure.md) and `architecture.yaml` |
 | Failures, exceptions, backend errors, field validation, failure-to-UI mapping | [`docs/agent-guidelines/failure-handling.md`](docs/agent-guidelines/failure-handling.md) (domain rules) |
-| Logout, account deletion, opening sign-in or registration, navigation caused by user or session state | [`docs/agent-guidelines/session-navigation.md`](docs/agent-guidelines/session-navigation.md) (domain rules) |
+| Logout, account deletion, opening sign-in, navigation caused by user or session state | [`docs/agent-guidelines/session-navigation.md`](docs/agent-guidelines/session-navigation.md) (domain rules) |
 | Releases and store delivery | [`.github/docs/releases.md`](.github/docs/releases.md) (domain rules) |
 | Analyzer lints | [`packages/project_lints/README.md`](packages/project_lints/README.md) (domain rules) |
 | Widget and screen tests with the fake client environment | [`packages/client_test_support/README.md`](packages/client_test_support/README.md) (domain rules) |
@@ -139,28 +139,27 @@ A feature module covers one business area and can do many jobs. A feature
 inside it (`lib/src/features/<feature>/`) does exactly one job. Every rule of
 this section applies to the features of `shared` too.
 
-- One job can be said in one sentence without "and": "sign in with a provider"
-  is one feature, "sign in with a provider and edit the profile" is two.
+- One job can be said in one sentence without "and": "take a photo" is one
+  feature, "take a photo and edit the profile" is two.
 - Variants of one job are a parameter of its feature, not separate features:
-  `sign_in_with_provider` takes a `SignInProvider` enum (`apple`, `google`,
-  ...). `sign_in_with_password` and `sign_in_with_otp` are separate features.
+  `pick_photo` takes a `PhotoSource` enum (`camera`, `gallery`).
 - A screen that combines several jobs is its own feature that depends on the
-  features it combines (`sign_in` combines the three above). There is no
-  composition folder beside `common` and `features`.
+  features it combines (`notifications_tab` combines `notification_center` and
+  `push_permission`). There is no composition folder beside `common` and
+  `features`.
 - Every feature is listed under its module in `architecture.yaml` with the
   features it may import. A feature that is not listed imports no other
   feature, and the dependencies form a tree without loops:
 
   ```yaml
-  client_auth:
-    path: modules/client_auth
+  client_notifications:
+    path: modules/client_notifications
     allow:
       groups: [core, ui, shared, brand]
     features:
-      sign_in_with_provider: []
-      sign_in_with_password: []
-      sign_in_with_otp: []
-      sign_in: [sign_in_with_provider, sign_in_with_password, sign_in_with_otp]
+      notification_center: []
+      push_permission: []
+      notifications_tab: [notification_center, push_permission]
   ```
 
 - A feature that others depend on has one public file per layer, never one for
@@ -365,9 +364,9 @@ this section applies to the features of `shared` too.
 
 - A remote data source is a Dart interface in `data/datasources/` that speaks
   in the models of its module. No module ships an implementation: the app
-  registers its own. Signing in with Keycloak is the exception: `shared` and
-  `client_auth` ship its implementations, registered only in a build with
-  `OIDC_ISSUER` ([`docs/keycloak.md`](docs/keycloak.md)).
+  registers its own. Signing in is the exception: it goes through Keycloak
+  only, and `shared` and `client_auth` ship its implementations
+  ([`docs/keycloak.md`](docs/keycloak.md)).
 - A module lists its interfaces in `common/config/di/<module>_data_sources.dart`
   (ignored by its `@InjectableInit`); the app gathers the lists in
   `appRemoteDataSources` and refuses to start while one is not registered
@@ -405,8 +404,8 @@ and tablets) in portrait and landscape.
 
 - On Android, `gms`/`nogms` is a second build setting next to the environment
   (development, production). The `nogms` build contains no Google services
-  code and no store SDK: it offers only what needs no Google services (no
-  Google sign-in, no push until a store gateway is added).
+  code and no store SDK: it offers only what needs no Google services (no push
+  until a store gateway is added).
 - Every build passes `--dart-define=SERVICES=gms` or `no-gms` (iOS: always
   `gms`), read by `Env.services`; the Android flavor names the same value.
   Code that needs Google services is registered with `@gmsServices`, its

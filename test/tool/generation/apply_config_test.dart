@@ -139,8 +139,7 @@ void main() {
       'PRODUCT_BUNDLE_IDENTIFIER = com.zeta.app\n'
       'ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-production\n'
       'LAUNCH_SCREEN_STORYBOARD = LaunchScreenProduction\n'
-      'CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements\n'
-      'GOOGLE_REVERSED_CLIENT_ID = com.zeta.google.unconfigured\n',
+      'CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements\n',
     );
     // The development file keeps its own name.
     expect(
@@ -287,76 +286,6 @@ void main() {
 
     expect(result.exitCode, 1);
     expect(result.stderr, contains('config/brand/missing.png'));
-  });
-
-  group('the reversed Google client id (D38)', () {
-    const envDirectory = 'config/env/client';
-
-    test('is derived from GOOGLE_IOS_CLIENT_ID of the flavor', () async {
-      write(
-        '$envDirectory/config.production.json',
-        jsonEncode({
-          'GOOGLE_IOS_CLIENT_ID': '123456-abcdef.apps.googleusercontent.com',
-        }),
-      );
-
-      final result = await run();
-
-      expect(result.exitCode, 0, reason: result.stderr);
-      expect(
-        read('config/brand/client/production/app_identity.xcconfig'),
-        contains(
-          'GOOGLE_REVERSED_CLIENT_ID = '
-          'com.googleusercontent.apps.123456-abcdef\n',
-        ),
-      );
-      // The other flavor has no env file and keeps the placeholder.
-      expect(
-        read('config/brand/client/development/app_identity.xcconfig'),
-        contains(
-          'GOOGLE_REVERSED_CLIENT_ID = '
-          '${brand('development', 'BRAND_ORGANIZATION')}.google.unconfigured\n',
-        ),
-      );
-      expect((await run(['--check'])).exitCode, 0);
-    });
-
-    test(
-      'a missing env file gives the placeholder under the organization',
-      () async {
-        expect(
-          File('${root.path}/$envDirectory/config.production.json')
-              .existsSync(),
-          isFalse,
-        );
-
-        final result = await run(['--check']);
-
-        expect(result.exitCode, 0, reason: result.stderr);
-      },
-    );
-
-    test('the example file (empty id) gives the placeholder', () async {
-      File('${root.path}/$envDirectory/config.example.json').copySync(
-        '${root.path}/$envDirectory/config.production.json',
-      );
-
-      final result = await run(['--check']);
-
-      expect(result.exitCode, 0, reason: result.stderr);
-    });
-
-    test('an id of another shape fails with a clear message', () async {
-      write(
-        '$envDirectory/config.production.json',
-        jsonEncode({'GOOGLE_IOS_CLIENT_ID': 'not-a-client-id'}),
-      );
-
-      final result = await run();
-
-      expect(result.exitCode, 1);
-      expect(result.stderr, contains('GOOGLE_IOS_CLIENT_ID'));
-    });
   });
 
   test(

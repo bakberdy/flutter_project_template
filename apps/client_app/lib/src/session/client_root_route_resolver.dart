@@ -5,8 +5,8 @@ import 'package:core/core.dart';
 import 'package:shared/shared.dart';
 
 /// The declarative root stack for [state]. It depends on the user state
-/// alone and never holds the sign-in flow or the registration: those are
-/// routes of the root router above it (`ClientAuthPaths.signIn`, `signUp`).
+/// alone and never holds the sign-in flow: that is a route of the root router
+/// above it (`ClientAuthPaths.signIn`).
 ///
 /// A guest (a confirmed empty session) lands on the main shell. A failed
 /// session without a user keeps the splash, and so does a loading one, unless

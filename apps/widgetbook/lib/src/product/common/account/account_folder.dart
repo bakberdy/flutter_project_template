@@ -18,7 +18,6 @@ abstract final class AccountFolder {
     'AuthHero',
     'LogoutOptions',
     'NotificationItem',
-    'OtpLimitDialog',
   ];
 
   static const String thisDeviceLabel = 'This device only';
@@ -61,25 +60,15 @@ abstract final class AccountFolder {
     'Read': true,
   };
 
-  static const String otpTitle = 'Too many attempts';
   static const String otpMessage =
       'You entered the wrong code too many times. Try again later.';
-  static const String otpWaitingTimer = 'Try again in 59:12';
   static const String otpReadyTimer = 'You can try again now';
-  static const String otpRetryLabel = 'Try again';
   static const String otpBackLabel = 'Back to the phone number';
-
-  /// Whether the wait is over, by use case name.
-  static const Map<String, bool> otpVariants = {
-    'Waiting': false,
-    'Ready': true,
-  };
 
   static List<WidgetbookComponent> components() => [
     _authHero(),
     _logoutOptions(),
     _notificationItem(),
-    _otpLimitDialog(),
   ];
 
   static WidgetbookFolder folder() =>
@@ -155,29 +144,6 @@ abstract final class AccountFolder {
               ),
             );
           },
-        ),
-    ],
-  );
-
-  static WidgetbookComponent _otpLimitDialog() => WidgetbookComponent(
-    name: 'OtpLimitDialog',
-    useCases: [
-      for (final MapEntry(key: variant, value: ready) in otpVariants.entries)
-        WidgetbookUseCase(
-          name: variant,
-          builder: (context) => ActionStage(
-            width: ActionKnobs.width(context),
-            child: OtpLimitDialog(
-              title: otpTitle,
-              message: otpMessage,
-              timer: ready ? otpReadyTimer : otpWaitingTimer,
-              retryButton: ButtonStatus.fromEnabled(enabled: ready),
-              retryLabel: otpRetryLabel,
-              onRetry: () {},
-              backLabel: otpBackLabel,
-              onBack: () {},
-            ),
-          ),
         ),
     ],
   );

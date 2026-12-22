@@ -59,12 +59,6 @@ abstract final class DsSize {
   /// `Shared/FAB` container height, and width of the Regular type.
   static const double fab = 56;
 
-  /// `Shared/Button/Apple`, `Shared/Button/Google` minimum width.
-  static const double brandButtonMinWidth = 140;
-
-  /// `Shared/Button/Google` logo.
-  static const double googleLogo = 20;
-
   /// Small glyph, `Shared/Link` external icon.
   static const double iconSmall = 16;
 
@@ -397,7 +391,6 @@ abstract final class DsSize {
 
   /// Fallback width of product overlay contents laid in a 440 sheet with a
   /// 24 padding.
-  static const double productSheetWidth = 392;
 
   /// Welcome art frame of a sign-in screen.
   static const Size authHero = Size(392, 340);

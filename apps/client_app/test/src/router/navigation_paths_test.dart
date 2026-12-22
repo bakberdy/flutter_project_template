@@ -1,12 +1,10 @@
 import 'package:client_app/src/router/client_app_route_guard.dart';
 import 'package:client_app/src/router/client_app_router.dart';
-import 'package:client_auth/client_auth.dart';
 import 'package:client_home/client_home.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_preferences/client_preferences.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared/shared.dart';
 
 void main() {
   late ClientAppRouter router;
@@ -15,7 +13,6 @@ void main() {
     router = ClientAppRouter(
       routeGuard: ClientAppRouteGuard(
         isSignedIn: () => true,
-        isPhoneVerified: () => false,
         saveIntent: (_) async {},
       ),
     );
@@ -32,12 +29,6 @@ void main() {
     '/documents': LegalDocumentsRoute.name,
     '/documents/privacy': LegalDocumentRoute.name,
   };
-
-  test('the phone verification sits on the root router', () {
-    final matches = router.matcher.match(ClientAuthPaths.phoneVerification);
-
-    expect(matches?.first.name, PhoneVerificationWrapperRoute.name);
-  });
 
   for (final MapEntry(key: path, value: routeName) in cases.entries) {
     test('$path resolves to $routeName', () {

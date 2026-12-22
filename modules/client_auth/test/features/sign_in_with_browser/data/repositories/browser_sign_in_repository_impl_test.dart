@@ -26,7 +26,6 @@ void main() {
       browser,
       talker,
       storage,
-      FakeDeviceInfoService(),
     );
   });
 

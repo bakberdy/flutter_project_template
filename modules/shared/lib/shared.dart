@@ -2,7 +2,6 @@ library;
 
 export 'gen/l10n/shared_localizations.dart';
 export 'src/common/config/constants/keycloak_config.dart';
-export 'src/common/config/di/keycloak_environment.dart';
 export 'src/common/config/di/shared_data_sources.dart';
 export 'src/common/config/di/shared_di.dart';
 export 'src/common/config/di/shared_di.module.dart';
@@ -49,7 +48,6 @@ export 'src/features/app_info/domain/usecases/get_app_info_use_case.dart';
 export 'src/features/auth/presentation/navigation/delete_account_reason.dart';
 export 'src/features/auth/presentation/widgets/common/auth_hero.dart';
 export 'src/features/auth/presentation/widgets/common/logout_options.dart';
-export 'src/features/auth/presentation/widgets/common/otp_limit_dialog.dart';
 export 'src/features/current_user/data/datasources/user_remote_data_source.dart';
 export 'src/features/current_user/data/models/account_model/account_model.dart';
 export 'src/features/current_user/domain/entities/current_user_state.dart';

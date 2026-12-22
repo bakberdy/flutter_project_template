@@ -162,8 +162,6 @@
     }
   },
   "profileSettings": "Настройки",
-  "accountSignedInWithApple": "Вход через Apple",
-  "accountSignedInWithGoogle": "Вход через Google",
   "accountEditProfile": "Изменить профиль",
   "accountSignOut": "Выйти",
   "accountSignOutDialogTitle": "Выйти из аккаунта?",

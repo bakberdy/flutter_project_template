@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:client_profile/src/common/domain/linked_provider.dart';
 import 'package:client_profile/src/features/own_profile/data/datasources/own_profile_remote_data_source.dart';
 import 'package:client_profile/src/features/own_profile/data/models/own_profile_model/own_profile_model.dart';
 import 'package:client_profile/src/features/own_profile/data/repositories/own_profile_repository_impl.dart';
@@ -28,20 +27,18 @@ void main() {
 
       expect(profile.props, _record.props);
       expect(profile.avatarUrl, isNull);
-      expect(profile.linkedProvider, isNull);
     });
 
-    test('writes the avatar and the linked sign-in method it reads', () {
+    test('writes back the avatar it reads', () {
       const json = {
         'display_name': 'Aida Nur',
         'avatar_url': 'https://cdn.example.test/a.jpg',
         'phone_number': null,
-        'linked_provider': 'apple',
       };
 
       final profile = OwnProfileModel.fromJson(json);
 
-      expect(profile.linkedProvider, LinkedProvider.apple);
+      expect(profile.avatarUrl, 'https://cdn.example.test/a.jpg');
       expect(profile.toJson(), json);
     });
   });

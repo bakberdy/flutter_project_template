@@ -12,24 +12,6 @@ class DesignSystemLocalizationsKk extends DesignSystemLocalizations {
   DesignSystemLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
-  String get appleButtonSignIn => 'Apple арқылы кіру';
-
-  @override
-  String get appleButtonSignUp => 'Apple арқылы тіркелу';
-
-  @override
-  String get appleButtonContinue => 'Apple арқылы жалғастыру';
-
-  @override
-  String get googleButtonSignIn => 'Google арқылы кіру';
-
-  @override
-  String get googleButtonSignUp => 'Google арқылы тіркелу';
-
-  @override
-  String get googleButtonContinue => 'Google арқылы жалғастыру';
-
-  @override
   String get actionLoading => 'Жүктелуде';
 
   @override

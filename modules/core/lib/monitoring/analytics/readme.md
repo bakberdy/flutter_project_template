@@ -173,7 +173,7 @@ AutoRouter(
 | `previousScreenName` | `previous_screen_name` | `String` |
 | `viewDuration` | `view_duration_ms` | `int` |
 | `userId` | `user_id` | `String` |
-| `authMethod` | `auth_method` | `String` (email / google / apple) |
+| `authMethod` | `auth_method` | `String` |
 | `buttonName` | `button_name` | `String` |
 | `searchQuery` | `search_query` | `String` |
 | `resultCount` | `result_count` | `int` |

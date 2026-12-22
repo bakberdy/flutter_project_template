@@ -63,7 +63,7 @@ final class AnalyticsPropertyKeys {
 
   // ── User ─────────────────────────────────────────────────
   static const String userId = 'user_id';
-  static const String authMethod = 'auth_method'; // email, google, apple
+  static const String authMethod = 'auth_method';
 
   // ── Session ───────────────────────────────────────────────
   static const String sessionId = 'session_id';

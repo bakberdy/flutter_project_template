@@ -13,7 +13,6 @@ part 'browser_sign_in_state.dart';
 
 /// The browser sign-in screen: "Sign in" and "Create account". While one runs,
 /// or once it succeeded, neither can be pressed.
-@keycloakSignIn
 @injectable
 class BrowserSignInBloc extends Bloc<BrowserSignInEvent, BrowserSignInState> {
   BrowserSignInBloc(this._signIn) : super(const BrowserSignInState()) {

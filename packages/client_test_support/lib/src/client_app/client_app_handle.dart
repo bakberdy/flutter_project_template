@@ -122,7 +122,6 @@ Future<ClientAppHandle> pumpClientApp(
   Size size = clientAppPhoneSize,
   double textScale = 1.0,
   String? initialLink,
-  bool keycloak = false,
   Future<void> Function(ClientFakeEnvironment env)? seed,
 }) async {
   tester.view
@@ -144,10 +143,7 @@ Future<ClientAppHandle> pumpClientApp(
 
   mockCameraPlugin(tester);
   mockPathProviderPlugin(tester);
-  final env = await ClientFakeEnvironment.create(
-    viewer: viewer,
-    keycloak: keycloak,
-  );
+  final env = await ClientFakeEnvironment.create(viewer: viewer);
   addTearDown(env.dispose);
   await registerApp(sl);
   if (seed != null) await seed(env);

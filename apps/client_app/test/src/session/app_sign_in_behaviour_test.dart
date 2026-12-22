@@ -16,7 +16,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
-import '../../support/app_registration.dart';
 import '../../support/register_app_objects.dart';
 import '../../support/route_stack.dart';
 
@@ -27,9 +26,6 @@ const _suspended = ClientViewer.suspended(reason: 'Spam');
 
 Future<ClientAppLocalizations> _l10n() =>
     ClientAppLocalizations.delegate.load(_en);
-
-Future<ClientProfileLocalizations> _profileL10n() =>
-    ClientProfileLocalizations.delegate.load(_en);
 
 Future<SharedLocalizations> _sharedL10n([
   Locale locale = const Locale('en'),
@@ -45,11 +41,6 @@ Future<PendingIntent?> _pending(WidgetTester tester) async {
   );
   return either?.fold((_) => null, (intent) => intent);
 }
-
-Finder _button(String label) => find.byWidgetPredicate(
-  (widget) => widget is DsButton && widget.label == label,
-  description: 'DsButton "$label"',
-);
 
 Future<Finder> _wallSignIn() async =>
     find.text((await _sharedL10n()).registrationWallSignIn);
@@ -69,38 +60,20 @@ Future<void> _back(WidgetTester tester) async {
   await settleApp(tester);
 }
 
+/// The headline of the sign-in screen.
+final Finder _signInScreen = find.text('Sign in or create an account');
+
 void _expectSignInShown(ClientAppHandle app) {
   expectRouteShown(app.router, AuthWrapperRoute.name);
-  expect(find.byType(DsPhoneField), findsOneWidget);
+  expect(_signInScreen, findsOneWidget);
 }
 
 void _expectNoFlow(ClientAppHandle app) {
   expectRouteGone(app.router, AuthWrapperRoute.name);
-  expectRouteGone(app.router, RegistrationRoute.name);
   expect(
-    find.byType(DsPhoneField, skipOffstage: false),
+    find.text('Sign in or create an account', skipOffstage: false),
     findsNothing,
     reason: 'no sign-in screen is left, not even a covered one',
-  );
-}
-
-void _expectRegistrationShown(ClientAppHandle app) {
-  expectRouteShown(app.router, RegistrationRoute.name);
-  expectRouteGone(app.router, AuthWrapperRoute.name);
-}
-
-/// Guest Home with no page, flow or dialog above it.
-Future<void> _expectGuestHome(WidgetTester tester, ClientAppHandle app) async {
-  final l10n = await _l10n();
-  _expectNoFlow(app);
-  expect(app.rootStack, [RootNavigationRoute.name]);
-  expect(app.shows('HomeTabRoute'), isTrue);
-  expect(find.text(_profile.sessionExpiredTitle), findsNothing);
-  await tapMainTab(tester, l10n.mainNavigationProfile);
-  expect(
-    find.text((await _profileL10n()).profileWallTitle),
-    findsOneWidget,
-    reason: 'a guest',
   );
 }
 
@@ -236,156 +209,6 @@ void main() {
     });
   });
 
-  group('the session expired and the number has no account', () {
-    Future<void> expectLeavingEndsOnGuestHome(
-      WidgetTester tester,
-      ClientAppHandle app,
-    ) async {
-      await _expireAndAskToSignIn(tester);
-      _expectSignInShown(app);
-
-      await signInWithoutAccountThroughTheApp(tester);
-      _expectRegistrationShown(app);
-
-      await _back(tester);
-      await _expectGuestHome(tester, app);
-    }
-
-    testWidgets('from a tab: leaving the registration ends on guest Home', (
-      tester,
-    ) async {
-      final l10n = await _l10n();
-      final app = await pumpClientApp(
-        tester,
-        app: const App(),
-        registerApp: registerAppObjects,
-        viewer: const ClientViewer.signedIn(),
-      );
-      await tapMainTab(tester, l10n.mainNavigationNotifications);
-
-      await expectLeavingEndsOnGuestHome(tester, app);
-    });
-
-    testWidgets('above a pushed page: leaving the registration ends on '
-        'guest Home with no page above it', (tester) async {
-      final app = await _openSettingsPage(tester);
-
-      await expectLeavingEndsOnGuestHome(tester, app);
-    });
-  });
-
-  group('a registration completed after an account page asked', () {
-    testWidgets('the flow closes and the Profile tab opens, once', (
-      tester,
-    ) async {
-      final l10n = await _l10n();
-      final app = await pumpClientApp(
-        tester,
-        app: const App(),
-        registerApp: registerAppObjects,
-      );
-      await app.open(ClientNotificationsPaths.settings);
-      _expectSignInShown(app);
-      await signInWithoutAccountThroughTheApp(tester);
-      _expectRegistrationShown(app);
-
-      await fillRegistrationThroughTheApp(tester);
-      await submitRegistrationThroughTheApp(tester);
-
-      expect(
-        sl<SampleRegistrationDataSource>().registrations,
-        hasLength(1),
-      );
-      _expectNoFlow(app);
-      expect(app.shows('ProfileTabRoute'), isTrue);
-      expect(_selected(tester, l10n.mainNavigationProfile), isTrue);
-      expect(await _pending(tester), isNull, reason: 'taken: once');
-    });
-  });
-
-  group('the registration from a tab', () {
-    testWidgets('B4: it replaces the sign-in; Back returns to the same tab', (
-      tester,
-    ) async {
-      final l10n = await _l10n();
-      final app = await _askFromTab(tester, l10n.mainNavigationNotifications);
-
-      await signInWithoutAccountThroughTheApp(tester);
-      _expectRegistrationShown(app);
-      expect(find.byType(DsPhoneField), findsNothing);
-
-      await _back(tester);
-
-      _expectNoFlow(app);
-      expect(app.shows('NotificationsTabRoute'), isTrue);
-      expect(_selected(tester, l10n.mainNavigationNotifications), isTrue);
-    });
-
-    testWidgets('B5: a used registration token returns to the phone step', (
-      tester,
-    ) async {
-      final l10n = await _l10n();
-      final app = await _askFromTab(tester, l10n.mainNavigationNotifications);
-      await signInWithoutAccountThroughTheApp(tester);
-      await fillRegistrationThroughTheApp(tester);
-      sl<SampleAccounts>().revokeTokens();
-
-      await submitRegistrationThroughTheApp(tester);
-
-      expect(sl<SampleRegistrationDataSource>().registrations, isEmpty);
-      expectRouteGone(app.router, RegistrationRoute.name);
-      _expectSignInShown(app);
-    });
-
-    testWidgets('B6: a completed registration lands on Home', (
-      tester,
-    ) async {
-      final l10n = await _l10n();
-      final app = await pumpClientApp(
-        tester,
-        app: const App(),
-        registerApp: registerAppObjects,
-      );
-      await tapMainTab(tester, l10n.mainNavigationNotifications);
-      await app.open(ClientAuthPaths.signInWith());
-      await signInWithoutAccountThroughTheApp(tester);
-      await fillRegistrationThroughTheApp(tester);
-
-      await submitRegistrationThroughTheApp(tester);
-
-      _expectNoFlow(app);
-      expect(app.shows('HomeTabRoute'), isTrue);
-      expect(_selected(tester, l10n.mainNavigationHome), isTrue);
-
-      // Signing out later lands on guest Home without the flow.
-      await signOutThroughTheApp(tester);
-      await _expectGuestHome(tester, app);
-    });
-
-    testWidgets('B6: a pending tab wins over Home', (tester) async {
-      final l10n = await _l10n();
-      final app = await pumpClientApp(
-        tester,
-        app: const App(),
-        registerApp: registerAppObjects,
-      );
-      await tapMainTab(tester, l10n.mainNavigationNotifications);
-      await tapVisible(
-        tester,
-        find.text((await _sharedL10n()).registrationWallRegister),
-      );
-      await signInWithoutAccountThroughTheApp(tester);
-      await fillRegistrationThroughTheApp(tester);
-
-      await submitRegistrationThroughTheApp(tester);
-
-      _expectNoFlow(app);
-      expect(app.shows('NotificationsTabRoute'), isTrue);
-      expect(_selected(tester, l10n.mainNavigationNotifications), isTrue);
-      expect(await _pending(tester), isNull);
-    });
-  });
-
   testWidgets('B7: the selected tab survives the session load after sign-in', (
     tester,
   ) async {
@@ -433,37 +256,6 @@ void main() {
       same(written),
       reason: 'the same page stayed mounted',
     );
-  });
-
-  testWidgets('B13: a sign-in refused for a pending deletion shows its date; '
-      '"Back to the app" returns to guest Home', (
-    tester,
-  ) async {
-    final profile = await _profileL10n();
-    final dueOn = DateTime.utc(2026, 12, 24, 12);
-    final app = await pumpClientApp(
-      tester,
-      app: const App(),
-      registerApp: registerAppObjects,
-    );
-    await app.open(ClientAuthPaths.signInWith());
-
-    await signInThroughTheApp(
-      tester,
-      account: ClientViewer.deletionPending(dueOn: dueOn),
-    );
-
-    _expectNoFlow(app);
-    expect(
-      find.text(profile.userDeletionRequestedDueOn(dueOn)),
-      findsOneWidget,
-    );
-    expect(find.text(profile.userDeletionSignOut), findsNothing);
-
-    await tapClearOfDock(tester, _button(profile.userDeletionBackToApp));
-
-    expect(find.text(profile.userDeletionRequestedDueOn(dueOn)), findsNothing);
-    await _expectGuestHome(tester, app);
   });
 
   group('the session load fails after sign-in', () {
@@ -530,61 +322,6 @@ void main() {
       _expectNoFlow(app);
       expect(app.rootStack, [RootNavigationRoute.name]);
       expect(app.shows('HomeTabRoute'), isTrue);
-      expect(find.byType(DsPhoneField, skipOffstage: false), findsNothing);
-    });
-  });
-
-  group('the sign-in swapped for the registration during a re-sign-in', () {
-    testWidgets('the flow counts as open and the stale user stays under it; '
-        'completing the registration lands on Home', (tester) async {
-      // Not the user the registration creates (`user-1`).
-      final app = await _openSettingsPage(
-        tester,
-        viewer: const ClientViewer.signedIn(userId: 'old-user'),
-      );
-      await _expireAndAskToSignIn(tester);
-
-      await signInWithoutAccountThroughTheApp(tester);
-
-      _expectRegistrationShown(app);
-      expect(app.rootStack, [
-        RootNavigationRoute.name,
-        NotificationSettingsRoute.name,
-        RegistrationRoute.name,
-      ], reason: 'the stale user and its page stay under the registration');
-
-      await fillRegistrationThroughTheApp(tester);
-      await submitRegistrationThroughTheApp(tester);
-
-      _expectNoFlow(app);
-      expect(app.rootStack, [RootNavigationRoute.name]);
-      expect(app.shows('HomeTabRoute'), isTrue);
-    });
-  });
-
-  group('a later step opened by path', () {
-    testWidgets('does nothing while the flow is open', (tester) async {
-      final l10n = await _l10n();
-      final app = await _askFromTab(tester, l10n.mainNavigationNotifications);
-      final before = app.rootStack;
-
-      await app.open('${ClientAuthPaths.signIn}/code');
-
-      expect(app.rootStack, before);
-      _expectSignInShown(app);
-    });
-
-    testWidgets('opens nothing for a guest', (tester) async {
-      final app = await pumpClientApp(
-        tester,
-        app: const App(),
-        registerApp: registerAppObjects,
-      );
-
-      await app.open('${ClientAuthPaths.signUp}/profile');
-
-      _expectNoFlow(app);
-      expect(app.rootStack, [RootNavigationRoute.name]);
     });
   });
 }

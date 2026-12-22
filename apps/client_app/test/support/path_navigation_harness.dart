@@ -82,7 +82,6 @@ class PathNavigationHarness {
     });
     guard = ClientAppRouteGuard(
       isSignedIn: () => signedIn,
-      isPhoneVerified: () => false,
       saveIntent: saveIntent.call,
       accountStatus: () => status,
       sessionEnded: () => sessionEnded,
