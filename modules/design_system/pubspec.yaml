@@ -56,7 +56,6 @@ flutter:
       ios:
         pluginClass: NativePickersPlugin
   assets:
-    - assets/icons/country_flags/
     - assets/icons/ds/
 
   fonts:

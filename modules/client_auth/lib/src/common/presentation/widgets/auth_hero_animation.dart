@@ -3,9 +3,9 @@ import 'package:design_system/design_system.dart' hide Assets;
 import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The welcome art of the sign-in screen, the looping
-/// motion version of `AuthHero`: the badges float, the dotted routes
-/// run to the meeting point, the point pulses and the sparkles twinkle.
+/// The welcome art of the sign-in screen, a looping animation: the badges
+/// float, the dotted routes run to the meeting point, the point pulses and the
+/// sparkles twinkle.
 ///
 /// Painted in the colours of the current theme: the animation names every
 /// fill and stroke after its colour role (`brand`, `tertiaryContainer`,

@@ -5,10 +5,10 @@ import 'package:design_system_widgetbook/src/base/common/selection/selection_val
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// `Base / Common / Navigation`: tabs, the navigation item, steppers and the
-/// step indicator, one use case per variant, with a container-width knob on
-/// every use case. Tabs and navigation items start at their variant and
-/// react to taps. Sample texts are catalogue content, not app text.
+/// `Base / Common / Navigation`: tabs, the navigation item and steppers, one
+/// use case per variant, with a container-width knob on every use case. Tabs
+/// and navigation items start at their variant and react to taps. Sample texts
+/// are catalogue content, not app text.
 abstract final class NavigationFolder {
   static const String name = 'Navigation';
 
@@ -16,7 +16,6 @@ abstract final class NavigationFolder {
     'Tabs',
     'NavigationItem',
     'Stepper',
-    'StepIndicator',
   ];
 
   static const List<String> tabLabels = [
@@ -82,16 +81,12 @@ abstract final class NavigationFolder {
         'Vertical 3': (DsStepperOrientation.vertical, 2, false),
       };
 
-  /// The current step of the step indicator, 0-based.
-  static const Map<String, int> indicatorVariants = {'1': 0, '2': 1, '3': 2};
-
   static WidgetbookFolder folder() => WidgetbookFolder(
     name: name,
     children: [
       _tabs(),
       _navigationItem(),
       _stepper(),
-      _stepIndicator(),
     ],
   );
 
@@ -232,24 +227,6 @@ abstract final class NavigationFolder {
               ),
             );
           },
-        ),
-    ],
-  );
-
-  static WidgetbookComponent _stepIndicator() => WidgetbookComponent(
-    name: 'StepIndicator',
-    useCases: [
-      for (final MapEntry(key: variant, value: current)
-          in indicatorVariants.entries)
-        WidgetbookUseCase(
-          name: variant,
-          builder: (context) => ActionStage(
-            width: ActionKnobs.width(context),
-            child: DsStepIndicator(
-              count: _count(context, current),
-              currentIndex: current,
-            ),
-          ),
         ),
     ],
   );

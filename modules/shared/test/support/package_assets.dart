@@ -69,8 +69,3 @@ void usePackageAssets() {
         .setMockMessageHandler(_assetChannel, null);
   });
 }
-
-/// The file of a bundle key as the generated asset classes give it
-/// (`packages/shared/assets/...`).
-File assetFile(String key) =>
-    packageFile(key.substring('packages/$_package/'.length));

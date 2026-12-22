@@ -225,7 +225,6 @@ void main() {
       'fieldDefaultWidth': DsSize.fieldDefaultWidth,
       'numberFieldTextMinWidth': DsSize.numberFieldTextMinWidth,
       'numberFieldValueMinWidth': DsSize.numberFieldValueMinWidth,
-      'otpCell': DsSize.otpCell,
     }, expectedComponentSizes);
   });
 

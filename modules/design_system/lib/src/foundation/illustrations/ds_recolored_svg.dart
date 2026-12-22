@@ -7,8 +7,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 /// colour of `art.colorsOf(context)` replaces the exported one while the
 /// file is parsed.
 ///
-/// The one recolouring mechanism of the design system; `DsIllustration`,
-/// `DsAuthHeroArt` and `DsCoverArt` are built on it.
+/// The one recolouring mechanism of the design system; `DsIllustration` and
+/// `DsCoverArt` are built on it.
 class DsRecoloredSvg extends StatelessWidget {
   const DsRecoloredSvg(
     this.art, {

@@ -23,11 +23,6 @@ abstract final class InputKnobs {
   static const String numberHelper = 'From 2 to 50';
   static const String areaLabel = 'Description';
   static const String areaPlaceholder = 'Describe the item';
-  static const String otpLabel = 'Verification code';
-  static const String otpHelper = 'Enter the code from the message.';
-  static const String resendLabel = 'Send again';
-  static const String resendCooldown = 'Resend in 00:30';
-  static const String resendError = 'Could not send the code.';
   static const String groupTitle = 'Form details';
   static const String groupDescription = 'Fill in the required fields.';
   static const String groupError = 'Fix the errors before continuing.';

@@ -643,50 +643,6 @@ void main() {
     });
   });
 
-  group('DsStepIndicator', () {
-    testWidgets('text and segments up to the current step', (tester) async {
-      await pumpAction(
-        tester,
-        const DsStepIndicator(count: 3, currentIndex: 1),
-        width: 358,
-        locale: const Locale('ru'),
-        layout: _stretched,
-      );
-      expect(find.text('Шаг 2 из 3'), findsOneWidget);
-      final scheme = _scheme(tester);
-      final colors = [
-        for (final box in tester.widgetList<DecoratedBox>(
-          find.descendant(
-            of: find.byType(DsStepIndicator),
-            matching: find.byType(DecoratedBox),
-          ),
-        ))
-          (box.decoration as BoxDecoration).color,
-      ];
-      expect(colors, [
-        scheme.primary,
-        scheme.primary,
-        scheme.surfaceContainerHigh,
-      ]);
-      expect(
-        tester.getSize(find.byType(DsStepIndicator)),
-        const Size(358, 32),
-      );
-    });
-
-    testWidgets('no overflow at 320 with text scale 2', (tester) async {
-      await pumpAction(
-        tester,
-        const DsStepIndicator(count: 5, currentIndex: 4),
-        width: 320,
-        textScale: 2,
-        locale: const Locale('kk'),
-        layout: _stretched,
-      );
-      expect(tester.takeException(), isNull);
-    });
-  });
-
   group('DsTabs (review)', () {
     const long = [
       DsTab(label: 'Описание раздела'),
@@ -1098,21 +1054,5 @@ void main() {
       expect(find.text('Добавьте фото'), findsNothing);
       expect(find.text('Current step'), findsOneWidget);
     });
-  });
-
-  testWidgets('StepIndicator announces its text as a live region', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await pumpAction(
-      tester,
-      const DsStepIndicator(count: 3, currentIndex: 1),
-      layout: _stretched,
-    );
-    expect(
-      tester.getSemantics(find.text('Step 2 of 3')),
-      isSemantics(label: 'Step 2 of 3', isLiveRegion: true),
-    );
-    handle.dispose();
   });
 }

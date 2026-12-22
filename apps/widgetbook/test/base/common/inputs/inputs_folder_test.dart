@@ -29,16 +29,12 @@ void main() {
   /// The family components with the widget type each use case shows.
   const families = {
     'TextField': DsTextField,
-    'PhoneField': DsPhoneField,
     'PasswordField': DsPasswordField,
     'NumberField': DsNumberField,
     'TextArea': DsTextArea,
-    'OTP/Input': DsOtpInput,
-    'OTP/Resend': DsOtpResend,
     'FormField': DsFormField,
     'FormGroup': DsFormGroup,
     'FormScope': DsFormScope,
-    'CountryList': DsCountryList,
     'SelectField': DsSelectField<String>,
     'Combobox': DsCombobox<String>,
     'MultiSelect': DsMultiSelect<String>,
@@ -71,8 +67,6 @@ void main() {
       'Outlined Medium',
       'Outlined Compact',
     ]);
-    expect(useCases['OTP/Input'], ['Length 4', 'Length 6']);
-    expect(useCases['OTP/Resend'], ['Cooldown', 'Ready', 'Sending', 'Error']);
     for (final family in SelectionFieldUseCases.families) {
       final masked = const {
         'DateField',
@@ -100,16 +94,6 @@ void main() {
         expect(field.appearance, appearance, reason: reason);
         expect(field.size, size, reason: reason);
       },
-    for (final length in [4, 6])
-      'OTP/Input/Length $length': (tester, reason) =>
-          expect(first<DsOtpInput>(tester).length, length, reason: reason),
-    for (final status in DsOtpResendStatus.values)
-      'OTP/Resend/${status.name[0].toUpperCase()}${status.name.substring(1)}':
-          (tester, reason) => expect(
-            first<DsOtpResend>(tester).status,
-            status,
-            reason: reason,
-          ),
     for (final MapEntry(key: name, value: (mode, filled))
         in SelectionFieldUseCases.variants.entries) ...{
       'SelectField/$name': (tester, reason) {

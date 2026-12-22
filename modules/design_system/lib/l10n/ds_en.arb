@@ -24,26 +24,6 @@
   "@numberDecrease": {
     "description": "Accessible name of the NumberField decrement button."
   },
-  "phoneCountryCode": "Country code",
-  "@phoneCountryCode": {
-    "description": "Accessible name of the PhoneField country button."
-  },
-  "countryKazakhstan": "Kazakhstan",
-  "@countryKazakhstan": {
-    "description": "Country name in the country list."
-  },
-  "countryRussia": "Russia",
-  "@countryRussia": {
-    "description": "Country name in the country list."
-  },
-  "countryUnitedStates": "United States",
-  "@countryUnitedStates": {
-    "description": "Country name in the country list."
-  },
-  "countryUnitedKingdom": "United Kingdom",
-  "@countryUnitedKingdom": {
-    "description": "Country name in the country list."
-  },
   "fieldCounter": "{count} / {max}",
   "@fieldCounter": {
     "description": "Character counter of a text field: characters typed / limit.",
@@ -319,18 +299,6 @@
   "stepError": "Needs fixing",
   "@stepError": {
     "description": "Status line under the current step of a Shared/Stepper when it has an error."
-  },
-  "stepIndicatorText": "Step {current} of {count}",
-  "@stepIndicatorText": {
-    "description": "Text of a Shared/StepIndicator.",
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "stepLater": "Upcoming",
   "@stepLater": {

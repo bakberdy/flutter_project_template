@@ -57,14 +57,10 @@ void main() {
     });
   }
 
-  testWidgets('dsAssets exposes the country flags', (tester) async {
+  testWidgets('dsAssets exposes the design system icons', (tester) async {
     final context = await _pump(tester, DsTheme.light());
 
-    expect(
-      context.dsAssets.icons.countryFlags.kazakhstan.path,
-      'assets/icons/country_flags/kazakhstan.png',
-    );
-    expect(context.dsAssets.icons.countryFlags.values, hasLength(4));
+    expect(context.dsAssets.icons.ds.add.path, 'assets/icons/ds/add.svg');
   });
 
   testWidgets('a missing extension throws a StateError naming it', (

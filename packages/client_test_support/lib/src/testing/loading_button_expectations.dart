@@ -14,7 +14,6 @@ bool isLoadingAction(Widget widget) => switch (widget) {
   DsIconButton(:final loading) => loading,
   DsSplitButton(:final loading) => loading,
   DsSettingsRow(:final loading) => loading,
-  DsOtpInput(:final loading) => loading,
   DsAvatar(:final loading) => loading,
   DsSearchBar(:final loading) => loading,
   DsPagination(:final loading) => loading,

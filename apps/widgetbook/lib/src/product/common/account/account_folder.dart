@@ -6,16 +6,14 @@ import 'package:shared/shared.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 /// `Product / Common / Account`: the account and notification components of
-/// `shared` that feature modules use: the welcome art, the sign-out choices,
-/// the code-limit sheet and a notification row. Each use case sits in a stage
-/// with a container-width knob. Sample texts are catalogue content, not app
-/// text.
+/// `shared` that feature modules use: the sign-out choices and a notification
+/// row. Each use case sits in a stage with a container-width knob. Sample texts
+/// are catalogue content, not app text.
 abstract final class AccountFolder {
   static const String name = 'Account';
 
   /// Families in catalogue order.
   static const List<String> families = [
-    'AuthHero',
     'LogoutOptions',
     'NotificationItem',
   ];
@@ -60,32 +58,13 @@ abstract final class AccountFolder {
     'Read': true,
   };
 
-  static const String otpMessage =
-      'You entered the wrong code too many times. Try again later.';
-  static const String otpReadyTimer = 'You can try again now';
-  static const String otpBackLabel = 'Back to the phone number';
-
   static List<WidgetbookComponent> components() => [
-    _authHero(),
     _logoutOptions(),
     _notificationItem(),
   ];
 
   static WidgetbookFolder folder() =>
       WidgetbookFolder(name: name, children: components());
-
-  static WidgetbookComponent _authHero() => WidgetbookComponent(
-    name: 'AuthHero',
-    useCases: [
-      WidgetbookUseCase(
-        name: 'Default',
-        builder: (context) => ActionStage(
-          width: ActionKnobs.width(context),
-          child: const AuthHero(),
-        ),
-      ),
-    ],
-  );
 
   static WidgetbookComponent _logoutOptions() => WidgetbookComponent(
     name: 'LogoutOptions',

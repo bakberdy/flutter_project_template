@@ -140,36 +140,6 @@ abstract class DesignSystemLocalizations {
   /// **'Decrease'**
   String get numberDecrease;
 
-  /// Accessible name of the PhoneField country button.
-  ///
-  /// In en, this message translates to:
-  /// **'Country code'**
-  String get phoneCountryCode;
-
-  /// Country name in the country list.
-  ///
-  /// In en, this message translates to:
-  /// **'Kazakhstan'**
-  String get countryKazakhstan;
-
-  /// Country name in the country list.
-  ///
-  /// In en, this message translates to:
-  /// **'Russia'**
-  String get countryRussia;
-
-  /// Country name in the country list.
-  ///
-  /// In en, this message translates to:
-  /// **'United States'**
-  String get countryUnitedStates;
-
-  /// Country name in the country list.
-  ///
-  /// In en, this message translates to:
-  /// **'United Kingdom'**
-  String get countryUnitedKingdom;
-
   /// Character counter of a text field: characters typed / limit.
   ///
   /// In en, this message translates to:
@@ -439,12 +409,6 @@ abstract class DesignSystemLocalizations {
   /// In en, this message translates to:
   /// **'Needs fixing'**
   String get stepError;
-
-  /// Text of a Shared/StepIndicator.
-  ///
-  /// In en, this message translates to:
-  /// **'Step {current} of {count}'**
-  String stepIndicatorText(int current, int count);
 
   /// Status line under a step of a Shared/Stepper that comes after the next step.
   ///
