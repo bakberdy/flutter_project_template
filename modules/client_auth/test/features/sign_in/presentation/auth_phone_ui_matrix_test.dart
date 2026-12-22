@@ -3,8 +3,8 @@
 // source and the device's provider SDKs are fakes.
 import 'package:client_auth/src/common/domain/entities/identity_provider.dart';
 import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart';
+import 'package:client_auth/src/common/presentation/widgets/auth_hero_animation.dart';
 import 'package:client_auth/src/common/presentation/widgets/auth_otp_limit_sheet.dart';
-import 'package:client_auth/src/features/sign_in/presentation/widgets/auth_hero_animation.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';

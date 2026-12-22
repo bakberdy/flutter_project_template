@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Development builds may call a server on this machine or the local
+         network over plain HTTP (a local Keycloak). Production builds keep
+         the default, which refuses it. -->
+    <application android:usesCleartextTraffic="true"/>
+</manifest>

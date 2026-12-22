@@ -10,7 +10,10 @@ import 'package:shared/shared.dart';
     ...clientAuthRemoteDataSources,
 
     ApiClient,
+    Talker,
     TokenStorage,
+    KeycloakConfig,
+    KeycloakDiscoverySupport,
     DeviceInfoService,
     AccountRestrictionRepository,
     LocalStorage,

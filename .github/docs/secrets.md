@@ -37,7 +37,11 @@ The Firebase keys of push are optional secrets: `<FLAVOR>_FIREBASE_API_KEY`,
 `<FLAVOR>_FIREBASE_PROJECT_ID`, `<FLAVOR>_FIREBASE_MESSAGING_SENDER_ID` and
 `<FLAVOR>_FIREBASE_ANDROID_APP_ID` (Android) or `<FLAVOR>_FIREBASE_IOS_APP_ID`
 (iOS). The workflows pass each one that is set; without them push stays
-unavailable. Store builds pass `SERVICES=gms` themselves: Google Play and the
+unavailable.
+
+`<FLAVOR>_OIDC_ISSUER` and `<FLAVOR>_OIDC_CLIENT_ID` are optional too: set them
+and the build signs people in through that provider
+([`docs/keycloak.md`](../../docs/keycloak.md)). Store builds pass `SERVICES=gms` themselves: Google Play and the
 App Store get the build with Google services.
 
 An env key the workflows do not pass is empty in a store build. To pass

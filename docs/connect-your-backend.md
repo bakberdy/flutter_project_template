@@ -17,6 +17,10 @@ through three interfaces.
 | `SessionRefresher` | Renew the tokens: post the refresh token with the `Dio` you are given and return the new pair (and the account state the answer carries). | The app does not start. |
 | `ApiRequestHeadersProvider` | Add request headers (language, client version, anything your server wants). Register it on `ApiClientFactory` in `configureDependencies`. | `AcceptLanguageHeadersProvider` only |
 
+With Keycloak (`OIDC_ISSUER`) the template answers token renewal and the
+current user itself and asks for fewer data sources: see
+[Sign in with Keycloak](keycloak.md).
+
 Register your implementations as singletons for the interface, in the app (or a
 module of yours): with an `@Singleton(as: ...)` annotation in a package the
 app's `@InjectableInit` includes, or after `sl.init()` as the example does.
@@ -57,7 +61,8 @@ you have your own data sources.
 
 `appRemoteDataSources` in `apps/client_app/lib/di/di.dart` lists every data
 source interface of `core`, `shared` (`sharedRemoteDataSources`: the current
-user) and the modules. For each: write the implementation
+user) and the modules; a build with `OIDC_ISSUER` needs fewer
+([Sign in with Keycloak](keycloak.md#what-the-app-no-longer-shows)). For each: write the implementation
 (the interface documents what to send, return and throw), register it, and add
 a test like the one above. At start `ensureRemoteDataSourcesRegistered` throws
 `MissingRemoteDataSourceError`, naming every interface that has no

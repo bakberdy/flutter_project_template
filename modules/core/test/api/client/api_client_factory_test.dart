@@ -227,6 +227,43 @@ void main() {
     },
   );
 
+  test('a request that carries secrets is not logged', () async {
+    final talker = Talker(settings: TalkerSettings(useConsoleLogs: false));
+    final logged = ApiClientFactory(
+      tokenStorage: tokenStorage,
+      talker: talker,
+      refresher: const PostingSessionRefresher(),
+      errors: const SampleApiErrorInterpreter(),
+    );
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    server.listen((request) async {
+      await request.drain<void>();
+      request.response.headers.contentType = ContentType.json;
+      request.response.write('{"access_token":"fresh-secret"}');
+      await request.response.close();
+    });
+    final client = logged.createPublic(
+      config: ApiConfig(baseUrl: 'http://127.0.0.1:${server.port}'),
+    );
+
+    await client.post<Map<String, dynamic>>(
+      '/token',
+      data: {'refresh_token': 'old-secret'},
+      options: const ApiOptions(
+        extra: {ApiConstants.sensitiveRequestExtra: true},
+      ),
+    );
+    await client.get<Map<String, dynamic>>('/items');
+
+    final log = talker.history
+        .map((entry) => entry.generateTextMessage())
+        .join('\n');
+    expect(log, contains('/items'));
+    expect(log, isNot(contains('/token')));
+    expect(log, isNot(contains('old-secret')));
+  });
+
   test('unregister removes only the identical handler', () async {
     final first = <SessionEndReason>[];
     final second = <SessionEndReason>[];

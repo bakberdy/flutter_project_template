@@ -158,6 +158,11 @@ app for three things through interfaces (see
 `ApiErrorInterpreter` (what an error answer means), `SessionRefresher` (how a
 token is renewed) and request headers (`ApiRequestHeadersProvider`).
 
+**Sign-in with Keycloak is built in.** Set `OIDC_ISSUER` and people sign in
+and register on Keycloak's page in the system browser; the template then
+answers the current user, log-out and token renewal itself
+([`docs/keycloak.md`](docs/keycloak.md)).
+
 At start the app checks that every interface the modules list
 (`appRemoteDataSources` in `apps/client_app/lib/di/di.dart`) is registered, and
 throws `MissingRemoteDataSourceError`, naming the missing ones, when one is

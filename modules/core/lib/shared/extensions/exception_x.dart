@@ -34,6 +34,13 @@ extension ExceptionX on Exception {
           details: const FailureDetails(statusCode: 503),
         );
       }
+      // The session is over, or the server does not accept it.
+      if (statusCode == 401) {
+        return UnauthorizedFailure(
+          source: source,
+          details: const FailureDetails(statusCode: 401),
+        );
+      }
       return RequestFailedFailure(
         source: source,
         details: FailureDetails(statusCode: statusCode),

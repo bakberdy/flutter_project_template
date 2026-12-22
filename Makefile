@@ -17,6 +17,11 @@ FLUTTER ?= fvm flutter
 DEVICE ?=
 DEVICE_FLAG := $(if $(DEVICE),-d $(DEVICE),)
 
+# `make client-dev TARGET=<file>` runs another entry point of the app, such as
+# dev/sample_backend_main.dart (docs/keycloak.md).
+TARGET ?=
+TARGET_FLAG := $(if $(TARGET),-t $(TARGET),)
+
 # Whether an Android build has Google services: `gms` (Google Play: Firebase
 # push, Google sign-in) or `no-gms` (devices without Google services). It
 # picks the SERVICES flavor of the Gradle build and passes the same value as
@@ -80,7 +85,8 @@ help:
 	@echo ""
 	@echo "Client"
 	@echo "  make client-dev       Run client app with development config (DEVICE=<id> picks the device,"
-	@echo "                        PLATFORM=android|ios the platform, SERVICES=gms|no-gms the Android build)"
+	@echo "                        PLATFORM=android|ios the platform, SERVICES=gms|no-gms the Android build,"
+	@echo "                        TARGET=<file> another entry point)"
 	@echo "  make client-prod      Run client app with production config (same options)"
 	@echo "  make client-apk-dev   Build debug APK with development config (SERVICES=gms|no-gms)"
 	@echo "  make client-apk-prod  Build release APK with production config (SERVICES=gms|no-gms)"
@@ -112,7 +118,7 @@ check:
 
 client-dev:
 	$(WARN_IF_CONFIG_STALE)
-	cd $(CLIENT_APP) && $(FLUTTER) run $(DEVICE_FLAG) --flavor development$(RUN_FLAVOR_SUFFIX) $(RUN_SERVICES) --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
+	cd $(CLIENT_APP) && $(FLUTTER) run $(DEVICE_FLAG) $(TARGET_FLAG) --flavor development$(RUN_FLAVOR_SUFFIX) $(RUN_SERVICES) --dart-define-from-file=$(CLIENT_CONFIG_DEVELOPMENT) --dart-define-from-file=$(BRAND_DEVELOPMENT)
 
 client-prod:
 	$(WARN_IF_CONFIG_STALE)

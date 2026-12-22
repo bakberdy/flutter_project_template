@@ -12,6 +12,7 @@ import 'package:client_auth/src/features/registration/presentation/screens/regis
 import 'package:client_auth/src/features/registration/presentation/screens/registration_screen.dart';
 import 'package:client_auth/src/features/sign_in/presentation/screens/auth_phone_screen.dart';
 import 'package:client_auth/src/features/sign_in/presentation/screens/auth_wrapper_screen.dart';
+import 'package:client_auth/src/features/sign_in_with_browser/presentation/screens/browser_sign_in_screen.dart';
 import 'package:client_auth/src/features/sign_in_with_phone/presentation/screens/auth_code_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
@@ -74,6 +75,26 @@ final List<AutoRoute> clientAuthFlowRoutes = [
     transitionsBuilder: TransitionsBuilders.slideBottom,
     reverseDuration: Duration.zero,
     children: registrationRoutes,
+  ),
+];
+
+/// The sign-in through the provider's page in the browser, for an app that
+/// signs people in through Keycloak. It takes the place of
+/// [clientAuthFlowRoutes] and [clientAuthPhoneVerificationRoutes]: people
+/// register on that page, so there is no `ClientAuthPaths.signUp`.
+final List<AutoRoute> clientAuthBrowserFlowRoutes = [
+  CustomRoute<void>(
+    page: AuthWrapperRoute.page,
+    path: ClientAuthPaths.signIn,
+    transitionsBuilder: TransitionsBuilders.slideBottom,
+    reverseDuration: Duration.zero,
+    children: [
+      AutoRoute(
+        page: BrowserSignInRoute.page,
+        path: ClientAuthNavigationPaths.browser,
+        initial: true,
+      ),
+    ],
   ),
 ];
 

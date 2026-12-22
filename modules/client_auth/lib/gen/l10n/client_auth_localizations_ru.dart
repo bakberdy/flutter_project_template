@@ -377,4 +377,25 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
 
   @override
   String get authDocuments => 'Правовые документы';
+
+  @override
+  String get authBrowserHeadline => 'Войдите или создайте аккаунт';
+
+  @override
+  String get authBrowserDescription =>
+      'Страница входа откроется в браузере. После этого вы вернётесь в приложение.';
+
+  @override
+  String get authBrowserSignIn => 'Войти';
+
+  @override
+  String get authBrowserRegister => 'Создать аккаунт';
+
+  @override
+  String get authBrowserNoBrowser =>
+      'На устройстве нет браузера. Установите или включите его и попробуйте ещё раз.';
+
+  @override
+  String get authBrowserRefused =>
+      'Сервис входа отклонил запрос. Попробуйте ещё раз.';
 }

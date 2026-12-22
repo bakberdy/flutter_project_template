@@ -12,7 +12,11 @@ import 'package:injectable/injectable.dart';
 /// registered first (`registerClient<Module>Fakes`) and the modules start
 /// after, around them.
 class FakeAwareGetItHelper extends GetItHelper {
-  FakeAwareGetItHelper(super.getIt);
+  FakeAwareGetItHelper(
+    super.getIt, [
+    super.environment,
+    super.environmentFilter,
+  ]);
 
   bool _taken<T extends Object>(String? instanceName) =>
       getIt.isRegistered<T>(instanceName: instanceName);
