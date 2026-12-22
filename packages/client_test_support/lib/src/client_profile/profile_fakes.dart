@@ -52,8 +52,8 @@ export 'package:client_test_support/src/client_profile/test_sample_calls.dart';
 ///
 /// - [TestSampleCalls]: the switches, joined to `FakeCallControl`;
 /// - [InMemoryAvatarFiles]: the picture, kept in memory;
-/// - [FakePhotoSelectionRepository] and [FakeAppSettingsRepository]: the photo library, the
-///   camera and the system settings, which are plugins.
+/// - [FakePhotoSelectionRepository] and [FakeAppSettingsRepository]: the photo
+///   library, the camera and the system settings, which are plugins.
 ///
 /// Called by `ClientFakeEnvironment.create` BEFORE the modules start, so each
 /// registration replaces the module's own.

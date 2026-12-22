@@ -62,35 +62,26 @@ void main() {
         },
       );
 
-  test('runs flutter test per package with the production brand', () async {
-    final result = await run();
+  test(
+    'runs flutter test inside each package with the production brand',
+    () async {
+      final result = await run();
 
-    expect(result.exitCode, 0, reason: '${result.stderr}');
-    final calls = log.readAsLinesSync();
-    const brand = '--dart-define-from-file=config/brand/brand.production.json';
-    expect(
-      calls,
-      contains(
-        'flutter test apps/client_app $brand @${root.uri.pathSegments[root.uri.pathSegments.length - 2]}',
-      ),
-    );
-    expect(
-      calls
-          .where((c) => c.startsWith('flutter test '))
-          .map((c) => c.split(' ')[2]),
-      [
-        'apps/client_app',
-        'modules/core',
-        'config/brand',
-      ],
-    );
-    expect(
-      calls.where((c) => c.startsWith('flutter test ')),
-      everyElement(contains(brand)),
-    );
-    expect(result.stdout, contains('Running 4 test suites'));
-    expect(result.stdout, contains('All test suites passed.'));
-  });
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      final calls = log.readAsLinesSync();
+      final brand =
+          '--dart-define-from-file=${root.path}/'
+          'config/brand/brand.production.json';
+      // Inside the package, so a test under its build/ folder is never found.
+      expect(calls.where((c) => c.startsWith('flutter test ')), [
+        'flutter test $brand @client_app',
+        'flutter test $brand @core',
+        'flutter test $brand @brand',
+      ]);
+      expect(result.stdout, contains('Running 4 test suites'));
+      expect(result.stdout, contains('All test suites passed.'));
+    },
+  );
 
   test('runs a Dart package with pub get and dart test', () async {
     await run();
@@ -110,7 +101,10 @@ void main() {
     expect(
       log.readAsLinesSync().where((c) => c.startsWith('flutter test ')),
       everyElement(
-        contains('--dart-define-from-file=test/fixtures/brand/brand.ci.json'),
+        contains(
+          '--dart-define-from-file=${root.path}/'
+          'test/fixtures/brand/brand.ci.json',
+        ),
       ),
     );
   });

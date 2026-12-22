@@ -15,25 +15,17 @@ enum SampleAccountStatus { active, suspended, banned, deletionPending, deleted }
 /// the ones the settings list, and deleting it ends the session.
 class SampleIdentity {
   SampleIdentity({
-    required String userId,
-    required String displayName,
-    String? phone,
-    bool phoneVerified = true,
-    SampleAccountStatus status = SampleAccountStatus.active,
-    String? restrictionReason,
-    DateTime? blockedUntil,
-    DateTime? deletionDueOn,
+    required this._userId,
+    required this._displayName,
+    this._phone,
+    this._phoneVerified = true,
+    this._status = SampleAccountStatus.active,
+    this._restrictionReason,
+    this._blockedUntil,
+    this._deletionDueOn,
     DateTime? createdAt,
     Iterable<String> consents = const [],
-  }) : _userId = userId,
-       _displayName = displayName,
-       _phone = phone,
-       _phoneVerified = phoneVerified,
-       _status = status,
-       _restrictionReason = restrictionReason,
-       _blockedUntil = blockedUntil,
-       _deletionDueOn = deletionDueOn,
-       createdAt = createdAt ?? DateTime.now() {
+  }) : createdAt = createdAt ?? DateTime.now() {
     grantedConsents = _ObservedSet(consents, _changed);
   }
 

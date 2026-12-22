@@ -27,7 +27,7 @@ analyzer:
     - android/**
     - .fvm/**
     - .dart_tool/**
-    - build/**
+    - "**/build/**"
     - .idea/**
     - .vscode/**
     - .github/**

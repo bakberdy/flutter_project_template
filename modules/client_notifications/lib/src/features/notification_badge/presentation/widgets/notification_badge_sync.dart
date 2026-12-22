@@ -43,8 +43,8 @@ class _NotificationBadgeSyncState extends State<NotificationBadgeSync>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.userId == widget.userId) return;
     if (widget.userId == null) {
-      // After the frame: the repository also has listeners outside this subtree,
-      // which must not be marked for a rebuild during this one.
+      // After the frame: the repository also has listeners outside this
+      // subtree, which must not be marked for a rebuild during this one.
       WidgetsBinding.instance.addPostFrameCallback((_) => _forget());
     } else {
       _refresh();

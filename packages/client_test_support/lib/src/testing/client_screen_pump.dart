@@ -63,8 +63,8 @@ const List<LocalizationsDelegate<Object?>> clientTestLocalizationsDelegates = [
 /// delegate and what `apps/client_app/lib/app/app.dart` provides above the
 /// router:
 ///
-/// - the `RouteEntryInputBlocker` with its transitions on every navigator: a tap
-///   while a route is entering is absorbed;
+/// - the `RouteEntryInputBlocker` with its transitions on every navigator: a
+///   tap while a route is entering is absorbed;
 /// - the real current user (loaded: the viewer of the `ClientFakeEnvironment`
 ///   as the app sees it), `LocaleBloc`, `ThemeBloc` and a recording
 ///   `NavigationController`;

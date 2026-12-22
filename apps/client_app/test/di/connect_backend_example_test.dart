@@ -39,16 +39,16 @@ void main() {
     requested = [];
     status = 200;
     answer = {};
-    server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    server.listen((request) async {
-      await request.drain<void>();
-      requested.add('${request.method} ${request.uri.path}');
-      request.response
-        ..statusCode = status
-        ..headers.contentType = ContentType.json
-        ..write(jsonEncode(answer));
-      await request.response.close();
-    });
+    server = (await HttpServer.bind(InternetAddress.loopbackIPv4, 0))
+      ..listen((request) async {
+        await request.drain<void>();
+        requested.add('${request.method} ${request.uri.path}');
+        request.response
+          ..statusCode = status
+          ..headers.contentType = ContentType.json
+          ..write(jsonEncode(answer));
+        await request.response.close();
+      });
     final factory = ApiClientFactory(
       tokenStorage: _noTokens(),
       talker: Talker(),

@@ -5,9 +5,10 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
 /// Decides whether the service being unavailable is the announced
-/// maintenance, from the window the shown status carries, and returns the [MaintenanceStatus] to show from the one
-/// shown: blocking only while a known window is active. An outage without
-/// a window is not called maintenance, and a state that already blocks stays.
+/// maintenance, from the window the shown status carries, and returns the
+/// [MaintenanceStatus] to show from the one shown: blocking only while a known
+/// window is active. An outage without a window is not called maintenance, and
+/// a state that already blocks stays.
 @lazySingleton
 class ResolveOutageUseCase
     extends UseCase<MaintenanceStatus, MaintenanceStatus> {

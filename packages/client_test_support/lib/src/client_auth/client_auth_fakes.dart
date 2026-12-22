@@ -54,8 +54,8 @@ export 'package:client_test_support/src/client_auth/sample_viewer_bridge.dart';
 ///
 /// - the device-side seams, since the plugins are not mocked:
 ///   `AppleIdentityProvider`, `GoogleIdentityProvider` (Apple is not offered
-///   until a test sets `available`), `AppStoreRepository` and the `DeviceInfoService`
-///   of the requests' device label.
+///   until a test sets `available`), `AppStoreRepository` and the
+///   `DeviceInfoService` of the requests' device label.
 ///
 /// Called by `ClientFakeEnvironment.create` BEFORE the modules start.
 Future<void> registerClientAuthFakes(GetIt sl) async {
