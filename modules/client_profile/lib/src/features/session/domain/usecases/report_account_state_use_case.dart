@@ -1,8 +1,39 @@
 import 'package:client_profile/src/features/session/domain/entities/session_phase.dart';
 import 'package:client_profile/src/features/session/domain/repositories/session_repository.dart';
 import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
+import 'package:equatable/equatable.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
+
+/// A report of the API layer with what is shown when it arrives.
+class ReportAccountStateParams extends Equatable {
+  const ReportAccountStateParams({
+    required this.report,
+    required this.userShown,
+    required this.userLoading,
+    this.shownRestriction,
+  });
+
+  final AccountStateReport report;
+
+  /// Whether a user is shown.
+  final bool userShown;
+
+  /// Whether a load of the user runs.
+  final bool userLoading;
+
+  /// The restriction of the shown user.
+  final AccountRestriction? shownRestriction;
+
+  @override
+  List<Object?> get props => [
+    report,
+    userShown,
+    userLoading,
+    shownRestriction,
+  ];
+}
 
 /// What the API layer learned about the state of the account.
 ///
@@ -15,21 +46,24 @@ import 'package:shared/shared.dart';
 ///   guest, who then sees the notice. It never opens while a user is signed
 ///   in: the route guard refuses it then.
 @lazySingleton
-class ReportAccountStateUseCase {
+class ReportAccountStateUseCase extends UseCase<int, ReportAccountStateParams> {
   ReportAccountStateUseCase(this._repository, this._restrictions);
 
   final SessionRepository _repository;
   final AccountRestrictionRepository _restrictions;
 
-  /// [userShown] tells that a user is shown, [userLoading] that a load runs
-  /// and [shownRestriction] is the restriction of the shown user. Returns how
-  /// many times the user must load again (0 or 1).
-  int call({
-    required AccountStateReport report,
-    required bool userShown,
-    required bool userLoading,
-    AccountRestriction? shownRestriction,
-  }) {
+  /// Returns how many times the user must load again (0 or 1).
+  @override
+  FutureEither<int> call(ReportAccountStateParams params) async =>
+      Right(_reloads(params));
+
+  int _reloads(ReportAccountStateParams params) {
+    final ReportAccountStateParams(
+      :report,
+      :userShown,
+      :userLoading,
+      :shownRestriction,
+    ) = params;
     switch (report) {
       case AccountRestrictionReport():
         final restriction = AccountRestriction(

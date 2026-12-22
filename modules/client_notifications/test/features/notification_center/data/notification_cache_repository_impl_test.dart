@@ -1,4 +1,4 @@
-import 'package:client_notifications/src/features/notification_center/data/repositories/local_notification_cache.dart';
+import 'package:client_notifications/src/features/notification_center/data/repositories/notification_cache_repository_impl.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -7,11 +7,11 @@ class _MockStorage extends Mock implements LocalStorage {}
 
 void main() {
   late _MockStorage storage;
-  late LocalNotificationCache cache;
+  late NotificationCacheRepositoryImpl cache;
 
   setUp(() {
     storage = _MockStorage();
-    cache = LocalNotificationCache(storage);
+    cache = NotificationCacheRepositoryImpl(storage);
   });
 
   test('an unreadable value reads as no list', () async {

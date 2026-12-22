@@ -1,4 +1,4 @@
-import 'package:client_notifications/src/common/data/datasources/firebase_push_setup.dart';
+import 'package:client_notifications/src/common/data/datasources/firebase_push_setup_data_source.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
@@ -10,7 +10,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 /// service. Handle data-only messages here.
 @pragma('vm:entry-point')
 Future<void> firebaseBackgroundMessageHandler(RemoteMessage message) async {
-  final options = FirebasePushSetup.optionsFromEnv();
+  final options = FirebasePushSetupDataSourceImpl.optionsFromEnv();
   if (options == null || Firebase.apps.isNotEmpty) return;
   await Firebase.initializeApp(options: options);
 }

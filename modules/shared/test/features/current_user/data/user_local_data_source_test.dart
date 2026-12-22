@@ -8,11 +8,11 @@ import 'package:shared/src/features/current_user/data/datasources/user_local_dat
 
 void main() {
   late _MockSecureStorage storage;
-  late UserLocalDataSource source;
+  late UserLocalDataSourceImpl source;
 
   setUp(() {
     storage = _MockSecureStorage();
-    source = UserLocalDataSource(storage);
+    source = UserLocalDataSourceImpl(storage);
     when(
       () => storage.write(
         key: any(named: 'key'),
@@ -33,7 +33,7 @@ void main() {
       saved = invocation.namedArguments[#value] as String;
     });
     await source.write(_account);
-    when(() => storage.read(key: UserLocalDataSource.key))
+    when(() => storage.read(key: UserLocalDataSourceImpl.key))
         .thenAnswer((_) async => saved);
 
     expect(await source.read(), _account);
@@ -41,18 +41,18 @@ void main() {
   });
 
   test('nothing saved reads as null', () async {
-    when(() => storage.read(key: UserLocalDataSource.key))
+    when(() => storage.read(key: UserLocalDataSourceImpl.key))
         .thenAnswer((_) async => null);
 
     expect(await source.read(), isNull);
   });
 
   test('an unreadable value reads as null and is removed', () async {
-    when(() => storage.read(key: UserLocalDataSource.key))
+    when(() => storage.read(key: UserLocalDataSourceImpl.key))
         .thenAnswer((_) async => 'not json');
 
     expect(await source.read(), isNull);
-    verify(() => storage.delete(key: UserLocalDataSource.key)).called(1);
+    verify(() => storage.delete(key: UserLocalDataSourceImpl.key)).called(1);
   });
 }
 

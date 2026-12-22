@@ -210,7 +210,7 @@ Renames and moves only; no behaviour changes.
 | `shared` `auth/domain/contracts/registration_token_holder.dart`; `client_auth` `common/data/storage/in_memory_registration_token_holder.dart` | Wholly in `client_auth`: `common/domain/{entities,repositories}/`, `common/data/repositories/` (confirm that only `client_auth` uses it) |
 | `client_preferences` `app_language/domain/contracts/app_language_holder.dart`, `data/storage/in_memory_app_language_holder.dart` | `app_language/domain/repositories/`, `data/repositories/` |
 | `client_auth` `app_update/domain/repositories/app_update_dismissal_store.dart`, `data/storage/local_app_update_dismissal_store.dart`, `maintenance/data/storage/local_maintenance_dismissal_store.dart` | `*_dismissal_repository.dart`, implementations in `data/repositories/` |
-| `client_notifications` `push_permission/domain/repositories/push_prompt_store.dart`, `data/repositories/local_push_prompt_store.dart` | `push_prompt_repository.dart`, `local_push_prompt_repository.dart` |
+| `client_notifications` `push_permission/domain/repositories/push_prompt_store.dart`, `data/repositories/local_push_prompt_store.dart` | `push_prompt_repository.dart`, `push_prompt_repository_impl.dart` |
 | `client_profile` `common/domain/data_export_id_store.dart`, `common/data/services/local_data_export_id_store.dart` | `common/domain/repositories/data_export_id_repository.dart`, `common/data/repositories/` |
 | `client_notifications` `common/domain/gateways/push_gateway.dart`, `common/data/gateways/{firebase_push_gateway,unavailable_push_gateway}.dart` | `common/domain/repositories/push_repository.dart`, `common/data/repositories/` |
 | `client_notifications` `common/data/gateways/{firebase_push_setup,firebase_background_message_handler}.dart` | `common/data/datasources/` |
@@ -264,8 +264,8 @@ from names.
   `void` on the interface so the container can still dispose it.
 - **Stores and gateways:** `*DismissalRepository` (app update, maintenance),
   `PushPromptRepository`, `DataExportIdRepository`, `PushRepository`
-  (`FirebasePushRepository`, `UnavailablePushRepository`), all implemented in
-  `data/repositories/`. `FirebasePushSetup` and the background message handler
+  (`FirebasePushRepositoryImpl`, `UnavailablePushRepositoryImpl`), all implemented in
+  `data/repositories/`. `FirebasePushSetupDataSource` and the background message handler
   are in `common/data/datasources/`.
 - **Platform wrappers became a repository over a data source:**
   `AppStoreRepository` over `StoreLauncherDataSource` (`client_auth`),
@@ -325,7 +325,7 @@ Today the feature is split: use cases, the local store and
   failure, `PendingIntentRepository` (from `pending_intent_store.dart`) and the
   three use cases. The guest walls of `guest_access` and the new feature both
   need them, so `common` is their place (S5). The implementation goes to
-  `common/data/repositories/local_pending_intent_repository.dart`.
+  `common/data/repositories/pending_intent_repository_impl.dart`.
 - **Presentation to `shared/features/pending_intent/`:** a
   `PendingIntentBloc`, created by its one widget (S13), and the `PendingIntentListener` widget, which shows the
   "Continue with …?" prompt. They replace `PendingIntentCoordinator`. Until
@@ -740,7 +740,7 @@ cases of the table, and each finding was settled by the rule above:
   `SettingsDataSource` directly and `InterfaceLanguageRepository` is gone.
   `DataExportIdRepository` became `DataExportIdLocalDataSource`
   (`common/data/datasources`, plain methods that throw);
-  `DataExportRepositoryImpl` and `DeviceLocalAccountDataRepository` use it, and
+  `DataExportRepositoryImpl` and `LocalAccountDataRepositoryImpl` use it, and
   `SubmitAccountDeletionUseCase` clears the held restriction itself.
   `AuthSessionSupport` moved from `data/repositories` to `data/support`: it
   is a helper, not a repository.

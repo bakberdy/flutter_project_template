@@ -8,13 +8,21 @@ import 'package:injectable/injectable.dart';
 
 /// The device photo library, the camera and the system crop editor: a circle
 /// crop. The editor writes a JPEG.
-@Singleton()
-class PhotoPickerDataSource {
-  const PhotoPickerDataSource();
-
+abstract interface class PhotoPickerDataSource {
   /// The cropped photo; null when the user cancelled at the picker or the
   /// editor. Throws a `PlatformException` when the platform fails or denies
   /// access.
+  Future<AppPickedFile?> select({
+    required PhotoSource source,
+    required String editorTitle,
+  });
+}
+
+@Singleton(as: PhotoPickerDataSource)
+class PhotoPickerDataSourceImpl implements PhotoPickerDataSource {
+  const PhotoPickerDataSourceImpl();
+
+  @override
   Future<AppPickedFile?> select({
     required PhotoSource source,
     required String editorTitle,

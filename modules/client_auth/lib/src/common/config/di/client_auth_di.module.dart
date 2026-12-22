@@ -16,12 +16,12 @@ import 'package:client_auth/src/common/data/datasources/phone_verification_remot
     as _i824;
 import 'package:client_auth/src/common/data/repositories/auth_repository_impl.dart'
     as _i657;
-import 'package:client_auth/src/common/data/repositories/in_memory_registration_token_repository.dart'
-    as _i61;
 import 'package:client_auth/src/common/data/repositories/legal_document_text_repository_impl.dart'
     as _i928;
 import 'package:client_auth/src/common/data/repositories/phone_verification_repository_impl.dart'
     as _i12;
+import 'package:client_auth/src/common/data/repositories/registration_token_repository_impl.dart'
+    as _i817;
 import 'package:client_auth/src/common/domain/entities/phone_number.dart'
     as _i1040;
 import 'package:client_auth/src/common/domain/entities/phone_verification_outcome.dart'
@@ -54,8 +54,8 @@ import 'package:client_auth/src/features/app_update/data/repositories/app_config
     as _i755;
 import 'package:client_auth/src/features/app_update/data/repositories/app_store_repository_impl.dart'
     as _i656;
-import 'package:client_auth/src/features/app_update/data/repositories/local_app_update_dismissal_repository.dart'
-    as _i638;
+import 'package:client_auth/src/features/app_update/data/repositories/app_update_dismissal_repository_impl.dart'
+    as _i355;
 import 'package:client_auth/src/features/app_update/domain/repositories/app_config_repository.dart'
     as _i75;
 import 'package:client_auth/src/features/app_update/domain/repositories/app_store_repository.dart'
@@ -70,8 +70,8 @@ import 'package:client_auth/src/features/app_update/domain/usecases/open_store_u
     as _i664;
 import 'package:client_auth/src/features/app_update/presentation/blocs/app_update/app_update_bloc.dart'
     as _i986;
-import 'package:client_auth/src/features/maintenance/data/repositories/local_maintenance_dismissal_repository.dart'
-    as _i245;
+import 'package:client_auth/src/features/maintenance/data/repositories/maintenance_dismissal_repository_impl.dart'
+    as _i693;
 import 'package:client_auth/src/features/maintenance/data/repositories/maintenance_repository_impl.dart'
     as _i619;
 import 'package:client_auth/src/features/maintenance/domain/repositories/maintenance_repository.dart'
@@ -155,9 +155,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     final identityProviderModule = _$IdentityProviderModule();
     gh.factory<_i794.GoogleClientIds>(() => _i794.GoogleClientIds.fromEnv());
-    gh.singleton<_i199.StoreLauncherDataSource>(
-      () => const _i199.StoreLauncherDataSource(),
-    );
     gh.singleton<_i959.AppleIdentityProvider>(
       () => identityProviderModule.appleIdentityProvider(),
     );
@@ -169,6 +166,9 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     );
     gh.lazySingleton<_i103.UpdateRegistrationConsentsUseCase>(
       () => _i103.UpdateRegistrationConsentsUseCase(),
+    );
+    gh.singleton<_i313.MaintenanceDismissalRepository>(
+      () => _i693.MaintenanceDismissalRepositoryImpl(gh<_i494.LocalStorage>()),
     );
     gh.singleton<_i961.RegistrationRepository>(
       () => _i68.RegistrationRepositoryImpl(
@@ -191,14 +191,14 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i101.RequestSmsCodeUseCase>(
       () => _i101.RequestSmsCodeUseCase(gh<_i760.AuthRepository>()),
     );
-    gh.singleton<_i474.RegistrationTokenRepository>(
-      () => _i61.InMemoryRegistrationTokenRepository(),
-    );
     gh.singleton<_i933.AppUpdateDismissalRepository>(
-      () => _i638.LocalAppUpdateDismissalRepository(gh<_i494.LocalStorage>()),
+      () => _i355.AppUpdateDismissalRepositoryImpl(gh<_i494.LocalStorage>()),
     );
-    gh.singleton<_i313.MaintenanceDismissalRepository>(
-      () => _i245.LocalMaintenanceDismissalRepository(gh<_i494.LocalStorage>()),
+    gh.singleton<_i474.RegistrationTokenRepository>(
+      () => _i817.RegistrationTokenRepositoryImpl(),
+    );
+    gh.singleton<_i199.StoreLauncherDataSource>(
+      () => const _i199.StoreLauncherDataSourceImpl(),
     );
     gh.singleton<_i618.AppStoreRepository>(
       () => _i656.AppStoreRepositoryImpl(gh<_i199.StoreLauncherDataSource>()),

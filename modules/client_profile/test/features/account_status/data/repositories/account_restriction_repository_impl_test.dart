@@ -1,11 +1,11 @@
-import 'package:client_profile/src/features/account_status/data/repositories/in_memory_account_restriction_repository.dart';
+import 'package:client_profile/src/features/account_status/data/repositories/account_restriction_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
 void main() {
-  late InMemoryAccountRestrictionRepository holder;
+  late AccountRestrictionRepositoryImpl holder;
 
-  setUp(() => holder = InMemoryAccountRestrictionRepository());
+  setUp(() => holder = AccountRestrictionRepositoryImpl());
 
   test('holds nothing at first', () => expect(holder.current, isNull));
 

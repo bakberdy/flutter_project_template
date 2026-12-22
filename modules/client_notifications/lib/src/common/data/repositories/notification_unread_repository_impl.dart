@@ -5,8 +5,7 @@ import 'package:injectable/injectable.dart';
 
 /// Holds the unread count in memory only: the center loads it again.
 @LazySingleton(as: NotificationUnreadRepository)
-class InMemoryNotificationUnreadRepository
-    implements NotificationUnreadRepository {
+class NotificationUnreadRepositoryImpl implements NotificationUnreadRepository {
   final _changes = StreamController<int>.broadcast();
   int _count = 0;
 

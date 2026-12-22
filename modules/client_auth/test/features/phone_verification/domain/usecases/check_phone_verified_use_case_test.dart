@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:client_auth/src/features/phone_verification/domain/entities/phone_verification_check.dart';
 import 'package:client_auth/src/features/phone_verification/domain/usecases/check_phone_verified_use_case.dart';
 import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
@@ -31,24 +32,39 @@ void main() {
   test('a verified phone passes', () async {
     hold(_user(verified: true));
 
-    expect(await check(), PhoneVerificationCheck.verified);
+    expect(
+      await check(const NoParams()),
+      const Right<Failure, PhoneVerificationCheck>(
+        PhoneVerificationCheck.verified,
+      ),
+    );
   });
 
   test('an unverified phone needs the flow', () async {
     hold(_user(verified: false));
 
-    expect(await check(), PhoneVerificationCheck.flowRequired);
+    expect(
+      await check(const NoParams()),
+      const Right<Failure, PhoneVerificationCheck>(
+        PhoneVerificationCheck.flowRequired,
+      ),
+    );
   });
 
   test('a guest is signed out', () async {
     hold(null);
 
-    expect(await check(), PhoneVerificationCheck.signedOut);
+    expect(
+      await check(const NoParams()),
+      const Right<Failure, PhoneVerificationCheck>(
+        PhoneVerificationCheck.signedOut,
+      ),
+    );
   });
 
   test('waits for the running load, then reads its user', () async {
     hold(null, status: const StateStatus.loading());
-    final result = check();
+    final result = check(const NoParams());
 
     hold(_user(verified: true));
     changes.add(
@@ -58,13 +74,22 @@ void main() {
       ),
     );
 
-    expect(await result, PhoneVerificationCheck.verified);
+    expect(
+      await result,
+      const Right<Failure, PhoneVerificationCheck>(
+        PhoneVerificationCheck.verified,
+      ),
+    );
   });
 
   testWidgets('uses the held user after the timeout', (tester) async {
     hold(_user(verified: false), status: const StateStatus.loading());
     PhoneVerificationCheck? answer;
-    unawaited(check().then((value) => answer = value));
+    unawaited(
+      check(const NoParams()).then(
+        (value) => answer = value.toOption().toNullable(),
+      ),
+    );
 
     await tester.pump(phoneCheckTimeout + const Duration(seconds: 1));
 

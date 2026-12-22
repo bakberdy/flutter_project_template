@@ -1,4 +1,4 @@
-import 'package:client_notifications/src/common/domain/repositories/notification_read_state.dart';
+import 'package:client_notifications/src/common/domain/repositories/notification_read_state_repository.dart';
 import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
@@ -10,7 +10,7 @@ import 'package:injectable/injectable.dart';
 class RefreshNotificationBadgeUseCase extends UseCase<int, NoParams> {
   RefreshNotificationBadgeUseCase(this._repository, this._unread);
 
-  final NotificationReadState _repository;
+  final NotificationReadStateRepository _repository;
   final NotificationUnreadRepository _unread;
 
   @override

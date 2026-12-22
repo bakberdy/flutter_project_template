@@ -4,7 +4,7 @@ import 'package:client_auth/src/common/data/models/app_version_gate_model/app_ve
 import 'package:client_auth/src/common/domain/entities/app_version_gate.dart';
 import 'package:client_auth/src/common/domain/failures/app_update_storage_failure.dart';
 import 'package:client_auth/src/features/app_update/data/repositories/app_config_repository_impl.dart';
-import 'package:client_auth/src/features/app_update/data/repositories/local_app_update_dismissal_repository.dart';
+import 'package:client_auth/src/features/app_update/data/repositories/app_update_dismissal_repository_impl.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -175,10 +175,10 @@ void main() {
     });
   });
 
-  group('LocalAppUpdateDismissalRepository', () {
+  group('AppUpdateDismissalRepositoryImpl', () {
     late _MockStorage storage;
     late Map<String, String> values;
-    late LocalAppUpdateDismissalRepository store;
+    late AppUpdateDismissalRepositoryImpl store;
 
     setUp(() {
       storage = _MockStorage();
@@ -194,14 +194,14 @@ void main() {
       });
       when(() => storage.read(key: any(named: 'key')))
           .thenAnswer((i) async => values[i.namedArguments[#key] as String]);
-      store = LocalAppUpdateDismissalRepository(storage);
+      store = AppUpdateDismissalRepositoryImpl(storage);
     });
 
     test('keeps the dismissed version under its key', () async {
       expect(await store.read(), const Right<Failure, String?>(null));
       expect(await store.write('1.4.0'), const Right<Failure, Unit>(unit));
 
-      expect(values, {LocalAppUpdateDismissalRepository.key: '1.4.0'});
+      expect(values, {AppUpdateDismissalRepositoryImpl.key: '1.4.0'});
       expect(await store.read(), const Right<Failure, String?>('1.4.0'));
     });
 

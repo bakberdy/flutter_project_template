@@ -1,6 +1,7 @@
-import 'package:client_auth/src/common/data/repositories/in_memory_registration_token_repository.dart';
+import 'package:client_auth/src/common/data/repositories/registration_token_repository_impl.dart';
 import 'package:client_auth/src/common/domain/repositories/registration_token_repository.dart';
 import 'package:client_auth/src/features/registration/domain/entities/register_user_params.dart';
+import 'package:client_auth/src/features/registration/domain/entities/registration_data.dart';
 import 'package:client_auth/src/features/registration/domain/entities/registration_submission.dart';
 import 'package:client_auth/src/features/registration/domain/failures/consent_required_failure.dart';
 import 'package:client_auth/src/features/registration/domain/failures/display_name_failure.dart';
@@ -36,9 +37,9 @@ void main() {
     });
 
     test('loads the consents in the language', () async {
-      final result = await LoadRegistrationDataUseCase(
-        legalDocuments,
-      )(const LoadRegistrationDataParams(languageCode: 'kk'));
+      final result = await LoadRegistrationDataUseCase(legalDocuments)(
+        const LoadRegistrationDataParams(languageCode: 'kk'),
+      );
 
       expect(result, Right<Failure, Object>(registrationData()));
     });
@@ -48,9 +49,9 @@ void main() {
       when(() => legalDocuments.currentConsents(languageCode: 'kk'))
           .thenAnswer((_) async => const Left(failure));
 
-      final result = await LoadRegistrationDataUseCase(
-        legalDocuments,
-      )(const LoadRegistrationDataParams(languageCode: 'kk'));
+      final result = await LoadRegistrationDataUseCase(legalDocuments)(
+        const LoadRegistrationDataParams(languageCode: 'kk'),
+      );
 
       expect(_failure(result), failure);
     });
@@ -60,9 +61,8 @@ void main() {
     'a load keeps the ticked consents the documents still ask for',
     () async {
       final legalDocuments = MockLegalDocumentsRepository();
-      when(
-        () => legalDocuments.currentConsents(languageCode: 'kk'),
-      ).thenAnswer((_) async => const Right(currentConsents));
+      when(() => legalDocuments.currentConsents(languageCode: 'kk'))
+          .thenAnswer((_) async => const Right(currentConsents));
 
       final result = await LoadRegistrationDataUseCase(legalDocuments)(
         const LoadRegistrationDataParams(
@@ -80,26 +80,32 @@ void main() {
   group('UpdateRegistrationConsentsUseCase', () {
     final update = UpdateRegistrationConsentsUseCase();
 
-    test('ticks and unticks a consent', () {
-      final ticked = update(
-        data: registrationData(),
-        id: 'terms',
-        granted: true,
+    Future<RegistrationData> updated(
+      RegistrationData data,
+      String id, {
+      required bool granted,
+    }) async {
+      final result = await update(
+        UpdateRegistrationConsentsParams(data: data, id: id, granted: granted),
       );
+      return result.getOrElse(() => throw StateError('failed'));
+    }
+
+    test('ticks and unticks a consent', () async {
+      final ticked = await updated(registrationData(), 'terms', granted: true);
       expect(ticked.grantedIds, {'terms'});
       expect(ticked.requiredGranted, isFalse);
 
-      final both = update(data: ticked, id: 'privacy', granted: true);
+      final both = await updated(ticked, 'privacy', granted: true);
       expect(both.requiredGranted, isTrue);
 
-      expect(update(data: both, id: 'terms', granted: false).grantedIds, {
-        'privacy',
-      });
+      final unticked = await updated(both, 'terms', granted: false);
+      expect(unticked.grantedIds, {'privacy'});
     });
 
-    test('an id the documents do not ask for changes nothing', () {
+    test('an id the documents do not ask for changes nothing', () async {
       expect(
-        update(data: registrationData(), id: 'gone', granted: true),
+        await updated(registrationData(), 'gone', granted: true),
         registrationData(),
       );
     });
@@ -111,7 +117,7 @@ void main() {
 
     setUp(() {
       repository = MockRegistrationRepository();
-      registrationTokens = InMemoryRegistrationTokenRepository()
+      registrationTokens = RegistrationTokenRepositoryImpl()
         ..hold(registrationToken(_now));
       when(() => repository.register(any()))
           .thenAnswer((_) async => const Right('user-1'));
@@ -153,9 +159,7 @@ void main() {
     });
 
     test('a ticked optional consent is sent with its version', () async {
-      await register(
-        params(grantedIds: const {'terms', 'privacy', 'news'}),
-      );
+      await register(params(grantedIds: const {'terms', 'privacy', 'news'}));
 
       final consents = sent().consents;
       expect([for (final c in consents) c.id], ['terms', 'privacy', 'news']);
@@ -163,9 +167,7 @@ void main() {
     });
 
     test('an unknown granted id is not sent', () async {
-      await register(
-        params(grantedIds: const {'terms', 'privacy', 'other'}),
-      );
+      await register(params(grantedIds: const {'terms', 'privacy', 'other'}));
 
       expect([for (final c in sent().consents) c.id], ['terms', 'privacy']);
     });
@@ -284,7 +286,7 @@ void main() {
       when(() => analytics.track(any())).thenAnswer((_) async {});
       Analytics.initialize([analytics]);
       repository = MockRegistrationRepository();
-      registrationTokens = InMemoryRegistrationTokenRepository()
+      registrationTokens = RegistrationTokenRepositoryImpl()
         ..hold(registrationToken(_now));
     });
 
@@ -326,11 +328,7 @@ void main() {
 
       expect(event.name, 'registration_register_user_usecase_failure');
       final values = '${event.properties}';
-      for (final secret in [
-        'Aigerim',
-        'r' * 32,
-        'user-1',
-      ]) {
+      for (final secret in ['Aigerim', 'r' * 32, 'user-1']) {
         expect(values, isNot(contains(secret)));
       }
       expect(

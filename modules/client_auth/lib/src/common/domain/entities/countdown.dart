@@ -5,6 +5,12 @@ import 'package:equatable/equatable.dart';
 class Countdown extends Equatable {
   const Countdown(this.remaining);
 
+  /// The time left until [until] at [now].
+  factory Countdown.until(DateTime until, {required DateTime now}) {
+    final remaining = until.difference(now);
+    return Countdown(remaining.isNegative ? Duration.zero : remaining);
+  }
+
   /// Never negative.
   final Duration remaining;
 

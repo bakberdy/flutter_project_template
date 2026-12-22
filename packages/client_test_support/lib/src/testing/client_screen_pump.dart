@@ -97,7 +97,7 @@ Future<ClientTestRouter> pumpClientRoutes(
 
   final session = sl<ClientViewerSession>();
   final refreshUser = sl<RefreshCurrentUserUseCase>();
-  unawaited(refreshUser());
+  unawaited(refreshUser(CurrentUserRefresh.load));
   final localeBloc = sl<LocaleBloc>();
   final themeBloc = sl<ThemeBloc>();
   final navigation = RecordingNavigationBloc();

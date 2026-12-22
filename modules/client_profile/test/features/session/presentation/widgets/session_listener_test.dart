@@ -61,7 +61,9 @@ void main() {
     refresh = _MockRefresh();
     watchUser = _MockWatchUser();
     clearIntent = _MockClearIntent();
-    when(refresh.call).thenAnswer((_) async {});
+    when(
+      () => refresh(CurrentUserRefresh.load),
+    ).thenAnswer((_) async => const Right(null));
     when(
       () => watchUser.current,
     ).thenReturn(CurrentUserState(user: _user('u1')));
@@ -174,7 +176,7 @@ void main() {
 
       expect(bloc.state.phase, const SessionEndedSettling(staleUserId: 'u1'));
       expect(calls, ['closePages']);
-      verify(refresh.call).called(1);
+      verify(() => refresh(CurrentUserRefresh.load)).called(1);
     });
 
     testWidgets('a push that ended is recorded in the phase', (tester) async {
@@ -216,10 +218,12 @@ void main() {
 
   group('a sign-in after the session ended', () {
     setUp(
-      () => when(refresh.refreshed).thenAnswer(
-        (_) async => CurrentUserState(
-          user: _user('u1'),
-          status: const StateStatus.success(),
+      () => when(() => refresh(CurrentUserRefresh.loadAndFollow)).thenAnswer(
+        (_) async => Right(
+          CurrentUserState(
+            user: _user('u1'),
+            status: const StateStatus.success(),
+          ),
         ),
       ),
     );
@@ -241,10 +245,12 @@ void main() {
     testWidgets('another account closes the pages and forgets the intent', (
       tester,
     ) async {
-      when(refresh.refreshed).thenAnswer(
-        (_) async => CurrentUserState(
-          user: _user('u2'),
-          status: const StateStatus.success(),
+      when(() => refresh(CurrentUserRefresh.loadAndFollow)).thenAnswer(
+        (_) async => Right(
+          CurrentUserState(
+            user: _user('u2'),
+            status: const StateStatus.success(),
+          ),
         ),
       );
       await pump(tester);
@@ -262,10 +268,12 @@ void main() {
   group('a first sign-in', () {
     testWidgets('closes the flow, selects Home after a registration and '
         'resumes the intent', (tester) async {
-      when(refresh.refreshed).thenAnswer(
-        (_) async => CurrentUserState(
-          user: _user('u1'),
-          status: const StateStatus.success(),
+      when(() => refresh(CurrentUserRefresh.loadAndFollow)).thenAnswer(
+        (_) async => Right(
+          CurrentUserState(
+            user: _user('u1'),
+            status: const StateStatus.success(),
+          ),
         ),
       );
       await pump(tester, registration: true);
@@ -285,10 +293,12 @@ void main() {
     testWidgets('a sign-in without a registration keeps the tab', (
       tester,
     ) async {
-      when(refresh.refreshed).thenAnswer(
-        (_) async => CurrentUserState(
-          user: _user('u1'),
-          status: const StateStatus.success(),
+      when(() => refresh(CurrentUserRefresh.loadAndFollow)).thenAnswer(
+        (_) async => Right(
+          CurrentUserState(
+            user: _user('u1'),
+            status: const StateStatus.success(),
+          ),
         ),
       );
       await pump(tester);
@@ -302,9 +312,11 @@ void main() {
     testWidgets('a load that fails closes the flow and the pages', (
       tester,
     ) async {
-      when(refresh.refreshed).thenAnswer(
-        (_) async => const CurrentUserState(
-          status: StateStatus.error(NoConnectionFailure(source: 't')),
+      when(() => refresh(CurrentUserRefresh.loadAndFollow)).thenAnswer(
+        (_) async => const Right(
+          CurrentUserState(
+            status: StateStatus.error(NoConnectionFailure(source: 't')),
+          ),
         ),
       );
       await pump(tester);
@@ -326,7 +338,7 @@ void main() {
       bloc.add(SessionEvent.deletionRequested(dueOn: dueOn));
       await tester.pumpAndSettle();
       expect(calls, ['closeFlows']);
-      verify(refresh.call).called(1);
+      verify(() => refresh(CurrentUserRefresh.load)).called(1);
       expect(openedPaths, isEmpty);
 
       bloc.add(
@@ -371,6 +383,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    verify(refresh.call).called(1);
+    verify(() => refresh(CurrentUserRefresh.load)).called(1);
   });
 }

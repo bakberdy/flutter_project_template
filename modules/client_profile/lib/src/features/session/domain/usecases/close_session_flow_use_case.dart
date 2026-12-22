@@ -1,5 +1,7 @@
 import 'package:client_profile/src/features/session/domain/entities/session_phase.dart';
 import 'package:client_profile/src/features/session/domain/repositories/session_repository.dart';
+import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
 /// A flow of the session is closed.
@@ -8,12 +10,13 @@ import 'package:injectable/injectable.dart';
 /// - The listener closed what a loaded user or a failed load called for: the
 ///   session is active again.
 @lazySingleton
-class CloseSessionFlowUseCase {
+class CloseSessionFlowUseCase extends UseCase<void, NoParams> {
   CloseSessionFlowUseCase(this._repository);
 
   final SessionRepository _repository;
 
-  void call() {
+  @override
+  FutureEither<void> call(NoParams params) async {
     switch (_repository.phase) {
       case SessionReSigningIn(:final staleUserId):
         _repository.hold(SessionEndedSettling(staleUserId: staleUserId));
@@ -23,5 +26,6 @@ class CloseSessionFlowUseCase {
       case _:
         break;
     }
+    return const Right(null);
   }
 }

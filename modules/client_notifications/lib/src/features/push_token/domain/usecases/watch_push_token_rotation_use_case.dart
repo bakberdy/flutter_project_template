@@ -12,7 +12,7 @@ import 'package:injectable/injectable.dart';
 /// signed in. Emits whether it was stored.
 @lazySingleton
 class WatchPushTokenRotationUseCase
-    implements StreamUseCase<bool, PushWatchParams> {
+    implements ObservableUseCase<bool, PushWatchParams> {
   WatchPushTokenRotationUseCase(this._push, this._tokens);
 
   final PushRepository _push;

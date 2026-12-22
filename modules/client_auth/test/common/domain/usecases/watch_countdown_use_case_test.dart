@@ -10,7 +10,12 @@ void main() {
     final until = clock.now().add(const Duration(seconds: 2));
     final seen = <Countdown>[];
     var done = false;
-    watch(until).listen(seen.add, onDone: () => done = true);
+    watch
+        .connect(until)
+        .listen(
+          (result) => result.fold((_) {}, seen.add),
+          onDone: () => done = true,
+        );
 
     await tester.pump();
     expect(seen, [const Countdown(Duration(seconds: 2))]);
@@ -23,7 +28,11 @@ void main() {
   });
 
   test('a moment in the past is over at once', () {
-    final countdown = watch.at(clock.now().subtract(const Duration(hours: 1)));
+    final now = clock.now();
+    final countdown = Countdown.until(
+      now.subtract(const Duration(hours: 1)),
+      now: now,
+    );
 
     expect(countdown.remaining, Duration.zero);
     expect(countdown.isOver, isTrue);

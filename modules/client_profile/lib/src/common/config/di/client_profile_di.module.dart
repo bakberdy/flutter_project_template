@@ -8,12 +8,12 @@ import 'dart:async' as _i687;
 
 import 'package:client_profile/src/common/data/datasources/data_export_id_local_data_source.dart'
     as _i787;
-import 'package:client_profile/src/common/data/repositories/device_local_account_data_repository.dart'
-    as _i67;
-import 'package:client_profile/src/common/data/repositories/env_support_contact_repository.dart'
-    as _i58;
-import 'package:client_profile/src/common/data/repositories/url_launcher_external_link_repository.dart'
-    as _i475;
+import 'package:client_profile/src/common/data/repositories/external_link_repository_impl.dart'
+    as _i551;
+import 'package:client_profile/src/common/data/repositories/local_account_data_repository_impl.dart'
+    as _i254;
+import 'package:client_profile/src/common/data/repositories/support_contact_repository_impl.dart'
+    as _i917;
 import 'package:client_profile/src/common/domain/own_profile_changes.dart'
     as _i122;
 import 'package:client_profile/src/common/domain/repositories/external_link_repository.dart'
@@ -22,8 +22,8 @@ import 'package:client_profile/src/common/domain/repositories/local_account_data
     as _i79;
 import 'package:client_profile/src/common/domain/repositories/support_contact_repository.dart'
     as _i659;
-import 'package:client_profile/src/features/account_status/data/repositories/in_memory_account_restriction_repository.dart'
-    as _i466;
+import 'package:client_profile/src/features/account_status/data/repositories/account_restriction_repository_impl.dart'
+    as _i775;
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart'
     as _i140;
 import 'package:client_profile/src/features/data_export/data/repositories/data_export_repository_impl.dart'
@@ -87,7 +87,7 @@ import 'package:client_profile/src/features/profile_photos/data/datasources/phot
 import 'package:client_profile/src/features/profile_photos/data/datasources/profile_photos_remote_data_source.dart'
     as _i372;
 import 'package:client_profile/src/features/profile_photos/data/repositories/app_settings_repository_impl.dart'
-    as _i467;
+    as _i466;
 import 'package:client_profile/src/features/profile_photos/data/repositories/photo_selection_repository_impl.dart'
     as _i578;
 import 'package:client_profile/src/features/profile_photos/data/repositories/profile_photos_repository_impl.dart'
@@ -110,8 +110,8 @@ import 'package:client_profile/src/features/profile_tab/domain/usecases/get_app_
     as _i27;
 import 'package:client_profile/src/features/profile_tab/presentation/blocs/user_profile/user_profile_bloc.dart'
     as _i505;
-import 'package:client_profile/src/features/session/data/repositories/in_memory_session_repository.dart'
-    as _i330;
+import 'package:client_profile/src/features/session/data/repositories/session_repository_impl.dart'
+    as _i288;
 import 'package:client_profile/src/features/session/domain/repositories/session_repository.dart'
     as _i353;
 import 'package:client_profile/src/features/session/domain/usecases/acknowledge_session_notice_use_case.dart'
@@ -164,12 +164,6 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
   // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
-    gh.singleton<_i630.AppSettingsDataSource>(
-      () => const _i630.AppSettingsDataSource(),
-    );
-    gh.singleton<_i253.PhotoPickerDataSource>(
-      () => const _i253.PhotoPickerDataSource(),
-    );
     gh.lazySingleton<_i122.OwnProfileChanges>(() => _i122.OwnProfileChanges());
     gh.lazySingleton<_i689.CanRequestDataExportUseCase>(
       () => _i689.CanRequestDataExportUseCase(),
@@ -177,27 +171,33 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i346.UpdateProfileDraftUseCase>(
       () => const _i346.UpdateProfileDraftUseCase(),
     );
+    gh.singleton<_i253.PhotoPickerDataSource>(
+      () => const _i253.PhotoPickerDataSourceImpl(),
+    );
     gh.singleton<_i525.OwnProfileRepository>(
       () => _i1056.OwnProfileRepositoryImpl(
         gh<_i270.OwnProfileRemoteDataSource>(),
       ),
     );
-    gh.singleton<_i758.ExternalLinkRepository>(
-      () => const _i475.UrlLauncherExternalLinkRepository(),
-    );
-    gh.lazySingleton<_i787.DataExportIdLocalDataSource>(
-      () => _i787.DataExportIdLocalDataSource(gh<_i494.LocalStorage>()),
+    gh.singleton<_i630.AppSettingsDataSource>(
+      () => const _i630.AppSettingsDataSourceImpl(),
     );
     gh.singleton<_i632.ProfilePhotosRepository>(
       () => _i99.ProfilePhotosRepositoryImpl(
         gh<_i372.ProfilePhotosRemoteDataSource>(),
       ),
     );
-    gh.singleton<_i811.AccountRestrictionRepository>(
-      () => _i466.InMemoryAccountRestrictionRepository(),
-    );
     gh.singleton<_i659.SupportContactRepository>(
-      () => const _i58.EnvSupportContactRepository(),
+      () => const _i917.SupportContactRepositoryImpl(),
+    );
+    gh.lazySingleton<_i787.DataExportIdLocalDataSource>(
+      () => _i787.DataExportIdLocalDataSourceImpl(gh<_i494.LocalStorage>()),
+    );
+    gh.singleton<_i811.AccountRestrictionRepository>(
+      () => _i775.AccountRestrictionRepositoryImpl(),
+    );
+    gh.singleton<_i758.ExternalLinkRepository>(
+      () => const _i551.ExternalLinkRepositoryImpl(),
     );
     gh.lazySingleton<_i644.GetSupportContactUseCase>(
       () =>
@@ -209,8 +209,14 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i758.ExternalLinkRepository>(),
       ),
     );
+    gh.singleton<_i79.LocalAccountDataRepository>(
+      () => _i254.LocalAccountDataRepositoryImpl(
+        gh<_i494.TokenStorage>(),
+        gh<_i787.DataExportIdLocalDataSource>(),
+      ),
+    );
     gh.singleton<_i124.AppSettingsRepository>(
-      () => _i467.AppSettingsRepositoryImpl(gh<_i630.AppSettingsDataSource>()),
+      () => _i466.AppSettingsRepositoryImpl(gh<_i630.AppSettingsDataSource>()),
     );
     gh.singleton<_i481.SessionsRepository>(
       () => _i814.SessionsRepositoryImpl(gh<_i279.SessionsRemoteDataSource>()),
@@ -224,55 +230,18 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i27.GetAppBuildDetailsUseCase>(
       () => _i27.GetAppBuildDetailsUseCase(gh<_i811.DeviceInfoRepository>()),
     );
-    gh.lazySingleton<_i353.SessionRepository>(
-      () => _i330.InMemorySessionRepository(gh<_i494.TokenStorage>()),
-    );
     gh.factory<_i505.UserProfileBloc>(
       () => _i505.UserProfileBloc(gh<_i27.GetAppBuildDetailsUseCase>()),
-    );
-    gh.singleton<_i79.LocalAccountDataRepository>(
-      () => _i67.DeviceLocalAccountDataRepository(
-        gh<_i494.TokenStorage>(),
-        gh<_i787.DataExportIdLocalDataSource>(),
-      ),
     );
     gh.singleton<_i555.AccountDeletionRepository>(
       () => _i759.AccountDeletionRepositoryImpl(
         gh<_i418.AccountDeletionRemoteDataSource>(),
       ),
     );
-    gh.lazySingleton<_i527.RequestAccountDeletionUseCase>(
-      () => _i527.RequestAccountDeletionUseCase(
-        gh<_i353.SessionRepository>(),
-        gh<_i811.UserRepository>(),
-      ),
-    );
     gh.singleton<_i363.ProfileEditorRepository>(
       () => _i365.ProfileEditorRepositoryImpl(
         gh<_i262.ProfileEditorRemoteDataSource>(),
       ),
-    );
-    gh.lazySingleton<_i912.AcknowledgeSessionNoticeUseCase>(
-      () =>
-          _i912.AcknowledgeSessionNoticeUseCase(gh<_i353.SessionRepository>()),
-    );
-    gh.lazySingleton<_i704.AnswerSessionPromptUseCase>(
-      () => _i704.AnswerSessionPromptUseCase(gh<_i353.SessionRepository>()),
-    );
-    gh.lazySingleton<_i155.ChangeSessionUserUseCase>(
-      () => _i155.ChangeSessionUserUseCase(gh<_i353.SessionRepository>()),
-    );
-    gh.lazySingleton<_i853.CloseSessionFlowUseCase>(
-      () => _i853.CloseSessionFlowUseCase(gh<_i353.SessionRepository>()),
-    );
-    gh.lazySingleton<_i317.EndSignInPushUseCase>(
-      () => _i317.EndSignInPushUseCase(gh<_i353.SessionRepository>()),
-    );
-    gh.lazySingleton<_i748.StartSessionUseCase>(
-      () => _i748.StartSessionUseCase(gh<_i353.SessionRepository>()),
-    );
-    gh.lazySingleton<_i1011.WatchSessionPhaseUseCase>(
-      () => _i1011.WatchSessionPhaseUseCase(gh<_i353.SessionRepository>()),
     );
     gh.singleton<_i210.DataExportRepository>(
       () => _i946.DataExportRepositoryImpl(
@@ -296,6 +265,9 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i210.DataExportRepository>(),
         gh<_i758.ExternalLinkRepository>(),
       ),
+    );
+    gh.lazySingleton<_i353.SessionRepository>(
+      () => _i288.SessionRepositoryImpl(gh<_i494.TokenStorage>()),
     );
     gh.singleton<_i931.PhotoSelectionRepository>(
       () =>
@@ -350,20 +322,6 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i996.OpenSupportContactUseCase>(),
       ),
     );
-    gh.factory<_i52.SessionBloc>(
-      () => _i52.SessionBloc(
-        gh<_i1011.WatchSessionPhaseUseCase>(),
-        gh<_i960.ReportSessionEndedUseCase>(),
-        gh<_i704.AnswerSessionPromptUseCase>(),
-        gh<_i912.AcknowledgeSessionNoticeUseCase>(),
-        gh<_i853.CloseSessionFlowUseCase>(),
-        gh<_i317.EndSignInPushUseCase>(),
-        gh<_i748.StartSessionUseCase>(),
-        gh<_i155.ChangeSessionUserUseCase>(),
-        gh<_i1007.ReportAccountStateUseCase>(),
-        gh<_i527.RequestAccountDeletionUseCase>(),
-      ),
-    );
     gh.lazySingleton<_i691.ChangePhotoUseCase>(
       () => _i691.ChangePhotoUseCase(
         gh<_i931.PhotoSelectionRepository>(),
@@ -401,6 +359,12 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i343.RequestDataExportUseCase>(
       () => _i343.RequestDataExportUseCase(gh<_i210.DataExportRepository>()),
     );
+    gh.lazySingleton<_i527.RequestAccountDeletionUseCase>(
+      () => _i527.RequestAccountDeletionUseCase(
+        gh<_i353.SessionRepository>(),
+        gh<_i811.UserRepository>(),
+      ),
+    );
     gh.factory<_i29.ProfilePhotosBloc>(
       () => _i29.ProfilePhotosBloc(
         gh<_i691.ChangePhotoUseCase>(),
@@ -413,12 +377,48 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i122.OwnProfileChanges>(),
       ),
     );
+    gh.lazySingleton<_i912.AcknowledgeSessionNoticeUseCase>(
+      () =>
+          _i912.AcknowledgeSessionNoticeUseCase(gh<_i353.SessionRepository>()),
+    );
+    gh.lazySingleton<_i704.AnswerSessionPromptUseCase>(
+      () => _i704.AnswerSessionPromptUseCase(gh<_i353.SessionRepository>()),
+    );
+    gh.lazySingleton<_i155.ChangeSessionUserUseCase>(
+      () => _i155.ChangeSessionUserUseCase(gh<_i353.SessionRepository>()),
+    );
+    gh.lazySingleton<_i853.CloseSessionFlowUseCase>(
+      () => _i853.CloseSessionFlowUseCase(gh<_i353.SessionRepository>()),
+    );
+    gh.lazySingleton<_i317.EndSignInPushUseCase>(
+      () => _i317.EndSignInPushUseCase(gh<_i353.SessionRepository>()),
+    );
+    gh.lazySingleton<_i748.StartSessionUseCase>(
+      () => _i748.StartSessionUseCase(gh<_i353.SessionRepository>()),
+    );
+    gh.lazySingleton<_i1011.WatchSessionPhaseUseCase>(
+      () => _i1011.WatchSessionPhaseUseCase(gh<_i353.SessionRepository>()),
+    );
     gh.factory<_i74.DataExportBloc>(
       () => _i74.DataExportBloc(
         gh<_i263.LoadDataExportUseCase>(),
         gh<_i343.RequestDataExportUseCase>(),
         gh<_i287.DownloadDataExportUseCase>(),
         gh<_i689.CanRequestDataExportUseCase>(),
+      ),
+    );
+    gh.factory<_i52.SessionBloc>(
+      () => _i52.SessionBloc(
+        gh<_i1011.WatchSessionPhaseUseCase>(),
+        gh<_i960.ReportSessionEndedUseCase>(),
+        gh<_i704.AnswerSessionPromptUseCase>(),
+        gh<_i912.AcknowledgeSessionNoticeUseCase>(),
+        gh<_i853.CloseSessionFlowUseCase>(),
+        gh<_i317.EndSignInPushUseCase>(),
+        gh<_i748.StartSessionUseCase>(),
+        gh<_i155.ChangeSessionUserUseCase>(),
+        gh<_i1007.ReportAccountStateUseCase>(),
+        gh<_i527.RequestAccountDeletionUseCase>(),
       ),
     );
   }

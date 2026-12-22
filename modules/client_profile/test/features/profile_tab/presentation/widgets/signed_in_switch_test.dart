@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:client_profile/src/features/profile_tab/presentation/widgets/signed_in_switch.dart';
 import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,9 +19,12 @@ void main() {
 
   setUp(() {
     changes = StreamController<CurrentUserState>.broadcast();
+    registerFallbackValue(const NoParams());
     final watch = _MockWatch();
     when(() => watch.current).thenReturn(const CurrentUserState());
-    when(() => watch()).thenAnswer((_) => changes.stream);
+    when(() => watch.connect(any())).thenAnswer(
+      (_) => changes.stream.map<Either<Failure, CurrentUserState>>(Right.new),
+    );
     bloc = UserBloc(watch, _MockRefresh())..add(const UserEvent.started());
   });
 

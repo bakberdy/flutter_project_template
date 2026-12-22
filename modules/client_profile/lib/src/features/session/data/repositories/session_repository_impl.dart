@@ -9,8 +9,8 @@ import 'package:injectable/injectable.dart';
 /// Holds the phase of the session in memory only: a restart begins active.
 /// It lives as long as the container.
 @LazySingleton(as: SessionRepository)
-class InMemorySessionRepository implements SessionRepository {
-  InMemorySessionRepository(this._tokenStorage);
+class SessionRepositoryImpl implements SessionRepository {
+  SessionRepositoryImpl(this._tokenStorage);
 
   final TokenStorage _tokenStorage;
   final _changes = StreamController<SessionPhase>.broadcast();

@@ -48,7 +48,7 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
       ),
       transformer: restartable(),
     );
-    on<_ConsentChanged>(_onConsentChanged);
+    on<_ConsentChanged>(_onConsentChanged, transformer: sequential());
     on<_DisplayNameChanged>(_onDisplayNameChanged);
     on<_Submitted>(_onSubmitted, transformer: droppable());
   }
@@ -87,15 +87,20 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
     );
   }
 
-  void _onConsentChanged(
+  Future<void> _onConsentChanged(
     _ConsentChanged event,
     Emitter<RegistrationState> emit,
-  ) {
+  ) async {
     final data = state.data;
     if (data == null) return;
-    emit(
-      _shown(_updateConsents(data: data, id: event.id, granted: event.granted)),
+    final result = await _updateConsents(
+      UpdateRegistrationConsentsParams(
+        data: data,
+        id: event.id,
+        granted: event.granted,
+      ),
     );
+    result.fold((_) {}, (updated) => emit(_shown(updated)));
   }
 
   /// The edited name: an error shown for the previous one no longer

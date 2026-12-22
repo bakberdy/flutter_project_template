@@ -31,9 +31,7 @@ class SignInBloc extends Bloc<SignInEvent, SignInState> {
     on<_NumberChanged>(
       (event, emit) => emit(
         _edited(
-          state.copyWith(
-            number: FieldState(value: event.text, isDirty: true),
-          ),
+          state.copyWith(number: FieldState(value: event.text, isDirty: true)),
         ),
       ),
     );
@@ -56,14 +54,20 @@ class SignInBloc extends Bloc<SignInEvent, SignInState> {
   final RequestSmsCodeUseCase _requestSmsCode;
   final SignInWithProviderUseCase _signInWithProvider;
 
-  void _onStarted(_Started event, Emitter<SignInState> emit) => emit(
-    state.copyWith(
-      country: DsCountry.forRegion(event.region),
-      providerButtons: {
-        for (final provider in _getProviders()) provider: ButtonStatus.enabled,
-      },
-    ),
-  );
+  Future<void> _onStarted(_Started event, Emitter<SignInState> emit) async {
+    final result = await _getProviders(const NoParams());
+    result.fold(
+      (_) {},
+      (providers) => emit(
+        state.copyWith(
+          country: DsCountry.forRegion(event.region),
+          providerButtons: {
+            for (final provider in providers) provider: ButtonStatus.enabled,
+          },
+        ),
+      ),
+    );
+  }
 
   Future<void> _onCodeRequested(
     _CodeRequested event,
@@ -119,10 +123,8 @@ class SignInBloc extends Bloc<SignInEvent, SignInState> {
     Emitter<SignInState> emit,
   ) async {
     emit(
-      _busy(running: event.provider).copyWith(
-        providerStatus: const StateStatus.loading(),
-        outcome: null,
-      ),
+      _busy(running: event.provider)
+          .copyWith(providerStatus: const StateStatus.loading(), outcome: null),
     );
     final result = await _signInWithProvider(event.provider);
     result.fold(

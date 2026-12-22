@@ -6,7 +6,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
-import 'package:shared/src/common/data/repositories/local_pending_intent_repository.dart';
+import 'package:shared/src/common/data/repositories/pending_intent_repository_impl.dart';
 import 'package:shared/src/common/domain/failures/pending_intent_storage_failure.dart';
 
 class _MockLocalStorage extends Mock implements LocalStorage {}
@@ -15,7 +15,7 @@ void main() {
   late _MockLocalStorage storage;
   late Map<String, String> values;
   late Talker talker;
-  late LocalPendingIntentRepository store;
+  late PendingIntentRepositoryImpl store;
   final savedAt = DateTime.utc(2026, 11, 28, 10);
 
   setUp(() {
@@ -38,7 +38,7 @@ void main() {
       (invocation) async =>
           values.remove(invocation.namedArguments[#key] as String),
     );
-    store = LocalPendingIntentRepository(storage, talker);
+    store = PendingIntentRepositoryImpl(storage, talker);
   });
 
   Future<T> at<T>(DateTime time, Future<T> Function() body) =>
@@ -149,7 +149,7 @@ void main() {
     '{"kind":"action","saved_at":"2026-11-28T10:00:00Z"}',
   ]) {
     test('unreadable $raw reads as empty and is removed (corrupt)', () async {
-      values[LocalPendingIntentRepository.key] = raw;
+      values[PendingIntentRepositoryImpl.key] = raw;
 
       expect(await at(savedAt, take), isNull);
       expect(values, isEmpty);

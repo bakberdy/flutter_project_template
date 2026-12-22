@@ -20,7 +20,7 @@ import 'package:injectable/injectable.dart';
 /// after trimming ([DisplayNameFailure]) or without a held registration
 /// token ([RegistrationTokenInvalidFailure]). The consents sent are the
 /// granted ones, with the versions shown. The token is cleared once
-/// redeemed or when the attempt ends ([endsRegistration]); the session
+/// redeemed or when the attempt ends ([_endsRegistration]); the session
 /// tokens are stored by the repository.
 @lazySingleton
 class RegisterUserUseCase extends UseCase<String, RegisterUserParams> {
@@ -43,7 +43,7 @@ class RegisterUserUseCase extends UseCase<String, RegisterUserParams> {
       return Left(ConsentRequiredFailure(source: source));
     }
     final displayName = params.displayName.trim();
-    final nameFailure = validateDisplayName(displayName, source: source);
+    final nameFailure = _validateDisplayName(displayName, source: source);
     if (nameFailure != null) return Left(nameFailure);
     final token = _registrationTokens.current;
     if (token == null) {
@@ -59,7 +59,7 @@ class RegisterUserUseCase extends UseCase<String, RegisterUserParams> {
     );
     result.fold(
       (failure) {
-        if (endsRegistration(failure)) _registrationTokens.clear();
+        if (_endsRegistration(failure)) _registrationTokens.clear();
         unawaited(Analytics.track(RegisterUserUseCaseEvent.failure(failure)));
       },
       (_) {
@@ -77,7 +77,7 @@ class RegisterUserUseCase extends UseCase<String, RegisterUserParams> {
   /// Whether [failure] ends this registration attempt, so the held token
   /// can no longer be redeemed: the token is refused or used, the identity
   /// has an account, or the session could not be saved.
-  static bool endsRegistration(Failure failure) => switch (failure) {
+  static bool _endsRegistration(Failure failure) => switch (failure) {
     RegistrationTokenInvalidFailure() ||
     IdentityAlreadyRegisteredFailure() ||
     RegistrationSessionNotSavedFailure() => true,
@@ -85,7 +85,7 @@ class RegisterUserUseCase extends UseCase<String, RegisterUserParams> {
   };
 
   /// The failure of a [trimmed] name outside 2–40 characters, or null.
-  static DisplayNameFailure? validateDisplayName(
+  static DisplayNameFailure? _validateDisplayName(
     String trimmed, {
     required String source,
   }) {

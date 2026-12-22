@@ -6,16 +6,16 @@ The module ships two implementations, and the build's services value
 
 | Build | Push repository | Push |
 | --- | --- | --- |
-| `SERVICES=gms` (iOS, Android with Google Play) | `FirebasePushRepository` | Firebase Cloud Messaging |
-| `SERVICES=no-gms` (Android without Google services) | `UnavailablePushRepository` | none |
+| `SERVICES=gms` (iOS, Android with Google Play) | `FirebasePushRepositoryImpl` | Firebase Cloud Messaging |
+| `SERVICES=no-gms` (Android without Google services) | `UnavailablePushRepositoryImpl` | none |
 
 Both are registered in the dependency injection with the injectable
 environment of their value (`@gmsServices`, `@noGmsServices` from `core`); the
 app builds it with `sl.init(environment: Env.services.name)`. The notification
 center works in either build.
 
-`FirebasePushRepository` works on iOS and Android only. Anywhere else, and while
-the Firebase project is not configured, it answers as `UnavailablePushRepository`
+`FirebasePushRepositoryImpl` works on iOS and Android only. Anywhere else, and while
+the Firebase project is not configured, it answers as `UnavailablePushRepositoryImpl`
 does: the permission cannot be read or asked (a silent
 `PushUnavailableFailure`, so the app shows nothing about push), there is no
 token and no push arrives.
@@ -28,7 +28,7 @@ token and no push arrives.
    Firebase console (Project settings, Your apps):
    `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`
    (the project number), `FIREBASE_ANDROID_APP_ID` and `FIREBASE_IOS_APP_ID`.
-   Firebase starts from these values (`FirebasePushSetup`): no
+   Firebase starts from these values (`FirebasePushSetupDataSource`): no
    `google-services.json`, `GoogleService-Info.plist` or Google services Gradle
    plugin is needed. While a value the platform needs is empty, push stays
    unavailable. For store builds, set the matching `<FLAVOR>_FIREBASE_*`
@@ -72,8 +72,8 @@ background isolate; handle data-only messages there.
 
 A store of devices without Google services has its own push SDK. Implement
 `PushRepository` on it in `lib/src/common/data/repositories/`, as
-`FirebasePushRepository` does: map the platform answers to `PushPermission`,
+`FirebasePushRepositoryImpl` does: map the platform answers to `PushPermission`,
 return errors as failures and never let a stream error. Register it with the
-`no-gms` environment in place of `UnavailablePushRepository`, and keep its native
+`no-gms` environment in place of `UnavailablePushRepositoryImpl`, and keep its native
 libraries out of the `gms` build the way `apps/client_app/android/app/build.gradle.kts`
 keeps Google's out of the `nogms` build.

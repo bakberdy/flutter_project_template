@@ -8,9 +8,8 @@ import 'package:injectable/injectable.dart';
 ///. The version is also held in memory, so a write that
 /// fails does not bring the banner back during the same run.
 @Singleton(as: AppUpdateDismissalRepository)
-class LocalAppUpdateDismissalRepository
-    implements AppUpdateDismissalRepository {
-  LocalAppUpdateDismissalRepository(this._storage);
+class AppUpdateDismissalRepositoryImpl implements AppUpdateDismissalRepository {
+  AppUpdateDismissalRepositoryImpl(this._storage);
 
   static const key = 'dismissed_app_update_version';
 

@@ -77,60 +77,92 @@ class SessionBloc extends Bloc<SessionEvent, SessionState> {
   ) async {
     emit(state.copyWith(phase: _watch.current));
     await emit.forEach(
-      _watch(),
-      onData: (phase) => state.copyWith(phase: phase),
+      _watch.connect(const NoParams()),
+      onData: (change) => change.fold(
+        (_) => state,
+        (phase) => state.copyWith(phase: phase),
+      ),
     );
   }
 
-  void _onSessionEnded(SessionEnded event, Emitter<SessionState> emit) {
-    final reloads = _reportSessionEnded(
-      reason: event.reason,
-      userId: event.userId,
-      canShow: event.canShow,
+  Future<void> _onSessionEnded(
+    SessionEnded event,
+    Emitter<SessionState> emit,
+  ) async {
+    final result = await _reportSessionEnded(
+      ReportSessionEndedParams(
+        reason: event.reason,
+        userId: event.userId,
+        canShow: event.canShow,
+      ),
     );
-    emit(state.copyWith(userReloads: state.userReloads + reloads));
+    result.fold(
+      (_) {},
+      (reloads) =>
+          emit(state.copyWith(userReloads: state.userReloads + reloads)),
+    );
   }
 
-  void _onPromptAnswered(
+  Future<void> _onPromptAnswered(
     SessionPromptAnswered event,
     Emitter<SessionState> emit,
-  ) => _answerPrompt(signIn: event.signIn);
+  ) => _answerPrompt(event.signIn);
 
-  void _onNoticeAcknowledged(
+  Future<void> _onNoticeAcknowledged(
     SessionNoticeAcknowledged event,
     Emitter<SessionState> emit,
-  ) => _acknowledgeNotice();
+  ) => _acknowledgeNotice(const NoParams());
 
-  void _onFlowClosed(SessionFlowClosed event, Emitter<SessionState> emit) =>
-      _closeFlow();
+  Future<void> _onFlowClosed(
+    SessionFlowClosed event,
+    Emitter<SessionState> emit,
+  ) => _closeFlow(const NoParams());
 
-  void _onSignInPushEnded(
+  Future<void> _onSignInPushEnded(
     SessionSignInPushEnded event,
     Emitter<SessionState> emit,
-  ) => _endSignInPush();
+  ) => _endSignInPush(const NoParams());
 
-  void _onSignedIn(SessionSignedIn event, Emitter<SessionState> emit) =>
-      _startSession();
+  Future<void> _onSignedIn(
+    SessionSignedIn event,
+    Emitter<SessionState> emit,
+  ) => _startSession(const NoParams());
 
-  void _onUserChanged(SessionUserChanged event, Emitter<SessionState> emit) =>
-      _changeUser(userId: event.userId, load: event.load);
+  Future<void> _onUserChanged(
+    SessionUserChanged event,
+    Emitter<SessionState> emit,
+  ) => _changeUser(
+    ChangeSessionUserParams(userId: event.userId, load: event.load),
+  );
 
-  void _onUserReloaded(
+  Future<void> _onUserReloaded(
     SessionUserReloaded event,
     Emitter<SessionState> emit,
-  ) => _changeUser(userId: event.userId, load: event.load, reloaded: true);
+  ) => _changeUser(
+    ChangeSessionUserParams(
+      userId: event.userId,
+      load: event.load,
+      reloaded: true,
+    ),
+  );
 
-  void _onAccountStateReported(
+  Future<void> _onAccountStateReported(
     SessionAccountStateReported event,
     Emitter<SessionState> emit,
-  ) {
-    final reloads = _reportAccountState(
-      report: event.report,
-      userShown: event.userShown,
-      userLoading: event.userLoading,
-      shownRestriction: event.shownRestriction,
+  ) async {
+    final result = await _reportAccountState(
+      ReportAccountStateParams(
+        report: event.report,
+        userShown: event.userShown,
+        userLoading: event.userLoading,
+        shownRestriction: event.shownRestriction,
+      ),
     );
-    emit(state.copyWith(userReloads: state.userReloads + reloads));
+    result.fold(
+      (_) {},
+      (reloads) =>
+          emit(state.copyWith(userReloads: state.userReloads + reloads)),
+    );
   }
 
   Future<void> _onDeletionRequested(

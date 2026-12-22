@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
-import 'package:client_auth/src/common/data/repositories/in_memory_registration_token_repository.dart';
+import 'package:client_auth/src/common/data/repositories/registration_token_repository_impl.dart';
 import 'package:client_auth/src/common/domain/entities/apple_credential.dart';
 import 'package:client_auth/src/common/domain/entities/phone_number.dart';
 import 'package:client_auth/src/common/domain/entities/sms_code_request.dart';
@@ -128,7 +128,7 @@ class AuthHarness {
   final MockAppleIdentityProvider apple = MockAppleIdentityProvider();
   final MockGoogleIdentityProvider google = MockGoogleIdentityProvider();
   final RegistrationTokenRepository registrationTokens =
-      InMemoryRegistrationTokenRepository();
+      RegistrationTokenRepositoryImpl();
   final MockAccountRestrictionRepository restrictions =
       MockAccountRestrictionRepository();
   final RecordingNavigationBloc navigation = RecordingNavigationBloc();

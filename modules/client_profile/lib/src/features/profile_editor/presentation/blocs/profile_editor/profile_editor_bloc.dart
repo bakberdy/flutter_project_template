@@ -39,18 +39,26 @@ class ProfileEditorBloc extends Bloc<ProfileEditorEvent, ProfileEditorState> {
   final UpdateProfileDraftUseCase _updateDraft;
 
   /// A change after a failed save clears the failure.
-  void _onNameChanged(_NameChanged event, Emitter<ProfileEditorState> emit) {
+  Future<void> _onNameChanged(
+    _NameChanged event,
+    Emitter<ProfileEditorState> emit,
+  ) async {
     final saved = state.saved;
     final draft = state.draft;
     if (saved == null || draft == null || state.saveButton.isLoading) return;
-    final updated = _updateDraft(saved: saved, draft: draft, name: event.name);
-    emit(
-      state.copyWith(
-        draft: updated.value,
-        name: FieldState(value: event.name, isDirty: true),
-        leaveFreely: !updated.dirty,
-        saveButton: ButtonStatus.fromEnabled(enabled: updated.dirty),
-        status: const StateStatus.success(),
+    final result = await _updateDraft(
+      UpdateProfileDraftParams(saved: saved, draft: draft, name: event.name),
+    );
+    result.fold(
+      (_) {},
+      (updated) => emit(
+        state.copyWith(
+          draft: updated.value,
+          name: FieldState(value: event.name, isDirty: true),
+          leaveFreely: !updated.dirty,
+          saveButton: ButtonStatus.fromEnabled(enabled: updated.dirty),
+          status: const StateStatus.success(),
+        ),
       ),
     );
   }

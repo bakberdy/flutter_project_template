@@ -20,8 +20,8 @@ import 'package:shared/src/common/navigation/client_main_tab.dart';
 /// failure, so the sign-in flow it precedes is never held back; the failure
 /// goes to the log.
 @Singleton(as: PendingIntentRepository)
-class LocalPendingIntentRepository implements PendingIntentRepository {
-  LocalPendingIntentRepository(this._storage, this._talker);
+class PendingIntentRepositoryImpl implements PendingIntentRepository {
+  PendingIntentRepositoryImpl(this._storage, this._talker);
 
   static const key = 'pending_intent';
 

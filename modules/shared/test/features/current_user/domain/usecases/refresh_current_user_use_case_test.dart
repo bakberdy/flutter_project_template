@@ -40,7 +40,7 @@ void main() {
     final states = <CurrentUserState>[];
     holder.changes.listen(states.add);
 
-    final done = refresh();
+    final done = refresh(CurrentUserRefresh.load);
     await pumpEventQueue();
     loads.single.complete(_user);
     await done;
@@ -54,12 +54,12 @@ void main() {
   });
 
   test('a failed load keeps the user and shows the failure', () async {
-    final first = refresh();
+    final first = refresh(CurrentUserRefresh.load);
     await pumpEventQueue();
     loads.single.complete(_user);
     await first;
 
-    final second = refresh();
+    final second = refresh(CurrentUserRefresh.load);
     await pumpEventQueue();
     loads.last.completeError(Exception('offline'));
     await second;
@@ -69,8 +69,8 @@ void main() {
   });
 
   test('a load replaced by a newer one is dropped', () async {
-    final older = refresh();
-    final newer = refresh();
+    final older = refresh(CurrentUserRefresh.load);
+    final newer = refresh(CurrentUserRefresh.load);
 
     await pumpEventQueue();
 
@@ -88,76 +88,72 @@ void main() {
   });
 
   test('refreshed returns the state of the last load', () async {
-    final answer = refresh.refreshed();
+    final answer = refresh(CurrentUserRefresh.loadAndFollow);
     await pumpEventQueue();
     // A newer load starts while the first one runs.
-    unawaited(refresh());
+    unawaited(refresh(CurrentUserRefresh.load));
     await pumpEventQueue();
     loads.first.complete(_user);
     await pumpEventQueue();
     await pumpEventQueue();
     loads.last.complete(_user);
 
-    expect((await answer)?.user, _user);
+    expect((await answer).toOption().toNullable()?.user, _user);
   });
 
   test('refreshed returns null once the holder is disposed', () async {
-    final answer = refresh.refreshed();
+    final answer = refresh(CurrentUserRefresh.loadAndFollow);
     holder.dispose();
     await pumpEventQueue();
     loads.single.complete(_user);
 
-    expect(await answer, isNull);
+    expect((await answer).toOption().toNullable(), isNull);
   });
 
   test('settled returns a settled user at once', () async {
-    final done = refresh();
+    final done = refresh(CurrentUserRefresh.load);
     await pumpEventQueue();
     loads.single.complete(_user);
     await done;
 
-    expect(await refresh.settled(), _user);
+    final settled = await refresh(CurrentUserRefresh.settle);
+    expect(settled.toOption().toNullable()?.user, _user);
     verify(
       () => remote.getCurrentUser(cancelToken: any(named: 'cancelToken')),
     ).called(1);
   });
 
   test('settled waits for the running load', () async {
-    unawaited(refresh());
-    final answer = refresh.settled();
+    unawaited(refresh(CurrentUserRefresh.load));
+    final answer = refresh(CurrentUserRefresh.settle);
     await pumpEventQueue();
     loads.single.complete(_user);
 
-    expect(await answer, _user);
+    expect((await answer).toOption().toNullable()?.user, _user);
   });
 
-  test('settled with refresh waits for a new load', () async {
-    final first = refresh();
-    await pumpEventQueue();
-    loads.single.complete(_user);
-    await first;
-
-    final answer = refresh.settled(refresh: true);
-    await pumpEventQueue();
-    await pumpEventQueue();
-    loads.last.complete(_user);
-
-    expect(await answer, _user);
-  });
-
-  test('settled gives the held user after the timeout', () async {
-    unawaited(refresh());
-
-    final answer = await refresh.settled(
-      timeout: const Duration(milliseconds: 10),
+  testWidgets('settled gives the held user after the timeout', (tester) async {
+    unawaited(refresh(CurrentUserRefresh.load));
+    CurrentUserState? answer;
+    unawaited(
+      refresh(CurrentUserRefresh.settle).then(
+        (result) => answer = result.toOption().toNullable(),
+      ),
     );
 
-    expect(answer, isNull);
+    await tester.pump(settledUserTimeout + const Duration(seconds: 1));
+
+    expect(answer, isNotNull);
+    expect(answer?.user, isNull);
     expect(holder.state.status.isLoading, isTrue);
+
+    // The load ends, so its own timeout does not outlive the test.
+    loads.single.complete(_user);
+    await tester.pump();
   });
 
   test('clearing drops the running load and holds a guest', () async {
-    final done = refresh();
+    final done = refresh(CurrentUserRefresh.load);
     holder
       ..cancelLoad()
       ..hold(holder.state.signedOut());
@@ -183,7 +179,7 @@ void main() {
     );
 
     Future<User?> load(UserStatus status) async {
-      final done = refresh();
+      final done = refresh(CurrentUserRefresh.load);
       await pumpEventQueue();
       loads.single.complete(statusOf(status));
       await done;
@@ -195,7 +191,7 @@ void main() {
       () async {
         when(tokens.containsRefreshToken).thenAnswer((_) async => false);
 
-        await refresh();
+        await refresh(CurrentUserRefresh.load);
 
         expect(holder.state.user, isNull);
         expect(holder.state.status.isSuccess, isTrue);
@@ -208,7 +204,7 @@ void main() {
     test('an unreadable session is a failure', () async {
       when(tokens.containsRefreshToken).thenThrow(Exception('storage'));
 
-      await refresh();
+      await refresh(CurrentUserRefresh.load);
 
       expect(holder.state.status.isError, isTrue);
       verifyNever(
@@ -274,7 +270,7 @@ void main() {
       restrictions.hold(held);
       when(tokens.containsRefreshToken).thenAnswer((_) async => false);
 
-      await refresh();
+      await refresh(CurrentUserRefresh.load);
 
       expect(restrictions.current, held);
     });

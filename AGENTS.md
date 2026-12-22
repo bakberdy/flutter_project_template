@@ -265,6 +265,13 @@ this section applies to the features of `shared` too.
   a use case never takes a use case, a repository never takes a repository
   and a data source never takes a data source. Logic that two of them share
   moves into the layer below.
+- A use case, a repository implementation and a data source implementation
+  expose only the members they override from their interface or base class
+  (`call`, `connect`, `disconnect`, the interface's methods). Every other
+  method is private (`_name`). The one exception is the `current` getter of
+  an observable use case over an in-memory repository
+  (`WatchCurrentUserUseCase`, `WatchSessionPhaseUseCase`): the route guard and
+  a Bloc's first state read the held state without waiting.
 
 ### Use cases
 
@@ -277,6 +284,14 @@ this section applies to the features of `shared` too.
   mapping, `toFailure`, retries, caching, JSON or DTO handling, storage keys, or
   calls to Dio, platform channels, plugins or data sources
   (`no_try_in_use_cases`).
+- Every use case implements `UseCase<T, Params>` or
+  `ObservableUseCase<T, Params>` from `core` (`UseCase` for one result,
+  `ObservableUseCase` for a stream), with `NoParams` when it takes no input.
+  Never write a use case class that implements neither.
+- A repository interface is named `<Name>Repository` and each implementation
+  ends with `Impl`: `<Name>RepositoryImpl`, or `<Variant><Name>RepositoryImpl`
+  when one interface has several (`FirebasePushRepositoryImpl`). Nothing else
+  lives in a `repositories/` folder.
 - Every repository interface returns `Either` (`FutureEither`, or a stream of
   `Either`) and never throws (`either_contracts`); its implementation in
   `data/` catches and maps the exception. A business fallback for a failure is

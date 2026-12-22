@@ -38,8 +38,10 @@ void main() {
       sl<GoogleIdentityProvider>(),
       isA<UnavailableGoogleIdentityProvider>(),
     );
+    final providers = await sl<GetAuthProvidersUseCase>()(const NoParams());
+
     expect(
-      sl<GetAuthProvidersUseCase>()(),
+      providers.getOrElse(() => throw StateError('failed')),
       isNot(contains(IdentityProvider.google)),
     );
   });

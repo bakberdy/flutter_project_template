@@ -3,6 +3,8 @@ import 'package:client_notifications/src/common/domain/repositories/push_reposit
 import 'package:client_notifications/src/common/domain/repositories/push_token_repository.dart';
 import 'package:client_notifications/src/features/push_permission/domain/entities/push_prompt.dart';
 import 'package:client_notifications/src/features/push_permission/domain/repositories/push_prompt_repository.dart';
+import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
 /// "Turn on" in the explanation: opens the OS permission dialog, then
@@ -11,25 +13,26 @@ import 'package:injectable/injectable.dart';
 /// way. Returns what the center shows next: nothing, or the denied banner.
 /// It never fails: whatever goes wrong shows nothing more.
 @lazySingleton
-class EnablePushUseCase {
+class EnablePushUseCase extends UseCase<PushPrompt, NoParams> {
   EnablePushUseCase(this._push, this._store, this._tokens);
 
   final PushRepository _push;
   final PushPromptRepository _store;
   final PushTokenRepository _tokens;
 
-  Future<PushPrompt> call() async {
+  @override
+  FutureEither<PushPrompt> call(NoParams params) async {
     // When the device cannot keep the answer or ask the OS, nothing more is
     // shown.
     final shown = await _store.markExplanationShown();
-    if (shown.isLeft()) return PushPrompt.none;
+    if (shown.isLeft()) return const Right(PushPrompt.none);
     final asked = await _push.requestPermission();
     final permission = asked.fold<PushPermission?>((_) => null, (p) => p);
-    if (permission == null) return PushPrompt.none;
+    if (permission == null) return const Right(PushPrompt.none);
     await _register();
-    return permission == PushPermission.denied
-        ? PushPrompt.denied
-        : PushPrompt.none;
+    return Right(
+      permission == PushPermission.denied ? PushPrompt.denied : PushPrompt.none,
+    );
   }
 
   /// Registers this device's token with the permission the OS now reports;

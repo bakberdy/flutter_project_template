@@ -36,5 +36,5 @@ nowhere).
 ## Push
 
 Push is a port: `PushRepository`. The template registers
-`UnavailablePushRepository`, which offers no push. See [docs/push.md](docs/push.md)
+`UnavailablePushRepositoryImpl`, which offers no push. See [docs/push.md](docs/push.md)
 for the steps to connect Firebase or another provider.

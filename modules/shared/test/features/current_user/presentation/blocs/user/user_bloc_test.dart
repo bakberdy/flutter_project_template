@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
@@ -12,7 +13,9 @@ void main() {
   setUp(() {
     holder = newUserRepository();
     refresh = _MockRefresh();
-    when(() => refresh()).thenAnswer((_) async {});
+    when(
+      () => refresh(CurrentUserRefresh.load),
+    ).thenAnswer((_) async => const Right(null));
   });
 
   tearDown(() => holder.dispose());
@@ -37,7 +40,7 @@ void main() {
     addTearDown(bloc.close);
     await pumpEventQueue();
 
-    verify(() => refresh()).called(1);
+    verify(() => refresh(CurrentUserRefresh.load)).called(1);
   });
 }
 

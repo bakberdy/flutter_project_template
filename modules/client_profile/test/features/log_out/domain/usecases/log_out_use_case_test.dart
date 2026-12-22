@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:client_profile/src/features/account_status/data/repositories/in_memory_account_restriction_repository.dart';
+import 'package:client_profile/src/features/account_status/data/repositories/account_restriction_repository_impl.dart';
 import 'package:client_profile/src/features/log_out/domain/usecases/log_out_use_case.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -19,7 +19,7 @@ void main() {
 
   setUp(() {
     repository = _MockUserRepository();
-    restrictions = InMemoryAccountRestrictionRepository()
+    restrictions = AccountRestrictionRepositoryImpl()
       ..hold(const AccountRestriction(status: UserStatus.banned));
     when(() => repository.state).thenReturn(const CurrentUserState());
     useCase = LogOutUseCase(repository, restrictions);

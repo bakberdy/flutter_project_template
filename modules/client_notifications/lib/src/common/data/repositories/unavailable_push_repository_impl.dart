@@ -15,11 +15,11 @@ import 'package:injectable/injectable.dart';
 /// Opening the OS notification settings still works.
 ///
 /// Registered in a `no-gms` build; a `gms` build registers
-/// `FirebasePushRepository`.
+/// `FirebasePushRepositoryImpl`.
 @noGmsServices
 @LazySingleton(as: PushRepository)
-class UnavailablePushRepository implements PushRepository {
-  static const _source = 'UnavailablePushRepository';
+class UnavailablePushRepositoryImpl implements PushRepository {
+  static const _source = 'UnavailablePushRepositoryImpl';
 
   @override
   FutureEither<PushPermission> permission() async =>

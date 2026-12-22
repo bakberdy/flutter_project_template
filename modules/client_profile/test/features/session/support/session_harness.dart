@@ -1,4 +1,4 @@
-import 'package:client_profile/src/features/session/data/repositories/in_memory_session_repository.dart';
+import 'package:client_profile/src/features/session/data/repositories/session_repository_impl.dart';
 import 'package:client_profile/src/features/session/domain/entities/session_phase.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -17,13 +17,13 @@ class SessionHarness {
   SessionHarness() {
     when(tokens.clearTokens).thenAnswer((_) async {});
     when(users.forgetSavedUser).thenAnswer((_) async => const Right(null));
-    repository = InMemorySessionRepository(tokens);
+    repository = SessionRepositoryImpl(tokens);
   }
 
   final tokens = MockTokenStorage();
   final restrictions = MockRestrictions();
   final users = MockUsers();
-  late final InMemorySessionRepository repository;
+  late final SessionRepositoryImpl repository;
 
   SessionPhase get phase => repository.phase;
 

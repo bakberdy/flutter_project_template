@@ -6,7 +6,7 @@ import 'package:shared/shared.dart';
 
 /// Holds the interface language in memory only: it is read again at start.
 @Singleton(as: SelectedLanguageRepository)
-class InMemorySelectedLanguageRepository implements SelectedLanguageRepository {
+class SelectedLanguageRepositoryImpl implements SelectedLanguageRepository {
   final _changes = StreamController<UserLanguage?>.broadcast();
   var _known = false;
   UserLanguage? _language;

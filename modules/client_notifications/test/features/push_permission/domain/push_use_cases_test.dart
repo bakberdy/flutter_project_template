@@ -1,19 +1,19 @@
 import 'dart:async';
 
+import 'package:client_notifications/src/common/data/repositories/notification_unread_repository_impl.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/common/domain/entities/push_message.dart';
 import 'package:client_notifications/src/common/domain/entities/push_permission.dart';
-import 'package:client_notifications/src/common/domain/repositories/notification_read_state.dart';
-import 'package:client_notifications/src/common/data/repositories/in_memory_notification_unread_repository.dart';
+import 'package:client_notifications/src/common/domain/repositories/notification_read_state_repository.dart';
 import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
+import 'package:client_notifications/src/common/domain/repositories/push_token_repository.dart';
 import 'package:client_notifications/src/common/domain/usecases/push_watch_params.dart';
 import 'package:client_notifications/src/features/push_messages/domain/usecases/watch_push_opens_use_case.dart';
 import 'package:client_notifications/src/features/push_permission/domain/entities/push_prompt.dart';
 import 'package:client_notifications/src/features/push_permission/domain/repositories/push_prompt_repository.dart';
 import 'package:client_notifications/src/features/push_permission/domain/usecases/enable_push_use_case.dart';
 import 'package:client_notifications/src/features/push_permission/domain/usecases/get_push_prompt_use_case.dart';
-import 'package:client_notifications/src/common/domain/repositories/push_token_repository.dart';
 import 'package:client_notifications/src/features/push_token/domain/usecases/sync_push_token_use_case.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -22,7 +22,8 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockTokens extends Mock implements PushTokenRepository {}
 
-class _MockNotifications extends Mock implements NotificationReadState {}
+class _MockNotifications extends Mock
+    implements NotificationReadStateRepository {}
 
 class _MockGateway extends Mock implements PushRepository {}
 
@@ -104,7 +105,12 @@ void main() {
   });
 
   group('GetPushPromptUseCase', () {
-    Future<PushPrompt> prompt() => GetPushPromptUseCase(gateway, store)();
+    Future<PushPrompt?> prompt() async {
+      final result = await GetPushPromptUseCase(gateway, store)(
+        const NoParams(),
+      );
+      return result.toOption().toNullable();
+    }
 
     test('explains once before the user was ever asked', () async {
       expect(await prompt(), PushPrompt.explain);
@@ -126,14 +132,17 @@ void main() {
   });
 
   group('EnablePushUseCase', () {
-    EnablePushUseCase enable() => EnablePushUseCase(
-      gateway,
-      store,
-      tokens,
-    );
+    Future<PushPrompt?> enable() async {
+      final result = await EnablePushUseCase(
+        gateway,
+        store,
+        tokens,
+      )(const NoParams());
+      return result.toOption().toNullable();
+    }
 
     test('asks the OS, registers the token and shows nothing more', () async {
-      expect(await enable()(), PushPrompt.none);
+      expect(await enable(), PushPrompt.none);
       verify(gateway.requestPermission).called(1);
       expect(explained, isTrue);
       verify(
@@ -148,7 +157,7 @@ void main() {
         'banner', () async {
       answer = PushPermission.denied;
 
-      expect(await enable()(), PushPrompt.denied);
+      expect(await enable(), PushPrompt.denied);
       verify(
         () => tokens.register(
           token: 'device-token-0001',
@@ -194,11 +203,11 @@ void main() {
 
   group('WatchPushOpensUseCase', () {
     late _MockNotifications notifications;
-    late InMemoryNotificationUnreadRepository unread;
+    late NotificationUnreadRepositoryImpl unread;
 
     setUp(() {
       notifications = _MockNotifications();
-      unread = InMemoryNotificationUnreadRepository();
+      unread = NotificationUnreadRepositoryImpl();
       when(
         () => notifications.markRead(any()),
       ).thenAnswer((_) async => const Right(2));

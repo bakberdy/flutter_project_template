@@ -45,9 +45,18 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     _LanguageWatched event,
     Emitter<SettingsState> emit,
   ) => emit.forEach(
-    _watchLanguage(),
-    onData: (language) => state.copyWith(languageCode: language?.languageCode),
+    _watchLanguage.connect(const NoParams()),
+    onData: (result) => result.fold(
+      (_) => state,
+      (language) => state.copyWith(languageCode: language?.languageCode),
+    ),
   );
+
+  @override
+  Future<void> close() async {
+    await _watchLanguage.disconnect();
+    return super.close();
+  }
 
   Future<void> _onLoad(
     Emitter<SettingsState> emit,

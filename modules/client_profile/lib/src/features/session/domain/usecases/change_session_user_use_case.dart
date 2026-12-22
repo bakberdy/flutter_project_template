@@ -1,6 +1,31 @@
 import 'package:client_profile/src/features/session/domain/entities/session_phase.dart';
 import 'package:client_profile/src/features/session/domain/repositories/session_repository.dart';
+import 'package:core/core.dart';
+import 'package:dartz/dartz.dart';
+import 'package:equatable/equatable.dart';
 import 'package:injectable/injectable.dart';
+
+/// What [ChangeSessionUserUseCase] is told about the shown user.
+class ChangeSessionUserParams extends Equatable {
+  const ChangeSessionUserParams({
+    required this.userId,
+    required this.load,
+    this.reloaded = false,
+  });
+
+  /// The user now, null for a guest.
+  final String? userId;
+
+  /// Where the load stands.
+  final SessionUserLoad load;
+
+  /// True for the answer to the load that the session's own phase asked for,
+  /// which is the only one a starting or closing session waits for.
+  final bool reloaded;
+
+  @override
+  List<Object?> get props => [userId, load, reloaded];
+}
 
 /// The shown user changed, or the load the session asked for ended.
 ///
@@ -10,20 +35,14 @@ import 'package:injectable/injectable.dart';
 /// - A starting session knows whether a user loaded; a closing one whether it
 ///   is the same account.
 @lazySingleton
-class ChangeSessionUserUseCase {
+class ChangeSessionUserUseCase extends UseCase<void, ChangeSessionUserParams> {
   ChangeSessionUserUseCase(this._repository);
 
   final SessionRepository _repository;
 
-  /// `userId` is the user now, null for a guest; `load` says where the load
-  /// stands. `reloaded` is true for the answer to the load that the session's
-  /// own phase asked for, which is the only one a starting or closing session
-  /// waits for.
-  void call({
-    required String? userId,
-    required SessionUserLoad load,
-    bool reloaded = false,
-  }) {
+  @override
+  FutureEither<void> call(ChangeSessionUserParams params) async {
+    final ChangeSessionUserParams(:userId, :load, :reloaded) = params;
     final settled = load != SessionUserLoad.pending;
     switch (_repository.phase) {
       case SessionEndedSettling(:final staleUserId):
@@ -62,5 +81,6 @@ class ChangeSessionUserUseCase {
       case _:
         break;
     }
+    return const Right(null);
   }
 }
