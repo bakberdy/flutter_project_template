@@ -165,6 +165,8 @@ class ClientAppRouteGuard extends AutoRouteGuard {
   /// The account pages a guest reaches by a link: after sign-in the user
   /// lands on the Profile tab, where they open from.
   static final Set<String> _accountPaths = {
+    ClientAuthPaths.changePassword,
+    ClientAuthPaths.changeEmail,
     ClientProfilePaths.dataExport,
     ClientProfilePaths.deleteAccount,
     ClientProfilePaths.devices,

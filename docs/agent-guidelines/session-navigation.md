@@ -26,7 +26,16 @@ kept.
 ## Other Account-State Changes
 
 After another non-logout operation changes the current user's state, add
-`NavigationEvent.userRefreshRequested()` to the `NavigationBloc`.
+`NavigationEvent.userRefreshRequested()` to the `NavigationBloc`. A page that
+adds it whenever the app is resumed does so only while it is the current route:
+below the prompt of an ended session, or below the sign-in after it, a reload
+finds a guest and the shell leaves the person's tab.
+
+Changing the password or the e-mail address in the browser is not a sign-in: it
+replaces the tokens of the same account, so it never adds
+`NavigationEvent.authenticated()` and the session phase stays as it is. Code
+that replaces the stored tokens runs in `SessionLock` (`core`), as the renewal
+does.
 
 After account deletion, add `NavigationEvent.accountDeletionRequested(dueOn)` instead. It
 reaches the session as an event (see "Account deletion" below), which clears

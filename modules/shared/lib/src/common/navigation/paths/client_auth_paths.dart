@@ -11,6 +11,11 @@ abstract final class ClientAuthPaths {
   /// again, can open it.
   static const String signIn = '/sign-in';
 
+  /// Root paths, for a signed-in person only: the pages that open the browser
+  /// to change the password or the e-mail address.
+  static const String changePassword = '/change-password';
+  static const String changeEmail = '/change-email';
+
   /// [mode] is the `name` of `SignInMode`.
   static String signInWith({String? mode}) =>
       buildClientPath(signIn, query: {'mode': mode});

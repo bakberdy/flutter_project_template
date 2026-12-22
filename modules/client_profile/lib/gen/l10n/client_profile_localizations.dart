@@ -686,6 +686,18 @@ abstract class ClientProfileLocalizations {
   /// **'Edit profile'**
   String get accountEditProfile;
 
+  /// No description provided for @accountChangeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change e-mail address'**
+  String get accountChangeEmail;
+
+  /// No description provided for @accountChangePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get accountChangePassword;
+
   /// No description provided for @accountSignOut.
   ///
   /// In en, this message translates to:

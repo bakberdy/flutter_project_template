@@ -1,5 +1,5 @@
+import 'package:client_auth/src/common/domain/failures/browser_sign_in_failure.dart';
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
-import 'package:client_auth/src/features/sign_in_with_browser/domain/failures/browser_sign_in_failure.dart';
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared/shared.dart';

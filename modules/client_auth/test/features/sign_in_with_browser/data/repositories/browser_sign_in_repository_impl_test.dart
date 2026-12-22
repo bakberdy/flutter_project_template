@@ -1,5 +1,6 @@
+import 'package:client_auth/src/common/data/support/browser_failure_support.dart';
+import 'package:client_auth/src/common/domain/failures/browser_sign_in_failure.dart';
 import 'package:client_auth/src/features/sign_in_with_browser/data/repositories/browser_sign_in_repository_impl.dart';
-import 'package:client_auth/src/features/sign_in_with_browser/domain/failures/browser_sign_in_failure.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
@@ -24,7 +25,7 @@ void main() {
     talker = Talker(settings: TalkerSettings(useConsoleLogs: false));
     repository = BrowserSignInRepositoryImpl(
       browser,
-      talker,
+      BrowserFailureSupport(talker),
       storage,
     );
   });

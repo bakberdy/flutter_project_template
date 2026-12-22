@@ -23,6 +23,7 @@ class SampleUserRemoteDataSource implements UserRemoteDataSource {
       status: _account.status,
       isVerified: _account.phoneVerified,
       createdAt: _account.createdAt,
+      email: _account.email,
       displayName: _account.displayName,
     );
   }

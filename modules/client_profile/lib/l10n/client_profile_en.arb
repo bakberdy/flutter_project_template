@@ -411,6 +411,8 @@
   },
   "profileSettings": "Settings",
   "accountEditProfile": "Edit profile",
+  "accountChangeEmail": "Change e-mail address",
+  "accountChangePassword": "Change password",
   "accountSignOut": "Sign out",
   "accountSignOutDialogTitle": "Sign out?",
   "accountSignOutDialogMessage": "You will need to sign in again to use your account.",

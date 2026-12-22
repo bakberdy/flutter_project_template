@@ -11,6 +11,7 @@ signed in. The app has no password form. It does not start without
 | --- | --- |
 | Sign in, create an account | Authorization code with PKCE (S256) in the system browser ([RFC 8252](https://www.rfc-editor.org/rfc/rfc8252)). "Create account" opens the registration page (`prompt=create`) |
 | Server addresses | Read from the issuer's discovery document, so no server path is in the app |
+| Change password, change e-mail address | The same sign-in with `kc_action`: Keycloak asks for the password, then shows its own page ([below](#change-the-password-or-the-e-mail-address)) |
 | Session | The access and refresh tokens are kept in the secure storage, so the person stays signed in after a restart, without a connection too |
 | Requests to your services | `protectedApiClient` sends the access token |
 | Renewal | `core` renews the tokens when a request answers 401 |
@@ -31,6 +32,32 @@ The current user is read from these claims:
 Keycloak has no account status, so the user is always `active`: a disabled
 account can neither sign in nor renew its tokens.
 
+## Change the password or the e-mail address
+
+The Profile tab has an entry for each. It opens a page of the app that says
+what happens next, and its button opens Keycloak's page in the browser. The app
+has no form for either.
+
+| | Change password | Change e-mail address |
+| --- | --- | --- |
+| Path | `ClientAuthPaths.changePassword` | `ClientAuthPaths.changeEmail` |
+| Added to the sign-in | `kc_action=UPDATE_PASSWORD` | `kc_action=UPDATE_EMAIL` |
+| How the page ends | It leads back to the app | "Confirmation email sent" does not lead back: the person closes the browser |
+| When the change counts | At once | Once the link in the new mailbox is opened, in any browser. Until then the old address stays |
+
+What the app does with the answer:
+
+- **The new tokens replace the stored ones**, after "Cancel" too. If the person
+  ticked "Sign out from other devices", the old ones no longer work. The app
+  then ends the replaced session in Keycloak, and a renewal waits until the new
+  tokens are stored.
+- **The tokens of another account are never stored.** The person signs in
+  before the page opens and may do it with any account, so the app compares the
+  `sub` with the current user. It ends the other session, stays signed in and
+  says that the other account was changed.
+- **The new address** comes from the user info. The app loads the user again
+  when the browser closes and when the person comes back to the app.
+
 ## Phone verification
 
 The app has no page that verifies a phone number. `User.isVerified` mirrors the
@@ -43,7 +70,10 @@ Every other data source in `appRemoteDataSources`
 ([Connect your backend](connect-your-backend.md)) and an `ApiErrorInterpreter`
 (`StatusApiErrorInterpreter`, status codes only, is a ready one). A product
 that reads the current user or logs out in another way registers its own
-`UserRemoteDataSource` and `SessionRefresher` instead of the Keycloak ones.
+`UserRemoteDataSource` and `SessionRefresher` instead of the Keycloak ones. The
+`id` of its user stays the `sub` of the tokens: the app compares the two before
+it keeps the session of a changed password or address, and refuses it when they
+differ.
 
 ## Configuration
 
@@ -77,6 +107,19 @@ The client of the app needs:
   `created_at` (type `long`, in the user info), for `User.createdAt`.
 
 In the realm, **User registration** must be on for "Create account".
+
+"Change password" and "Change e-mail address" also need the following; a new
+realm has none of it:
+
+- **Realm settings → Login**: **Verify email**, so that a new address counts
+  only after its owner opened the link, and **Forgot password**, for a person
+  who does not remember the old one: both pages ask for it first.
+- **Realm settings → Email**: a mail server and a sender address.
+- **Authentication → Required actions**: **Update Email** enabled.
+- In the settings of the actions **Update Password** and **Update Email**, the
+  **Maximum Age of Authentication** `0`: Keycloak then asks for the password
+  every time. By default it does not ask within 5 minutes of a sign-in in the
+  same browser.
 
 ### How long people stay signed in
 
@@ -142,8 +185,14 @@ refuses an `http` issuer.
 
 | What the person did or what happened | What the app does |
 | --- | --- |
-| Closed the browser | Stays on the sign-in screen, no error |
+| Closed the browser | Stays on the page that opened it, no error |
 | The device has no browser | Says so |
 | No connection, or Keycloak is down | Says so; the person tries again |
 | Keycloak refused the sign-in | Says so |
+| Opened the link of the registration in another window of the same browser | Signs the person in. The window that the app opened may end with `temporarily_unavailable` or with the answer to an older request, which is never accepted: the app then asks once more, without `prompt=create`, and Keycloak answers without a page |
+| Opened that link in another browser or on another device. On iOS this is always so: Safari does not share the session of the app's window | Hears nothing of it. The person closes the window and signs in with the new password |
+| Signed in with another account to change the password or the address | Says that the other account was changed; the session of the app stays |
+| Has not opened the link sent to a new address | The old address stays. Every sign-in, "Change password" too, first stops at Keycloak's page "Update email"; entering the old address there cancels the change |
+| Ticked "Sign out from other devices" for a new address | The session of the app ends when the link is opened: the session-end prompt |
+| The realm does not offer the page (`kc_action_status=error`) | Says that the change was not made |
 | The session ended | The session-end prompt |

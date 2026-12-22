@@ -1,5 +1,6 @@
 import 'package:client_app/src/router/client_app_route_guard.dart';
 import 'package:client_app/src/router/client_app_router.dart';
+import 'package:client_auth/client_auth.dart';
 import 'package:client_home/client_home.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_preferences/client_preferences.dart';
@@ -26,6 +27,8 @@ void main() {
     '/home/profile/appearance': UserPreferencesAppearanceRoute.name,
     '/home/profile/locale': UserPreferencesLocaleRoute.name,
     '/devices': SessionsRoute.name,
+    '/change-password': ChangePasswordRoute.name,
+    '/change-email': ChangeEmailRoute.name,
     '/documents': LegalDocumentsRoute.name,
     '/documents/privacy': LegalDocumentRoute.name,
   };

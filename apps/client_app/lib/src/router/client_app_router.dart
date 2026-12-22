@@ -30,6 +30,9 @@ class ClientAppRouter extends RootStackRouter {
     ...clientNotificationsRoutes,
     // Account pages opened by path (`ClientProfilePaths`).
     ...clientProfilePublicRoutes,
+    // Account pages opened by path (`ClientAuthPaths`): the password and the
+    // e-mail address.
+    ...clientAuthAccountRoutes,
     // Over the whole app, opened by `client_profile` itself.
     ...clientProfileOverlayRoutes,
     // Over the whole app, opened by path (`ClientPreferencesPaths`): the legal

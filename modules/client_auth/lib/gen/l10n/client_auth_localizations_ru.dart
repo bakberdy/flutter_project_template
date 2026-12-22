@@ -76,4 +76,41 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
   @override
   String get authBrowserRefused =>
       'Сервис входа отклонил запрос. Попробуйте ещё раз.';
+
+  @override
+  String get authChangePasswordTitle => 'Изменить пароль';
+
+  @override
+  String get authChangePasswordDescription =>
+      'Страница для нового пароля откроется в браузере. Сначала войдите там в этот аккаунт, затем введите новый пароль.';
+
+  @override
+  String get authChangePasswordAccount => 'Ваш аккаунт';
+
+  @override
+  String get authChangePasswordDone => 'Пароль изменён';
+
+  @override
+  String get authChangeEmailTitle => 'Изменить эл. почту';
+
+  @override
+  String get authChangeEmailDescription =>
+      'Страница для нового адреса откроется в браузере. Сначала войдите там в этот аккаунт, затем введите новый адрес.';
+
+  @override
+  String get authChangeEmailConfirmation =>
+      'Мы отправим ссылку на новый адрес. Пока вы её не откроете, действует старый адрес. Когда на странице появится сообщение, что письмо отправлено, браузер можно закрыть.';
+
+  @override
+  String get authChangeEmailCurrent => 'Текущий адрес';
+
+  @override
+  String get authChangeContinue => 'Продолжить в браузере';
+
+  @override
+  String get authChangeAnotherAccount =>
+      'В браузере вы вошли в другой аккаунт, и изменение сделано в нём. Этот аккаунт остался прежним.';
+
+  @override
+  String get authChangeUnavailable => 'Изменение не сделано. Попробуйте позже.';
 }
