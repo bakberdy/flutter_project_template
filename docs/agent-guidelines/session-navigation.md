@@ -148,3 +148,11 @@ ends the user may be out of date (a changed name, an account restricted
 meanwhile); the answer corrects it and the root stack follows. A failed load
 keeps the saved user and its error; it does not send the person back to the
 splash.
+
+## Data a module keeps for the user
+
+A module that keeps personal data on the device exports a use case that deletes
+it. `SessionScope` calls it when the user becomes a known guest (a log-out, an
+ended session), when another user takes over and when an account deletion is
+requested. `ForgetNotificationsUseCase` of `client_notifications` is the
+example.

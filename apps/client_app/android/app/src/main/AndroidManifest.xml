@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Nothing of the app goes into a backup. allowBackup turns it off up to
+         Android 11 and in the cloud; from Android 12 a transfer to another
+         device ignores it on some devices, so data_extraction_rules excludes
+         everything there. -->
     <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:label="${appName}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"

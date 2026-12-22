@@ -9,6 +9,8 @@ export 'src/common/domain/entities/notification_target.dart'
     show NotificationTarget;
 export 'src/features/notification_badge/presentation/widgets/notification_badge_sync.dart';
 export 'src/features/notification_badge/presentation/widgets/notifications_badge.dart';
+export 'src/features/notification_center/domain/notification_center_domain.dart'
+    show ForgetNotificationsUseCase;
 export 'src/features/notifications_tab/presentation/navigation/notification_target_path.dart';
 export 'src/features/push_messages/presentation/widgets/push_host.dart';
 export 'src/features/push_token/domain/push_token_domain.dart'

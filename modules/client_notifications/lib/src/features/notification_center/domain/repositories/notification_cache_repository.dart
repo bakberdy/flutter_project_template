@@ -11,5 +11,6 @@ abstract interface class NotificationCacheRepository {
 
   FutureEither<Unit> write(String userId, List<AppNotification> items);
 
-  FutureEither<Unit> clear(String userId);
+  /// Deletes the lists of every user.
+  FutureEither<Unit> clear();
 }

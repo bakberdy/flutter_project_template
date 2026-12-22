@@ -4,6 +4,7 @@ import 'package:client_notifications/src/common/domain/entities/notification_tar
 import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
+import 'package:client_notifications/src/features/notification_center/domain/usecases/forget_notifications_use_case.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/load_next_notifications_use_case.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/load_notifications_use_case.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/mark_all_notifications_read_use_case.dart';
@@ -12,6 +13,7 @@ import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared/shared.dart';
 
 T? ok<T>(Either<Failure, T> result) =>
     result.fold((_) => null, (value) => value);
@@ -23,8 +25,11 @@ void main() {
   late SampleNotificationDataSource source;
 
   setUp(() async {
-    final env = await ClientFakeEnvironment.create();
+    final env = await ClientFakeEnvironment.create(
+      viewer: const ClientViewer.signedIn(userId: 'u-1'),
+    );
     addTearDown(env.dispose);
+    await sl<RefreshCurrentUserUseCase>()(CurrentUserRefresh.load);
     source = sl<SampleNotificationDataSource>();
   });
 
@@ -86,6 +91,23 @@ void main() {
   test('offline with nothing kept is a failure', () async {
     source.calls.failNextOffline(SampleNotificationDataSource.listOp);
     expect((await load()).fold((f) => f, (_) => null), isA<Failure>());
+  });
+
+  test('a page that arrives after the user signed out is not kept', () async {
+    final loading = load();
+    final users = sl<UserRepository>();
+    users.hold(users.state.signedOut());
+    expect(must(await loading).items, isNotEmpty);
+
+    source.calls.failNextOffline(SampleNotificationDataSource.listOp);
+    expect((await load()).isLeft(), isTrue);
+  });
+
+  test('forgotten notifications are not shown offline', () async {
+    await load();
+    must(await sl<ForgetNotificationsUseCase>()(const NoParams()));
+    source.calls.failNextOffline(SampleNotificationDataSource.listOp);
+    expect((await load()).isLeft(), isTrue);
   });
 
   test('opening an unread item reads it and follows its target', () async {
