@@ -8,7 +8,6 @@ import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
 /// "Sign in" or "Create account" on the provider's page in the browser.
-@keycloakSignIn
 @lazySingleton
 class SignInWithBrowserUseCase extends UseCase<void, SignInMode> {
   SignInWithBrowserUseCase(this._repository, this._restrictions);

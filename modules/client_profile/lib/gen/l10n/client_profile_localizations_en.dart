@@ -359,12 +359,6 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   String get profileSettings => 'Settings';
 
   @override
-  String get accountSignedInWithApple => 'Signed in with Apple';
-
-  @override
-  String get accountSignedInWithGoogle => 'Signed in with Google';
-
-  @override
   String get accountEditProfile => 'Edit profile';
 
   @override

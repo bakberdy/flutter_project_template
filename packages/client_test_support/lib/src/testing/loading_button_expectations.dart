@@ -21,11 +21,10 @@ bool isLoadingAction(Widget widget) => switch (widget) {
   _ => false,
 };
 
-/// Every design-system action that shows its loading state. Floating
-/// actions, the Apple and Google buttons and toggle icon buttons have no
-/// loading state; the dialog, sheet and bottom-bar actions
-/// (`DsOverlayAction`, `DsBottomAction`) and `DsStateView`'s action
-/// are built from [DsButton], so they are found as one.
+/// Every design-system action that shows its loading state. Floating actions
+/// and toggle icon buttons have no loading state; the dialog, sheet and
+/// bottom-bar actions (`DsOverlayAction`, `DsBottomAction`) and
+/// `DsStateView`'s action are built from [DsButton], so they are found as one.
 Finder findLoadingActions() => find.byWidgetPredicate(isLoadingAction);
 
 /// The progress widgets a screen could show next to (and so duplicate) the

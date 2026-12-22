@@ -30,7 +30,6 @@ class OwnProfileContent extends StatelessWidget {
               logicalWidth: DsSize.avatar80,
             ),
       phoneNumber: profile.phoneNumber,
-      linkedProvider: profile.linkedProvider,
       changeButton: photos.changeButton,
       uploadProgress: photos.uploadProgress,
       onChangePhoto: photos.onChangeTap,

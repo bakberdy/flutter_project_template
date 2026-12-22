@@ -10,14 +10,13 @@ import 'package:client_test_support/src/client_app/client_app_session_end.dart';
 import 'package:client_test_support/src/client_app/client_app_shell_finders.dart';
 import 'package:client_test_support/src/client_app/client_app_sign_in.dart';
 import 'package:core/core.dart';
-import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
 import '../../support/register_app_objects.dart';
 
-/// The sign-in flow and the registration open above the root, never under a
+/// The sign-in flow opens above the root, never under a
 /// page: a guest who asks for an account page sees the flow at once, backing
 /// out returns to the app with nothing sent, and completing the sign-in
 /// resumes the pending destination once. When the session ends over a page
@@ -35,7 +34,7 @@ Future<PendingIntent?> _pending(WidgetTester tester) async {
 }
 
 /// The first screen of the sign-in flow, on screen.
-Finder get _signInFlow => find.byType(DsPhoneField);
+Finder get _signInFlow => find.text('Sign in or create an account');
 
 int _routeCount(ClientAppHandle app, String name) =>
     app.rootStack.where((route) => route == name).length;
@@ -120,31 +119,6 @@ void main() {
       expect(app.shows('ProfileTabRoute'), isTrue);
       expect(mainTabItem(l10n.mainNavigationProfile), findsOneWidget);
       expect(await _pending(tester), isNull, reason: 'taken: once');
-    });
-
-    testWidgets('a number with no account opens the registration above the '
-        'app, and backing out returns to it', (tester) async {
-      final app = await openAccountPage(tester);
-
-      await signInWithoutAccountThroughTheApp(tester);
-
-      expect(app.rootStack.last, RegistrationRoute.name);
-      expect(app.rootStack, contains(RootNavigationRoute.name));
-      expect(app.rootStack, isNot(contains(AuthWrapperRoute.name)));
-      expect(_signInFlow, findsNothing);
-
-      await _back(tester);
-      // The registration steps pop first; leave the flow entirely.
-      while (app.shows(RegistrationRoute.name)) {
-        final before = app.routeChain.length;
-        await _back(tester);
-        if (app.routeChain.length == before &&
-            app.shows(RegistrationRoute.name)) {
-          break;
-        }
-      }
-
-      _expectBackOn(app, RootNavigationRoute.name);
     });
   });
 

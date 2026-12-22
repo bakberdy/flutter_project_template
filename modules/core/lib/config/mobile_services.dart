@@ -9,7 +9,7 @@ import 'package:injectable/injectable.dart';
 /// needs Google services is registered with [gmsServices] and its stand-in
 /// with [noGmsServices].
 enum MobileServices {
-  /// Google services: Firebase Cloud Messaging, Google sign-in.
+  /// Google services: Firebase Cloud Messaging.
   gms('gms'),
 
   /// No Google services: nothing of Google's is called or shipped.

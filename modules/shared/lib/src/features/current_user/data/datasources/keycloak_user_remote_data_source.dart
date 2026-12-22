@@ -2,7 +2,6 @@ import 'package:core/core.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/src/common/config/constants/keycloak_config.dart';
-import 'package:shared/src/common/config/di/keycloak_environment.dart';
 import 'package:shared/src/common/data/support/keycloak_discovery_support.dart';
 import 'package:shared/src/features/current_user/data/datasources/user_remote_data_source.dart';
 import 'package:shared/src/features/current_user/data/models/account_model/account_model.dart';
@@ -10,7 +9,6 @@ import 'package:shared/src/features/current_user/data/models/keycloak_user_info_
 
 /// The current user from the realm's user info endpoint, and signing out of
 /// the realm.
-@keycloakSignIn
 @LazySingleton(as: UserRemoteDataSource)
 class KeycloakUserRemoteDataSource implements UserRemoteDataSource {
   KeycloakUserRemoteDataSource(

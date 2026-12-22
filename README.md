@@ -59,7 +59,7 @@ with `fvm flutter devices` and run `make client-dev DEVICE=<id>`.
 
 `make client-dev` runs the Android build with Google services. Add
 `PLATFORM=ios` for an iPhone or iPad, and `SERVICES=no-gms` for the Android
-build without Google services (no Firebase push, no Google sign-in):
+build without Google services (no Firebase push):
 
 ```bash
 make client-dev PLATFORM=ios
@@ -74,7 +74,8 @@ flavor and define disagree.
 The app starts under the placeholder brand of `config/brand/brand.development.json`
 with the tabs Home, Notifications and
 Profile. Home is an empty start screen that says where to begin; sign in from
-the Profile tab with a phone number your backend accepts.
+the Profile tab. People sign in through Keycloak, so the app also needs
+`OIDC_ISSUER` in its env file ([Sign in with Keycloak](docs/keycloak.md)).
 
 `make client-prod` runs the production flavor, `make widgetbook` runs the
 catalogue of the design system, and `make help` lists every command.

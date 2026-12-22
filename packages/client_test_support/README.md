@@ -44,8 +44,7 @@ env.apiRequestsWithoutFake;  // 'GET /path' of every request no fake or sample a
 every test or `setUp`. `logging: true` turns the Talker log on (silent by
 default).
 
-`keycloak: true` (also on `pumpClientApp`) makes the app sign people in through
-Keycloak, as a build with `OIDC_ISSUER` does. The browser is
+The app signs people in through Keycloak. The browser is
 `sl<FakeBrowserAuthorizationDataSource>()`: it records what was asked, makes
 the viewer signed in, `cancelNext()` closes it, `error` is thrown by the next
 try and `hold` keeps it open. `registerSampleBackend(sl)` gives a running app
@@ -70,7 +69,7 @@ sample data for everything a realm does not answer
   travels in route arguments (`AccountDeletionRoute.dueOn`) and in the fake of
   the delete-account flow, not in the current-user answer: `viewer.deletionDueOn`
   holds it for fakes.
-- The `User` entity has no age field: the 18+ check happens at registration.
+- The `User` entity has no age field.
 - Viewers compare by value but are not `const`-comparable: write the `when:`
   set of a `ShownWhen` without `const`.
 - How the viewer reaches the app (nothing is mocked): `setViewer` writes or
@@ -105,7 +104,7 @@ handle:
 | `ClientTestRouter` | |
 |---|---|
 | `pushedPaths` | every path a screen asked the shell to open (`pushPath`, `navigatePath`, `context.startSignIn`...), with its query. A path the routes under test do not contain is recorded and answered without opening anything (the screen stays on top); a path they contain opens for real. |
-| `signInRequested`, `registrationRequested`, `authWallRequested`, `authRequests` | the sign-in or registration paths a screen opened (`/sign-in?mode=…`, `/sign-up`); the shell answers them without opening a page |
+| `signInRequested`, `registrationRequested`, `authWallRequested`, `authRequests` | the sign-in paths a screen opened (`/sign-in?mode=…`); the shell answers them without opening a page |
 | `pendingIntent()` | the pending intent a screen saved before asking for sign-in, read from the real `PendingIntentRepository` (null when none) |
 | `deletionsRequested` | dates the delete-account flow handed to the shell |
 | `currentUser`, `navigation`, `root`, `tabReselection` | the current user as the app sees it, the recording navigation Bloc (its `sent` commands), the real root router (e.g. `shell.root.pushPath(...)`), the tab-reselect signal |
@@ -187,8 +186,8 @@ other spinner, bar, skeleton or overlay appears, and the button is back to norma
 afterwards. Call it once for success and once with `failWith` for every action.
 `isLoadingAction` covers `DsButton`, `DsIconButton`, `DsSplitButton`,
 `DsSettingsRow`, `DsOtpInput`, `DsAvatar`, `DsSearchBar` and
-`DsPagination` (`DsFab`, the Apple/Google buttons and
-`DsToggleIconButton` have no loading state). Dialog and sheet actions
+`DsPagination` (`DsFab` and `DsToggleIconButton` have no loading state).
+Dialog and sheet actions
 (`DsOverlayAction`), `DsBottomAction` and the action of `DsStateView`
 render a `DsButton`. `findProgressWidgets()` also counts the
 pull-to-refresh spinner (`RefreshProgressIndicator`), `DsProgress`, skeletons
@@ -225,10 +224,10 @@ overflow or any other Flutter exception. Create the environment inside the body
 
 ## A complete worked example
 
-`modules/client_auth/test/features/sign_in_with_phone/presentation/auth_code_ui_matrix_test.dart`
-(the code screen of the phone sign-in): a `ShownWhen` matrix, an offline answer,
-`expectActionLoadsOnItsButton` for success and failure, and the layout matrix. Copy it to start. The package itself
-is checked by `modules/client_notifications/test/support/client_test_support_environment_test.dart`
+`modules/client_auth/test/features/sign_in_with_browser/presentation/browser_sign_in_screen_test.dart`
+(the sign-in screen): the real screen on the fake environment. Copy it to
+start. The package itself is checked by
+`modules/client_notifications/test/support/client_test_support_environment_test.dart`
 (viewers, shell double, offline data layer, catalog).
 
 ## How to write a fake
@@ -305,7 +304,7 @@ class FakeSomeRemoteDataSource implements SomeRemoteDataSource {
   `pumpClientRoutes` closes the blocs it creates.
 - **Plugins** (`image_picker`, `geolocator`, `url_launcher`, `share_plus`,
   `add_2_calendar`, `mobile_scanner`, `screen_brightness`, `app_settings`,
-  `google_sign_in`, `sign_in_with_apple`, `image_cropper`)
+  `image_cropper`)
   are not mocked here; a screen that calls one in a test needs a platform
   channel mock or a seam in the module (add one in the module).
 - **Network images** load over the network; widget tests get HTTP 400 for

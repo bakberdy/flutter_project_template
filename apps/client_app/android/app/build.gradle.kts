@@ -102,15 +102,12 @@ val dartDefines: Map<String, String> =
 // The Google libraries a SERVICES=nogms build leaves out. Flutter adds every
 // plugin to every flavor, so firebase_messaging stays in the app, but without
 // the libraries it calls; the Dart code of a no-gms build never calls it
-// (`Env.services`). google_sign_in cannot even be created without its library,
-// and a plugin that fails to load stops every plugin listed after it, so its
-// module is left out as well and `src/nogms` stands in for its entry class.
+// (`Env.services`).
 val googleServicesLibraries = listOf(
     "com.google.android.gms" to null,
     "com.google.firebase" to null,
     "com.google.android.libraries.identity.googleid" to null,
     "androidx.credentials" to "credentials-play-services-auth",
-    "io.flutter.plugins.googlesignin" to "google_sign_in_android",
 )
 
 val productionKeyProps = loadKeyProps("key.production.properties")

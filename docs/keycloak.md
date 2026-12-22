@@ -1,11 +1,11 @@
 # Sign in with Keycloak
 
-Set `OIDC_ISSUER` and the app signs people in through a Keycloak realm: they
+The app signs people in through a Keycloak realm, and in no other way: they
 sign in or register on Keycloak's page in the system browser and come back
-signed in. The app has no password form. Without `OIDC_ISSUER` the app shows
-its own sign-in screens, and you implement their data sources.
+signed in. The app has no password form. It does not start without
+`OIDC_ISSUER`.
 
-## What a build with `OIDC_ISSUER` does
+## What the app does
 
 | Step | How |
 | --- | --- |
@@ -31,17 +31,11 @@ The current user is read from these claims:
 Keycloak has no account status, so the user is always `active`: a disabled
 account can neither sign in nor renew its tokens.
 
-## What the app no longer shows
+## Phone verification
 
-The app's own sign-in by phone, Apple and Google, its registration with
-consents and its phone verification are not shown, and their data sources
-(`clientAuthOwnSignInDataSources`) are not required. Their code stays in
-`client_auth`.
-
-So there is no `/sign-up` or `/phone-verification` page, and
-`RequirePhoneVerification` cannot be completed. Verify phone numbers in
-Keycloak (it reports `phone_number_verified`), or add a verification of your
-own.
+The app has no page that verifies a phone number. `User.isVerified` mirrors the
+claim `phone_number_verified`, so verify phone numbers in Keycloak, or add a
+verification of your own.
 
 ## What you still implement
 
@@ -61,6 +55,8 @@ that reads the current user or logs out in another way registers its own
 The redirect address is the bundle id of the flavor as a scheme, in lower
 case: `<bundle id>:/oauth2redirect` (`BRAND_BUNDLE_ID` of
 `config/brand/brand.<flavor>.json`).
+
+The app refuses to start without `OIDC_ISSUER`.
 
 A release takes the two keys from the `<FLAVOR>_OIDC_ISSUER` and
 `<FLAVOR>_OIDC_CLIENT_ID` secrets ([secrets](../.github/docs/secrets.md)).

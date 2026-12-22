@@ -2,25 +2,21 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
-import 'package:client_auth/client_auth.dart'
-    show AuthPhoneRoute, BrowserSignInRoute, RegistrationConsentsRoute;
 import 'package:flutter/widgets.dart';
 import 'package:shared/shared.dart';
 
 /// The one place that decides what a path does for a guest and for the
 /// states that are not routes.
 ///
-/// - The sign-in flow and the registration (`ClientAuthPaths.signIn`,
-///   `signUp`) are real routes of the root stack. They open for a guest, or
-///   for a person whose session ended and whose stale user is still shown
-///   ([sessionEnded]); that check comes before the account status, so a
-///   suspended account whose session expired can sign in again. Opening one
-///   removes the other and the deletion notice. A flow that is open, or whose
-///   push is still running, is not opened twice, and a later step opened by
-///   path (`/sign-in/code`) is refused.
+/// - The sign-in flow (`ClientAuthPaths.signIn`) is a real route of the root
+///   stack. It opens for a guest, or for a person whose session ended and whose
+///   stale user is still shown ([sessionEnded]); that check comes before the
+///   account status, so a suspended account whose session expired can sign in
+///   again. Opening it removes the deletion notice. A flow that is open, or
+///   whose push is still running, is not opened twice.
 /// - The deletion notice (`ClientProfilePaths.deletionNotice`) is a real
-///   route for a guest only: it closes the sign-in and the registration and
-///   opens above whatever the guest sees. A signed-in user never meets it.
+///   route for a guest only: it closes the sign-in and opens above whatever
+///   the guest sees. A signed-in user never meets it.
 /// - Any other root path is closed to a guest: it never builds its screen and
 ///   sends no request. The guest meets the sign-in flow instead, with the
 ///   Profile tab as the pending destination for the account pages. Only the
@@ -28,9 +24,6 @@ import 'package:shared/shared.dart';
 /// - A suspended, banned, deletion-pending or deleted account has the
 ///   full-screen state instead of the app: every path is refused, except the
 ///   legal documents of a suspended or banned account.
-/// - The phone verification (`ClientAuthPaths.phoneVerification`) opens only
-///   for a signed-in user whose phone is not verified yet: a guest and a
-///   verified user are refused.
 /// - A page is never stacked on itself: a navigation to the route already on
 ///   top of its stack (same name, path, query and arguments), or to one whose
 ///   push the guard approved in the same frame, is refused. A double tap on a
@@ -38,7 +31,6 @@ import 'package:shared/shared.dart';
 class ClientAppRouteGuard extends AutoRouteGuard {
   ClientAppRouteGuard({
     required this.isSignedIn,
-    required this.isPhoneVerified,
     required this.saveIntent,
     this.accountStatus,
     this.sessionEnded,
@@ -50,9 +42,6 @@ class ClientAppRouteGuard extends AutoRouteGuard {
   final UserStatus? Function()? accountStatus;
 
   final bool Function() isSignedIn;
-
-  /// Whether the signed-in user's phone is verified (false for a guest).
-  final bool Function() isPhoneVerified;
 
   /// Whether the session has ended and the stale user is still shown: the
   /// person may sign in again whatever the account status is. Null: never.
@@ -102,8 +91,6 @@ class ClientAppRouteGuard extends AutoRouteGuard {
         }
         AuthFlowRoutes.close(router);
         resolver.next();
-      case ClientAuthPaths.phoneVerification:
-        resolver.next(isSignedIn() && !isPhoneVerified());
       default:
         if (isSignedIn() || _guestMayOpen(route)) {
           resolver.next();
@@ -190,9 +177,9 @@ class ClientAppRouteGuard extends AutoRouteGuard {
     ClientPreferencesPaths.legalDocument,
   };
 
-  /// A page opened over the whole app by its path. The steps inside a flow
-  /// (`phone`, `code`, ...) have relative paths and are guarded by the flow
-  /// that opens them; the root (`/`) holds the shell.
+  /// A page opened over the whole app by its path. The page inside the sign-in
+  /// flow has a relative path and are guarded by the flow
+  /// that opens it; the root (`/`) holds the shell.
   static bool _isRootPage(RouteMatch<dynamic> route) =>
       route.path.startsWith('/') && route.path != '/';
 
@@ -242,8 +229,7 @@ class ClientAppRouteGuard extends AutoRouteGuard {
   ) {
     final name = route.name;
     final canOpen = !isSignedIn() || (sessionEnded?.call() ?? false);
-    if (_isLaterStep(route) ||
-        !canOpen ||
+    if (!canOpen ||
         _pushing.isNotEmpty ||
         AuthFlowRoutes.isOpenAs(router, name)) {
       resolver.next(false);
@@ -253,21 +239,5 @@ class ClientAppRouteGuard extends AutoRouteGuard {
     _pushing.add(name);
     unawaited(_nextFrame().whenComplete(() => _pushing.remove(name)));
     resolver.next();
-  }
-
-  /// The first steps of the flows: `/sign-in` and `/sign-up` themselves open
-  /// them.
-  static const Set<String> _firstSteps = {
-    AuthPhoneRoute.name,
-    BrowserSignInRoute.name,
-    RegistrationConsentsRoute.name,
-  };
-
-  /// A later step of a flow opened by its path (`/sign-in/code`,
-  /// `/sign-up/profile`): it needs the arguments or the earlier steps the flow
-  /// itself gives it. The router adds the first step to a match without one.
-  static bool _isLaterStep(RouteMatch<dynamic> route) {
-    final step = route.children?.firstOrNull;
-    return step != null && !_firstSteps.contains(step.name);
   }
 }

@@ -1,11 +1,5 @@
 {
   "@@locale": "ru",
-  "appleButtonSignIn": "Вход с Apple",
-  "appleButtonSignUp": "Регистрация с Apple",
-  "appleButtonContinue": "Продолжить с Apple",
-  "googleButtonSignIn": "Войти через Google",
-  "googleButtonSignUp": "Зарегистрироваться через Google",
-  "googleButtonContinue": "Продолжить через Google",
   "actionLoading": "Загрузка",
   "fieldClear": "Очистить",
   "passwordShow": "Показать пароль",

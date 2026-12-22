@@ -39,13 +39,6 @@ void main() {
       expect(match.queryParams.optString('mode'), SignInMode.register.name);
     });
 
-    test('replaces a registration in progress', () async {
-      harness.openRoutes.add(RegistrationRoute.name);
-      await harness.navigate(ClientAuthPaths.signInWith());
-
-      expect(harness.openRoutes, [AuthWrapperRoute.name]);
-    });
-
     test('is refused for a signed-in user', () async {
       harness.signedIn = true;
 
@@ -68,49 +61,11 @@ void main() {
 
       verifyNever(() => harness.stack.pushPath<Object?>(any()));
     });
-
-    test('a later step is not a path of its own', () async {
-      expect(await harness.navigate('${ClientAuthPaths.signIn}/code'), isFalse);
-      expect(harness.openRoutes, isEmpty);
-    });
-  });
-
-  group('sign-up path', () {
-    test('is the registration, a real route', () async {
-      expect(
-        harness.match(ClientAuthPaths.signUp).name,
-        RegistrationRoute.name,
-      );
-      expect(await harness.navigate(ClientAuthPaths.signUp), isTrue);
-      expect(harness.openRoutes, [RegistrationRoute.name]);
-    });
-
-    test('replaces a sign-in in progress', () async {
-      harness.openRoutes.add(AuthWrapperRoute.name);
-
-      await harness.navigate(ClientAuthPaths.signUp);
-
-      expect(harness.openRoutes, [RegistrationRoute.name]);
-    });
-
-    test('a later step is not a path of its own', () async {
-      for (final step in ['profile']) {
-        expect(
-          await harness.navigate('${ClientAuthPaths.signUp}/$step'),
-          isFalse,
-          reason: step,
-        );
-      }
-      expect(harness.openRoutes, isEmpty);
-    });
   });
 
   group('deletion notice path', () {
-    test('opens for a guest and closes sign-in and registration', () async {
-      harness.openRoutes.addAll([
-        AuthWrapperRoute.name,
-        RegistrationRoute.name,
-      ]);
+    test('opens for a guest and closes the sign-in', () async {
+      harness.openRoutes.add(AuthWrapperRoute.name);
 
       final opened = await harness.navigate(
         ClientProfilePaths.deletionNoticeDue(dueOn: '2026-12-27'),
@@ -146,18 +101,4 @@ void main() {
       expect(match.queryParams.optString('dueOn'), '2026-12-27');
     });
   });
-
-  test(
-    'two different flows asked for in one frame: only the first opens',
-    () async {
-      expect(await harness.navigate(ClientAuthPaths.signInWith()), isTrue);
-      expect(await harness.navigate(ClientAuthPaths.signUp), isFalse);
-      expect(harness.openRoutes, [AuthWrapperRoute.name]);
-
-      await harness.endFrame();
-
-      expect(await harness.navigate(ClientAuthPaths.signUp), isTrue);
-      expect(harness.openRoutes, [RegistrationRoute.name]);
-    },
-  );
 }

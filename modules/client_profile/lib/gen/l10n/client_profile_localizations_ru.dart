@@ -361,12 +361,6 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
   String get profileSettings => 'Настройки';
 
   @override
-  String get accountSignedInWithApple => 'Вход через Apple';
-
-  @override
-  String get accountSignedInWithGoogle => 'Вход через Google';
-
-  @override
   String get accountEditProfile => 'Изменить профиль';
 
   @override

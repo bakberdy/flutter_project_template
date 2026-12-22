@@ -14,10 +14,9 @@ Write every native file that holds a brand value from the brand files.
 Usage:
   dart run tool/generation/apply_config.dart [options]
 
-Reads config/brand/brand.<flavor>.json (and GOOGLE_IOS_CLIENT_ID from
-config/env/client/config.<flavor>.json when that file exists), the Figma color
-export config/design/{Light,Dark}.tokens.json and the fonts in
-config/design/fonts/, and writes the generated files. Running it twice changes
+Reads config/brand/brand.<flavor>.json, the Figma color export
+config/design/{Light,Dark}.tokens.json and the fonts in config/design/fonts/,
+and writes the generated files. Running it twice changes
 nothing. Never edit a generated file by hand; edit its source and run
 `make config`.
 

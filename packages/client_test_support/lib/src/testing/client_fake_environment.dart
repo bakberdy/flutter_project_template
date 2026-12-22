@@ -18,7 +18,6 @@ import 'package:client_test_support/src/testing/offline_http_client_adapter.dart
 import 'package:core/core.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -60,9 +59,8 @@ class ClientFakeEnvironment {
   /// viewer. Resets the container and [FakeCallControl] first, so call it in
   /// every test (or `setUp`) and `dispose` in `tearDown`.
   ///
-  /// With [keycloak] the app signs people in through Keycloak, as a build with
-  /// `OIDC_ISSUER` does: the browser is
-  /// `sl<FakeBrowserAuthorizationDataSource>` and a successful try makes the
+  /// The realm is a fake one and the browser is
+  /// `sl<FakeBrowserAuthorizationDataSource>`: a successful try makes the
   /// viewer signed in.
   ///
   /// The Talker log of the app (requests, errors) is silent unless [logging]
@@ -70,7 +68,6 @@ class ClientFakeEnvironment {
   static Future<ClientFakeEnvironment> create({
     ClientViewer viewer = ClientViewer.guest,
     bool logging = false,
-    bool keycloak = false,
   }) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await sl.reset();
@@ -90,11 +87,7 @@ class ClientFakeEnvironment {
       )
       ..registerSingleton<SessionRefresher>(SampleSessionRefresher());
 
-    final gh = FakeAwareGetItHelper(
-      sl,
-      null,
-      keycloak ? NoEnvOrContains(keycloakSignIn.name) : null,
-    );
+    final gh = FakeAwareGetItHelper(sl);
     await CorePackageModule().init(gh);
 
     if (!logging) sl<Talker>().disable();
@@ -111,7 +104,7 @@ class ClientFakeEnvironment {
     await registerAccountFakes(sl);
     await registerClientPreferencesFakes(sl);
     await registerClientNotificationsFakes(sl);
-    if (keycloak) _registerKeycloak(session);
+    _registerKeycloak(session);
 
     // The order of `apps/client_app/lib/di/di.config.dart`.
     await SharedPackageModule().init(gh);

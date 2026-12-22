@@ -16,16 +16,14 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared/shared.dart' as _i811;
 
 class ClientAppPackageModule extends _i526.MicroPackageModule {
-  // initializes the registration of main-scope dependencies inside of GetIt
+// initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     final appSessionModule = _$AppSessionModule();
     gh.lazySingleton<_i718.GlobalKey<_i811.PendingIntentListenerState>>(
-      () => appSessionModule.pendingIntentListenerKey,
-    );
+        () => appSessionModule.pendingIntentListenerKey);
     gh.lazySingleton<_i811.RouteEntryTransitions>(
-      () => appSessionModule.routeEntryTransitions,
-    );
+        () => appSessionModule.routeEntryTransitions);
     gh.lazySingleton<_i912.ClientAppRouter>(
       () => appSessionModule.router(
         gh<_i811.WatchCurrentUserUseCase>(),
@@ -34,12 +32,10 @@ class ClientAppPackageModule extends _i526.MicroPackageModule {
       ),
       dispose: _i271.disposeRouter,
     );
-    gh.lazySingleton<_i755.IncomingLinks>(
-      () => appSessionModule.incomingLinks(
-        gh<_i912.ClientAppRouter>(),
-        gh<_i494.Talker>(),
-      ),
-    );
+    gh.lazySingleton<_i755.IncomingLinks>(() => appSessionModule.incomingLinks(
+          gh<_i912.ClientAppRouter>(),
+          gh<_i494.Talker>(),
+        ));
   }
 }
 

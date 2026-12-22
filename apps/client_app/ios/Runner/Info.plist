@@ -26,18 +26,6 @@
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>
 		<string>$(FLUTTER_BUILD_NAME)</string>
-		<key>CFBundleURLTypes</key>
-		<array>
-			<dict>
-				<key>CFBundleTypeRole</key>
-				<string>Editor</string>
-				<key>CFBundleURLSchemes</key>
-				<array>
-					<!-- Google sign-in callback: the reversed iOS client id from the app-identity xcconfig. -->
-					<string>$(GOOGLE_REVERSED_CLIENT_ID)</string>
-				</array>
-			</dict>
-		</array>
 		<key>CFBundleSignature</key>
 		<string>????</string>
 		<key>CFBundleVersion</key>

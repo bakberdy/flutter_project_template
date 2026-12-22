@@ -136,8 +136,7 @@ class _SessionScopeState extends State<SessionScope> {
   }
 
   /// Decides from the root stack, after the frame, whether the flow is closed:
-  /// neither `/sign-in` nor `/sign-up` is on it, after it was or its push
-  /// ended.
+  /// `/sign-in` is not on it, after it was or its push ended.
   void _lookAtFlow(Duration _) {
     final phase = _session.state.phase;
     if (_disposed || phase is! SessionReSigningIn) {

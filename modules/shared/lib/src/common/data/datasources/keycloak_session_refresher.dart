@@ -2,7 +2,6 @@ import 'package:core/core.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/src/common/config/constants/keycloak_config.dart';
-import 'package:shared/src/common/config/di/keycloak_environment.dart';
 import 'package:shared/src/common/data/models/keycloak_server_model/keycloak_server_model.dart';
 import 'package:shared/src/common/data/models/keycloak_token_model/keycloak_token_model.dart';
 import 'package:shared/src/common/data/support/keycloak_discovery_support.dart';
@@ -11,7 +10,6 @@ import 'package:shared/src/common/data/support/keycloak_discovery_support.dart';
 ///
 /// Registered first in the package: the user repository is built while the
 /// package is initialized, and the API client it needs needs this.
-@keycloakSignIn
 @LazySingleton(as: SessionRefresher, order: -1)
 class KeycloakSessionRefresher implements SessionRefresher {
   KeycloakSessionRefresher(this._config, this._discovery);

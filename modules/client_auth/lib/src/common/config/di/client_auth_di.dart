@@ -14,7 +14,6 @@ import 'package:shared/shared.dart';
     TokenStorage,
     KeycloakConfig,
     KeycloakDiscoverySupport,
-    DeviceInfoService,
     AccountRestrictionRepository,
     LocalStorage,
   ],

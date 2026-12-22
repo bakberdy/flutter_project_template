@@ -51,7 +51,6 @@ class _FakeRouteMatch extends Fake implements RouteMatch<dynamic> {}
 
 void main() {
   late bool signedIn;
-  late bool phoneVerified;
   late bool sessionEnded;
   UserStatus? statusOf;
   late List<String> openRoutes;
@@ -70,7 +69,6 @@ void main() {
 
   setUp(() {
     signedIn = false;
-    phoneVerified = false;
     log = [];
     sessionEnded = false;
     statusOf = null;
@@ -101,7 +99,6 @@ void main() {
     });
     guard = ClientAppRouteGuard(
       isSignedIn: () => signedIn,
-      isPhoneVerified: () => phoneVerified,
       saveIntent: saveIntent.call,
       accountStatus: () => statusOf,
       sessionEnded: () => sessionEnded,
@@ -156,9 +153,7 @@ void main() {
   group('routes resolve', () {
     final cases = <String, String>{
       ClientAuthPaths.signInWith(): AuthWrapperRoute.name,
-      ClientAuthPaths.signUp: RegistrationRoute.name,
       ClientProfilePaths.deletionNoticeDue(): DeletionNoticeRoute.name,
-      ClientAuthPaths.phoneVerification: PhoneVerificationWrapperRoute.name,
       ClientPreferencesPaths.legalDocuments: LegalDocumentsRoute.name,
       ClientProfilePaths.dataExport: DataExportRoute.name,
       ClientProfilePaths.deleteAccount: DeleteAccountRoute.name,
@@ -193,28 +188,10 @@ void main() {
     });
   });
 
-  group('the sign-in flow and the registration', () {
+  group('the sign-in flow', () {
     test('/sign-in opens for a guest', () async {
       expect(await navigate(ClientAuthPaths.signInWith()), isTrue);
       expectNothingPushed();
-    });
-
-    test('/sign-up opens for a guest', () async {
-      expect(await navigate(ClientAuthPaths.signUp), isTrue);
-    });
-
-    test('/sign-in opens over the registration and removes it', () async {
-      openRoutes.add(RegistrationRoute.name);
-
-      expect(await navigate(ClientAuthPaths.signInWith()), isTrue);
-      expect(openRoutes, [AuthWrapperRoute.name]);
-    });
-
-    test('/sign-up opens over the sign-in and removes it', () async {
-      openRoutes.add(AuthWrapperRoute.name);
-
-      expect(await navigate(ClientAuthPaths.signUp), isTrue);
-      expect(openRoutes, [RegistrationRoute.name]);
     });
 
     test('opening one removes the deletion notice too', () async {
@@ -252,23 +229,12 @@ void main() {
       expect(await navigate(ClientAuthPaths.signInWith()), isTrue);
     });
 
-    test('a later step opened by path is refused, for a guest too', () async {
-      for (final path in [
-        '${ClientAuthPaths.signIn}/code',
-        '${ClientAuthPaths.signUp}/profile',
-      ]) {
-        expect(await navigate(path), isFalse, reason: path);
-      }
-      expect(openRoutes, isEmpty);
-    });
-
     test(
       'is refused for a signed-in user whose session is intact',
       () async {
         signedIn = true;
 
         expect(await navigate(ClientAuthPaths.signInWith()), isFalse);
-        expect(await navigate(ClientAuthPaths.signUp), isFalse);
       },
     );
 
@@ -277,9 +243,6 @@ void main() {
       sessionEnded = true;
 
       expect(await navigate(ClientAuthPaths.signInWith()), isTrue);
-      await frame();
-      expect(await navigate(ClientAuthPaths.signUp), isTrue);
-      expect(openRoutes, [RegistrationRoute.name]);
     });
 
     test(
@@ -313,8 +276,8 @@ void main() {
   });
 
   group('the deletion notice', () {
-    test('opens for a guest and removes the flows', () async {
-      openRoutes.addAll([AuthWrapperRoute.name, RegistrationRoute.name]);
+    test('opens for a guest and removes the flow', () async {
+      openRoutes.add(AuthWrapperRoute.name);
 
       final proceeds = await navigate(
         ClientProfilePaths.deletionNoticeDue(
@@ -326,7 +289,7 @@ void main() {
       expect(openRoutes, [DeletionNoticeRoute.name]);
     });
 
-    test('is refused while a user is signed in, who keeps the flows', () async {
+    test('is refused while a user is signed in, who keeps the flow', () async {
       signedIn = true;
       openRoutes.add(AuthWrapperRoute.name);
 
@@ -352,8 +315,8 @@ void main() {
       verifyNever(() => saveIntent(any()));
     });
 
-    test('the sign-in drops a registration in progress', () async {
-      openRoutes.add(RegistrationRoute.name);
+    test('the sign-in drops the deletion notice', () async {
+      openRoutes.add(DeletionNoticeRoute.name);
 
       await navigate(ClientProfilePaths.devices);
       // The push the guard made reaches the guard again, as it does in the
@@ -380,26 +343,6 @@ void main() {
       }
       // The intent was written before the sign-in flow was pushed.
       expect(log, everyElement('write:false'));
-    });
-  });
-
-  group('the phone verification', () {
-    test('is refused for a guest', () async {
-      expect(await navigate(ClientAuthPaths.phoneVerification), isFalse);
-      expectNothingPushed();
-    });
-
-    test('is refused for a user whose phone is verified', () async {
-      signedIn = true;
-      phoneVerified = true;
-
-      expect(await navigate(ClientAuthPaths.phoneVerification), isFalse);
-    });
-
-    test('opens for a signed-in user whose phone is not verified', () async {
-      signedIn = true;
-
-      expect(await navigate(ClientAuthPaths.phoneVerification), isTrue);
     });
   });
 

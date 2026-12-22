@@ -680,18 +680,6 @@ abstract class ClientProfileLocalizations {
   /// **'Settings'**
   String get profileSettings;
 
-  /// How the account signs in when it has no phone number.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in with Apple'**
-  String get accountSignedInWithApple;
-
-  /// How the account signs in when it has no phone number.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in with Google'**
-  String get accountSignedInWithGoogle;
-
   /// No description provided for @accountEditProfile.
   ///
   /// In en, this message translates to:

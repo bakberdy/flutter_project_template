@@ -215,8 +215,6 @@ void main() {
       'strokeEmphasized': DsSize.strokeEmphasized,
       'buttonMinWidth': DsSize.buttonMinWidth,
       'fab': DsSize.fab,
-      'brandButtonMinWidth': DsSize.brandButtonMinWidth,
-      'googleLogo': DsSize.googleLogo,
       'iconSmall': DsSize.iconSmall,
       'progressCircular': DsSize.progressCircular,
       'progressCircularStroke': DsSize.progressCircularStroke,

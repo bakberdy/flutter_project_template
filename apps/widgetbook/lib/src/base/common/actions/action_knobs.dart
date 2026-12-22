@@ -83,15 +83,6 @@ abstract final class ActionKnobs {
     labelBuilder: (value) => value.name,
   );
 
-  static DsSignInTitle signInTitle(BuildContext context) =>
-      context.knobs.object.segmented(
-        // Widgetbook knob name. hardcoded-ui-text: allow
-        label: 'Title',
-        options: DsSignInTitle.values,
-        initialOption: DsSignInTitle.continueWith,
-        labelBuilder: (value) => value.name,
-      );
-
   /// Callback that is null while the Enabled knob is off.
   static VoidCallback? onPressed(BuildContext context) =>
       enabled(context) ? () {} : null;

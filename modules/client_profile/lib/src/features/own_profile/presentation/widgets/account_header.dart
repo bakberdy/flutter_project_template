@@ -1,17 +1,15 @@
-import 'package:client_profile/src/common/domain/linked_provider.dart';
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The top of the account page: the avatar, the name, how the account signs
-/// in, and the button that changes the photo.
+/// The top of the account page: the avatar, the name, the phone number and the
+/// button that changes the photo.
 class AccountHeader extends StatelessWidget {
   const AccountHeader({
     required this.name,
     this.avatar,
     this.phoneNumber,
-    this.linkedProvider,
     this.changeButton = ButtonStatus.enabled,
     this.uploadProgress,
     this.onChangePhoto,
@@ -21,7 +19,6 @@ class AccountHeader extends StatelessWidget {
   final String name;
   final ImageProvider? avatar;
   final String? phoneNumber;
-  final LinkedProvider? linkedProvider;
 
   /// The change button; while it loads (the photo uploads) it tells screen
   /// readers the progress.
@@ -40,14 +37,6 @@ class AccountHeader extends StatelessWidget {
     final text = context.dsText;
     final number = phoneNumber;
     final phone = number == null ? null : DsCountry.formatE164(number);
-    final provider = linkedProvider;
-    final contact =
-        phone ??
-        switch (provider) {
-          LinkedProvider.apple => l10n.accountSignedInWithApple,
-          LinkedProvider.google => l10n.accountSignedInWithGoogle,
-          null => null,
-        };
     final progress = uploadProgress;
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -71,9 +60,9 @@ class AccountHeader extends StatelessWidget {
               style: text.headlineSmall?.copyWith(color: scheme.onSurface),
             ),
           ),
-          if (contact != null)
+          if (phone != null)
             Text(
-              contact,
+              phone,
               textAlign: TextAlign.center,
               style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),

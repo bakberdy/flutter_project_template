@@ -24,7 +24,6 @@ class SampleOwnProfileRemoteDataSource implements OwnProfileRemoteDataSource {
       displayName: _account.displayName,
       avatarUrl: _account.avatarUrl,
       phoneNumber: _account.contactPhone,
-      linkedProvider: _account.linkedProvider,
     );
   }
 }

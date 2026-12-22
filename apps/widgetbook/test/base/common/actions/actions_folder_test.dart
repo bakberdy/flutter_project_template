@@ -40,8 +40,6 @@ void main() {
     'Link/Inline': DsLinkText,
     'ToggleIconButton': DsToggleIconButton,
     'FAB': DsFab,
-    'Button/Apple': DsAppleButton,
-    'Button/Google': DsGoogleButton,
   };
 
   List<WidgetbookComponent> components() => [
@@ -69,8 +67,6 @@ void main() {
     expect(useCases['Link/Inline'], ['Medium', 'Large']);
     expect(useCases['ToggleIconButton'], ['Unselected', 'Selected']);
     expect(useCases['FAB'], ['Regular', 'Extended']);
-    expect(useCases['Button/Apple'], ['White Outline', 'Black', 'White']);
-    expect(useCases['Button/Google'], ['Neutral', 'Light', 'Dark']);
   });
 
   testWidgets('navigation lists Base → Common → Actions', (tester) async {
@@ -131,22 +127,6 @@ void main() {
     for (final type in DsFabType.values)
       'FAB/${title(type.name)}': (tester, reason) =>
           expect(first<DsFab>(tester).type, type, reason: reason),
-    for (final (name, style) in [
-      ('White Outline', DsAppleButtonStyle.whiteOutline),
-      ('Black', DsAppleButtonStyle.black),
-      ('White', DsAppleButtonStyle.white),
-    ])
-      'Button/Apple/$name': (tester, reason) => expect(
-        first<DsAppleButton>(tester).style,
-        style,
-        reason: reason,
-      ),
-    for (final theme in DsGoogleButtonTheme.values)
-      'Button/Google/${title(theme.name)}': (tester, reason) => expect(
-        first<DsGoogleButton>(tester).theme,
-        theme,
-        reason: reason,
-      ),
   };
 
   testWidgets('every use case renders its action in a sized stage', (

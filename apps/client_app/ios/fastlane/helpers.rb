@@ -49,7 +49,7 @@ OPTIONAL_DART_DEFINE_KEYS = %w[
   OIDC_CLIENT_ID
 ].freeze
 
-# iOS builds always have Google services (Firebase push, Google sign-in).
+# iOS builds always have Google services (Firebase push).
 SERVICES_DART_DEFINE = "--dart-define=SERVICES=gms".freeze
 
 def flavor_config(flavor)

@@ -1,8 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_app/src/session/client_root_route_resolver.dart';
-import 'package:client_auth/client_auth.dart'
-    show AuthWrapperRoute, RegistrationRoute;
+import 'package:client_auth/client_auth.dart' show AuthWrapperRoute;
 import 'package:client_profile/client_profile.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -66,7 +65,7 @@ void main() {
     ]);
   });
 
-  test('never holds the sign-in flow or the registration', () {
+  test('never holds the sign-in flow', () {
     for (final state in [
       const CurrentUserState(),
       const CurrentUserState(status: StateStatus.loading()),
@@ -77,10 +76,7 @@ void main() {
         expect(
           _names(state, lastSettledWasGuest: settledGuest),
           isNot(
-            anyOf(
-              contains(AuthWrapperRoute.name),
-              contains(RegistrationRoute.name),
-            ),
+            contains(AuthWrapperRoute.name),
           ),
         );
       }

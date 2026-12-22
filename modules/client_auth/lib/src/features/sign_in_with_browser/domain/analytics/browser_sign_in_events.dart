@@ -1,4 +1,3 @@
-import 'package:client_auth/src/common/domain/analytics/authorization_events.dart';
 import 'package:core/core.dart';
 import 'package:shared/shared.dart';
 
@@ -17,7 +16,12 @@ final class SignInWithBrowserUseCaseEvent extends AnalyticsEvent {
     Failure failure,
   ) => SignInWithBrowserUseCaseEvent(
     name: 'auth_browser_sign_in_usecase_failure',
-    properties: {'mode': mode.name, ...authFailureProperties(failure)},
+    properties: {
+      'mode': mode.name,
+      AnalyticsPropertyKeys.failureType: failure.details?.type.name,
+      AnalyticsPropertyKeys.errorCode: failure.details?.errorCode,
+      AnalyticsPropertyKeys.failureSource: failure.source,
+    },
   );
 
   /// The person closed the browser: not a failure.

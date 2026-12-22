@@ -7,7 +7,6 @@ import 'package:shared/shared.dart';
 /// The flow with the native AppAuth libraries: it opens the realm's page in
 /// `ASWebAuthenticationSession` (iOS) or a Custom Tab (Android) and exchanges
 /// the code itself. No password form is part of the app.
-@keycloakSignIn
 @LazySingleton(as: BrowserAuthorizationDataSource)
 class AppAuthBrowserAuthorizationDataSource
     implements BrowserAuthorizationDataSource {

@@ -24,7 +24,6 @@ void main() {
       'AuthHero': AuthHero,
       'LogoutOptions': LogoutOptions,
       'NotificationItem': NotificationItem,
-      'OtpLimitDialog': OtpLimitDialog,
     },
     path: path,
   );
@@ -40,7 +39,6 @@ void main() {
       useCases['NotificationItem'],
       AccountFolder.notificationVariants.keys,
     );
-    expect(useCases['OtpLimitDialog'], AccountFolder.otpVariants.keys);
   });
 
   testWidgets('variants map to the component properties', (tester) async {
@@ -63,16 +61,6 @@ void main() {
         in AccountFolder.notificationVariants.entries) {
       await pumpCatalogue(tester, '/?path=${path('NotificationItem', name)}');
       expect(first<NotificationItem>(tester).read, read, reason: name);
-      await tester.pumpWidget(const SizedBox.shrink());
-    }
-    for (final MapEntry(key: name, value: ready)
-        in AccountFolder.otpVariants.entries) {
-      await pumpCatalogue(tester, '/?path=${path('OtpLimitDialog', name)}');
-      expect(
-        first<OtpLimitDialog>(tester).retryButton.isEnabled,
-        ready,
-        reason: name,
-      );
       await tester.pumpWidget(const SizedBox.shrink());
     }
   });

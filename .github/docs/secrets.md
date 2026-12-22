@@ -39,13 +39,12 @@ The Firebase keys of push are optional secrets: `<FLAVOR>_FIREBASE_API_KEY`,
 (iOS). The workflows pass each one that is set; without them push stays
 unavailable.
 
-`<FLAVOR>_OIDC_ISSUER` and `<FLAVOR>_OIDC_CLIENT_ID` are optional too: set them
-and the build signs people in through that provider
+`<FLAVOR>_OIDC_ISSUER` and `<FLAVOR>_OIDC_CLIENT_ID` are required: the app
+signs people in through that provider and does not start without it
 ([`docs/keycloak.md`](../../docs/keycloak.md)). Store builds pass `SERVICES=gms` themselves: Google Play and the
 App Store get the build with Google services.
 
 An env key the workflows do not pass is empty in a store build. To pass
-another key, for example `GOOGLE_IOS_CLIENT_ID` and `GOOGLE_SERVER_CLIENT_ID`
-for Google sign-in, add it to `config.example.json`, to `DART_DEFINE_KEYS` in
+another key, add it to `config.example.json`, to `DART_DEFINE_KEYS` in
 both `fastlane/helpers.rb` files and to the `env` block of both deploy
 workflows, and add the matching `<FLAVOR>_<KEY>` secret.

@@ -56,8 +56,6 @@ import 'package:shared/src/features/navigation/presentation/blocs/navigation/nav
 import 'package:shared/src/features/pending_intent/presentation/blocs/pending_intent/pending_intent_bloc.dart'
     as _i588;
 
-const String _keycloak = 'keycloak';
-
 class SharedPackageModule extends _i526.MicroPackageModule {
   // initializes the registration of main-scope dependencies inside of GetIt
   @override
@@ -68,13 +66,9 @@ class SharedPackageModule extends _i526.MicroPackageModule {
         gh<_i906.KeycloakConfig>(),
         gh<_i548.KeycloakDiscoverySupport>(),
       ),
-      registerFor: {_keycloak},
     );
     gh.factory<_i125.NavigationBloc>(() => _i125.NavigationBloc());
-    gh.singleton<_i906.KeycloakConfig>(
-      () => _i906.KeycloakConfig.fromEnv(),
-      registerFor: {_keycloak},
-    );
+    gh.singleton<_i906.KeycloakConfig>(() => _i906.KeycloakConfig.fromEnv());
     gh.lazySingleton<_i660.UserLocalDataSource>(
       () => _i660.UserLocalDataSourceImpl(gh<_i494.SecureStorage>()),
     );
@@ -83,26 +77,6 @@ class SharedPackageModule extends _i526.MicroPackageModule {
     );
     gh.lazySingleton<_i548.KeycloakDiscoverySupport>(
       () => keycloakModule.discovery(gh<_i906.KeycloakConfig>()),
-      registerFor: {_keycloak},
-    );
-    gh.lazySingleton<_i964.UserRemoteDataSource>(
-      () => _i75.KeycloakUserRemoteDataSource(
-        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
-        gh<_i494.ApiClient>(instanceName: 'publicApiClient'),
-        gh<_i906.KeycloakConfig>(),
-        gh<_i548.KeycloakDiscoverySupport>(),
-        gh<_i494.TokenStorage>(),
-      ),
-      registerFor: {_keycloak},
-    );
-    await gh.singletonAsync<_i96.UserRepository>(
-      () => _i12.UserRepositoryImpl.create(
-        gh<_i964.UserRemoteDataSource>(),
-        gh<_i660.UserLocalDataSource>(),
-        gh<_i494.TokenStorage>(),
-      ),
-      preResolve: true,
-      dispose: (i) => i.dispose(),
     );
     gh.singleton<_i612.PendingIntentRepository>(
       () => _i589.PendingIntentRepositoryImpl(
@@ -128,6 +102,27 @@ class SharedPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i588.PendingIntentBloc>(
       () => _i588.PendingIntentBloc(gh<_i321.ResolvePendingIntentUseCase>()),
     );
+    gh.lazySingleton<_i964.UserRemoteDataSource>(
+      () => _i75.KeycloakUserRemoteDataSource(
+        gh<_i494.ApiClient>(instanceName: 'protectedApiClient'),
+        gh<_i494.ApiClient>(instanceName: 'publicApiClient'),
+        gh<_i906.KeycloakConfig>(),
+        gh<_i548.KeycloakDiscoverySupport>(),
+        gh<_i494.TokenStorage>(),
+      ),
+    );
+    await gh.singletonAsync<_i96.UserRepository>(
+      () => _i12.UserRepositoryImpl.create(
+        gh<_i964.UserRemoteDataSource>(),
+        gh<_i660.UserLocalDataSource>(),
+        gh<_i494.TokenStorage>(),
+      ),
+      preResolve: true,
+      dispose: (i) => i.dispose(),
+    );
+    gh.factory<_i428.GuestWallBloc>(
+      () => _i428.GuestWallBloc(gh<_i509.SavePendingIntentUseCase>()),
+    );
     gh.lazySingleton<_i122.RefreshCurrentUserUseCase>(
       () => _i122.RefreshCurrentUserUseCase(
         gh<_i96.UserRepository>(),
@@ -142,9 +137,6 @@ class SharedPackageModule extends _i526.MicroPackageModule {
         gh<_i196.WatchCurrentUserUseCase>(),
         gh<_i122.RefreshCurrentUserUseCase>(),
       ),
-    );
-    gh.factory<_i428.GuestWallBloc>(
-      () => _i428.GuestWallBloc(gh<_i509.SavePendingIntentUseCase>()),
     );
   }
 }

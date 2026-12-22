@@ -89,7 +89,7 @@ brand file and run `make config`, then commit the result.
 
 | File | Written from |
 | --- | --- |
-| `config/brand/client/<flavor>/app_identity.xcconfig` | the brand file of the flavor (name, bundle id), and `GOOGLE_IOS_CLIENT_ID` of the env file |
+| `config/brand/client/<flavor>/app_identity.xcconfig` | the brand file of the flavor (name, bundle id) |
 | `apps/client_app/ios/Runner/Info.plist` (the permission texts) and `{en,kk,ru}.lproj/InfoPlist.strings` | `BRAND_APP_NAME` of the production file |
 | `apps/client_app/android/app/src/main/AndroidManifest.xml` (the `android:host` lines), `apps/client_app/ios/Runner/Runner.entitlements` (the `applinks:` lines) | `BRAND_DEEP_LINK_HOSTS` of the production file |
 | `modules/design_system/lib/src/foundation/tokens/ds_palette.g.dart` | the colour export in `config/design/` |
@@ -132,45 +132,6 @@ The icon set and storyboard names follow the flavor name (`AppIcon-<flavor>`,
 Format rules, because Xcode, Gradle and Fastlane all parse the file (the
 generator refuses a value that breaks them): only `KEY = value` lines; no
 comments, no quotes, no `$(...)` references, no backslashes; UTF-8.
-
-## Sign in with Apple and Google
-
-The same file carries two iOS-only keys:
-
-| Key | Value |
-| --- | --- |
-| `CODE_SIGN_ENTITLEMENTS` | `Runner/Runner.entitlements`, which enables Sign in with Apple. |
-| `GOOGLE_REVERSED_CLIENT_ID` | The reversed iOS OAuth client id of the flavor (`com.googleusercontent.apps.…`), registered as a URL scheme in `ios/Runner/Info.plist` for the Google sign-in callback. It is derived from `GOOGLE_IOS_CLIENT_ID`. Without the id (no env file, or an empty id) it is the placeholder `<BRAND_ORGANIZATION>.google.unconfigured`, because an empty URL scheme fails App Store validation. |
-
-The client ids themselves are the optional `GOOGLE_IOS_CLIENT_ID` and
-`GOOGLE_SERVER_CLIENT_ID` of `config/env/client/config.<flavor>.json`. Without
-the id a platform needs (iOS: the iOS client id, Android: the server client id),
-the "Continue with Google" button is hidden and phone sign-in stays.
-
-The reversed id and the iOS client id are two forms of one value. Edit
-`GOOGLE_IOS_CLIENT_ID` only; `make config` writes the reversed form into the
-xcconfig of the flavor. The env files with real values are gitignored, so the
-xcconfig changes on a machine that has them; CI has none and checks the file
-against the placeholder.
-
-### Setup steps
-
-1. Sign in with Apple: in the Apple developer account enable the Sign in with
-   Apple capability on **both** App IDs (the bundle ids of the two flavors). The
-   entitlements file is already wired through `CODE_SIGN_ENTITLEMENTS`.
-2. Google Cloud Console, one project, OAuth consent screen configured, then
-   create these OAuth clients:
-   - **iOS** per flavor (bundle ids above). Its client id goes to
-     `GOOGLE_IOS_CLIENT_ID` of `config/env/client/config.<flavor>.json`; run
-     `make config` to write its reversed form into
-     `config/brand/client/<flavor>/app_identity.xcconfig`.
-   - **Android** per flavor: package name from the app identity and the SHA-1
-     fingerprint of the signing key (debug keystore for local runs, the upload
-     and Play app-signing keys for releases). Android clients have no key in the
-     app; Google matches package and SHA-1.
-   - **Web (server)**: its client id goes to `GOOGLE_SERVER_CLIENT_ID` of the
-     config. Android requires it, and your backend verifies the ID token
-     against the client ids it is configured with.
 
 ## Launcher icon
 

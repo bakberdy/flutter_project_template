@@ -9,14 +9,9 @@ What to check in all rows: natural everyday wording (not a word-by-word translat
 | `mainNavigationHome` | `apps/client_app/lib/l10n/client_app_kk.arb` | Басты бет | Natural wording; same meaning as the English text |
 | `homeTitle` | `modules/client_home/lib/l10n/client_home_kk.arb` | Қолданбаңыз осы жерден басталады | Short, natural title |
 | `homeDescription` | `modules/client_home/lib/l10n/client_home_kk.arb` | Модуль генераторымен алғашқы функцияңызды қосып, оны осы экранда көрсетіңіз. Қайдан бастау керегі README файлында жазылған. | Natural sentence; same meaning as the English text |
-| `registrationConsentsSummary` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Аккаунт ашу үшін төмендегі құжаттарды оқып, қабылдаңыз. | Legal tone; «қабылдау» vs «келісу» for accepting a document |
-| `registrationReadDocument` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Құжатты оқу | Natural wording; same meaning as the English text |
-| `registrationNameNotAllowed` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Бұл атты пайдалануға болмайды. Басқасын таңдаңыз. | Natural wording; same meaning as the English text |
-| `registrationErrorConsentRequired` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Жалғастыру үшін міндетті құжаттарды қабылдаңыз. | Legal tone; «қабылдау» vs «келісу» for accepting a document |
-| `phoneVerificationDescription` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Жалғастыру үшін телефон нөміріңізді растаңыз. Біз SMS арқылы код жібереміз. | Natural sentence; same meaning as the English text |
 | `authBrowserHeadline` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Кіріңіз немесе тіркеліңіз | Short, natural title |
 | `authBrowserDescription` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Кіру беті браузерде ашылады. Одан кейін қолданбаға ораласыз. | Natural sentence; same meaning as the English text |
-| `authBrowserSignIn` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Кіру | Button label; same action as the other sign-in buttons |
+| `authBrowserSignIn` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Кіру | Button label; the action that opens the sign-in page |
 | `authBrowserRegister` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Тіркелу | Button label for creating an account |
 | `authBrowserNoBrowser` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Құрылғыда браузер жоқ. Оны орнатыңыз немесе қосыңыз да, қайталап көріңіз. | Natural sentence; same meaning as the English text |
 | `authBrowserRefused` | `modules/client_auth/lib/l10n/client_auth_kk.arb` | Кіру қызметі сұранысты қабылдамады. Қайталап көріңіз. | «Кіру қызметі» for the sign-in service; same meaning as the English text |
@@ -52,8 +47,6 @@ What to check in all rows: natural everyday wording (not a word-by-word translat
 | `dataExportContentProfile` | `modules/client_profile/lib/l10n/client_profile_kk.arb` | Профиль және аккаунт деректері | Natural wording; same meaning as the English text |
 | `profileWallDescription` | `modules/client_profile/lib/l10n/client_profile_kk.arb` | Профильмен қолданбаны өзіңізге бейімдеп, деректеріңізді басқара аласыз. | Natural sentence; same meaning as the English text |
 | `profileWallBenefitProfile` | `modules/client_profile/lib/l10n/client_profile_kk.arb` | Аты мен фотосы бар профиль | Natural wording; same meaning as the English text |
-| `accountSignedInWithApple` | `modules/client_profile/lib/l10n/client_profile_kk.arb` | Apple арқылы кірдіңіз | Natural wording; same meaning as the English text |
-| `accountSignedInWithGoogle` | `modules/client_profile/lib/l10n/client_profile_kk.arb` | Google арқылы кірдіңіз | Natural wording; same meaning as the English text |
 | `accountEditProfile` | `modules/client_profile/lib/l10n/client_profile_kk.arb` | Профильді өзгерту | Natural wording; same meaning as the English text |
 | `accountSignOutDialogMessage` | `modules/client_profile/lib/l10n/client_profile_kk.arb` | Аккаунтты пайдалану үшін қайта кіру керек болады. | Natural wording; same meaning as the English text |
 | `photoFromCamera` | `modules/client_profile/lib/l10n/client_profile_kk.arb` | Суретке түсіру | Natural wording; same meaning as the English text |

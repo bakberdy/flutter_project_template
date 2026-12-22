@@ -86,7 +86,7 @@ void main() {
     await _readAndReturn(tester, app);
 
     expect(app.rootStack.last, AuthWrapperRoute.name);
-    expect(find.byType(DsPhoneField), findsOneWidget);
+    expect(find.text('Sign in or create an account'), findsOneWidget);
   });
 
   testWidgets('a user opens them above the app', (tester) async {

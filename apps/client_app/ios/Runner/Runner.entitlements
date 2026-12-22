@@ -12,9 +12,5 @@
 	     Archives for the App Store are re-signed with "production". -->
 	<key>aps-environment</key>
 	<string>development</string>
-	<key>com.apple.developer.applesignin</key>
-	<array>
-		<string>Default</string>
-	</array>
 </dict>
 </plist>

@@ -1,4 +1,4 @@
-import 'package:client_auth/src/common/data/support/auth_session_support.dart';
+import 'package:client_auth/src/common/data/models/session_tokens_model/session_tokens_model.dart';
 import 'package:client_auth/src/features/sign_in_with_browser/data/datasources/browser_authorization_data_source.dart';
 import 'package:client_auth/src/features/sign_in_with_browser/domain/failures/browser_sign_in_failure.dart';
 import 'package:client_auth/src/features/sign_in_with_browser/domain/repositories/browser_sign_in_repository.dart';
@@ -8,26 +8,24 @@ import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-@keycloakSignIn
 @LazySingleton(as: BrowserSignInRepository)
 class BrowserSignInRepositoryImpl implements BrowserSignInRepository {
   BrowserSignInRepositoryImpl(
     this._authorization,
     this._talker,
-    TokenStorage tokenStorage,
-    DeviceInfoService deviceInfoService,
-  ) : _session = AuthSessionSupport(tokenStorage, deviceInfoService);
+    this._tokenStorage,
+  );
 
   final BrowserAuthorizationDataSource _authorization;
   final Talker _talker;
-  final AuthSessionSupport _session;
+  final TokenStorage _tokenStorage;
 
   @override
   FutureEither<void> signIn(SignInMode mode) async {
     final source = '$runtimeType.signIn';
     try {
       final tokens = await _authorization.authorize(mode);
-      if (!await _session.saveTokens(tokens)) {
+      if (!await _saveTokens(tokens)) {
         return Left(UnknownFailure(source: source));
       }
       return const Right(null);
@@ -45,7 +43,29 @@ class BrowserSignInRepositoryImpl implements BrowserSignInRepository {
       // A wrong setup, for example a discovery document of another issuer,
       // would otherwise leave no trace.
       _talker.warning('Browser sign-in failed', error, stackTrace);
-      return Left(await AuthSessionSupport.failure(error, source));
+      // A response that cannot be read throws an error, not an exception.
+      return Left(
+        error is Exception
+            ? await error.toFailure(source: source)
+            : InvalidResponseFailure(source: source),
+      );
+    }
+  }
+
+  /// Stores the pair, refresh token first; on any write failure clears
+  /// both, so no half-written session is left behind.
+  Future<bool> _saveTokens(SessionTokensModel tokens) async {
+    try {
+      await _tokenStorage.saveRefreshToken(tokens.refreshToken);
+      await _tokenStorage.saveAccessToken(tokens.accessToken);
+      return true;
+    } on Object {
+      try {
+        await _tokenStorage.clearTokens();
+      } on Object {
+        // Nothing more to do: the session stays signed out.
+      }
+      return false;
     }
   }
 

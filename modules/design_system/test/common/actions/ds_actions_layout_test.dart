@@ -80,8 +80,6 @@ void main() {
       ),
     ),
     ('Link', DsLink(label: label, onPressed: noop)),
-    ('Apple', DsAppleButton(onPressed: noop)),
-    ('Google', DsGoogleButton(onPressed: noop)),
   ];
 
   Widget column(Widget child) => Column(

@@ -19,7 +19,7 @@ import 'package:shared/shared.dart';
 /// - Guest mode ([SessionEndedSettling]): the user loads again and the pages
 ///   above the shell close.
 /// - [SessionStarting] and [SessionClosing]: the user loads; then the flow
-///   closes, a registration selects Home, and the pending intent resumes (or
+///   closes and the pending intent resumes (or
 ///   the pages above the shell close when the load failed, so the failure page
 ///   with Retry shows). After a re-sign-in the flow closes onto the same
 ///   screen; another account also closes the pages and forgets the previous
@@ -52,9 +52,8 @@ class SessionListener extends StatefulWidget {
   /// Pushes `path` on the root stack; completes when the page is closed.
   final Future<void> Function(String path) openPath;
 
-  /// Removes the sign-in flow and the registration from the root stack;
-  /// true when the registration was open.
-  final bool Function() closeFlows;
+  /// Removes the sign-in flow from the root stack.
+  final VoidCallback closeFlows;
 
   /// Completes once a route that was just removed has left the navigator.
   final Future<void> Function() flowLeft;
@@ -176,13 +175,11 @@ class _SessionListenerState extends State<SessionListener> {
     _bloc.add(SessionEvent.userReloaded(userId: userId, load: load));
   }
 
-  /// The user is loaded: the flow closes, a registration selects Home, and the
-  /// pending intent resumes once the route has left the navigator.
+  /// The user is loaded: the flow closes, and the pending intent resumes once
+  /// the route has left the navigator.
   Future<void> _resume() async {
     try {
-      final registered = widget.closeFlows();
-      // A pending tab requested later wins over Home.
-      if (registered) widget.selectTab(ClientMainTab.home);
+      widget.closeFlows();
       await widget.flowLeft();
       final user = mounted ? _watchUser.current.user : null;
       if (user != null) await widget.resumeIntent(user);
@@ -263,7 +260,7 @@ class _SessionListenerState extends State<SessionListener> {
 
   /// Opens `/sign-in` by path. The push ends on Back, and when a refused push
   /// never shows the flow; it does not end when the flow is removed while
-  /// covered or swapped for the registration.
+  /// covered.
   Future<void> _openSignIn() async {
     try {
       await widget.openPath(ClientAuthPaths.signIn);

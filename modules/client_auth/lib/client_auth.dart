@@ -6,7 +6,6 @@ export 'src/common/config/di/client_auth_di.dart';
 export 'src/common/config/di/client_auth_di.module.dart';
 export 'src/common/config/router/client_auth_router.dart';
 export 'src/common/data/datasources/app_config_remote_data_source.dart';
-export 'src/common/data/datasources/auth_remote_data_source.dart';
 export 'src/common/data/datasources/http_app_config_remote_data_source.dart';
 export 'src/common/data/models/app_config_model/app_config_model.dart';
 export 'src/common/data/models/app_version_gate_model/app_version_gate_model.dart';
@@ -26,5 +25,4 @@ export 'src/features/maintenance/presentation/blocs/maintenance/maintenance_bloc
 export 'src/features/maintenance/presentation/widgets/maintenance_banner_host.dart';
 export 'src/features/maintenance/presentation/widgets/maintenance_overlay.dart';
 export 'src/features/maintenance/presentation/widgets/maintenance_scope.dart';
-export 'src/features/phone_verification/presentation/widgets/require_phone_verification.dart';
 export 'src/features/sign_in_with_browser/data/datasources/browser_authorization_data_source.dart';

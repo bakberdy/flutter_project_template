@@ -29,9 +29,7 @@ Use `snake_case` for both shell and Dart filenames. Every tool has a test in
 holds a brand value or a design value, and nothing else:
 
 - `config/brand/client/<flavor>/app_identity.xcconfig` per flavor (app name,
-  bundle id and the iOS-only keys; the reversed Google client id comes from
-  `GOOGLE_IOS_CLIENT_ID` of `config/env/client/config.<flavor>.json`, and a
-  missing env file gives a placeholder under the brand organization);
+  bundle id);
 - the iOS permission texts (`Info.plist`, `InfoPlist.strings` in en, ru, kk);
 - the deep-link hosts (Android manifest, iOS entitlements);
 - the design-system palette values (`ds_palette.g.dart`, from the `Schemes`

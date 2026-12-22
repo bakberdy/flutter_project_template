@@ -11,7 +11,7 @@ class FakeBrowserAuthorizationDataSource
   FakeBrowserAuthorizationDataSource({this.onSignedIn});
 
   /// Called when a try succeeds: the backend then knows the person.
-  final void Function()? onSignedIn;
+  void Function()? onSignedIn;
 
   /// What was asked for, oldest first.
   final List<SignInMode> requests = [];

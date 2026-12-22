@@ -63,15 +63,9 @@ modules:
         - shared
         - brand
     features:
-      account_link: []
       app_update: []
       maintenance: []
-      phone_verification: []
-      registration: []
-      sign_in: [sign_in_with_phone, sign_in_with_provider]
       sign_in_with_browser: []
-      sign_in_with_phone: []
-      sign_in_with_provider: []
 
   client_notifications:
     path: modules/client_notifications

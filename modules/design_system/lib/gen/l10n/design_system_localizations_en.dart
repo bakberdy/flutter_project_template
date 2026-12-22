@@ -12,24 +12,6 @@ class DesignSystemLocalizationsEn extends DesignSystemLocalizations {
   DesignSystemLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appleButtonSignIn => 'Sign in with Apple';
-
-  @override
-  String get appleButtonSignUp => 'Sign up with Apple';
-
-  @override
-  String get appleButtonContinue => 'Continue with Apple';
-
-  @override
-  String get googleButtonSignIn => 'Sign in with Google';
-
-  @override
-  String get googleButtonSignUp => 'Sign up with Google';
-
-  @override
-  String get googleButtonContinue => 'Continue with Google';
-
-  @override
   String get actionLoading => 'Loading';
 
   @override

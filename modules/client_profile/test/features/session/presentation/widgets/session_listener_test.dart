@@ -119,10 +119,7 @@ void main() {
               openedPaths.add(path);
               return push.future;
             },
-            closeFlows: () {
-              calls.add('closeFlows');
-              return registration;
-            },
+            closeFlows: () => calls.add('closeFlows'),
             flowLeft: () async => calls.add('flowLeft'),
             closePages: () => calls.add('closePages'),
             resumeIntent: (user) async => calls.add('resume ${user.id}'),
@@ -266,31 +263,7 @@ void main() {
   });
 
   group('a first sign-in', () {
-    testWidgets('closes the flow, selects Home after a registration and '
-        'resumes the intent', (tester) async {
-      when(() => refresh(CurrentUserRefresh.loadAndFollow)).thenAnswer(
-        (_) async => Right(
-          CurrentUserState(
-            user: _user('u1'),
-            status: const StateStatus.success(),
-          ),
-        ),
-      );
-      await pump(tester, registration: true);
-
-      bloc.add(const SessionEvent.signedIn());
-      await tester.pumpAndSettle();
-
-      expect(calls, [
-        'closeFlows',
-        'selectTab ${ClientMainTab.home}',
-        'flowLeft',
-        'resume u1',
-      ]);
-      expect(bloc.state.phase, const SessionActive());
-    });
-
-    testWidgets('a sign-in without a registration keeps the tab', (
+    testWidgets('a sign-in keeps the tab', (
       tester,
     ) async {
       when(() => refresh(CurrentUserRefresh.loadAndFollow)).thenAnswer(

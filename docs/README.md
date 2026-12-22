@@ -33,7 +33,7 @@ app under your own brand. [`AGENTS.md`](../AGENTS.md) holds the working rules.
 - [Failure handling](agent-guidelines/failure-handling.md) — failure ownership,
   backend and field errors, message rules, and presentation boundaries.
 - [Session navigation](agent-guidelines/session-navigation.md) — logout,
-  account-state navigation events, and opening sign-in and registration.
+  account-state navigation events, and opening sign-in.
 
 ## Architecture
 

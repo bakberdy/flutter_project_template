@@ -19,8 +19,6 @@ abstract final class ActionsFolder {
     'Link/Inline',
     'ToggleIconButton',
     'FAB',
-    'Button/Apple',
-    'Button/Google',
   ];
 
   static WidgetbookFolder folder() => WidgetbookFolder(
@@ -34,8 +32,6 @@ abstract final class ActionsFolder {
       _inlineLink(),
       _toggleIconButton(),
       _fab(),
-      _apple(),
-      _google(),
     ],
   );
 
@@ -225,46 +221,6 @@ abstract final class ActionsFolder {
               type: type,
               icon: ActionKnobs.icon(context),
               label: ActionKnobs.label(context),
-              onPressed: ActionKnobs.onPressed(context),
-            ),
-          ),
-        ),
-    ],
-  );
-
-  static WidgetbookComponent _apple() => WidgetbookComponent(
-    name: 'Button/Apple',
-    useCases: [
-      for (final style in DsAppleButtonStyle.values)
-        WidgetbookUseCase(
-          name: switch (style) {
-            DsAppleButtonStyle.whiteOutline => 'White Outline',
-            DsAppleButtonStyle.black => 'Black',
-            DsAppleButtonStyle.white => 'White',
-          },
-          builder: (context) => ActionStage(
-            width: ActionKnobs.width(context),
-            child: DsAppleButton(
-              style: style,
-              title: ActionKnobs.signInTitle(context),
-              onPressed: ActionKnobs.onPressed(context),
-            ),
-          ),
-        ),
-    ],
-  );
-
-  static WidgetbookComponent _google() => WidgetbookComponent(
-    name: 'Button/Google',
-    useCases: [
-      for (final theme in DsGoogleButtonTheme.values)
-        WidgetbookUseCase(
-          name: _title(theme.name),
-          builder: (context) => ActionStage(
-            width: ActionKnobs.width(context),
-            child: DsGoogleButton(
-              theme: theme,
-              title: ActionKnobs.signInTitle(context),
               onPressed: ActionKnobs.onPressed(context),
             ),
           ),

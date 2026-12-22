@@ -356,12 +356,6 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
   String get profileSettings => 'Баптаулар';
 
   @override
-  String get accountSignedInWithApple => 'Apple арқылы кірдіңіз';
-
-  @override
-  String get accountSignedInWithGoogle => 'Google арқылы кірдіңіз';
-
-  @override
   String get accountEditProfile => 'Профильді өзгерту';
 
   @override

@@ -19,7 +19,7 @@ void main() {
   late FakeBrowserAuthorizationDataSource browser;
 
   setUp(() async {
-    environment = await ClientFakeEnvironment.create(keycloak: true);
+    environment = await ClientFakeEnvironment.create();
     browser = sl<FakeBrowserAuthorizationDataSource>();
   });
   tearDown(() => environment.dispose());
@@ -30,7 +30,7 @@ void main() {
     double textScale = 1,
   }) => pumpClientRoutes(
     tester,
-    routes: clientAuthBrowserFlowRoutes,
+    routes: clientAuthFlowRoutes,
     path: ClientAuthPaths.signInWith(mode: mode.name),
     textScale: textScale,
   );

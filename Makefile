@@ -23,7 +23,7 @@ TARGET ?=
 TARGET_FLAG := $(if $(TARGET),-t $(TARGET),)
 
 # Whether an Android build has Google services: `gms` (Google Play: Firebase
-# push, Google sign-in) or `no-gms` (devices without Google services). It
+# push) or `no-gms` (devices without Google services). It
 # picks the SERVICES flavor of the Gradle build and passes the same value as
 # --dart-define=SERVICES, which Env.services reads; Gradle stops a build whose
 # two values differ. iOS builds are always gms.

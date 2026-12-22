@@ -16,8 +16,7 @@ import 'package:shared/shared.dart';
 
 import '../../support/register_app_objects.dart';
 
-/// The app of a build that names a provider (`OIDC_ISSUER`): signing in
-/// happens on the provider's page in the browser.
+/// Signing in happens on the realm's page in the browser.
 const _en = Locale('en');
 
 Future<ClientAppLocalizations> _l10n() =>
@@ -43,7 +42,6 @@ Future<ClientAppHandle> _pumpApp(
   app: const App(),
   registerApp: registerAppObjects,
   viewer: viewer,
-  keycloak: true,
 );
 
 Future<void> _press(WidgetTester tester, String label) async {
@@ -68,8 +66,6 @@ void main() {
     await _openFromWall(tester);
 
     expect(app.shows(BrowserSignInRoute.name), isTrue);
-    expect(find.byType(DsPhoneField), findsNothing);
-
     await _press(tester, (await _authL10n()).authBrowserSignIn);
 
     expect(_browser.requests, [SignInMode.signIn]);
@@ -140,16 +136,5 @@ void main() {
     await settleApp(tester);
 
     expect(app.shows(BrowserSignInRoute.name), isTrue);
-  });
-
-  testWidgets('the app has no registration or phone verification pages of its '
-      'own', (tester) async {
-    final app = await _pumpApp(tester);
-
-    expect(app.router.matcher.match(ClientAuthPaths.signUp), isNull);
-    expect(
-      app.router.matcher.match(ClientAuthPaths.phoneVerification),
-      isNull,
-    );
   });
 }
