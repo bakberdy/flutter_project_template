@@ -12,6 +12,53 @@ and give examples and add no rule of their own, except the domain guides
 listed in "Read before you change", which hold the detailed rules of their
 domain. When a document disagrees with this file, this file wins.
 
+## Security comes first
+
+Security is a main part of this project, and every change keeps it. Never
+introduce a vulnerability: not for a deadline, a simpler solution, a test or a
+temporary workaround. When security conflicts with convenience, speed or
+another rule of this file, security wins. If a task cannot be done safely, stop
+and say why instead of shipping the unsafe version.
+
+- **Secrets:** nothing secret is in the repository or in the app. Everything
+  compiled into it, `--dart-define` values included, can be read by anyone who
+  has it, so a key that must stay secret belongs on the server.
+- **Storage:** tokens and personal data are saved only through `SecureStorage`,
+  never through `LocalStorage`, a plain file or a cache. A log-out deletes them.
+- **Logs and analytics:** never tokens, passwords, codes or personal data. A
+  request whose body or answer holds any sets
+  `ApiConstants.sensitiveRequestExtra`.
+- **Network:** HTTPS only, plain HTTP only to a local development server. Never
+  turn off or weaken certificate checks.
+- **Sign-in:** only through Keycloak in the system browser with PKCE, as
+  [`docs/keycloak.md`](docs/keycloak.md) describes. Never collect a password in
+  the app or write a sign-in of our own.
+- **Access:** the server decides what a person may do. A hidden button or a
+  route guard helps the user and protects nothing.
+- **Input from outside:** deep links, push messages, server answers and files
+  are untrusted. Check them before use, open only links with an expected
+  scheme, and never let a link or a push perform an action without the person
+  confirming it.
+- **Platform:** ask only for the permissions a feature needs. Never export an
+  Android component without a need, and never ship a debuggable release,
+  development entry point or test account.
+- **Cryptography:** use the platform or a well-known library, and
+  `Random.secure()` for anything that must not be guessed. Never invent an
+  algorithm.
+- **Dependencies:** add a package only when it is needed, maintained and has no
+  known vulnerability. `pubspec.lock` stays committed.
+- **Checks:** never disable, skip or add an exception to a security check to
+  make it pass. Fix the cause; an exception for a false alarm carries its
+  reason.
+
+Before a change is finished, read its diff once as an attacker would. A change
+to sign-in, storage, network, links or permissions has tests for the refused
+cases too. A vulnerability found on the way, also outside the scope of the
+task, is always reported to the owner; never publish its details in an open
+issue or pull request before it is fixed.
+
+The basis is [OWASP MASVS](https://mas.owasp.org/MASVS/).
+
 ## Before you start
 
 ### Scope
@@ -28,7 +75,8 @@ validation paths the request needs.
 - Expand the scope only when a required dependency, shared contract, root
   configuration or blocking failure makes it necessary, and say why.
 - Do not fix, refactor, validate or report incidental issues outside the scope
-  unless they block completion. Preserve unrelated changes.
+  unless they block completion. A vulnerability is the exception: always report
+  it (see "Security comes first"). Preserve unrelated changes.
 - Do not repeat reads, searches, commands or completed work unless the state
   changed or the earlier result was incomplete.
 
@@ -583,8 +631,8 @@ uncommitted files, and check only what those files can affect.
 - Use Conventional Commit prefixes (`feat:`, `fix:`, `refactor:`, `test:`,
   `docs:`) with a concise imperative summary.
 - A pull request explains behaviour and architecture changes, lists exactly
-  which checks ran on which scope and what was not verified, links issues, and
-  includes screenshots for UI changes.
+  which checks ran on which scope and what was not verified, links issues,
+  names any effect on security, and includes screenshots for UI changes.
 - Never commit secrets.
 
 ## Command reference
