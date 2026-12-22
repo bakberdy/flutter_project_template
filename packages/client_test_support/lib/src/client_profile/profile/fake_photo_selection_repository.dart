@@ -20,9 +20,9 @@ enum FakePhotoChoice {
   accessDenied,
 }
 
-/// The `PhotoSelectionRepository` service contract of the photo flow in place of the
-/// `image_picker` and `image_cropper` plugins, which cannot run in a widget
-/// test. A test sets what the user does with [next] or hands over a file
+/// The `PhotoSelectionRepository` service contract of the photo flow in place
+/// of the `image_picker` and `image_cropper` plugins, which cannot run in a
+/// widget test. A test sets what the user does with [next] or hands over a file
 /// with [file].
 class FakePhotoSelectionRepository implements PhotoSelectionRepository {
   /// The operation a test holds or counts with `FakeCallControl`.

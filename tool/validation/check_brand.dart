@@ -64,37 +64,30 @@ const _excludedPrefixes = ['config/', 'test/fixtures/brand/'];
 const _allowListPath = 'config/brand/allow_list.json';
 
 /// One allowed exact string (`value`), optionally only in one exact file
-/// (`path`), with the reason it cannot change.
+/// (`path`). The file must also give the reason it cannot change.
 final class AllowedString {
-  AllowedString({required this.value, required this.reason, this.path});
+  AllowedString({required this.value, this.path});
 
   final String value;
-  final String reason;
   final String? path;
   int uses = 0;
 }
 
 /// One allowed file (`path`, exact): every brand word in it is allowed.
 final class AllowedPath {
-  AllowedPath({required this.path, required this.reason});
+  AllowedPath({required this.path});
 
   final String path;
-  final String reason;
   int uses = 0;
 }
 
 final class AllowList {
   AllowList({this.strings = const [], this.paths = const []});
 
-  final List<AllowedString> strings;
-  final List<AllowedPath> paths;
-
-  bool get isEmpty => strings.isEmpty && paths.isEmpty;
-
   /// Reads the list; a missing file is an empty list. Throws a
   /// [FormatException] naming the problem for anything else that is wrong:
   /// an entry without a reason, a glob or an empty value.
-  static AllowList read(File file) {
+  factory AllowList.read(File file) {
     if (!file.existsSync()) return AllowList();
     final Object? decoded;
     try {
@@ -123,10 +116,11 @@ final class AllowList {
         in ((decoded['strings'] as List?) ?? []).indexed) {
       final where = 'strings[$index]';
       final path = entry is Map ? entry['path'] : null;
+      final value = text(entry, 'value', where);
+      text(entry, 'reason', where);
       strings.add(
         AllowedString(
-          value: text(entry, 'value', where),
-          reason: text(entry, 'reason', where),
+          value: value,
           path: path == null ? null : text(entry, 'path', where),
         ),
       );
@@ -141,10 +135,14 @@ final class AllowList {
           'folder: $path',
         );
       }
-      paths.add(AllowedPath(path: path, reason: text(entry, 'reason', where)));
+      text(entry, 'reason', where);
+      paths.add(AllowedPath(path: path));
     }
     return AllowList(strings: strings, paths: paths);
   }
+
+  final List<AllowedString> strings;
+  final List<AllowedPath> paths;
 }
 
 /// Parts of the brand values that are not distinctive: a word like `app` in
@@ -588,9 +586,7 @@ int _checkBuilt(
     return 0;
   }
   final unique = findings.toSet().toList();
-  for (final finding in unique.take(_listedFindings)) {
-    out.writeln(finding);
-  }
+  unique.take(_listedFindings).forEach(out.writeln);
   if (unique.length > _listedFindings) {
     out.writeln('... ${unique.length - _listedFindings} more');
   }

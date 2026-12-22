@@ -1,6 +1,6 @@
 // The center use cases on the sample data source.
-import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
+import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';

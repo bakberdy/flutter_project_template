@@ -1,11 +1,11 @@
 // The contracts of the data sources live in the modules' src/.
 // ignore_for_file: implementation_imports
 
+import 'package:client_notifications/src/common/data/datasources/device_locale_data_source.dart';
+import 'package:client_notifications/src/common/data/datasources/push_token_data_source.dart';
 import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
 import 'package:client_notifications/src/features/notification_center/data/datasources/notification_data_source.dart';
 import 'package:client_notifications/src/features/notification_settings/data/datasources/notification_settings_data_source.dart';
-import 'package:client_notifications/src/common/data/datasources/device_locale_data_source.dart';
-import 'package:client_notifications/src/common/data/datasources/push_token_data_source.dart';
 import 'package:client_test_support/src/client_notifications/fake_device_locale_data_source.dart';
 import 'package:client_test_support/src/client_notifications/fake_push_repository.dart';
 import 'package:client_test_support/src/client_notifications/sample/sample_notification_data_source.dart';

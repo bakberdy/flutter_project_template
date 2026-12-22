@@ -15,8 +15,8 @@ class _Taps {
   final List<String> log = [];
 }
 
-/// An app whose root navigator reports to [transitions], under the blocker, with
-/// one full-screen button that opens a page holding a button at the same
+/// An app whose root navigator reports to [transitions], under the blocker,
+/// with one full-screen button that opens a page holding a button at the same
 /// spot.
 Widget _app(
   RouteEntryTransitions transitions,

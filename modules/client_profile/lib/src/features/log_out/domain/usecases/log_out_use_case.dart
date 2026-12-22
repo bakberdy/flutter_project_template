@@ -6,10 +6,11 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared/shared.dart';
 
-/// How long [LogOutParams.beforeSignOut] may take before the sign-out goes on.
+/// How long `beforeSignOut` of [LogOutParams] may take before the sign-out
+/// goes on.
 const beforeSignOutTimeout = Duration(seconds: 5);
 
-/// [beforeSignOut] is the work other modules run while the session is still
+/// `beforeSignOut` is the work other modules run while the session is still
 /// valid, just before this device signs out (for example removing the
 /// device's push token). It is best effort: one slower than
 /// [beforeSignOutTimeout] never blocks the sign-out.

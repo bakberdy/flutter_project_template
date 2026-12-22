@@ -13,6 +13,7 @@ if [[ ! -f "$brand_file" ]]; then
   echo "Brand file not found: $brand_file" >&2
   exit 1
 fi
+brand_file="$(cd -- "$(dirname -- "$brand_file")" && pwd)/$(basename -- "$brand_file")"
 
 # FLUTTER and DART pick the runners. Without them the script uses `flutter` and
 # `dart` from the PATH (CI) and falls back to fvm when they are not there.
@@ -50,7 +51,12 @@ echo "Running $test_suite_count test suites..."
 for package in "${flutter_packages[@]}"; do
   echo
   echo "==> $package"
-  $FLUTTER test "$package" --dart-define-from-file="$brand_file"
+  # Run inside the package, so only its test/ folder is searched and not the
+  # third-party tests that Xcode checks out under build/.
+  (
+    cd "$package"
+    $FLUTTER test --dart-define-from-file="$brand_file"
+  )
 done
 
 for package in "${dart_packages[@]}"; do

@@ -176,7 +176,7 @@ class _MockRefreshUser extends Mock implements RefreshCurrentUserUseCase {
   }
 }
 
-/// The user repository as the check reads it: the harness's [user], settled.
+/// The user repository as the check reads it: the harness's `user`, settled.
 class _HeldUsers extends Fake implements UserRepository {
   _HeldUsers(this._harness);
 

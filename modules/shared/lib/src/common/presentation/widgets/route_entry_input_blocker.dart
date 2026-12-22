@@ -2,9 +2,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared/src/common/navigation/route_entry_transitions.dart';
 
-/// Absorbs pointers over [child] while [transitions] reports a route still running
-/// its entry transition, so the second tap of a double tap never reaches the
-/// page, sheet or dialog the first tap opened.
+/// Absorbs pointers over [child] while [transitions] reports a route still
+/// running its entry transition, so the second tap of a double tap never
+/// reaches the page, sheet or dialog the first tap opened.
 ///
 /// The app places it above its navigators (the `builder` of
 /// `MaterialApp.router`) and gives every navigator a `RouteEntryObserver`

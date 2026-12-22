@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:shared/src/common/domain/entities/user_status.dart';
 
-/// Why and until when an account is restricted : what the full-screen restricted
-/// state shows.
+/// Why and until when an account is restricted: what the full-screen
+/// restricted state shows.
 class AccountRestriction extends Equatable {
   const AccountRestriction({
     required this.status,

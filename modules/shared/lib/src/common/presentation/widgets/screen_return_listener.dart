@@ -2,7 +2,8 @@ import 'package:flutter/widgets.dart';
 
 /// Calls [onReturn] each time [child] is on screen again after it was out of
 /// sight: its tab was selected again, or the page that covered it was left.
-/// What it shows may have changed meanwhile and is read again. The first appearance is not reported.
+/// What it shows may have changed meanwhile and is read again. The first
+/// appearance is not reported.
 ///
 /// It follows [TickerMode], which the navigator turns off under an opaque
 /// page and the main tabs turn off while another one is active.

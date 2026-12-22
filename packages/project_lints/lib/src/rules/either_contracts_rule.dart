@@ -79,7 +79,7 @@ class EitherContractsRule extends AnalysisRule {
   /// members is asynchronous.
   static bool isInMemory(ClassDeclaration contract) {
     for (final member in contract.body.members) {
-      if (member is! MethodDeclaration || !member.isAbstract) continue;
+      if (member is! MethodDeclaration || member.isComplete) continue;
       if (_isAsynchronous(member.returnType)) return false;
     }
     return true;
