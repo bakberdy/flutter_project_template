@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:client_preferences/src/common/domain/entities/consent.dart';
 import 'package:client_preferences/src/features/consents/domain/analytics/consents_events.dart';
+import 'package:client_preferences/src/features/consents/domain/entities/consent_choices.dart';
 import 'package:client_preferences/src/features/consents/domain/repositories/consents_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -29,24 +30,25 @@ class SetConsentParams extends Equatable {
   List<Object?> get props => [consents, code, granted, languageCode];
 }
 
-/// Records a change of one consent and returns the consents with it. An
+/// Records a change of one consent and returns the consents with it and
+/// their buttons. An
 /// unknown code, a consent that cannot be withdrawn and a change that does
 /// not change the state send nothing.
 @lazySingleton
-class SetConsentUseCase extends UseCase<List<Consent>, SetConsentParams> {
+class SetConsentUseCase extends UseCase<ConsentChoices, SetConsentParams> {
   SetConsentUseCase(this._repository);
 
   final ConsentsRepository _repository;
 
   @override
-  FutureEither<List<Consent>> call(SetConsentParams params) async {
+  FutureEither<ConsentChoices> call(SetConsentParams params) async {
     final consent = params.consents
         .where((consent) => consent.code == params.code)
         .firstOrNull;
     if (consent == null ||
         consent.granted == params.granted ||
         !consent.withdrawable) {
-      return Right(params.consents);
+      return Right(ConsentChoices.of(params.consents));
     }
     final result = await _repository.recordConsent(
       consent: consent,
@@ -60,10 +62,10 @@ class SetConsentUseCase extends UseCase<List<Consent>, SetConsentParams> {
       (_) {},
     );
     return result.map(
-      (saved) => [
+      (saved) => ConsentChoices.of([
         for (final consent in params.consents)
           if (consent.code == saved.code) saved else consent,
-      ],
+      ]),
     );
   }
 }

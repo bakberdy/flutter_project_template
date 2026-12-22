@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_model/legal_document_model.dart';
+import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_summary_model/legal_document_summary_model.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
@@ -7,18 +9,23 @@ import 'package:injectable/injectable.dart';
 /// language, for reading without a connection. They are public texts: nothing
 /// personal is stored.
 abstract interface class LegalDocumentsLocalDataSource {
-  Future<DataMap?> readList({required String languageCode});
+  Future<List<LegalDocumentSummaryModel>?> readList({
+    required String languageCode,
+  });
 
-  Future<void> writeList(DataMap json, {required String languageCode});
+  Future<void> writeList(
+    List<LegalDocumentSummaryModel> documents, {
+    required String languageCode,
+  });
 
-  Future<DataMap?> readDocument({
+  Future<LegalDocumentModel?> readDocument({
     required String code,
     required String languageCode,
   });
 
   /// Replaces the saved version of [code].
   Future<void> writeDocument(
-    DataMap json, {
+    LegalDocumentModel document, {
     required String code,
     required String languageCode,
   });
@@ -38,33 +45,46 @@ class LegalDocumentsLocalDataSourceImpl
       'legal_documents.document.$code.$languageCode';
 
   @override
-  Future<DataMap?> readList({required String languageCode}) =>
-      _read(_listKey(languageCode));
+  Future<List<LegalDocumentSummaryModel>?> readList({
+    required String languageCode,
+  }) async {
+    final value = await _storage.read(key: _listKey(languageCode));
+    if (value == null) return null;
+    final json = jsonDecode(value);
+    if (json is! List) return null;
+    return [
+      for (final item in json)
+        if (item is DataMap) LegalDocumentSummaryModel.fromJson(item),
+    ];
+  }
 
   @override
-  Future<void> writeList(DataMap json, {required String languageCode}) =>
-      _storage.write(key: _listKey(languageCode), value: jsonEncode(json));
+  Future<void> writeList(
+    List<LegalDocumentSummaryModel> documents, {
+    required String languageCode,
+  }) => _storage.write(
+    key: _listKey(languageCode),
+    value: jsonEncode([for (final document in documents) document.toJson()]),
+  );
 
   @override
-  Future<DataMap?> readDocument({
+  Future<LegalDocumentModel?> readDocument({
     required String code,
     required String languageCode,
-  }) => _read(_documentKey(code, languageCode));
+  }) async {
+    final value = await _storage.read(key: _documentKey(code, languageCode));
+    if (value == null) return null;
+    final json = jsonDecode(value);
+    return json is DataMap ? LegalDocumentModel.fromJson(json) : null;
+  }
 
   @override
   Future<void> writeDocument(
-    DataMap json, {
+    LegalDocumentModel document, {
     required String code,
     required String languageCode,
   }) => _storage.write(
     key: _documentKey(code, languageCode),
-    value: jsonEncode(json),
+    value: jsonEncode(document.toJson()),
   );
-
-  Future<DataMap?> _read(String key) async {
-    final value = await _storage.read(key: key);
-    if (value == null) return null;
-    final json = jsonDecode(value);
-    return json is DataMap ? json : null;
-  }
 }

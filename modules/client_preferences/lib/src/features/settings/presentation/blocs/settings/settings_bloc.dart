@@ -12,7 +12,8 @@ part 'settings_event.dart';
 part 'settings_state.dart';
 
 /// The consents of the Settings screen. Maps events to states; each event
-/// calls one use case. A checkbox loads while its own change is saved.
+/// calls one use case. A checkbox loads while its own change is saved; the
+/// use cases decide which checkboxes take a change.
 @injectable
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   SettingsBloc(this._load, this._setConsent, this._watchLanguage)
@@ -72,29 +73,16 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
           retryButton: ButtonStatus.enabled,
         ),
       ),
-      (consents) => emit(
+      (choices) => emit(
         state.copyWith(
           loadStatus: const StateStatus.success(),
-          consents: consents,
+          consents: choices.consents,
           retryButton: ButtonStatus.enabled,
-          consentButtons: {
-            for (final consent in consents) consent.code: _button(consent),
-          },
+          consentButtons: choices.buttons,
         ),
       ),
     );
   }
-
-  /// A consent that cannot be withdrawn takes no change.
-  static ButtonStatus _button(Consent consent) =>
-      ButtonStatus.fromEnabled(enabled: consent.withdrawable);
-
-  /// The button of [code] once its save ended with [consents] shown.
-  Map<String, ButtonStatus> _settled(List<Consent> consents, String code) => {
-    ...state.consentButtons,
-    for (final consent in consents)
-      if (consent.code == code) code: _button(consent),
-  };
 
   Future<void> _onConsent(
     _ConsentChanged event,
@@ -122,15 +110,18 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     result.fold(
       (failure) => emit(
         state.copyWith(
-          consentButtons: _settled(state.consents ?? consents, event.code),
+          consentButtons: {...state.consentButtons, event.code: button},
           saveFailure: failure,
           failureSerial: state.failureSerial + 1,
         ),
       ),
-      (consents) => emit(
+      (choices) => emit(
         state.copyWith(
-          consents: consents,
-          consentButtons: _settled(consents, event.code),
+          consents: choices.consents,
+          consentButtons: {
+            ...state.consentButtons,
+            event.code: choices.buttons[event.code] ?? button,
+          },
         ),
       ),
     );

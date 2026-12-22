@@ -5,10 +5,10 @@ import 'package:clock/clock.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
+import 'package:shared/src/common/data/models/pending_intent_model/pending_intent_model.dart';
 import 'package:shared/src/common/domain/entities/pending_intent.dart';
 import 'package:shared/src/common/domain/failures/pending_intent_storage_failure.dart';
 import 'package:shared/src/common/domain/repositories/pending_intent_repository.dart';
-import 'package:shared/src/common/navigation/client_main_tab.dart';
 
 /// Keeps the pending intent in the [LocalStorage] of the device as one JSON
 /// value with its saving time.
@@ -39,10 +39,12 @@ class PendingIntentRepositoryImpl implements PendingIntentRepository {
     await _storage
         .write(
           key: key,
-          value: jsonEncode({
-            ..._encode(intent),
-            'saved_at': clock.now().toUtc().toIso8601String(),
-          }),
+          value: jsonEncode(
+            PendingIntentModel.fromEntity(
+              intent,
+              savedAt: clock.now().toUtc(),
+            ).toJson(),
+          ),
         )
         .timeout(saveTimeout);
     return unit;
@@ -83,33 +85,15 @@ class PendingIntentRepositoryImpl implements PendingIntentRepository {
     }
   }
 
-  static Map<String, Object?> _encode(PendingIntent intent) => switch (intent) {
-    PendingTabDestination(:final tab) => {'kind': 'tab', 'tab': tab.name},
-    PendingAction(:final type, :final argument) => {
-      'kind': 'action',
-      'type': type,
-      'argument': argument,
-    },
-  };
-
   PendingIntent? _decode(String raw) {
     try {
       final json = jsonDecode(raw);
       if (json is! Map<String, dynamic>) return null;
-      final savedAt = DateTime.parse(json['saved_at'] as String);
+      final model = PendingIntentModel.fromJson(json);
       // A saving time in the future (the clock moved back) is invalid.
-      final age = clock.now().difference(savedAt);
+      final age = clock.now().difference(model.savedAt);
       if (age.isNegative || age > lifetime) return null;
-      return switch (json['kind']) {
-        'tab' => PendingDestination.tab(
-          ClientMainTab.values.byName(json['tab'] as String),
-        ),
-        'action' => PendingAction(
-          type: json['type'] as String,
-          argument: json['argument'] as String?,
-        ),
-        _ => null,
-      };
+      return model.toEntity();
     } on Object {
       return null;
     }

@@ -1,7 +1,5 @@
 import 'package:client_preferences/src/features/legal_documents/data/datasources/legal_documents_data_source.dart';
 import 'package:client_preferences/src/features/legal_documents/data/datasources/legal_documents_local_data_source.dart';
-import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_model/legal_document_model.dart';
-import 'package:client_preferences/src/features/legal_documents/data/models/legal_document_summary_model/legal_document_summary_model.dart';
 import 'package:client_preferences/src/features/legal_documents/domain/entities/legal_document_details.dart';
 import 'package:client_preferences/src/features/legal_documents/domain/entities/legal_documents_list.dart';
 import 'package:client_preferences/src/features/legal_documents/domain/repositories/legal_documents_repository.dart';
@@ -20,22 +18,10 @@ class LegalDocumentsRepositoryImpl implements LegalDocumentsRepository {
   FutureEither<LegalDocumentsList> list({required String languageCode}) =>
       _load(
         'list',
-        fetch: () async {
-          final models = await _remote.list(languageCode: languageCode);
-          return {
-            'items': [for (final model in models) model.toJson()],
-          };
-        },
-        decode: (json, {required isSaved}) => LegalDocumentsList(
-          documents: [
-            for (final item in json['items'] as List<dynamic>)
-              LegalDocumentSummaryModel.fromJson(
-                item as Map<String, dynamic>,
-              ),
-          ],
-          isSaved: isSaved,
-        ),
-        save: (json) => _local.writeList(json, languageCode: languageCode),
+        fetch: () => _remote.list(languageCode: languageCode),
+        toEntity: (models, {required isSaved}) =>
+            LegalDocumentsList(documents: models, isSaved: isSaved),
+        save: (models) => _local.writeList(models, languageCode: languageCode),
         readSaved: () => _local.readList(languageCode: languageCode),
       );
 
@@ -45,33 +31,32 @@ class LegalDocumentsRepositoryImpl implements LegalDocumentsRepository {
     required String languageCode,
   }) => _load(
     'document',
-    fetch: () async =>
-        (await _remote.get(code: code, languageCode: languageCode)).toJson(),
-    decode: (json, {required isSaved}) => LegalDocumentDetails(
-      document: LegalDocumentModel.fromJson(json),
+    fetch: () => _remote.get(code: code, languageCode: languageCode),
+    toEntity: (model, {required isSaved}) => LegalDocumentDetails(
+      document: model,
       language: languageCode,
       isSaved: isSaved,
     ),
-    save: (json) =>
-        _local.writeDocument(json, code: code, languageCode: languageCode),
+    save: (model) =>
+        _local.writeDocument(model, code: code, languageCode: languageCode),
     readSaved: () =>
         _local.readDocument(code: code, languageCode: languageCode),
   );
 
   /// Downloads and saves; without a connection answers with what was saved.
-  FutureEither<T> _load<T>(
+  FutureEither<T> _load<M, T>(
     String operation, {
-    required Future<DataMap> Function() fetch,
-    required T Function(DataMap json, {required bool isSaved}) decode,
-    required Future<void> Function(DataMap json) save,
-    required Future<DataMap?> Function() readSaved,
+    required Future<M> Function() fetch,
+    required T Function(M model, {required bool isSaved}) toEntity,
+    required Future<void> Function(M model) save,
+    required Future<M?> Function() readSaved,
   }) async {
     final source = '$runtimeType.$operation';
     try {
-      final json = await fetch();
-      final value = decode(json, isSaved: false);
+      final model = await fetch();
+      final value = toEntity(model, isSaved: false);
       await _ignoringErrors(() async {
-        await save(json);
+        await save(model);
         return null;
       });
       return Right(value);
@@ -85,8 +70,8 @@ class LegalDocumentsRepositoryImpl implements LegalDocumentsRepository {
         return Left(failure);
       }
       final saved = await _ignoringErrors(() async {
-        final json = await readSaved();
-        return json == null ? null : decode(json, isSaved: true);
+        final model = await readSaved();
+        return model == null ? null : toEntity(model, isSaved: true);
       });
       return saved == null ? Left(failure) : Right(saved);
     }

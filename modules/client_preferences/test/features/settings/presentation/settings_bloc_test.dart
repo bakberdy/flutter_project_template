@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:client_preferences/src/common/domain/entities/consent.dart';
 import 'package:client_preferences/src/features/app_language/domain/usecases/watch_user_language_use_case.dart';
+import 'package:client_preferences/src/features/consents/domain/entities/consent_choices.dart';
 import 'package:client_preferences/src/features/consents/domain/usecases/load_consents_use_case.dart';
 import 'package:client_preferences/src/features/consents/domain/usecases/set_consent_use_case.dart';
 import 'package:client_preferences/src/features/settings/presentation/blocs/settings/settings_bloc.dart';
@@ -57,14 +58,14 @@ void main() {
     bloc.add(const SettingsEvent.started(languageCode: 'en'));
     await bloc.stream.firstWhere((s) => s.loadStatus.isError);
 
-    final pending = Completer<Either<Failure, List<Consent>>>();
+    final pending = Completer<Either<Failure, ConsentChoices>>();
     when(() => load(any())).thenAnswer((_) => pending.future);
     bloc.add(const SettingsEvent.retried(languageCode: 'en'));
     await pumpEventQueue();
     expect(bloc.state.retryButton, ButtonStatus.loading);
     expect(bloc.state.loadStatus.isError, isTrue);
 
-    pending.complete(const Right([_consent]));
+    pending.complete(Right(ConsentChoices.of(const [_consent])));
     await bloc.stream.firstWhere((s) => s.loadStatus.isSuccess);
     expect(bloc.state.retryButton, ButtonStatus.enabled);
     expect(bloc.state.consents, [_consent]);
@@ -77,7 +78,7 @@ void main() {
     bloc.add(const SettingsEvent.started(languageCode: 'en'));
     await bloc.stream.firstWhere((s) => s.loadStatus.isError);
 
-    final pending = Completer<Either<Failure, List<Consent>>>();
+    final pending = Completer<Either<Failure, ConsentChoices>>();
     when(() => load(any())).thenAnswer((_) => pending.future);
     bloc.add(const SettingsEvent.retried(languageCode: 'en'));
     await bloc.stream.firstWhere((s) => s.retryButton.isLoading);
@@ -89,7 +90,8 @@ void main() {
   });
 
   test('a change shows the list the use case returns', () async {
-    when(() => load(any())).thenAnswer((_) async => const Right([_consent]));
+    when(() => load(any()))
+        .thenAnswer((_) async => Right(ConsentChoices.of(const [_consent])));
     const granted = Consent(
       code: 'diagnostics',
       version: '1',
@@ -97,7 +99,8 @@ void main() {
       description: '',
       granted: true,
     );
-    when(() => set(any())).thenAnswer((_) async => const Right([granted]));
+    when(() => set(any()))
+        .thenAnswer((_) async => Right(ConsentChoices.of(const [granted])));
     bloc.add(const SettingsEvent.started(languageCode: 'en'));
     await bloc.stream.firstWhere((s) => s.loadStatus.isSuccess);
 
@@ -130,7 +133,8 @@ void main() {
       granted: true,
       withdrawable: false,
     );
-    when(() => load(any())).thenAnswer((_) async => const Right([locked]));
+    when(() => load(any()))
+        .thenAnswer((_) async => Right(ConsentChoices.of(const [locked])));
     bloc.add(const SettingsEvent.started(languageCode: 'en'));
     await bloc.stream.firstWhere((s) => s.loadStatus.isSuccess);
 
@@ -149,7 +153,8 @@ void main() {
   test(
     'a failed change shows the failure and the checkbox works again',
     () async {
-      when(() => load(any())).thenAnswer((_) async => const Right([_consent]));
+      when(() => load(any()))
+          .thenAnswer((_) async => Right(ConsentChoices.of(const [_consent])));
       when(() => set(any())).thenAnswer(
         (_) async => const Left(NoConnectionFailure(source: 'test')),
       );
