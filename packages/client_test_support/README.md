@@ -44,6 +44,11 @@ env.apiRequestsWithoutFake;  // 'GET /path' of every request no fake or sample a
 every test or `setUp`. `logging: true` turns the Talker log on (silent by
 default).
 
+`env.secureStorage` is what the secure storage of the device holds; with
+`env.secureStorage.broken = true` every call of it fails. `env.restart()` starts
+the app again on what this run saved, and `pumpClientApp(restartOf: app)` does
+the same with the real app.
+
 The app signs people in through Keycloak. The browser is
 `sl<FakeBrowserAuthorizationDataSource>()`: it records what was asked, makes
 the viewer signed in, `cancelNext()` closes it, `error` is thrown by the next

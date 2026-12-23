@@ -19,6 +19,12 @@ meantime: it is for the guest.
 Never use the logout command for account deletion or any other non-logout
 operation.
 
+A logout always ends with a guest, also at the next start. The tokens and the
+saved user are each a `SecureValue` (`core`): one that the device refuses to
+delete counts as absent from then on. Its key, never its content, is noted in
+the `LocalStorage`, and every start as a guest tries to delete it again. A new
+sign-in replaces it.
+
 ## The navigation Bloc
 
 `NavigationBloc` (in `shared`) passes navigation and session commands that start

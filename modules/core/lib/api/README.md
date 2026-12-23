@@ -1,7 +1,7 @@
 # core/api
 
-Self-contained HTTP module. External dependencies: **Dio**, **flutter\_secure\_storage**, **synchronized**, **equatable** and **talker** (the request log).
-No knowledge of `Env` or any feature layer; of `injectable` only the annotation on `TokenStorageImpl`.
+Self-contained HTTP module. External dependencies: **Dio**, **synchronized**, **equatable** and **talker** (the request log).
+No knowledge of `Env` or any feature layer. Only `TokenStorageImpl` uses `injectable` (its annotations) and the two storages of `core`.
 
 ---
 
@@ -34,7 +34,7 @@ api/
     session_refresher.dart      ← SessionRefresher (renews the tokens, names their account)
   storage/
     token_storage.dart          ← TokenStorage (abstract interface)
-    token_storage_impl.dart     ← TokenStorageImpl (FlutterSecureStorage)
+    token_storage_impl.dart     ← TokenStorageImpl (SecureStorage)
   internal/                     ← never import from outside api/
     api_report_interceptor.dart
     auth_interceptor.dart
@@ -318,13 +318,15 @@ Future<Either<Failure, List<Trip>>> getTrips() async {
 
 ## `TokenStorage`
 
-The interface lives inside the api module. `TokenStorageImpl` is the built-in implementation backed by `flutter_secure_storage`. Keys stored:
+The interface lives inside the api module. `TokenStorageImpl` is the built-in implementation backed by the `SecureStorage` of `core`. Keys stored:
 
 | Key | Value |
 |---|---|
 | `auth_token` | access token |
 | `refresh_token` | refresh token |
 | `token_expiry` | expiry (cleared on `clearTokens`) |
+
+Each is a `SecureValue`: a token the device refuses to delete counts as absent, and every start tries to delete it again.
 
 To use a different storage backend, implement `TokenStorage` and register it in DI.
 

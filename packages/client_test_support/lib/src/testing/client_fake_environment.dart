@@ -11,6 +11,7 @@ import 'package:client_test_support/src/core/sample/sample_api_error_interpreter
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:client_test_support/src/core/sample/sample_session_refresher.dart';
 import 'package:client_test_support/src/core/sample/sample_world.dart';
+import 'package:client_test_support/src/testing/breakable_storage_values.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/fake_aware_get_it_helper.dart';
 import 'package:client_test_support/src/testing/fake_call_control.dart';
@@ -42,10 +43,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// cases). The details of a restriction are in neither: `pumpClientRoutes` and
 /// `pumpClientApp` report them as the API layer does. Nothing is mocked.
 class ClientFakeEnvironment {
-  ClientFakeEnvironment._(this.session, this._offline);
+  ClientFakeEnvironment._(this.session, this.secureStorage, this._offline);
 
   /// The viewer the fakes read; registered as `sl<ClientViewerSession>()`.
   final ClientViewerSession session;
+
+  /// What the secure storage of the device holds. Set `broken` to make every
+  /// call of it fail.
+  final BreakableStorageValues secureStorage;
 
   final OfflineHttpClientAdapter _offline;
 
@@ -70,15 +75,36 @@ class ClientFakeEnvironment {
     ClientViewer viewer = ClientViewer.guest,
     bool logging = false,
   }) async {
+    final environment = await _start(logging: logging);
+    await environment.setViewer(viewer);
+    return environment;
+  }
+
+  /// The app was closed and starts again on the same device: a new container
+  /// on what this run saved. The servers still know the viewer, and nobody
+  /// touches the tokens, so the app itself decides who is signed in.
+  Future<ClientFakeEnvironment> restart() => _start(previous: this);
+
+  static Future<ClientFakeEnvironment> _start({
+    bool logging = false,
+    ClientFakeEnvironment? previous,
+  }) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await sl.reset();
     FakeCallControl.reset();
-    // The mock stores are the in-memory plugin implementations tests use.
-    // ignore: invalid_use_of_visible_for_testing_member
-    SharedPreferences.setMockInitialValues(<String, Object>{});
+    if (previous == null) {
+      // The mock stores are the in-memory plugin implementations tests use.
+      // ignore: invalid_use_of_visible_for_testing_member
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+    } else {
+      // The new run reads what was saved, not what the last one remembers.
+      // ignore: invalid_use_of_visible_for_testing_member
+      SharedPreferences.resetStatic();
+    }
+    final secureStorage = previous?.secureStorage ?? BreakableStorageValues();
     // The same: the in-memory secure store of the plugin.
     // ignore: invalid_use_of_visible_for_testing_member
-    FlutterSecureStorage.setMockInitialValues(<String, String>{});
+    FlutterSecureStorage.setMockInitialValues(secureStorage);
 
     // What the app supplies to core: the samples stand in for a backend.
     sl
@@ -97,7 +123,7 @@ class ClientFakeEnvironment {
       sl<ApiClient>(instanceName: name).dio.httpClientAdapter = offline;
     }
 
-    final session = ClientViewerSession(ClientViewer.guest);
+    final session = ClientViewerSession(previous?.viewer ?? ClientViewer.guest);
     sl.registerSingleton<ClientViewerSession>(session);
 
     await registerClientAuthFakes(sl);
@@ -114,9 +140,7 @@ class ClientFakeEnvironment {
     await ClientPreferencesPackageModule().init(gh);
     await ClientNotificationsPackageModule().init(gh);
 
-    final environment = ClientFakeEnvironment._(session, offline);
-    await environment.setViewer(viewer);
-    return environment;
+    return ClientFakeEnvironment._(session, secureStorage, offline);
   }
 
   static void _registerKeycloak(ClientViewerSession session) {

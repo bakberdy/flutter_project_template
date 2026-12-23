@@ -14,8 +14,9 @@ abstract interface class UserRepository {
   /// answer does not wait for the save.
   FutureEither<User> getCurrentUser({ApiCancelToken? cancelToken});
 
-  /// Ends the session of this device and empties the saved user. The local
-  /// tokens are cleared whatever the service answers.
+  /// Ends the session of this device and empties the saved user, whatever the
+  /// service answers. A token the device refuses to delete is a failure, and
+  /// counts as deleted all the same.
   FutureEither<void> logOut();
 
   /// Empties the user saved on the device.
