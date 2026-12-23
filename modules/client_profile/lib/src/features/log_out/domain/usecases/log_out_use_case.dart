@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:client_profile/src/common/domain/repositories/profile_photo_cache_repository.dart';
 import 'package:client_profile/src/features/log_out/domain/analytics/log_out_events.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -16,16 +17,17 @@ const beforeSignOutTimeout = Duration(seconds: 5);
 /// [beforeSignOutTimeout] never blocks the sign-out.
 typedef LogOutParams = ({Future<void> Function()? beforeSignOut});
 
-/// Signs out on this device and forgets the signed-in user. The
-/// local tokens are cleared whatever the request answers, so the outcome is
-/// always a signed-out guest; a remote failure is only tracked, never
-/// returned. The `beforeSignOut` callback of the caller runs first,
-/// while the session is still valid.
+/// Signs out on this device and forgets the signed-in user and the profile
+/// photos it holds. The local tokens are cleared whatever the request answers,
+/// so the outcome is always a signed-out guest; a remote failure is only
+/// tracked, never returned. The `beforeSignOut` callback of the caller runs
+/// first, while the session is still valid.
 @lazySingleton
 class LogOutUseCase extends UseCase<void, LogOutParams> {
-  LogOutUseCase(this._repository, this._restrictionRepository);
+  LogOutUseCase(this._repository, this._restrictionRepository, this._photos);
   final UserRepository _repository;
   final AccountRestrictionRepository _restrictionRepository;
+  final ProfilePhotoCacheRepository _photos;
 
   @override
   FutureEither<void> call(LogOutParams params) async {
@@ -40,6 +42,9 @@ class LogOutUseCase extends UseCase<void, LogOutParams> {
     _repository
       ..cancelLoad()
       ..hold(_repository.state.signedOut());
+    // The guest is held by now, so photos that cannot be cleared, or take long
+    // to, do not stop the sign-out.
+    await _photos.clear();
     return result.fold(
       (failure) {
         unawaited(

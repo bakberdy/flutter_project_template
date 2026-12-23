@@ -8,10 +8,14 @@ import 'dart:async' as _i687;
 
 import 'package:client_profile/src/common/data/datasources/data_export_id_local_data_source.dart'
     as _i787;
+import 'package:client_profile/src/common/data/datasources/profile_photo_local_data_source.dart'
+    as _i70;
 import 'package:client_profile/src/common/data/repositories/external_link_repository_impl.dart'
     as _i551;
 import 'package:client_profile/src/common/data/repositories/local_account_data_repository_impl.dart'
     as _i254;
+import 'package:client_profile/src/common/data/repositories/profile_photo_cache_repository_impl.dart'
+    as _i400;
 import 'package:client_profile/src/common/data/repositories/support_contact_repository_impl.dart'
     as _i917;
 import 'package:client_profile/src/common/domain/own_profile_changes.dart'
@@ -20,8 +24,12 @@ import 'package:client_profile/src/common/domain/repositories/external_link_repo
     as _i758;
 import 'package:client_profile/src/common/domain/repositories/local_account_data_repository.dart'
     as _i79;
+import 'package:client_profile/src/common/domain/repositories/profile_photo_cache_repository.dart'
+    as _i954;
 import 'package:client_profile/src/common/domain/repositories/support_contact_repository.dart'
     as _i659;
+import 'package:client_profile/src/common/domain/usecases/forget_profile_photos_use_case.dart'
+    as _i455;
 import 'package:client_profile/src/features/account_status/data/repositories/account_restriction_repository_impl.dart'
     as _i775;
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart'
@@ -75,7 +83,7 @@ import 'package:client_profile/src/features/profile_editor/domain/repositories/p
 import 'package:client_profile/src/features/profile_editor/domain/usecases/load_profile_editor_use_case.dart'
     as _i336;
 import 'package:client_profile/src/features/profile_editor/domain/usecases/save_profile_use_case.dart'
-    as _i455;
+    as _i456;
 import 'package:client_profile/src/features/profile_editor/domain/usecases/update_profile_draft_use_case.dart'
     as _i346;
 import 'package:client_profile/src/features/profile_editor/presentation/blocs/profile_editor/profile_editor_bloc.dart'
@@ -163,7 +171,7 @@ import 'package:shared/shared.dart' as _i811;
 class ClientProfilePackageModule extends _i526.MicroPackageModule {
   // initializes the registration of main-scope dependencies inside of GetIt
   @override
-  _i687.FutureOr<void> init(_i526.GetItHelper gh) {
+  _i687.FutureOr<void> init(_i526.GetItHelper gh) async {
     gh.lazySingleton<_i122.OwnProfileChanges>(() => _i122.OwnProfileChanges());
     gh.lazySingleton<_i689.CanRequestDataExportUseCase>(
       () => _i689.CanRequestDataExportUseCase(),
@@ -181,6 +189,9 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     );
     gh.singleton<_i630.AppSettingsDataSource>(
       () => const _i630.AppSettingsDataSourceImpl(),
+    );
+    gh.lazySingleton<_i70.ProfilePhotoLocalDataSource>(
+      () => const _i70.ProfilePhotoLocalDataSourceImpl(),
     );
     gh.singleton<_i632.ProfilePhotosRepository>(
       () => _i99.ProfilePhotosRepositoryImpl(
@@ -215,6 +226,12 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i787.DataExportIdLocalDataSource>(),
       ),
     );
+    await gh.singletonAsync<_i954.ProfilePhotoCacheRepository>(
+      () => _i400.ProfilePhotoCacheRepositoryImpl.create(
+        gh<_i70.ProfilePhotoLocalDataSource>(),
+      ),
+      preResolve: true,
+    );
     gh.singleton<_i124.AppSettingsRepository>(
       () => _i466.AppSettingsRepositoryImpl(gh<_i630.AppSettingsDataSource>()),
     );
@@ -241,6 +258,11 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i363.ProfileEditorRepository>(
       () => _i365.ProfileEditorRepositoryImpl(
         gh<_i262.ProfileEditorRemoteDataSource>(),
+      ),
+    );
+    gh.lazySingleton<_i455.ForgetProfilePhotosUseCase>(
+      () => _i455.ForgetProfilePhotosUseCase(
+        gh<_i954.ProfilePhotoCacheRepository>(),
       ),
     );
     gh.singleton<_i210.DataExportRepository>(
@@ -273,17 +295,10 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
       () =>
           _i578.PhotoSelectionRepositoryImpl(gh<_i253.PhotoPickerDataSource>()),
     );
-    gh.lazySingleton<_i455.SaveProfileUseCase>(
-      () => _i455.SaveProfileUseCase(
+    gh.lazySingleton<_i456.SaveProfileUseCase>(
+      () => _i456.SaveProfileUseCase(
         gh<_i363.ProfileEditorRepository>(),
         gh<_i122.OwnProfileChanges>(),
-      ),
-    );
-    gh.lazySingleton<_i981.SubmitAccountDeletionUseCase>(
-      () => _i981.SubmitAccountDeletionUseCase(
-        gh<_i555.AccountDeletionRepository>(),
-        gh<_i79.LocalAccountDataRepository>(),
-        gh<_i811.AccountRestrictionRepository>(),
       ),
     );
     gh.lazySingleton<_i336.LoadProfileEditorUseCase>(
@@ -305,6 +320,7 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
       () => _i63.LogOutUseCase(
         gh<_i811.UserRepository>(),
         gh<_i811.AccountRestrictionRepository>(),
+        gh<_i954.ProfilePhotoCacheRepository>(),
       ),
     );
     gh.lazySingleton<_i956.GetSessionsUseCase>(
@@ -329,16 +345,6 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i122.OwnProfileChanges>(),
       ),
     );
-    gh.factoryParam<_i690.DeleteAccountBloc, _i450.DeletionReason, dynamic>(
-      (
-        reason,
-        _,
-      ) => _i690.DeleteAccountBloc(
-        reason,
-        gh<_i705.LoadDeletionPreviewUseCase>(),
-        gh<_i981.SubmitAccountDeletionUseCase>(),
-      ),
-    );
     gh.factory<_i186.SessionsBloc>(
       () => _i186.SessionsBloc(
         gh<_i956.GetSessionsUseCase>(),
@@ -346,10 +352,18 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i685.RevokeOtherSessionsUseCase>(),
       ),
     );
+    gh.lazySingleton<_i981.SubmitAccountDeletionUseCase>(
+      () => _i981.SubmitAccountDeletionUseCase(
+        gh<_i555.AccountDeletionRepository>(),
+        gh<_i79.LocalAccountDataRepository>(),
+        gh<_i811.AccountRestrictionRepository>(),
+        gh<_i954.ProfilePhotoCacheRepository>(),
+      ),
+    );
     gh.factory<_i47.ProfileEditorBloc>(
       () => _i47.ProfileEditorBloc(
         gh<_i336.LoadProfileEditorUseCase>(),
-        gh<_i455.SaveProfileUseCase>(),
+        gh<_i456.SaveProfileUseCase>(),
         gh<_i346.UpdateProfileDraftUseCase>(),
       ),
     );
@@ -419,6 +433,16 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i155.ChangeSessionUserUseCase>(),
         gh<_i1007.ReportAccountStateUseCase>(),
         gh<_i527.RequestAccountDeletionUseCase>(),
+      ),
+    );
+    gh.factoryParam<_i690.DeleteAccountBloc, _i450.DeletionReason, dynamic>(
+      (
+        reason,
+        _,
+      ) => _i690.DeleteAccountBloc(
+        reason,
+        gh<_i705.LoadDeletionPreviewUseCase>(),
+        gh<_i981.SubmitAccountDeletionUseCase>(),
       ),
     );
   }

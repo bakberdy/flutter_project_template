@@ -17,7 +17,6 @@ dependencies:
   bloc_concurrency: ^0.3.0
   brand:
     path: ../../config/brand
-  cached_network_image: ^4.0.7
   clock: ^1.1.2
   core:
     path: ../core

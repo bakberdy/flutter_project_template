@@ -17,5 +17,5 @@ ImageProvider? profileImageProvider(
   if (uri != null && uri.scheme == 'file') {
     return ResizeImage(FileImage(File.fromUri(uri)), width: width);
   }
-  return resolveMediaImage(url, version: url, maxWidth: width);
+  return resolveMediaImage(url, maxWidth: width);
 }
