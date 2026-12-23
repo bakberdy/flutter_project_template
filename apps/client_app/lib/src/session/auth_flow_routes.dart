@@ -39,11 +39,12 @@ abstract final class AuthFlowRoutes {
   /// page, sheet and prompt. Only the flow or the deletion notice stays if one
   /// opened while the log-out ran: it is for the guest.
   static void closePages(StackRouter router) {
+    final shell = router.stackData.first;
     if (!_exclusiveNames.any((name) => isOpenAs(router, name))) {
       router.popUntilRoot();
-      return;
     }
-    final shell = router.stackData.first;
+    // The navigator pops only what it shows; a page that a push has just put
+    // on the stack shows in the next frame.
     router.removeWhere(
       (route) => route != shell && !_exclusiveNames.contains(route.name),
     );

@@ -221,10 +221,33 @@ void main() {
       _expectGuestOnShell(tester, app);
     });
 
+    testWidgets('closes a page that is not on screen yet when it ends', (
+      tester,
+    ) async {
+      final app = await _pumpSignedIn(tester);
+      FakeCallControl.instance.hold(_logOut);
+      await signOutThroughTheApp(tester);
+      app.router.pushPath<void>(ClientProfilePaths.devices).ignore();
+      // The guard lets the page open; no frame shows it.
+      await tester.binding.delayed(const Duration(milliseconds: 1));
+      expect(app.rootStack.last, SessionsRoute.name);
+
+      FakeCallControl.instance.release(_logOut);
+      for (var turn = 0; turn < 100 && _user(tester) != null; turn++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 2)),
+        );
+        await tester.binding.delayed(Duration.zero);
+      }
+      await settleApp(tester);
+
+      _expectGuestOnShell(tester, app);
+    });
+
     testWidgets('closes the prompt of a session that ended while it ran', (
       tester,
     ) async {
-      final app = await _openDevices(tester);
+      final app = await _pumpSignedIn(tester);
       FakeCallControl.instance.hold(_logOut);
       await signOutThroughTheApp(tester);
       await endSessionThroughTheApp(tester);
