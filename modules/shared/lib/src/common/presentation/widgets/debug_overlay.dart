@@ -28,7 +28,8 @@ class DebugOverlay extends StatefulWidget {
   final Color bannerColor;
   final String environment;
 
-  /// Whether the button that opens Talker is offered.
+  /// Whether the button that opens Talker is offered. Its screen can turn the
+  /// log on, so a build without a log does not offer it.
   final bool talkerEnabled;
 
   /// Whether the widget inspector wraps [child].
