@@ -179,6 +179,10 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
       'Профиль суретін қою үшін қолданбаға суреттерге немесе камераға қол жеткізу керек. Профиль өзгерген жоқ.';
 
   @override
+  String get photoAccessSettingsNotOpened =>
+      'Параметрлерді ашу мүмкін болмады. Оларды құрылғыда өзіңіз ашыңыз.';
+
+  @override
   String get photoAccessOpenSettings => 'Параметрлерді ашу';
 
   @override
@@ -278,6 +282,10 @@ class ClientProfileLocalizationsKk extends ClientProfileLocalizations {
   @override
   String get dataExportExpired =>
       'Сілтеменің мерзімі аяқталды. Жаңа көшірме сұратуға болады.';
+
+  @override
+  String get dataExportLinkNotOpened =>
+      'Жүктеу сілтемесін ашу мүмкін болмады. Қайталап көріңіз.';
 
   @override
   String dataExportNextRequest(String when) {

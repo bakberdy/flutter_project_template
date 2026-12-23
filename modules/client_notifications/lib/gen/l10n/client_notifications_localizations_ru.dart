@@ -39,10 +39,6 @@ class ClientNotificationsLocalizationsRu
   String get notificationsLoadFailedTitle => 'Не удалось загрузить уведомления';
 
   @override
-  String get notificationsLoadFailedDescription =>
-      'Проверьте соединение и повторите попытку.';
-
-  @override
   String get notificationsRetry => 'Повторить';
 
   @override
@@ -72,6 +68,10 @@ class ClientNotificationsLocalizationsRu
   @override
   String get pushDeniedMessage =>
       'Всё останется здесь. Чтобы получать уведомления на телефон, включите их в настройках системы.';
+
+  @override
+  String get pushSettingsNotOpened =>
+      'Не удалось открыть настройки. Откройте их на устройстве самостоятельно.';
 
   @override
   String get pushDeniedOpenSettings => 'Открыть настройки';

@@ -290,17 +290,25 @@ void main() {
       expect(failure.details?.type, FailureType.snackbar);
     });
 
-    test('maps failed host lookup to service unavailable', () async {
-      const exception = ApiException(
-        type: ApiExceptionType.connectionError,
-        error: 'SocketException: Failed host lookup',
-      );
+    for (final (platform, message) in [
+      ('Android', 'No address associated with hostname, errno = 7'),
+      ('iOS', 'nodename nor servname provided, or not known, errno = 8'),
+    ]) {
+      test('maps the failed host lookup of an offline $platform phone to no '
+          'connection', () async {
+        final exception = ApiException(
+          type: ApiExceptionType.connectionError,
+          error:
+              "SocketException: Failed host lookup: 'api.example.com' "
+              '(OS Error: $message)',
+        );
 
-      final failure = await exception.toFailure(source: 'auth.login');
+        final failure = await exception.toFailure(source: 'auth.login');
 
-      expect(failure, isA<ServiceUnavailableFailure>());
-      expect(failure.details?.statusCode, 503);
-    });
+        expect(failure, isA<NoConnectionFailure>());
+        expect(failure.details?.statusCode, 0);
+      });
+    }
 
     test('maps reset connections to request failed', () async {
       const exception = ApiException(

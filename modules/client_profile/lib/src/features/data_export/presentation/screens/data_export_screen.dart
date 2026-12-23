@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
+import 'package:client_profile/src/common/domain/link_not_opened_failure.dart';
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_profile/src/features/data_export/presentation/blocs/data_export/data_export_bloc.dart';
@@ -14,7 +17,9 @@ import 'package:shared/shared.dart';
 /// personal data, see it prepared, download it while the in-app link is
 /// valid (7 days), and ask for a new copy once it expired and 24 h passed.
 @RoutePage()
-class DataExportScreen extends StatelessWidget implements AutoRouteWrapper {
+class DataExportScreen extends StatelessWidget
+    with UiFailureHandlerMixin
+    implements AutoRouteWrapper {
   const DataExportScreen({super.key});
 
   @override
@@ -23,6 +28,12 @@ class DataExportScreen extends StatelessWidget implements AutoRouteWrapper {
         context.di<DataExportBloc>()..add(const DataExportEvent.started()),
     child: this,
   );
+
+  static String _failureText(BuildContext context, Failure failure) =>
+      switch (failure) {
+        LinkNotOpenedFailure() => context.l10n.dataExportLinkNotOpened,
+        _ => failure.messageTextOrDefault(context),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -33,10 +44,12 @@ class DataExportScreen extends StatelessWidget implements AutoRouteWrapper {
       listener: (context, state) {
         final failure = state.actionFailure;
         if (failure == null) return;
-        DsSnackbar.show(
-          context,
-          message: failure.messageTextOrDefault(context),
-          tone: DsSnackbarTone.error,
+        unawaited(
+          handleFailure(
+            failure,
+            context,
+            message: _failureText(context, failure),
+          ),
         );
       },
       builder: (context, state) => Scaffold(

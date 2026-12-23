@@ -39,10 +39,6 @@ class ClientNotificationsLocalizationsEn
   String get notificationsLoadFailedTitle => 'Could not load notifications';
 
   @override
-  String get notificationsLoadFailedDescription =>
-      'Check your connection and try again.';
-
-  @override
   String get notificationsRetry => 'Try again';
 
   @override
@@ -72,6 +68,10 @@ class ClientNotificationsLocalizationsEn
   @override
   String get pushDeniedMessage =>
       'You\'ll still find everything here. To get notifications on your phone, turn them on in the system settings.';
+
+  @override
+  String get pushSettingsNotOpened =>
+      'Couldn\'t open the settings. Open them on your device yourself.';
 
   @override
   String get pushDeniedOpenSettings => 'Open settings';

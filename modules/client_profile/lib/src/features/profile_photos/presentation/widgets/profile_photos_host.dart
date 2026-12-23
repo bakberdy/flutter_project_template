@@ -50,7 +50,8 @@ class ProfilePhotosHost extends StatelessWidget {
   );
 }
 
-class _ProfilePhotosHostView extends StatelessWidget {
+class _ProfilePhotosHostView extends StatelessWidget
+    with UiFailureHandlerMixin {
   const _ProfilePhotosHostView({
     required this.hasPhoto,
     required this.onChanged,
@@ -109,10 +110,12 @@ class _ProfilePhotosHostView extends StatelessWidget {
           ),
         );
       case PhotoFailed(:final failure):
-        DsSnackbar.show(
-          context,
-          message: _failureText(context, failure),
-          tone: DsSnackbarTone.error,
+        unawaited(
+          handleFailure(
+            failure,
+            context,
+            message: _failureText(context, failure),
+          ),
         );
       case PhotoUnchanged():
       case null:

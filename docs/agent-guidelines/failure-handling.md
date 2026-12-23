@@ -58,5 +58,10 @@ case never catches, not even as a safety net around a repository.
 - Preserve a non-empty `BackendFailure.message` exactly as returned by the
   backend.
 - Do not introduce a localization data source into repositories or use cases.
+- Show the failure of an action with `handleFailure` of
+  `UiFailureHandlerMixin`, so its `FailureType` is respected; pass `message`
+  when the feature has its own text. Never open an error snackbar directly.
+- A failed load is shown in place, with the text of the failure, never with a
+  fixed guess of the cause.
 - Keep generic failure-to-UI mapping in `shared`.
 - Resolve feature-specific failures inside their owning feature.

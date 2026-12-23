@@ -17,12 +17,15 @@ class NotificationSettingsContent extends StatelessWidget {
       BlocBuilder<NotificationSettingsBloc, NotificationSettingsState>(
         builder: (context, state) {
           final l10n = context.l10n;
-          if (!state.status.isSuccess) {
-            return state.status.isError
+          final status = state.status;
+          if (!status.isSuccess) {
+            return status is ErrorStateStatus
                 ? DsStateView(
-                    illustration: StatusIllustration.serverError,
+                    illustration: status.failure is NoConnectionFailure
+                        ? StatusIllustration.offline
+                        : StatusIllustration.serverError,
                     title: l10n.notificationsLoadFailedTitle,
-                    description: l10n.notificationsLoadFailedDescription,
+                    description: status.failure.messageTextOrDefault(context),
                     actionLabel: l10n.notificationsRetry,
                     onAction: () =>
                         context.read<NotificationSettingsBloc>().add(

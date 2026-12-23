@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:client_profile/src/features/profile_editor/presentation/blocs/profile_editor/profile_editor_bloc.dart';
@@ -23,7 +25,8 @@ class ProfileEditorScreen extends StatefulWidget {
   State<ProfileEditorScreen> createState() => _ProfileEditorScreenState();
 }
 
-class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
+class _ProfileEditorScreenState extends State<ProfileEditorScreen>
+    with UiFailureHandlerMixin {
   late final ProfileEditorBloc _bloc = context.read<ProfileEditorBloc>();
 
   @override
@@ -74,11 +77,7 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
       case ErrorStateStatus(:final failure):
         // A name problem shows under the field, nothing else to say.
         if (state.name.isInvalid) return;
-        DsSnackbar.show(
-          context,
-          message: failure.messageTextOrDefault(context),
-          tone: DsSnackbarTone.error,
-        );
+        unawaited(handleFailure(failure, context));
       default:
         break;
     }

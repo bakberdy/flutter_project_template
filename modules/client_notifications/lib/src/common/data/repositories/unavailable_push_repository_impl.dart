@@ -1,6 +1,7 @@
 import 'package:app_settings/app_settings.dart';
 import 'package:client_notifications/src/common/domain/entities/push_message.dart';
 import 'package:client_notifications/src/common/domain/entities/push_permission.dart';
+import 'package:client_notifications/src/common/domain/failures/push_settings_not_opened_failure.dart';
 import 'package:client_notifications/src/common/domain/failures/push_unavailable_failure.dart';
 import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
 import 'package:core/core.dart';
@@ -53,7 +54,7 @@ class UnavailablePushRepositoryImpl implements PushRepository {
       await AppSettings.openAppSettings(type: AppSettingsType.notification);
       return const Right(unit);
     } on Object {
-      return const Left(UnknownFailure(source: _source));
+      return const Left(PushSettingsNotOpenedFailure(source: _source));
     }
   }
 }

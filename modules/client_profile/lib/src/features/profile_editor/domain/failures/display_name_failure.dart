@@ -42,3 +42,15 @@ final class DisplayNameInvalidFailure extends DisplayNameFailure {
 final class DisplayNameNotAllowedFailure extends DisplayNameFailure {
   const DisplayNameNotAllowedFailure({required super.source, super.details});
 }
+
+/// The backend refused the name with a message of its own: the
+/// `BackendFieldFailure` of the name in the field errors of [details].
+final class DisplayNameRejectedFailure extends DisplayNameFailure {
+  const DisplayNameRejectedFailure({
+    required super.source,
+    required super.details,
+  });
+
+  /// The names a backend may give the field.
+  static const fieldNames = {'display_name', 'displayName'};
+}

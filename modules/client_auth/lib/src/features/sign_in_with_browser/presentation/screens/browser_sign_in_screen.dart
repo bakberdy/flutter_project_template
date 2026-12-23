@@ -17,7 +17,9 @@ import 'package:shared/shared.dart';
 /// create an account. The password is typed on that page, never in the app.
 /// Closing the browser leaves this screen as it was.
 @RoutePage()
-class BrowserSignInScreen extends StatelessWidget implements AutoRouteWrapper {
+class BrowserSignInScreen extends StatelessWidget
+    with UiFailureHandlerMixin
+    implements AutoRouteWrapper {
   const BrowserSignInScreen({@queryParam this.mode, super.key});
 
   /// The `name` of a `SignInMode`: what the person asked for, whose button
@@ -37,10 +39,12 @@ class BrowserSignInScreen extends StatelessWidget implements AutoRouteWrapper {
           const NavigationEvent.authenticated(),
         );
       case ErrorStateStatus(:final failure):
-        DsSnackbar.show(
-          context,
-          message: failure.browserSignInMessage(context),
-          tone: DsSnackbarTone.error,
+        unawaited(
+          handleFailure(
+            failure,
+            context,
+            message: failure.browserSignInMessage(context),
+          ),
         );
       default:
         break;

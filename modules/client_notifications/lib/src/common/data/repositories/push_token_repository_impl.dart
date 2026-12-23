@@ -36,8 +36,11 @@ class PushTokenRepositoryImpl implements PushTokenRepository {
         permission: permission.key,
       );
       return const Right(null);
-    } on Exception catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.register'));
+    } on Object catch (e) {
+      if (e is Exception) {
+        return Left(await e.toFailure(source: '$runtimeType.register'));
+      }
+      return Left(InvalidResponseFailure(source: '$runtimeType.register'));
     }
   }
 
@@ -46,8 +49,11 @@ class PushTokenRepositoryImpl implements PushTokenRepository {
     try {
       await _dataSource.delete();
       return const Right(null);
-    } on Exception catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.delete'));
+    } on Object catch (e) {
+      if (e is Exception) {
+        return Left(await e.toFailure(source: '$runtimeType.delete'));
+      }
+      return Left(InvalidResponseFailure(source: '$runtimeType.delete'));
     }
   }
 }

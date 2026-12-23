@@ -179,6 +179,10 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
       'Чтобы поставить фото профиля, приложению нужен доступ к фотографиям или камере. Профиль не изменился.';
 
   @override
+  String get photoAccessSettingsNotOpened =>
+      'Не удалось открыть настройки. Откройте их на устройстве самостоятельно.';
+
+  @override
   String get photoAccessOpenSettings => 'Открыть настройки';
 
   @override
@@ -284,6 +288,10 @@ class ClientProfileLocalizationsRu extends ClientProfileLocalizations {
   @override
   String get dataExportExpired =>
       'Срок ссылки истёк. Можно запросить новую копию.';
+
+  @override
+  String get dataExportLinkNotOpened =>
+      'Не удалось открыть ссылку для скачивания. Попробуйте ещё раз.';
 
   @override
   String dataExportNextRequest(String when) {

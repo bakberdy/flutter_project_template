@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
 import 'package:client_profile/src/features/support_contact/presentation/blocs/support_contact/support_contact_bloc.dart';
 import 'package:core/core.dart';
@@ -20,7 +22,8 @@ class ContactSupportButton extends StatelessWidget {
   );
 }
 
-class _ContactSupportButtonView extends StatelessWidget {
+class _ContactSupportButtonView extends StatelessWidget
+    with UiFailureHandlerMixin {
   const _ContactSupportButtonView();
 
   @override
@@ -28,11 +31,17 @@ class _ContactSupportButtonView extends StatelessWidget {
       BlocConsumer<SupportContactBloc, SupportContactState>(
         listenWhen: (previous, current) =>
             previous.status != current.status && current.status.isError,
-        listener: (context, state) => DsSnackbar.show(
-          context,
-          message: context.l10n.accountRestrictedContactFailed,
-          tone: DsSnackbarTone.error,
-        ),
+        listener: (context, state) {
+          if (state.status case ErrorStateStatus(:final failure)) {
+            unawaited(
+              handleFailure(
+                failure,
+                context,
+                message: context.l10n.accountRestrictedContactFailed,
+              ),
+            );
+          }
+        },
         builder: (context, state) {
           if (state.contact == null) return const SizedBox.shrink();
           final status = state.contactButton;

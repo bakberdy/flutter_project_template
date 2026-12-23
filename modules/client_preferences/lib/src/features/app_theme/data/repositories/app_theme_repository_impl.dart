@@ -18,9 +18,13 @@ class AppThemeRepositoryImpl implements AppThemeRepository {
       final value = await _localDataSource.getUserPreference(
         key: ClientPreferencesConstants.themeModeStorageKey,
       );
-      return Right(value == null ? null : UserTheme.values.byName(value));
-    } on Exception catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.getTheme'));
+      // A saved value this version does not know counts as none.
+      return Right(UserTheme.values.asNameMap()[value]);
+    } on Object catch (e) {
+      if (e is Exception) {
+        return Left(await e.toFailure(source: '$runtimeType.getTheme'));
+      }
+      return Left(UnknownFailure(source: '$runtimeType.getTheme'));
     }
   }
 
@@ -32,8 +36,11 @@ class AppThemeRepositoryImpl implements AppThemeRepository {
         value: theme.name,
       );
       return const Right(null);
-    } on Exception catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.setTheme'));
+    } on Object catch (e) {
+      if (e is Exception) {
+        return Left(await e.toFailure(source: '$runtimeType.setTheme'));
+      }
+      return Left(UnknownFailure(source: '$runtimeType.setTheme'));
     }
   }
 }

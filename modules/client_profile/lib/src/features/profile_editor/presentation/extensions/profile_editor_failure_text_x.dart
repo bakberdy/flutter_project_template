@@ -20,6 +20,10 @@ extension ProfileEditorFailureTextX on Failure {
         DisplayNameRule.maxLength,
       ),
       DisplayNameNotAllowedFailure() => l10n.profileEditorNameNotAllowed,
+      DisplayNameRejectedFailure(:final details) =>
+        details?.fieldErrors?.backendMessageForAnyField(
+          DisplayNameRejectedFailure.fieldNames,
+        ),
       _ => null,
     };
   }

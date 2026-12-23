@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/src/common/presentation/extensions/client_auth_context_x.dart';
 import 'package:client_auth/src/features/change_password/presentation/blocs/change_password/change_password_bloc.dart';
@@ -29,7 +31,8 @@ class ChangePasswordScreen extends StatefulWidget implements AutoRouteWrapper {
   State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
 }
 
-class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
+class _ChangePasswordScreenState extends State<ChangePasswordScreen>
+    with UiFailureHandlerMixin {
   @override
   void initState() {
     super.initState();
@@ -44,10 +47,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   void _onReturned(BuildContext context, ChangePasswordState state) {
     final status = state.status;
     if (status is ErrorStateStatus) {
-      DsSnackbar.show(
-        context,
-        message: status.failure.changePasswordMessage(context),
-        tone: DsSnackbarTone.error,
+      unawaited(
+        handleFailure(
+          status.failure,
+          context,
+          message: status.failure.changePasswordMessage(context),
+        ),
       );
     }
     if (!status.isSuccess) return;
