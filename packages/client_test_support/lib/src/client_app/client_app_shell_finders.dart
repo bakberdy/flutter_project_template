@@ -10,7 +10,7 @@ Finder mainTabItem(String label) =>
 /// Every item of the bottom bar, left to right.
 Finder get mainTabItems => find.byType(DsNavigationItem);
 
-/// Taps [target] on its upper part. The debug build of the app floats an
+/// Taps [target] on its upper part. A debug build with a log floats an
 /// "Open Talker" button over the bottom end of the bar; a person taps the icon,
 /// not that corner, so the tap goes to the icon row.
 Future<void> tapOnIcon(WidgetTester tester, Finder target) async {
@@ -24,7 +24,7 @@ Future<void> tapMainTab(WidgetTester tester, String label) =>
     tapOnIcon(tester, mainTabItem(label));
 
 /// Scrolls [target] into view and taps it, the way a person does with a
-/// button below the fold. The debug build of the app floats an "Open Talker"
+/// button below the fold. A debug build with a log floats an "Open Talker"
 /// button over the bottom end of the screen; when it covers the middle of the
 /// target, the tap goes to the target's start instead.
 Future<void> tapVisible(WidgetTester tester, Finder target) async {
@@ -33,7 +33,7 @@ Future<void> tapVisible(WidgetTester tester, Finder target) async {
   await tapClearOfDock(tester, target);
 }
 
-/// Taps [target]. The debug build of the app floats an "Open Talker" button
+/// Taps [target]. A debug build with a log floats an "Open Talker" button
 /// over the bottom end of the screen, in front of whatever sits there (the
 /// last button of a sheet, the end of a scroll view). When it is in the way
 /// of the target's touch area the button of the target is pressed through its

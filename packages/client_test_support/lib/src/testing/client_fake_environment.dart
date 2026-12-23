@@ -91,7 +91,7 @@ class ClientFakeEnvironment {
     final gh = FakeAwareGetItHelper(sl);
     await CorePackageModule().init(gh);
 
-    if (!logging) sl<Talker>().disable();
+    sl<Talker>().settings.enabled = logging;
     final offline = OfflineHttpClientAdapter();
     for (final name in const ['protectedApiClient', 'publicApiClient']) {
       sl<ApiClient>(instanceName: name).dio.httpClientAdapter = offline;

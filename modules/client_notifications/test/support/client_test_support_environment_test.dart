@@ -4,6 +4,7 @@
 // reaches the network. Module tests do not copy this file.
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_test_support/client_test_support.dart';
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
@@ -81,6 +82,16 @@ void main() {
       await shell.refreshViewer(tester);
       expect(shell.currentUser.user, isNull);
     });
+  });
+
+  group('the log of the app', () {
+    for (final logging in [false, true]) {
+      test('is ${logging ? 'on' : 'off'} with logging: $logging', () async {
+        final env = await ClientFakeEnvironment.create(logging: logging);
+        addTearDown(env.dispose);
+        expect(sl<Talker>().settings.enabled, logging);
+      });
+    }
   });
 
   group('the shell double', () {
