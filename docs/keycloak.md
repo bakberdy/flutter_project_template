@@ -14,8 +14,8 @@ signed in. The app has no password form. It does not start without
 | Change password | The same sign-in with `kc_action`: Keycloak asks for the password, then shows its own page ([below](#change-the-password)) |
 | Session | The access and refresh tokens are kept in the secure storage, so the person stays signed in after a restart, without a connection too |
 | Requests to your services | `protectedApiClient` sends the access token |
-| Renewal | `core` renews the tokens when a request answers 401 and sends the request again, only with a token of the account it was first sent for (the `sub` of the two access tokens) |
-| Ended session | Keycloak refuses the refresh with `invalid_grant`; the app shows its "Sign in" or "You were signed out" prompt |
+| Renewal | `core` renews the tokens when a request answers 401 and sends the request again, twice at most and only with a token of the account it was first sent for (the `sub` of the two access tokens) |
+| Ended session | Keycloak refuses the refresh with `invalid_grant`, or your service still refuses a token that was just renewed; the app shows its "Sign in" or "You were signed out" prompt |
 | Sign out | The app waits for a running renewal, ends the session in Keycloak with the last refresh token and clears the device whatever Keycloak answers. The next sign-in asks for the password again |
 | Current user | The realm's user info endpoint |
 

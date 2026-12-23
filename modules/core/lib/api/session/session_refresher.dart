@@ -31,6 +31,7 @@ abstract interface class SessionRefresher {
   /// The id of the account [accessToken] belongs to, null when it cannot be
   /// read. Two tokens of one account answer the same id, also when they are of
   /// different sessions. `core` sends a request again with another token only
-  /// when both answer the same id.
+  /// when both answer the same id, and reports the restriction of a refused
+  /// request unless they answer different ids.
   String? accountOf(String accessToken);
 }
