@@ -5,6 +5,7 @@ import 'package:client_profile/src/features/sessions/domain/entities/device_sess
 import 'package:client_profile/src/features/sessions/domain/entities/session_list.dart';
 import 'package:client_profile/src/features/sessions/presentation/blocs/sessions/sessions_bloc.dart';
 import 'package:client_profile/src/features/sessions/presentation/screens/sessions_screen.dart';
+import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/semantics.dart';
@@ -24,6 +25,7 @@ void main() {
   usePackageAssets();
 
   late _MockBloc bloc;
+  late RecordingNavigationBloc navigation;
 
   setUpAll(() {
     registerFallbackValue(const SessionsEvent.started());
@@ -34,7 +36,10 @@ void main() {
     when(() => bloc.stream).thenAnswer((_) => const Stream.empty());
     when(() => bloc.add(any())).thenReturn(null);
     when(bloc.close).thenAnswer((_) async {});
+    navigation = RecordingNavigationBloc();
   });
+
+  tearDown(() => navigation.close());
 
   Future<void> pump(
     WidgetTester tester,
@@ -57,8 +62,11 @@ void main() {
           SharedLocalizations.delegate,
         ],
         supportedLocales: ClientProfileLocalizations.supportedLocales,
-        home: BlocProvider<SessionsBloc>.value(
-          value: bloc,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<NavigationBloc>.value(value: navigation),
+            BlocProvider<SessionsBloc>.value(value: bloc),
+          ],
           child: const SessionsScreen(),
         ),
       ),
@@ -123,6 +131,24 @@ void main() {
       verify(() => bloc.add(captureAny())).captured.single,
       const SessionsEvent.revokeOthersRequested(),
     );
+  });
+
+  testWidgets('asks the app for one log-out once this device is signed out', (
+    tester,
+  ) async {
+    final states = StreamController<SessionsState>.broadcast();
+    addTearDown(states.close);
+    when(() => bloc.stream).thenAnswer((_) => states.stream);
+    await pump(tester, loaded([thisDevice, tablet, browser]));
+
+    states.add(loaded([thisDevice, browser]));
+    await tester.pump();
+    expect(navigation.sent, isEmpty, reason: 'another device was signed out');
+
+    states.add(loaded([browser]).copyWith(signedOutThisDevice: true));
+    await tester.pump();
+
+    expect(navigation.sent, [isA<LoggedOutCommand>()]);
   });
 
   testWidgets('a screen reader offers End session on a device row', (
