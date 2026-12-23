@@ -102,6 +102,8 @@ request with the stored access token instead, and only when
 request fails with its own 401, the stored tokens stay and no ended session is
 reported.
 
+A form (`ApiFormData`) is sent again with all its fields and files.
+
 ---
 
 ## `ApiClient.reports`

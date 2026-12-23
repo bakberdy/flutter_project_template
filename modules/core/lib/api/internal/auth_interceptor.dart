@@ -163,9 +163,11 @@ class AuthInterceptor extends QueuedInterceptor {
     // it.
     final retryDio = Dio(_dio.options)
       ..httpClientAdapter = _dio.httpClientAdapter;
+    final data = original.data;
     return retryDio.request<dynamic>(
       original.path,
-      data: original.data,
+      // Dio sends a form only once: each sending needs a copy of its own.
+      data: data is FormData ? data.clone() : data,
       queryParameters: original.queryParameters,
       cancelToken: original.cancelToken,
       onReceiveProgress: original.onReceiveProgress,
