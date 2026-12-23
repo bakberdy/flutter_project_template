@@ -125,6 +125,7 @@ void main() {
       await tapClearOfDock(tester, _button(l10n.appUpdateAction));
 
       expect(_opener.opened, isEmpty);
+      expect(find.text(l10n.appUpdateStoreFailedDescription), findsOneWidget);
       expect(_button(l10n.updateAndMaintenanceRetry), findsOneWidget);
       expect(_button(l10n.appUpdateAction), findsNothing);
     });

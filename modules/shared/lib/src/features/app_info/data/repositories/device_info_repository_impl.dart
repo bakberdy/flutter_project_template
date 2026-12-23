@@ -15,7 +15,7 @@ class DeviceInfoRepositoryImpl implements DeviceInfoRepository {
     try {
       final deviceInfo = await _deviceInfoService.getDeviceInfo();
       return Right(deviceInfo);
-    } on Exception {
+    } on Object {
       return const Left(
         GetDeviceInfoFailure(
           source: 'DeviceInfoRepository.getDeviceInfo',
@@ -29,7 +29,7 @@ class DeviceInfoRepositoryImpl implements DeviceInfoRepository {
     try {
       final appInfo = await _deviceInfoService.getAppInfo();
       return Right(appInfo);
-    } on Exception {
+    } on Object {
       return const Left(
         GetAppInfoFailure(
           source: 'DeviceInfoRepository.getAppInfo',

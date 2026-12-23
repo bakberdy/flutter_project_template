@@ -152,12 +152,6 @@ abstract class ClientNotificationsLocalizations {
   /// **'Could not load notifications'**
   String get notificationsLoadFailedTitle;
 
-  /// No description provided for @notificationsLoadFailedDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Check your connection and try again.'**
-  String get notificationsLoadFailedDescription;
-
   /// No description provided for @notificationsRetry.
   ///
   /// In en, this message translates to:
@@ -211,6 +205,12 @@ abstract class ClientNotificationsLocalizations {
   /// In en, this message translates to:
   /// **'You\'ll still find everything here. To get notifications on your phone, turn them on in the system settings.'**
   String get pushDeniedMessage;
+
+  /// No description provided for @pushSettingsNotOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the settings. Open them on your device yourself.'**
+  String get pushSettingsNotOpened;
 
   /// No description provided for @pushDeniedOpenSettings.
   ///

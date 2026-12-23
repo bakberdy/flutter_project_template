@@ -38,5 +38,6 @@ abstract interface class PushRepository {
   FutureEither<PushMessage?> initialMessage();
 
   /// Opens the OS notification settings of the app.
+  /// Fails with `PushSettingsNotOpenedFailure` when they did not open.
   FutureEither<Unit> openSettings();
 }

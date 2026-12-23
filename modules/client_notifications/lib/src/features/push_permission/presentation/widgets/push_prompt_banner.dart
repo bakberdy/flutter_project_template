@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:brand/brand_config.dart';
 import 'package:client_notifications/src/common/presentation/extensions/client_notifications_context_x.dart';
 import 'package:client_notifications/src/features/push_permission/domain/entities/push_prompt.dart';
@@ -33,7 +35,8 @@ class _PromptBody extends StatefulWidget {
   State<_PromptBody> createState() => _PromptBodyState();
 }
 
-class _PromptBodyState extends State<_PromptBody> with WidgetsBindingObserver {
+class _PromptBodyState extends State<_PromptBody>
+    with WidgetsBindingObserver, UiFailureHandlerMixin {
   @override
   void initState() {
     super.initState();
@@ -55,7 +58,20 @@ class _PromptBodyState extends State<_PromptBody> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) =>
-      BlocBuilder<PushPromptBloc, PushPromptState>(
+      BlocConsumer<PushPromptBloc, PushPromptState>(
+        listenWhen: (previous, current) =>
+            previous.settingsFailure == null && current.settingsFailure != null,
+        listener: (context, state) {
+          final failure = state.settingsFailure;
+          if (failure == null) return;
+          unawaited(
+            handleFailure(
+              failure,
+              context,
+              message: context.l10n.pushSettingsNotOpened,
+            ),
+          );
+        },
         builder: (context, state) {
           final l10n = context.l10n;
           final bloc = context.read<PushPromptBloc>();

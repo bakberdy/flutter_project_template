@@ -5,32 +5,35 @@ import 'package:shared/src/common/localization/shared_localization_context_x.dar
 import 'package:shared/src/common/presentation/extensions/failure_ui_x.dart';
 import 'package:shared/src/common/presentation/illustrations/status_illustration.dart';
 
+/// Shows a failure the way its [FailureType] asks for.
 mixin UiFailureHandlerMixin {
-  Future<void> handleFailure(Failure failure, BuildContext context) async {
-    final message = failure.messageTextOrDefault(context);
+  /// Shows [failure] with [message], or with its general text when a feature
+  /// has no words of its own for it. A silent failure shows nothing.
+  ///
+  /// A failure the screen already shows next to its content (a field error)
+  /// is not passed here, so an inline one without such a place is a snackbar.
+  Future<void> handleFailure(
+    Failure failure,
+    BuildContext context, {
+    String? message,
+  }) async {
+    final text = message ?? failure.messageTextOrDefault(context);
 
     switch (failure.details?.type) {
       case FailureType.alert:
-        await _showAlert(context, message);
-      case FailureType.snackbar:
+        await _showAlert(context, text);
+      case FailureType.snackbar || FailureType.inline || null:
         DsSnackbar.show(
           context,
-          message: message,
+          message: text,
           tone: DsSnackbarTone.error,
         );
       case FailureType.banner:
-        await _showBanner(context, message);
+        await _showBanner(context, text);
       case FailureType.fullScreen:
-        await _showFullscreen(context, message);
-      case FailureType.inline:
+        await _showFullscreen(context, text);
       case FailureType.silent:
         break;
-      case null:
-        DsSnackbar.show(
-          context,
-          message: message,
-          tone: DsSnackbarTone.error,
-        );
     }
   }
 

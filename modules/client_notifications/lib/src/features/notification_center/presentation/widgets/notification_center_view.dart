@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/common/presentation/extensions/client_notifications_context_x.dart';
+import 'package:client_notifications/src/common/presentation/extensions/notification_failure_text_x.dart';
 import 'package:client_notifications/src/common/presentation/helpers/notification_kind_label.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/watch_received_pushes_use_case.dart';
@@ -120,7 +121,7 @@ class _ReloadOnPushState extends State<_ReloadOnPush> {
   Widget build(BuildContext context) => widget.child;
 }
 
-class _CenterBody extends StatelessWidget {
+class _CenterBody extends StatelessWidget with UiFailureHandlerMixin {
   const _CenterBody({required this.pathForTarget, this.banner});
 
   final String? Function(NotificationTarget target) pathForTarget;
@@ -133,11 +134,16 @@ class _CenterBody extends StatelessWidget {
             (previous.opening != current.opening && current.opening != null) ||
             (previous.markAllFailure == null && current.markAllFailure != null),
         listener: (context, state) {
-          if (state.markAllFailure != null) {
-            DsSnackbar.show(
-              context,
-              message: context.l10n.notificationsMarkAllFailed,
-              tone: DsSnackbarTone.error,
+          if (state.markAllFailure case final failure?) {
+            unawaited(
+              handleFailure(
+                failure,
+                context,
+                message: failure.notificationActionMessage(
+                  context,
+                  action: context.l10n.notificationsMarkAllFailed,
+                ),
+              ),
             );
             context.read<NotificationCenterBloc>().add(
               const NotificationMarkAllNoticeShown(),
@@ -354,12 +360,14 @@ class _Content extends StatelessWidget {
         return const Center(
           child: DsProgress(type: DsProgressType.circular),
         );
-      case ErrorStateStatus():
+      case ErrorStateStatus(:final failure):
         return Center(
           child: DsStateView(
-            illustration: StatusIllustration.serverError,
+            illustration: failure is NoConnectionFailure
+                ? StatusIllustration.offline
+                : StatusIllustration.serverError,
             title: context.l10n.notificationsLoadFailedTitle,
-            description: context.l10n.notificationsLoadFailedDescription,
+            description: failure.messageTextOrDefault(context),
             actionLabel: context.l10n.notificationsRetry,
             onAction: () => context.read<NotificationCenterBloc>().add(
               NotificationCenterRetried(languageCode: context.l10n.localeName),

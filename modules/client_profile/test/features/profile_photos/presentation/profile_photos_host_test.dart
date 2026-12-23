@@ -5,9 +5,11 @@ import 'package:client_profile/client_profile.dart'
     show clientProfileOverlayRoutes;
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
 import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
+import 'package:client_profile/src/features/profile_photos/domain/failures/app_settings_not_opened_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/open_app_settings_use_case.dart';
+import 'package:client_profile/src/features/profile_photos/presentation/blocs/photo_access/photo_access_bloc.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/screens/photo_access_denied_screen.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/widgets/own_profile_photos.dart';
@@ -57,7 +59,7 @@ void main() {
     when(bloc.close).thenAnswer((_) async {});
     GetIt.instance
       ..registerFactory<ProfilePhotosBloc>(() => bloc)
-      ..registerSingleton<OpenAppSettingsUseCase>(settings);
+      ..registerFactory<PhotoAccessBloc>(() => PhotoAccessBloc(settings));
   });
 
   tearDown(() async {
@@ -296,6 +298,27 @@ void main() {
     await tester.tap(find.text('Dismiss'));
     await tester.pumpAndSettle();
     expect(find.byType(PhotoAccessDeniedScreen), findsNothing);
+  });
+
+  testWidgets('settings that did not open say so', (tester) async {
+    when(() => settings(any())).thenAnswer(
+      (_) async => const Left(AppSettingsNotOpenedFailure(source: 't')),
+    );
+    await pump(tester);
+    await emit(
+      tester,
+      const ProfilePhotosState(
+        outcome: PhotoOutcome.accessDenied(),
+        outcomeSerial: 1,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Open settings'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.textContaining("Couldn't open the settings"), findsOneWidget);
   });
 
   group('PhotoAccessDeniedScreen accessibility', () {

@@ -97,6 +97,12 @@ extension _ApiExceptionConnectionFailureX on ApiException {
     return description.contains('network is unreachable') ||
         description.contains('network is down') ||
         description.contains('no route to host') ||
+        // A phone without a connection cannot resolve the host: this is what
+        // Android and iOS report when they are offline.
+        description.contains('failed host lookup') ||
+        description.contains('host not found') ||
+        description.contains('name or service not known') ||
+        description.contains('nodename nor servname provided') ||
         description.contains('not connected to the internet') ||
         description.contains('internet connection appears to be offline') ||
         description.contains('errno = 51') ||
@@ -109,10 +115,6 @@ extension _ApiExceptionConnectionFailureX on ApiException {
   bool get isServiceUnavailable {
     final description = errorDescription;
     return description.contains('connection refused') ||
-        description.contains('failed host lookup') ||
-        description.contains('host not found') ||
-        description.contains('name or service not known') ||
-        description.contains('nodename nor servname provided') ||
         description.contains('http status error [503]');
   }
 

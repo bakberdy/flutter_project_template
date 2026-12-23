@@ -11,6 +11,7 @@ abstract interface class ProfileEditorRemoteDataSource {
   /// Saves [displayName], already trimmed, and returns the profile as saved.
   /// Throws a bad response with the error code `INVALID_DISPLAY_NAME` when the
   /// name breaks the length rule and `DISPLAY_NAME_NOT_ALLOWED` when the
-  /// service refuses the name itself.
+  /// service refuses the name itself. With any other code, a field error of
+  /// `display_name` shows its message under the field.
   Future<EditableProfileModel> updateDisplayName(String displayName);
 }

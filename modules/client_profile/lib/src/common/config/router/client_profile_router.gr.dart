@@ -261,7 +261,7 @@ class PhotoAccessDeniedRoute extends PageRouteInfo<void> {
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const PhotoAccessDeniedScreen();
+      return WrappedRoute(child: const PhotoAccessDeniedScreen());
     },
   );
 }

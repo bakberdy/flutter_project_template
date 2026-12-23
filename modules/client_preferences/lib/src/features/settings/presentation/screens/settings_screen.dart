@@ -6,7 +6,6 @@ import 'package:client_preferences/src/common/presentation/extensions/client_pre
 import 'package:client_preferences/src/features/app_language/presentation/app_language_presentation.dart';
 import 'package:client_preferences/src/features/settings/presentation/blocs/settings/settings_bloc.dart';
 import 'package:client_preferences/src/features/settings/presentation/widgets/settings_content.dart';
-import 'package:design_system/design_system.dart';
 import 'package:design_system/ui_mobile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +15,9 @@ import 'package:shared/shared.dart';
 /// settings, the legal documents and, for a signed-in user, the consents as
 /// checkboxes.
 @RoutePage()
-class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
+class SettingsScreen extends StatelessWidget
+    with UiFailureHandlerMixin
+    implements AutoRouteWrapper {
   const SettingsScreen({super.key});
 
   @override
@@ -47,11 +48,7 @@ class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
       listener: (context, state) {
         final failure = state.saveFailure;
         if (failure == null) return;
-        DsSnackbar.show(
-          context,
-          message: failure.messageTextOrDefault(context),
-          tone: DsSnackbarTone.error,
-        );
+        unawaited(handleFailure(failure, context));
       },
       child: Scaffold(
         appBar: DsAppBar(title: context.l10n.settingsTitle),

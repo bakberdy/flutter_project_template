@@ -29,8 +29,11 @@ class AppLanguageRepositoryImpl implements AppLanguageRepository {
           ? await _syncWithSystemAppLanguage(stored)
           : stored;
       return Right(language);
-    } on Exception catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.getLanguage'));
+    } on Object catch (e) {
+      if (e is Exception) {
+        return Left(await e.toFailure(source: '$runtimeType.getLanguage'));
+      }
+      return Left(UnknownFailure(source: '$runtimeType.getLanguage'));
     }
   }
 
@@ -47,8 +50,11 @@ class AppLanguageRepositoryImpl implements AppLanguageRepository {
       await _storeLocalLanguage(language);
       unawaited(_pushLanguage(language));
       return const Right(null);
-    } on Exception catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.setLanguage'));
+    } on Object catch (e) {
+      if (e is Exception) {
+        return Left(await e.toFailure(source: '$runtimeType.setLanguage'));
+      }
+      return Left(UnknownFailure(source: '$runtimeType.setLanguage'));
     }
   }
 

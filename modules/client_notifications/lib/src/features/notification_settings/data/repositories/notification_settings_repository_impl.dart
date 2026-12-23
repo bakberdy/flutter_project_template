@@ -39,8 +39,13 @@ class NotificationSettingsRepositoryImpl
   FutureEither<T> _run<T>(String operation, Future<T> Function() body) async {
     try {
       return Right(await body());
-    } on Exception catch (error) {
-      return Left(await error.toFailure(source: '$runtimeType.$operation'));
+    } on Object catch (error) {
+      if (error is Exception) {
+        return Left(await error.toFailure(source: '$runtimeType.$operation'));
+      }
+      // An answer the data source could not read is an error, not an
+      // exception.
+      return Left(InvalidResponseFailure(source: '$runtimeType.$operation'));
     }
   }
 }

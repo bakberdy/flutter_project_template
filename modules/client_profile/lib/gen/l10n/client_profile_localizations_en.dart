@@ -178,6 +178,10 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
       'The app needs access to your photos or camera to set a profile photo. Your profile has not changed.';
 
   @override
+  String get photoAccessSettingsNotOpened =>
+      'Couldn\'t open the settings. Open them on your device yourself.';
+
+  @override
   String get photoAccessOpenSettings => 'Open settings';
 
   @override
@@ -282,6 +286,10 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   @override
   String get dataExportExpired =>
       'The link has expired. You can request a new copy.';
+
+  @override
+  String get dataExportLinkNotOpened =>
+      'Couldn\'t open the download link. Try again.';
 
   @override
   String dataExportNextRequest(String when) {

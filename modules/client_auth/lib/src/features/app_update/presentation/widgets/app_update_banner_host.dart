@@ -33,6 +33,9 @@ class AppUpdateBannerHost extends StatelessWidget {
                   bottom: false,
                   child: DsBanner(
                     title: context.l10n.appUpdateBannerTitle,
+                    message: state.storeFailed
+                        ? context.l10n.appUpdateStoreFailedDescription
+                        : null,
                     layout: DsBannerLayout.fullWidth,
                     primaryActionLabel: state.storeFailed
                         ? context.l10n.updateAndMaintenanceRetry
