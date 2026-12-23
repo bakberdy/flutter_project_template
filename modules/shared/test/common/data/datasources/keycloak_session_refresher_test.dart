@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:core/core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,6 +112,17 @@ void main() {
     );
   });
 
+  test('names the account of an access token, in any of its sessions', () {
+    expect(refresher.accountOf(_accessToken('user-1', 'a')), 'user-1');
+    expect(refresher.accountOf(_accessToken('user-1', 'b')), 'user-1');
+    expect(refresher.accountOf(_accessToken('user-2', 'a')), 'user-2');
+  });
+
+  test('names no account for a token it cannot read', () {
+    expect(refresher.accountOf('opaque-token'), isNull);
+    expect(refresher.accountOf(_accessToken(null, 'a')), isNull);
+  });
+
   group('in the protected client of the app', () {
     late _MockTokenStorage storage;
     late String access;
@@ -180,6 +193,11 @@ void main() {
       verifyNever(storage.clearTokens);
     });
   });
+}
+
+String _accessToken(String? account, String session) {
+  final claims = jsonEncode({'sub': ?account, 'sid': session});
+  return 'header.${base64Url.encode(utf8.encode(claims))}.signature';
 }
 
 class _MockTokenStorage extends Mock implements TokenStorage {}

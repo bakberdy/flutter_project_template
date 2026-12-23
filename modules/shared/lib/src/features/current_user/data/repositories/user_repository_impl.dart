@@ -9,6 +9,10 @@ import 'package:shared/src/features/current_user/data/datasources/user_remote_da
 import 'package:shared/src/features/current_user/data/models/account_model/account_model.dart';
 import 'package:shared/src/features/current_user/domain/repositories/user_repository.dart';
 
+/// How long the service may take to end the session before the device is
+/// cleared without its answer. Requests may wait for the lock that long.
+const logOutRequestTimeout = Duration(seconds: 30);
+
 /// Loads the user from the service and saves it on the device.
 @LazySingleton(as: UserRepository)
 class UserRepositoryImpl implements UserRepository {
@@ -23,7 +27,8 @@ class UserRepositoryImpl implements UserRepository {
   final UserLocalDataSource _local;
   final TokenStorage _tokenStorage;
 
-  /// A token renewal that still runs must not save its pair after a log-out.
+  /// A token renewal that still runs must not save its pair after a log-out,
+  /// and the log-out needs the refresh token that renewal saves.
   final Lock _sessionLock;
 
   @override
@@ -60,15 +65,25 @@ class UserRepositoryImpl implements UserRepository {
   @override
   FutureEither<void> logOut() async {
     try {
-      await _remote.logOut();
+      // A running renewal replaces the refresh token: the lock waits for the
+      // one it saves. The tokens go last, so a request sent meanwhile is not
+      // one of a guest.
+      await _sessionLock.synchronized(() async {
+        try {
+          final refreshToken = await _tokenStorage.getRefreshToken();
+          if (refreshToken != null) {
+            await _remote
+                .logOut(refreshToken: refreshToken)
+                .timeout(logOutRequestTimeout);
+          }
+        } finally {
+          await forgetSavedUser();
+          await _tokenStorage.clearTokens();
+        }
+      });
       return const Right(null);
     } on Object catch (e) {
       return Left(await _failureOf(e, source: '$runtimeType.logOut'));
-    } finally {
-      await _sessionLock.synchronized(() async {
-        await _tokenStorage.clearTokens();
-        await forgetSavedUser();
-      });
     }
   }
 

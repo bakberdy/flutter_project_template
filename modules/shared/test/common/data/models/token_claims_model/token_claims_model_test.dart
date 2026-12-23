@@ -1,8 +1,7 @@
 import 'dart:convert';
 
-import 'package:client_auth/src/common/data/models/token_claims_model/token_claims_model.dart';
-import 'package:client_test_support/client_test_support.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared/shared.dart';
 
 void main() {
   String tokenWith(String payload) =>
@@ -10,7 +9,9 @@ void main() {
 
   test('reads the account, the session and the request of a token', () {
     final claims = TokenClaimsModel.tryParse(
-      fakeToken(sub: 'user-1', sid: 'session-1', nonce: 'nonce-1'),
+      tokenWith(
+        '{"sub": "user-1", "sid": "session-1", "nonce": "nonce-1"}',
+      ),
     );
 
     expect(
@@ -24,7 +25,7 @@ void main() {
   });
 
   test('a claim that is missing stays unknown', () {
-    final claims = TokenClaimsModel.tryParse(fakeToken(sub: 'user-1'));
+    final claims = TokenClaimsModel.tryParse(tokenWith('{"sub": "user-1"}'));
 
     expect(claims, const TokenClaimsModel(sub: 'user-1'));
   });

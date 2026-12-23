@@ -113,7 +113,6 @@ class SharedPackageModule extends _i526.MicroPackageModule {
         gh<_i494.ApiClient>(instanceName: 'publicApiClient'),
         gh<_i906.KeycloakConfig>(),
         gh<_i548.KeycloakDiscoverySupport>(),
-        gh<_i494.TokenStorage>(),
       ),
     );
     gh.factory<_i588.PendingIntentBloc>(

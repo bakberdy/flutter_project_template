@@ -256,35 +256,198 @@ void main() {
     verifyNever(harness.tokenStorage.clearTokens);
   });
 
-  test(
-    'a refresh waits for the pair another operation is saving and spends '
-    'the new refresh token',
-    () async {
+  group('a refused request', () {
+    void savePair(_Harness harness, String name) => harness.tokenState
+      ..accessToken = '$name-access'
+      ..refreshToken = '$name-refresh';
+
+    Future<void> failsWithItsOwn401(Future<Response<void>> request) =>
+        expectLater(
+          request,
+          throwsA(
+            isA<DioException>()
+                .having((error) => error.response?.statusCode, 'status', 401)
+                .having(
+                  (error) => error.requestOptions.headers['Authorization'],
+                  'token',
+                  isNot('Bearer other-access'),
+                ),
+          ),
+        );
+
+    void expectPairKept(_Harness harness, String name) {
+      expect(harness.tokenState.accessToken, '$name-access');
+      expect(harness.tokenState.refreshToken, '$name-refresh');
+      expect(harness.reasons, isEmpty);
+      verifyNever(harness.tokenStorage.clearTokens);
+    }
+
+    test('waits for the pair another operation is saving and is sent again '
+        'with it', () async {
       final harness = _Harness(refreshStatus: 200);
       final saved = Completer<void>();
       final replacing = harness.lock.synchronized(() async {
         await saved.future;
-        harness.tokenState
-          ..accessToken = 'access-from-the-browser'
-          ..refreshToken = 'refresh-from-the-browser';
+        savePair(harness, 'browser');
       });
 
       final request = harness.dio.get<void>('/account');
       await pumpEventQueue();
-      expect(harness.refreshState.calls, 0);
+      expect(harness.sent, ['Bearer expired-access']);
 
       saved.complete();
       await replacing;
       expect((await request).statusCode, 200);
 
-      expect(harness.refreshState.calls, 1);
-      expect(harness.refreshState.body, {
-        'refreshToken': 'refresh-from-the-browser',
+      expect(harness.sent.last, 'Bearer browser-access');
+      expect(harness.refreshState.calls, 0);
+      expectPairKept(harness, 'browser');
+    });
+
+    test('is sent again with a pair of its account that was saved before the '
+        'answer', () async {
+      final harness = _Harness(refreshStatus: 200)
+        ..beforeAnswer = (harness) => savePair(harness, 'browser');
+
+      expect((await harness.dio.get<void>('/account')).statusCode, 200);
+
+      expect(harness.sent, ['Bearer expired-access', 'Bearer browser-access']);
+      expect(harness.refreshState.calls, 0);
+      expectPairKept(harness, 'browser');
+    });
+
+    for (final (reason, name) in [
+      ('of another account', 'other'),
+      ('of an account that cannot be read', 'opaque'),
+    ]) {
+      test('is not sent with a pair $reason that was saved before the '
+          'answer', () async {
+        final harness = _Harness(refreshStatus: 200)
+          ..beforeAnswer = (harness) => savePair(harness, name);
+
+        await failsWithItsOwn401(harness.dio.patch<void>('/account/profile'));
+
+        expect(harness.sent, ['Bearer expired-access']);
+        expect(harness.refreshState.calls, 0);
+        expectPairKept(harness, name);
       });
+    }
+
+    test('is not sent with a pair of another account that was saved while it '
+        'waited', () async {
+      final harness = _Harness(refreshStatus: 200);
+      final saved = Completer<void>();
+      final replacing = harness.lock.synchronized(() async {
+        await saved.future;
+        savePair(harness, 'other');
+      });
+
+      final refused = failsWithItsOwn401(
+        harness.dio.patch<void>('/account/profile'),
+      );
+      await pumpEventQueue();
+      saved.complete();
+      await replacing;
+      await refused;
+
+      expect(harness.sent, ['Bearer expired-access']);
+      expect(harness.refreshState.calls, 0);
+      expectPairKept(harness, 'other');
+    });
+
+    for (final retryStatus in [200, 401]) {
+      test('keeps the pair of its own renewal when another account signs in '
+          'right after it (the answer is $retryStatus)', () async {
+        final harness = _Harness(refreshStatus: 200, retryStatus: retryStatus);
+        when(harness.tokenStorage.getRefreshToken).thenAnswer((_) async {
+          // The renewal holds the lock now, so this one is the next in line.
+          unawaited(
+            harness.lock.synchronized(() => savePair(harness, 'other')),
+          );
+          return 'valid-refresh';
+        });
+
+        final request = harness.dio.patch<void>('/account/profile');
+        if (retryStatus == 401) {
+          await failsWithItsOwn401(request);
+        } else {
+          expect((await request).statusCode, retryStatus);
+        }
+
+        expect(harness.sent, ['Bearer expired-access', 'Bearer new-access']);
+        expectPairKept(harness, 'other');
+      });
+    }
+
+    test('of a guest is not sent with the pair of a sign-in', () async {
+      final harness = _Harness(
+        refreshStatus: 200,
+        accessToken: null,
+        refreshToken: null,
+      )..beforeAnswer = (harness) => savePair(harness, 'other');
+
+      await failsWithItsOwn401(harness.dio.get<void>('/account'));
+
+      expect(harness.sent, [null]);
+      expect(harness.refreshState.calls, 0);
+      expectPairKept(harness, 'other');
+    });
+
+    test('is not sent again after a log-out it waited for', () async {
+      final harness = _Harness(refreshStatus: 200);
+      final cleared = Completer<void>();
+      final leaving = harness.lock.synchronized(() async {
+        await cleared.future;
+        harness.tokenState
+          ..accessToken = null
+          ..refreshToken = null;
+      });
+
+      final refused = failsWithItsOwn401(harness.dio.get<void>('/account'));
+      await pumpEventQueue();
+      cleared.complete();
+      await leaving;
+      await refused;
+
+      expect(harness.sent, ['Bearer expired-access']);
+      expect(harness.refreshState.calls, 0);
       expect(harness.reasons, isEmpty);
-      verifyNever(harness.tokenStorage.clearTokens);
-    },
-  );
+    });
+
+    test(
+      'reports no pending deletion once another account signed in',
+      () async {
+        final harness = _Harness(
+          refreshStatus: 403,
+          errorCode: 'ACCOUNT_DELETION_PENDING',
+          errorDetails: {'deletionDueOn': '2026-12-27'},
+        );
+        when(harness.tokenStorage.getRefreshToken).thenAnswer((_) async {
+          unawaited(
+            harness.lock.synchronized(() => savePair(harness, 'other')),
+          );
+          return 'valid-refresh';
+        });
+
+        await failsWithItsOwn401(harness.dio.get<void>('/account'));
+
+        expect(harness.reports, isEmpty);
+        expectPairKept(harness, 'other');
+      },
+    );
+  });
+
+  test('a request goes out at once while a renewal runs', () async {
+    final harness = _Harness(refreshStatus: 200, accessToken: 'new-access');
+    final renewed = Completer<void>();
+    final renewal = harness.lock.synchronized(() => renewed.future);
+
+    expect((await harness.dio.get<void>('/account')).statusCode, 200);
+
+    expect(harness.sent, ['Bearer new-access']);
+    renewed.complete();
+    await renewal;
+  });
 
   group('a new pair is not cleared for a request of the session before', () {
     void saveNewPair(_Harness harness) => harness.tokenState
@@ -682,7 +845,15 @@ class _Harness {
       invocation,
     ) async {
       final options = invocation.positionalArguments.first as RequestOptions;
-      final fresh = options.headers['Authorization'] == 'Bearer new-access';
+      final token = options.headers['Authorization'] as String?;
+      sent.add(token);
+      beforeAnswer?.call(this);
+      final fresh = const {
+        'Bearer new-access',
+        'Bearer browser-access',
+        'Bearer other-access',
+        'Bearer opaque-access',
+      }.contains(token);
       return ResponseBody.fromString(
         fresh && retryErrorCode != null
             ? jsonEncode({
@@ -715,7 +886,14 @@ class _Harness {
         AuthTokenRefresher(
           refreshDio,
           tokenStorage,
-          const PostingSessionRefresher(),
+          const PostingSessionRefresher(
+            accounts: {
+              'expired-access': 'user-1',
+              'new-access': 'user-1',
+              'browser-access': 'user-1',
+              'other-access': 'user-2',
+            },
+          ),
           lock: lock,
           onAccountState: report,
         ),
@@ -731,6 +909,12 @@ class _Harness {
   final tokenStorage = _MockTokenStorage();
   final reasons = <SessionEndReason>[];
   final reports = <AccountStateReport>[];
+
+  /// The authorization of each protected request, in the order they were sent.
+  final sent = <String?>[];
+
+  /// Runs when a protected request was received, before its answer.
+  void Function(_Harness harness)? beforeAnswer;
 
   /// The refresh token that was stored when each of the [reports] came.
   final refreshTokensAtReport = <String?>[];

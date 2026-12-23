@@ -14,9 +14,9 @@ signed in. The app has no password form. It does not start without
 | Change password | The same sign-in with `kc_action`: Keycloak asks for the password, then shows its own page ([below](#change-the-password)) |
 | Session | The access and refresh tokens are kept in the secure storage, so the person stays signed in after a restart, without a connection too |
 | Requests to your services | `protectedApiClient` sends the access token |
-| Renewal | `core` renews the tokens when a request answers 401 |
+| Renewal | `core` renews the tokens when a request answers 401 and sends the request again, only with a token of the account it was first sent for (the `sub` of the two access tokens) |
 | Ended session | Keycloak refuses the refresh with `invalid_grant`; the app shows its "Sign in" or "You were signed out" prompt |
-| Sign out | The session ends in Keycloak, so the next sign-in asks for the password again |
+| Sign out | The app waits for a running renewal, ends the session in Keycloak with the last refresh token and clears the device whatever Keycloak answers. The next sign-in asks for the password again |
 | Current user | The realm's user info endpoint |
 
 The current user is read from these claims:
@@ -70,6 +70,12 @@ that reads the current user or logs out in another way registers its own
 `id` of its user stays the `sub` of the tokens: the app compares the two before
 it keeps the session of a changed password, and refuses it when they differ.
 
+- `UserRemoteDataSource.logOut` gets the refresh token. No renewal can run
+  meanwhile, so send the request with `publicApiClient`.
+- `SessionRefresher.accountOf` names the account of an access token. When it
+  answers null, a request that finds another access token stored than its own
+  fails with its 401 and is not sent again.
+
 ## Configuration
 
 | Key in `config/env/client/config.<flavor>.json` | Value |
@@ -96,6 +102,8 @@ The client of the app needs:
 - The client scopes `openid`, `profile`, `email`, `phone` and
   `offline_access`. Keycloak gives the `offline_access` role to new users;
   a user imported without it cannot sign in.
+- The `sub` claim in the access token. The default client scope `basic` adds it;
+  keep that scope on the client.
 - An audience mapper for every service the app calls, if the service checks
   the audience of the token.
 - Optional: a "User Property" mapper of `createdTimestamp` to the claim

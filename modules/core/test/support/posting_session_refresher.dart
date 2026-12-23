@@ -5,7 +5,13 @@ import 'package:dio/dio.dart';
 /// refresh token goes in the body, the new pair comes back as `accessToken`
 /// and `refreshToken`, with the `accountRestriction` of a restricted account.
 class PostingSessionRefresher implements SessionRefresher {
-  const PostingSessionRefresher();
+  const PostingSessionRefresher({this.accounts = const {}});
+
+  /// The account of each access token; one that is missing cannot be read.
+  final Map<String, String> accounts;
+
+  @override
+  String? accountOf(String accessToken) => accounts[accessToken];
 
   @override
   Future<RefreshedSession> refresh({

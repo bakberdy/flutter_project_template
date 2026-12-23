@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:client_auth/src/common/data/datasources/browser_authorization_data_source.dart';
 import 'package:client_auth/src/common/data/models/password_page_answer_model/password_page_answer_model.dart';
-import 'package:client_auth/src/common/data/models/token_claims_model/token_claims_model.dart';
 import 'package:client_auth/src/common/data/support/browser_failure_support.dart';
 import 'package:client_auth/src/common/domain/failures/browser_sign_in_failure.dart';
 import 'package:client_auth/src/features/change_password/domain/failures/change_password_failure.dart';
@@ -10,6 +9,7 @@ import 'package:client_auth/src/features/change_password/domain/repositories/pas
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
+import 'package:shared/shared.dart';
 
 @LazySingleton(as: PasswordRepository)
 class PasswordRepositoryImpl implements PasswordRepository {

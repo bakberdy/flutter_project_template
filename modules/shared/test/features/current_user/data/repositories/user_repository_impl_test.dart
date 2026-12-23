@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
+import 'package:shared/src/features/current_user/data/repositories/user_repository_impl.dart';
 
 import '../../../../support/user_repository_fixture.dart';
 
@@ -19,11 +20,13 @@ void main() {
     local = newUserLocalDataSource();
     tokenStorage = MockTokenStorage();
     sessionLock = Lock();
-    when(() => remote.logOut()).thenAnswer((_) async {});
+    when(() => remote.logOut(refreshToken: any(named: 'refreshToken')))
+        .thenAnswer((_) async {});
     when(() => remote.getCurrentUser(cancelToken: any(named: 'cancelToken')))
         .thenAnswer((_) async => _account);
     when(() => tokenStorage.clearTokens()).thenAnswer((_) async {});
     when(tokenStorage.containsRefreshToken).thenAnswer((_) async => true);
+    when(tokenStorage.getRefreshToken).thenAnswer((_) async => 'refresh-1');
     repository = newUserRepository(
       remote: remote,
       local: local,
@@ -37,22 +40,24 @@ void main() {
       final result = await repository.logOut();
 
       expect(result.isRight(), isTrue);
-      verify(() => remote.logOut()).called(1);
+      verify(() => remote.logOut(refreshToken: 'refresh-1')).called(1);
       verify(() => tokenStorage.clearTokens()).called(1);
     });
 
     test('clears the local tokens when the request fails', () async {
-      when(() => remote.logOut()).thenThrow(Exception('offline'));
+      when(() => remote.logOut(refreshToken: any(named: 'refreshToken')))
+          .thenThrow(Exception('offline'));
 
       final result = await repository.logOut();
 
       expect(result.isLeft(), isTrue);
-      verify(() => remote.logOut()).called(1);
+      verify(() => remote.logOut(refreshToken: 'refresh-1')).called(1);
       verify(() => tokenStorage.clearTokens()).called(1);
     });
 
     test('clears the local tokens when an answer cannot be read', () async {
-      when(() => remote.logOut()).thenThrow(TypeError());
+      when(() => remote.logOut(refreshToken: any(named: 'refreshToken')))
+          .thenThrow(TypeError());
 
       final result = await repository.logOut();
 
@@ -69,9 +74,23 @@ void main() {
       verify(local.delete).called(1);
     });
 
-    test('clears the pair a running renewal saves', () async {
+    test('asks the service nothing without a session', () async {
+      when(tokenStorage.getRefreshToken).thenAnswer((_) async => null);
+
+      expect((await repository.logOut()).isRight(), isTrue);
+
+      verifyNever(
+        () => remote.logOut(refreshToken: any(named: 'refreshToken')),
+      );
+      verify(tokenStorage.clearTokens).called(1);
+      verify(local.delete).called(1);
+    });
+
+    test('ends the session with the refresh token a running renewal saves, '
+        'and clears the pair', () async {
       final renewed = Completer<void>();
       String? stored = 'old';
+      when(tokenStorage.getRefreshToken).thenAnswer((_) async => stored);
       when(tokenStorage.clearTokens).thenAnswer((_) async => stored = null);
       final renewal = sessionLock.synchronized(() async {
         await renewed.future;
@@ -80,11 +99,73 @@ void main() {
 
       final loggedOut = repository.logOut();
       await pumpEventQueue();
+      verifyNever(
+        () => remote.logOut(refreshToken: any(named: 'refreshToken')),
+      );
       renewed.complete();
       await renewal;
       await loggedOut;
 
+      verify(() => remote.logOut(refreshToken: 'new')).called(1);
+      verifyNever(() => remote.logOut(refreshToken: 'old'));
       expect(stored, isNull);
+    });
+
+    test('keeps the tokens and the lock until the service answers', () async {
+      final answer = Completer<void>();
+      when(
+        () => remote.logOut(refreshToken: any(named: 'refreshToken')),
+      ).thenAnswer((_) => answer.future);
+
+      final loggedOut = repository.logOut();
+      await pumpEventQueue();
+
+      verifyNever(tokenStorage.clearTokens);
+      expect(sessionLock.locked, isTrue);
+
+      answer.complete();
+      expect((await loggedOut).isRight(), isTrue);
+      verify(tokenStorage.clearTokens).called(1);
+      expect(sessionLock.locked, isFalse);
+    });
+
+    testWidgets('clears the device when the service never answers', (
+      tester,
+    ) async {
+      when(
+        () => remote.logOut(refreshToken: any(named: 'refreshToken')),
+      ).thenAnswer((_) => Completer<Never>().future);
+      bool? failed;
+
+      unawaited(
+        repository.logOut().then((result) => failed = result.isLeft()),
+      );
+      await tester.pump(logOutRequestTimeout);
+      await tester.pump();
+
+      expect(failed, isTrue);
+      verify(tokenStorage.clearTokens).called(1);
+      verify(local.delete).called(1);
+      expect(sessionLock.locked, isFalse);
+    });
+
+    test('clears the device when the refresh token cannot be read', () async {
+      when(tokenStorage.getRefreshToken).thenThrow(Exception('storage'));
+
+      expect((await repository.logOut()).isLeft(), isTrue);
+
+      verify(tokenStorage.clearTokens).called(1);
+      verify(local.delete).called(1);
+    });
+
+    test('ends the session when the device cannot be cleared', () async {
+      when(tokenStorage.clearTokens).thenThrow(Exception('storage'));
+
+      expect((await repository.logOut()).isLeft(), isTrue);
+
+      verify(() => remote.logOut(refreshToken: 'refresh-1')).called(1);
+      verify(local.delete).called(1);
+      expect(sessionLock.locked, isFalse);
     });
   });
 
