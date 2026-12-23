@@ -1,9 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
-import 'package:client_profile/src/common/domain/repositories/support_contact_repository.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/account_deletion_screen.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/account_restricted_screen.dart';
 import 'package:client_profile/src/features/account_status/presentation/screens/deletion_notice_screen.dart';
+import 'package:client_profile/src/features/support_contact/domain/repositories/support_contact_repository.dart';
 import 'package:client_profile/src/features/support_contact/domain/usecases/get_support_contact_use_case.dart';
 import 'package:client_profile/src/features/support_contact/domain/usecases/open_support_contact_use_case.dart';
 import 'package:client_profile/src/features/support_contact/presentation/blocs/support_contact/support_contact_bloc.dart';

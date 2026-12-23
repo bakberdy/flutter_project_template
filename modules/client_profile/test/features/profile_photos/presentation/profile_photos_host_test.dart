@@ -4,13 +4,13 @@ import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/client_profile.dart'
     show clientProfileOverlayRoutes;
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
-import 'package:client_profile/src/common/presentation/models/own_profile_photos.dart';
 import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_profile/src/features/profile_photos/domain/usecases/open_app_settings_use_case.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/screens/photo_access_denied_screen.dart';
+import 'package:client_profile/src/features/profile_photos/presentation/widgets/own_profile_photos.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/widgets/profile_photos_host.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -35,6 +35,7 @@ void main() {
   late StreamController<ProfilePhotosState> states;
   late OwnProfilePhotos? photos;
   late bool shown;
+  late int changes;
   late _MockSettings settings;
 
   setUpAll(() {
@@ -47,6 +48,7 @@ void main() {
     states = StreamController<ProfilePhotosState>.broadcast();
     photos = null;
     shown = true;
+    changes = 0;
     settings = _MockSettings();
     when(() => settings(any())).thenAnswer((_) async => const Right(unit));
     when(() => bloc.state).thenReturn(const ProfilePhotosState());
@@ -79,6 +81,7 @@ void main() {
           builder: (context, data) => Scaffold(
             body: ProfilePhotosHost(
               hasPhoto: () => shown,
+              onChanged: () => changes++,
               builder: (context, value) {
                 photos = value;
                 return Column(
@@ -230,6 +233,7 @@ void main() {
     );
 
     expect(find.text('Photo updated'), findsOneWidget);
+    expect(changes, 1);
   });
 
   testWidgets('"Photo removed" is told in a Snackbar', (tester) async {
@@ -244,6 +248,7 @@ void main() {
     );
 
     expect(find.text('Photo removed'), findsOneWidget);
+    expect(changes, 1);
   });
 
   testWidgets('a too large photo names the reason and the old one stays', (
@@ -265,6 +270,7 @@ void main() {
       find.text('The photo is larger than 10 MB. Choose a smaller one.'),
       findsOneWidget,
     );
+    expect(changes, 0);
   });
 
   testWidgets('denied access opens a full-screen state with Open settings', (

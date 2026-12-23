@@ -13,18 +13,22 @@ class BrowserSignInRepositoryImpl implements BrowserSignInRepository {
     this._authorization,
     this._failures,
     this._tokenStorage,
+    this._sessionLock,
   );
 
   final BrowserAuthorizationDataSource _authorization;
   final BrowserFailureSupport _failures;
   final TokenStorage _tokenStorage;
 
+  /// A renewal of the old session must not write into the new pair.
+  final Lock _sessionLock;
+
   @override
   FutureEither<void> signIn(SignInMode mode) async {
     final source = '$runtimeType.signIn';
     try {
       final tokens = await _authorization.authorize(mode);
-      if (!await _saveTokens(tokens)) {
+      if (!await _sessionLock.synchronized(() => _saveTokens(tokens))) {
         return Left(UnknownFailure(source: source));
       }
       return const Right(null);

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:client_auth/src/features/app_update/domain/entities/app_update.dart';
+import 'package:client_auth/src/features/app_update/domain/entities/app_update_check.dart';
 import 'package:client_auth/src/features/app_update/domain/failures/app_store_unavailable_failure.dart';
 import 'package:client_auth/src/features/app_update/domain/usecases/dismiss_app_update_use_case.dart';
 import 'package:client_auth/src/features/app_update/domain/usecases/load_app_update_use_case.dart';
@@ -25,7 +26,10 @@ const _mandatory = AppUpdate.mandatory(storeUrl: 'https://store.example/app');
 
 void main() {
   setUpAll(() {
-    registerFallbackValue(const NoParams());
+    registerFallbackValue((
+      check: const AppUpdateCheck(),
+      dismissedVersion: null,
+    ));
     registerFallbackValue(const AppUpdate.none());
   });
 
@@ -40,14 +44,24 @@ void main() {
     openStore = _MockOpenStore();
     when(
       () => dismiss(any()),
-    ).thenAnswer((_) async => const Right(AppUpdate.none()));
+    ).thenAnswer(
+      (_) async => const Right((update: AppUpdate.none(), version: '1.4.0')),
+    );
     when(() => openStore(any())).thenAnswer((_) async => const Right(unit));
     bloc = AppUpdateBloc(load, dismiss, openStore);
     addTearDown(bloc.close);
   });
 
-  void answer(AppUpdate update) =>
-      when(() => load(any())).thenAnswer((_) async => Right(update));
+  final checked = AppUpdateCheck(fetchedAt: DateTime.utc(2026, 11, 28));
+  final failed = AppUpdateCheck(failedAt: DateTime.utc(2026, 11, 28));
+
+  void answer(AppUpdate update) => when(
+    () => load(any()),
+  ).thenAnswer((_) async => Right((check: checked, update: update)));
+
+  void noAnswer() => when(
+    () => load(any()),
+  ).thenAnswer((_) async => Right((check: failed, update: null)));
 
   Future<void> add(AppUpdateEvent event) async {
     bloc.add(event);
@@ -83,20 +97,31 @@ void main() {
   });
 
   test('a failed check shows nothing and keeps what is shown', () async {
-    when(
-      () => load(any()),
-    ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 'test')));
+    noAnswer();
     await add(const AppUpdateEvent.started());
-    expect(bloc.state, const AppUpdateState());
+    expect(bloc.state, AppUpdateState(check: failed));
 
     answer(_mandatory);
     await add(const AppUpdateEvent.resumed());
-    when(
-      () => load(any()),
-    ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 'test')));
+    noAnswer();
     await add(const AppUpdateEvent.resumed());
 
     expect(bloc.state.update, _mandatory);
+  });
+
+  test('each check gets what the last one learned and the dismissed '
+      'version', () async {
+    answer(_optional);
+    await add(const AppUpdateEvent.started());
+    await add(const AppUpdateEvent.dismissed());
+    answer(const AppUpdate.none());
+    await add(const AppUpdateEvent.resumed());
+
+    expect(verify(() => load(captureAny())).captured, [
+      (check: const AppUpdateCheck(), dismissedVersion: null),
+      (check: checked, dismissedVersion: '1.4.0'),
+    ]);
+    expect(bloc.state.dismissedVersion, '1.4.0');
   });
 
   test('resuming reads again and an update fixed by the store clears the '
@@ -124,7 +149,9 @@ void main() {
   test('a notice the use case keeps keeps "Try again"', () async {
     when(
       () => dismiss(any()),
-    ).thenAnswer((_) async => const Right(_mandatory));
+    ).thenAnswer(
+      (_) async => const Right((update: _mandatory, version: null)),
+    );
     when(() => openStore(any())).thenAnswer(
       (_) async => const Left(AppStoreUnavailableFailure(source: 'test')),
     );
@@ -136,7 +163,7 @@ void main() {
 
     expect(
       bloc.state,
-      const AppUpdateState(update: _mandatory, storeFailed: true),
+      AppUpdateState(update: _mandatory, check: checked, storeFailed: true),
     );
   });
 
@@ -147,7 +174,7 @@ void main() {
     await add(const AppUpdateEvent.openStoreRequested());
 
     verify(() => openStore(_mandatory)).called(1);
-    expect(bloc.state, const AppUpdateState(update: _mandatory));
+    expect(bloc.state, AppUpdateState(update: _mandatory, check: checked));
   });
 
   test('a store that cannot open keeps the state and offers "Try again" '
@@ -161,7 +188,7 @@ void main() {
     await add(const AppUpdateEvent.openStoreRequested());
     expect(
       bloc.state,
-      const AppUpdateState(update: _mandatory, storeFailed: true),
+      AppUpdateState(update: _mandatory, check: checked, storeFailed: true),
     );
 
     // The same answer on a later check keeps "Try again"; trying again
@@ -192,14 +219,14 @@ void main() {
     () async {
       answer(_optional);
       await add(const AppUpdateEvent.started());
-      final slow = Completer<Either<Failure, AppUpdate>>();
+      final slow = Completer<Either<Failure, AppUpdateAnswer>>();
       when(() => load(any())).thenAnswer((_) => slow.future);
 
       bloc
         ..add(const AppUpdateEvent.resumed())
         ..add(const AppUpdateEvent.dismissed());
       await pumpEventQueue();
-      slow.complete(const Right(_optional));
+      slow.complete(Right((check: checked, update: _optional)));
       await pumpEventQueue();
 
       expect(bloc.state.update, const AppUpdate.none());
@@ -236,6 +263,6 @@ void main() {
     slow.complete(const Left(AppStoreUnavailableFailure(source: 'test')));
     await pumpEventQueue();
 
-    expect(bloc.state, const AppUpdateState());
+    expect(bloc.state, AppUpdateState(check: checked));
   });
 }

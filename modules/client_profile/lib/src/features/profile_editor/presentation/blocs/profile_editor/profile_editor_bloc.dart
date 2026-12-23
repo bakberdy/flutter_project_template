@@ -20,23 +20,38 @@ class ProfileEditorBloc extends Bloc<ProfileEditorEvent, ProfileEditorState> {
   ProfileEditorBloc(this._load, this._save, this._updateDraft)
     : super(const ProfileEditorState()) {
     on<_Started>(
-      (event, emit) =>
-          _onLoad(emit, state.copyWith(status: const StateStatus.loading())),
-      transformer: droppable(),
+      (event, emit) => _onLoad(
+        emit,
+        ProfileEditorState(
+          status: const StateStatus.loading(),
+          opening: state.opening + 1,
+          pages: state.pages + 1,
+          saves: state.saves,
+        ),
+      ),
+      transformer: restartable(),
     );
-    on<_Retried>(
-      (event, emit) =>
-          _onLoad(emit, state.copyWith(retryButton: ButtonStatus.loading)),
-      transformer: droppable(),
-    );
+    on<_Closed>(_onClosed);
     on<_NameChanged>(_onNameChanged);
-    // A second tap while the request runs is dropped.
-    on<_Saved>(_onSaved, transformer: droppable());
+    // A second tap while the request runs finds the button loading.
+    on<_Retried>(_onRetried);
+    on<_Saved>(_onSaved);
   }
 
   final LoadProfileEditorUseCase _load;
   final SaveProfileUseCase _save;
   final UpdateProfileDraftUseCase _updateDraft;
+
+  /// The Bloc outlives the page: with the last one gone it is empty again,
+  /// and a load or save that still runs is one of an earlier opening.
+  void _onClosed(_Closed event, Emitter<ProfileEditorState> emit) {
+    final pages = state.pages - 1;
+    emit(
+      pages > 0
+          ? state.copyWith(pages: pages)
+          : ProfileEditorState(opening: state.opening + 1, saves: state.saves),
+    );
+  }
 
   /// A change after a failed save clears the failure.
   Future<void> _onNameChanged(
@@ -63,12 +78,21 @@ class ProfileEditorBloc extends Bloc<ProfileEditorEvent, ProfileEditorState> {
     );
   }
 
+  Future<void> _onRetried(
+    _Retried event,
+    Emitter<ProfileEditorState> emit,
+  ) async {
+    if (!state.retryButton.isEnabled) return;
+    await _onLoad(emit, state.copyWith(retryButton: ButtonStatus.loading));
+  }
+
   Future<void> _onLoad(
     Emitter<ProfileEditorState> emit,
     ProfileEditorState loading,
   ) async {
     emit(loading);
     final result = await _load(const NoParams());
+    if (state.opening != loading.opening) return;
     result.fold(
       (failure) => emit(
         state.copyWith(
@@ -82,6 +106,9 @@ class ProfileEditorBloc extends Bloc<ProfileEditorEvent, ProfileEditorState> {
           saved: profile,
           draft: profile,
           name: FieldState(value: profile.displayName),
+          opening: state.opening,
+          pages: state.pages,
+          saves: state.saves,
         ),
       ),
     );
@@ -90,8 +117,16 @@ class ProfileEditorBloc extends Bloc<ProfileEditorEvent, ProfileEditorState> {
   Future<void> _onSaved(_Saved event, Emitter<ProfileEditorState> emit) async {
     final draft = state.draft;
     if (draft == null || !state.saveButton.isEnabled) return;
+    final opening = state.opening;
     emit(state.copyWith(saveButton: ButtonStatus.loading, leaveFreely: true));
     final result = await _save(draft);
+    // Opened again meanwhile: the new opening keeps its own fields.
+    if (state.opening != opening) {
+      return result.fold(
+        (_) {},
+        (_) => emit(state.copyWith(saves: state.saves + 1)),
+      );
+    }
     result.fold(
       (failure) => emit(
         state.copyWith(
@@ -116,6 +151,7 @@ class ProfileEditorBloc extends Bloc<ProfileEditorEvent, ProfileEditorState> {
           leaveFreely: true,
           saveButton: ButtonStatus.disabled,
           status: const StateStatus.success(),
+          saves: state.saves + 1,
         ),
       ),
     );

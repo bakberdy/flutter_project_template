@@ -113,7 +113,8 @@ A review checklist drawn from the rules in [`AGENTS.md`](../../AGENTS.md).
       tests.
 - [ ] It depends only on `core`, `design_system`, `shared` and `brand`.
 - [ ] It has no imports or dependencies on another business module.
-- [ ] `common` contains only shared internal code and imports no feature.
+- [ ] `common` holds only code that no single feature owns or that a
+      cross-feature import cannot reach, and imports no feature.
 - [ ] Each feature does one job, is listed in `architecture.yaml`, and
       imports another feature only through a declared dependency's layer
       files.
@@ -122,6 +123,7 @@ A review checklist drawn from the rules in [`AGENTS.md`](../../AGENTS.md).
 - [ ] Every component is an entity, failure, repository, data source, model,
       use case, Bloc, screen, widget, scope, DI module, route or path class;
       none takes another of its own kind.
+- [ ] Every class registered in DI, except a Bloc, is stateless.
 - [ ] Every remote data source is an interface listed in
       `<module>_data_sources.dart`, with no implementation in the module; the
       module holds no sample data, OpenAPI file, generated client or server

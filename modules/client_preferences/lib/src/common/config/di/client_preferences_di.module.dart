@@ -16,20 +16,12 @@ import 'package:client_preferences/src/features/app_language/data/interceptors/a
     as _i272;
 import 'package:client_preferences/src/features/app_language/data/repositories/app_language_repository_impl.dart'
     as _i157;
-import 'package:client_preferences/src/features/app_language/data/repositories/selected_language_repository_impl.dart'
-    as _i287;
-import 'package:client_preferences/src/features/app_language/domain/app_language_domain.dart'
-    as _i724;
 import 'package:client_preferences/src/features/app_language/domain/repositories/app_language_repository.dart'
     as _i876;
-import 'package:client_preferences/src/features/app_language/domain/repositories/selected_language_repository.dart'
-    as _i850;
 import 'package:client_preferences/src/features/app_language/domain/usecases/get_user_language_use_case.dart'
     as _i19;
 import 'package:client_preferences/src/features/app_language/domain/usecases/set_user_language_use_case.dart'
     as _i318;
-import 'package:client_preferences/src/features/app_language/domain/usecases/watch_user_language_use_case.dart'
-    as _i741;
 import 'package:client_preferences/src/features/app_language/presentation/blocs/locale/locale_bloc.dart'
     as _i1025;
 import 'package:client_preferences/src/features/app_theme/data/repositories/app_theme_repository_impl.dart'
@@ -90,9 +82,6 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i1065.LegalDocumentsLocalDataSource>(
       () => _i1065.LegalDocumentsLocalDataSourceImpl(gh<_i494.LocalStorage>()),
     );
-    gh.singleton<_i850.SelectedLanguageRepository>(
-      () => _i287.SelectedLanguageRepositoryImpl(),
-    );
     gh.singleton<_i1037.UserPreferencesLocalDataSource>(
       () => _i1037.UserPreferencesLocalDataSourceImpl(
         localStorage: gh<_i494.LocalStorage>(),
@@ -106,27 +95,13 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
       ),
     );
     gh.lazySingleton<_i19.GetUserLanguageUseCase>(
-      () => _i19.GetUserLanguageUseCase(
-        gh<_i876.AppLanguageRepository>(),
-        gh<_i850.SelectedLanguageRepository>(),
-      ),
+      () => _i19.GetUserLanguageUseCase(gh<_i876.AppLanguageRepository>()),
     );
     gh.lazySingleton<_i318.SetUserLanguageUseCase>(
-      () => _i318.SetUserLanguageUseCase(
-        gh<_i876.AppLanguageRepository>(),
-        gh<_i850.SelectedLanguageRepository>(),
-      ),
-    );
-    gh.lazySingleton<_i272.AcceptLanguageHeadersProvider>(
-      () => _i272.AcceptLanguageHeadersProvider(gh<_i494.LocalStorage>()),
+      () => _i318.SetUserLanguageUseCase(gh<_i876.AppLanguageRepository>()),
     );
     gh.singleton<_i88.ConsentsRepository>(
       () => _i60.ConsentsRepositoryImpl(gh<_i890.SettingsDataSource>()),
-    );
-    gh.lazySingleton<_i741.WatchUserLanguageUseCase>(
-      () => _i741.WatchUserLanguageUseCase(
-        gh<_i850.SelectedLanguageRepository>(),
-      ),
     );
     gh.lazySingleton<_i112.LoadConsentsUseCase>(
       () => _i112.LoadConsentsUseCase(gh<_i88.ConsentsRepository>()),
@@ -145,6 +120,11 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
         gh<_i1037.UserPreferencesLocalDataSource>(),
       ),
     );
+    gh.lazySingleton<_i272.AcceptLanguageHeadersProvider>(
+      () => _i272.AcceptLanguageHeadersProvider(
+        gh<_i1037.UserPreferencesLocalDataSource>(),
+      ),
+    );
     gh.factory<_i1025.LocaleBloc>(
       () => _i1025.LocaleBloc(
         gh<_i19.GetUserLanguageUseCase>(),
@@ -159,15 +139,14 @@ class ClientPreferencesPackageModule extends _i526.MicroPackageModule {
       () =>
           _i930.LoadLegalDocumentsUseCase(gh<_i123.LegalDocumentsRepository>()),
     );
-    gh.factory<_i564.LegalDocumentBloc>(
-      () => _i564.LegalDocumentBloc(gh<_i1072.LoadLegalDocumentUseCase>()),
-    );
     gh.factory<_i1019.SettingsBloc>(
       () => _i1019.SettingsBloc(
         gh<_i543.LoadConsentsUseCase>(),
         gh<_i543.SetConsentUseCase>(),
-        gh<_i724.WatchUserLanguageUseCase>(),
       ),
+    );
+    gh.factory<_i564.LegalDocumentBloc>(
+      () => _i564.LegalDocumentBloc(gh<_i1072.LoadLegalDocumentUseCase>()),
     );
     gh.lazySingleton<_i225.GetUserThemeUseCase>(
       () => _i225.GetUserThemeUseCase(gh<_i540.AppThemeRepository>()),

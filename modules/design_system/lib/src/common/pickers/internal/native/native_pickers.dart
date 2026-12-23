@@ -25,13 +25,7 @@ class NativePickersUnavailable implements Exception {
 /// Calls the system pickers. Dates are calendar days and times are times of
 /// day: no time zone crosses to the platform.
 abstract final class NativePickers {
-  static NativePickersHostApi _api = NativePickersHostApi();
-
-  /// Replaces the host API in a test.
-  @visibleForTesting
-  // A method, not a setter: a test installs it. (No getter to pair with.)
-  // ignore: use_setters_to_change_properties
-  static void useHostApi(NativePickersHostApi api) => _api = api;
+  static final _api = NativePickersHostApi();
 
   /// Whether the running platform has the system pickers (iOS, not web).
   static bool get isSupported =>

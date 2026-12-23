@@ -34,7 +34,6 @@ class DsSnackbarView extends StatefulWidget {
     required this.tone,
     required this.showIcon,
     required this.showTimer,
-    required this.onDismiss,
     this.actionLabel,
     this.onAction,
     super.key,
@@ -45,11 +44,10 @@ class DsSnackbarView extends StatefulWidget {
   final bool showIcon;
   final bool showTimer;
 
-  /// Closes the snackbar; safe to call more than once.
-  final VoidCallback onDismiss;
   final String? actionLabel;
 
-  /// Runs the action and closes the snackbar, at most once.
+  /// Runs once, as the snackbar closes. A replaced or closing snackbar does
+  /// not act.
   final VoidCallback? onAction;
 
   @override
@@ -68,11 +66,23 @@ class _DsSnackbarViewState extends State<DsSnackbarView>
   bool _autoDismiss = true;
   bool _focused = false;
   bool _pressed = false;
-  bool _acted = false;
+
+  /// The entry and exit of the `SnackBar` around this view.
+  Animation<double>? _presence;
+
+  /// The exit has begun: replaced, dismissed or hidden.
+  bool _closing = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final presence = context
+        .findAncestorWidgetOfExactType<SnackBar>()
+        ?.animation;
+    if (presence != _presence) {
+      _presence?.removeStatusListener(_onPresence);
+      _presence = presence?..addStatusListener(_onPresence);
+    }
     final auto =
         !(widget.actionLabel != null &&
             MediaQuery.accessibleNavigationOf(context));
@@ -82,18 +92,33 @@ class _DsSnackbarViewState extends State<DsSnackbarView>
 
   @override
   void dispose() {
+    _presence?.removeStatusListener(_onPresence);
     _timer.dispose();
     super.dispose();
   }
 
+  void _onPresence(AnimationStatus status) {
+    if (status.isForwardOrCompleted) return;
+    _closing = true;
+    _timer.stop();
+  }
+
   void _onTimerStatus(AnimationStatus status) {
-    if (status.isCompleted) widget.onDismiss();
+    if (status.isCompleted) _close();
+  }
+
+  void _close() {
+    if (_closing) return;
+    _closing = true;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
   }
 
   bool get _paused => _focused || _pressed;
 
   void _syncTimer() {
-    if (!_autoDismiss) {
+    if (_closing) {
+      _timer.stop();
+    } else if (!_autoDismiss) {
       _timer
         ..stop()
         ..value = 0;
@@ -110,8 +135,8 @@ class _DsSnackbarViewState extends State<DsSnackbarView>
   }
 
   void _onAction() {
-    if (_acted) return;
-    _acted = true;
+    if (_closing) return;
+    _close();
     widget.onAction?.call();
   }
 
@@ -144,7 +169,7 @@ class _DsSnackbarViewState extends State<DsSnackbarView>
                   showClose: showClose,
                   actionLabel: widget.actionLabel,
                   onAction: _onAction,
-                  onClose: widget.onDismiss,
+                  onClose: _close,
                   timer: widget.showTimer && _autoDismiss ? _timer : null,
                 ),
               ),

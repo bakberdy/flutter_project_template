@@ -1,5 +1,4 @@
 import 'package:client_profile/src/features/session/domain/entities/session_phase.dart';
-import 'package:client_profile/src/features/session/domain/repositories/session_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
@@ -8,10 +7,13 @@ import 'package:injectable/injectable.dart';
 /// What [ChangeSessionUserUseCase] is told about the shown user.
 class ChangeSessionUserParams extends Equatable {
   const ChangeSessionUserParams({
+    required this.phase,
     required this.userId,
     required this.load,
     this.reloaded = false,
   });
+
+  final SessionPhase phase;
 
   /// The user now, null for a guest.
   final String? userId;
@@ -24,63 +26,55 @@ class ChangeSessionUserParams extends Equatable {
   final bool reloaded;
 
   @override
-  List<Object?> get props => [userId, load, reloaded];
+  List<Object?> get props => [phase, userId, load, reloaded];
 }
 
 /// The shown user changed, or the load the session asked for ended.
 ///
-/// - A session that ended forgets the stale user once the held user becomes a
+/// - A session that ended forgets the stale user once the shown user becomes a
 ///   guest or another user.
 /// - A pending deletion notice waits for the guest to be loaded.
 /// - A starting session knows whether a user loaded; a closing one whether it
 ///   is the same account.
 @lazySingleton
-class ChangeSessionUserUseCase extends UseCase<void, ChangeSessionUserParams> {
-  ChangeSessionUserUseCase(this._repository);
+class ChangeSessionUserUseCase
+    extends UseCase<SessionPhase, ChangeSessionUserParams> {
+  const ChangeSessionUserUseCase();
 
-  final SessionRepository _repository;
-
+  /// Returns the next phase.
   @override
-  FutureEither<void> call(ChangeSessionUserParams params) async {
-    final ChangeSessionUserParams(:userId, :load, :reloaded) = params;
-    final settled = load != SessionUserLoad.pending;
-    switch (_repository.phase) {
+  FutureEither<SessionPhase> call(ChangeSessionUserParams params) async =>
+      Right(_next(params));
+
+  SessionPhase _next(ChangeSessionUserParams params) {
+    final ChangeSessionUserParams(:phase, :userId, :load, :reloaded) = params;
+    final answered = reloaded && load != SessionUserLoad.pending;
+    switch (phase) {
       case SessionEndedSettling(:final staleUserId):
-        if (userId == null || userId != staleUserId) {
-          _repository.hold(const SessionActive());
-        }
+        if (userId == staleUserId) return phase;
+        return const SessionActive();
       case SessionDeletionNoticePending(:final dueOn, userSettled: false):
-        if (load == SessionUserLoad.loaded && userId == null) {
-          _repository.hold(
-            SessionDeletionNoticePending(dueOn: dueOn, userSettled: true),
-          );
-        }
+        if (load != SessionUserLoad.loaded || userId != null) return phase;
+        return SessionDeletionNoticePending(dueOn: dueOn, userSettled: true);
       case SessionStarting(load: SessionUserLoad.pending):
-        if (reloaded && settled) {
-          _repository.hold(
-            SessionStarting(
-              load: userId == null
-                  ? SessionUserLoad.failed
-                  : SessionUserLoad.loaded,
-            ),
-          );
-        }
+        if (!answered) return phase;
+        return SessionStarting(
+          load: userId == null
+              ? SessionUserLoad.failed
+              : SessionUserLoad.loaded,
+        );
       case SessionClosing(:final staleUserId, accountChange: null):
-        if (reloaded && settled) {
-          _repository.hold(
-            SessionClosing(
-              staleUserId: staleUserId,
-              accountChange: switch (userId) {
-                null => SessionAccountChange.guest,
-                final id when id == staleUserId => SessionAccountChange.same,
-                _ => SessionAccountChange.another,
-              },
-            ),
-          );
-        }
+        if (!answered) return phase;
+        return SessionClosing(
+          staleUserId: staleUserId,
+          accountChange: switch (userId) {
+            null => SessionAccountChange.guest,
+            final id when id == staleUserId => SessionAccountChange.same,
+            _ => SessionAccountChange.another,
+          },
+        );
       case _:
-        break;
+        return phase;
     }
-    return const Right(null);
   }
 }

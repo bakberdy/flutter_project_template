@@ -33,9 +33,15 @@ class MaintenanceBloc extends Bloc<MaintenanceEvent, MaintenanceState> {
 
   /// A failed check changes nothing: the known window and notice stay.
   Future<void> _check(Emitter<MaintenanceState> emit) async {
-    final result = await _load(const LoadMaintenanceParams());
+    final result = await _load(_params());
     result.fold((_) {}, (status) => emit(_show(status)));
   }
+
+  LoadMaintenanceParams _params({bool force = false}) => LoadMaintenanceParams(
+    knownWindow: () => state.window,
+    dismissedKey: () => state.dismissedKey,
+    force: force,
+  );
 
   MaintenanceState _show(MaintenanceStatus status) => state.copyWith(
     notice: status.notice,
@@ -48,7 +54,15 @@ class MaintenanceBloc extends Bloc<MaintenanceEvent, MaintenanceState> {
     Emitter<MaintenanceState> emit,
   ) async {
     final result = await _dismiss(state.notice);
-    result.fold((_) {}, (notice) => emit(state.copyWith(notice: notice)));
+    result.fold(
+      (_) {},
+      (left) => emit(
+        state.copyWith(
+          notice: left.notice,
+          dismissedKey: left.key ?? state.dismissedKey,
+        ),
+      ),
+    );
   }
 
   Future<void> _onServiceUnavailable(
@@ -70,7 +84,7 @@ class MaintenanceBloc extends Bloc<MaintenanceEvent, MaintenanceState> {
     Emitter<MaintenanceState> emit,
   ) async {
     emit(state.copyWith(retryButton: ButtonStatus.loading));
-    final result = await _load(const LoadMaintenanceParams(force: true));
+    final result = await _load(_params(force: true));
     result.fold(
       // Still down inside the window: the state stays.
       (_) => emit(state.copyWith(retryButton: ButtonStatus.enabled)),

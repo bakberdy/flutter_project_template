@@ -1,4 +1,5 @@
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
+import 'package:client_notifications/src/features/notification_center/data/datasources/notification_cache_local_data_source.dart';
 import 'package:client_notifications/src/features/notification_center/data/repositories/notification_cache_repository_impl.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
 import 'package:core/core.dart';
@@ -14,6 +15,7 @@ void main() {
   late _MockLocalStorage oldStorage;
   late Map<String, String> kept;
   late Map<String, String> old;
+  late NotificationCacheLocalDataSource local;
   late NotificationCacheRepositoryImpl cache;
 
   final item = AppNotification(
@@ -50,7 +52,8 @@ void main() {
     when(() => oldStorage.delete(key: any(named: 'key'))).thenAnswer(
       (call) async => old.remove(call.namedArguments[#key]),
     );
-    cache = NotificationCacheRepositoryImpl(storage, oldStorage);
+    local = NotificationCacheLocalDataSourceImpl(storage, oldStorage);
+    cache = NotificationCacheRepositoryImpl(local);
   });
 
   test('the list is written to the secure storage only', () async {
@@ -76,7 +79,7 @@ void main() {
       'theme': 'dark',
     };
 
-    await NotificationCacheRepositoryImpl.create(storage, oldStorage);
+    await NotificationCacheRepositoryImpl.create(local);
 
     expect(old, {'theme': 'dark'});
     expect(kept, isEmpty);
@@ -86,7 +89,7 @@ void main() {
     when(() => oldStorage.readAll()).thenThrow(StateError('x'));
 
     await expectLater(
-      NotificationCacheRepositoryImpl.create(storage, oldStorage),
+      NotificationCacheRepositoryImpl.create(local),
       completes,
     );
   });

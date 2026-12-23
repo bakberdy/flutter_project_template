@@ -24,9 +24,8 @@ typedef LogOutParams = ({Future<void> Function()? beforeSignOut});
 /// first, while the session is still valid.
 @lazySingleton
 class LogOutUseCase extends UseCase<void, LogOutParams> {
-  LogOutUseCase(this._repository, this._restrictionRepository, this._photos);
+  LogOutUseCase(this._repository, this._photos);
   final UserRepository _repository;
-  final AccountRestrictionRepository _restrictionRepository;
   final ProfilePhotoCacheRepository _photos;
 
   @override
@@ -36,15 +35,9 @@ class LogOutUseCase extends UseCase<void, LogOutParams> {
       onTimeout: () {},
     );
     final result = await _repository.logOut();
-    _restrictionRepository.clear();
-    // Forgets the signed-in user: a load still running is dropped and the
-    // repository keeps a known guest.
-    _repository
-      ..cancelLoad()
-      ..hold(_repository.state.signedOut());
-    // The guest is held by now, so photos that cannot be cleared, or take long
-    // to, do not stop the sign-out.
-    await _photos.clear();
+    // Not waited for: the caller shows the guest once this returns, and photos
+    // that cannot be deleted, or take long to, must not hold that up.
+    unawaited(_photos.clear());
     return result.fold(
       (failure) {
         unawaited(

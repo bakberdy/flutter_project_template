@@ -1,48 +1,34 @@
+import 'package:core/di/injection.dart';
 import 'package:core/monitoring/crashlytics/crashlytics_provider.dart';
 
+/// Passes errors to every provider it was built with. The static methods use
+/// the object registered in DI and do nothing without one.
 class Crashlytics {
-  static List<CrashlyticsProvider> _providers = [];
-  static bool _enableCrashlytics = true;
+  const Crashlytics(this._providers);
 
-  static void initialize(
-    List<CrashlyticsProvider> providers, {
-    bool enableCrashlytics = true,
-  }) {
-    _providers = providers;
-    _enableCrashlytics = enableCrashlytics;
-  }
+  final List<CrashlyticsProvider> _providers;
 
   static Future<void> recordError(
     dynamic exception,
     StackTrace? stackTrace, {
     String? reason,
     Map<String, dynamic>? data,
-  }) async {
-    if (!_enableCrashlytics) return;
-    await Future.wait(
-      _providers.map(
-        (provider) => provider.recordError(
-          exception,
-          stackTrace,
-          reason: reason,
-          data: data,
-        ),
-      ),
-    );
-  }
+  }) => _tell(
+    (provider) => provider.recordError(
+      exception,
+      stackTrace,
+      reason: reason,
+      data: data,
+    ),
+  );
 
-  static Future<void> log(String message) async {
-    if (!_enableCrashlytics) return;
-    await Future.wait(_providers.map((provider) => provider.log(message)));
-  }
+  static Future<void> log(String message) =>
+      _tell((provider) => provider.log(message));
 
-  static Future<void> setUserId(String userId) async {
-    if (!_enableCrashlytics) return;
-    await Future.wait(_providers.map((provider) => provider.setUserId(userId)));
-  }
-
-  static Future<void> clearUserId() async {
-    if (!_enableCrashlytics) return;
-    await Future.wait(_providers.map((provider) => provider.clearUserId()));
+  static Future<void> _tell(
+    Future<void> Function(CrashlyticsProvider provider) report,
+  ) async {
+    if (!sl.isRegistered<Crashlytics>()) return;
+    await Future.wait(sl<Crashlytics>()._providers.map(report));
   }
 }

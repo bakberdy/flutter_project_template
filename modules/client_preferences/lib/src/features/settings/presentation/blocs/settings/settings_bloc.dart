@@ -1,6 +1,5 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_preferences/src/common/domain/entities/consent.dart';
-import 'package:client_preferences/src/features/app_language/domain/app_language_domain.dart';
 import 'package:client_preferences/src/features/consents/domain/consents_domain.dart';
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,9 +15,7 @@ part 'settings_state.dart';
 /// use cases decide which checkboxes take a change.
 @injectable
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
-  SettingsBloc(this._load, this._setConsent, this._watchLanguage)
-    : super(const SettingsState()) {
-    on<_LanguageWatched>(_onLanguageWatched, transformer: restartable());
+  SettingsBloc(this._load, this._setConsent) : super(const SettingsState()) {
     on<_Started>(
       (event, emit) => _onLoad(
         emit,
@@ -40,24 +37,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
   final LoadConsentsUseCase _load;
   final SetConsentUseCase _setConsent;
-  final WatchUserLanguageUseCase _watchLanguage;
-
-  Future<void> _onLanguageWatched(
-    _LanguageWatched event,
-    Emitter<SettingsState> emit,
-  ) => emit.forEach(
-    _watchLanguage.connect(const NoParams()),
-    onData: (result) => result.fold(
-      (_) => state,
-      (language) => state.copyWith(languageCode: language?.languageCode),
-    ),
-  );
-
-  @override
-  Future<void> close() async {
-    await _watchLanguage.disconnect();
-    return super.close();
-  }
 
   Future<void> _onLoad(
     Emitter<SettingsState> emit,

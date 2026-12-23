@@ -73,6 +73,8 @@ class FakeBrowserAuthorizationDataSource
       code: 'code',
       codeVerifier: 'verifier',
       nonce: 'nonce',
+      authorizationEndpoint: 'https://realm.example/authorize',
+      tokenEndpoint: 'https://realm.example/token',
     );
   }
 

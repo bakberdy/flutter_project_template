@@ -58,6 +58,39 @@ void main() {
     expect(find.text('Новый вход'), findsOneWidget);
   });
 
+  testWidgets('the Language row names the choice, also when no text changes', (
+    tester,
+  ) async {
+    final en = await l10nOf('en');
+    final preferences = await ClientPreferencesLocalizations.delegate.load(
+      const Locale('en'),
+    );
+    await pumpClientApp(
+      tester,
+      app: const App(),
+      registerApp: registerAppObjects,
+      viewer: const ClientViewer.signedIn(),
+    );
+    String? choice() => tester
+        .widget<DsSettingsRow>(
+          find.widgetWithText(
+            DsSettingsRow,
+            preferences.languageTitle,
+            skipOffstage: false,
+          ),
+        )
+        .value;
+    await tapMainTab(tester, en.mainNavigationProfile);
+    await openLanguages(tester);
+    expect(choice(), preferences.languageSystemDefault);
+
+    await chooseLanguage(tester, preferences.languageEnglishNative);
+    await tester.binding.handlePopRoute();
+    await settleApp(tester);
+
+    expect(choice(), preferences.languageEnglishNative);
+  });
+
   testWidgets('the app keeps the language until it is stored', (tester) async {
     final en = await l10nOf('en');
     final ru = await l10nOf('ru');

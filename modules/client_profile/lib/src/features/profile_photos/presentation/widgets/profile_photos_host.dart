@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/src/common/config/constants/client_profile_navigation_paths.dart';
 import 'package:client_profile/src/common/presentation/extensions/client_profile_context_x.dart';
-import 'package:client_profile/src/common/presentation/models/own_profile_photos.dart';
 import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_unsupported_format_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
+import 'package:client_profile/src/features/profile_photos/presentation/widgets/own_profile_photos.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/widgets/photo_action_sheet.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
@@ -26,6 +26,7 @@ import 'package:shared/shared.dart';
 class ProfilePhotosHost extends StatelessWidget {
   const ProfilePhotosHost({
     required this.hasPhoto,
+    required this.onChanged,
     required this.builder,
     super.key,
   });
@@ -33,19 +34,31 @@ class ProfilePhotosHost extends StatelessWidget {
   /// Whether the profile has a photo now.
   final bool Function() hasPhoto;
 
+  /// The photo was changed or removed: the profile loads again.
+  final VoidCallback onChanged;
+
   final Widget Function(BuildContext context, OwnProfilePhotos photos) builder;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (context) => context.di<ProfilePhotosBloc>(),
-    child: _ProfilePhotosHostView(hasPhoto: hasPhoto, builder: builder),
+    child: _ProfilePhotosHostView(
+      hasPhoto: hasPhoto,
+      onChanged: onChanged,
+      builder: builder,
+    ),
   );
 }
 
 class _ProfilePhotosHostView extends StatelessWidget {
-  const _ProfilePhotosHostView({required this.hasPhoto, required this.builder});
+  const _ProfilePhotosHostView({
+    required this.hasPhoto,
+    required this.onChanged,
+    required this.builder,
+  });
 
   final bool Function() hasPhoto;
+  final VoidCallback onChanged;
 
   final Widget Function(BuildContext context, OwnProfilePhotos photos) builder;
 
@@ -80,12 +93,14 @@ class _ProfilePhotosHostView extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.outcome) {
       case PhotoUpdated():
+        onChanged();
         DsSnackbar.show(
           context,
           message: l10n.photoUpdated,
           tone: DsSnackbarTone.success,
         );
       case PhotoRemoved():
+        onChanged();
         DsSnackbar.show(context, message: l10n.photoRemoved);
       case PhotoAccessDenied():
         unawaited(

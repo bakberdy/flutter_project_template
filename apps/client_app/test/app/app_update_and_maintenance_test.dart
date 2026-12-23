@@ -130,8 +130,8 @@ void main() {
     });
 
     // A newer version showing the banner again (A23) is pinned on the bloc
-    // and the dismissal store in `modules/client_auth`: the config is cached
-    // for five minutes below the fake, so a widget test cannot change it.
+    // and the use case in `modules/client_auth`: the bloc keeps the config for
+    // five minutes, so a widget test cannot change it.
     testWidgets('dismissing hides it for this version, also after the app '
         'returns to the foreground (A23)', (tester) async {
       await _pump(tester, appConfig(update: 'optional'));

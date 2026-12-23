@@ -4,6 +4,7 @@
 import 'package:client_profile/client_profile.dart';
 import 'package:client_profile/src/features/own_profile/presentation/widgets/account_header.dart';
 import 'package:client_profile/src/features/own_profile/presentation/widgets/own_profile_skeleton.dart';
+import 'package:client_profile/src/features/profile_editor/presentation/profile_editor_presentation.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart' show sl;
 import 'package:design_system/design_system.dart';
@@ -38,6 +39,7 @@ Future<ClientTestRouter> _pump(
     locale: locale,
     size: size,
     textScale: textScale,
+    wrap: (app) => ProfileEditorHost(child: app),
   );
 }
 
@@ -164,6 +166,7 @@ void main() {
         tester,
         routes: [ownProfileHostRoute],
         path: OwnProfileTestPaths.host,
+        wrap: (app) => ProfileEditorHost(child: app),
       );
       expect(find.byType(AccountHeader), findsOneWidget);
     });

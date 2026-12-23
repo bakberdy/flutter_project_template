@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:client_preferences/src/common/domain/entities/consent.dart';
-import 'package:client_preferences/src/features/app_language/domain/usecases/watch_user_language_use_case.dart';
 import 'package:client_preferences/src/features/consents/domain/entities/consent_choices.dart';
 import 'package:client_preferences/src/features/consents/domain/usecases/load_consents_use_case.dart';
 import 'package:client_preferences/src/features/consents/domain/usecases/set_consent_use_case.dart';
@@ -14,8 +13,6 @@ import 'package:mocktail/mocktail.dart';
 class _MockLoad extends Mock implements LoadConsentsUseCase {}
 
 class _MockSet extends Mock implements SetConsentUseCase {}
-
-class _MockWatch extends Mock implements WatchUserLanguageUseCase {}
 
 const _consent = Consent(
   code: 'diagnostics',
@@ -44,9 +41,7 @@ void main() {
   setUp(() {
     load = _MockLoad();
     set = _MockSet();
-    final watch = _MockWatch();
-    when(watch.disconnect).thenAnswer((_) async {});
-    bloc = SettingsBloc(load, set, watch);
+    bloc = SettingsBloc(load, set);
   });
 
   tearDown(() => bloc.close());

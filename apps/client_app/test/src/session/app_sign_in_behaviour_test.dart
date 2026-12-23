@@ -301,6 +301,24 @@ void main() {
       expect(app.rootStack, [RootNavigationRoute.name]);
       expect(find.text(l10n.sessionLoadFailureTitle), findsOneWidget);
     });
+
+    testWidgets('an answer that cannot be read closes the flow too', (
+      tester,
+    ) async {
+      final l10n = await _l10n();
+      final app = await _askFromTab(tester, l10n.mainNavigationNotifications);
+      FakeCallControl.instance.onCall = (operation) {
+        if (operation == SampleUserRemoteDataSource.getCurrentUserOp) {
+          throw TypeError();
+        }
+      };
+
+      await signInThroughTheApp(tester);
+
+      _expectNoFlow(app);
+      expect(app.rootStack, [RootNavigationRoute.name]);
+      expect(find.text(l10n.sessionLoadFailureTitle), findsOneWidget);
+    });
   });
 
   group('another account signs in after the session expired', () {

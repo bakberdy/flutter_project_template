@@ -26,6 +26,10 @@ enum SessionAccountChange {
   another,
 }
 
+/// What a report of the API layer means for the session: the next phase, and
+/// how many times the user must load again (0 or 1).
+typedef SessionReportAnswer = ({SessionPhase phase, int reloads});
+
 /// What is true about the session of the app now. It is a phase, never a
 /// command: the `SessionListener` runs what a phase calls for and reports the
 /// answers, and the session use cases decide the next phase.
@@ -84,23 +88,25 @@ final class SessionRevokedNotice extends SessionPhase {
 }
 
 /// The person chose to sign in again: `/sign-in` is open over the screen of
-/// [staleUserId]. [pushEnded] tells that the push of the flow has ended
-/// (Back, or a refused push); the flow is closed when it is not on the root
-/// stack after a frame.
+/// [staleUserId]. [flowSeen] tells that the flow was on the root stack,
+/// [pushEnded] that its push has ended (Back, or a refused push). After one of
+/// them the flow is closed when it is not on the root stack after a frame.
 final class SessionReSigningIn extends SessionPhase {
   const SessionReSigningIn({
     required this.staleUserId,
+    this.flowSeen = false,
     this.pushEnded = false,
   });
 
   final String staleUserId;
+  final bool flowSeen;
   final bool pushEnded;
 
   @override
   bool get sessionEnded => true;
 
   @override
-  List<Object?> get props => [staleUserId, pushEnded];
+  List<Object?> get props => [staleUserId, flowSeen, pushEnded];
 }
 
 /// The person signed in again and the user loads. [accountChange] is set once
@@ -120,7 +126,7 @@ final class SessionClosing extends SessionPhase {
 }
 
 /// The session ended for good and the stale user of [staleUserId] is still
-/// there: it is forgotten once the held user becomes a guest or another user.
+/// there: it is forgotten once the shown user becomes a guest or another user.
 final class SessionEndedSettling extends SessionPhase {
   const SessionEndedSettling({required this.staleUserId});
 

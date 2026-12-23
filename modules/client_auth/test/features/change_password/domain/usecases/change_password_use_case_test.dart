@@ -24,11 +24,11 @@ void main() {
     repository = _MockRepository();
     analytics = _MockAnalytics();
     when(() => analytics.track(any())).thenAnswer((_) async {});
-    Analytics.initialize([analytics]);
+    sl.registerSingleton(Analytics([analytics]));
     useCase = ChangePasswordUseCase(repository);
   });
 
-  tearDown(() => Analytics.initialize([]));
+  tearDown(() => sl.unregister<Analytics>());
 
   void answer(Either<Failure, void> result) => when(
     () => repository.change(userId: any(named: 'userId')),

@@ -28,7 +28,9 @@ void main() {
   late MaintenanceBloc bloc;
 
   setUpAll(() {
-    registerFallbackValue(const LoadMaintenanceParams());
+    registerFallbackValue(
+      LoadMaintenanceParams(knownWindow: () => null, dismissedKey: () => null),
+    );
     registerFallbackValue(const MaintenanceNotice.none());
     registerFallbackValue(const MaintenanceStatus());
   });
@@ -47,7 +49,10 @@ void main() {
     );
     when(
       () => dismiss(any()),
-    ).thenAnswer((_) async => const Right(MaintenanceNotice.none()));
+    ).thenAnswer(
+      (_) async =>
+          Right((notice: const MaintenanceNotice.none(), key: _window.key)),
+    );
     when(() => outage(any())).thenAnswer(
       (_) async => Right(MaintenanceStatus(blocking: true, window: _window)),
     );
@@ -80,6 +85,19 @@ void main() {
     await settle();
     expect(bloc.state.notice, const MaintenanceNotice.none());
     verify(() => dismiss(MaintenanceNotice.banner(_window))).called(1);
+  });
+
+  test('a read knows the window and the dismissal of this run', () async {
+    bloc.add(const MaintenanceEvent.started());
+    await settle();
+    bloc.add(const MaintenanceEvent.dismissed());
+    await settle();
+    bloc.add(const MaintenanceEvent.resumed());
+    await settle();
+    final params =
+        verify(() => load(captureAny())).captured.last as LoadMaintenanceParams;
+    expect(params.knownWindow(), _window);
+    expect(params.dismissedKey(), _window.key);
   });
 
   test('service unavailable inside a window blocks', () async {

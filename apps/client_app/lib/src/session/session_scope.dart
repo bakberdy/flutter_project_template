@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:client_app/src/links/incoming_links.dart';
+import 'package:client_app/src/router/client_app_route_guard.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
 import 'package:client_notifications/client_notifications.dart';
@@ -14,150 +14,145 @@ import 'package:shared/shared.dart';
 /// user signing in, out or losing the session, and provides what screens read
 /// from the context.
 ///
-/// - It owns the [NavigationBloc] and its listener, the [SessionBloc]
-///   (provided above the app, closed with this scope), the handlers it has on
-///   [ApiClientFactory], and the call that tells [IncomingLinks] the user is
-///   settled.
+/// - It owns the [UserBloc], the [SessionBloc] and the [NavigationBloc] with
+///   its listener: it provides them above the app, where every screen reads
+///   them from the context.
+/// - It owns the router. The guard reads the current states of [UserBloc] and
+///   [SessionBloc] through closures, so the guard and the screens always see
+///   the same user. It also owns what tells that a route is still entering.
 /// - It reports to the [SessionBloc] what only it can see: the commands of
 ///   the navigation Bloc, the reports of the API layer, the changes of
 ///   the user and, while a re-sign-in runs, whether its flow is still on the
 ///   root stack. The `SessionListener` that `AppOverlays` builds runs what each
 ///   phase calls for.
-/// - It creates the one [UserBloc] of the app and provides it above the app;
-///   every screen reads it from the context.
-/// - It reads the objects that outlive it from the container
-///   (`registerAppObjects`): the router. It
-///   never closes those; the container does, after this scope is gone.
+/// - It tells the [NavigationBloc] when a link may open.
+///
+/// Everything it creates ends with it.
 class SessionScope extends StatefulWidget {
-  const SessionScope({required this.child, super.key});
+  const SessionScope({required this.builder, this.savedUser, super.key});
 
-  final Widget child;
+  /// The user saved on the device: the first route is decided with it.
+  final User? savedUser;
+
+  /// Builds the app with the objects this scope owns.
+  final Widget Function(
+    BuildContext context,
+    ClientAppRouter router,
+    RouteEntryTransitions routeEntryTransitions,
+  )
+  builder;
 
   @override
   State<SessionScope> createState() => _SessionScopeState();
 }
 
 class _SessionScopeState extends State<SessionScope> {
-  final ApiClientFactory _apiClientFactory = sl<ApiClientFactory>();
-  final ClientAppRouter _router = sl<ClientAppRouter>();
-  final RefreshCurrentUserUseCase _refreshUser =
-      sl<RefreshCurrentUserUseCase>();
-  final WatchCurrentUserUseCase _watchUser = sl<WatchCurrentUserUseCase>();
   final NavigationBloc _navigation = sl<NavigationBloc>();
   final SessionBloc _session = sl<SessionBloc>();
+  late final UserBloc _user = sl<UserBloc>(param1: widget.savedUser);
 
-  StreamSubscription<Object?>? _userSubscription;
-  Future<void> Function(SessionEndReason)? _endHandler;
-  Future<void> Function(AccountStateReport)? _accountStateHandler;
+  late final ClientAppRouter _router = ClientAppRouter(
+    routeGuard: ClientAppRouteGuard(
+      isSignedIn: () => _user.state.user != null,
+      accountStatus: () => _user.state.user?.status,
+      sessionEnded: () => _session.state.phase.sessionEnded,
+      saveIntent: (intent) async {
+        await sl<SavePendingIntentUseCase>()(intent);
+      },
+    ),
+  );
 
-  /// The user shown last, null for a guest.
-  String? _userId;
+  /// Holds pointers while a route enters, for every navigator of the app.
+  final RouteEntryTransitions _routeEntryTransitions = RouteEntryTransitions();
 
-  /// A flow was on the root stack since the re-sign-in began.
-  bool _flowSeen = false;
-  bool _watchingFlow = false;
-  bool _disposed = false;
+  StreamSubscription<ApiReport>? _reports;
 
   @override
   void initState() {
     super.initState();
-    _userId = _watchUser.current.user?.id;
-    _session.add(const SessionEvent.started());
-    _userSubscription = _watchUser
-        .connect(const NoParams())
-        .listen((change) => change.fold((_) {}, _onUserChanged));
-    _bindApiClientFactory();
-    unawaited(_refreshUser(CurrentUserRefresh.load));
+    _reports = sl<ApiClient>(instanceName: 'protectedApiClient').reports.listen(
+      _onReport,
+    );
+    _loadUser();
     // A link of a cold start opens once the user is known.
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => unawaited(_markLinksReady()),
     );
   }
 
-  /// Reports of the factory go to the [SessionBloc]. They are not awaited: the
-  /// interceptor waits for its handler, and the dialog waits for the user.
-  void _bindApiClientFactory() {
-    Future<void> onSessionEnded(SessionEndReason reason) async {
-      if (_disposed) return;
-      final navigatorContext = _router.navigatorKey.currentContext;
-      _session.add(
-        SessionEvent.ended(
-          reason: reason,
-          userId: _watchUser.current.user?.id,
-          canShow: navigatorContext != null && navigatorContext.mounted,
-        ),
-      );
+  /// What the API layer reports goes to the [SessionBloc], with what is shown
+  /// at that moment.
+  void _onReport(ApiReport report) {
+    final state = _user.state;
+    switch (report) {
+      case SessionEndedReport(:final reason):
+        _user.add(const UserEvent.restrictionEnded());
+        final navigatorContext = _router.navigatorKey.currentContext;
+        _session.add(
+          SessionEvent.ended(
+            reason: reason,
+            userId: state.user?.id,
+            canShow: navigatorContext != null && navigatorContext.mounted,
+            guestKnown: state.isKnownGuest,
+          ),
+        );
+      case AccountStateApiReport(:final report):
+        _user.add(UserEvent.accountStateReported(report));
+        _session.add(
+          SessionEvent.accountStateReported(
+            report: report,
+            userShown: state.user != null,
+            userLoading: state.status.isLoading,
+            shownRestriction: state.user?.restriction,
+          ),
+        );
+      case ServiceUnavailableReport():
+        break;
     }
-
-    Future<void> onAccountState(AccountStateReport report) async {
-      if (_disposed) return;
-      final state = _watchUser.current;
-      _session.add(
-        SessionEvent.accountStateReported(
-          report: report,
-          userShown: state.user != null,
-          userLoading: state.status.isLoading,
-          shownRestriction: state.user?.restriction,
-        ),
-      );
-    }
-
-    _endHandler = onSessionEnded;
-    _accountStateHandler = onAccountState;
-    _apiClientFactory
-      ..registerSessionEndHandler(onSessionEnded)
-      ..registerAccountStateHandler(onAccountState);
   }
 
-  void _onUserChanged(CurrentUserState state) {
-    if (_disposed) return;
-    final userId = state.user?.id;
-    final knownGuest = userId == null && state.status.isSuccess;
-    final replaced = _userId != null && userId != _userId;
-    _userId = userId;
-    if (knownGuest || replaced) _forgetKeptData();
-    _session.add(
-      SessionEvent.userChanged(
-        userId: userId,
-        load: switch (state.status) {
-          final status when status.isError => SessionUserLoad.failed,
-          final status when status.isSuccess => SessionUserLoad.loaded,
-          _ => SessionUserLoad.pending,
-        },
-      ),
-    );
-  }
+  void _loadUser() => _user.add(const UserEvent.refreshRequested());
+
+  /// Whether what the device kept for the user has to go: a guest is known, or
+  /// the user was replaced.
+  bool _userLeft(CurrentUserState previous, CurrentUserState current) =>
+      current.isKnownGuest ||
+      (previous.user != null && current.user?.id != previous.user?.id);
+
+  void _onUserChanged(BuildContext context, CurrentUserState state) =>
+      _session.add(
+        SessionEvent.userChanged(
+          userId: state.user?.id,
+          load: switch (state.status) {
+            final status when status.isError => SessionUserLoad.failed,
+            final status when status.isSuccess => SessionUserLoad.loaded,
+            _ => SessionUserLoad.pending,
+          },
+        ),
+      );
 
   /// A re-sign-in is open: looks at the root stack after every frame, so a
   /// flow that the user leaves with Back, that a guard swaps, or that another
   /// part of the app removes, is noticed. A number with no account swaps one
   /// flow for the other, which keeps the re-sign-in open until the registration
   /// completes or closes.
-  void _onPhase(BuildContext context, SessionState state) {
-    if (state.phase is! SessionReSigningIn) return;
-    if (!_watchingFlow) {
-      _watchingFlow = true;
-      _flowSeen = false;
-      WidgetsBinding.instance.addPostFrameCallback(_lookAtFlow);
-    }
-    // The push began or ended: the stack changes in the next frame.
-    WidgetsBinding.instance.scheduleFrame();
+  void _onReSignIn(BuildContext context, SessionState state) {
+    WidgetsBinding.instance
+      ..addPostFrameCallback(_lookAtFlow)
+      // The push begins: the stack changes in the next frame.
+      ..scheduleFrame();
   }
 
   /// Decides from the root stack, after the frame, whether the flow is closed:
   /// `/sign-in` is not on it, after it was or its push ended.
   void _lookAtFlow(Duration _) {
+    if (!mounted) return;
     final phase = _session.state.phase;
-    if (_disposed || phase is! SessionReSigningIn) {
-      _watchingFlow = false;
-      return;
-    }
+    if (phase is! SessionReSigningIn) return;
     if (AuthFlowRoutes.isOpen(_router)) {
-      _flowSeen = true;
-    } else if (_flowSeen || phase.pushEnded) {
-      _watchingFlow = false;
-      _session.add(const SessionEvent.flowClosed());
-      return;
+      if (!phase.flowSeen) _session.add(const SessionEvent.flowSeen());
+    } else if (phase.flowSeen || phase.pushEnded) {
+      return _session.add(const SessionEvent.flowClosed());
     }
     WidgetsBinding.instance.addPostFrameCallback(_lookAtFlow);
   }
@@ -170,7 +165,8 @@ class _SessionScopeState extends State<SessionScope> {
       _navigation.add(const NavigationEvent.tabTaken());
       await sl<ClearPendingIntentUseCase>()(const NoParams());
     } finally {
-      unawaited(sl<LogOutUseCase>()((beforeSignOut: _removePushToken)));
+      await sl<LogOutUseCase>()((beforeSignOut: _removePushToken));
+      if (!_user.isClosed) _user.add(const UserEvent.signedOut());
     }
   }
 
@@ -199,33 +195,31 @@ class _SessionScopeState extends State<SessionScope> {
   /// The deletion flow closes and the session handles the request. The kept
   /// data goes at once: the reload that finds the guest may fail.
   void _onAccountDeletionRequested(DateTime dueOn) {
-    if (_disposed) return;
+    if (!mounted) return;
     _router.removeWhere((route) => route.name == DeleteAccountRoute.name);
     _forgetKeptData();
+    _user.add(const UserEvent.restrictionEnded());
     _session.add(SessionEvent.deletionRequested(dueOn: dueOn));
   }
 
   Future<void> _markLinksReady() async {
     try {
-      await _refreshUser(CurrentUserRefresh.settle);
+      if (!_user.state.isSettled) {
+        await _user.stream
+            .firstWhere((state) => state.isSettled, orElse: () => _user.state)
+            .timeout(settledUserTimeout, onTimeout: () => _user.state);
+      }
     } on Object catch (error, stackTrace) {
       sl<Talker>().error('User not settled for links', error, stackTrace);
     }
-    if (!_disposed) sl<IncomingLinks>().markReady();
+    if (mounted) _navigation.add(const NavigationEvent.linksReady());
   }
 
   @override
   void dispose() {
-    _disposed = true;
-    final endHandler = _endHandler;
-    if (endHandler != null) {
-      _apiClientFactory.unregisterSessionEndHandler(endHandler);
-    }
-    final accountStateHandler = _accountStateHandler;
-    if (accountStateHandler != null) {
-      _apiClientFactory.unregisterAccountStateHandler(accountStateHandler);
-    }
-    unawaited(_userSubscription?.cancel());
+    unawaited(_reports?.cancel());
+    _router.dispose();
+    unawaited(_user.close());
     unawaited(_session.close());
     unawaited(_navigation.close());
     super.dispose();
@@ -236,26 +230,45 @@ class _SessionScopeState extends State<SessionScope> {
     providers: [
       BlocProvider.value(value: _navigation),
       BlocProvider.value(value: _session),
-      BlocProvider(
-        create: (context) =>
-            context.di<UserBloc>()..add(const UserEvent.started()),
-      ),
+      BlocProvider.value(value: _user),
     ],
-    child: BlocListener<SessionBloc, SessionState>(
-      listenWhen: (previous, current) => previous.phase != current.phase,
-      listener: _onPhase,
+    child: MultiBlocListener(
+      listeners: [
+        BlocListener<UserBloc, CurrentUserState>(
+          listenWhen: _userLeft,
+          listener: (_, _) => _forgetKeptData(),
+        ),
+        BlocListener<UserBloc, CurrentUserState>(listener: _onUserChanged),
+        BlocListener<SessionBloc, SessionState>(
+          listenWhen: (previous, current) =>
+              previous.phase is! SessionReSigningIn &&
+              current.phase is SessionReSigningIn,
+          listener: _onReSignIn,
+        ),
+        // The push ended: the stack changes in the next frame.
+        BlocListener<SessionBloc, SessionState>(
+          listenWhen: (_, current) => current.phase is SessionReSigningIn,
+          listener: (_, _) => WidgetsBinding.instance.scheduleFrame(),
+        ),
+      ],
       child: NavigationListener(
         router: _router,
-        onAuthenticated: () => _session.add(const SessionEvent.signedIn()),
+        onAuthenticated: () {
+          _user.add(const UserEvent.restrictionEnded());
+          _session.add(const SessionEvent.signedIn());
+        },
         onLoggedOut: () => unawaited(_signOut()),
-        onRefreshUser: () => unawaited(_refreshUser(CurrentUserRefresh.load)),
+        onRefreshUser: _loadUser,
         onAccountDeletionRequested: _onAccountDeletionRequested,
         onNavigationError: (error, stackTrace) => sl<Talker>().error(
           'Navigation command failed',
           error,
           stackTrace,
         ),
-        child: widget.child,
+        child: Builder(
+          builder: (context) =>
+              widget.builder(context, _router, _routeEntryTransitions),
+        ),
       ),
     ),
   );

@@ -3,6 +3,7 @@
 // what the owner sees for each state of the profile.
 import 'package:client_profile/client_profile.dart';
 import 'package:client_profile/src/features/own_profile/presentation/widgets/account_header.dart';
+import 'package:client_profile/src/features/profile_editor/presentation/profile_editor_presentation.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart' show sl;
 import 'package:design_system/design_system.dart';
@@ -61,6 +62,7 @@ Future<ClientTestRouter> _pump(
     path: OwnProfileTestPaths.host,
     locale: locale,
     size: const Size(360, 1600),
+    wrap: (app) => ProfileEditorHost(child: app),
   );
 }
 

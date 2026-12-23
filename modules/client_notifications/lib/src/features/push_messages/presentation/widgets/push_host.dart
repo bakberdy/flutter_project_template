@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
-import 'package:client_notifications/src/common/domain/usecases/push_watch_params.dart';
 import 'package:client_notifications/src/features/push_messages/domain/usecases/watch_foreground_push_use_case.dart';
 import 'package:client_notifications/src/features/push_messages/domain/usecases/watch_push_opens_use_case.dart';
 import 'package:client_notifications/src/features/push_token/domain/push_token_domain.dart';
@@ -12,11 +11,10 @@ import 'package:flutter/widgets.dart';
 /// Push for the whole app, placed above the navigator by the client app:
 /// - registers this device's token at launch and at each sign-in, and again
 ///   when the provider rotates it;
-/// - keeps the badge and an open center current for pushes received while
-///   the app is open;
+/// - hands the unread count to [onUnreadRead] for each push received while
+///   the app is open and for each tapped one;
 /// - hands the screen of a tapped push to [onOpen] (through [pathForTarget]),
-///   which routes it through the route registry (sign-in first when the
-///   session expired).
+///   which opens it (sign-in first when the session expired).
 ///
 /// Without the use cases in the container (a test shell) it does nothing.
 class PushHost extends StatefulWidget {
@@ -24,6 +22,7 @@ class PushHost extends StatefulWidget {
     required this.signedIn,
     required this.pathForTarget,
     required this.onOpen,
+    required this.onUnreadRead,
     required this.child,
     super.key,
   });
@@ -34,6 +33,7 @@ class PushHost extends StatefulWidget {
   /// nowhere. The app knows its screens, the module does not.
   final String? Function(NotificationTarget target) pathForTarget;
   final void Function(String path) onOpen;
+  final void Function(int unread) onUnreadRead;
   final Widget child;
 
   @override
@@ -57,7 +57,7 @@ class _PushHostState extends State<PushHost> {
     _watchers.addAll([opens, foreground, rotation]);
     _subscriptions
       ..add(opens.connect(params).listen(_open))
-      ..add(foreground.connect(const NoParams()).listen(null))
+      ..add(foreground.connect(const NoParams()).listen(_readUnread))
       ..add(rotation.connect(params).listen(null));
     if (widget.signedIn) _sync();
   }
@@ -85,11 +85,16 @@ class _PushHostState extends State<PushHost> {
   }
 
   /// A push that cannot be read opens nothing.
-  void _open(Either<Failure, NotificationTarget> target) =>
-      target.fold((_) {}, (target) {
-        final path = widget.pathForTarget(target);
-        if (path != null) widget.onOpen(path);
-      });
+  void _open(Either<Failure, OpenedPush> push) => push.fold((_) {}, (push) {
+    final (:target, :unread) = push;
+    if (unread != null) widget.onUnreadRead(unread);
+    if (target == null) return;
+    final path = widget.pathForTarget(target);
+    if (path != null) widget.onOpen(path);
+  });
+
+  void _readUnread(Either<Failure, int> unread) =>
+      unread.fold((_) {}, widget.onUnreadRead);
 
   @override
   Widget build(BuildContext context) => widget.child;

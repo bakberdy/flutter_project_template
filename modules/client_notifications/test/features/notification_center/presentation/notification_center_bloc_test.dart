@@ -4,6 +4,7 @@ import 'package:client_notifications/src/common/domain/entities/notification_kin
 import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
+import 'package:client_notifications/src/features/notification_center/domain/entities/notification_reading.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/opened_notification.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/load_next_notifications_use_case.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/load_notifications_use_case.dart';
@@ -66,7 +67,9 @@ void main() {
     next = _MockNext();
     open = _MockOpen();
     markAll = _MockMarkAll();
-    when(() => load(any())).thenAnswer((_) async => Right(_page));
+    when(
+      () => load(any()),
+    ).thenAnswer((_) async => Right((list: _page, unread: 1)));
     bloc = NotificationCenterBloc('u-1', load, next, open, markAll);
   });
 
@@ -92,17 +95,25 @@ void main() {
     await started();
     expect(bloc.state.status, const StateStatus.error(_failure));
 
-    final pending = Completer<Either<Failure, NotificationList>>();
+    final pending = Completer<Either<Failure, NotificationReading>>();
     when(() => load(any())).thenAnswer((_) => pending.future);
     bloc.add(const NotificationCenterRetried(languageCode: 'en'));
     await settle();
     expect(bloc.state.status, const StateStatus.error(_failure));
     expect(bloc.state.retryButton, ButtonStatus.loading);
 
-    pending.complete(Right(_page));
+    pending.complete(Right((list: _page, unread: 1)));
     await settle();
     expect(bloc.state.status.isSuccess, isTrue);
     expect(bloc.state.retryButton, ButtonStatus.enabled);
+  });
+
+  test('every count that was read is counted, also an unchanged one', () async {
+    await started();
+    expect((bloc.state.unread, bloc.state.unreadReads), (1, 1));
+    bloc.add(const NotificationCenterRefreshed(languageCode: 'en'));
+    await settle();
+    expect((bloc.state.unread, bloc.state.unreadReads), (1, 2));
   });
 
   test('a silent refresh that fails keeps the list', () async {
@@ -119,7 +130,7 @@ void main() {
   });
 
   test('"Read all" loads, then is disabled with nothing unread', () async {
-    final pending = Completer<Either<Failure, NotificationList>>();
+    final pending = Completer<Either<Failure, NotificationReading>>();
     when(() => markAll(any())).thenAnswer((_) => pending.future);
     await started();
 
@@ -127,7 +138,7 @@ void main() {
     await settle();
     expect(bloc.state.markAllButton, ButtonStatus.loading);
 
-    pending.complete(Right(_read));
+    pending.complete(Right((list: _read, unread: 0)));
     await settle();
     expect(bloc.state.list, _read);
     expect(bloc.state.markAllButton, ButtonStatus.disabled);

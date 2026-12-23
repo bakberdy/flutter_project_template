@@ -11,5 +11,3 @@ export 'entities/session_phase.dart'
         SessionRevokedNotice,
         SessionStarting,
         SessionUserLoad;
-export 'usecases/watch_session_phase_use_case.dart'
-    show WatchSessionPhaseUseCase;

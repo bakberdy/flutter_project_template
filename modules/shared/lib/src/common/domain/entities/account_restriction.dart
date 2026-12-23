@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 import 'package:shared/src/common/domain/entities/user_status.dart';
 
@@ -12,6 +13,14 @@ class AccountRestriction extends Equatable {
          status == UserStatus.suspended || status == UserStatus.banned,
          'A restriction is a suspension or a ban',
        );
+
+  /// The restriction the API layer reported.
+  factory AccountRestriction.reported(AccountRestrictionReport report) =>
+      AccountRestriction(
+        status: report.banned ? UserStatus.banned : UserStatus.suspended,
+        reason: report.statusReason,
+        blockedUntil: report.blockedUntil,
+      );
 
   /// [UserStatus.suspended] or [UserStatus.banned].
   final UserStatus status;

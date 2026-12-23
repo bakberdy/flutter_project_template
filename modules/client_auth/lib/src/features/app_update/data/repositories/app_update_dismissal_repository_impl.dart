@@ -1,25 +1,20 @@
 import 'package:client_auth/src/common/domain/failures/app_update_storage_failure.dart';
+import 'package:client_auth/src/features/app_update/data/datasources/app_update_local_data_source.dart';
 import 'package:client_auth/src/features/app_update/domain/repositories/app_update_dismissal_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-/// Keeps the dismissed `latest_version` in the [LocalStorage] of the device
-///. The version is also held in memory, so a write that
-/// fails does not bring the banner back during the same run.
 @Singleton(as: AppUpdateDismissalRepository)
 class AppUpdateDismissalRepositoryImpl implements AppUpdateDismissalRepository {
-  AppUpdateDismissalRepositoryImpl(this._storage);
+  const AppUpdateDismissalRepositoryImpl(this._local);
 
-  static const key = 'dismissed_app_update_version';
-
-  final LocalStorage _storage;
-  String? _dismissed;
+  final AppUpdateLocalDataSource _local;
 
   @override
   FutureEither<String?> read() async {
     try {
-      return Right(_dismissed ?? await _storage.read(key: key));
+      return Right(await _local.readDismissedVersion());
     } on Object {
       return Left(AppUpdateStorageFailure(source: '$runtimeType.read'));
     }
@@ -27,9 +22,8 @@ class AppUpdateDismissalRepositoryImpl implements AppUpdateDismissalRepository {
 
   @override
   FutureEither<Unit> write(String latestVersion) async {
-    _dismissed = latestVersion;
     try {
-      await _storage.write(key: key, value: latestVersion);
+      await _local.writeDismissedVersion(latestVersion);
       return const Right(unit);
     } on Object {
       return Left(AppUpdateStorageFailure(source: '$runtimeType.write'));

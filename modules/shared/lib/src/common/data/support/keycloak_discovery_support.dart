@@ -2,10 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:shared/src/common/config/constants/keycloak_config.dart';
 import 'package:shared/src/common/data/models/keycloak_server_model/keycloak_server_model.dart';
 
-/// Reads the addresses of the realm from its discovery document and keeps them
-/// for the life of the app, so no server path is written in the app.
+/// Reads the addresses of the realm from its discovery document, so no server
+/// path is written in the app. Every operation reads them once and uses them
+/// until it ends.
 class KeycloakDiscoverySupport {
-  KeycloakDiscoverySupport(this._config, this._dio);
+  const KeycloakDiscoverySupport(this._config, this._dio);
 
   final KeycloakConfig _config;
 
@@ -13,13 +14,9 @@ class KeycloakDiscoverySupport {
   /// which needs these addresses.
   final Dio _dio;
 
-  KeycloakServerModel? _server;
-
   /// The addresses of the realm. Throws the [DioException] of a failed
   /// request and a [FormatException] for a document of another issuer.
-  Future<KeycloakServerModel> server() async => _server ??= await _load();
-
-  Future<KeycloakServerModel> _load() async {
+  Future<KeycloakServerModel> server() async {
     final response = await _dio.get<Map<String, dynamic>>(
       '${_config.issuer}/.well-known/openid-configuration',
     );

@@ -47,6 +47,11 @@ void main() {
     await settle();
   }
 
+  Future<void> closed() async {
+    bloc.add(const ProfileEditorEvent.closed());
+    await settle();
+  }
+
   test('started loads the profile into the draft, not dirty', () async {
     await opened();
 
@@ -90,6 +95,26 @@ void main() {
     expect(bloc.state.status, isA<SuccessStateStatus>());
   });
 
+  test('a second tap on Retry while it runs is dropped', () async {
+    when(() => load(any())).thenAnswer(
+      (_) async => const Left(NoConnectionFailure(source: 't')),
+    );
+    await opened();
+    clearInteractions(load);
+    final answer = Completer<Either<Failure, EditableProfile>>();
+    when(() => load(any())).thenAnswer((_) => answer.future);
+
+    bloc
+      ..add(const ProfileEditorEvent.retried())
+      ..add(const ProfileEditorEvent.retried());
+    await settle();
+    answer.complete(const Right(savedProfile));
+    await settle();
+
+    verify(() => load(any())).called(1);
+    expect(bloc.state.draft, savedProfile);
+  });
+
   test('an edit makes the draft dirty; undoing it makes it clean', () async {
     await opened();
 
@@ -119,7 +144,173 @@ void main() {
     expect(bloc.state.status, isA<SuccessStateStatus>());
     expect(bloc.state.leaveFreely, isTrue);
     expect(bloc.state.saveButton, ButtonStatus.disabled);
+    expect(bloc.state.saves, 1);
     verify(() => save(edited)).called(1);
+  });
+
+  group('opened again', () {
+    test(
+      'starts from the saved profile and keeps the count of saves',
+      () async {
+        await opened();
+        bloc.add(const ProfileEditorEvent.nameChanged('Aida'));
+        await settle();
+        when(() => save(any()))
+            .thenAnswer((_) async => const Right(savedProfile));
+        bloc.add(const ProfileEditorEvent.saved());
+        await settle();
+        bloc.add(const ProfileEditorEvent.nameChanged('Dana'));
+        await settle();
+
+        await opened();
+
+        expect(bloc.state.draft, savedProfile);
+        expect(bloc.state.leaveFreely, isTrue);
+        expect(bloc.state.saveButton, ButtonStatus.disabled);
+        expect(bloc.state.saves, 1);
+      },
+    );
+
+    test('a load of the earlier opening does not fill the new one', () async {
+      final first = Completer<Either<Failure, EditableProfile>>();
+      when(() => load(any())).thenAnswer((_) => first.future);
+      await opened();
+      when(() => load(any()))
+          .thenAnswer((_) async => const Right(savedProfile));
+      await opened();
+      expect(bloc.state.draft, savedProfile);
+
+      first.complete(Right(savedProfile.copyWith(displayName: 'Old')));
+      await settle();
+
+      expect(bloc.state.draft, savedProfile);
+    });
+
+    test('Retry loads while the Retry of the earlier opening hangs', () async {
+      const failed = Left<Failure, EditableProfile>(
+        NoConnectionFailure(source: 't'),
+      );
+      when(() => load(any())).thenAnswer((_) async => failed);
+      await opened();
+      final hanging = Completer<Either<Failure, EditableProfile>>();
+      when(() => load(any())).thenAnswer((_) => hanging.future);
+      bloc.add(const ProfileEditorEvent.retried());
+      await settle();
+      when(() => load(any())).thenAnswer((_) async => failed);
+      await opened();
+      expect(bloc.state.status, isA<ErrorStateStatus>());
+
+      when(() => load(any()))
+          .thenAnswer((_) async => const Right(savedProfile));
+      bloc.add(const ProfileEditorEvent.retried());
+      await settle();
+      expect(bloc.state.draft, savedProfile);
+
+      hanging.complete(Right(savedProfile.copyWith(displayName: 'Old')));
+      await settle();
+      expect(bloc.state.draft, savedProfile);
+    });
+
+    test('a save of the earlier opening is counted and leaves the fields '
+        'alone', () async {
+      await opened();
+      bloc.add(const ProfileEditorEvent.nameChanged('Aida'));
+      await settle();
+      final first = Completer<Either<Failure, EditableProfile>>();
+      when(() => save(any())).thenAnswer((_) => first.future);
+      bloc.add(const ProfileEditorEvent.saved());
+      await settle();
+
+      await opened();
+      bloc.add(const ProfileEditorEvent.nameChanged('Dana'));
+      await settle();
+      first.complete(Right(savedProfile.copyWith(displayName: 'Aida')));
+      await settle();
+
+      expect(bloc.state.saves, 1);
+      expect(bloc.state.draft?.displayName, 'Dana');
+      expect(bloc.state.saveButton, ButtonStatus.enabled);
+    });
+
+    test('a failed save of the earlier opening changes nothing', () async {
+      await opened();
+      bloc.add(const ProfileEditorEvent.nameChanged('Aida'));
+      await settle();
+      final first = Completer<Either<Failure, EditableProfile>>();
+      when(() => save(any())).thenAnswer((_) => first.future);
+      bloc.add(const ProfileEditorEvent.saved());
+      await settle();
+      await opened();
+      final before = bloc.state;
+
+      first.complete(const Left(NoConnectionFailure(source: 't')));
+      await settle();
+
+      expect(bloc.state, before);
+    });
+  });
+
+  group('closed', () {
+    test('empties the fields and keeps the count of saves', () async {
+      await opened();
+      bloc.add(const ProfileEditorEvent.nameChanged('Aida'));
+      await settle();
+      when(() => save(any()))
+          .thenAnswer((_) async => const Right(savedProfile));
+      bloc.add(const ProfileEditorEvent.saved());
+      await settle();
+      bloc.add(const ProfileEditorEvent.nameChanged('Dana'));
+      await settle();
+
+      await closed();
+
+      expect(
+        bloc.state,
+        ProfileEditorState(opening: bloc.state.opening, saves: 1),
+      );
+    });
+
+    test('a load that still runs fills nothing', () async {
+      final answer = Completer<Either<Failure, EditableProfile>>();
+      when(() => load(any())).thenAnswer((_) => answer.future);
+      await opened();
+
+      await closed();
+      answer.complete(const Right(savedProfile));
+      await settle();
+
+      expect(bloc.state.draft, isNull);
+    });
+
+    test('a save that still runs is counted and fills nothing', () async {
+      await opened();
+      bloc.add(const ProfileEditorEvent.nameChanged('Aida'));
+      await settle();
+      final answer = Completer<Either<Failure, EditableProfile>>();
+      when(() => save(any())).thenAnswer((_) => answer.future);
+      bloc.add(const ProfileEditorEvent.saved());
+      await settle();
+
+      await closed();
+      answer.complete(Right(savedProfile.copyWith(displayName: 'Aida')));
+      await settle();
+
+      expect(bloc.state.saves, 1);
+      expect(bloc.state.draft, isNull);
+    });
+
+    test('an earlier page gone last leaves the fields of the next', () async {
+      await opened();
+      await opened();
+      bloc.add(const ProfileEditorEvent.nameChanged('Dana'));
+      await settle();
+
+      await closed();
+      expect(bloc.state.draft?.displayName, 'Dana');
+
+      await closed();
+      expect(bloc.state.draft, isNull);
+    });
   });
 
   test(

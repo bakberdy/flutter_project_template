@@ -21,7 +21,11 @@ mixin _$CurrentUserState {
 /// nothing of the previous account stays mounted.
  int get accountChanges;/// The failure of the last load while no later load succeeded; it stays
 /// on screen while a retry runs.
- Failure? get lastFailure;
+ Failure? get lastFailure;/// The last restriction the API layer reported for this session: the
+/// account answer carries the status only.
+ AccountRestriction? get restriction;/// Counts the loads that started, so a caller can tell when its own has
+/// ended.
+ int get loads;
 /// Create a copy of CurrentUserState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,20 +37,20 @@ $CurrentUserStateCopyWith<CurrentUserState> get copyWith => _$CurrentUserStateCo
 @override
 bool operator ==(Object other) {
   final _this = this as CurrentUserState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CurrentUserState&&(identical(other.user, _this.user) || other.user == _this.user)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.lastSettledWasGuest, _this.lastSettledWasGuest) || other.lastSettledWasGuest == _this.lastSettledWasGuest)&&(identical(other.accountChanges, _this.accountChanges) || other.accountChanges == _this.accountChanges)&&(identical(other.lastFailure, _this.lastFailure) || other.lastFailure == _this.lastFailure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CurrentUserState&&(identical(other.user, _this.user) || other.user == _this.user)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.lastSettledWasGuest, _this.lastSettledWasGuest) || other.lastSettledWasGuest == _this.lastSettledWasGuest)&&(identical(other.accountChanges, _this.accountChanges) || other.accountChanges == _this.accountChanges)&&(identical(other.lastFailure, _this.lastFailure) || other.lastFailure == _this.lastFailure)&&(identical(other.restriction, _this.restriction) || other.restriction == _this.restriction)&&(identical(other.loads, _this.loads) || other.loads == _this.loads));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CurrentUserState;
-  return Object.hash(runtimeType,_this.user,_this.status,_this.lastSettledWasGuest,_this.accountChanges,_this.lastFailure);
+  return Object.hash(runtimeType,_this.user,_this.status,_this.lastSettledWasGuest,_this.accountChanges,_this.lastFailure,_this.restriction,_this.loads);
 }
 
 @override
 String toString() {
   final _this = this as CurrentUserState;
-  return 'CurrentUserState(user: ${_this.user}, status: ${_this.status}, lastSettledWasGuest: ${_this.lastSettledWasGuest}, accountChanges: ${_this.accountChanges}, lastFailure: ${_this.lastFailure})';
+  return 'CurrentUserState(user: ${_this.user}, status: ${_this.status}, lastSettledWasGuest: ${_this.lastSettledWasGuest}, accountChanges: ${_this.accountChanges}, lastFailure: ${_this.lastFailure}, restriction: ${_this.restriction}, loads: ${_this.loads})';
 }
 
 
@@ -57,7 +61,7 @@ abstract mixin class $CurrentUserStateCopyWith<$Res>  {
   factory $CurrentUserStateCopyWith(CurrentUserState value, $Res Function(CurrentUserState) _then) = _$CurrentUserStateCopyWithImpl;
 @useResult
 $Res call({
- User? user, StateStatus status, bool lastSettledWasGuest, int accountChanges, Failure? lastFailure
+ User? user, StateStatus status, bool lastSettledWasGuest, int accountChanges, Failure? lastFailure, AccountRestriction? restriction, int loads
 });
 
 
@@ -74,14 +78,16 @@ class _$CurrentUserStateCopyWithImpl<$Res>
 
 /// Create a copy of CurrentUserState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? user = freezed,Object? status = null,Object? lastSettledWasGuest = null,Object? accountChanges = null,Object? lastFailure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? user = freezed,Object? status = null,Object? lastSettledWasGuest = null,Object? accountChanges = null,Object? lastFailure = freezed,Object? restriction = freezed,Object? loads = null,}) {
   return _then(CurrentUserState(
 user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as User?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as StateStatus,lastSettledWasGuest: null == lastSettledWasGuest ? _self.lastSettledWasGuest : lastSettledWasGuest // ignore: cast_nullable_to_non_nullable
 as bool,accountChanges: null == accountChanges ? _self.accountChanges : accountChanges // ignore: cast_nullable_to_non_nullable
 as int,lastFailure: freezed == lastFailure ? _self.lastFailure : lastFailure // ignore: cast_nullable_to_non_nullable
-as Failure?,
+as Failure?,restriction: freezed == restriction ? _self.restriction : restriction // ignore: cast_nullable_to_non_nullable
+as AccountRestriction?,loads: null == loads ? _self.loads : loads // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 /// Create a copy of CurrentUserState
@@ -102,7 +108,7 @@ $StateStatusCopyWith<$Res> get status {
 
 
 class _CurrentUserState extends CurrentUserState {
-  const _CurrentUserState({this.user, this.status = const StateStatus.initial(), this.lastSettledWasGuest = false, this.accountChanges = 0, this.lastFailure}): super._();
+  const _CurrentUserState({this.user, this.status = const StateStatus.initial(), this.lastSettledWasGuest = false, this.accountChanges = 0, this.lastFailure, this.restriction, this.loads = 0}): super._();
   
 
 @override final  User? user;
@@ -116,6 +122,12 @@ class _CurrentUserState extends CurrentUserState {
 /// The failure of the last load while no later load succeeded; it stays
 /// on screen while a retry runs.
 @override final  Failure? lastFailure;
+/// The last restriction the API layer reported for this session: the
+/// account answer carries the status only.
+@override final  AccountRestriction? restriction;
+/// Counts the loads that started, so a caller can tell when its own has
+/// ended.
+@override@JsonKey() final  int loads;
 
 /// Create a copy of CurrentUserState
 /// with the given fields replaced by the non-null parameter values.
@@ -127,18 +139,18 @@ _$CurrentUserStateCopyWith<_CurrentUserState> get copyWith => __$CurrentUserStat
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CurrentUserState&&(identical(other.user, user) || other.user == user)&&(identical(other.status, status) || other.status == status)&&(identical(other.lastSettledWasGuest, lastSettledWasGuest) || other.lastSettledWasGuest == lastSettledWasGuest)&&(identical(other.accountChanges, accountChanges) || other.accountChanges == accountChanges)&&(identical(other.lastFailure, lastFailure) || other.lastFailure == lastFailure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CurrentUserState&&(identical(other.user, user) || other.user == user)&&(identical(other.status, status) || other.status == status)&&(identical(other.lastSettledWasGuest, lastSettledWasGuest) || other.lastSettledWasGuest == lastSettledWasGuest)&&(identical(other.accountChanges, accountChanges) || other.accountChanges == accountChanges)&&(identical(other.lastFailure, lastFailure) || other.lastFailure == lastFailure)&&(identical(other.restriction, restriction) || other.restriction == restriction)&&(identical(other.loads, loads) || other.loads == loads));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,user,status,lastSettledWasGuest,accountChanges,lastFailure);
+    return Object.hash(runtimeType,user,status,lastSettledWasGuest,accountChanges,lastFailure,restriction,loads);
 }
 
 @override
 String toString() {
-    return 'CurrentUserState(user: $user, status: $status, lastSettledWasGuest: $lastSettledWasGuest, accountChanges: $accountChanges, lastFailure: $lastFailure)';
+    return 'CurrentUserState(user: $user, status: $status, lastSettledWasGuest: $lastSettledWasGuest, accountChanges: $accountChanges, lastFailure: $lastFailure, restriction: $restriction, loads: $loads)';
 }
 
 
@@ -149,7 +161,7 @@ abstract mixin class _$CurrentUserStateCopyWith<$Res> implements $CurrentUserSta
   factory _$CurrentUserStateCopyWith(_CurrentUserState value, $Res Function(_CurrentUserState) _then) = __$CurrentUserStateCopyWithImpl;
 @override @useResult
 $Res call({
- User? user, StateStatus status, bool lastSettledWasGuest, int accountChanges, Failure? lastFailure
+ User? user, StateStatus status, bool lastSettledWasGuest, int accountChanges, Failure? lastFailure, AccountRestriction? restriction, int loads
 });
 
 
@@ -166,14 +178,16 @@ class __$CurrentUserStateCopyWithImpl<$Res>
 
 /// Create a copy of CurrentUserState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? user = freezed,Object? status = null,Object? lastSettledWasGuest = null,Object? accountChanges = null,Object? lastFailure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? user = freezed,Object? status = null,Object? lastSettledWasGuest = null,Object? accountChanges = null,Object? lastFailure = freezed,Object? restriction = freezed,Object? loads = null,}) {
   return _then(_CurrentUserState(
 user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as User?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as StateStatus,lastSettledWasGuest: null == lastSettledWasGuest ? _self.lastSettledWasGuest : lastSettledWasGuest // ignore: cast_nullable_to_non_nullable
 as bool,accountChanges: null == accountChanges ? _self.accountChanges : accountChanges // ignore: cast_nullable_to_non_nullable
 as int,lastFailure: freezed == lastFailure ? _self.lastFailure : lastFailure // ignore: cast_nullable_to_non_nullable
-as Failure?,
+as Failure?,restriction: freezed == restriction ? _self.restriction : restriction // ignore: cast_nullable_to_non_nullable
+as AccountRestriction?,loads: null == loads ? _self.loads : loads // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

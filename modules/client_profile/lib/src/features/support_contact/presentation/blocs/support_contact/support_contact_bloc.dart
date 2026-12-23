@@ -1,5 +1,5 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
-import 'package:client_profile/src/common/domain/support_contact.dart';
+import 'package:client_profile/src/features/support_contact/domain/entities/support_contact.dart';
 import 'package:client_profile/src/features/support_contact/domain/usecases/get_support_contact_use_case.dart';
 import 'package:client_profile/src/features/support_contact/domain/usecases/open_support_contact_use_case.dart';
 import 'package:core/core.dart';

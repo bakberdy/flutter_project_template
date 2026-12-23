@@ -100,6 +100,8 @@ class AppAuthBrowserAuthorizationDataSource
       code: code,
       codeVerifier: codeVerifier,
       nonce: nonce,
+      authorizationEndpoint: server.authorizationEndpoint,
+      tokenEndpoint: server.tokenEndpoint,
     );
   }
 
@@ -109,7 +111,10 @@ class AppAuthBrowserAuthorizationDataSource
       TokenRequest(
         _config.clientId,
         _config.redirectUrl,
-        serviceConfiguration: await _server(),
+        serviceConfiguration: AuthorizationServiceConfiguration(
+          authorizationEndpoint: answer.authorizationEndpoint,
+          tokenEndpoint: answer.tokenEndpoint,
+        ),
         authorizationCode: answer.code,
         codeVerifier: answer.codeVerifier,
         nonce: answer.nonce,

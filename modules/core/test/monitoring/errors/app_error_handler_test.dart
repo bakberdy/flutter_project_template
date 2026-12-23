@@ -23,15 +23,15 @@ void main() {
         data: any(named: 'data'),
       ),
     ).thenAnswer((_) async {});
-    Crashlytics.initialize([provider]);
+    sl.registerSingleton(Crashlytics([provider]));
     previousFlutterHandler = FlutterError.onError;
     previousPlatformHandler = PlatformDispatcher.instance.onError;
   });
 
-  tearDown(() {
+  tearDown(() async {
     FlutterError.onError = previousFlutterHandler;
     PlatformDispatcher.instance.onError = previousPlatformHandler;
-    Crashlytics.initialize([]);
+    await sl.reset();
   });
 
   test(

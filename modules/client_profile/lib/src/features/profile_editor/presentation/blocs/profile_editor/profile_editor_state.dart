@@ -25,5 +25,16 @@ sealed class ProfileEditorState with _$ProfileEditorState {
 
     /// "Done": enabled while the draft differs from the saved profile.
     @Default(ButtonStatus.disabled) ButtonStatus saveButton,
+
+    /// Which opening of the editor this is: a load or save of an earlier one
+    /// leaves the fields of this one alone.
+    @Default(0) int opening,
+
+    /// How many pages of the editor are there: two for a moment when it opens
+    /// again while the earlier page still closes.
+    @Default(0) int pages,
+
+    /// How many saves went through while the Profile tab is there.
+    @Default(0) int saves,
   }) = _ProfileEditorState;
 }

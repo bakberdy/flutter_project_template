@@ -1,5 +1,4 @@
 import 'package:client_profile/src/features/session/domain/entities/session_phase.dart';
-import 'package:client_profile/src/features/session/domain/repositories/session_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
@@ -12,21 +11,18 @@ import 'package:injectable/injectable.dart';
 ///   pending intent resumes.
 /// - A second sign-in while one of them runs is ignored.
 @lazySingleton
-class StartSessionUseCase extends UseCase<void, NoParams> {
-  StartSessionUseCase(this._repository);
+class StartSessionUseCase extends UseCase<SessionPhase, SessionPhase> {
+  const StartSessionUseCase();
 
-  final SessionRepository _repository;
-
+  /// Returns the phase after [phase].
   @override
-  FutureEither<void> call(NoParams params) async {
-    switch (_repository.phase) {
-      case SessionReSigningIn(:final staleUserId):
-        _repository.hold(SessionClosing(staleUserId: staleUserId));
-      case SessionClosing() || SessionStarting():
-        break;
-      case _:
-        _repository.hold(const SessionStarting());
-    }
-    return const Right(null);
-  }
+  FutureEither<SessionPhase> call(SessionPhase phase) async => Right(
+    switch (phase) {
+      SessionReSigningIn(:final staleUserId) => SessionClosing(
+        staleUserId: staleUserId,
+      ),
+      SessionClosing() || SessionStarting() => phase,
+      _ => const SessionStarting(),
+    },
+  );
 }
