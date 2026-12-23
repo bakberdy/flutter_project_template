@@ -6,6 +6,7 @@ export 'src/common/config/di/shared_data_sources.dart';
 export 'src/common/config/di/shared_di.dart';
 export 'src/common/config/di/shared_di.module.dart';
 export 'src/common/data/models/keycloak_server_model/keycloak_server_model.dart';
+export 'src/common/data/models/token_claims_model/token_claims_model.dart';
 export 'src/common/data/support/keycloak_discovery_support.dart';
 export 'src/common/domain/entities/account_restriction.dart';
 export 'src/common/domain/entities/pending_intent.dart';

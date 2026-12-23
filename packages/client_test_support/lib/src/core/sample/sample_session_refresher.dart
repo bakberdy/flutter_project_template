@@ -15,4 +15,8 @@ final class SampleSessionRefresher implements SessionRefresher {
     accessToken: 'sample-access-token',
     refreshToken: 'sample-refresh-token',
   );
+
+  /// The sample tokens name no account, so each stands for one of its own.
+  @override
+  String? accountOf(String accessToken) => accessToken;
 }

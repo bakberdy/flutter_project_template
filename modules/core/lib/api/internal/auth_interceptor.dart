@@ -79,13 +79,12 @@ class AuthInterceptor extends QueuedInterceptor {
       return handler.reject(_toUnauthorizedError(err));
     }
 
+    final String? token;
     try {
       // Another request may already have rotated the tokens while this one
       // was in flight: then only the retry is left (one refresh serves all
       // concurrent requests).
-      if (!await _tokenRefresher.wasRefreshedSince(err.requestOptions)) {
-        await _tokenRefresher.refresh();
-      }
+      token = await _tokenRefresher.accessTokenFor(err.requestOptions);
     } on DioException catch (error) {
       if (!_endsSession(error)) {
         // A connection problem or a server failure is not the end of the
@@ -105,13 +104,13 @@ class AuthInterceptor extends QueuedInterceptor {
       // the "Sign in" dialog and the deletion state is shown instead.
       final answer = error.response?.toApiResponse();
       final deletion = answer == null ? null : _errors.accountStateOf(answer);
-      await _endSession(
+      final ended = await _endSession(
         err.requestOptions,
         _errors.sessionEndReasonOf(answer),
         silent: silent || deletion is AccountDeletionPendingReport,
       );
       // After the tokens are gone: the reload it starts must find a guest.
-      if (deletion is AccountDeletionPendingReport) {
+      if (ended && deletion is AccountDeletionPendingReport) {
         onAccountState?.call(deletion);
       }
       return handler.reject(_toUnauthorizedError(err));
@@ -127,8 +126,11 @@ class AuthInterceptor extends QueuedInterceptor {
       return handler.reject(err);
     }
 
+    // The session is another account's now: the request keeps its answer.
+    if (token == null) return handler.reject(err);
+
     try {
-      final response = await _retry(err.requestOptions);
+      final response = await _retry(err.requestOptions, token);
       return handler.resolve(response);
     } on DioException catch (retryError) {
       if (retryError.response?.statusCode == 401) {
@@ -142,13 +144,6 @@ class AuthInterceptor extends QueuedInterceptor {
       }
       // Any other failure is that request's own error.
       return handler.reject(retryError);
-    } on Object catch (_) {
-      await _endSession(
-        err.requestOptions,
-        SessionEndReason.expired,
-        silent: silent,
-      );
-      return handler.reject(_toUnauthorizedError(err));
     }
   }
 
@@ -160,10 +155,8 @@ class AuthInterceptor extends QueuedInterceptor {
     return status == 401 || status == 403;
   }
 
-  Future<Response<dynamic>> _retry(RequestOptions original) async {
-    final token = await _tokenStorage.getAccessToken();
-    if (token == null) throw Exception('No access token after refresh');
-
+  /// Sends [original] again with [token].
+  Future<Response<dynamic>> _retry(RequestOptions original, String token) {
     // A client of its own, without the auth interceptor: a request made
     // from inside this queued interceptor would wait for itself, and the
     // retry happens once. The headers of the original request travel with
@@ -202,13 +195,15 @@ class AuthInterceptor extends QueuedInterceptor {
 
   /// Ends the session [request] was sent in, and reports it once: a request
   /// that comes back after the session was ended finds no token any more.
-  Future<void> _endSession(
+  /// Returns whether this call ended it.
+  Future<bool> _endSession(
     RequestOptions request,
     SessionEndReason reason, {
     required bool silent,
   }) async {
     final ended = await _tokenRefresher.clear(request);
     if (ended && !silent) onUnauthorized?.call(reason);
+    return ended;
   }
 
   DioException _toUnauthorizedError(DioException source) {

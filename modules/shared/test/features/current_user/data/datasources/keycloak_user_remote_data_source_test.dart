@@ -13,7 +13,6 @@ import '../../../../support/stub_realm.dart';
 void main() {
   late List<RealmRequest> requests;
   late RealmAnswer logout;
-  late RealmAnswer? Function() document;
   late _MockTokenStorage storage;
   late Talker talker;
   late ApiClient protectedClient;
@@ -22,10 +21,8 @@ void main() {
   setUp(() async {
     requests = [];
     logout = (status: 204, body: null);
-    document = () => null;
     final origin = await startStubRealm(
       requests: requests,
-      discovery: () => document(),
       answer: (request) => request.path == '/realms/app/logout'
           ? logout
           : (
@@ -66,7 +63,6 @@ void main() {
       factory.createPublic(config: apiConfig),
       config,
       discovery,
-      storage,
     );
   });
 
@@ -102,7 +98,7 @@ void main() {
   });
 
   test('ends the session at Keycloak with the refresh token', () async {
-    await source.logOut();
+    await source.logOut(refreshToken: 'refresh-1');
 
     final request = requests.last;
     expect(request.method, 'POST');
@@ -115,34 +111,13 @@ void main() {
     expect(request.authorization, isNull);
   });
 
-  test(
-    'ends the session with the token of a renewal that finished meanwhile',
-    () async {
-      var token = 'refresh-1';
-      when(storage.getRefreshToken).thenAnswer((_) async => token);
-      document = () {
-        token = 'refresh-2';
-        return null;
-      };
-
-      await source.logOut();
-
-      expect(requests.last.form['refresh_token'], 'refresh-2');
-    },
-  );
-
-  test('asks nothing without a refresh token', () async {
-    when(storage.containsRefreshToken).thenAnswer((_) async => false);
-
-    await source.logOut();
-
-    expect(requests, isEmpty);
-  });
-
   test('a refused log-out is reported', () async {
     logout = (status: 500, body: null);
 
-    await expectLater(source.logOut(), throwsA(isA<ApiException>()));
+    await expectLater(
+      source.logOut(refreshToken: 'refresh-1'),
+      throwsA(isA<ApiException>()),
+    );
   });
 }
 

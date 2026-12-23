@@ -14,7 +14,7 @@ through three interfaces.
 | Interface | Your job | Without your own |
 | --- | --- | --- |
 | `ApiErrorInterpreter` | Read an error answer: the typed `Failure` for a screen, why a session ended, whether the account is restricted or waits for its deletion, whether the service is unavailable. Return `null` for the request that reads the current user, so a refused answer cannot report itself again. | The app does not start. `StatusApiErrorInterpreter` (status code only) is a ready one to register while you write yours. |
-| `SessionRefresher` | Renew the tokens: post the refresh token with the `Dio` you are given and return the new pair (and the account state the answer carries). | The Keycloak one is registered. |
+| `SessionRefresher` | Renew the tokens: post the refresh token with the `Dio` you are given and return the new pair (and the account state the answer carries). Name the account of an access token: `core` sends a request again only with a token of the same account. | The Keycloak one is registered. |
 | `ApiRequestHeadersProvider` | Add request headers (language, client version, anything your server wants). Add it to the list of header providers in `apps/client_app/lib/di/app_api_module.dart`. | `AcceptLanguageHeadersProvider` only |
 
 Sign-in goes through Keycloak, and the template answers token renewal and the

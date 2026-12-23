@@ -29,7 +29,7 @@ class SampleUserRemoteDataSource implements UserRemoteDataSource {
   }
 
   @override
-  Future<void> logOut() async {
+  Future<void> logOut({required String refreshToken}) async {
     await _behavior.enter(logOutOp);
     _account.signOut();
   }

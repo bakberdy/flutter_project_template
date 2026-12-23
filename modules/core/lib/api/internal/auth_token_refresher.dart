@@ -26,18 +26,40 @@ class AuthTokenRefresher {
   /// Told about the account state a successful refresh reported.
   final void Function(AccountStateReport report)? onAccountState;
 
-  Future<void> refresh() async {
-    final state = await _lock.synchronized(_rotate);
+  /// The access token to send the refused [request] again with: the stored one
+  /// when another operation replaced it since, otherwise that of a renewal.
+  /// Null when it belongs to another account than the request, or when that
+  /// cannot be told. That includes a request that went out without a token
+  /// while one is stored now.
+  ///
+  /// The caller sends this token and does not read the storage again: the
+  /// check holds for this token only.
+  Future<String?> accessTokenFor(RequestOptions request) async {
+    final (token, state) = await _lock.synchronized(() async {
+      final stored = await _tokenStorage.getAccessToken();
+      if (stored != null && !_wasSentWith(request, stored)) {
+        return (_isOfSameAccount(request, stored) ? stored : null, null);
+      }
+      final session = await _rotate();
+      // Without a stored access token nothing says yet whose session it is.
+      final isOwn =
+          stored != null ||
+          _sentToken(request) == null ||
+          _isOfSameAccount(request, session.accessToken);
+      return (isOwn ? session.accessToken : null, session.accountState);
+    });
     if (state != null) onAccountState?.call(state);
+    return token;
   }
 
   /// Ends the session the refused [request] was sent in: clears the tokens.
   /// Returns false, and clears nothing, when that session is not the stored
   /// one any more: it was ended before, or a new pair was saved since.
   Future<bool> clear(RequestOptions request) => _lock.synchronized(() async {
-    if (await wasRefreshedSince(request)) return false;
-    if (request.headers.containsKey(ApiConstants.authorizationHeader) &&
-        await _tokenStorage.getAccessToken() == null &&
+    final stored = await _tokenStorage.getAccessToken();
+    if (stored != null && !_wasSentWith(request, stored)) return false;
+    if (_sentToken(request) != null &&
+        stored == null &&
         !await _tokenStorage.containsRefreshToken()) {
       return false;
     }
@@ -45,17 +67,27 @@ class AuthTokenRefresher {
     return true;
   });
 
-  /// Whether the access token stored now differs from the one [request]
-  /// was sent with.
-  Future<bool> wasRefreshedSince(RequestOptions request) async {
+  static bool _wasSentWith(RequestOptions request, String accessToken) =>
+      _sentToken(request) == accessToken;
+
+  /// The access token [request] was sent with, null for a guest's request.
+  static String? _sentToken(RequestOptions request) {
+    const prefix = '${ApiConstants.bearerPrefix} ';
     final sent = request.headers[ApiConstants.authorizationHeader];
-    final current = await _tokenStorage.getAccessToken();
-    return current != null && sent != '${ApiConstants.bearerPrefix} $current';
+    return sent is String && sent.startsWith(prefix)
+        ? sent.substring(prefix.length)
+        : null;
   }
 
-  /// Exchanges the stored refresh token and saves the new pair. Returns the
-  /// account state the answer reported.
-  Future<AccountStateReport?> _rotate() async {
+  bool _isOfSameAccount(RequestOptions request, String accessToken) {
+    final sent = _sentToken(request);
+    if (sent == null) return false;
+    final account = _refresher.accountOf(sent);
+    return account != null && account == _refresher.accountOf(accessToken);
+  }
+
+  /// Exchanges the stored refresh token and saves the new pair.
+  Future<RefreshedSession> _rotate() async {
     final refreshToken = await _tokenStorage.getRefreshToken();
     if (refreshToken == null) {
       throw StateError('No refresh token');
@@ -76,6 +108,6 @@ class AuthTokenRefresher {
       await _tokenStorage.clearTokens();
       rethrow;
     }
-    return session.accountState;
+    return session;
   }
 }

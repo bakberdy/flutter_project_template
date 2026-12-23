@@ -9,6 +9,10 @@ import 'package:shared/src/features/current_user/data/datasources/user_remote_da
 import 'package:shared/src/features/current_user/data/models/account_model/account_model.dart';
 import 'package:shared/src/features/current_user/domain/repositories/user_repository.dart';
 
+/// How long the service may take to end the session before the device is
+/// cleared without its answer.
+const logOutRequestTimeout = Duration(seconds: 30);
+
 /// Loads the user from the service and saves it on the device.
 @LazySingleton(as: UserRepository)
 class UserRepositoryImpl implements UserRepository {
@@ -23,7 +27,8 @@ class UserRepositoryImpl implements UserRepository {
   final UserLocalDataSource _local;
   final TokenStorage _tokenStorage;
 
-  /// A token renewal that still runs must not save its pair after a log-out.
+  /// A token renewal that still runs must not save its pair after a log-out,
+  /// and the log-out needs the refresh token that renewal saves.
   final Lock _sessionLock;
 
   @override
@@ -59,16 +64,48 @@ class UserRepositoryImpl implements UserRepository {
 
   @override
   FutureEither<void> logOut() async {
+    Object? error;
+    String? ended;
+    // The lock waits for a running renewal, which replaces the refresh token.
+    // It is free while the service answers: requests may need it.
     try {
-      await _remote.logOut();
-      return const Right(null);
+      ended = await _sessionLock.synchronized(_tokenStorage.getRefreshToken);
+      if (ended != null) await _endSession(ended);
     } on Object catch (e) {
+      error = e;
+    }
+    String? last;
+    // An error of the clearing is not caught: with the tokens still on the
+    // device the person is not signed out.
+    await _sessionLock.synchronized(() async {
+      try {
+        last = await _tokenStorage.getRefreshToken();
+      } on Object catch (e) {
+        error = e;
+      }
+      await _tokenStorage.clearTokens();
+      await forgetSavedUser();
+    });
+    // A renewal that ran meanwhile saved another one. Not waited for: the
+    // device is signed out now.
+    if (last case final token? when token != ended) {
+      unawaited(_endReplacedSession(token));
+    }
+    if (error case final e?) {
       return Left(await _failureOf(e, source: '$runtimeType.logOut'));
-    } finally {
-      await _sessionLock.synchronized(() async {
-        await _tokenStorage.clearTokens();
-        await forgetSavedUser();
-      });
+    }
+    return const Right(null);
+  }
+
+  Future<void> _endSession(String refreshToken) =>
+      _remote.logOut(refreshToken: refreshToken).timeout(logOutRequestTimeout);
+
+  /// A failure only means the service lists the session until it expires.
+  Future<void> _endReplacedSession(String refreshToken) async {
+    try {
+      await _endSession(refreshToken);
+    } on Object {
+      return;
     }
   }
 

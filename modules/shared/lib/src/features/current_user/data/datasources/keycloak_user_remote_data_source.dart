@@ -16,14 +16,12 @@ class KeycloakUserRemoteDataSource implements UserRemoteDataSource {
     @Named('publicApiClient') this._publicClient,
     this._config,
     this._discovery,
-    this._tokenStorage,
   );
 
   final ApiClient _protectedClient;
   final ApiClient _publicClient;
   final KeycloakConfig _config;
   final KeycloakDiscoverySupport _discovery;
-  final TokenStorage _tokenStorage;
 
   @override
   Future<AccountModel> getCurrentUser({ApiCancelToken? cancelToken}) async {
@@ -45,12 +43,8 @@ class KeycloakUserRemoteDataSource implements UserRemoteDataSource {
   /// Ends the session in the realm with the refresh token, so no ID token has
   /// to be kept, and the next sign-in asks for the password again.
   @override
-  Future<void> logOut() async {
-    if (!await _tokenStorage.containsRefreshToken()) return;
+  Future<void> logOut({required String refreshToken}) async {
     final server = await _discovery.server();
-    // Read last: a renewal may have replaced it while the addresses came.
-    final refreshToken = await _tokenStorage.getRefreshToken();
-    if (refreshToken == null) return;
     await _publicClient.post<void>(
       server.endSessionEndpoint,
       data: {'client_id': _config.clientId, 'refresh_token': refreshToken},

@@ -2,7 +2,6 @@ import 'package:client_auth/src/common/data/datasources/browser_authorization_da
 import 'package:client_auth/src/common/data/models/account_session_model/account_session_model.dart';
 import 'package:client_auth/src/common/data/models/password_page_answer_model/password_page_answer_model.dart';
 import 'package:client_auth/src/common/data/models/session_tokens_model/session_tokens_model.dart';
-import 'package:client_auth/src/common/data/models/token_claims_model/token_claims_model.dart';
 import 'package:core/core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';

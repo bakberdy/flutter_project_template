@@ -31,7 +31,7 @@ api/
     api_response.dart           ← ApiResponse<T>
     session_end_reason.dart     ← why a session ended
   session/
-    session_refresher.dart      ← SessionRefresher (renews the tokens)
+    session_refresher.dart      ← SessionRefresher (renews the tokens, names their account)
   storage/
     token_storage.dart          ← TokenStorage (abstract interface)
     token_storage_impl.dart     ← TokenStorageImpl (FlutterSecureStorage)
@@ -90,6 +90,17 @@ Multiple independent clients are supported:
 final mainApi = apiClientFactory.createProtected(config: mainConfig);
 final cdnApi = apiClientFactory.createPublic(config: cdnConfig);
 ```
+
+---
+
+## A refused access token
+
+A protected client answers a 401 by renewing the tokens and sends the request
+once more. When another operation replaced the tokens meanwhile, it sends the
+request with the stored access token instead, and only when
+`SessionRefresher.accountOf` names the same account for both. Otherwise the
+request fails with its own 401, the stored tokens stay and no ended session is
+reported.
 
 ---
 

@@ -4,6 +4,7 @@ import 'package:injectable/injectable.dart';
 import 'package:shared/src/common/config/constants/keycloak_config.dart';
 import 'package:shared/src/common/data/models/keycloak_server_model/keycloak_server_model.dart';
 import 'package:shared/src/common/data/models/keycloak_token_model/keycloak_token_model.dart';
+import 'package:shared/src/common/data/models/token_claims_model/token_claims_model.dart';
 import 'package:shared/src/common/data/support/keycloak_discovery_support.dart';
 
 /// Renews the tokens at the token endpoint of the realm (RFC 6749, section 6).
@@ -57,6 +58,10 @@ class KeycloakSessionRefresher implements SessionRefresher {
       );
     }
   }
+
+  @override
+  String? accountOf(String accessToken) =>
+      TokenClaimsModel.tryParse(accessToken)?.sub;
 
   /// Only the token endpoint may end a session: a refused discovery request
   /// must not look like a refused refresh.
