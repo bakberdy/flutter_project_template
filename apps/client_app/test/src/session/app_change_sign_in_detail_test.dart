@@ -1,5 +1,5 @@
-// The password and the e-mail address are changed on the provider's page in
-// the browser: from the row of the Profile tab to what the app shows after it.
+// The password is changed on the provider's page in the browser: from the row
+// of the Profile tab to what the app shows after it.
 import 'dart:async';
 
 import 'package:client_app/app/app.dart';
@@ -21,11 +21,8 @@ import '../../support/register_app_objects.dart';
 FakeBrowserAuthorizationDataSource get _browser =>
     sl<FakeBrowserAuthorizationDataSource>();
 
-/// Opens the page of [row] from the Profile tab.
-Future<ClientAppHandle> _openFromProfile(
-  WidgetTester tester,
-  String row,
-) async {
+/// Opens the page from the Profile tab.
+Future<ClientAppHandle> _openFromProfile(WidgetTester tester) async {
   final l10n = await ClientAppLocalizations.delegate.load(const Locale('en'));
   final app = await pumpClientApp(
     tester,
@@ -34,7 +31,7 @@ Future<ClientAppHandle> _openFromProfile(
     viewer: const ClientViewer.signedIn(),
   );
   await tapMainTab(tester, l10n.mainNavigationProfile);
-  await tapVisible(tester, find.text(row));
+  await tapVisible(tester, find.text('Change password'));
   await settleApp(tester);
   return app;
 }
@@ -70,7 +67,7 @@ Future<(String?, String?)> _tokens(WidgetTester tester) async {
 void main() {
   testWidgets('a changed password leads back to the profile, with the session '
       'of the browser', (tester) async {
-    final app = await _openFromProfile(tester, 'Change password');
+    final app = await _openFromProfile(tester);
     expect(app.routeChain.last, ChangePasswordRoute.name);
 
     await _continueInBrowser(tester);
@@ -87,7 +84,7 @@ void main() {
     final l10n = await ClientAuthLocalizations.delegate.load(
       const Locale('en'),
     );
-    final app = await _openFromProfile(tester, 'Change password');
+    final app = await _openFromProfile(tester);
     _browser.session = const AccountSessionModel(
       accessToken: 'other-access',
       refreshToken: 'other-refresh',
@@ -103,33 +100,13 @@ void main() {
     expect(_browser.endedSessions, ['other-refresh']);
   });
 
-  testWidgets('a new address shows when the person comes back from its '
-      'link', (tester) async {
-    final app = await _openFromProfile(tester, 'Change e-mail address');
-    expect(find.text(SampleAccountState.emailAddress), findsOneWidget);
-    // The page in the browser has no way back, so the person closes it.
-    _browser.cancelNext();
-    await _continueInBrowser(tester);
-    expect(app.routeChain.last, ChangeEmailRoute.name);
-    expect(find.text(SampleAccountState.emailAddress), findsOneWidget);
-
-    // They open the link in another app and come back.
-    _leaveTheApp(tester);
-    sl<SampleAccountState>().email = 'new@example.com';
-    _comeBack(tester);
-    await settleApp(tester);
-
-    expect(find.text('new@example.com'), findsOneWidget);
-    expect(await _tokens(tester), ('fake-access-token', 'fake-refresh-token'));
-  });
-
-  testWidgets('a session that ended with the change goes on where it was after '
-      'the next sign-in', (tester) async {
-    final app = await _openFromProfile(tester, 'Change e-mail address');
+  testWidgets('a session that ended on the page goes on there after the next '
+      'sign-in', (tester) async {
+    final app = await _openFromProfile(tester);
     final profile = await ClientProfileLocalizations.delegate.load(
       const Locale('en'),
     );
-    // "Sign out from other devices" was ticked on the page.
+    // The password was changed on another device, which signed this one out.
     await endSessionThroughTheApp(tester);
     await tapAlertAction(tester, profile.sessionExpiredSignIn);
     await settleApp(tester);
@@ -140,7 +117,7 @@ void main() {
     await settleApp(tester);
     await signInThroughTheApp(tester);
 
-    expect(app.routeChain.last, ChangeEmailRoute.name);
+    expect(app.routeChain.last, ChangePasswordRoute.name);
     await tester.binding.handlePopRoute();
     await settleApp(tester);
     expect(app.routeChain.last, UserProfileRoute.name);
@@ -148,7 +125,7 @@ void main() {
 
   testWidgets('a changed password does not close the prompt of a session that '
       'ended meanwhile', (tester) async {
-    final app = await _openFromProfile(tester, 'Change password');
+    final app = await _openFromProfile(tester);
     final profile = await ClientProfileLocalizations.delegate.load(
       const Locale('en'),
     );

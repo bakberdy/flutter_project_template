@@ -84,7 +84,6 @@ class AppAuthBrowserAuthorizationDataSource
           additionalParameters: {
             'kc_action': switch (detail) {
               SignInDetail.password => 'UPDATE_PASSWORD',
-              SignInDetail.email => 'UPDATE_EMAIL',
             },
           },
           allowInsecureConnections: _config.allowsInsecureConnections,

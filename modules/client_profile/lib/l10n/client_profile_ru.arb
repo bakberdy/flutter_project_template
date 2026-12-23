@@ -163,7 +163,6 @@
   },
   "profileSettings": "Настройки",
   "accountEditProfile": "Изменить профиль",
-  "accountChangeEmail": "Изменить эл. почту",
   "accountChangePassword": "Изменить пароль",
   "accountSignOut": "Выйти",
   "accountSignOutDialogTitle": "Выйти из аккаунта?",

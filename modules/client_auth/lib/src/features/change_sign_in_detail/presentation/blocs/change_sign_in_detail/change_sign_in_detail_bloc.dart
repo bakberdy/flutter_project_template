@@ -11,8 +11,7 @@ part 'change_sign_in_detail_bloc.freezed.dart';
 part 'change_sign_in_detail_event.dart';
 part 'change_sign_in_detail_state.dart';
 
-/// The page that sends a person to the browser to change the password or the
-/// e-mail address.
+/// The page that sends a person to the browser to change the password.
 @injectable
 class ChangeSignInDetailBloc
     extends Bloc<ChangeSignInDetailEvent, ChangeSignInDetailState> {

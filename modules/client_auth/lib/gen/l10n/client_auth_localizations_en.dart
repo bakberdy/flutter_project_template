@@ -91,20 +91,6 @@ class ClientAuthLocalizationsEn extends ClientAuthLocalizations {
   String get authChangePasswordDone => 'Password changed';
 
   @override
-  String get authChangeEmailTitle => 'Change e-mail address';
-
-  @override
-  String get authChangeEmailDescription =>
-      'The page for the new address opens in your browser. Sign in there with this account first, then enter the new address.';
-
-  @override
-  String get authChangeEmailConfirmation =>
-      'We will send a link to the new address. Until you open it, the old address stays. When the page says that the e-mail was sent, you can close the browser.';
-
-  @override
-  String get authChangeEmailCurrent => 'Current address';
-
-  @override
   String get authChangeContinue => 'Continue in browser';
 
   @override

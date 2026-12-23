@@ -91,16 +91,9 @@
     "description": "Header above the e-mail address of the signed-in account, on the page that opens the browser to change the password."
   },
   "authChangePasswordDone": "Password changed",
-  "authChangeEmailTitle": "Change e-mail address",
-  "authChangeEmailDescription": "The page for the new address opens in your browser. Sign in there with this account first, then enter the new address.",
-  "authChangeEmailConfirmation": "We will send a link to the new address. Until you open it, the old address stays. When the page says that the e-mail was sent, you can close the browser.",
-  "@authChangeEmailConfirmation": {
-    "description": "Second paragraph of the page that opens the browser to change the e-mail address. The page in the browser ends with such a message and has no way back to the app."
-  },
-  "authChangeEmailCurrent": "Current address",
   "authChangeContinue": "Continue in browser",
   "@authChangeContinue": {
-    "description": "Button that opens the browser to change the password or the e-mail address."
+    "description": "Button that opens the browser to change the password."
   },
   "authChangeAnotherAccount": "You signed in to another account in the browser, and the change was made there. This account stays as it was.",
   "@authChangeAnotherAccount": {

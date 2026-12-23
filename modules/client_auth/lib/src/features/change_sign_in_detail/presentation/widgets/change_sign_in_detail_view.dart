@@ -43,8 +43,8 @@ class _ChangeSignInDetailViewState extends State<ChangeSignInDetailView> {
   @override
   void initState() {
     super.initState();
-    // The address on this page may have been confirmed in a browser since the
-    // user was loaded.
+    // The page names the account to sign in with, and staff may have changed
+    // its address since the user was loaded.
     context.read<NavigationBloc>().add(
       const NavigationEvent.userRefreshRequested(),
     );

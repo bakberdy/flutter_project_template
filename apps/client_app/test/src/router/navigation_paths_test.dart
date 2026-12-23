@@ -28,7 +28,6 @@ void main() {
     '/home/profile/locale': UserPreferencesLocaleRoute.name,
     '/devices': SessionsRoute.name,
     '/change-password': ChangePasswordRoute.name,
-    '/change-email': ChangeEmailRoute.name,
     '/documents': LegalDocumentsRoute.name,
     '/documents/privacy': LegalDocumentRoute.name,
   };

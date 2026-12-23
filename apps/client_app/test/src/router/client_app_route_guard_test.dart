@@ -155,7 +155,6 @@ void main() {
       ClientAuthPaths.signInWith(): AuthWrapperRoute.name,
       ClientProfilePaths.deletionNoticeDue(): DeletionNoticeRoute.name,
       ClientAuthPaths.changePassword: ChangePasswordRoute.name,
-      ClientAuthPaths.changeEmail: ChangeEmailRoute.name,
       ClientPreferencesPaths.legalDocuments: LegalDocumentsRoute.name,
       ClientProfilePaths.dataExport: DataExportRoute.name,
       ClientProfilePaths.deleteAccount: DeleteAccountRoute.name,
@@ -331,7 +330,6 @@ void main() {
     test('the account pages resume on the Profile tab', () async {
       for (final path in [
         ClientAuthPaths.changePassword,
-        ClientAuthPaths.changeEmail,
         ClientProfilePaths.dataExport,
         ClientProfilePaths.deleteAccount,
         ClientProfilePaths.devices,
@@ -356,7 +354,6 @@ void main() {
     test('opens the account pages and the legal documents', () async {
       for (final path in [
         ClientAuthPaths.changePassword,
-        ClientAuthPaths.changeEmail,
         ClientProfilePaths.dataExport,
         ClientProfilePaths.deleteAccount,
         ClientProfilePaths.devices,

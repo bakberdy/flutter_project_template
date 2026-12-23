@@ -156,20 +156,14 @@ void main() {
   });
 
   group('no answer came back', () {
-    test(
-      'a closed browser is no error: a new e-mail address ends so',
-      () async {
-        browser.cancelNext();
+    test('a closed browser is a cancelled change', () async {
+      browser.cancelNext();
 
-        expect(
-          await change(SignInDetail.email),
-          isA<BrowserSignInCancelledFailure>(),
-        );
+      expect(await change(), isA<BrowserSignInCancelledFailure>());
 
-        expectStoredSessionKept();
-        expect(browser.endedSessions, isEmpty);
-      },
-    );
+      expectStoredSessionKept();
+      expect(browser.endedSessions, isEmpty);
+    });
 
     test('a refusal of the realm', () async {
       browser.error = FlutterAppAuthPlatformException(

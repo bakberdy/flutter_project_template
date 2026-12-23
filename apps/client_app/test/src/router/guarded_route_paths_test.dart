@@ -15,7 +15,6 @@ void main() {
 
   final accountPaths = <String, String>{
     ClientAuthPaths.changePassword: ChangePasswordRoute.name,
-    ClientAuthPaths.changeEmail: ChangeEmailRoute.name,
     ClientProfilePaths.dataExport: DataExportRoute.name,
     ClientProfilePaths.deleteAccount: DeleteAccountRoute.name,
     ClientProfilePaths.devices: SessionsRoute.name,

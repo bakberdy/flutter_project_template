@@ -1,8 +1,7 @@
 import 'package:client_auth/src/common/domain/entities/sign_in_detail.dart';
 import 'package:core/core.dart';
 
-/// A change of the password or the e-mail address: which one and the outcome
-/// only, never an address or a token.
+/// A change of the password: the outcome only, never a token.
 final class ChangeSignInDetailUseCaseEvent extends AnalyticsEvent {
   const ChangeSignInDetailUseCaseEvent({required super.name, super.properties});
 
@@ -25,8 +24,7 @@ final class ChangeSignInDetailUseCaseEvent extends AnalyticsEvent {
     },
   );
 
-  /// The person closed the browser or pressed Cancel. A change of the e-mail
-  /// address that waits for its confirmation ends like this too.
+  /// The person closed the browser or pressed Cancel.
   factory ChangeSignInDetailUseCaseEvent.closed(SignInDetail detail) =>
       ChangeSignInDetailUseCaseEvent(
         name: 'auth_change_sign_in_detail_usecase_closed',

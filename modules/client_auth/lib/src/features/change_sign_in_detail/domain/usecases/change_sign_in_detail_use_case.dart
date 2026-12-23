@@ -22,8 +22,8 @@ class ChangeSignInDetailParams extends Equatable {
   List<Object?> get props => [detail, userId];
 }
 
-/// "Change password" or "Change e-mail address" of the signed-in person, on
-/// the provider's page in the browser.
+/// "Change password" of the signed-in person, on the provider's page in the
+/// browser.
 @lazySingleton
 class ChangeSignInDetailUseCase
     extends UseCase<void, ChangeSignInDetailParams> {

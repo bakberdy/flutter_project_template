@@ -16,10 +16,6 @@ const _password = ChangeSignInDetailParams(
   detail: SignInDetail.password,
   userId: 'user-1',
 );
-const _email = ChangeSignInDetailParams(
-  detail: SignInDetail.email,
-  userId: 'user-1',
-);
 
 void main() {
   late _MockRepository repository;
@@ -65,7 +61,10 @@ void main() {
 
   test('without a known account the browser stays closed', () async {
     final result = await useCase(
-      const ChangeSignInDetailParams(detail: SignInDetail.email, userId: null),
+      const ChangeSignInDetailParams(
+        detail: SignInDetail.password,
+        userId: null,
+      ),
     );
 
     expect(
@@ -79,12 +78,12 @@ void main() {
   test('a closed browser is tracked as closed, not as a failure', () async {
     answer(const Left(BrowserSignInCancelledFailure(source: 'test')));
 
-    final result = await useCase(_email);
+    final result = await useCase(_password);
 
     expect(result.isLeft(), isTrue);
     final event = tracked();
     expect(event.name, 'auth_change_sign_in_detail_usecase_closed');
-    expect(event.properties, {'detail': 'email'});
+    expect(event.properties, {'detail': 'password'});
   });
 
   test('a failure is tracked, without the account', () async {

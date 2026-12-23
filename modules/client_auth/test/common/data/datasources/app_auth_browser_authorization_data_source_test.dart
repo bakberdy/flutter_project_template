@@ -294,7 +294,6 @@ void main() {
 
     for (final (detail, action) in [
       (SignInDetail.password, 'UPDATE_PASSWORD'),
-      (SignInDetail.email, 'UPDATE_EMAIL'),
     ]) {
       test('${detail.name} is a sign-in with $action', () async {
         answer([page()]);
