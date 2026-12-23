@@ -5,8 +5,8 @@ import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:shared/shared.dart';
 
 /// The provider's pages in the browser, answered without a browser: the tokens
-/// of a person who signed in, the answer of a page that changes a sign-in
-/// detail, or [error] for the next try.
+/// of a person who signed in, the answer of the page that changes the
+/// password, or [error] for the next try.
 class FakeBrowserAuthorizationDataSource
     implements BrowserAuthorizationDataSource {
   FakeBrowserAuthorizationDataSource({this.onSignedIn});
@@ -17,14 +17,14 @@ class FakeBrowserAuthorizationDataSource
   /// The sign-ins that were asked for, oldest first.
   final List<SignInMode> requests = [];
 
-  /// The pages that change a sign-in detail and were opened, oldest first.
-  final List<SignInDetail> openedPages = [];
+  /// How often the page that changes the password was opened.
+  int openedPasswordPages = 0;
 
-  /// How such a page ends.
-  SignInDetailOutcome outcome = SignInDetailOutcome.success;
+  /// How that page ends.
+  PasswordPageOutcome outcome = PasswordPageOutcome.success;
 
-  /// The session a person signs in to on the way to such a page. By default
-  /// it is a new one of the viewer's account.
+  /// The session a person signs in to on the way to that page. By default it
+  /// is a new one of the viewer's account.
   AccountSessionModel session = const AccountSessionModel(
     accessToken: 'browser-access',
     refreshToken: 'browser-refresh',
@@ -32,7 +32,7 @@ class FakeBrowserAuthorizationDataSource
     sessionId: 'browser-session',
   );
 
-  /// Thrown when the code of such a page is exchanged.
+  /// Thrown when the code of that page is exchanged.
   Object? exchangeError;
 
   /// Thrown when a session is ended.
@@ -65,10 +65,10 @@ class FakeBrowserAuthorizationDataSource
   }
 
   @override
-  Future<SignInDetailAnswerModel> openDetailPage(SignInDetail detail) async {
-    openedPages.add(detail);
+  Future<PasswordPageAnswerModel> openPasswordPage() async {
+    openedPasswordPages++;
     await _openBrowser();
-    return SignInDetailAnswerModel(
+    return PasswordPageAnswerModel(
       outcome: outcome,
       code: 'code',
       codeVerifier: 'verifier',
@@ -79,7 +79,7 @@ class FakeBrowserAuthorizationDataSource
   }
 
   @override
-  Future<AccountSessionModel> exchange(SignInDetailAnswerModel answer) async {
+  Future<AccountSessionModel> exchange(PasswordPageAnswerModel answer) async {
     _throwIfSet(exchangeError);
     return session;
   }

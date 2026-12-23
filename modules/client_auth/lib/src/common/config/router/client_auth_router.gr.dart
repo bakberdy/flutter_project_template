@@ -78,22 +78,6 @@ class BrowserSignInRouteArgs {
 }
 
 /// generated route for
-/// [ChangeEmailScreen]
-class ChangeEmailRoute extends PageRouteInfo<void> {
-  const ChangeEmailRoute({List<PageRouteInfo>? children})
-    : super(ChangeEmailRoute.name, initialChildren: children);
-
-  static const String name = 'ChangeEmailRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return WrappedRoute(child: const ChangeEmailScreen());
-    },
-  );
-}
-
-/// generated route for
 /// [ChangePasswordScreen]
 class ChangePasswordRoute extends PageRouteInfo<void> {
   const ChangePasswordRoute({List<PageRouteInfo>? children})

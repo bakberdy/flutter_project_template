@@ -91,20 +91,6 @@ class ClientAuthLocalizationsRu extends ClientAuthLocalizations {
   String get authChangePasswordDone => 'Пароль изменён';
 
   @override
-  String get authChangeEmailTitle => 'Изменить эл. почту';
-
-  @override
-  String get authChangeEmailDescription =>
-      'Страница для нового адреса откроется в браузере. Сначала войдите там в этот аккаунт, затем введите новый адрес.';
-
-  @override
-  String get authChangeEmailConfirmation =>
-      'Мы отправим ссылку на новый адрес. Пока вы её не откроете, действует старый адрес. Когда на странице появится сообщение, что письмо отправлено, браузер можно закрыть.';
-
-  @override
-  String get authChangeEmailCurrent => 'Текущий адрес';
-
-  @override
   String get authChangeContinue => 'Продолжить в браузере';
 
   @override

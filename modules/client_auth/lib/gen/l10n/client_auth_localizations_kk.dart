@@ -91,20 +91,6 @@ class ClientAuthLocalizationsKk extends ClientAuthLocalizations {
   String get authChangePasswordDone => 'Құпиясөз өзгертілді';
 
   @override
-  String get authChangeEmailTitle => 'Эл. поштаны өзгерту';
-
-  @override
-  String get authChangeEmailDescription =>
-      'Жаңа мекенжай беті браузерде ашылады. Алдымен сол жерде осы аккаунтқа кіріңіз, содан кейін жаңа мекенжайды енгізіңіз.';
-
-  @override
-  String get authChangeEmailConfirmation =>
-      'Жаңа мекенжайға сілтеме жібереміз. Оны ашқанша ескі мекенжай қолданыста қалады. Бетте хат жіберілді деген хабар шыққанда, браузерді жабуға болады.';
-
-  @override
-  String get authChangeEmailCurrent => 'Қазіргі мекенжай';
-
-  @override
   String get authChangeContinue => 'Браузерде жалғастыру';
 
   @override

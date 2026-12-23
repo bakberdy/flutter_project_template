@@ -32,8 +32,8 @@ adds it whenever the app is resumed does so only while it is the current route:
 below the prompt of an ended session, or below the sign-in after it, a reload
 finds a guest and the shell leaves the person's tab.
 
-Changing the password or the e-mail address in the browser is not a sign-in: it
-replaces the tokens of the same account, so it never adds
+Changing the password in the browser is not a sign-in: it replaces the tokens
+of the same account, so it never adds
 `NavigationEvent.authenticated()` and the session phase stays as it is. Code
 that saves or clears the stored tokens runs in the session `Lock` that `core`
 registers, as the renewal does.

@@ -1,6 +1,6 @@
 # core/api
 
-Self-contained HTTP module. External dependencies: **Dio**, **flutter\_secure\_storage**, **synchronized**, **equatable** and **talker** (the request log).  
+Self-contained HTTP module. External dependencies: **Dio**, **flutter\_secure\_storage**, **synchronized**, **equatable** and **talker** (the request log).
 No knowledge of `Env` or any feature layer; of `injectable` only the annotation on `TokenStorageImpl`.
 
 ---

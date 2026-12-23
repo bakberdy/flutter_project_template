@@ -1,7 +1,6 @@
 import 'package:client_auth/src/common/data/datasources/app_auth_browser_authorization_data_source.dart';
 import 'package:client_auth/src/common/data/models/account_session_model/account_session_model.dart';
-import 'package:client_auth/src/common/data/models/sign_in_detail_answer_model/sign_in_detail_answer_model.dart';
-import 'package:client_auth/src/common/domain/entities/sign_in_detail.dart';
+import 'package:client_auth/src/common/data/models/password_page_answer_model/password_page_answer_model.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart';
 import 'package:dio/dio.dart';
@@ -24,8 +23,8 @@ class _MockDiscovery extends Mock implements KeycloakDiscoverySupport {}
 
 const _issuer = 'http://localhost:8180/realms/app';
 
-const _answer = SignInDetailAnswerModel(
-  outcome: SignInDetailOutcome.success,
+const _answer = PasswordPageAnswerModel(
+  outcome: PasswordPageOutcome.success,
   code: 'code-1',
   codeVerifier: 'verifier-1',
   nonce: 'nonce-1',
@@ -276,7 +275,7 @@ void main() {
     }
   });
 
-  group('the page of a sign-in detail', () {
+  group('the page that changes the password', () {
     AuthorizationResponse page({
       String? code = 'code-1',
       Map<String, dynamic>? parameters = const {'kc_action_status': 'success'},
@@ -295,38 +294,33 @@ void main() {
       () => appAuth.authorize(captureAny()),
     ).captured.cast<AuthorizationRequest>();
 
-    for (final (detail, action) in [
-      (SignInDetail.password, 'UPDATE_PASSWORD'),
-      (SignInDetail.email, 'UPDATE_EMAIL'),
-    ]) {
-      test('${detail.name} is a sign-in with $action', () async {
-        answer([page()]);
+    test('is a sign-in with UPDATE_PASSWORD', () async {
+      answer([page()]);
 
-        expect(await source.openDetailPage(detail), _answer);
+      expect(await source.openPasswordPage(), _answer);
 
-        final request = sent().single;
-        expect(request.additionalParameters, {'kc_action': action});
-        expect(request.clientId, 'mobile-app');
-        expect(request.redirectUrl, 'com.example.app:/oauth2redirect');
-        expect(request.scopes, contains('offline_access'));
-        expect(request.promptValues, isNull);
-        // Nothing about the person is put into the address.
-        expect(request.loginHint, isNull);
-      });
-    }
+      final request = sent().single;
+      expect(request.additionalParameters, {'kc_action': 'UPDATE_PASSWORD'});
+      expect(request.clientId, 'mobile-app');
+      expect(request.redirectUrl, 'com.example.app:/oauth2redirect');
+      expect(request.scopes, contains('offline_access'));
+      expect(request.promptValues, isNull);
+      // Nothing about the person is put into the address.
+      expect(request.loginHint, isNull);
+    });
 
     for (final (parameters, outcome) in <(Map<String, dynamic>?, Object)>[
-      ({'kc_action_status': 'success'}, SignInDetailOutcome.success),
-      ({'kc_action_status': 'cancelled'}, SignInDetailOutcome.cancelled),
-      ({'kc_action_status': 'error'}, SignInDetailOutcome.error),
-      ({'kc_action_status': 'new-status'}, SignInDetailOutcome.error),
-      (const {}, SignInDetailOutcome.error),
-      (null, SignInDetailOutcome.error),
+      ({'kc_action_status': 'success'}, PasswordPageOutcome.success),
+      ({'kc_action_status': 'cancelled'}, PasswordPageOutcome.cancelled),
+      ({'kc_action_status': 'error'}, PasswordPageOutcome.error),
+      ({'kc_action_status': 'new-status'}, PasswordPageOutcome.error),
+      (const {}, PasswordPageOutcome.error),
+      (null, PasswordPageOutcome.error),
     ]) {
       test('$parameters is read as $outcome', () async {
         answer([page(parameters: parameters)]);
 
-        final result = await source.openDetailPage(SignInDetail.password);
+        final result = await source.openPasswordPage();
 
         expect(result.outcome, outcome);
       });
@@ -336,7 +330,7 @@ void main() {
       answer([page(code: null)]);
 
       await expectLater(
-        source.openDetailPage(SignInDetail.password),
+        source.openPasswordPage(),
         throwsFormatException,
       );
     });
@@ -344,7 +338,7 @@ void main() {
     test('a page left behind by another window is opened once more', () async {
       answer([refusal('temporarily_unavailable'), page()]);
 
-      expect(await source.openDetailPage(SignInDetail.password), _answer);
+      expect(await source.openPasswordPage(), _answer);
 
       expect(
         [for (final request in sent()) request.additionalParameters],

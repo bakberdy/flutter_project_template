@@ -117,7 +117,6 @@ class ClientAppRouteGuard extends AutoRouteGuard {
   /// lands on the Profile tab, where they open from.
   static final Set<String> _accountPaths = {
     ClientAuthPaths.changePassword,
-    ClientAuthPaths.changeEmail,
     ClientProfilePaths.dataExport,
     ClientProfilePaths.deleteAccount,
     ClientProfilePaths.devices,
