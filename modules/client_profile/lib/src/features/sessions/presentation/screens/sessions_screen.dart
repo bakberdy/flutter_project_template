@@ -60,7 +60,7 @@ class SessionsScreen extends StatelessWidget
 
   Future<void> _onChanged(BuildContext context, SessionsState state) async {
     if (state.signedOutThisDevice) {
-      // Revoking this device is sign-out.
+      // Revoking this device is sign-out; the app closes this page with it.
       context.read<NavigationBloc>().add(const NavigationEvent.loggedOut());
       return;
     }

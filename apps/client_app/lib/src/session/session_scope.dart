@@ -159,7 +159,8 @@ class _SessionScopeState extends State<SessionScope> {
 
   /// The user logs out: what they were about to do is forgotten first, so it
   /// cannot race with a later save, then the session is closed. It is not a
-  /// session end: no prompt shows.
+  /// session end: no prompt shows. Their pages close last: from then on the
+  /// guard opens none of them, so one opened while the log-out ran closes too.
   Future<void> _signOut() async {
     try {
       _navigation.add(const NavigationEvent.tabTaken());
@@ -167,6 +168,7 @@ class _SessionScopeState extends State<SessionScope> {
     } finally {
       await sl<LogOutUseCase>()((beforeSignOut: _removePushToken));
       if (!_user.isClosed) _user.add(const UserEvent.signedOut());
+      if (mounted) AuthFlowRoutes.closePages(_router);
     }
   }
 
