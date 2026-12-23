@@ -11,8 +11,7 @@ abstract interface class UserRemoteDataSource {
 
   /// Ends the session of this device on the service with its [refreshToken].
   /// The caller removes the local tokens whatever this does, so a failure only
-  /// means the service still lists the session. No renewal can run meanwhile,
-  /// so send it with the public client. Must not report a session end to the
-  /// app: the person is leaving anyway.
+  /// means the service still lists the session. Must not report a session end
+  /// to the app: the person is leaving anyway.
   Future<void> logOut({required String refreshToken});
 }

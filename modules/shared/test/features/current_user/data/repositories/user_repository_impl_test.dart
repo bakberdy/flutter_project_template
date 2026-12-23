@@ -111,23 +111,36 @@ void main() {
       expect(stored, isNull);
     });
 
-    test('keeps the tokens and the lock until the service answers', () async {
-      final answer = Completer<void>();
-      when(
-        () => remote.logOut(refreshToken: any(named: 'refreshToken')),
-      ).thenAnswer((_) => answer.future);
+    for (final answers in [true, false]) {
+      test(
+        'ends the session again with the refresh token of a renewal that ran '
+        'while the service ${answers ? 'answered' : 'refused'}',
+        () async {
+          final answer = Completer<void>();
+          String? stored = 'old';
+          when(tokenStorage.getRefreshToken).thenAnswer((_) async => stored);
+          when(tokenStorage.clearTokens).thenAnswer((_) async => stored = null);
+          when(
+            () => remote.logOut(refreshToken: 'old'),
+          ).thenAnswer((_) => answer.future);
 
-      final loggedOut = repository.logOut();
-      await pumpEventQueue();
+          final loggedOut = repository.logOut();
+          await pumpEventQueue();
+          expect(sessionLock.locked, isFalse);
+          verifyNever(tokenStorage.clearTokens);
 
-      verifyNever(tokenStorage.clearTokens);
-      expect(sessionLock.locked, isTrue);
+          await sessionLock.synchronized(() => stored = 'new');
+          answers ? answer.complete() : answer.completeError(Exception('used'));
 
-      answer.complete();
-      expect((await loggedOut).isRight(), isTrue);
-      verify(tokenStorage.clearTokens).called(1);
-      expect(sessionLock.locked, isFalse);
-    });
+          expect((await loggedOut).isRight(), isTrue);
+          verifyInOrder([
+            () => remote.logOut(refreshToken: 'old'),
+            () => remote.logOut(refreshToken: 'new'),
+          ]);
+          expect(stored, isNull);
+        },
+      );
+    }
 
     testWidgets('clears the device when the service never answers', (
       tester,

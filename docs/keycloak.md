@@ -70,8 +70,8 @@ that reads the current user or logs out in another way registers its own
 `id` of its user stays the `sub` of the tokens: the app compares the two before
 it keeps the session of a changed password, and refuses it when they differ.
 
-- `UserRemoteDataSource.logOut` gets the refresh token. No renewal can run
-  meanwhile, so send the request with `publicApiClient`.
+- `UserRemoteDataSource.logOut` gets the refresh token. It is called a second
+  time when a renewal replaced that token meanwhile.
 - `SessionRefresher.accountOf` names the account of an access token. When it
   answers null, a request that finds another access token stored than its own
   fails with its 401 and is not sent again.
