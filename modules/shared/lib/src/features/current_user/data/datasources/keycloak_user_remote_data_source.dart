@@ -30,6 +30,9 @@ class KeycloakUserRemoteDataSource implements UserRemoteDataSource {
     final server = await _discovery.server();
     final response = await _protectedClient.get<Map<String, dynamic>>(
       server.userinfoEndpoint,
+      options: const ApiOptions(
+        extra: {ApiConstants.sensitiveRequestExtra: true},
+      ),
       cancelToken: cancelToken,
     );
     final body = response.data;

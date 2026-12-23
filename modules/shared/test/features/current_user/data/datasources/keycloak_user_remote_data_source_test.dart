@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:core/core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +15,8 @@ void main() {
   late RealmAnswer logout;
   late RealmAnswer? Function() document;
   late _MockTokenStorage storage;
+  late Talker talker;
+  late ApiClient protectedClient;
   late KeycloakUserRemoteDataSource source;
 
   setUp(() async {
@@ -45,17 +50,19 @@ void main() {
       isDevelopment: true,
     );
     final discovery = KeycloakDiscoverySupport(config, Dio());
+    talker = Talker(settings: TalkerSettings(useConsoleLogs: false));
     final factory = ApiClientFactory(
       tokenStorage: storage,
-      talker: Talker(settings: TalkerSettings(useConsoleLogs: false)),
+      talker: talker,
       refresher: _NoRefresh(),
       sessionLock: Lock(),
       errors: _NoErrorBody(),
       headersProviders: () => const [],
     );
     final apiConfig = ApiConfig(baseUrl: '$origin/api');
+    protectedClient = factory.createProtected(config: apiConfig);
     source = KeycloakUserRemoteDataSource(
-      factory.createProtected(config: apiConfig),
+      protectedClient,
       factory.createPublic(config: apiConfig),
       config,
       discovery,
@@ -75,6 +82,23 @@ void main() {
     final request = requests.last;
     expect(request.path, '/realms/app/userinfo');
     expect(request.authorization, 'Bearer access-1');
+  });
+
+  test('the loaded user is not logged', () async {
+    protectedClient.dio.httpClientAdapter = _UserInfoAdapter();
+
+    final account = await source.getCurrentUser();
+    await protectedClient.get<Object?>('/items');
+
+    expect(account.displayName, 'Aru Test');
+    expect(account.email, 'customer@example.com');
+    final log = talker.history
+        .map((entry) => entry.generateTextMessage())
+        .join('\n');
+    expect(log, contains('/items'));
+    expect(log, isNot(contains('Aru Test')));
+    expect(log, isNot(contains('customer@example.com')));
+    expect(log, isNot(contains('+12025550123')));
   });
 
   test('ends the session at Keycloak with the refresh token', () async {
@@ -125,6 +149,30 @@ void main() {
 class _MockTokenStorage extends Mock implements TokenStorage {}
 
 final class _NoRefresh extends Fake implements SessionRefresher {}
+
+/// A transport that answers the user info with a user and every other request
+/// with an empty object.
+final class _UserInfoAdapter extends Fake implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => ResponseBody.fromString(
+    jsonEncode({
+      if (options.path.endsWith('/userinfo')) ...{
+        'sub': 'b3f1c0de',
+        'name': 'Aru Test',
+        'email': 'customer@example.com',
+        'phone_number': '+12025550123',
+      },
+    }),
+    200,
+    headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    },
+  );
+}
 
 /// A backend whose error answers carry nothing to read.
 final class _NoErrorBody extends Fake implements ApiErrorInterpreter {
