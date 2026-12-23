@@ -8,20 +8,22 @@ class SupportContact extends Equatable {
   /// The contact as configured, with surrounding spaces removed.
   final String label;
 
-  /// What opens it: `mailto:` for an address with an at sign, the address
-  /// itself when it starts with `http`, otherwise `tel:`.
+  /// What opens it: the address itself when it has a scheme, `mailto:` for an
+  /// address with an at sign, otherwise `tel:`.
   final Uri uri;
 
-  /// The contact for the configured [value]; null when it is empty.
+  /// The contact for the configured [value]; null when it is empty or cannot
+  /// be read as an address.
   static SupportContact? tryParse(String? value) {
     final label = value?.trim() ?? '';
-    if (label.isEmpty) return null;
-    final uri = label.startsWith('http')
-        ? Uri.tryParse(label)
+    final address = Uri.tryParse(label);
+    if (label.isEmpty || address == null) return null;
+    final uri = address.hasScheme
+        ? address
         : label.contains('@')
         ? Uri(scheme: 'mailto', path: label)
         : Uri(scheme: 'tel', path: label.replaceAll(' ', ''));
-    return uri == null ? null : SupportContact._(label: label, uri: uri);
+    return SupportContact._(label: label, uri: uri);
   }
 
   @override

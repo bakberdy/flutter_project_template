@@ -11,6 +11,7 @@ abstract interface class DataExportRepository {
   /// new one, that export comes back instead.
   FutureEither<DataExport> request();
 
-  /// A fresh download link of a ready export.
+  /// A fresh download link of a ready export, as the data source gave it: the
+  /// use case checks it before it is opened.
   FutureEither<Uri> downloadLink(String exportId);
 }
