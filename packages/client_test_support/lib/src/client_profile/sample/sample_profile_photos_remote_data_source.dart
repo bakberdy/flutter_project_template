@@ -7,8 +7,8 @@ import 'package:client_test_support/src/client_profile/sample/sample_avatar_file
 import 'package:client_test_support/src/core/sample/sample_calls.dart';
 import 'package:core/core.dart';
 
-/// Keeps the picture as a file on this device and reports progress in four
-/// steps, spread over the delay of [SampleCalls].
+/// Keeps the picture on this device and reports progress in four steps, spread
+/// over the delay of [SampleCalls].
 class SampleProfilePhotosRemoteDataSource
     implements ProfilePhotosRemoteDataSource {
   SampleProfilePhotosRemoteDataSource(
