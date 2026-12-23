@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
+import 'package:client_profile/src/features/delete_account/domain/entities/deletion_reason.dart';
 import 'package:client_profile/src/features/delete_account/presentation/blocs/delete_account/delete_account_bloc.dart';
 import 'package:client_profile/src/features/delete_account/presentation/screens/delete_account_screen.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -77,6 +78,7 @@ void main() {
   }
 
   const loaded = DeleteAccountState(
+    reason: DeletionReason.userRequest,
     status: StateStatus.success(),
     deleteButton: ButtonStatus.enabled,
     preview: preview,
@@ -165,6 +167,7 @@ void main() {
     await pump(
       tester,
       const DeleteAccountState(
+        reason: DeletionReason.userRequest,
         status: StateStatus.error(NoConnectionFailure(source: 't')),
       ),
     );
@@ -184,6 +187,7 @@ void main() {
     await pump(
       tester,
       const DeleteAccountState(
+        reason: DeletionReason.userRequest,
         status: StateStatus.error(NoConnectionFailure(source: 't')),
         retryButton: ButtonStatus.loading,
       ),

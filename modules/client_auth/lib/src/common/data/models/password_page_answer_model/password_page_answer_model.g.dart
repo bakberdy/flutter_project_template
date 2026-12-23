@@ -15,6 +15,8 @@ PasswordPageAnswerModel _$PasswordPageAnswerModelFromJson(
   code: json['code'] as String,
   codeVerifier: json['code_verifier'] as String,
   nonce: json['nonce'] as String,
+  authorizationEndpoint: json['authorization_endpoint'] as String,
+  tokenEndpoint: json['token_endpoint'] as String,
 );
 
 Map<String, dynamic> _$PasswordPageAnswerModelToJson(
@@ -24,6 +26,8 @@ Map<String, dynamic> _$PasswordPageAnswerModelToJson(
   'code': instance.code,
   'code_verifier': instance.codeVerifier,
   'nonce': instance.nonce,
+  'authorization_endpoint': instance.authorizationEndpoint,
+  'token_endpoint': instance.tokenEndpoint,
 };
 
 const _$PasswordPageOutcomeEnumMap = {

@@ -1,9 +1,9 @@
 // The center use cases on the sample data source.
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
-import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
+import 'package:client_notifications/src/features/notification_center/domain/entities/notification_reading.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/forget_notifications_use_case.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/load_next_notifications_use_case.dart';
 import 'package:client_notifications/src/features/notification_center/domain/usecases/load_notifications_use_case.dart';
@@ -23,20 +23,29 @@ T must<T>(Either<Failure, T> result) =>
 
 void main() {
   late SampleNotificationDataSource source;
+  // The count the last use case read.
+  late int? unread;
 
   setUp(() async {
     final env = await ClientFakeEnvironment.create(
       viewer: const ClientViewer.signedIn(userId: 'u-1'),
     );
     addTearDown(env.dispose);
-    await sl<RefreshCurrentUserUseCase>()(CurrentUserRefresh.load);
+    unread = null;
+    await sl<UserRepository>().getCurrentUser();
+    await pumpEventQueue(); // The user is saved after the answer.
     source = sl<SampleNotificationDataSource>();
   });
 
-  Future<Either<Failure, NotificationList>> load() =>
-      sl<LoadNotificationsUseCase>()(
-        const LoadNotificationsParams(userId: 'u-1', languageCode: 'en'),
-      );
+  Future<Either<Failure, NotificationList>> load() async {
+    final result = await sl<LoadNotificationsUseCase>()(
+      const LoadNotificationsParams(userId: 'u-1', languageCode: 'en'),
+    );
+    return result.map((NotificationReading reading) {
+      unread = reading.unread;
+      return reading.list;
+    });
+  }
 
   Future<Either<Failure, NotificationList>> next(NotificationList shown) =>
       sl<LoadNextNotificationsUseCase>()(
@@ -46,19 +55,23 @@ void main() {
   Future<NotificationTarget?> open(
     NotificationList shown,
     AppNotification item,
-  ) async => must(
-    await sl<OpenNotificationUseCase>()(
-      OpenNotificationParams(shown: shown, tapped: item),
-    ),
-  ).target;
+  ) async {
+    final opened = must(
+      await sl<OpenNotificationUseCase>()(
+        OpenNotificationParams(shown: shown, tapped: item),
+      ),
+    );
+    unread = opened.unread;
+    return opened.target;
+  }
 
-  test('the first page is newest first and sets the badge', () async {
+  test('the first page is newest first and returns the unread count', () async {
     final page = must(await load());
     expect(page.items.length, 6);
     expect(page.nextCursor, isNull);
     expect(page.fromCache, isFalse);
     expect(page.items.first.kind, NotificationKind.security);
-    expect(sl<NotificationUnreadRepository>().count, 3);
+    expect(unread, 3);
   });
 
   test('a long list comes page by page, each added to the list', () async {
@@ -95,8 +108,7 @@ void main() {
 
   test('a page that arrives after the user signed out is not kept', () async {
     final loading = load();
-    final users = sl<UserRepository>();
-    users.hold(users.state.signedOut());
+    await sl<UserRepository>().forgetSavedUser();
     expect(must(await loading).items, isNotEmpty);
 
     source.calls.failNextOffline(SampleNotificationDataSource.listOp);
@@ -123,7 +135,7 @@ void main() {
       opened.list.items.firstWhere((i) => i.id == 'sample-system').isRead,
       isTrue,
     );
-    expect(sl<NotificationUnreadRepository>().count, 2);
+    expect(opened.unread, 2);
   });
 
   test('an item without a target leads nowhere', () async {
@@ -140,14 +152,14 @@ void main() {
       (await open(page, item))?.type,
       NotificationTarget.notificationSettings,
     );
-    expect(sl<NotificationUnreadRepository>().count, 3);
+    expect(unread, isNull);
   });
 
-  test('read all clears the badge', () async {
+  test('read all returns a count of none', () async {
     final page = must(await load());
     final read = must(await sl<MarkAllNotificationsReadUseCase>()(page));
-    expect(read.hasUnread, isFalse);
-    expect(sl<NotificationUnreadRepository>().count, 0);
+    expect(read.list.hasUnread, isFalse);
+    expect(read.unread, 0);
     expect(
       ok(await load())?.items.every((AppNotification i) => i.isRead),
       isTrue,

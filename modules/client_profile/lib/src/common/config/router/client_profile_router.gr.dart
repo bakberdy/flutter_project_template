@@ -277,7 +277,7 @@ class ProfileEditorRoute extends PageRouteInfo<void> {
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return WrappedRoute(child: const ProfileEditorScreen());
+      return const ProfileEditorScreen();
     },
   );
 }

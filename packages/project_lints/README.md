@@ -9,8 +9,9 @@ Analyzer lints backed by the workspace `architecture.yaml`.
   under the module's `features` as a dependency, only through its
   `domain/<feature>_domain.dart` or `presentation/<feature>_presentation.dart`,
   and only from a matching layer: `domain` imports the domain file,
-  `presentation` imports either, `data` imports neither. Code shared by several
-  features belongs in `lib/src/common`.
+  `presentation` imports either, `data` imports neither. Code another feature
+  needs stays with its owner; `lib/src/common` holds only what no single
+  feature owns or what a cross-feature import cannot reach.
 - `feature_layer_file` checks a feature's public files: the domain file exports
   only from the feature's `domain/{usecases,entities,enums,failures}`, the
   presentation file only from its `presentation/widgets`, each export with
@@ -31,14 +32,8 @@ Analyzer lints backed by the workspace `architecture.yaml`.
   catch, and a use case writes a business fallback with `fold` or `getOrElse`.
 - `either_contracts` requires every abstract member of a domain repository
   interface (files in `domain/{repositories,gateways,services,providers}`,
-  directly in `domain/`, or in `lib/src/repositories`) to return `FutureEither`, `Either` or
-  `StreamEither`. An interface with no asynchronous member (no `Future` or
-  `FutureEither`) is an in-memory repository: it does no I/O and cannot fail,
-  so it keeps plain return types (getters, a `Stream` of values, a `void`
-  write). One asynchronous member brings the rule back for the members that
-  are neither a getter nor a `void` method: those read and write the state the
-  repository holds in memory, so a repository with I/O can keep its cache
-  members plain.
+  directly in `domain/`, or in `lib/src/repositories`) to return `FutureEither`,
+  `Either` or `StreamEither`, getters and `void` methods included.
 
 ## No same-kind dependency
 

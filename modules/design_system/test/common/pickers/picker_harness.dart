@@ -1,7 +1,5 @@
 import 'package:design_system/design_system.dart';
 import 'package:design_system/src/common/pickers/internal/ds_calendar_day.dart';
-import 'package:design_system/src/common/pickers/internal/native/messages.g.dart';
-import 'package:design_system/src/common/pickers/internal/native/native_pickers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,28 +10,17 @@ final DateTime pickerToday = DateTime(2026, 10, 30);
 final DateTime pickerFirst = DateTime(2026);
 final DateTime pickerLast = DateTime(2027, 12, 31);
 
-/// A host with no system pickers, as on a platform without the plugin: every
-/// call fails the way an unanswered channel does, so the design system falls
-/// back to its Flutter pickers.
-class NoSystemPickers extends NativePickersHostApi {
-  static PlatformException get _error =>
-      PlatformException(code: 'channel-error', message: 'no host');
-
-  @override
-  Future<NativeDay?> pickDate(
-    NativePickerStyle style,
-    NativeDay first,
-    NativeDay last,
-    NativeDay? initial,
-  ) async => throw _error;
-
-  @override
-  Future<NativeTime?> pickTime(
-    NativePickerStyle style,
-    NativeTime initial,
-    int minuteInterval,
-    bool use24Hour,
-  ) async => throw _error;
+/// Leaves the system picker channels unanswered, as on a platform without the
+/// plugin: the design system falls back to its Flutter pickers. (A channel
+/// without a handler would answer in real time, after the test looked.)
+void _withoutSystemPickers(WidgetTester tester) {
+  for (final method in ['pickDate', 'pickTime']) {
+    final channel =
+        'dev.flutter.pigeon.design_system.NativePickersHostApi.$method';
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMessageHandler(channel, (_) async => null);
+    addTearDown(() => messenger.setMockMessageHandler(channel, null));
+  }
 }
 
 /// Pumps a themed app [width] × [height] in [locale] whose page shows
@@ -52,7 +39,7 @@ Future<void> pumpPickerApp(
   TextDirection? textDirection,
   FocusNode? openerFocus,
 }) async {
-  NativePickers.useHostApi(NoSystemPickers());
+  _withoutSystemPickers(tester);
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:client_test_support/src/testing/loading_button_expectations.dart';
@@ -90,7 +88,7 @@ class _RecordingGuard extends AutoRouteGuard {
 class ClientTestRouter {
   ClientTestRouter({
     required List<AutoRoute> routes,
-    required this.watchUser,
+    required this.userBloc,
     required this.refreshUser,
     required this.viewerSession,
     required this.navigation,
@@ -102,21 +100,20 @@ class ClientTestRouter {
   /// or to a nested router below it).
   late final ClientTestRootRouter root;
 
-  /// Follows the real current user the screens read (the viewer as the app
-  /// sees it).
-  final WatchCurrentUserUseCase watchUser;
+  /// The real current user the screens read (the viewer as the app sees it).
+  final UserBloc userBloc;
 
   /// Loads the real current user again.
-  final RefreshCurrentUserUseCase refreshUser;
+  final void Function() refreshUser;
 
   /// The current user as the app sees it now.
-  CurrentUserState get currentUser => watchUser.current;
+  CurrentUserState get currentUser => userBloc.state;
 
   /// The viewer the fakes answer for.
   final ClientViewerSession viewerSession;
 
-  /// The navigation controller of the shell; its `sent` commands are what a
-  /// screen asked for (authenticated, logged out, refresh user).
+  /// The `NavigationBloc` of the shell; its `sent` commands are what a screen
+  /// asked for (authenticated, logged out, refresh user).
   final RecordingNavigationBloc navigation;
 
   /// Whether navigations are recorded: false while the first screen opens.
@@ -165,7 +162,7 @@ class ClientTestRouter {
   /// answered: use it after `ClientFakeEnvironment.setViewer` changed the
   /// viewer while a screen is on the screen.
   Future<void> refreshViewer(WidgetTester tester) async {
-    unawaited(refreshUser(CurrentUserRefresh.load));
+    refreshUser();
     await settleClient(tester);
   }
 

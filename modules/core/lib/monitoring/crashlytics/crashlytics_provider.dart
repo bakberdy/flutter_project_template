@@ -6,6 +6,4 @@ abstract class CrashlyticsProvider {
     Map<String, dynamic>? data,
   });
   Future<void> log(String message);
-  Future<void> setUserId(String userId);
-  Future<void> clearUserId();
 }

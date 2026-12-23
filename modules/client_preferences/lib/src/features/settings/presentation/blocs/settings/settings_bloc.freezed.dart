@@ -15,63 +15,67 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SettingsEvent {
 
-
+ String get languageCode;
+/// Create a copy of SettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SettingsEventCopyWith<SettingsEvent> get copyWith => _$SettingsEventCopyWithImpl<SettingsEvent>(this as SettingsEvent, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsEvent);
+  final _this = this as SettingsEvent;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsEvent&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+  final _this = this as SettingsEvent;
+  return Object.hash(runtimeType,_this.languageCode);
+}
 
 @override
 String toString() {
-    return 'SettingsEvent()';
+  final _this = this as SettingsEvent;
+  return 'SettingsEvent(languageCode: ${_this.languageCode})';
 }
 
 
 }
 
 /// @nodoc
-class $SettingsEventCopyWith<$Res>  {
-$SettingsEventCopyWith(SettingsEvent _, $Res Function(SettingsEvent) __);
+abstract mixin class $SettingsEventCopyWith<$Res>  {
+  factory $SettingsEventCopyWith(SettingsEvent value, $Res Function(SettingsEvent) _then) = _$SettingsEventCopyWithImpl;
+@useResult
+$Res call({
+ String languageCode
+});
+
+
+
+
 }
-
-
-
 /// @nodoc
+class _$SettingsEventCopyWithImpl<$Res>
+    implements $SettingsEventCopyWith<$Res> {
+  _$SettingsEventCopyWithImpl(this._self, this._then);
 
+  final SettingsEvent _self;
+  final $Res Function(SettingsEvent) _then;
 
-class _LanguageWatched implements SettingsEvent {
-  const _LanguageWatched();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LanguageWatched);
+/// Create a copy of SettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? languageCode = null,}) {
+  return _then(_self.copyWith(
+languageCode: null == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
 }
 
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'SettingsEvent.languageWatched()';
 }
-
-
-}
-
 
 
 
@@ -82,11 +86,11 @@ class _Started implements SettingsEvent {
   const _Started({required this.languageCode});
   
 
- final  String languageCode;
+@override final  String languageCode;
 
 /// Create a copy of SettingsEvent
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
+@override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 _$StartedCopyWith<_Started> get copyWith => __$StartedCopyWithImpl<_Started>(this, _$identity);
 
@@ -114,7 +118,7 @@ String toString() {
 /// @nodoc
 abstract mixin class _$StartedCopyWith<$Res> implements $SettingsEventCopyWith<$Res> {
   factory _$StartedCopyWith(_Started value, $Res Function(_Started) _then) = __$StartedCopyWithImpl;
-@useResult
+@override @useResult
 $Res call({
  String languageCode
 });
@@ -133,7 +137,7 @@ class __$StartedCopyWithImpl<$Res>
 
 /// Create a copy of SettingsEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? languageCode = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? languageCode = null,}) {
   return _then(_Started(
 languageCode: null == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
 as String,
@@ -150,11 +154,11 @@ class _Retried implements SettingsEvent {
   const _Retried({required this.languageCode});
   
 
- final  String languageCode;
+@override final  String languageCode;
 
 /// Create a copy of SettingsEvent
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
+@override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 _$RetriedCopyWith<_Retried> get copyWith => __$RetriedCopyWithImpl<_Retried>(this, _$identity);
 
@@ -182,7 +186,7 @@ String toString() {
 /// @nodoc
 abstract mixin class _$RetriedCopyWith<$Res> implements $SettingsEventCopyWith<$Res> {
   factory _$RetriedCopyWith(_Retried value, $Res Function(_Retried) _then) = __$RetriedCopyWithImpl;
-@useResult
+@override @useResult
 $Res call({
  String languageCode
 });
@@ -201,7 +205,7 @@ class __$RetriedCopyWithImpl<$Res>
 
 /// Create a copy of SettingsEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? languageCode = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? languageCode = null,}) {
   return _then(_Retried(
 languageCode: null == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
 as String,
@@ -220,11 +224,11 @@ class _ConsentChanged implements SettingsEvent {
 
  final  String code;
  final  bool granted;
- final  String languageCode;
+@override final  String languageCode;
 
 /// Create a copy of SettingsEvent
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
+@override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 _$ConsentChangedCopyWith<_ConsentChanged> get copyWith => __$ConsentChangedCopyWithImpl<_ConsentChanged>(this, _$identity);
 
@@ -252,7 +256,7 @@ String toString() {
 /// @nodoc
 abstract mixin class _$ConsentChangedCopyWith<$Res> implements $SettingsEventCopyWith<$Res> {
   factory _$ConsentChangedCopyWith(_ConsentChanged value, $Res Function(_ConsentChanged) _then) = __$ConsentChangedCopyWithImpl;
-@useResult
+@override @useResult
 $Res call({
  String code, bool granted, String languageCode
 });
@@ -271,7 +275,7 @@ class __$ConsentChangedCopyWithImpl<$Res>
 
 /// Create a copy of SettingsEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? code = null,Object? granted = null,Object? languageCode = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? code = null,Object? granted = null,Object? languageCode = null,}) {
   return _then(_ConsentChanged(
 code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,granted: null == granted ? _self.granted : granted // ignore: cast_nullable_to_non_nullable
@@ -291,8 +295,7 @@ mixin _$SettingsState {
  List<Consent>? get consents;/// One button per consent checkbox, keyed by its code: disabled when
 /// the consent cannot be withdrawn, loading while its change is saved.
  Map<String, ButtonStatus> get consentButtons;/// The last failed save; [failureSerial] tells a new one from the same.
- Failure? get saveFailure; int get failureSerial;/// The interface language the user chose; null is "system default".
- String? get languageCode;
+ Failure? get saveFailure; int get failureSerial;
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -304,20 +307,20 @@ $SettingsStateCopyWith<SettingsState> get copyWith => _$SettingsStateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as SettingsState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsState&&(identical(other.loadStatus, _this.loadStatus) || other.loadStatus == _this.loadStatus)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&const DeepCollectionEquality().equals(other.consents, _this.consents)&&const DeepCollectionEquality().equals(other.consentButtons, _this.consentButtons)&&(identical(other.saveFailure, _this.saveFailure) || other.saveFailure == _this.saveFailure)&&(identical(other.failureSerial, _this.failureSerial) || other.failureSerial == _this.failureSerial)&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsState&&(identical(other.loadStatus, _this.loadStatus) || other.loadStatus == _this.loadStatus)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&const DeepCollectionEquality().equals(other.consents, _this.consents)&&const DeepCollectionEquality().equals(other.consentButtons, _this.consentButtons)&&(identical(other.saveFailure, _this.saveFailure) || other.saveFailure == _this.saveFailure)&&(identical(other.failureSerial, _this.failureSerial) || other.failureSerial == _this.failureSerial));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SettingsState;
-  return Object.hash(runtimeType,_this.loadStatus,_this.retryButton,const DeepCollectionEquality().hash(_this.consents),const DeepCollectionEquality().hash(_this.consentButtons),_this.saveFailure,_this.failureSerial,_this.languageCode);
+  return Object.hash(runtimeType,_this.loadStatus,_this.retryButton,const DeepCollectionEquality().hash(_this.consents),const DeepCollectionEquality().hash(_this.consentButtons),_this.saveFailure,_this.failureSerial);
 }
 
 @override
 String toString() {
   final _this = this as SettingsState;
-  return 'SettingsState(loadStatus: ${_this.loadStatus}, retryButton: ${_this.retryButton}, consents: ${_this.consents}, consentButtons: ${_this.consentButtons}, saveFailure: ${_this.saveFailure}, failureSerial: ${_this.failureSerial}, languageCode: ${_this.languageCode})';
+  return 'SettingsState(loadStatus: ${_this.loadStatus}, retryButton: ${_this.retryButton}, consents: ${_this.consents}, consentButtons: ${_this.consentButtons}, saveFailure: ${_this.saveFailure}, failureSerial: ${_this.failureSerial})';
 }
 
 
@@ -328,7 +331,7 @@ abstract mixin class $SettingsStateCopyWith<$Res>  {
   factory $SettingsStateCopyWith(SettingsState value, $Res Function(SettingsState) _then) = _$SettingsStateCopyWithImpl;
 @useResult
 $Res call({
- StateStatus loadStatus, ButtonStatus retryButton, List<Consent>? consents, Map<String, ButtonStatus> consentButtons, Failure? saveFailure, int failureSerial, String? languageCode
+ StateStatus loadStatus, ButtonStatus retryButton, List<Consent>? consents, Map<String, ButtonStatus> consentButtons, Failure? saveFailure, int failureSerial
 });
 
 
@@ -345,7 +348,7 @@ class _$SettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? loadStatus = null,Object? retryButton = null,Object? consents = freezed,Object? consentButtons = null,Object? saveFailure = freezed,Object? failureSerial = null,Object? languageCode = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? loadStatus = null,Object? retryButton = null,Object? consents = freezed,Object? consentButtons = null,Object? saveFailure = freezed,Object? failureSerial = null,}) {
   return _then(SettingsState(
 loadStatus: null == loadStatus ? _self.loadStatus : loadStatus // ignore: cast_nullable_to_non_nullable
 as StateStatus,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
@@ -353,8 +356,7 @@ as ButtonStatus,consents: freezed == consents ? _self.consents : consents // ign
 as List<Consent>?,consentButtons: null == consentButtons ? _self.consentButtons : consentButtons // ignore: cast_nullable_to_non_nullable
 as Map<String, ButtonStatus>,saveFailure: freezed == saveFailure ? _self.saveFailure : saveFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,failureSerial: null == failureSerial ? _self.failureSerial : failureSerial // ignore: cast_nullable_to_non_nullable
-as int,languageCode: freezed == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
-as String?,
+as int,
   ));
 }
 /// Create a copy of SettingsState
@@ -375,7 +377,7 @@ $StateStatusCopyWith<$Res> get loadStatus {
 
 
 class _SettingsState implements SettingsState {
-  const _SettingsState({this.loadStatus = const StateStatus.initial(), this.retryButton = ButtonStatus.enabled,  List<Consent>? consents,  Map<String, ButtonStatus> consentButtons = const <String, ButtonStatus>{}, this.saveFailure, this.failureSerial = 0, this.languageCode}): _consents = consents,_consentButtons = consentButtons;
+  const _SettingsState({this.loadStatus = const StateStatus.initial(), this.retryButton = ButtonStatus.enabled,  List<Consent>? consents,  Map<String, ButtonStatus> consentButtons = const <String, ButtonStatus>{}, this.saveFailure, this.failureSerial = 0}): _consents = consents,_consentButtons = consentButtons;
   
 
 @override@JsonKey() final  StateStatus loadStatus;
@@ -406,8 +408,6 @@ class _SettingsState implements SettingsState {
 /// The last failed save; [failureSerial] tells a new one from the same.
 @override final  Failure? saveFailure;
 @override@JsonKey() final  int failureSerial;
-/// The interface language the user chose; null is "system default".
-@override final  String? languageCode;
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
@@ -419,18 +419,18 @@ _$SettingsStateCopyWith<_SettingsState> get copyWith => __$SettingsStateCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsState&&(identical(other.loadStatus, loadStatus) || other.loadStatus == loadStatus)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&const DeepCollectionEquality().equals(other.consents, _consents)&&const DeepCollectionEquality().equals(other.consentButtons, _consentButtons)&&(identical(other.saveFailure, saveFailure) || other.saveFailure == saveFailure)&&(identical(other.failureSerial, failureSerial) || other.failureSerial == failureSerial)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsState&&(identical(other.loadStatus, loadStatus) || other.loadStatus == loadStatus)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&const DeepCollectionEquality().equals(other.consents, _consents)&&const DeepCollectionEquality().equals(other.consentButtons, _consentButtons)&&(identical(other.saveFailure, saveFailure) || other.saveFailure == saveFailure)&&(identical(other.failureSerial, failureSerial) || other.failureSerial == failureSerial));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,loadStatus,retryButton,const DeepCollectionEquality().hash(_consents),const DeepCollectionEquality().hash(_consentButtons),saveFailure,failureSerial,languageCode);
+    return Object.hash(runtimeType,loadStatus,retryButton,const DeepCollectionEquality().hash(_consents),const DeepCollectionEquality().hash(_consentButtons),saveFailure,failureSerial);
 }
 
 @override
 String toString() {
-    return 'SettingsState(loadStatus: $loadStatus, retryButton: $retryButton, consents: $consents, consentButtons: $consentButtons, saveFailure: $saveFailure, failureSerial: $failureSerial, languageCode: $languageCode)';
+    return 'SettingsState(loadStatus: $loadStatus, retryButton: $retryButton, consents: $consents, consentButtons: $consentButtons, saveFailure: $saveFailure, failureSerial: $failureSerial)';
 }
 
 
@@ -441,7 +441,7 @@ abstract mixin class _$SettingsStateCopyWith<$Res> implements $SettingsStateCopy
   factory _$SettingsStateCopyWith(_SettingsState value, $Res Function(_SettingsState) _then) = __$SettingsStateCopyWithImpl;
 @override @useResult
 $Res call({
- StateStatus loadStatus, ButtonStatus retryButton, List<Consent>? consents, Map<String, ButtonStatus> consentButtons, Failure? saveFailure, int failureSerial, String? languageCode
+ StateStatus loadStatus, ButtonStatus retryButton, List<Consent>? consents, Map<String, ButtonStatus> consentButtons, Failure? saveFailure, int failureSerial
 });
 
 
@@ -458,7 +458,7 @@ class __$SettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? loadStatus = null,Object? retryButton = null,Object? consents = freezed,Object? consentButtons = null,Object? saveFailure = freezed,Object? failureSerial = null,Object? languageCode = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? loadStatus = null,Object? retryButton = null,Object? consents = freezed,Object? consentButtons = null,Object? saveFailure = freezed,Object? failureSerial = null,}) {
   return _then(_SettingsState(
 loadStatus: null == loadStatus ? _self.loadStatus : loadStatus // ignore: cast_nullable_to_non_nullable
 as StateStatus,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
@@ -466,8 +466,7 @@ as ButtonStatus,consents: freezed == consents ? _self._consents : consents // ig
 as List<Consent>?,consentButtons: null == consentButtons ? _self._consentButtons : consentButtons // ignore: cast_nullable_to_non_nullable
 as Map<String, ButtonStatus>,saveFailure: freezed == saveFailure ? _self.saveFailure : saveFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,failureSerial: null == failureSerial ? _self.failureSerial : failureSerial // ignore: cast_nullable_to_non_nullable
-as int,languageCode: freezed == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
-as String?,
+as int,
   ));
 }
 

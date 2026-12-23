@@ -43,10 +43,6 @@ enum DsSnackbarTone {
 /// animation and its action and timer stop working. The message is
 /// announced as a live region.
 abstract final class DsSnackbar {
-  /// The dismiss controls of the snackbar on screen in each messenger, so
-  /// a replaced one cannot close its successor.
-  static final Expando<_SnackbarHandle> _current = Expando();
-
   /// Shows [message] with an optional text action.
   ///
   /// [showIcon] null shows the tone icon for every tone but neutral.
@@ -68,64 +64,36 @@ abstract final class DsSnackbar {
       alpha: 0,
     );
 
-    _current[messenger]?.closed = true;
-    // Plays the exit animation of the current snackbar and drops any
-    // queued one, so the new snackbar comes next.
-    messenger.clearSnackBars();
-
-    final handle = _SnackbarHandle();
-    _current[messenger] = handle;
-
-    final controller = messenger.showSnackBar(
-      SnackBar(
-        content: DsSnackbarView(
-          message: message,
-          tone: tone,
-          showIcon: showIcon ?? tone != DsSnackbarTone.neutral,
-          showTimer: showTimer,
-          onDismiss: handle.close,
-          actionLabel: actionLabel,
-          onAction: () {
-            // A replaced or closing snackbar does not act.
-            if (handle.closed) return;
-            handle.close();
-            onAction?.call();
-          },
+    messenger
+      // Plays the exit animation of the current snackbar and drops any
+      // queued one, so the new snackbar comes next.
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: DsSnackbarView(
+            message: message,
+            tone: tone,
+            showIcon: showIcon ?? tone != DsSnackbarTone.neutral,
+            showTimer: showTimer,
+            actionLabel: actionLabel,
+            onAction: onAction,
+          ),
+          // The view places and draws the snackbar itself in the full width;
+          // the slot border keeps taps beside it going to the screen.
+          backgroundColor: transparent,
+          elevation: 0,
+          padding: EdgeInsets.zero,
+          margin: EdgeInsets.zero,
+          shape: const DsSnackbarSlotBorder(),
+          clipBehavior: Clip.none,
+          behavior: SnackBarBehavior.floating,
+          showCloseIcon: false,
+          persist: true,
         ),
-        // The view places and draws the snackbar itself in the full width;
-        // the slot border keeps taps beside it going to the screen.
-        backgroundColor: transparent,
-        elevation: 0,
-        padding: EdgeInsets.zero,
-        margin: EdgeInsets.zero,
-        shape: const DsSnackbarSlotBorder(),
-        clipBehavior: Clip.none,
-        behavior: SnackBarBehavior.floating,
-        showCloseIcon: false,
-        persist: true,
-      ),
-    );
-    handle.controller = controller;
-    // Swiped away or removed elsewhere: nothing left to close.
-    controller.closed.then((_) => handle.closed = true).ignore();
+      );
   }
 
   /// Hides the snackbar on screen, if any.
-  static void hide(BuildContext context) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    _current[messenger]?.close();
-  }
-}
-
-/// Closes one shown snackbar at most once.
-class _SnackbarHandle {
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? controller;
-  bool closed = false;
-
-  void close() {
-    if (closed) return;
-    closed = true;
-    controller?.close();
-  }
+  static void hide(BuildContext context) =>
+      ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
 }

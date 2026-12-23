@@ -1,17 +1,16 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:clock/clock.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
+import 'package:shared/src/common/data/datasources/pending_intent_local_data_source.dart';
 import 'package:shared/src/common/data/models/pending_intent_model/pending_intent_model.dart';
 import 'package:shared/src/common/domain/entities/pending_intent.dart';
 import 'package:shared/src/common/domain/failures/pending_intent_storage_failure.dart';
 import 'package:shared/src/common/domain/repositories/pending_intent_repository.dart';
 
-/// Keeps the pending intent in the [LocalStorage] of the device as one JSON
-/// value with its saving time.
+/// Keeps the pending intent on the device with its saving time.
 ///
 /// An intent older than [lifetime] or unreadable is removed when read and
 /// reads as empty.
@@ -21,9 +20,7 @@ import 'package:shared/src/common/domain/repositories/pending_intent_repository.
 /// goes to the log.
 @Singleton(as: PendingIntentRepository)
 class PendingIntentRepositoryImpl implements PendingIntentRepository {
-  PendingIntentRepositoryImpl(this._storage, this._talker);
-
-  static const key = 'pending_intent';
+  PendingIntentRepositoryImpl(this._local, this._talker);
 
   /// How long an intent stays valid.
   static const lifetime = Duration(hours: 24);
@@ -31,20 +28,14 @@ class PendingIntentRepositoryImpl implements PendingIntentRepository {
   /// How long a save may take before it fails.
   static const saveTimeout = Duration(seconds: 2);
 
-  final LocalStorage _storage;
+  final PendingIntentLocalDataSource _local;
   final Talker _talker;
 
   @override
   FutureEither<Unit> save(PendingIntent intent) => _guard('save', () async {
-    await _storage
+    await _local
         .write(
-          key: key,
-          value: jsonEncode(
-            PendingIntentModel.fromEntity(
-              intent,
-              savedAt: clock.now().toUtc(),
-            ).toJson(),
-          ),
+          PendingIntentModel.fromEntity(intent, savedAt: clock.now().toUtc()),
         )
         .timeout(saveTimeout);
     return unit;
@@ -53,7 +44,7 @@ class PendingIntentRepositoryImpl implements PendingIntentRepository {
   @override
   FutureEither<PendingIntent?> take() => _guard('take', () async {
     final intent = await _read();
-    await _storage.delete(key: key);
+    await _local.delete();
     return intent;
   });
 
@@ -62,16 +53,22 @@ class PendingIntentRepositoryImpl implements PendingIntentRepository {
 
   @override
   FutureEither<Unit> clear() => _guard('clear', () async {
-    await _storage.delete(key: key);
+    await _local.delete();
     return unit;
   });
 
   Future<PendingIntent?> _read() async {
-    final raw = await _storage.read(key: key);
-    if (raw == null) return null;
-    final intent = _decode(raw);
-    if (intent == null) await _storage.delete(key: key);
+    final saved = await _local.read();
+    if (saved == null) return null;
+    final intent = _isValid(saved) ? saved.toEntity() : null;
+    if (intent == null) await _local.delete();
     return intent;
+  }
+
+  /// A saving time in the future (the clock moved back) is invalid too.
+  bool _isValid(PendingIntentModel saved) {
+    final age = clock.now().difference(saved.savedAt);
+    return !age.isNegative && age <= lifetime;
   }
 
   FutureEither<T> _guard<T>(String operation, Future<T> Function() body) async {
@@ -82,20 +79,6 @@ class PendingIntentRepositoryImpl implements PendingIntentRepository {
       return Left(
         PendingIntentStorageFailure(source: '$runtimeType.$operation'),
       );
-    }
-  }
-
-  PendingIntent? _decode(String raw) {
-    try {
-      final json = jsonDecode(raw);
-      if (json is! Map<String, dynamic>) return null;
-      final model = PendingIntentModel.fromJson(json);
-      // A saving time in the future (the clock moved back) is invalid.
-      final age = clock.now().difference(model.savedAt);
-      if (age.isNegative || age > lifetime) return null;
-      return model.toEntity();
-    } on Object {
-      return null;
     }
   }
 }

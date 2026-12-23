@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:client_notifications/src/features/notification_center/data/datasources/notification_data_source.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
 import 'package:client_notifications/src/features/notification_center/domain/repositories/notification_repository.dart';
@@ -32,15 +34,21 @@ class NotificationRepositoryImpl implements NotificationRepository {
 
   @override
   FutureEither<int> markRead(String notificationId) =>
-      _call('markRead', () => _dataSource.markRead(notificationId));
+      _count('markRead', () => _dataSource.markRead(notificationId));
 
   @override
   FutureEither<int> markAllRead() =>
-      _call('markAllRead', _dataSource.markAllRead);
+      _count('markAllRead', _dataSource.markAllRead);
 
   @override
   FutureEither<int> unreadCount() =>
-      _call('unreadCount', _dataSource.unreadCount);
+      _count('unreadCount', _dataSource.unreadCount);
+
+  /// A negative count is none.
+  FutureEither<int> _count(
+    String operation,
+    Future<int> Function() request,
+  ) => _call(operation, () async => max(0, await request()));
 
   Future<Either<Failure, T>> _call<T>(
     String operation,

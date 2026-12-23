@@ -10,6 +10,11 @@ class LocaleScope extends StatelessWidget {
 
   final Widget child;
 
+  /// The interface language the user chose; null is "system default". The
+  /// widget rebuilds when it changes.
+  static String? languageOf(BuildContext context) =>
+      context.select<LocaleBloc, String?>((bloc) => bloc.state.languageCode);
+
   @override
   Widget build(BuildContext context) => BlocProvider<LocaleBloc>(
     create: (context) => context.di<LocaleBloc>(),

@@ -30,8 +30,7 @@ import 'package:shared/shared.dart';
 ///
 /// The widget sits below the root navigator ([navigatorKey]), which shows the
 /// dialogs. What only the app can do (the router, the shell, the intent
-/// prompt) comes in through callbacks. Reloading the user goes through
-/// `RefreshCurrentUserUseCase`.
+/// prompt) comes in through callbacks. The user reloads through [UserBloc].
 class SessionListener extends StatefulWidget {
   const SessionListener({
     required this.navigatorKey,
@@ -83,20 +82,8 @@ class _SessionListenerState extends State<SessionListener> {
   static const _noticeTimeout = Duration(seconds: 15);
 
   late final SessionBloc _bloc = context.read<SessionBloc>();
-  late final RefreshCurrentUserUseCase _refresh = context
-      .di<RefreshCurrentUserUseCase>();
-  late final WatchCurrentUserUseCase _watchUser = context
-      .di<WatchCurrentUserUseCase>();
-  late SessionPhase _phase;
-  late int _reloads;
+  late final UserBloc _user = context.read<UserBloc>();
   Timer? _noticeTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    _phase = _bloc.state.phase;
-    _reloads = _bloc.state.userReloads;
-  }
 
   @override
   void dispose() {
@@ -104,13 +91,9 @@ class _SessionListenerState extends State<SessionListener> {
     super.dispose();
   }
 
-  void _onState(BuildContext context, SessionState state) {
-    if (state.userReloads != _reloads) {
-      _reloads = state.userReloads;
-      unawaited(_refresh(CurrentUserRefresh.load));
-    }
-    if (state.phase == _phase) return;
-    _phase = state.phase;
+  void _loadUser() => _user.add(const UserEvent.refreshRequested());
+
+  void _onPhase(BuildContext context, SessionState state) {
     _noticeTimer?.cancel();
     _enter(state.phase);
   }
@@ -132,18 +115,18 @@ class _SessionListenerState extends State<SessionListener> {
         unawaited(_askToSignIn());
       case SessionRevokedNotice():
         unawaited(_tellRevoked());
-      case SessionReSigningIn(pushEnded: false):
+      case SessionReSigningIn(flowSeen: false, pushEnded: false):
         unawaited(_openSignIn());
       case SessionReSigningIn():
         break;
       case SessionClosing(:final accountChange?):
         _finishReSignIn(accountChange);
       case SessionEndedSettling():
-        unawaited(_refresh(CurrentUserRefresh.load));
+        _loadUser();
         widget.closePages();
       case SessionDeletionNoticePending(userSettled: false):
         widget.closeFlows();
-        unawaited(_refresh(CurrentUserRefresh.load));
+        _loadUser();
         _noticeTimer = Timer(
           _noticeTimeout,
           () => _bloc.add(const SessionEvent.noticeAcknowledged()),
@@ -153,26 +136,25 @@ class _SessionListenerState extends State<SessionListener> {
     }
   }
 
-  /// Loads the user and reports the answer.
+  /// Loads the user and reports the answer: of this load, or of the last one
+  /// that replaced it.
   Future<void> _reload() async {
-    SessionUserLoad load;
-    String? userId;
-    try {
-      final refreshed = await _refresh(CurrentUserRefresh.loadAndFollow);
-      final state = refreshed.toOption().toNullable();
-      // The repository is disposed: the app is going away.
-      if (state == null) return;
-      userId = state.user?.id;
-      load = state.status.isError
-          ? SessionUserLoad.failed
-          : SessionUserLoad.loaded;
-    } on Object catch (error, stackTrace) {
-      widget.onError?.call(error, stackTrace);
-      userId = _watchUser.current.user?.id;
-      load = SessionUserLoad.failed;
-    }
+    final loads = _user.state.loads;
+    _loadUser();
+    final state = await _user.stream.firstWhere(
+      (state) => state.isSettled && state.loads > loads,
+      // The app is going away.
+      orElse: () => _user.state,
+    );
     if (!mounted) return;
-    _bloc.add(SessionEvent.userReloaded(userId: userId, load: load));
+    _bloc.add(
+      SessionEvent.userReloaded(
+        userId: state.user?.id,
+        load: state.status.isError
+            ? SessionUserLoad.failed
+            : SessionUserLoad.loaded,
+      ),
+    );
   }
 
   /// The user is loaded: the flow closes, and the pending intent resumes once
@@ -181,7 +163,7 @@ class _SessionListenerState extends State<SessionListener> {
     try {
       widget.closeFlows();
       await widget.flowLeft();
-      final user = mounted ? _watchUser.current.user : null;
+      final user = mounted ? _user.state.user : null;
       if (user != null) await widget.resumeIntent(user);
     } on Object catch (error, stackTrace) {
       widget.onError?.call(error, stackTrace);
@@ -288,8 +270,18 @@ class _SessionListenerState extends State<SessionListener> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocListener<SessionBloc, SessionState>(
-    listener: _onState,
+  Widget build(BuildContext context) => MultiBlocListener(
+    listeners: [
+      BlocListener<SessionBloc, SessionState>(
+        listenWhen: (previous, current) =>
+            previous.userReloads != current.userReloads,
+        listener: (_, _) => _loadUser(),
+      ),
+      BlocListener<SessionBloc, SessionState>(
+        listenWhen: (previous, current) => previous.phase != current.phase,
+        listener: _onPhase,
+      ),
+    ],
     child: widget.child,
   );
 }

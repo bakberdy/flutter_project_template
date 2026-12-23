@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_home/client_home.dart';
@@ -67,7 +65,7 @@ const List<LocalizationsDelegate<Object?>> clientTestLocalizationsDelegates = [
 ///   tap while a route is entering is absorbed;
 /// - the real current user (loaded: the viewer of the `ClientFakeEnvironment`
 ///   as the app sees it), `LocaleBloc`, `ThemeBloc` and a recording
-///   `NavigationController`;
+///   `NavigationBloc`;
 /// - `MainTabReselection`; a guest wall saves its pending intent in the real
 ///   repository, read back with `ClientTestRouter.pendingIntent`.
 ///
@@ -96,8 +94,8 @@ Future<ClientTestRouter> pumpClientRoutes(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
   final session = sl<ClientViewerSession>();
-  final refreshUser = sl<RefreshCurrentUserUseCase>();
-  unawaited(refreshUser(CurrentUserRefresh.load));
+  final userBloc = sl<UserBloc>();
+  _loadViewer(userBloc, session);
   final localeBloc = sl<LocaleBloc>();
   final themeBloc = sl<ThemeBloc>();
   final navigation = RecordingNavigationBloc();
@@ -109,8 +107,8 @@ Future<ClientTestRouter> pumpClientRoutes(
 
   final shell = ClientTestRouter(
     routes: routes,
-    watchUser: sl<WatchCurrentUserUseCase>(),
-    refreshUser: refreshUser,
+    userBloc: userBloc,
+    refreshUser: () => _loadViewer(userBloc, session),
     viewerSession: session,
     navigation: navigation,
   );
@@ -122,9 +120,7 @@ Future<ClientTestRouter> pumpClientRoutes(
     providers: [
       BlocProvider<NavigationBloc>.value(value: navigation),
       // Closed with the tree, as in the app.
-      BlocProvider(
-        create: (_) => sl<UserBloc>()..add(const UserEvent.started()),
-      ),
+      BlocProvider(lazy: false, create: (_) => userBloc),
       BlocProvider.value(value: localeBloc),
       BlocProvider.value(value: themeBloc),
     ],
@@ -155,4 +151,17 @@ Future<ClientTestRouter> pumpClientRoutes(
   await settleClient(tester);
   shell.recording = true;
   return shell;
+}
+
+/// Loads the viewer as the app does: what the API layer reports about a
+/// restricted account comes before the answer.
+void _loadViewer(UserBloc userBloc, ClientViewerSession session) {
+  final report = session.viewer.restrictionReport;
+  userBloc
+    ..add(
+      report == null
+          ? const UserEvent.restrictionEnded()
+          : UserEvent.accountStateReported(report),
+    )
+    ..add(const UserEvent.refreshRequested());
 }

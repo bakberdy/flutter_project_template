@@ -8,15 +8,13 @@ import 'package:shared/shared.dart';
 @InjectableInit.microPackage(
   ignoreUnregisteredTypes: [
     ...clientAuthRemoteDataSources,
-
     ApiClient,
-    Talker,
-    TokenStorage,
-    SessionLock,
     KeycloakConfig,
     KeycloakDiscoverySupport,
-    AccountRestrictionRepository,
     LocalStorage,
+    Lock,
+    Talker,
+    TokenStorage,
   ],
 )
 Future<void> configureClientAuthDependencies() async =>

@@ -28,11 +28,14 @@ const _answer = PasswordPageAnswerModel(
   code: 'code-1',
   codeVerifier: 'verifier-1',
   nonce: 'nonce-1',
+  authorizationEndpoint: '$_issuer/authorize',
+  tokenEndpoint: '$_issuer/token',
 );
 
 void main() {
   late _MockAppAuth appAuth;
   late _MockApiClient client;
+  late _MockDiscovery discovery;
   late AppAuthBrowserAuthorizationDataSource source;
 
   setUpAll(() {
@@ -44,7 +47,7 @@ void main() {
   setUp(() {
     appAuth = _MockAppAuth();
     client = _MockApiClient();
-    final discovery = _MockDiscovery();
+    discovery = _MockDiscovery();
     when(discovery.server).thenAnswer(
       (_) async => const KeycloakServerModel(
         issuer: _issuer,
@@ -386,6 +389,8 @@ void main() {
       expect(request.nonce, 'nonce-1');
       expect(request.redirectUrl, 'com.example.app:/oauth2redirect');
       expect(request.serviceConfiguration?.tokenEndpoint, '$_issuer/token');
+      // The code goes to the realm that gave it, without another look.
+      verifyNever(discovery.server);
     });
 
     for (final (reason, idToken) in [

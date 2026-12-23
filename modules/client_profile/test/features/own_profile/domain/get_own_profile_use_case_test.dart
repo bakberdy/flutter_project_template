@@ -23,9 +23,11 @@ void main() {
     repository = _MockRepository();
     analytics = _MockAnalyticsProvider();
     when(() => analytics.track(any())).thenAnswer((_) async {});
-    Analytics.initialize([analytics]);
+    sl.registerSingleton(Analytics([analytics]));
     useCase = GetOwnProfileUseCase(repository);
   });
+
+  tearDown(() => sl.unregister<Analytics>());
 
   test('returns the profile and tracks nothing', () async {
     when(

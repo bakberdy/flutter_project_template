@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:client_auth/src/common/data/support/browser_failure_support.dart';
 import 'package:client_auth/src/common/domain/failures/browser_sign_in_failure.dart';
 import 'package:client_auth/src/features/sign_in_with_browser/data/repositories/browser_sign_in_repository_impl.dart';
@@ -13,6 +15,7 @@ class _MockTokenStorage extends Mock implements TokenStorage {}
 void main() {
   late FakeBrowserAuthorizationDataSource browser;
   late _MockTokenStorage storage;
+  late Lock lock;
   late Talker talker;
   late BrowserSignInRepositoryImpl repository;
 
@@ -22,11 +25,13 @@ void main() {
     when(() => storage.saveAccessToken(any())).thenAnswer((_) async {});
     when(() => storage.saveRefreshToken(any())).thenAnswer((_) async {});
     when(storage.clearTokens).thenAnswer((_) async {});
+    lock = Lock();
     talker = Talker(settings: TalkerSettings(useConsoleLogs: false));
     repository = BrowserSignInRepositoryImpl(
       browser,
       BrowserFailureSupport(talker),
       storage,
+      lock,
     );
   });
 
@@ -57,6 +62,29 @@ void main() {
     verify(() => storage.saveRefreshToken('browser-refresh')).called(1);
     verify(() => storage.saveAccessToken('browser-access')).called(1);
   });
+
+  test(
+    'a renewal of the old session does not write into the new one',
+    () async {
+      String? stored;
+      when(() => storage.saveRefreshToken(any())).thenAnswer((call) async {
+        stored = call.positionalArguments.first as String;
+      });
+      final renewed = Completer<void>();
+      final renewal = lock.synchronized(() async {
+        await renewed.future;
+        await storage.saveRefreshToken('old-refresh');
+      });
+
+      final signedIn = failureOfSignIn();
+      await pumpEventQueue();
+      renewed.complete();
+      await renewal;
+
+      expect(await signedIn, isNull);
+      expect(stored, 'browser-refresh');
+    },
+  );
 
   test('registration asks for the registration page', () async {
     await repository.signIn(SignInMode.register);

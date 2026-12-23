@@ -7,6 +7,7 @@ export 'src/common/config/di/client_notifications_di.module.dart';
 export 'src/common/config/router/client_notifications_router.dart';
 export 'src/common/domain/entities/notification_target.dart'
     show NotificationTarget;
+export 'src/features/notification_badge/presentation/widgets/notification_badge_scope.dart';
 export 'src/features/notification_badge/presentation/widgets/notification_badge_sync.dart';
 export 'src/features/notification_badge/presentation/widgets/notifications_badge.dart';
 export 'src/features/notification_center/domain/notification_center_domain.dart'

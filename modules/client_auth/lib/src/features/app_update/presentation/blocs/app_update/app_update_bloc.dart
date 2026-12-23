@@ -1,5 +1,6 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/app_update.dart';
+import 'package:client_auth/src/features/app_update/domain/entities/app_update_check.dart';
 import 'package:client_auth/src/features/app_update/domain/usecases/dismiss_app_update_use_case.dart';
 import 'package:client_auth/src/features/app_update/domain/usecases/load_app_update_use_case.dart';
 import 'package:client_auth/src/features/app_update/domain/usecases/open_store_use_case.dart';
@@ -18,9 +19,7 @@ part 'app_update_state.dart';
 class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
   AppUpdateBloc(this._load, this._dismiss, this._openStore)
     : super(const AppUpdateState()) {
-    on<_Started>((event, emit) => _serial(() => _check(emit)));
-    on<_Resumed>((event, emit) => _serial(() => _check(emit)));
-    on<_Dismissed>((event, emit) => _serial(() => _onDismissed(emit)));
+    on<AppUpdateNoticeEvent>(_onNoticeEvent, transformer: sequential());
     // A second tap while the store is being opened is dropped.
     on<_OpenStoreRequested>(_onOpenStoreRequested, transformer: droppable());
   }
@@ -29,32 +28,45 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
   final DismissAppUpdateUseCase _dismiss;
   final OpenStoreUseCase _openStore;
 
-  Future<void> _tail = Future<void>.value();
+  Future<void> _onNoticeEvent(
+    AppUpdateNoticeEvent event,
+    Emitter<AppUpdateState> emit,
+  ) => event is _Dismissed ? _onDismissed(emit) : _check(emit);
 
-  /// Runs checks and dismissals one after another across event types, so a
-  /// check that started before a dismissal cannot show the banner again
-  /// (`sequential()` only queues events of one type.)
-  Future<void> _serial(Future<void> Function() body) {
-    final run = _tail.then((_) => body());
-    _tail = run.catchError((Object _) {});
-    return run;
-  }
-
-  /// A failed check changes nothing: no banner and no error.
+  /// A check without an answer changes nothing: no banner and no error.
   Future<void> _check(Emitter<AppUpdateState> emit) async {
-    final result = await _load(const NoParams());
-    result.fold((_) {}, (update) {
+    final result = await _load((
+      check: state.check,
+      dismissedVersion: state.dismissedVersion,
+    ));
+    result.fold((_) {}, (answer) {
+      final update = answer.update;
       // The same answer keeps the "Try again" of a failed store launch.
-      if (update == state.update) return;
-      emit(AppUpdateState(update: update));
+      if (update == null || update == state.update) {
+        return emit(state.copyWith(check: answer.check));
+      }
+      emit(
+        AppUpdateState(
+          update: update,
+          check: answer.check,
+          dismissedVersion: state.dismissedVersion,
+        ),
+      );
     });
   }
 
   Future<void> _onDismissed(Emitter<AppUpdateState> emit) async {
     final shown = state.update;
     final result = await _dismiss(shown);
-    result.fold((_) {}, (update) {
-      if (update != shown) emit(AppUpdateState(update: update));
+    result.fold((_) {}, (left) {
+      if (left.update == shown) return;
+      emit(
+        AppUpdateState(
+          update: left.update,
+          check: state.check,
+          dismissedVersion: left.version,
+        ),
+      );
     });
   }
 

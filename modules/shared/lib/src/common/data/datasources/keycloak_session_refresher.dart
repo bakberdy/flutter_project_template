@@ -7,10 +7,7 @@ import 'package:shared/src/common/data/models/keycloak_token_model/keycloak_toke
 import 'package:shared/src/common/data/support/keycloak_discovery_support.dart';
 
 /// Renews the tokens at the token endpoint of the realm (RFC 6749, section 6).
-///
-/// Registered first in the package: the user repository is built while the
-/// package is initialized, and the API client it needs needs this.
-@LazySingleton(as: SessionRefresher, order: -1)
+@LazySingleton(as: SessionRefresher)
 class KeycloakSessionRefresher implements SessionRefresher {
   KeycloakSessionRefresher(this._config, this._discovery);
 

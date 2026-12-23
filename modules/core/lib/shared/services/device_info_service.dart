@@ -8,7 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 @singleton
 class DeviceInfoService {
-  DeviceInfoService() : _plugin = DeviceInfoPlugin();
+  const DeviceInfoService(this._plugin);
 
   final DeviceInfoPlugin _plugin;
 

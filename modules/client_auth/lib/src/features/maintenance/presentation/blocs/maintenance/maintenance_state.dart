@@ -11,6 +11,9 @@ sealed class MaintenanceState with _$MaintenanceState {
     /// The window last known, for the text of the blocking state.
     MaintenanceWindow? window,
 
+    /// The window whose banner was dismissed in this run.
+    String? dismissedKey,
+
     /// "Try again" on the blocking state.
     @Default(ButtonStatus.enabled) ButtonStatus retryButton,
   }) = _MaintenanceState;

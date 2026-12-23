@@ -1,128 +1,71 @@
+import 'package:auto_route/auto_route.dart' show RootStackRouter;
 import 'package:client_app/app/app.dart';
-import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_profile/client_profile.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:client_test_support/src/client_app/client_app_handle.dart';
 import 'package:client_test_support/src/client_app/client_app_session_end.dart';
 import 'package:client_test_support/src/client_app/client_app_shell_finders.dart';
-import 'package:client_test_support/src/core/sample/sample_api_error_interpreter.dart';
-import 'package:client_test_support/src/core/sample/sample_session_refresher.dart';
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
 import '../support/register_app_objects.dart';
 
-/// The `ApiClientFactory` of the app that remembers which handlers are still
-/// registered on it.
-class _RecordingFactory extends ApiClientFactory {
-  _RecordingFactory({required super.tokenStorage, required super.talker})
-    : super(
-        refresher: SampleSessionRefresher(),
-        sessionLock: SessionLock(),
-        errors: const SampleApiErrorInterpreter(),
-      );
-
-  final Set<Object> live = {};
-
-  @override
-  void registerSessionEndHandler(
-    Future<void> Function(SessionEndReason reason) handler,
-  ) {
-    live.add(handler);
-    super.registerSessionEndHandler(handler);
-  }
-
-  @override
-  void unregisterSessionEndHandler(
-    Future<void> Function(SessionEndReason reason) handler,
-  ) {
-    live.remove(handler);
-    super.unregisterSessionEndHandler(handler);
-  }
-
-  @override
-  void registerAccountStateHandler(
-    Future<void> Function(AccountStateReport report) handler,
-  ) {
-    live.add(handler);
-    super.registerAccountStateHandler(handler);
-  }
-
-  @override
-  void unregisterAccountStateHandler(
-    Future<void> Function(AccountStateReport report) handler,
-  ) {
-    live.remove(handler);
-    super.unregisterAccountStateHandler(handler);
-  }
-
-  @override
-  void registerServiceUnavailableHandler(void Function() handler) {
-    live.add(handler);
-    super.registerServiceUnavailableHandler(handler);
-  }
-
-  @override
-  void unregisterServiceUnavailableHandler(void Function() handler) {
-    live.remove(handler);
-    super.unregisterServiceUnavailableHandler(handler);
-  }
-}
-
-/// The app goes away: its scopes dispose their coordinators before the current
-/// user's holder and the router close, so nothing is left running, registered
-/// or thrown, whatever the app was doing.
+/// The app goes away: its scopes close their Blocs, their subscriptions and the
+/// router, so nothing is left running, registered or thrown, whatever the app
+/// was doing.
 void main() {
-  late _RecordingFactory factory;
+  /// Interceptors of both clients: who listens to their reports is one more.
+  int interceptors() => [
+    for (final name in const ['protectedApiClient', 'publicApiClient'])
+      sl<ApiClient>(instanceName: name).dio.interceptors.length,
+  ].fold(0, (sum, length) => sum + length);
+
+  late int before;
+  late RootStackRouter router;
 
   Future<ClientAppHandle> pump(
     WidgetTester tester, {
     ClientViewer viewer = const ClientViewer.signedIn(),
     bool holdUser = false,
-    bool recording = true,
-  }) => pumpClientApp(
-    tester,
-    app: const App(),
-    registerApp: registerAppObjects,
-    viewer: viewer,
-    seed: (_) async {
-      if (recording) {
-        factory = _RecordingFactory(
-          tokenStorage: sl<TokenStorage>(),
-          talker: sl<Talker>(),
-        );
-        await sl.unregister<ApiClientFactory>();
-        sl.registerSingleton<ApiClientFactory>(factory);
-      }
-      if (holdUser) {
-        FakeCallControl.instance.hold(
-          SampleUserRemoteDataSource.getCurrentUserOp,
-        );
-      }
-    },
-  );
+  }) async {
+    final app = await pumpClientApp(
+      tester,
+      app: const App(),
+      registerApp: registerAppObjects,
+      viewer: viewer,
+      seed: (_) async {
+        before = interceptors();
+        if (holdUser) {
+          FakeCallControl.instance.hold(
+            SampleUserRemoteDataSource.getCurrentUserOp,
+          );
+        }
+      },
+    );
+    router = app.router;
+    return app;
+  }
 
   Future<void> unmount(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 30));
   }
 
-  void expectNothingLeft(WidgetTester tester, {bool handlers = true}) {
+  void expectNothingLeft(WidgetTester tester) {
     expect(tester.takeException(), isNull);
-    if (handlers) {
-      expect(factory.live, isEmpty, reason: 'no handler left on the factory');
-    }
-    expect(sl<ClientAppRouter>().navigatorKey.currentContext, isNull);
+    expect(interceptors(), before, reason: 'nobody listens to the clients');
+    expect(router.navigatorKey.currentContext, isNull);
   }
 
   testWidgets('the app registers its handlers and removes them', (
     tester,
   ) async {
     await pump(tester);
-    expect(factory.live, isNotEmpty);
+    expect(interceptors(), before + 3);
 
     await unmount(tester);
 
@@ -139,7 +82,8 @@ void main() {
 
   testWidgets('it goes away while the user loads', (tester) async {
     await pump(tester, holdUser: true);
-    expect(sl<WatchCurrentUserUseCase>().current.status.isLoading, isTrue);
+    final context = find.byType(Navigator).evaluate().first;
+    expect(context.read<UserBloc>().state.status.isLoading, isTrue);
 
     await unmount(tester);
     // The answer arrives after the app went away.
@@ -156,8 +100,7 @@ void main() {
     final l10n = await ClientProfileLocalizations.delegate.load(
       const Locale('en'),
     );
-    // The session end comes from the real factory the clients report to.
-    final app = await pump(tester, recording: false);
+    final app = await pump(tester);
     await endSessionThroughTheApp(tester);
     await tapAlertAction(tester, l10n.sessionExpiredSignIn);
     await settleApp(tester);
@@ -165,19 +108,19 @@ void main() {
 
     await unmount(tester);
 
-    expectNothingLeft(tester, handlers: false);
+    expectNothingLeft(tester);
   });
 
   testWidgets('it goes away while the expired dialog is open', (tester) async {
     final l10n = await ClientProfileLocalizations.delegate.load(
       const Locale('en'),
     );
-    await pump(tester, recording: false);
+    await pump(tester);
     await endSessionThroughTheApp(tester);
     expect(find.text(l10n.sessionExpiredTitle), findsOneWidget);
 
     await unmount(tester);
 
-    expectNothingLeft(tester, handlers: false);
+    expectNothingLeft(tester);
   });
 }

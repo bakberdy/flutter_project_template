@@ -50,12 +50,9 @@ class FirebasePushRepositoryImpl implements PushRepository {
   final Stream<RemoteMessage> Function() _foregroundMessages;
   final Stream<RemoteMessage> Function() _openedMessages;
 
-  Future<bool>? _started;
-
   /// Firebase runs: on iOS or Android, once it started.
-  Future<bool> _available() => _started ??= ClientPlatform.name == null
-      ? Future.value(false)
-      : _setup.start();
+  Future<bool> _available() async =>
+      ClientPlatform.name != null && await _setup.start();
 
   @override
   FutureEither<PushPermission> permission() =>

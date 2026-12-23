@@ -3,6 +3,7 @@
 // Profile tab composition (`OwnProfileHost`).
 import 'package:client_profile/client_profile.dart';
 import 'package:client_profile/src/features/own_profile/presentation/widgets/account_header.dart';
+import 'package:client_profile/src/features/profile_editor/presentation/profile_editor_presentation.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/profile_photos_repository.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart' show AppPickedFile, sl;
@@ -37,6 +38,7 @@ Future<ClientTestRouter> _pump(
     path: OwnProfileTestPaths.host,
     locale: locale,
     size: size,
+    wrap: (app) => ProfileEditorHost(child: app),
   );
 }
 
@@ -326,6 +328,7 @@ void main() {
         tester,
         routes: [ownProfileHostRoute, ...clientProfileOverlayRoutes],
         path: OwnProfileTestPaths.host,
+        wrap: (app) => ProfileEditorHost(child: app),
       );
       await tester.tap(find.byType(DsButton).first);
       await settleClient(tester);

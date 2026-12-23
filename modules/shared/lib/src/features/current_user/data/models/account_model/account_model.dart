@@ -6,8 +6,8 @@ import 'package:shared/src/common/domain/entities/user_status.dart';
 part 'account_model.g.dart';
 
 /// The signed-in account as the data source reports it, and as it is saved on
-/// the device. The restriction details are not part of it: the use case adds
-/// the held ones.
+/// the device. The restriction details are not part of it: `CurrentUserState`
+/// adds the reported ones.
 @JsonSerializable()
 class AccountModel extends User {
   const AccountModel({

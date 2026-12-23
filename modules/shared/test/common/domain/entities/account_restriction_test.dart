@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
@@ -28,6 +29,26 @@ void main() {
       throwsA(isA<AssertionError>()),
     );
   });
+
+  for (final (banned, status) in [
+    (false, UserStatus.suspended),
+    (true, UserStatus.banned),
+  ]) {
+    test('a report with banned: $banned is held as ${status.name}', () {
+      final until = DateTime.utc(2026, 12, 25);
+
+      expect(
+        AccountRestriction.reported(
+          AccountRestrictionReport(
+            banned: banned,
+            statusReason: 'Spam',
+            blockedUntil: until,
+          ),
+        ),
+        AccountRestriction(status: status, reason: 'Spam', blockedUntil: until),
+      );
+    });
+  }
 
   group('the end shown', () {
     final now = DateTime.utc(2026, 12, 20);

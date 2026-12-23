@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:client_notifications/src/features/notification_badge/presentation/notification_badge_presentation.dart';
 import 'package:client_notifications/src/features/notification_center/presentation/notification_center_presentation.dart';
 import 'package:client_notifications/src/features/notifications_tab/presentation/navigation/notification_target_path.dart';
 import 'package:client_notifications/src/features/push_permission/presentation/push_permission_presentation.dart';
@@ -23,6 +24,8 @@ class NotificationsTabScreen extends StatelessWidget {
           : NotificationCenterView(
               userId: userId,
               pathForTarget: pathForNotificationTarget,
+              onUnreadRead: (unread) =>
+                  NotificationBadgeScope.report(context, unread),
               banner: const PushPromptBanner(),
             ),
     );

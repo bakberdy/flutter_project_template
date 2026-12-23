@@ -43,39 +43,7 @@ String toString() {
 /// @nodoc
 
 
-class UserStarted implements UserEvent {
-  const UserStarted();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is UserStarted);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'UserEvent.started()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class UserRefreshRequested implements UserEvent {
+class UserRefreshRequested implements UserEvent, UserSessionEvent {
   const UserRefreshRequested();
   
 
@@ -96,6 +64,104 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'UserEvent.refreshRequested()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class UserSignedOut implements UserEvent, UserSessionEvent {
+  const UserSignedOut();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is UserSignedOut);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'UserEvent.signedOut()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class UserAccountStateReported implements UserEvent, UserRestrictionEvent {
+  const UserAccountStateReported(this.report);
+  
+
+ final  AccountStateReport report;
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is UserAccountStateReported&&(identical(other.report, report) || other.report == report));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,report);
+}
+
+@override
+String toString() {
+    return 'UserEvent.accountStateReported(report: $report)';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class UserRestrictionEnded implements UserEvent, UserRestrictionEvent {
+  const UserRestrictionEnded();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is UserRestrictionEnded);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'UserEvent.restrictionEnded()';
 }
 
 

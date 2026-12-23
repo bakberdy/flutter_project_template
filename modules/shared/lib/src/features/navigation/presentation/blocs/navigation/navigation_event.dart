@@ -11,6 +11,13 @@ sealed class NavigationEvent with _$NavigationEvent {
   /// Pushes [path] on top of the stack.
   const factory NavigationEvent.pushPath(String path) = NavigationPushPath;
 
+  /// A link or a tapped push opens [path] on top of the stack, once links may
+  /// open; a later one replaces the one that waits.
+  const factory NavigationEvent.linkOpened(String path) = NavigationLinkOpened;
+
+  /// Links may open: the navigator exists and the user is settled.
+  const factory NavigationEvent.linksReady() = NavigationLinksReady;
+
   /// Closes the top page, with [result].
   const factory NavigationEvent.pop({Object? result}) = NavigationPop;
 

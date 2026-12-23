@@ -100,13 +100,12 @@ void main() {
       );
     });
 
-    test('Firebase starts once, on the first call', () async {
+    test('Firebase starts before the first question', () async {
       settings(AuthorizationStatus.authorized);
 
       await gateway.permission();
-      await gateway.permission();
 
-      verify(() => setup.start()).called(1);
+      verifyInOrder([setup.start, messaging.getNotificationSettings]);
     });
   });
 

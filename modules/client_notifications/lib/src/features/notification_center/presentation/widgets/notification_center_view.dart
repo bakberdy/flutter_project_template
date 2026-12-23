@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
-import 'package:client_notifications/src/common/domain/push_received_signal.dart';
 import 'package:client_notifications/src/common/presentation/extensions/client_notifications_context_x.dart';
 import 'package:client_notifications/src/common/presentation/helpers/notification_kind_label.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
+import 'package:client_notifications/src/features/notification_center/domain/usecases/watch_received_pushes_use_case.dart';
 import 'package:client_notifications/src/features/notification_center/presentation/blocs/notification_center_bloc.dart';
 import 'package:client_notifications/src/features/notification_center/presentation/helpers/notification_format.dart';
 import 'package:clock/clock.dart';
@@ -20,16 +20,19 @@ import 'package:shared/shared.dart';
 /// tap marks the item read and opens its target. [banner] (the push
 /// explanation or denied banner) sits above the list. A push received while
 /// the center is open reloads it, and so does a new interface language: the
-/// data source writes the texts.
+/// data source writes the texts. Every unread count it reads goes to
+/// [onUnreadRead].
 class NotificationCenterView extends StatelessWidget {
   const NotificationCenterView({
     required this.userId,
     required this.pathForTarget,
+    required this.onUnreadRead,
     this.banner,
     super.key,
   });
 
   final String userId;
+  final void Function(int unread) onUnreadRead;
 
   /// The path of the screen a notification target opens; null when the target
   /// leads nowhere. The app knows its screens, the module does not.
@@ -58,10 +61,19 @@ class NotificationCenterView extends StatelessWidget {
             ),
           ),
           child: _ReloadOnPush(
-            child: _CenterBody(
-              pathForTarget: pathForTarget,
-              banner: banner,
-            ),
+            child:
+                BlocListener<NotificationCenterBloc, NotificationCenterState>(
+                  listenWhen: (previous, current) =>
+                      previous.unreadReads != current.unreadReads,
+                  listener: (context, state) {
+                    final unread = state.unread;
+                    if (unread != null) onUnreadRead(unread);
+                  },
+                  child: _CenterBody(
+                    pathForTarget: pathForTarget,
+                    banner: banner,
+                  ),
+                ),
           ),
         ),
       ),
@@ -80,19 +92,20 @@ class _ReloadOnPush extends StatefulWidget {
 }
 
 class _ReloadOnPushState extends State<_ReloadOnPush> {
-  StreamSubscription<void>? _pushes;
+  late final StreamSubscription<void> _pushes;
 
   @override
   void initState() {
     super.initState();
-    if (sl.isRegistered<PushReceivedSignal>()) {
-      _pushes = sl<PushReceivedSignal>().received.listen((_) => _reload());
-    }
+    _pushes = context
+        .di<WatchReceivedPushesUseCase>()
+        .connect(const NoParams())
+        .listen((_) => _reload());
   }
 
   @override
   void dispose() {
-    unawaited(_pushes?.cancel());
+    unawaited(_pushes.cancel());
     super.dispose();
   }
 
@@ -458,7 +471,7 @@ const double _nextPageDistance = 400;
 
 /// Pull to refresh of the list; the spinner opens below the header. The
 /// reload has no loading flag, so the spinner ends with the next state, or
-/// after [_refreshTimeout] when the list did not change.
+/// after [_refreshTimeout] when there is none.
 class _PullToRefresh extends StatelessWidget {
   const _PullToRefresh({required this.builder});
 

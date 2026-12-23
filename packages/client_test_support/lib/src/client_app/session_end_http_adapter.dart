@@ -9,12 +9,20 @@ import 'package:dio/dio.dart';
 /// `REFRESH_TOKEN_INVALID`), so the real `AuthInterceptor` of the app ends the
 /// session the way a server does.
 class SessionEndHttpAdapter implements HttpClientAdapter {
-  SessionEndHttpAdapter(this.errorCode, {this.status = 401});
+  SessionEndHttpAdapter(
+    this.errorCode, {
+    this.status = 401,
+    this.details = const {},
+  });
 
   final String errorCode;
 
   /// The HTTP status of every answer.
   final int status;
+
+  /// What the `details` of the envelope hold beside the error code (for
+  /// example `statusReason`, `blockedUntil`, `deletionDueOn`).
+  final Map<String, Object?> details;
 
   /// How many requests reached the adapter.
   int requests = 0;
@@ -33,6 +41,7 @@ class SessionEndHttpAdapter implements HttpClientAdapter {
         'statusCode': status,
         'errorCode': errorCode,
         'type': 'none',
+        ...details,
       },
     });
     return ResponseBody.fromString(

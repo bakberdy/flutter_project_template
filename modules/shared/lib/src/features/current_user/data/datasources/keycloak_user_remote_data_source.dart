@@ -46,9 +46,11 @@ class KeycloakUserRemoteDataSource implements UserRemoteDataSource {
   /// to be kept, and the next sign-in asks for the password again.
   @override
   Future<void> logOut() async {
+    if (!await _tokenStorage.containsRefreshToken()) return;
+    final server = await _discovery.server();
+    // Read last: a renewal may have replaced it while the addresses came.
     final refreshToken = await _tokenStorage.getRefreshToken();
     if (refreshToken == null) return;
-    final server = await _discovery.server();
     await _publicClient.post<void>(
       server.endSessionEndpoint,
       data: {'client_id': _config.clientId, 'refresh_token': refreshToken},

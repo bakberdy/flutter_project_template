@@ -25,18 +25,14 @@ class AuthInterceptor extends QueuedInterceptor {
   final ApiErrorInterpreter _errors;
 
   /// Called once when the session has ended and the tokens are cleared,
-  /// with the reason.
-  final Future<void> Function(SessionEndReason reason)? onUnauthorized;
+  /// with the reason. A refused request that was sent without a token is told
+  /// too, every time: only the app knows whether anyone was signed in.
+  final void Function(SessionEndReason reason)? onUnauthorized;
 
   /// Told when an answer shows the account is restricted or pending
   /// deletion: a refused operation of a restricted session, or a refresh
   /// refused for a pending deletion.
-  final Future<void> Function(AccountStateReport report)? onAccountState;
-
-  bool _isRefreshing = false;
-  Future<void>? _refreshFuture;
-  Future<void>? _unauthorizedFuture;
-  bool _sessionInvalidated = false;
+  final void Function(AccountStateReport report)? onAccountState;
 
   @override
   Future<void> onRequest(
@@ -46,7 +42,6 @@ class AuthInterceptor extends QueuedInterceptor {
     try {
       final token = await _tokenStorage.getAccessToken();
       if (token != null) {
-        _sessionInvalidated = false;
         options.headers[ApiConstants.authorizationHeader] =
             '${ApiConstants.bearerPrefix} $token';
       }
@@ -66,7 +61,7 @@ class AuthInterceptor extends QueuedInterceptor {
       // switches to the restricted state. The request fails as before.
       final report = _errors.accountStateOf(refused.toApiResponse());
       if (report is AccountRestrictionReport) {
-        await _reportAccountState(report);
+        onAccountState?.call(report);
       }
     }
     if (err.response?.statusCode != 401) return handler.next(err);
@@ -76,7 +71,11 @@ class AuthInterceptor extends QueuedInterceptor {
 
     final hasRefresh = await _tokenStorage.containsRefreshToken();
     if (!hasRefresh) {
-      await _handleUnauthorized(SessionEndReason.expired, silent: silent);
+      await _endSession(
+        err.requestOptions,
+        SessionEndReason.expired,
+        silent: silent,
+      );
       return handler.reject(_toUnauthorizedError(err));
     }
 
@@ -84,14 +83,8 @@ class AuthInterceptor extends QueuedInterceptor {
       // Another request may already have rotated the tokens while this one
       // was in flight: then only the retry is left (one refresh serves all
       // concurrent requests).
-      if (!await _wasRefreshedSince(err.requestOptions)) {
-        if (!_isRefreshing) {
-          _isRefreshing = true;
-          _refreshFuture = _tokenRefresher.refresh().whenComplete(
-            () => _isRefreshing = false,
-          );
-        }
-        await _refreshFuture;
+      if (!await _tokenRefresher.wasRefreshedSince(err.requestOptions)) {
+        await _tokenRefresher.refresh();
       }
     } on DioException catch (error) {
       if (!_endsSession(error)) {
@@ -112,13 +105,15 @@ class AuthInterceptor extends QueuedInterceptor {
       // the "Sign in" dialog and the deletion state is shown instead.
       final answer = error.response?.toApiResponse();
       final deletion = answer == null ? null : _errors.accountStateOf(answer);
-      if (deletion is AccountDeletionPendingReport) {
-        await _reportAccountState(deletion);
-      }
-      await _handleUnauthorized(
+      await _endSession(
+        err.requestOptions,
         _errors.sessionEndReasonOf(answer),
         silent: silent || deletion is AccountDeletionPendingReport,
       );
+      // After the tokens are gone: the reload it starts must find a guest.
+      if (deletion is AccountDeletionPendingReport) {
+        onAccountState?.call(deletion);
+      }
       return handler.reject(_toUnauthorizedError(err));
     } on Object catch (error, stackTrace) {
       // A malformed answer or a storage failure is transient: the tokens
@@ -139,7 +134,8 @@ class AuthInterceptor extends QueuedInterceptor {
       if (retryError.response?.statusCode == 401) {
         // Right after a successful refresh: the session is over (for
         // example revoked in between).
-        await _handleUnauthorized(
+        await _endSession(
+          retryError.requestOptions,
           _errors.sessionEndReasonOf(retryError.response?.toApiResponse()),
           silent: silent,
         );
@@ -147,7 +143,11 @@ class AuthInterceptor extends QueuedInterceptor {
       // Any other failure is that request's own error.
       return handler.reject(retryError);
     } on Object catch (_) {
-      await _handleUnauthorized(SessionEndReason.expired, silent: silent);
+      await _endSession(
+        err.requestOptions,
+        SessionEndReason.expired,
+        silent: silent,
+      );
       return handler.reject(_toUnauthorizedError(err));
     }
   }
@@ -158,28 +158,6 @@ class AuthInterceptor extends QueuedInterceptor {
   static bool _endsSession(DioException error) {
     final status = error.response?.statusCode;
     return status == 401 || status == 403;
-  }
-
-  Future<void> _reportAccountState(AccountStateReport report) async {
-    try {
-      await onAccountState?.call(report);
-    } on Object catch (error, stackTrace) {
-      // A failing listener must not change the answer of the request.
-      developer.log(
-        'Account state report failed',
-        name: 'AuthInterceptor',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-  }
-
-  /// Whether the access token stored now differs from the one [request]
-  /// was sent with.
-  Future<bool> _wasRefreshedSince(RequestOptions request) async {
-    final sent = request.headers[ApiConstants.authorizationHeader];
-    final current = await _tokenStorage.getAccessToken();
-    return current != null && sent != '${ApiConstants.bearerPrefix} $current';
   }
 
   Future<Response<dynamic>> _retry(RequestOptions original) async {
@@ -222,35 +200,15 @@ class AuthInterceptor extends QueuedInterceptor {
     );
   }
 
-  Future<void> _handleUnauthorized(
-    SessionEndReason reason, {
-    required bool silent,
-  }) {
-    if (_sessionInvalidated) {
-      return Future<void>.value();
-    }
-
-    final activeCleanup = _unauthorizedFuture;
-    if (activeCleanup != null) {
-      return activeCleanup;
-    }
-
-    final cleanup = _clearUnauthorizedSession(reason, silent: silent);
-    _sessionInvalidated = true;
-    _unauthorizedFuture = cleanup;
-    return cleanup.whenComplete(() {
-      if (identical(_unauthorizedFuture, cleanup)) {
-        _unauthorizedFuture = null;
-      }
-    });
-  }
-
-  Future<void> _clearUnauthorizedSession(
+  /// Ends the session [request] was sent in, and reports it once: a request
+  /// that comes back after the session was ended finds no token any more.
+  Future<void> _endSession(
+    RequestOptions request,
     SessionEndReason reason, {
     required bool silent,
   }) async {
-    await _tokenStorage.clearTokens();
-    if (!silent) await onUnauthorized?.call(reason);
+    final ended = await _tokenRefresher.clear(request);
+    if (ended && !silent) onUnauthorized?.call(reason);
   }
 
   DioException _toUnauthorizedError(DioException source) {

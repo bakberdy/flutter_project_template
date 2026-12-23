@@ -7,80 +7,24 @@ import 'package:shared/src/common/domain/entities/user.dart';
 import 'package:shared/src/features/current_user/data/datasources/user_local_data_source.dart';
 import 'package:shared/src/features/current_user/data/datasources/user_remote_data_source.dart';
 import 'package:shared/src/features/current_user/data/models/account_model/account_model.dart';
-import 'package:shared/src/features/current_user/domain/entities/current_user_state.dart';
 import 'package:shared/src/features/current_user/domain/repositories/user_repository.dart';
 
-/// Loads the user from the service, holds it in memory and saves it on the
-/// device. The saved user is read once when the container builds it, before
-/// the first route is decided; a storage failure counts as no saved user.
-@Singleton(as: UserRepository)
+/// Loads the user from the service and saves it on the device.
+@LazySingleton(as: UserRepository)
 class UserRepositoryImpl implements UserRepository {
   UserRepositoryImpl(
     this._remote,
     this._local,
-    this._tokenStorage, {
-    User? savedUser,
-  }) : _state = CurrentUserState(user: savedUser);
-
-  @FactoryMethod(preResolve: true)
-  static Future<UserRepositoryImpl> create(
-    UserRemoteDataSource remote,
-    UserLocalDataSource local,
-    TokenStorage tokenStorage,
-  ) async {
-    User? saved;
-    try {
-      saved = await local.read();
-    } on Object {
-      saved = null;
-    }
-    return UserRepositoryImpl(remote, local, tokenStorage, savedUser: saved);
-  }
+    this._tokenStorage,
+    this._sessionLock,
+  );
 
   final UserRemoteDataSource _remote;
   final UserLocalDataSource _local;
   final TokenStorage _tokenStorage;
-  final _changes = StreamController<CurrentUserState>.broadcast();
-  CurrentUserState _state;
-  ApiCancelToken? _loadToken;
 
-  @override
-  CurrentUserState get state => _state;
-
-  @override
-  Stream<CurrentUserState> get changes => _changes.stream;
-
-  @override
-  bool get isClosed => _changes.isClosed;
-
-  @override
-  void hold(CurrentUserState state) {
-    if (isClosed || state == _state) return;
-    _state = state;
-    _changes.add(state);
-  }
-
-  @override
-  ApiCancelToken? get loadToken => _loadToken;
-
-  @override
-  void startLoad(ApiCancelToken token) {
-    _loadToken?.cancel();
-    _loadToken = token;
-  }
-
-  @override
-  void endLoad() => _loadToken = null;
-
-  @override
-  void cancelLoad() {
-    _loadToken?.cancel();
-    _loadToken = null;
-  }
-
-  @override
-  @disposeMethod
-  void dispose() => unawaited(_changes.close());
+  /// A token renewal that still runs must not save its pair after a log-out.
+  final Lock _sessionLock;
 
   @override
   FutureEither<bool> hasSession() async {
@@ -92,17 +36,24 @@ class UserRepositoryImpl implements UserRepository {
   }
 
   @override
+  FutureEither<User?> savedUser() async {
+    try {
+      return Right(await _local.read());
+    } on Object {
+      return Left(UnknownFailure(source: '$runtimeType.savedUser'));
+    }
+  }
+
+  @override
   FutureEither<User> getCurrentUser({ApiCancelToken? cancelToken}) async {
     final AccountModel account;
     try {
       account = await _remote.getCurrentUser(cancelToken: cancelToken);
-    } on Exception catch (e) {
-      if (e is ApiException && e.type == ApiExceptionType.cancel) {
-        return Left(Failure.requestCancelled('$runtimeType.getCurrentUser'));
-      }
-      return Left(await e.toFailure(source: '$runtimeType.getCurrentUser'));
+    } on Object catch (e) {
+      return Left(await _failureOf(e, source: '$runtimeType.getCurrentUser'));
     }
-    await _save(account);
+    // Not waited for: a running token renewal can hold the lock for long.
+    unawaited(_save(account));
     return Right(account);
   }
 
@@ -111,11 +62,13 @@ class UserRepositoryImpl implements UserRepository {
     try {
       await _remote.logOut();
       return const Right(null);
-    } on Exception catch (e) {
-      return Left(await e.toFailure(source: '$runtimeType.logOut'));
+    } on Object catch (e) {
+      return Left(await _failureOf(e, source: '$runtimeType.logOut'));
     } finally {
-      await _tokenStorage.clearTokens();
-      await forgetSavedUser();
+      await _sessionLock.synchronized(() async {
+        await _tokenStorage.clearTokens();
+        await forgetSavedUser();
+      });
     }
   }
 
@@ -129,10 +82,24 @@ class UserRepositoryImpl implements UserRepository {
     }
   }
 
-  /// A failed save only means the next start has no saved user.
+  /// An answer the data source could not read is an error, not an exception.
+  Future<Failure> _failureOf(Object error, {required String source}) async {
+    if (error is! Exception) return InvalidResponseFailure(source: source);
+    if (error is ApiException && error.type == ApiExceptionType.cancel) {
+      return Failure.requestCancelled(source);
+    }
+    return error.toFailure(source: source);
+  }
+
+  /// Saves only while a session is stored: an answer that arrives after a
+  /// log-out must not bring the user back. A failed save only means the next
+  /// start has no saved user.
   Future<void> _save(AccountModel account) async {
     try {
-      await _local.write(AccountModel.fromEntity(account));
+      await _sessionLock.synchronized(() async {
+        if (!await _tokenStorage.containsRefreshToken()) return;
+        await _local.write(AccountModel.fromEntity(account));
+      });
     } on Object {
       return;
     }

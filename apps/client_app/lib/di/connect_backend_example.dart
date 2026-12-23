@@ -9,7 +9,7 @@ import 'package:get_it/get_it.dart';
 /// It registers the HTTP [AppConfigRemoteDataSource] (replacing one that is
 /// already registered), built on the public client of `core` (base URL from
 /// `config/env/client/config.<flavor>.json`, key `API_URL`). Call it from
-/// `configureDependencies` after `sl.init()` to switch it on:
+/// `configureDependencies` after the modules to switch it on:
 ///
 /// ```dart
 /// await useHttpAppConfig(sl);

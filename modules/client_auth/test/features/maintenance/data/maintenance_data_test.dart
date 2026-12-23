@@ -3,6 +3,7 @@ import 'package:client_auth/src/common/data/models/app_config_model/app_config_m
 import 'package:client_auth/src/common/data/models/maintenance_window_model/maintenance_window_model.dart';
 import 'package:client_auth/src/common/domain/entities/maintenance_window.dart';
 import 'package:client_auth/src/common/domain/failures/app_update_storage_failure.dart';
+import 'package:client_auth/src/features/maintenance/data/datasources/maintenance_local_data_source.dart';
 import 'package:client_auth/src/features/maintenance/data/repositories/maintenance_dismissal_repository_impl.dart';
 import 'package:client_auth/src/features/maintenance/data/repositories/maintenance_repository_impl.dart';
 import 'package:client_test_support/src/client_auth/sample/sample_app_config_data_source.dart';
@@ -103,7 +104,7 @@ void main() {
   });
 
   test(
-    'dismissal store keeps the key in memory when the write fails',
+    'a dismissal that cannot be stored is a failure',
     () async {
       final storage = _MockStorage();
       when(
@@ -114,12 +115,13 @@ void main() {
       ).thenAnswer((_) async => throw Exception('disk'));
       when(() => storage.read(key: any(named: 'key')))
           .thenAnswer((_) async => null);
-      final store = MaintenanceDismissalRepositoryImpl(storage);
+      final store = MaintenanceDismissalRepositoryImpl(
+        MaintenanceLocalDataSourceImpl(storage),
+      );
       expect(
         (await store.write('k')).swap().toOption().toNullable(),
         isA<AppUpdateStorageFailure>(),
       );
-      expect(await store.read(), const Right<Failure, String?>('k'));
     },
   );
 }
