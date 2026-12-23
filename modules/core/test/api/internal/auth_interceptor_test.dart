@@ -435,6 +435,187 @@ void main() {
         expectPairKept(harness, 'other');
       },
     );
+
+    group('whose new token expired while it waited for its turn', () {
+      /// The first request is done with the new token. Then the app is
+      /// suspended, and the token has expired when the next one is sent.
+      void expireAfterFirstUse(_Harness harness) {
+        final uses = harness.sent.where((sent) => sent == 'Bearer new-access');
+        if (uses.length == 2) harness.expired.add('Bearer new-access');
+      }
+
+      /// What happens to the second of two requests: [change] runs when it is
+      /// sent with the expired token.
+      Future<_Harness> sendTwo({
+        required Future<void> Function(Future<Response<void>> second) expects,
+        void Function(_Harness harness)? change,
+        Options? options,
+        String errorCode = 'REFRESH_TOKEN_INVALID',
+      }) async {
+        final harness = _Harness(refreshStatus: 200, errorCode: errorCode)
+          ..beforeAnswer = (harness) {
+            expireAfterFirstUse(harness);
+            if (harness.sent.length == 4) change?.call(harness);
+          };
+
+        final first = harness.dio.get<void>('/account');
+        final second = expects(
+          harness.dio.get<void>('/account/profile', options: options),
+        );
+        expect((await first).statusCode, 200);
+        await second;
+
+        expect(harness.sent.take(4), [
+          'Bearer expired-access',
+          'Bearer expired-access',
+          'Bearer new-access',
+          'Bearer new-access',
+        ]);
+        return harness;
+      }
+
+      test('is sent a third time with a renewed one, which serves the requests '
+          'after it', () async {
+        final harness = _Harness(refreshStatus: 200)
+          ..beforeAnswer = expireAfterFirstUse;
+
+        final responses = await Future.wait([
+          harness.dio.get<void>('/account'),
+          harness.dio.get<void>('/account/profile'),
+          harness.dio.get<void>('/account/avatar'),
+        ]);
+
+        expect(responses.map((answer) => answer.statusCode), [200, 200, 200]);
+        expect(harness.sent.skip(3), [
+          'Bearer new-access',
+          'Bearer new-access',
+          'Bearer newer-access',
+          'Bearer newer-access',
+        ]);
+        expect(harness.refreshState.calls, 2);
+        expectPairKept(harness, 'newer');
+      });
+
+      test('ends the session when that renewal is refused', () async {
+        final harness = await sendTwo(
+          errorCode: 'SESSION_REVOKED',
+          change: (harness) => harness.refreshState.statusCode = 401,
+          expects: failsWithItsOwn401,
+        );
+
+        expect(harness.sent, hasLength(4));
+        expect(harness.refreshState.calls, 2);
+        expect(harness.reasons, [SessionEndReason.revoked]);
+        verify(harness.tokenStorage.clearTokens).called(1);
+      });
+
+      test('ends it without a report when the request is silent', () async {
+        final harness = await sendTwo(
+          options: Options(extra: {ApiConstants.silentSessionEndExtra: true}),
+          change: (harness) => harness.refreshState.statusCode = 401,
+          expects: failsWithItsOwn401,
+        );
+
+        expect(harness.refreshState.calls, 2);
+        expect(harness.reasons, isEmpty);
+        verify(harness.tokenStorage.clearTokens).called(1);
+      });
+
+      for (final status in [null, 503]) {
+        test('keeps the session when that renewal fails with '
+            '${status ?? 'a connection problem'}', () async {
+          final harness = await sendTwo(
+            change: (harness) => harness.refreshState
+              ..statusCode = status ?? 200
+              ..connectionFails = status == null,
+            expects: (second) => expectLater(
+              second,
+              throwsA(
+                isA<DioException>().having(
+                  (error) => error.response?.statusCode,
+                  'status',
+                  status,
+                ),
+              ),
+            ),
+          );
+
+          expect(harness.sent, hasLength(4));
+          expect(harness.refreshState.calls, 2);
+          expectPairKept(harness, 'new');
+        });
+      }
+
+      test('is not sent again with a pair of another account', () async {
+        final harness = await sendTwo(
+          change: (harness) => savePair(harness, 'other'),
+          expects: failsWithItsOwn401,
+        );
+
+        expect(harness.sent, hasLength(4));
+        expect(harness.refreshState.calls, 1);
+        expectPairKept(harness, 'other');
+      });
+
+      test('is not sent again after a log-out', () async {
+        final harness = await sendTwo(
+          change: (harness) => harness.tokenState
+            ..accessToken = null
+            ..refreshToken = null,
+          expects: failsWithItsOwn401,
+        );
+
+        expect(harness.sent, hasLength(4));
+        expect(harness.refreshState.calls, 1);
+        expect(harness.reasons, isEmpty);
+      });
+
+      test('keeps the pair another operation saved since, even when it is '
+          'refused too', () async {
+        final harness = await sendTwo(
+          change: (harness) {
+            savePair(harness, 'browser');
+            harness.expired.add('Bearer browser-access');
+          },
+          expects: failsWithItsOwn401,
+        );
+
+        expect(harness.sent.skip(4), ['Bearer browser-access']);
+        expect(harness.refreshState.calls, 1);
+        expectPairKept(harness, 'browser');
+      });
+    });
+
+    test('is renewed once more when the token of its own renewal has expired '
+        'before it was sent', () async {
+      final harness = _Harness(refreshStatus: 200)
+        ..expired.add('Bearer new-access');
+
+      expect((await harness.dio.get<void>('/account')).statusCode, 200);
+
+      expect(harness.sent, [
+        'Bearer expired-access',
+        'Bearer new-access',
+        'Bearer newer-access',
+      ]);
+      expect(harness.refreshState.calls, 2);
+      expectPairKept(harness, 'newer');
+    });
+
+    test('is sent three times at most, then its session ends', () async {
+      final harness = _Harness(refreshStatus: 200, retryStatus: 401);
+
+      await failsWithItsOwn401(harness.dio.get<void>('/account'));
+
+      expect(harness.sent, [
+        'Bearer expired-access',
+        'Bearer new-access',
+        'Bearer newer-access',
+      ]);
+      expect(harness.refreshState.calls, 2);
+      expect(harness.reasons, [SessionEndReason.expired]);
+      verify(harness.tokenStorage.clearTokens).called(1);
+    });
   });
 
   test('a request goes out at once while a renewal runs', () async {
@@ -848,12 +1029,15 @@ class _Harness {
       final token = options.headers['Authorization'] as String?;
       sent.add(token);
       beforeAnswer?.call(this);
-      final fresh = const {
-        'Bearer new-access',
-        'Bearer browser-access',
-        'Bearer other-access',
-        'Bearer opaque-access',
-      }.contains(token);
+      final fresh =
+          !expired.contains(token) &&
+          const {
+            'Bearer new-access',
+            'Bearer newer-access',
+            'Bearer browser-access',
+            'Bearer other-access',
+            'Bearer opaque-access',
+          }.contains(token);
       return ResponseBody.fromString(
         fresh && retryErrorCode != null
             ? jsonEncode({
@@ -890,6 +1074,7 @@ class _Harness {
             accounts: {
               'expired-access': 'user-1',
               'new-access': 'user-1',
+              'newer-access': 'user-1',
               'browser-access': 'user-1',
               'other-access': 'user-2',
             },
@@ -912,6 +1097,9 @@ class _Harness {
 
   /// The authorization of each protected request, in the order they were sent.
   final sent = <String?>[];
+
+  /// The authorizations whose token has expired since it was handed out.
+  final expired = <String>{};
 
   /// Runs when a protected request was received, before its answer.
   void Function(_Harness harness)? beforeAnswer;
@@ -953,11 +1141,13 @@ _RefreshState _stubRefreshAdapter(
   Map<String, Object?>? restriction,
   Map<String, Object?> errorDetails = const {},
 }) {
-  final state = _RefreshState();
+  final state = _RefreshState()
+    ..statusCode = statusCode
+    ..connectionFails = connectionFails;
   when(() => adapter.fetch(any(), any(), any())).thenAnswer((invocation) async {
     final options = invocation.positionalArguments.first as RequestOptions;
     state.calls++;
-    if (connectionFails) {
+    if (state.connectionFails) {
       throw DioException.connectionError(
         requestOptions: options,
         reason: 'offline',
@@ -968,14 +1158,15 @@ _RefreshState _stubRefreshAdapter(
       ..path = options.path
       ..method = options.method
       ..body = options.data;
+    final name = state.calls == 1 ? 'new' : 'newer';
     return ResponseBody.fromString(
       jsonEncode(
         malformed
             ? {'accessToken': 1}
-            : statusCode == 200
+            : state.statusCode == 200
             ? {
-                'accessToken': 'new-access',
-                'refreshToken': 'new-refresh',
+                'accessToken': '$name-access',
+                'refreshToken': '$name-refresh',
                 'accountRestriction': restriction,
               }
             : {
@@ -989,7 +1180,7 @@ _RefreshState _stubRefreshAdapter(
                 },
               },
       ),
-      statusCode,
+      state.statusCode,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
       },
@@ -1033,6 +1224,10 @@ class _RetryState {
 }
 
 class _RefreshState {
+  /// The answer of the next renewal.
+  int statusCode = 200;
+  bool connectionFails = false;
+
   int calls = 0;
   String? authorization;
   String? path;

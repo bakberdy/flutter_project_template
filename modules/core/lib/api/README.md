@@ -96,13 +96,20 @@ final cdnApi = apiClientFactory.createPublic(config: cdnConfig);
 ## A refused access token
 
 A protected client answers a 401 by renewing the tokens and sends the request
-once more. When another operation replaced the tokens meanwhile, it sends the
+again. When another operation replaced the tokens meanwhile, it sends the
 request with the stored access token instead, and only when
 `SessionRefresher.accountOf` names the same account for both. Otherwise the
 request fails with its own 401, the stored tokens stay and no ended session is
 reported.
 
-A form (`ApiFormData`) is sent again with all its fields and files.
+The new token can expire too before the request is sent, for example while the
+app is suspended, so a second 401 is answered like the first one. A request is
+sent three times at most, a form (`ApiFormData`) each time with all its fields
+and files.
+
+The session ends when a renewal is refused, or when the third sending is
+refused although its token was just renewed. A connection problem or a server
+failure during a renewal does not end it.
 
 ---
 

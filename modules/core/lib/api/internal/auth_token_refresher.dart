@@ -5,6 +5,10 @@ import 'package:core/utils/constants/api_constants.dart';
 import 'package:dio/dio.dart';
 import 'package:synchronized/synchronized.dart';
 
+/// The access token to send a refused request again with. One that was not
+/// `renewed` for it was only read from the storage and can have expired.
+typedef RetryToken = ({String accessToken, bool renewed});
+
 /// Rotates the token pair with the app's [SessionRefresher] and keeps the
 /// storage consistent.
 class AuthTokenRefresher {
@@ -34,11 +38,12 @@ class AuthTokenRefresher {
   ///
   /// The caller sends this token and does not read the storage again: the
   /// check holds for this token only.
-  Future<String?> accessTokenFor(RequestOptions request) async {
+  Future<RetryToken?> accessTokenFor(RequestOptions request) async {
     final (token, state) = await _lock.synchronized(() async {
       final stored = await _tokenStorage.getAccessToken();
       if (stored != null && !_wasSentWith(request, stored)) {
-        return (_isOfSameAccount(request, stored) ? stored : null, null);
+        final isOwn = _isOfSameAccount(request, stored);
+        return (isOwn ? (accessToken: stored, renewed: false) : null, null);
       }
       final session = await _rotate();
       // Without a stored access token nothing says yet whose session it is.
@@ -46,7 +51,10 @@ class AuthTokenRefresher {
           stored != null ||
           _sentToken(request) == null ||
           _isOfSameAccount(request, session.accessToken);
-      return (isOwn ? session.accessToken : null, session.accountState);
+      return (
+        isOwn ? (accessToken: session.accessToken, renewed: true) : null,
+        session.accountState,
+      );
     });
     if (state != null) onAccountState?.call(state);
     return token;

@@ -65,7 +65,18 @@ class AuthInterceptor extends QueuedInterceptor {
       }
     }
     if (err.response?.statusCode != 401) return handler.next(err);
+    return _handleUnauthorized(err, handler);
+  }
 
+  /// Answers the 401 of [err] by sending its request again with another access
+  /// token. A second 401 is answered the same way, for the last time: a token
+  /// can expire before it is sent, while the app is suspended or the request
+  /// waits for its turn.
+  Future<void> _handleUnauthorized(
+    DioException err,
+    ErrorInterceptorHandler handler, {
+    bool isLastTry = false,
+  }) async {
     final silent =
         err.requestOptions.extra[ApiConstants.silentSessionEndExtra] == true;
 
@@ -79,7 +90,7 @@ class AuthInterceptor extends QueuedInterceptor {
       return handler.reject(_toUnauthorizedError(err));
     }
 
-    final String? token;
+    final RetryToken? token;
     try {
       // Another request may already have rotated the tokens while this one
       // was in flight: then only the retry is left (one refresh serves all
@@ -130,17 +141,23 @@ class AuthInterceptor extends QueuedInterceptor {
     if (token == null) return handler.reject(err);
 
     try {
-      final response = await _retry(err.requestOptions, token);
+      final response = await _retry(err.requestOptions, token.accessToken);
       return handler.resolve(response);
     } on DioException catch (retryError) {
       if (retryError.response?.statusCode == 401) {
+        if (!isLastTry) {
+          return _handleUnauthorized(retryError, handler, isLastTry: true);
+        }
         // Right after a successful refresh: the session is over (for
-        // example revoked in between).
-        await _endSession(
-          retryError.requestOptions,
-          _errors.sessionEndReasonOf(retryError.response?.toApiResponse()),
-          silent: silent,
-        );
+        // example revoked in between). A token that was only read can have
+        // expired, so its refusal says nothing about the session.
+        if (token.renewed) {
+          await _endSession(
+            retryError.requestOptions,
+            _errors.sessionEndReasonOf(retryError.response?.toApiResponse()),
+            silent: silent,
+          );
+        }
       }
       // Any other failure is that request's own error.
       return handler.reject(retryError);
@@ -158,9 +175,8 @@ class AuthInterceptor extends QueuedInterceptor {
   /// Sends [original] again with [token].
   Future<Response<dynamic>> _retry(RequestOptions original, String token) {
     // A client of its own, without the auth interceptor: a request made
-    // from inside this queued interceptor would wait for itself, and the
-    // retry happens once. The headers of the original request travel with
-    // it.
+    // from inside this queued interceptor would wait for itself. The headers
+    // of the original request travel with it.
     final retryDio = Dio(_dio.options)
       ..httpClientAdapter = _dio.httpClientAdapter;
     final data = original.data;
