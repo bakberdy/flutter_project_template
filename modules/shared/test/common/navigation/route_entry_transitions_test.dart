@@ -11,6 +11,14 @@ Future<void> _betweenTaps(WidgetTester tester) async {
   }
 }
 
+/// Transitions that time a held route with the clock of the test. Only `pump`
+/// moves it, together with the animations, so the time limit never runs out
+/// because the machine is slow.
+RouteEntryTransitions _transitions(WidgetTester tester) =>
+    RouteEntryTransitions(
+      stopwatch: () => tester.binding.clock.stopwatch()..start(),
+    );
+
 class _Taps {
   final List<String> log = [];
 }
@@ -68,7 +76,7 @@ class _FullButton extends StatelessWidget {
 
 void main() {
   testWidgets('a tap while a page enters never reaches it', (tester) async {
-    final transitions = RouteEntryTransitions();
+    final transitions = _transitions(tester);
     final taps = _Taps();
     await tester.pumpWidget(_app(transitions, taps));
 
@@ -87,7 +95,7 @@ void main() {
   testWidgets('a tap on the barrier of an opening dialog does not close it', (
     tester,
   ) async {
-    final transitions = RouteEntryTransitions();
+    final transitions = _transitions(tester);
     final taps = _Taps();
     await tester.pumpWidget(
       _app(
@@ -109,7 +117,7 @@ void main() {
   });
 
   testWidgets('a route with no transition is never held', (tester) async {
-    final transitions = RouteEntryTransitions();
+    final transitions = _transitions(tester);
     final taps = _Taps();
     await tester.pumpWidget(_app(transitions, taps, entry: Duration.zero));
 
@@ -167,7 +175,7 @@ void main() {
   testWidgets('a nested navigator with its own observer is held too', (
     tester,
   ) async {
-    final transitions = RouteEntryTransitions();
+    final transitions = _transitions(tester);
     final nestedKey = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
       MaterialApp(

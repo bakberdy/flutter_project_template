@@ -48,18 +48,20 @@ void main() {
   test(
     'a change shows progress over the avatar, then "Photo updated"',
     () async {
-      when(() => change(any())).thenAnswer((invocation) async {
+      final pending = Completer<Either<Failure, PhotoOutcome>>();
+      when(() => change(any())).thenAnswer((invocation) {
         final params =
             invocation.positionalArguments.first as ChangePhotoParams;
         params.onProgress(0.5);
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-        return const Right(PhotoOutcome.updated());
+        return pending.future;
       });
       final states = <ProfilePhotosState>[];
       bloc.stream.listen(states.add);
 
       changeRequested();
-      await Future<void>.delayed(const Duration(milliseconds: 40));
+      await bloc.stream.firstWhere((s) => s.progress != null);
+      pending.complete(const Right(PhotoOutcome.updated()));
+      await bloc.stream.firstWhere((s) => s.outcome != null);
 
       expect(states.first.changeButton, ButtonStatus.loading);
       expect(states.first.removeButton, ButtonStatus.disabled);
@@ -116,14 +118,16 @@ void main() {
   });
 
   test('a second tap while an upload runs is dropped', () async {
-    when(() => change(any())).thenAnswer((_) async {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      return const Right(PhotoOutcome.updated());
-    });
+    final pending = Completer<Either<Failure, PhotoOutcome>>();
+    when(() => change(any())).thenAnswer((_) => pending.future);
 
     changeRequested();
     changeRequested();
-    await Future<void>.delayed(const Duration(milliseconds: 60));
+    await settle();
+    pending.complete(const Right(PhotoOutcome.updated()));
+    await bloc.stream.firstWhere((s) => s.outcome != null);
+    // A tap that only waited for the upload would start a second one now.
+    await settle();
 
     verify(() => change(any())).called(1);
   });
