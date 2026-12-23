@@ -8,6 +8,10 @@ import 'package:injectable/injectable.dart';
 
 /// The device photo library, the camera and the system crop editor: a circle
 /// crop. The editor writes a JPEG.
+///
+/// The picker hands over a copy of the photo and the editor writes another
+/// file. Neither stays on the device: both are deleted before [select] ends,
+/// however it ends. The photo in the library is never touched.
 abstract interface class PhotoPickerDataSource {
   /// The cropped photo; null when the user cancelled at the picker or the
   /// editor. Throws a `PlatformException` when the platform fails or denies
@@ -34,8 +38,16 @@ class PhotoPickerDataSourceImpl implements PhotoPickerDataSource {
       },
     );
     if (picked == null) return null;
+    try {
+      return await _crop(picked.path, editorTitle);
+    } finally {
+      await _delete(picked.path);
+    }
+  }
+
+  Future<AppPickedFile?> _crop(String path, String editorTitle) async {
     final cropped = await ImageCropper().cropImage(
-      sourcePath: picked.path,
+      sourcePath: path,
       aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
       uiSettings: [
         AndroidUiSettings(
@@ -53,12 +65,25 @@ class PhotoPickerDataSourceImpl implements PhotoPickerDataSource {
       ],
     );
     if (cropped == null) return null;
-    final bytes = await File(cropped.path).readAsBytes();
-    return AppPickedFile(
-      bytes: bytes,
-      filename: cropped.path.split('/').last,
-      sourcePath: cropped.path,
-      contentType: 'image/jpeg',
-    );
+    try {
+      return AppPickedFile(
+        bytes: await File(cropped.path).readAsBytes(),
+        filename: cropped.path.split('/').last,
+        sourcePath: cropped.path,
+        contentType: 'image/jpeg',
+      );
+    } finally {
+      await _delete(cropped.path);
+    }
+  }
+
+  /// A copy that cannot be deleted does not fail the choice of the photo:
+  /// `ProfilePhotoLocalDataSource` deletes it when the session ends.
+  Future<void> _delete(String path) async {
+    try {
+      await File(path).delete();
+    } on FileSystemException {
+      return;
+    }
   }
 }
