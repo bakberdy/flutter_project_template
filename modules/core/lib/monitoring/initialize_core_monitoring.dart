@@ -5,6 +5,7 @@ import 'package:core/monitoring/crashlytics/crashlytics.dart';
 import 'package:core/monitoring/crashlytics/providers/talker_crash_provider.dart';
 import 'package:talker/talker.dart';
 import 'package:talker_bloc_logger/talker_bloc_logger_observer.dart';
+import 'package:talker_bloc_logger/talker_bloc_logger_settings.dart';
 
 void initializeCoreMonitoring(
   Talker talker, {
@@ -20,6 +21,14 @@ void initializeCoreMonitoring(
     TalkerCrashProvider(talker),
   ], enableCrashlytics: enableCrashlytics);
   Bloc.observer = MultiBlocObserver(
-    observers: [TalkerBlocObserver(talker: talker)],
+    observers: [
+      TalkerBlocObserver(
+        talker: talker,
+        settings: const TalkerBlocLoggerSettings(
+          printEventFullData: false,
+          printStateFullData: false,
+        ),
+      ),
+    ],
   );
 }
