@@ -89,7 +89,8 @@ void main() {
   setUpAll(() async {
     final image = await createTestImage(width: 4, height: 4);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    picture = data!.buffer.asUint8List();
+    if (data == null) throw StateError('No PNG');
+    picture = data.buffer.asUint8List();
     profile = await ClientProfileLocalizations.delegate.load(_en);
   });
 

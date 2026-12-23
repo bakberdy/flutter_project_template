@@ -13,11 +13,13 @@ Future<List<int>> _png(int width, int height) async {
   final image = await createTestImage(width: width, height: height);
   final data = await image.toByteData(format: ui.ImageByteFormat.png);
   image.dispose();
-  return data!.buffer.asUint8List();
+  if (data == null) throw StateError('No PNG');
+  return data.buffer.asUint8List();
 }
 
 /// The width and height of [image] once it is loaded.
-Future<(int, int)> _load(ImageProvider image) {
+Future<(int, int)> _load(ImageProvider? image) {
+  if (image == null) throw ArgumentError.notNull('image');
   final size = Completer<(int, int)>();
   final stream = image.resolve(ImageConfiguration.empty);
   late final ImageStreamListener listener;
@@ -128,29 +130,29 @@ void main() {
     });
 
     test('is kept in memory, and no file of it is written', () async {
-      await _load(resolveMediaImage(url)!);
-      await _load(resolveMediaImage(url)!);
+      await _load(resolveMediaImage(url));
+      await _load(resolveMediaImage(url));
 
       expect(requested, ['/media/a.png'], reason: 'the second is not loaded');
       expect(device.listSync(recursive: true), isEmpty);
     });
 
     test('is asked for without its version', () async {
-      await _load(resolveMediaImage(url, version: 1)!);
-      await _load(resolveMediaImage(url, version: 2)!);
+      await _load(resolveMediaImage(url, version: 1));
+      await _load(resolveMediaImage(url, version: 2));
 
       expect(requested, ['/media/a.png', '/media/a.png']);
     });
 
     test('is decoded to fit the box, at its own aspect ratio', () async {
       final box = resolveMediaImage(url, maxWidth: 10, maxHeight: 10);
-      expect(await _load(box!), (10, 5));
+      expect(await _load(box), (10, 5));
 
       final wide = resolveMediaImage(url, maxWidth: 20);
-      expect(await _load(wide!), (20, 10));
+      expect(await _load(wide), (20, 10));
 
       final larger = resolveMediaImage(url, maxWidth: 400);
-      expect(await _load(larger!), (40, 20), reason: 'it is never enlarged');
+      expect(await _load(larger), (40, 20), reason: 'it is never enlarged');
     });
   });
 }

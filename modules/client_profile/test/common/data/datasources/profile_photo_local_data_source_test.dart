@@ -205,14 +205,11 @@ void main() {
 
     test('drops the pictures that are kept and those on a screen', () async {
       const url = 'https://avatars.test/avatar-1.jpg';
-      cache
-          .putIfAbsent(
-            url,
-            () => OneFrameImageStreamCompleter(
-              createTestImage().then((image) => ImageInfo(image: image)),
-            ),
-          )!
-          .addListener(ImageStreamListener((info, _) => info.dispose()));
+      final picture = OneFrameImageStreamCompleter(
+        createTestImage().then((image) => ImageInfo(image: image)),
+      );
+      cache.putIfAbsent(url, () => picture);
+      picture.addListener(ImageStreamListener((info, _) => info.dispose()));
       await pumpEventQueue();
       expect(cache.statusForKey(url).keepAlive, isTrue);
       expect(cache.statusForKey(url).live, isTrue);
