@@ -163,10 +163,11 @@ splash.
 A module that keeps personal data on the device exports a use case that deletes
 it. `SessionScope` calls it when the user becomes a known guest (a log-out, an
 ended session), when another user takes over and when an account deletion is
-requested. `ForgetNotificationsUseCase` of `client_notifications` and
-`ForgetProfilePhotosUseCase` of `client_profile` are the examples. The scope
-starts them side by side and waits for neither, so one that fails stops neither
-the other nor the log-out.
+requested. The examples are `ForgetNotificationsUseCase` of
+`client_notifications`, and `ForgetDataExportUseCase` and
+`ForgetProfilePhotosUseCase` of `client_profile`. The scope starts them side by
+side and waits for none, so one that fails stops neither the others nor the
+log-out.
 
 A picture that may show a person is loaded with `resolveMediaImage` of `shared`:
 it stays in memory and is never written to a file.

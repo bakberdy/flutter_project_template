@@ -1,17 +1,31 @@
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_profile/src/features/data_export/domain/repositories/data_export_repository.dart';
+import 'package:client_profile/src/features/data_export/domain/usecases/forget_data_export_use_case.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/load_data_export_use_case.dart';
 import 'package:client_profile/src/features/data_export/domain/usecases/request_data_export_use_case.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared/shared.dart';
 
 import '../support/export_fixtures.dart';
 
 class _MockRepo extends Mock implements DataExportRepository {}
 
+class _MockUsers extends Mock implements UserRepository {}
+
 class _MockAnalyticsProvider extends Mock implements AnalyticsProvider {}
+
+CurrentUserState _signedIn(String id) => const CurrentUserState().loaded(
+  User(
+    id: id,
+    email: '$id@example.com',
+    status: UserStatus.active,
+    isVerified: true,
+    createdAt: null,
+  ),
+);
 
 void main() {
   late _MockRepo repo;
@@ -69,12 +83,81 @@ void main() {
     verify(() => analytics.track(any())).called(1);
   });
 
-  test('RequestDataExportUseCase returns the export of the server', () async {
+  group('RequestDataExportUseCase', () {
     final preparing = exportOf(DataExportStatus.preparing);
-    when(() => repo.request()).thenAnswer((_) async => Right(preparing));
+    late CurrentUserState current;
+    late RequestDataExportUseCase request;
 
-    final result = await RequestDataExportUseCase(repo)(const NoParams());
+    setUp(() {
+      current = _signedIn('u-1');
+      final users = _MockUsers();
+      when(() => users.state).thenAnswer((_) => current);
+      when(() => repo.request()).thenAnswer((_) async => Right(preparing));
+      when(
+        () => repo.remember(any()),
+      ).thenAnswer((_) async => const Right(unit));
+      request = RequestDataExportUseCase(repo, users);
+    });
 
-    expect(result.toOption().toNullable(), preparing);
+    test('returns the export of the server and remembers it', () async {
+      final result = await request(const NoParams());
+
+      expect(result.toOption().toNullable(), preparing);
+      verify(() => repo.remember(preparing.id)).called(1);
+    });
+
+    for (final (change, after) in [
+      ('signed out', const CurrentUserState().signedOut()),
+      ('was replaced by another', _signedIn('u-2')),
+    ]) {
+      test('an export that arrives after its user $change is not '
+          'remembered', () async {
+        when(() => repo.request()).thenAnswer((_) async {
+          current = after;
+          return Right(preparing);
+        });
+
+        final result = await request(const NoParams());
+
+        expect(result.toOption().toNullable(), preparing);
+        verifyNever(() => repo.remember(any()));
+      });
+    }
+
+    test('an export of an unknown user is not remembered', () async {
+      current = const CurrentUserState();
+
+      expect((await request(const NoParams())).isRight(), isTrue);
+      verifyNever(() => repo.remember(any()));
+    });
+
+    test('a failed request remembers nothing and is tracked once', () async {
+      when(
+        () => repo.request(),
+      ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
+
+      expect((await request(const NoParams())).isLeft(), isTrue);
+      verifyNever(() => repo.remember(any()));
+      verify(() => analytics.track(any())).called(1);
+    });
+
+    test('an export that cannot be remembered is a failure, tracked '
+        'once', () async {
+      when(
+        () => repo.remember(any()),
+      ).thenAnswer((_) async => const Left(UnknownFailure(source: 't')));
+
+      expect((await request(const NoParams())).isLeft(), isTrue);
+      verify(() => analytics.track(any())).called(1);
+    });
+  });
+
+  test('ForgetDataExportUseCase forgets the remembered export', () async {
+    when(() => repo.forget()).thenAnswer((_) async => const Right(unit));
+
+    final result = await ForgetDataExportUseCase(repo)(const NoParams());
+
+    expect(result.isRight(), isTrue);
+    verify(() => repo.forget()).called(1);
   });
 }

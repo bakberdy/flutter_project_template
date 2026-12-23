@@ -32,7 +32,8 @@ class DataExportRepositoryImpl implements DataExportRepository {
         final failure = await error.toFailure(source: '$runtimeType.current');
         // `DATA_EXPORT_NOT_FOUND`: the server does not know it.
         if (failure.details?.errorCode == 'DATA_EXPORT_NOT_FOUND') {
-          await _forgetId();
+          // A store that cannot forget the id asks again next time.
+          await forget();
           return null;
         }
       }
@@ -41,35 +42,30 @@ class DataExportRepositoryImpl implements DataExportRepository {
   });
 
   @override
-  FutureEither<DataExport> request() async {
-    final requested = await _run(
-      'request',
-      _remote.request,
-    );
-    return requested.fold((failure) => Future.value(Left(failure)), (
-      export,
-    ) async {
-      try {
-        await _store.write(export.id);
-        return Right(export);
-      } on Object {
-        return Left(UnknownFailure(source: '$runtimeType.request'));
-      }
-    });
-  }
+  FutureEither<DataExport> request() => _run('request', _remote.request);
 
-  /// A store that cannot forget the id asks again next time.
-  Future<void> _forgetId() async {
-    try {
-      await _store.clear();
-    } on Object {
-      return;
-    }
-  }
+  @override
+  FutureEither<Unit> remember(String exportId) =>
+      _onDevice('remember', () => _store.write(exportId));
+
+  @override
+  FutureEither<Unit> forget() => _onDevice('forget', _store.clear);
 
   @override
   FutureEither<Uri> downloadLink(String exportId) =>
       _run('download', () => _remote.downloadLink(exportId));
+
+  FutureEither<Unit> _onDevice(
+    String operation,
+    Future<void> Function() body,
+  ) async {
+    try {
+      await body();
+      return const Right(unit);
+    } on Object {
+      return Left(UnknownFailure(source: '$runtimeType.$operation'));
+    }
+  }
 
   FutureEither<T> _run<T>(String operation, Future<T> Function() body) async {
     try {

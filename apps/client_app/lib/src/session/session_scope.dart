@@ -115,7 +115,7 @@ class _SessionScopeState extends State<SessionScope> {
     final knownGuest = userId == null && state.status.isSuccess;
     final replaced = _userId != null && userId != _userId;
     _userId = userId;
-    if (knownGuest || replaced) _forgetUserData();
+    if (knownGuest || replaced) _forgetKeptData();
     _session.add(
       SessionEvent.userChanged(
         userId: userId,
@@ -181,12 +181,14 @@ class _SessionScopeState extends State<SessionScope> {
     await sl<UnregisterPushTokenUseCase>()(const NoParams());
   }
 
-  /// What the device keeps of the user who left goes after a log-out, an ended
-  /// session and an account deletion: the profile photos, before the next frame
-  /// shows somebody else, and the notifications. Neither waits for the other.
-  void _forgetUserData() {
+  /// What the device keeps for the user belongs to the one who left: it goes
+  /// after a log-out, an ended session and an account deletion. The profile
+  /// photos go first, before the next frame shows somebody else. None of the
+  /// three waits for another.
+  void _forgetKeptData() {
     unawaited(sl<ForgetProfilePhotosUseCase>()(const NoParams()));
     unawaited(_forgetNotifications());
+    unawaited(sl<ForgetDataExportUseCase>()(const NoParams()));
   }
 
   Future<void> _forgetNotifications() async {
@@ -194,12 +196,12 @@ class _SessionScopeState extends State<SessionScope> {
     await sl<ForgetNotificationsUseCase>()(const NoParams());
   }
 
-  /// The deletion flow closes and the session handles the request. What the
-  /// device keeps goes at once: the reload that finds the guest may fail.
+  /// The deletion flow closes and the session handles the request. The kept
+  /// data goes at once: the reload that finds the guest may fail.
   void _onAccountDeletionRequested(DateTime dueOn) {
     if (_disposed) return;
     _router.removeWhere((route) => route.name == DeleteAccountRoute.name);
-    _forgetUserData();
+    _forgetKeptData();
     _session.add(SessionEvent.deletionRequested(dueOn: dueOn));
   }
 
