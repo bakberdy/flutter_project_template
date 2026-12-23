@@ -10,6 +10,7 @@ import 'package:shared/src/common/config/di/shared_di.module.dart';
     ApiClient,
     DeviceInfoService,
     LocalStorage,
+    Lock,
     SecureStorage,
     Talker,
     TokenStorage,

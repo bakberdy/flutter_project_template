@@ -43,63 +43,32 @@ String toString() {
 /// @nodoc
 
 
-class SessionStarted implements SessionEvent {
-  const SessionStarted();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionStarted);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'SessionEvent.started()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
 class SessionEnded implements SessionEvent {
-  const SessionEnded({required this.reason, required this.userId, required this.canShow});
+  const SessionEnded({required this.reason, required this.userId, required this.canShow, this.guestKnown = false});
   
 
  final  SessionEndReason reason;
  final  String? userId;
  final  bool canShow;
+@JsonKey() final  bool guestKnown;
 
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionEnded&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.canShow, canShow) || other.canShow == canShow));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionEnded&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.canShow, canShow) || other.canShow == canShow)&&(identical(other.guestKnown, guestKnown) || other.guestKnown == guestKnown));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,reason,userId,canShow);
+    return Object.hash(runtimeType,reason,userId,canShow,guestKnown);
 }
 
 @override
 String toString() {
-    return 'SessionEvent.ended(reason: $reason, userId: $userId, canShow: $canShow)';
+    return 'SessionEvent.ended(reason: $reason, userId: $userId, canShow: $canShow, guestKnown: $guestKnown)';
 }
 
 
@@ -198,6 +167,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'SessionEvent.flowClosed()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class SessionFlowSeen implements SessionEvent {
+  const SessionFlowSeen();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionFlowSeen);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SessionEvent.flowSeen()';
 }
 
 
@@ -483,10 +484,10 @@ as int,
 
 
 class _SessionState implements SessionState {
-  const _SessionState({required this.phase, this.userReloads = 0});
+  const _SessionState({this.phase = const SessionActive(), this.userReloads = 0});
   
 
-@override final  SessionPhase phase;
+@override@JsonKey() final  SessionPhase phase;
 @override@JsonKey() final  int userReloads;
 
 /// Create a copy of SessionState

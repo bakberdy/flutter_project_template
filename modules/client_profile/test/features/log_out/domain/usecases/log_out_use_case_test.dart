@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:client_profile/src/common/domain/repositories/profile_photo_cache_repository.dart';
-import 'package:client_profile/src/features/account_status/data/repositories/account_restriction_repository_impl.dart';
 import 'package:client_profile/src/features/log_out/domain/usecases/log_out_use_case.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -12,21 +11,15 @@ import 'package:shared/shared.dart';
 const _noHook = (beforeSignOut: null);
 
 void main() {
-  setUpAll(() => registerFallbackValue(const CurrentUserState()));
-
   late _MockUserRepository repository;
-  late AccountRestrictionRepository restrictions;
   late _MockPhotos photos;
   late LogOutUseCase useCase;
 
   setUp(() {
     repository = _MockUserRepository();
-    restrictions = AccountRestrictionRepositoryImpl()
-      ..hold(const AccountRestriction(status: UserStatus.banned));
-    when(() => repository.state).thenReturn(const CurrentUserState());
     photos = _MockPhotos();
     when(photos.clear).thenAnswer((_) async => const Right(unit));
-    useCase = LogOutUseCase(repository, restrictions, photos);
+    useCase = LogOutUseCase(repository, photos);
   });
 
   test('signs out through the repository', () async {
@@ -40,37 +33,14 @@ void main() {
     verify(repository.logOut).called(1);
   });
 
-  test('forgets the signed-in user', () async {
+  test('forgets the profile photos after the sign-out', () async {
     when(
       repository.logOut,
     ).thenAnswer((_) async => const Right<Failure, void>(null));
 
     await useCase(_noHook);
 
-    verify(repository.cancelLoad).called(1);
-    verify(
-      () => repository.hold(const CurrentUserState().signedOut()),
-    ).called(1);
-  });
-
-  test('forgets the restriction of the signed-out account', () async {
-    when(
-      repository.logOut,
-    ).thenAnswer((_) async => const Right<Failure, void>(null));
-
-    await useCase(_noHook);
-
-    expect(restrictions.current, isNull);
-  });
-
-  test('forgets the profile photos once the guest is held', () async {
-    when(
-      repository.logOut,
-    ).thenAnswer((_) async => const Right<Failure, void>(null));
-
-    await useCase(_noHook);
-
-    verifyInOrder([() => repository.hold(any()), photos.clear]);
+    verifyInOrder([repository.logOut, photos.clear]);
   });
 
   test('photos that cannot be cleared do not stop it', () async {
@@ -84,24 +54,19 @@ void main() {
     final result = await useCase(_noHook);
 
     expect(result.isRight(), isTrue);
-    verify(
-      () => repository.hold(const CurrentUserState().signedOut()),
-    ).called(1);
   });
 
-  test('photos that are never cleared do not keep the user', () async {
+  test('photos that are never cleared do not hold it up', () async {
     when(
       repository.logOut,
     ).thenAnswer((_) async => const Right<Failure, void>(null));
     when(photos.clear).thenAnswer((_) => Completer<Never>().future);
+    var finished = false;
 
-    unawaited(useCase(_noHook));
+    unawaited(useCase(_noHook).then((_) => finished = true));
     await pumpEventQueue();
 
-    expect(restrictions.current, isNull);
-    verify(
-      () => repository.hold(const CurrentUserState().signedOut()),
-    ).called(1);
+    expect(finished, isTrue);
   });
 
   test('a remote failure still forgets the photos', () async {

@@ -1,6 +1,6 @@
-import 'package:client_notifications/src/common/data/models/notification_target_model/notification_target_model.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
+import 'package:client_notifications/src/features/notification_center/data/models/notification_target_model/notification_target_model.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
 import 'package:json_annotation/json_annotation.dart';
 

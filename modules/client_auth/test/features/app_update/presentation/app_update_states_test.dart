@@ -1,6 +1,6 @@
 // The states of the app-update and maintenance notices this module owns
 // on the
-// real blocs, use cases, repositories and dismissal stores; only the app
+// real blocs, use cases, repositories and local data sources; only the app
 // config data source and the store opener are not real. The banner and the
 // full-screen overlays that render these states are hosted and tested in
 // `apps/client_app`.

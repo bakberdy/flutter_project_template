@@ -112,6 +112,72 @@ String toString() {
 /// @nodoc
 
 
+class NavigationLinkOpened implements NavigationEvent {
+  const NavigationLinkOpened(this.path);
+  
+
+ final  String path;
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationLinkOpened&&(identical(other.path, path) || other.path == path));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,path);
+}
+
+@override
+String toString() {
+    return 'NavigationEvent.linkOpened(path: $path)';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class NavigationLinksReady implements NavigationEvent {
+  const NavigationLinksReady();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationLinksReady);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'NavigationEvent.linksReady()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
 class NavigationPop implements NavigationEvent {
   const NavigationPop({this.result});
   
@@ -342,7 +408,7 @@ String toString() {
 /// @nodoc
 mixin _$NavigationState {
 
- ClientMainTab? get requestedTab; NavigationCommand? get command; int get commandCount;
+ ClientMainTab? get requestedTab; NavigationCommand? get command; int get commandCount; bool get linksReady; String? get heldLink;
 /// Create a copy of NavigationState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -354,20 +420,20 @@ $NavigationStateCopyWith<NavigationState> get copyWith => _$NavigationStateCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as NavigationState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationState&&(identical(other.requestedTab, _this.requestedTab) || other.requestedTab == _this.requestedTab)&&(identical(other.command, _this.command) || other.command == _this.command)&&(identical(other.commandCount, _this.commandCount) || other.commandCount == _this.commandCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationState&&(identical(other.requestedTab, _this.requestedTab) || other.requestedTab == _this.requestedTab)&&(identical(other.command, _this.command) || other.command == _this.command)&&(identical(other.commandCount, _this.commandCount) || other.commandCount == _this.commandCount)&&(identical(other.linksReady, _this.linksReady) || other.linksReady == _this.linksReady)&&(identical(other.heldLink, _this.heldLink) || other.heldLink == _this.heldLink));
 }
 
 
 @override
 int get hashCode {
   final _this = this as NavigationState;
-  return Object.hash(runtimeType,_this.requestedTab,_this.command,_this.commandCount);
+  return Object.hash(runtimeType,_this.requestedTab,_this.command,_this.commandCount,_this.linksReady,_this.heldLink);
 }
 
 @override
 String toString() {
   final _this = this as NavigationState;
-  return 'NavigationState(requestedTab: ${_this.requestedTab}, command: ${_this.command}, commandCount: ${_this.commandCount})';
+  return 'NavigationState(requestedTab: ${_this.requestedTab}, command: ${_this.command}, commandCount: ${_this.commandCount}, linksReady: ${_this.linksReady}, heldLink: ${_this.heldLink})';
 }
 
 
@@ -378,7 +444,7 @@ abstract mixin class $NavigationStateCopyWith<$Res>  {
   factory $NavigationStateCopyWith(NavigationState value, $Res Function(NavigationState) _then) = _$NavigationStateCopyWithImpl;
 @useResult
 $Res call({
- ClientMainTab? requestedTab, NavigationCommand? command, int commandCount
+ ClientMainTab? requestedTab, NavigationCommand? command, int commandCount, bool linksReady, String? heldLink
 });
 
 
@@ -395,12 +461,14 @@ class _$NavigationStateCopyWithImpl<$Res>
 
 /// Create a copy of NavigationState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? requestedTab = freezed,Object? command = freezed,Object? commandCount = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? requestedTab = freezed,Object? command = freezed,Object? commandCount = null,Object? linksReady = null,Object? heldLink = freezed,}) {
   return _then(NavigationState(
 requestedTab: freezed == requestedTab ? _self.requestedTab : requestedTab // ignore: cast_nullable_to_non_nullable
 as ClientMainTab?,command: freezed == command ? _self.command : command // ignore: cast_nullable_to_non_nullable
 as NavigationCommand?,commandCount: null == commandCount ? _self.commandCount : commandCount // ignore: cast_nullable_to_non_nullable
-as int,
+as int,linksReady: null == linksReady ? _self.linksReady : linksReady // ignore: cast_nullable_to_non_nullable
+as bool,heldLink: freezed == heldLink ? _self.heldLink : heldLink // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -412,12 +480,14 @@ as int,
 
 
 class _NavigationState implements NavigationState {
-  const _NavigationState({this.requestedTab, this.command, this.commandCount = 0});
+  const _NavigationState({this.requestedTab, this.command, this.commandCount = 0, this.linksReady = false, this.heldLink});
   
 
 @override final  ClientMainTab? requestedTab;
 @override final  NavigationCommand? command;
 @override@JsonKey() final  int commandCount;
+@override@JsonKey() final  bool linksReady;
+@override final  String? heldLink;
 
 /// Create a copy of NavigationState
 /// with the given fields replaced by the non-null parameter values.
@@ -429,18 +499,18 @@ _$NavigationStateCopyWith<_NavigationState> get copyWith => __$NavigationStateCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationState&&(identical(other.requestedTab, requestedTab) || other.requestedTab == requestedTab)&&(identical(other.command, command) || other.command == command)&&(identical(other.commandCount, commandCount) || other.commandCount == commandCount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationState&&(identical(other.requestedTab, requestedTab) || other.requestedTab == requestedTab)&&(identical(other.command, command) || other.command == command)&&(identical(other.commandCount, commandCount) || other.commandCount == commandCount)&&(identical(other.linksReady, linksReady) || other.linksReady == linksReady)&&(identical(other.heldLink, heldLink) || other.heldLink == heldLink));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,requestedTab,command,commandCount);
+    return Object.hash(runtimeType,requestedTab,command,commandCount,linksReady,heldLink);
 }
 
 @override
 String toString() {
-    return 'NavigationState(requestedTab: $requestedTab, command: $command, commandCount: $commandCount)';
+    return 'NavigationState(requestedTab: $requestedTab, command: $command, commandCount: $commandCount, linksReady: $linksReady, heldLink: $heldLink)';
 }
 
 
@@ -451,7 +521,7 @@ abstract mixin class _$NavigationStateCopyWith<$Res> implements $NavigationState
   factory _$NavigationStateCopyWith(_NavigationState value, $Res Function(_NavigationState) _then) = __$NavigationStateCopyWithImpl;
 @override @useResult
 $Res call({
- ClientMainTab? requestedTab, NavigationCommand? command, int commandCount
+ ClientMainTab? requestedTab, NavigationCommand? command, int commandCount, bool linksReady, String? heldLink
 });
 
 
@@ -468,12 +538,14 @@ class __$NavigationStateCopyWithImpl<$Res>
 
 /// Create a copy of NavigationState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? requestedTab = freezed,Object? command = freezed,Object? commandCount = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? requestedTab = freezed,Object? command = freezed,Object? commandCount = null,Object? linksReady = null,Object? heldLink = freezed,}) {
   return _then(_NavigationState(
 requestedTab: freezed == requestedTab ? _self.requestedTab : requestedTab // ignore: cast_nullable_to_non_nullable
 as ClientMainTab?,command: freezed == command ? _self.command : command // ignore: cast_nullable_to_non_nullable
 as NavigationCommand?,commandCount: null == commandCount ? _self.commandCount : commandCount // ignore: cast_nullable_to_non_nullable
-as int,
+as int,linksReady: null == linksReady ? _self.linksReady : linksReady // ignore: cast_nullable_to_non_nullable
+as bool,heldLink: freezed == heldLink ? _self.heldLink : heldLink // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

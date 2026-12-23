@@ -37,9 +37,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///   then each module starts around them (see `FakeAwareGetItHelper`).
 ///
 /// The viewer is set through the same paths the app learns it from: the token
-/// storage (a signed-in viewer has a refresh token, a guest none), the sample
-/// account (`SampleAccountState`, read by the real current-user use cases), and
-/// the real `AccountRestrictionRepository`. Nothing is mocked.
+/// storage (a signed-in viewer has a refresh token, a guest none) and the
+/// sample account (`SampleAccountState`, read by the real current-user use
+/// cases). The details of a restriction are in neither: `pumpClientRoutes` and
+/// `pumpClientApp` report them as the API layer does. Nothing is mocked.
 class ClientFakeEnvironment {
   ClientFakeEnvironment._(this.session, this._offline);
 
@@ -135,9 +136,8 @@ class ClientFakeEnvironment {
       ..registerSingleton<BrowserAuthorizationDataSource>(browser);
   }
 
-  /// Makes [viewer] the viewer: writes or clears the session tokens, makes
-  /// the sample account follow it, and the restriction details the app
-  /// holds for a restricted account.
+  /// Makes [viewer] the viewer: writes or clears the session tokens and makes
+  /// the sample account follow it.
   ///
   /// A screen that is already pumped keeps the user it loaded; refresh it
   /// with `ClientTestRouter.refreshViewer`.
@@ -148,24 +148,12 @@ class ClientFakeEnvironment {
       if (behavior is TestSampleCalls) behavior.forgetViewer();
     }
     final tokens = sl<TokenStorage>();
-    final holder = sl<AccountRestrictionRepository>()..clear();
     if (!viewer.isSignedIn) {
       await tokens.clearTokens();
       return;
     }
     await tokens.saveAccessToken('fake-access-token');
     await tokens.saveRefreshToken('fake-refresh-token');
-    if (viewer.isRestricted) {
-      holder.hold(
-        AccountRestriction(
-          status: viewer.status == ClientAccountStatus.banned
-              ? UserStatus.banned
-              : UserStatus.suspended,
-          reason: viewer.restrictionReason,
-          blockedUntil: viewer.blockedUntil,
-        ),
-      );
-    }
   }
 
   /// Forgets the calls and drops the container.

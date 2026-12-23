@@ -53,8 +53,9 @@ void main() {
       tokenStorage: _noTokens(),
       talker: Talker(),
       refresher: SampleSessionRefresher(),
-      sessionLock: SessionLock(),
+      sessionLock: Lock(),
       errors: const StatusApiErrorInterpreter(),
+      headersProviders: () => const [],
     );
     container = GetIt.asNewInstance()
       ..registerSingleton<ApiClient>(

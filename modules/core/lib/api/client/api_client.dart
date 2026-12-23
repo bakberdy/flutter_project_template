@@ -1,21 +1,23 @@
+import 'dart:async';
+
 import 'package:core/api/client/api_config.dart';
 import 'package:core/api/client/api_request_headers_provider.dart';
 import 'package:core/api/errors/api_error_interpreter.dart';
+import 'package:core/api/internal/api_report_interceptor.dart';
 import 'package:core/api/internal/auth_interceptor.dart';
 import 'package:core/api/internal/auth_token_refresher.dart';
 import 'package:core/api/internal/extensions.dart';
-import 'package:core/api/models/account_state_report.dart';
 import 'package:core/api/models/api_cancel_token.dart';
 import 'package:core/api/models/api_form_data.dart';
 import 'package:core/api/models/api_options.dart';
 import 'package:core/api/models/api_progress_callback.dart';
+import 'package:core/api/models/api_report.dart';
 import 'package:core/api/models/api_response.dart';
-import 'package:core/api/models/session_end_reason.dart';
-import 'package:core/api/session/session_lock.dart';
 import 'package:core/api/session/session_refresher.dart';
 import 'package:core/api/storage/token_storage.dart';
 import 'package:core/utils/constants/api_constants.dart';
 import 'package:dio/dio.dart';
+import 'package:synchronized/synchronized.dart';
 import 'package:talker/talker.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 
@@ -29,6 +31,14 @@ class ApiClient {
   /// The Dio behind this client. Test support replaces its transport and makes
   /// raw calls through it; app code uses the methods of this class.
   Dio get dio => _dio;
+
+  /// What this client reports from the moment it is listened to. Dio keeps
+  /// the listener among its interceptors until the subscription is cancelled.
+  Stream<ApiReport> get reports => Stream.multi((controller) {
+    final listener = ApiReportInterceptor(controller.addSync);
+    _dio.interceptors.add(listener);
+    controller.onCancel = () => _dio.interceptors.remove(listener);
+  });
 
   Future<ApiResponse<T>> get<T>(
     String path, {

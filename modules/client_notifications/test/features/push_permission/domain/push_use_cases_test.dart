@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:client_notifications/src/common/data/repositories/notification_unread_repository_impl.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
 import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/common/domain/entities/push_message.dart';
@@ -8,12 +7,12 @@ import 'package:client_notifications/src/common/domain/entities/push_permission.
 import 'package:client_notifications/src/common/domain/repositories/notification_read_state_repository.dart';
 import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
 import 'package:client_notifications/src/common/domain/repositories/push_token_repository.dart';
-import 'package:client_notifications/src/common/domain/usecases/push_watch_params.dart';
 import 'package:client_notifications/src/features/push_messages/domain/usecases/watch_push_opens_use_case.dart';
 import 'package:client_notifications/src/features/push_permission/domain/entities/push_prompt.dart';
 import 'package:client_notifications/src/features/push_permission/domain/repositories/push_prompt_repository.dart';
 import 'package:client_notifications/src/features/push_permission/domain/usecases/enable_push_use_case.dart';
 import 'package:client_notifications/src/features/push_permission/domain/usecases/get_push_prompt_use_case.dart';
+import 'package:client_notifications/src/features/push_token/domain/usecases/push_watch_params.dart';
 import 'package:client_notifications/src/features/push_token/domain/usecases/sync_push_token_use_case.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -203,11 +202,9 @@ void main() {
 
   group('WatchPushOpensUseCase', () {
     late _MockNotifications notifications;
-    late NotificationUnreadRepositoryImpl unread;
 
     setUp(() {
       notifications = _MockNotifications();
-      unread = NotificationUnreadRepositoryImpl();
       when(
         () => notifications.markRead(any()),
       ).thenAnswer((_) async => const Right(2));
@@ -219,12 +216,11 @@ void main() {
         'n-1',
         _settingsTarget,
       );
-      final opened = <NotificationTarget>[];
+      final opened = <OpenedPush>[];
       final subscription =
           WatchPushOpensUseCase(
                 gateway,
                 notifications,
-                unread,
               )
               .connect(PushWatchParams(signedIn: () => true))
               .listen(
@@ -241,21 +237,22 @@ void main() {
       );
       await pumpEventQueue();
 
-      expect(opened, [_settingsTarget, _settingsTarget]);
+      expect(opened, [
+        (target: _settingsTarget, unread: 2),
+        (target: _settingsTarget, unread: 2),
+      ]);
       verify(() => notifications.markRead('n-1')).called(1);
       verify(() => notifications.markRead('n-2')).called(1);
-      expect(unread.count, 2);
       await subscription.cancel();
     });
 
     test('a signed-out tap opens the screen without marking it read, and a '
         'push without a target opens nothing', () async {
-      final opened = <NotificationTarget>[];
+      final opened = <OpenedPush>[];
       final subscription =
           WatchPushOpensUseCase(
                 gateway,
                 notifications,
-                unread,
               )
               .connect(PushWatchParams(signedIn: () => false))
               .listen(
@@ -281,7 +278,10 @@ void main() {
         );
       await pumpEventQueue();
 
-      expect(opened, [_settingsTarget]);
+      expect(opened, [
+        (target: _settingsTarget, unread: null),
+        (target: null, unread: null),
+      ]);
       verifyNever(() => notifications.markRead(any()));
       await subscription.cancel();
     });

@@ -1,4 +1,3 @@
-import 'package:client_profile/src/common/domain/own_profile_changes.dart';
 import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_too_large_failure.dart';
@@ -29,8 +28,6 @@ AppPickedFile _file({int size = 1000, String? type = 'image/jpeg'}) =>
 void main() {
   late _MockSelector selector;
   late _MockRepo repo;
-  late OwnProfileChanges changes;
-  late int notified;
   late _MockAnalyticsProvider analytics;
 
   setUpAll(() {
@@ -42,15 +39,12 @@ void main() {
   setUp(() {
     selector = _MockSelector();
     repo = _MockRepo();
-    changes = OwnProfileChanges();
-    notified = 0;
-    changes.stream.listen((_) => notified++);
     analytics = _MockAnalyticsProvider();
     when(() => analytics.track(any())).thenAnswer((_) async {});
-    Analytics.initialize([analytics]);
+    sl.registerSingleton(Analytics([analytics]));
   });
 
-  tearDown(() => Analytics.initialize([]));
+  tearDown(() => sl.unregister<Analytics>());
 
   group('ChangePhotoUseCase', () {
     late ChangePhotoUseCase useCase;
@@ -58,7 +52,7 @@ void main() {
     var source = PhotoSource.library;
 
     setUp(() {
-      useCase = ChangePhotoUseCase(selector, repo, changes);
+      useCase = ChangePhotoUseCase(selector, repo);
       progress.clear();
       source = PhotoSource.library;
       when(
@@ -84,13 +78,12 @@ void main() {
       ),
     );
 
-    test('a picked photo is uploaded and tells the own profile', () async {
+    test('a picked photo is uploaded', () async {
       picked(_file());
 
       final result = await run();
 
       expect(result.toOption().toNullable(), const PhotoOutcome.updated());
-      expect(notified, 1);
       verify(
         () => repo.upload(
           file: any(named: 'file'),
@@ -119,7 +112,6 @@ void main() {
       final result = await run();
 
       expect(result.toOption().toNullable(), const PhotoOutcome.unchanged());
-      expect(notified, 0);
       verifyNever(
         () => repo.upload(
           file: any(named: 'file'),
@@ -134,7 +126,6 @@ void main() {
       final failure = (await run()).swap().toOption().toNullable();
 
       expect(failure, isA<PhotoTooLargeFailure>());
-      expect(notified, 0);
     });
 
     test('exactly 10 MB is accepted', () async {
@@ -180,7 +171,7 @@ void main() {
       verify(() => analytics.track(any())).called(1);
     });
 
-    test('a failed upload tells nothing and is tracked once', () async {
+    test('a failed upload is tracked once', () async {
       picked(_file());
       when(
         () => repo.upload(
@@ -192,31 +183,28 @@ void main() {
       final result = await run();
 
       expect(result.isLeft(), isTrue);
-      expect(notified, 0);
       verify(() => analytics.track(any())).called(1);
     });
   });
 
   group('RemovePhotoUseCase', () {
-    test('a removal tells the own profile', () async {
+    test('removes the photo', () async {
       when(repo.remove).thenAnswer((_) async => const Right(unit));
 
-      final result = await RemovePhotoUseCase(repo, changes)(const NoParams());
+      final result = await RemovePhotoUseCase(repo)(const NoParams());
 
       expect(result.isRight(), isTrue);
-      expect(notified, 1);
       verify(repo.remove).called(1);
     });
 
-    test('a failed removal tells nothing', () async {
+    test('a failed removal is returned', () async {
       when(
         repo.remove,
       ).thenAnswer((_) async => const Left(NoConnectionFailure(source: 't')));
 
-      final result = await RemovePhotoUseCase(repo, changes)(const NoParams());
+      final result = await RemovePhotoUseCase(repo)(const NoParams());
 
       expect(result.isLeft(), isTrue);
-      expect(notified, 0);
     });
   });
 }

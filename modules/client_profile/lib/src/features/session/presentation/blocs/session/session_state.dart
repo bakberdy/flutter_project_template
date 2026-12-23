@@ -5,7 +5,7 @@ part of 'session_bloc.dart';
 @freezed
 abstract class SessionState with _$SessionState {
   const factory SessionState({
-    required SessionPhase phase,
+    @Default(SessionActive()) SessionPhase phase,
     @Default(0) int userReloads,
   }) = _SessionState;
 }

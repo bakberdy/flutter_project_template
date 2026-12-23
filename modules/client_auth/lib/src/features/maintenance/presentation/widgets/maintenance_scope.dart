@@ -8,16 +8,11 @@ import 'package:shared/shared.dart';
 
 /// Creates and closes the [MaintenanceBloc], provides it to [child] and
 /// feeds it: a check after the first frame and on every return to the
-/// foreground, and the service-unavailable signal of [apiClientFactory]
-///. The handler goes when the scope does.
+/// foreground, and the outages that both API clients report
+/// ([ServiceUnavailableReport]). It stops listening when it goes away.
 class MaintenanceScope extends StatefulWidget {
-  const MaintenanceScope({
-    required this.apiClientFactory,
-    required this.child,
-    super.key,
-  });
+  const MaintenanceScope({required this.child, super.key});
 
-  final ApiClientFactory apiClientFactory;
   final Widget child;
 
   @override
@@ -28,12 +23,21 @@ class _MaintenanceScopeState extends State<MaintenanceScope>
     with WidgetsBindingObserver {
   late final MaintenanceBloc _bloc = context.di<MaintenanceBloc>();
 
-  void _onUnavailable() => _add(const MaintenanceEvent.serviceUnavailable());
+  late final List<StreamSubscription<ApiReport>> _reports;
+
+  void _onReport(ApiReport report) {
+    if (report is ServiceUnavailableReport) {
+      _add(const MaintenanceEvent.serviceUnavailable());
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-    widget.apiClientFactory.registerServiceUnavailableHandler(_onUnavailable);
+    _reports = [
+      for (final name in const ['protectedApiClient', 'publicApiClient'])
+        sl<ApiClient>(instanceName: name).reports.listen(_onReport),
+    ];
     WidgetsBinding.instance
       ..addObserver(this)
       ..addPostFrameCallback((_) {
@@ -43,7 +47,9 @@ class _MaintenanceScopeState extends State<MaintenanceScope>
 
   @override
   void dispose() {
-    widget.apiClientFactory.unregisterServiceUnavailableHandler(_onUnavailable);
+    for (final subscription in _reports) {
+      unawaited(subscription.cancel());
+    }
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_bloc.close());
     super.dispose();

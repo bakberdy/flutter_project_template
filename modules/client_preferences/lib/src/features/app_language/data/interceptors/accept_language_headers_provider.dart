@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:client_preferences/src/common/config/constants/client_preferences_constants.dart';
+import 'package:client_preferences/src/common/data/datasources/user_preferences_local_data_source.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
@@ -8,9 +9,9 @@ import 'package:injectable/injectable.dart';
 /// backend that writes its texts in it.
 @lazySingleton
 class AcceptLanguageHeadersProvider implements ApiRequestHeadersProvider {
-  AcceptLanguageHeadersProvider(this._localStorage);
+  const AcceptLanguageHeadersProvider(this._localDataSource);
 
-  final LocalStorage _localStorage;
+  final UserPreferencesLocalDataSource _localDataSource;
 
   static const _headerName = 'Accept-Language';
 
@@ -20,7 +21,7 @@ class AcceptLanguageHeadersProvider implements ApiRequestHeadersProvider {
   };
 
   Future<String> _languageCode() async {
-    final stored = await _localStorage.read(
+    final stored = await _localDataSource.getUserPreference(
       key: ClientPreferencesConstants.localeStorageKey,
     );
     final normalized = stored?.trim().toLowerCase();

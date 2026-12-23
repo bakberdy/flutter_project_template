@@ -20,10 +20,10 @@ part 'delete_account_state.dart';
 @injectable
 class DeleteAccountBloc extends Bloc<DeleteAccountEvent, DeleteAccountState> {
   DeleteAccountBloc(
-    @factoryParam this.reason,
+    @factoryParam DeletionReason reason,
     this._loadPreview,
     this._request,
-  ) : super(const DeleteAccountState()) {
+  ) : super(DeleteAccountState(reason: reason)) {
     on<_Started>(
       (event, emit) =>
           _onLoad(emit, state.copyWith(status: const StateStatus.loading())),
@@ -37,9 +37,6 @@ class DeleteAccountBloc extends Bloc<DeleteAccountEvent, DeleteAccountState> {
     on<_Confirmed>(_onConfirmed, transformer: droppable());
   }
 
-  /// Why the account is deleted (`consentWithdrawn` records the withdrawal
-  /// of consent).
-  final DeletionReason reason;
   final LoadDeletionPreviewUseCase _loadPreview;
   final SubmitAccountDeletionUseCase _request;
 
@@ -78,7 +75,7 @@ class DeleteAccountBloc extends Bloc<DeleteAccountEvent, DeleteAccountState> {
         cancelButton: ButtonStatus.disabled,
       ),
     );
-    final result = await _request(reason);
+    final result = await _request(state.reason);
     result.fold(
       (failure) => emit(
         state.copyWith(

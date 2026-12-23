@@ -3,6 +3,10 @@ part of 'delete_account_bloc.dart';
 @freezed
 sealed class DeleteAccountState with _$DeleteAccountState {
   const factory DeleteAccountState({
+    /// Why the account is deleted (`consentWithdrawn` records the withdrawal
+    /// of consent).
+    required DeletionReason reason,
+
     /// The screen: loading the consequences, or the last failure of the
     /// load or of the request.
     @Default(StateStatus.initial()) StateStatus status,

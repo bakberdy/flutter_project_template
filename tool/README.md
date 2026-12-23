@@ -105,8 +105,9 @@ exit 1, and `make check` and CI run both with it.
   `presentation/{screens,widgets}`, a tab route (a file with `_tab` in its
   name) or a scope (`*_scope.dart`, or the app), and a scope that provides a
   Bloc other than `NavigationBloc`, `UserBloc`, `SessionBloc`, `ThemeBloc`,
-  `LocaleBloc`, `MaintenanceBloc` and `AppUpdateBloc`. `BlocProvider.value` is
-  always allowed. It reads the source text, so it lists candidates.
+  `LocaleBloc`, `MaintenanceBloc`, `AppUpdateBloc` and `NotificationBadgeBloc`.
+  `BlocProvider.value` is always allowed. It reads the source text, so it lists
+  candidates.
 
 One more check is off and stays off until the code complies: the test "every
 feature of shared declares no dependency" in

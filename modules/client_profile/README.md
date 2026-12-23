@@ -5,10 +5,10 @@ name editing, avatar upload and removal, the list of signed-in devices, a
 copy of the personal data, account deletion, and the full-screen states of a
 restricted or deleted account.
 
-Features: `profile` (account page and sign-out), `own_profile`,
-`profile_editor`, `profile_photos`, `sessions`, `data_export`,
-`delete_account`, `account_status`. Shared parts live in `src/common` and stay
-internal unless exported.
+Features: `profile_tab`, `own_profile`, `profile_editor`, `profile_photos`,
+`log_out`, `session`, `sessions`, `data_export`, `delete_account`,
+`account_status`, `support_contact`. What no single feature owns lives in
+`src/common` and stays internal unless exported.
 
 ## Data sources
 

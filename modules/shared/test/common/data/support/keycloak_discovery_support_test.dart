@@ -29,17 +29,22 @@ void main() {
     );
   });
 
-  test('reads the addresses of the realm once', () async {
-    final first = await discovery.server();
-    final second = await discovery.server();
+  test('reads the addresses of the realm', () async {
+    final server = await discovery.server();
 
     final issuer = '$origin/realms/app';
-    expect(first.tokenEndpoint, '$issuer/token');
-    expect(first.authorizationEndpoint, '$issuer/authorize');
-    expect(first.userinfoEndpoint, '$issuer/userinfo');
-    expect(first.endSessionEndpoint, '$issuer/logout');
-    expect(second, same(first));
+    expect(server.tokenEndpoint, '$issuer/token');
+    expect(server.authorizationEndpoint, '$issuer/authorize');
+    expect(server.userinfoEndpoint, '$issuer/userinfo');
+    expect(server.endSessionEndpoint, '$issuer/logout');
     expect(requests, hasLength(1));
+  });
+
+  test('keeps no copy: every operation reads them anew', () async {
+    await discovery.server();
+    await discovery.server();
+
+    expect(requests, hasLength(2));
   });
 
   test('a failed read is tried again', () async {

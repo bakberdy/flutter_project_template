@@ -7,10 +7,10 @@ A Bloc serves one screen or one self-contained widget. It is created by a
 `BlocProvider(create: ...)` in a screen, a widget under presentation/widgets or
 presentation/screens, or the tab route of a module. The only Blocs provided
 above the app are NavigationBloc, UserBloc, SessionBloc, ThemeBloc,
-LocaleBloc, MaintenanceBloc and AppUpdateBloc, each created once by the scope
-that owns it (a *_scope.dart file or the app). `BlocProvider.value` hands an
-existing Bloc to a sheet and is allowed there; in a scope or the app it is held
-to the same list when the call names the Bloc.
+LocaleBloc, MaintenanceBloc, AppUpdateBloc and NotificationBadgeBloc, each
+created once by the scope that owns it (a *_scope.dart file or the app).
+`BlocProvider.value` hands an existing Bloc to a sheet and is allowed there; in
+a scope or the app it is held to the same list when the call names the Bloc.
 
 The check reads the source text, so it lists candidates; it scans apps/ and
 modules/ (not test/), and by default only reports.
@@ -34,6 +34,7 @@ const appLevelBlocs = {
   'LocaleBloc',
   'MaintenanceBloc',
   'AppUpdateBloc',
+  'NotificationBadgeBloc',
 };
 
 final _provider = RegExp(

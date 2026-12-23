@@ -2,16 +2,6 @@ import 'dart:async';
 
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
 import 'package:client_profile/src/features/session/domain/entities/session_phase.dart';
-import 'package:client_profile/src/features/session/domain/usecases/acknowledge_session_notice_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/answer_session_prompt_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/change_session_user_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/close_session_flow_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/end_sign_in_push_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/report_account_state_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/report_session_ended_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/request_account_deletion_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/start_session_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/watch_session_phase_use_case.dart';
 import 'package:client_profile/src/features/session/presentation/blocs/session/session_bloc.dart';
 import 'package:client_profile/src/features/session/presentation/widgets/session_listener.dart';
 import 'package:core/core.dart';
@@ -27,9 +17,10 @@ import 'package:shared/shared.dart';
 import '../../../../../../design_system/test/support/package_assets.dart';
 import '../../support/session_harness.dart';
 
-class _MockRefresh extends Mock implements RefreshCurrentUserUseCase {}
+class _MockLoadUser extends Mock implements LoadCurrentUserUseCase {}
 
-class _MockWatchUser extends Mock implements WatchCurrentUserUseCase {}
+class _MockReadRestriction extends Mock
+    implements ReadAccountRestrictionUseCase {}
 
 class _MockClearIntent extends Mock implements ClearPendingIntentUseCase {}
 
@@ -44,10 +35,9 @@ User _user(String id) => User(
 void main() {
   usePackageAssets();
 
-  late SessionHarness harness;
   late SessionBloc bloc;
-  late _MockRefresh refresh;
-  late _MockWatchUser watchUser;
+  late UserBloc userBloc;
+  late _MockLoadUser loadUser;
   late _MockClearIntent clearIntent;
   late GlobalKey<NavigatorState> navigatorKey;
   late List<String> calls;
@@ -56,22 +46,17 @@ void main() {
 
   setUpAll(() => registerFallbackValue(const NoParams()));
 
+  /// The next load of the user ends with [result].
+  void answerLoad(Either<Failure, User?> result) => when(
+    () => loadUser.connect(any()),
+  ).thenAnswer((_) => Stream.value(result));
+
   setUp(() {
-    harness = SessionHarness();
-    refresh = _MockRefresh();
-    watchUser = _MockWatchUser();
+    loadUser = _MockLoadUser();
     clearIntent = _MockClearIntent();
-    when(
-      () => refresh(CurrentUserRefresh.load),
-    ).thenAnswer((_) async => const Right(null));
-    when(
-      () => watchUser.current,
-    ).thenReturn(CurrentUserState(user: _user('u1')));
+    answerLoad(const Right(null));
     when(() => clearIntent(any())).thenAnswer((_) async => const Right(unit));
-    GetIt.instance
-      ..registerSingleton<RefreshCurrentUserUseCase>(refresh)
-      ..registerSingleton<WatchCurrentUserUseCase>(watchUser)
-      ..registerSingleton<ClearPendingIntentUseCase>(clearIntent);
+    GetIt.instance.registerSingleton<ClearPendingIntentUseCase>(clearIntent);
 
     navigatorKey = GlobalKey<NavigatorState>();
     calls = [];
@@ -81,25 +66,15 @@ void main() {
   tearDown(() async {
     // Created on fake time: it cannot be awaited from here.
     unawaited(bloc.close());
+    unawaited(userBloc.close());
     await GetIt.instance.reset();
   });
 
-  Future<void> pump(WidgetTester tester, {bool registration = false}) async {
+  Future<void> pump(WidgetTester tester, {User? user}) async {
     // Created inside the test, so its streams run on fake time.
     push = Completer<void>();
-    final repository = harness.repository;
-    bloc = SessionBloc(
-      WatchSessionPhaseUseCase(repository),
-      ReportSessionEndedUseCase(repository, harness.restrictions),
-      AnswerSessionPromptUseCase(repository),
-      AcknowledgeSessionNoticeUseCase(repository),
-      CloseSessionFlowUseCase(repository),
-      EndSignInPushUseCase(repository),
-      StartSessionUseCase(repository),
-      ChangeSessionUserUseCase(repository),
-      ReportAccountStateUseCase(repository, harness.restrictions),
-      RequestAccountDeletionUseCase(repository, harness.users),
-    )..add(const SessionEvent.started());
+    bloc = SessionHarness().bloc();
+    userBloc = UserBloc(loadUser, _MockReadRestriction(), user);
     await tester.pumpWidget(
       MaterialApp(
         navigatorKey: navigatorKey,
@@ -111,8 +86,11 @@ void main() {
           SharedLocalizations.delegate,
         ],
         supportedLocales: ClientProfileLocalizations.supportedLocales,
-        builder: (context, child) => BlocProvider<SessionBloc>.value(
-          value: bloc,
+        builder: (context, child) => MultiBlocProvider(
+          providers: [
+            BlocProvider<SessionBloc>.value(value: bloc),
+            BlocProvider<UserBloc>.value(value: userBloc),
+          ],
           child: SessionListener(
             navigatorKey: navigatorKey,
             openPath: (path) {
@@ -140,6 +118,13 @@ void main() {
     bloc.add(
       SessionEvent.ended(reason: reason, userId: 'u1', canShow: true),
     );
+    await tester.pumpAndSettle();
+  }
+
+  /// The session of `u1` expires and the person chooses "Sign in".
+  Future<void> reSignIn(WidgetTester tester) async {
+    await reportEnded(tester, SessionEndReason.expired);
+    await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
   }
 
@@ -173,7 +158,7 @@ void main() {
 
       expect(bloc.state.phase, const SessionEndedSettling(staleUserId: 'u1'));
       expect(calls, ['closePages']);
-      verify(() => refresh(CurrentUserRefresh.load)).called(1);
+      verify(() => loadUser.connect(any())).called(1);
     });
 
     testWidgets('a push that ended is recorded in the phase', (tester) async {
@@ -214,23 +199,13 @@ void main() {
   });
 
   group('a sign-in after the session ended', () {
-    setUp(
-      () => when(() => refresh(CurrentUserRefresh.loadAndFollow)).thenAnswer(
-        (_) async => Right(
-          CurrentUserState(
-            user: _user('u1'),
-            status: const StateStatus.success(),
-          ),
-        ),
-      ),
-    );
+    setUp(() => answerLoad(Right(_user('u1'))));
 
     testWidgets('the same account closes the flow onto the same screen', (
       tester,
     ) async {
-      await pump(tester);
-      harness.start(const SessionReSigningIn(staleUserId: 'u1'));
-      await tester.pump();
+      await pump(tester, user: _user('u1'));
+      await reSignIn(tester);
       bloc.add(const SessionEvent.signedIn());
       await tester.pumpAndSettle();
 
@@ -242,17 +217,9 @@ void main() {
     testWidgets('another account closes the pages and forgets the intent', (
       tester,
     ) async {
-      when(() => refresh(CurrentUserRefresh.loadAndFollow)).thenAnswer(
-        (_) async => Right(
-          CurrentUserState(
-            user: _user('u2'),
-            status: const StateStatus.success(),
-          ),
-        ),
-      );
-      await pump(tester);
-      harness.start(const SessionReSigningIn(staleUserId: 'u1'));
-      await tester.pump();
+      answerLoad(Right(_user('u2')));
+      await pump(tester, user: _user('u1'));
+      await reSignIn(tester);
       bloc.add(const SessionEvent.signedIn());
       await tester.pumpAndSettle();
 
@@ -266,14 +233,7 @@ void main() {
     testWidgets('a sign-in keeps the tab', (
       tester,
     ) async {
-      when(() => refresh(CurrentUserRefresh.loadAndFollow)).thenAnswer(
-        (_) async => Right(
-          CurrentUserState(
-            user: _user('u1'),
-            status: const StateStatus.success(),
-          ),
-        ),
-      );
+      answerLoad(Right(_user('u1')));
       await pump(tester);
 
       bloc.add(const SessionEvent.signedIn());
@@ -285,13 +245,7 @@ void main() {
     testWidgets('a load that fails closes the flow and the pages', (
       tester,
     ) async {
-      when(() => refresh(CurrentUserRefresh.loadAndFollow)).thenAnswer(
-        (_) async => const Right(
-          CurrentUserState(
-            status: StateStatus.error(NoConnectionFailure(source: 't')),
-          ),
-        ),
-      );
+      answerLoad(const Left(NoConnectionFailure(source: 't')));
       await pump(tester);
 
       bloc.add(const SessionEvent.signedIn());
@@ -311,7 +265,7 @@ void main() {
       bloc.add(SessionEvent.deletionRequested(dueOn: dueOn));
       await tester.pumpAndSettle();
       expect(calls, ['closeFlows']);
-      verify(() => refresh(CurrentUserRefresh.load)).called(1);
+      verify(() => loadUser.connect(any())).called(1);
       expect(openedPaths, isEmpty);
 
       bloc.add(
@@ -356,6 +310,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    verify(() => refresh(CurrentUserRefresh.load)).called(1);
+    verify(() => loadUser.connect(any())).called(1);
   });
 }

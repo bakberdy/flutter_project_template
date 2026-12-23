@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:client_preferences/src/common/config/constants/client_preferences_constants.dart';
 import 'package:client_preferences/src/common/presentation/extensions/client_preferences_context_x.dart';
+import 'package:client_preferences/src/features/app_language/presentation/app_language_presentation.dart';
 import 'package:client_preferences/src/features/settings/presentation/blocs/settings/settings_bloc.dart';
 import 'package:client_preferences/src/features/settings/presentation/widgets/settings_content.dart';
 import 'package:design_system/design_system.dart';
@@ -26,8 +27,7 @@ class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
         : null;
     return BlocProvider(
       create: (context) {
-        final bloc = context.di<SettingsBloc>()
-          ..add(const SettingsEvent.languageWatched());
+        final bloc = context.di<SettingsBloc>();
         if (load != null) bloc.add(load);
         return bloc;
       },
@@ -69,9 +69,7 @@ class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
               signedIn: signedIn,
               languageName: _languageName(
                 context,
-                context.select<SettingsBloc, String?>(
-                  (bloc) => bloc.state.languageCode,
-                ),
+                LocaleScope.languageOf(context),
               ),
               onLanguageTap: () => unawaited(
                 context.router.pushPath(ClientPreferencesPaths.locale),

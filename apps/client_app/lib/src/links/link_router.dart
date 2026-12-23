@@ -34,7 +34,7 @@ class LinkPattern {
 class LinkRouter {
   LinkRouter({required Set<String> hosts, required List<LinkPattern> patterns})
     : hosts = Set.unmodifiable(hosts.map((host) => host.toLowerCase())),
-      _patterns = List.of(patterns);
+      _patterns = List.unmodifiable(patterns);
 
   /// The links the app opens: the brand's deep-link hosts and no patterns
   /// yet. A feature adds its patterns here.

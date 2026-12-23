@@ -9,10 +9,12 @@ abstract class KeycloakModule {
   KeycloakDiscoverySupport discovery(KeycloakConfig config) =>
       KeycloakDiscoverySupport(
         config,
+        // Short: it is one more request of every operation that needs the
+        // addresses, and a token renewal keeps other requests waiting.
         Dio(
           BaseOptions(
-            connectTimeout: const Duration(seconds: 30),
-            receiveTimeout: const Duration(seconds: 30),
+            connectTimeout: const Duration(seconds: 10),
+            receiveTimeout: const Duration(seconds: 10),
           ),
         ),
       );

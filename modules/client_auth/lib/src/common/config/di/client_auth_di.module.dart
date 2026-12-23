@@ -16,6 +16,8 @@ import 'package:client_auth/src/common/data/datasources/browser_authorization_da
     as _i521;
 import 'package:client_auth/src/common/data/support/browser_failure_support.dart'
     as _i477;
+import 'package:client_auth/src/features/app_update/data/datasources/app_update_local_data_source.dart'
+    as _i590;
 import 'package:client_auth/src/features/app_update/data/datasources/store_launcher_data_source.dart'
     as _i199;
 import 'package:client_auth/src/features/app_update/data/repositories/app_config_repository_impl.dart'
@@ -46,6 +48,8 @@ import 'package:client_auth/src/features/change_password/domain/usecases/change_
     as _i723;
 import 'package:client_auth/src/features/change_password/presentation/blocs/change_password/change_password_bloc.dart'
     as _i823;
+import 'package:client_auth/src/features/maintenance/data/datasources/maintenance_local_data_source.dart'
+    as _i1000;
 import 'package:client_auth/src/features/maintenance/data/repositories/maintenance_dismissal_repository_impl.dart'
     as _i693;
 import 'package:client_auth/src/features/maintenance/data/repositories/maintenance_repository_impl.dart'
@@ -84,14 +88,19 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i463.ResolveOutageUseCase>(
       () => _i463.ResolveOutageUseCase(),
     );
-    gh.singleton<_i313.MaintenanceDismissalRepository>(
-      () => _i693.MaintenanceDismissalRepositoryImpl(gh<_i494.LocalStorage>()),
+    gh.singleton<_i590.AppUpdateLocalDataSource>(
+      () => _i590.AppUpdateLocalDataSourceImpl(gh<_i494.LocalStorage>()),
     );
-    gh.singleton<_i933.AppUpdateDismissalRepository>(
-      () => _i355.AppUpdateDismissalRepositoryImpl(gh<_i494.LocalStorage>()),
+    gh.singleton<_i1000.MaintenanceLocalDataSource>(
+      () => _i1000.MaintenanceLocalDataSourceImpl(gh<_i494.LocalStorage>()),
     );
     gh.lazySingleton<_i477.BrowserFailureSupport>(
       () => _i477.BrowserFailureSupport(gh<_i494.Talker>()),
+    );
+    gh.singleton<_i933.AppUpdateDismissalRepository>(
+      () => _i355.AppUpdateDismissalRepositoryImpl(
+        gh<_i590.AppUpdateLocalDataSource>(),
+      ),
     );
     gh.singleton<_i199.StoreLauncherDataSource>(
       () => const _i199.StoreLauncherDataSourceImpl(),
@@ -107,22 +116,9 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i811.KeycloakConfig>(),
       ),
     );
-    gh.lazySingleton<_i917.PasswordRepository>(
-      () => _i156.PasswordRepositoryImpl(
-        gh<_i521.BrowserAuthorizationDataSource>(),
-        gh<_i477.BrowserFailureSupport>(),
-        gh<_i494.TokenStorage>(),
-        gh<_i494.SessionLock>(),
-      ),
-    );
     gh.lazySingleton<_i1071.DismissAppUpdateUseCase>(
       () => _i1071.DismissAppUpdateUseCase(
         gh<_i933.AppUpdateDismissalRepository>(),
-      ),
-    );
-    gh.lazySingleton<_i352.DismissMaintenanceBannerUseCase>(
-      () => _i352.DismissMaintenanceBannerUseCase(
-        gh<_i313.MaintenanceDismissalRepository>(),
       ),
     );
     gh.singleton<_i313.MaintenanceRepository>(
@@ -130,32 +126,36 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i838.AppConfigRemoteDataSource>(),
       ),
     );
-    gh.lazySingleton<_i582.LoadMaintenanceUseCase>(
-      () => _i582.LoadMaintenanceUseCase(
-        gh<_i313.MaintenanceRepository>(),
-        gh<_i313.MaintenanceDismissalRepository>(),
-      ),
-    );
     gh.singleton<_i75.AppConfigRepository>(
       () =>
           _i755.AppConfigRepositoryImpl(gh<_i838.AppConfigRemoteDataSource>()),
     );
-    gh.factory<_i432.MaintenanceBloc>(
-      () => _i432.MaintenanceBloc(
-        gh<_i582.LoadMaintenanceUseCase>(),
-        gh<_i352.DismissMaintenanceBannerUseCase>(),
-        gh<_i463.ResolveOutageUseCase>(),
+    gh.singleton<_i313.MaintenanceDismissalRepository>(
+      () => _i693.MaintenanceDismissalRepositoryImpl(
+        gh<_i1000.MaintenanceLocalDataSource>(),
       ),
     );
-    gh.lazySingleton<_i664.OpenStoreUseCase>(
-      () => _i664.OpenStoreUseCase(gh<_i618.AppStoreRepository>()),
+    gh.lazySingleton<_i917.PasswordRepository>(
+      () => _i156.PasswordRepositoryImpl(
+        gh<_i521.BrowserAuthorizationDataSource>(),
+        gh<_i477.BrowserFailureSupport>(),
+        gh<_i494.TokenStorage>(),
+        gh<_i494.Lock>(),
+      ),
     );
     gh.lazySingleton<_i49.BrowserSignInRepository>(
       () => _i678.BrowserSignInRepositoryImpl(
         gh<_i521.BrowserAuthorizationDataSource>(),
         gh<_i477.BrowserFailureSupport>(),
         gh<_i494.TokenStorage>(),
+        gh<_i494.Lock>(),
       ),
+    );
+    gh.lazySingleton<_i105.SignInWithBrowserUseCase>(
+      () => _i105.SignInWithBrowserUseCase(gh<_i49.BrowserSignInRepository>()),
+    );
+    gh.lazySingleton<_i664.OpenStoreUseCase>(
+      () => _i664.OpenStoreUseCase(gh<_i618.AppStoreRepository>()),
     );
     gh.lazySingleton<_i723.ChangePasswordUseCase>(
       () => _i723.ChangePasswordUseCase(gh<_i917.PasswordRepository>()),
@@ -166,10 +166,15 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i933.AppUpdateDismissalRepository>(),
       ),
     );
-    gh.lazySingleton<_i105.SignInWithBrowserUseCase>(
-      () => _i105.SignInWithBrowserUseCase(
-        gh<_i49.BrowserSignInRepository>(),
-        gh<_i811.AccountRestrictionRepository>(),
+    gh.lazySingleton<_i352.DismissMaintenanceBannerUseCase>(
+      () => _i352.DismissMaintenanceBannerUseCase(
+        gh<_i313.MaintenanceDismissalRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i582.LoadMaintenanceUseCase>(
+      () => _i582.LoadMaintenanceUseCase(
+        gh<_i313.MaintenanceRepository>(),
+        gh<_i313.MaintenanceDismissalRepository>(),
       ),
     );
     gh.factory<_i499.BrowserSignInBloc>(
@@ -180,6 +185,13 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i1044.LoadAppUpdateUseCase>(),
         gh<_i1071.DismissAppUpdateUseCase>(),
         gh<_i664.OpenStoreUseCase>(),
+      ),
+    );
+    gh.factory<_i432.MaintenanceBloc>(
+      () => _i432.MaintenanceBloc(
+        gh<_i582.LoadMaintenanceUseCase>(),
+        gh<_i352.DismissMaintenanceBannerUseCase>(),
+        gh<_i463.ResolveOutageUseCase>(),
       ),
     );
     gh.factory<_i823.ChangePasswordBloc>(

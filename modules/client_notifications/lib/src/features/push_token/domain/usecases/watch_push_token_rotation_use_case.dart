@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:client_notifications/src/common/domain/entities/push_permission.dart';
 import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
 import 'package:client_notifications/src/common/domain/repositories/push_token_repository.dart';
-import 'package:client_notifications/src/common/domain/usecases/push_watch_params.dart';
+import 'package:client_notifications/src/features/push_token/domain/usecases/push_watch_params.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';

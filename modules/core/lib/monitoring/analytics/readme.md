@@ -15,7 +15,7 @@ Analytics.track(event)
 
 | File | Purpose |
 |---|---|
-| `analytics.dart` | Static facade — `Analytics.track()`, `setUserId()`, `setUserProperty()` |
+| `analytics.dart` | `Analytics`, the object in DI that holds the providers. Its static methods `track()`, `setUserId()` and `setUserProperty()` use it |
 | `analytics_events.dart` | `AnalyticsEventNames`, `AnalyticsPropertyKeys`, `AnalyticsEvent` |
 | `providers/` | One file per analytics platform |
 
@@ -23,17 +23,20 @@ Analytics.track(event)
 
 ## Setup
 
-Register providers once at app startup in `main.dart`:
+`CoreModule` builds the one `Analytics` object with the Talker provider. An app
+adds its own providers as a list in one of its `@module` classes.
+`Env.analytics.enabled` switches all of them off:
 
 ```dart
-Analytics.initialize(
-  [
-    TalkerAnalyticsProvider(sl<Talker>()), // dev builds only
-    FirebaseAnalyticsProvider(),
-    MixpanelAnalyticsProvider(mixpanel),
-  ],
-  enableAnalytics: !kDebugMode,       // disable in debug if preferred
-);
+@module
+abstract class AppAnalyticsModule {
+  @lazySingleton
+  List<AnalyticsProvider> analyticsProviders(Mixpanel mixpanel) =>
+      List.unmodifiable([
+        FirebaseAnalyticsProvider(),
+        MixpanelAnalyticsProvider(mixpanel),
+      ]);
+}
 ```
 
 Set the user identity after login:
@@ -213,7 +216,7 @@ class MyAnalyticsProvider implements AnalyticsProvider {
 }
 ```
 
-2. Register it in `main.dart` initialization list — no other changes needed.
+2. Add it to the app's list of providers — no other changes needed.
 
 ---
 

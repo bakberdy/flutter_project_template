@@ -58,6 +58,15 @@ void main() {
     expect(blocProviderViolations(repository), isEmpty);
   });
 
+  test('allows the scope of a module to provide its Bloc above the app', () {
+    write(
+      'modules/client_x/lib/src/features/a/presentation/widgets/a_scope.dart',
+      'BlocProvider(create: (_) => NotificationBadgeBloc(), child: child);\n',
+    );
+
+    expect(blocProviderViolations(repository), isEmpty);
+  });
+
   test('rejects another Bloc provided by a scope or the app', () {
     write(
       'modules/client_x/lib/src/features/a/presentation/widgets/a_scope.dart',

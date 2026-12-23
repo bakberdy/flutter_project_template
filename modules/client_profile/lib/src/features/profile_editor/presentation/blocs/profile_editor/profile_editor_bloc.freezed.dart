@@ -78,6 +78,38 @@ String toString() {
 /// @nodoc
 
 
+class _Closed implements ProfileEditorEvent {
+  const _Closed();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Closed);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'ProfileEditorEvent.closed()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
 class _Retried implements ProfileEditorEvent {
   const _Retried();
   
@@ -219,7 +251,12 @@ mixin _$ProfileEditorState {
 /// change is being saved.
  bool get leaveFreely;/// Retry after a failed load. While it loads the error stays on screen.
  ButtonStatus get retryButton;/// "Done": enabled while the draft differs from the saved profile.
- ButtonStatus get saveButton;
+ ButtonStatus get saveButton;/// Which opening of the editor this is: a load or save of an earlier one
+/// leaves the fields of this one alone.
+ int get opening;/// How many pages of the editor are there: two for a moment when it opens
+/// again while the earlier page still closes.
+ int get pages;/// How many saves went through while the Profile tab is there.
+ int get saves;
 /// Create a copy of ProfileEditorState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -231,20 +268,20 @@ $ProfileEditorStateCopyWith<ProfileEditorState> get copyWith => _$ProfileEditorS
 @override
 bool operator ==(Object other) {
   final _this = this as ProfileEditorState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileEditorState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.saved, _this.saved) || other.saved == _this.saved)&&(identical(other.draft, _this.draft) || other.draft == _this.draft)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.leaveFreely, _this.leaveFreely) || other.leaveFreely == _this.leaveFreely)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&(identical(other.saveButton, _this.saveButton) || other.saveButton == _this.saveButton));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileEditorState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.saved, _this.saved) || other.saved == _this.saved)&&(identical(other.draft, _this.draft) || other.draft == _this.draft)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.leaveFreely, _this.leaveFreely) || other.leaveFreely == _this.leaveFreely)&&(identical(other.retryButton, _this.retryButton) || other.retryButton == _this.retryButton)&&(identical(other.saveButton, _this.saveButton) || other.saveButton == _this.saveButton)&&(identical(other.opening, _this.opening) || other.opening == _this.opening)&&(identical(other.pages, _this.pages) || other.pages == _this.pages)&&(identical(other.saves, _this.saves) || other.saves == _this.saves));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ProfileEditorState;
-  return Object.hash(runtimeType,_this.status,_this.saved,_this.draft,_this.name,_this.leaveFreely,_this.retryButton,_this.saveButton);
+  return Object.hash(runtimeType,_this.status,_this.saved,_this.draft,_this.name,_this.leaveFreely,_this.retryButton,_this.saveButton,_this.opening,_this.pages,_this.saves);
 }
 
 @override
 String toString() {
   final _this = this as ProfileEditorState;
-  return 'ProfileEditorState(status: ${_this.status}, saved: ${_this.saved}, draft: ${_this.draft}, name: ${_this.name}, leaveFreely: ${_this.leaveFreely}, retryButton: ${_this.retryButton}, saveButton: ${_this.saveButton})';
+  return 'ProfileEditorState(status: ${_this.status}, saved: ${_this.saved}, draft: ${_this.draft}, name: ${_this.name}, leaveFreely: ${_this.leaveFreely}, retryButton: ${_this.retryButton}, saveButton: ${_this.saveButton}, opening: ${_this.opening}, pages: ${_this.pages}, saves: ${_this.saves})';
 }
 
 
@@ -255,7 +292,7 @@ abstract mixin class $ProfileEditorStateCopyWith<$Res>  {
   factory $ProfileEditorStateCopyWith(ProfileEditorState value, $Res Function(ProfileEditorState) _then) = _$ProfileEditorStateCopyWithImpl;
 @useResult
 $Res call({
- StateStatus status, EditableProfile? saved, EditableProfile? draft, FieldState<String> name, bool leaveFreely, ButtonStatus retryButton, ButtonStatus saveButton
+ StateStatus status, EditableProfile? saved, EditableProfile? draft, FieldState<String> name, bool leaveFreely, ButtonStatus retryButton, ButtonStatus saveButton, int opening, int pages, int saves
 });
 
 
@@ -272,7 +309,7 @@ class _$ProfileEditorStateCopyWithImpl<$Res>
 
 /// Create a copy of ProfileEditorState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? saved = freezed,Object? draft = freezed,Object? name = null,Object? leaveFreely = null,Object? retryButton = null,Object? saveButton = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? saved = freezed,Object? draft = freezed,Object? name = null,Object? leaveFreely = null,Object? retryButton = null,Object? saveButton = null,Object? opening = null,Object? pages = null,Object? saves = null,}) {
   return _then(ProfileEditorState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as StateStatus,saved: freezed == saved ? _self.saved : saved // ignore: cast_nullable_to_non_nullable
@@ -281,7 +318,10 @@ as EditableProfile?,name: null == name ? _self.name : name // ignore: cast_nulla
 as FieldState<String>,leaveFreely: null == leaveFreely ? _self.leaveFreely : leaveFreely // ignore: cast_nullable_to_non_nullable
 as bool,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
 as ButtonStatus,saveButton: null == saveButton ? _self.saveButton : saveButton // ignore: cast_nullable_to_non_nullable
-as ButtonStatus,
+as ButtonStatus,opening: null == opening ? _self.opening : opening // ignore: cast_nullable_to_non_nullable
+as int,pages: null == pages ? _self.pages : pages // ignore: cast_nullable_to_non_nullable
+as int,saves: null == saves ? _self.saves : saves // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 /// Create a copy of ProfileEditorState
@@ -311,7 +351,7 @@ $FieldStateCopyWith<String, $Res> get name {
 
 
 class _ProfileEditorState implements ProfileEditorState {
-  const _ProfileEditorState({this.status = const StateStatus.initial(), this.saved, this.draft, this.name = const FieldState<String>(value: ''), this.leaveFreely = true, this.retryButton = ButtonStatus.enabled, this.saveButton = ButtonStatus.disabled});
+  const _ProfileEditorState({this.status = const StateStatus.initial(), this.saved, this.draft, this.name = const FieldState<String>(value: ''), this.leaveFreely = true, this.retryButton = ButtonStatus.enabled, this.saveButton = ButtonStatus.disabled, this.opening = 0, this.pages = 0, this.saves = 0});
   
 
 /// The screen: loading the profile, or the last failure of the load or
@@ -330,6 +370,14 @@ class _ProfileEditorState implements ProfileEditorState {
 @override@JsonKey() final  ButtonStatus retryButton;
 /// "Done": enabled while the draft differs from the saved profile.
 @override@JsonKey() final  ButtonStatus saveButton;
+/// Which opening of the editor this is: a load or save of an earlier one
+/// leaves the fields of this one alone.
+@override@JsonKey() final  int opening;
+/// How many pages of the editor are there: two for a moment when it opens
+/// again while the earlier page still closes.
+@override@JsonKey() final  int pages;
+/// How many saves went through while the Profile tab is there.
+@override@JsonKey() final  int saves;
 
 /// Create a copy of ProfileEditorState
 /// with the given fields replaced by the non-null parameter values.
@@ -341,18 +389,18 @@ _$ProfileEditorStateCopyWith<_ProfileEditorState> get copyWith => __$ProfileEdit
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileEditorState&&(identical(other.status, status) || other.status == status)&&(identical(other.saved, saved) || other.saved == saved)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.name, name) || other.name == name)&&(identical(other.leaveFreely, leaveFreely) || other.leaveFreely == leaveFreely)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&(identical(other.saveButton, saveButton) || other.saveButton == saveButton));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileEditorState&&(identical(other.status, status) || other.status == status)&&(identical(other.saved, saved) || other.saved == saved)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.name, name) || other.name == name)&&(identical(other.leaveFreely, leaveFreely) || other.leaveFreely == leaveFreely)&&(identical(other.retryButton, retryButton) || other.retryButton == retryButton)&&(identical(other.saveButton, saveButton) || other.saveButton == saveButton)&&(identical(other.opening, opening) || other.opening == opening)&&(identical(other.pages, pages) || other.pages == pages)&&(identical(other.saves, saves) || other.saves == saves));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,saved,draft,name,leaveFreely,retryButton,saveButton);
+    return Object.hash(runtimeType,status,saved,draft,name,leaveFreely,retryButton,saveButton,opening,pages,saves);
 }
 
 @override
 String toString() {
-    return 'ProfileEditorState(status: $status, saved: $saved, draft: $draft, name: $name, leaveFreely: $leaveFreely, retryButton: $retryButton, saveButton: $saveButton)';
+    return 'ProfileEditorState(status: $status, saved: $saved, draft: $draft, name: $name, leaveFreely: $leaveFreely, retryButton: $retryButton, saveButton: $saveButton, opening: $opening, pages: $pages, saves: $saves)';
 }
 
 
@@ -363,7 +411,7 @@ abstract mixin class _$ProfileEditorStateCopyWith<$Res> implements $ProfileEdito
   factory _$ProfileEditorStateCopyWith(_ProfileEditorState value, $Res Function(_ProfileEditorState) _then) = __$ProfileEditorStateCopyWithImpl;
 @override @useResult
 $Res call({
- StateStatus status, EditableProfile? saved, EditableProfile? draft, FieldState<String> name, bool leaveFreely, ButtonStatus retryButton, ButtonStatus saveButton
+ StateStatus status, EditableProfile? saved, EditableProfile? draft, FieldState<String> name, bool leaveFreely, ButtonStatus retryButton, ButtonStatus saveButton, int opening, int pages, int saves
 });
 
 
@@ -380,7 +428,7 @@ class __$ProfileEditorStateCopyWithImpl<$Res>
 
 /// Create a copy of ProfileEditorState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? saved = freezed,Object? draft = freezed,Object? name = null,Object? leaveFreely = null,Object? retryButton = null,Object? saveButton = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? saved = freezed,Object? draft = freezed,Object? name = null,Object? leaveFreely = null,Object? retryButton = null,Object? saveButton = null,Object? opening = null,Object? pages = null,Object? saves = null,}) {
   return _then(_ProfileEditorState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as StateStatus,saved: freezed == saved ? _self.saved : saved // ignore: cast_nullable_to_non_nullable
@@ -389,7 +437,10 @@ as EditableProfile?,name: null == name ? _self.name : name // ignore: cast_nulla
 as FieldState<String>,leaveFreely: null == leaveFreely ? _self.leaveFreely : leaveFreely // ignore: cast_nullable_to_non_nullable
 as bool,retryButton: null == retryButton ? _self.retryButton : retryButton // ignore: cast_nullable_to_non_nullable
 as ButtonStatus,saveButton: null == saveButton ? _self.saveButton : saveButton // ignore: cast_nullable_to_non_nullable
-as ButtonStatus,
+as ButtonStatus,opening: null == opening ? _self.opening : opening // ignore: cast_nullable_to_non_nullable
+as int,pages: null == pages ? _self.pages : pages // ignore: cast_nullable_to_non_nullable
+as int,saves: null == saves ? _self.saves : saves // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

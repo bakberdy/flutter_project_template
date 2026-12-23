@@ -10,17 +10,17 @@ import 'package:shared/shared.dart';
 /// deletion notice is pending. A token or a saved user that cannot be cleared
 /// does not stop the notice.
 @lazySingleton
-class RequestAccountDeletionUseCase extends UseCase<void, DateTime> {
-  RequestAccountDeletionUseCase(this._repository, this._users);
+class RequestAccountDeletionUseCase extends UseCase<SessionPhase, DateTime> {
+  const RequestAccountDeletionUseCase(this._repository, this._users);
 
   final SessionRepository _repository;
   final UserRepository _users;
 
+  /// Returns the next phase.
   @override
-  FutureEither<void> call(DateTime dueOn) async {
+  FutureEither<SessionPhase> call(DateTime dueOn) async {
     await _repository.clearTokens();
     await _users.forgetSavedUser();
-    _repository.hold(SessionDeletionNoticePending(dueOn: dueOn));
-    return const Right(null);
+    return Right(SessionDeletionNoticePending(dueOn: dueOn));
   }
 }

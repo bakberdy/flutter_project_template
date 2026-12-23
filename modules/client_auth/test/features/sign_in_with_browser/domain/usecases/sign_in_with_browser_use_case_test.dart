@@ -9,13 +9,10 @@ import 'package:shared/shared.dart';
 
 class _MockRepository extends Mock implements BrowserSignInRepository {}
 
-class _MockRestrictions extends Mock implements AccountRestrictionRepository {}
-
 class _MockAnalytics extends Mock implements AnalyticsProvider {}
 
 void main() {
   late _MockRepository repository;
-  late _MockRestrictions restrictions;
   late _MockAnalytics analytics;
   late SignInWithBrowserUseCase useCase;
 
@@ -25,14 +22,13 @@ void main() {
 
   setUp(() {
     repository = _MockRepository();
-    restrictions = _MockRestrictions();
     analytics = _MockAnalytics();
     when(() => analytics.track(any())).thenAnswer((_) async {});
-    Analytics.initialize([analytics]);
-    useCase = SignInWithBrowserUseCase(repository, restrictions);
+    sl.registerSingleton(Analytics([analytics]));
+    useCase = SignInWithBrowserUseCase(repository);
   });
 
-  tearDown(() => Analytics.initialize([]));
+  tearDown(() => sl.unregister<Analytics>());
 
   void answer(Either<Failure, void> result) => when(
     () => repository.signIn(SignInMode.register),
@@ -42,13 +38,12 @@ void main() {
       verify(() => analytics.track(captureAny())).captured.single
           as AnalyticsEvent;
 
-  test('a new session forgets the restriction of an earlier one', () async {
+  test('a new session is tracked', () async {
     answer(const Right(null));
 
     final result = await useCase(SignInMode.register);
 
     expect(result.isRight(), isTrue);
-    verify(restrictions.clear).called(1);
     expect(tracked().name, 'auth_browser_sign_in_usecase_success');
   });
 
@@ -58,7 +53,6 @@ void main() {
     final result = await useCase(SignInMode.register);
 
     expect(result.isLeft(), isTrue);
-    verifyNever(restrictions.clear);
     final event = tracked();
     expect(event.name, 'auth_browser_sign_in_usecase_cancelled');
     expect(event.properties, {'mode': 'register'});
@@ -69,7 +63,6 @@ void main() {
 
     await useCase(SignInMode.register);
 
-    verifyNever(restrictions.clear);
     expect(tracked().name, 'auth_browser_sign_in_usecase_failure');
   });
 }

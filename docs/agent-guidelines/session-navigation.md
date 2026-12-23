@@ -21,7 +21,8 @@ outside a widget's own route to the app; its handlers call no use case.
 holds the main tab a session start or a resumed action asks for
 (`NavigationEvent.tabRequested(tab)`); the shell selects it when it appears and
 adds `NavigationEvent.tabTaken()`, so a request made before the shell exists is
-kept.
+kept. It also holds the path of a link or a tapped push that arrives before the
+user is settled, and opens it once.
 
 ## Other Account-State Changes
 
@@ -34,8 +35,8 @@ finds a guest and the shell leaves the person's tab.
 Changing the password in the browser is not a sign-in: it replaces the tokens
 of the same account, so it never adds
 `NavigationEvent.authenticated()` and the session phase stays as it is. Code
-that replaces the stored tokens runs in `SessionLock` (`core`), as the renewal
-does.
+that saves or clears the stored tokens runs in the session `Lock` that `core`
+registers, as the renewal does.
 
 After account deletion, add `NavigationEvent.accountDeletionRequested(dueOn)` instead. It
 reaches the session as an event (see "Account deletion" below), which clears
@@ -56,8 +57,11 @@ There is no registration path: `/sign-in` opens Keycloak's page in the
 browser, where the person signs in or creates an account
 (`ClientAuthPaths.signInWith(mode: 'register')` puts "Create account" first).
 
-`ClientAppRouteGuard` refuses every other case and a flow that is already open
-or being pushed. Opening one of the two removes the other first.
+`ClientAppRouteGuard` refuses every other case and a flow that is already open.
+It reads the user and the session phase from `UserBloc` and `SessionBloc`
+through its closures. It decides one event-loop turn after a push, when every
+earlier push is on the root stack. Opening one of the two removes the other
+first.
 
 - No flag may open a flow. The guard, the session and the screens hold
   no "open sign-in" state; a guest action writes the pending intent and then
@@ -76,13 +80,12 @@ in `SessionBloc`, the execution in the `SessionListener` widget. The state is
 a phase (what is true), never a command (what to do). The feature is
 `client_profile/lib/src/features/session/`.
 
-`SessionRepository` holds the current `SessionPhase` in memory with its
-stream; the route guard's `sessionEnded` closure reads it through
-`WatchSessionPhaseUseCase`. `SessionBloc` follows it (created once by
-`SessionScope`, provided above the app, never a singleton). Each event of the
-Bloc is one use case that reads the phase, decides the next one and stores it;
-the use cases take primitives (the user id, the load status) and never call
-each other.
+`SessionBloc` holds the current `SessionPhase` in its state (created once by
+`SessionScope`, provided above the app, never a singleton); the route guard's
+`sessionEnded` closure reads it there. Each event of the Bloc is one use case
+that gets the phase and primitives (the user id, the load status), decides the
+next phase and returns it; the use cases never call each other. The Bloc
+handles its events one after another.
 
 | Phase | Means | The listener |
 |---|---|---|
@@ -95,9 +98,9 @@ each other.
 | `endedSettling(staleUserId)` | Guest mode: the stale user is still shown | reloads the user and closes the pages above the shell |
 | `deletionNoticePending(dueOn)` | The account is pending deletion | closes the flows and reloads the user; once a guest is loaded it opens `/deletion-notice` by path, once (a guest that does not settle within 15 seconds gets none) |
 
-Events: session ended, prompt answered, notice acknowledged, flow closed,
-sign-in push ended, signed in, user changed (and the answer to the reload the
-phase asked for), account state reported, deletion requested.
+Events: session ended, prompt answered, notice acknowledged, flow seen, flow
+closed, sign-in push ended, signed in, user changed (and the answer to the
+reload the phase asked for), account state reported, deletion requested.
 
 ## After `NavigationEvent.authenticated()`
 
@@ -114,18 +117,19 @@ phase asked for), account state reported, deletion requested.
 A session end is not a logout and dispatches no logout event. `SessionScope`
 reports each end of the API layer with the shown user id and whether a screen
 can show a prompt; a guest, a gone screen, a session that is still starting,
-a session that has already ended or a pending deletion notice show nothing.
+a session that has already ended or a pending deletion notice show nothing. It
+also says whether the app already knows the guest, who then loads nothing.
 
 - Expired: a "Sign in" dialog; "Sign in" opens `/sign-in` by path. Watching
   the root stack is part of `SessionScope` (router mechanics stay in the app):
   after every frame while the phase is `reSigningIn`, the flow is closed when
   `/sign-in` is not on the stack after it was seen or its push
   ended; `SessionScope` then reports `flowClosed`. Closed without a
-  sign-in means guest mode (`endedSettling`), which ends once the held user is
-  a guest or another user.
+  sign-in means guest mode (`endedSettling`), which ends once the user in
+  `UserBloc` is a guest or another user.
 - Revoked: a popup, then guest mode.
-- Account restriction: the restriction is held and the user reloads, so the
-  root resolver switches to the restricted state. No token is cleared.
+- Account restriction: `UserBloc` keeps the restriction and the user reloads, so
+  the root resolver switches to the restricted state. No token is cleared.
 
 ## Account deletion
 
@@ -143,20 +147,20 @@ The listener sits right above the root navigator (`AppOverlays`). Beside the
 navigator key it takes the callbacks for what only the app can do:
 `openPath` (push a path on the root stack), `closeFlows` (remove `/sign-in`), `flowLeft` (wait for the
 removed route to leave), `closePages`, `resumeIntent` and `selectTab`. It
-reloads the user through `RefreshCurrentUserUseCase`.
+reloads the user through `UserBloc`.
 
 ## The saved user at a cold start
 
 `UserRepository` (`shared` `current_user`) saves the user on the device
-(`SecureStorage`, one JSON value) after every successful load and empties it at
-a log-out, when a load answers that there is no session and when an account
-deletion is requested. The container reads it once when it builds the
-repository, so the first route is decided with it: a person who was signed in
-sees the shell at once, not the splash, while the load runs. Until the load
-ends the user may be out of date (a changed name, an account restricted
-meanwhile); the answer corrects it and the root stack follows. A failed load
-keeps the saved user and its error; it does not send the person back to the
-splash.
+(`SecureStorage`, one JSON value) after every successful load while a session is
+stored, and empties it at a log-out, when a load answers that there is no
+session and when an account deletion is requested. `main` reads it once before
+the app starts and passes it to `UserBloc` as its first state, so the first
+route is decided with it: a person who was signed in sees the shell at once,
+not the splash, while the load runs. Until the load ends the user may be out of
+date (a changed name, an account restricted meanwhile); the answer corrects it
+and the root stack follows. A failed load keeps the saved user and its error;
+it does not send the person back to the splash.
 
 ## Data a module keeps for the user
 

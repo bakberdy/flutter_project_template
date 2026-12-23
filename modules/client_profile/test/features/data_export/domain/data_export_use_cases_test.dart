@@ -17,14 +17,12 @@ class _MockUsers extends Mock implements UserRepository {}
 
 class _MockAnalyticsProvider extends Mock implements AnalyticsProvider {}
 
-CurrentUserState _signedIn(String id) => const CurrentUserState().loaded(
-  User(
-    id: id,
-    email: '$id@example.com',
-    status: UserStatus.active,
-    isVerified: true,
-    createdAt: null,
-  ),
+User _user(String id) => User(
+  id: id,
+  email: '$id@example.com',
+  status: UserStatus.active,
+  isVerified: true,
+  createdAt: null,
 );
 
 void main() {
@@ -39,10 +37,10 @@ void main() {
     repo = _MockRepo();
     analytics = _MockAnalyticsProvider();
     when(() => analytics.track(any())).thenAnswer((_) async {});
-    Analytics.initialize([analytics]);
+    sl.registerSingleton(Analytics([analytics]));
   });
 
-  tearDown(() => Analytics.initialize([]));
+  tearDown(() => sl.unregister<Analytics>());
 
   test('the DataExport lets a new request in only after expiry and 24 h', () {
     final expired = exportOf(DataExportStatus.expired);
@@ -85,13 +83,14 @@ void main() {
 
   group('RequestDataExportUseCase', () {
     final preparing = exportOf(DataExportStatus.preparing);
-    late CurrentUserState current;
+    late User? saved;
+    late _MockUsers users;
     late RequestDataExportUseCase request;
 
     setUp(() {
-      current = _signedIn('u-1');
-      final users = _MockUsers();
-      when(() => users.state).thenAnswer((_) => current);
+      saved = _user('u-1');
+      users = _MockUsers();
+      when(() => users.savedUser()).thenAnswer((_) async => Right(saved));
       when(() => repo.request()).thenAnswer((_) async => Right(preparing));
       when(
         () => repo.remember(any()),
@@ -107,13 +106,13 @@ void main() {
     });
 
     for (final (change, after) in [
-      ('signed out', const CurrentUserState().signedOut()),
-      ('was replaced by another', _signedIn('u-2')),
+      ('signed out', null),
+      ('was replaced by another', _user('u-2')),
     ]) {
       test('an export that arrives after its user $change is not '
           'remembered', () async {
         when(() => repo.request()).thenAnswer((_) async {
-          current = after;
+          saved = after;
           return Right(preparing);
         });
 
@@ -125,7 +124,17 @@ void main() {
     }
 
     test('an export of an unknown user is not remembered', () async {
-      current = const CurrentUserState();
+      saved = null;
+
+      expect((await request(const NoParams())).isRight(), isTrue);
+      verifyNever(() => repo.remember(any()));
+    });
+
+    test('an export is not remembered while the saved user cannot be '
+        'read', () async {
+      when(
+        () => users.savedUser(),
+      ).thenAnswer((_) async => const Left(UnknownFailure(source: 't')));
 
       expect((await request(const NoParams())).isRight(), isTrue);
       verifyNever(() => repo.remember(any()));

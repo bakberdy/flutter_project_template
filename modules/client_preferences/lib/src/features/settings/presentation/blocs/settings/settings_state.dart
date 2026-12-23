@@ -18,8 +18,5 @@ sealed class SettingsState with _$SettingsState {
     /// The last failed save; [failureSerial] tells a new one from the same.
     Failure? saveFailure,
     @Default(0) int failureSerial,
-
-    /// The interface language the user chose; null is "system default".
-    String? languageCode,
   }) = _SettingsState;
 }

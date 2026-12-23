@@ -1,5 +1,9 @@
 # Specification: a minimal app and one vocabulary
 
+The decisions about in-memory repositories, about what the route guard reads and
+about `common/` no longer apply. [`AGENTS.md`](../../AGENTS.md) says where state
+and code live now.
+
 This plan makes `apps/client_app` hold only app-level code and brings every
 package down to one small set of concepts. It lists the decisions behind it,
 the gaps in the code and the work that closes each one. It adds no rule by

@@ -3,6 +3,7 @@ import 'package:client_auth/src/common/data/models/app_config_model/app_config_m
 import 'package:client_auth/src/common/data/models/app_version_gate_model/app_version_gate_model.dart';
 import 'package:client_auth/src/common/domain/entities/app_version_gate.dart';
 import 'package:client_auth/src/common/domain/failures/app_update_storage_failure.dart';
+import 'package:client_auth/src/features/app_update/data/datasources/app_update_local_data_source.dart';
 import 'package:client_auth/src/features/app_update/data/repositories/app_config_repository_impl.dart';
 import 'package:client_auth/src/features/app_update/data/repositories/app_update_dismissal_repository_impl.dart';
 import 'package:client_test_support/client_test_support.dart';
@@ -194,18 +195,20 @@ void main() {
       });
       when(() => storage.read(key: any(named: 'key')))
           .thenAnswer((i) async => values[i.namedArguments[#key] as String]);
-      store = AppUpdateDismissalRepositoryImpl(storage);
+      store = AppUpdateDismissalRepositoryImpl(
+        AppUpdateLocalDataSourceImpl(storage),
+      );
     });
 
     test('keeps the dismissed version under its key', () async {
       expect(await store.read(), const Right<Failure, String?>(null));
       expect(await store.write('1.4.0'), const Right<Failure, Unit>(unit));
 
-      expect(values, {AppUpdateDismissalRepositoryImpl.key: '1.4.0'});
+      expect(values, {AppUpdateLocalDataSourceImpl.key: '1.4.0'});
       expect(await store.read(), const Right<Failure, String?>('1.4.0'));
     });
 
-    test('a failed write is still remembered for this run', () async {
+    test('a failed write is a failure', () async {
       when(
         () => storage.write(
           key: any(named: 'key'),
@@ -217,8 +220,6 @@ void main() {
         (await store.write('1.4.0')).swap().toOption().toNullable(),
         isA<AppUpdateStorageFailure>(),
       );
-
-      expect(await store.read(), const Right<Failure, String?>('1.4.0'));
     });
   });
 }
