@@ -471,6 +471,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('hide right after a second show leaves none', (tester) async {
+    BuildContext? host;
+    await _pumpHost(tester, (context) {
+      host = context;
+      DsSnackbar.show(context, message: _message);
+    });
+    await _show(tester);
+    await tester.tap(find.text('show'));
+    final context = host;
+    expect(context, isNotNull);
+    if (context == null) return;
+    // The first one still plays its exit, the second one waits for it.
+    DsSnackbar.hide(context);
+    expect(tester.takeException(), isNull);
+    // Long enough for the second one to come up, too short for it to close.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(DsSnackbarView), findsNothing);
+  });
+
   for (final width in [320.0, 390.0]) {
     testWidgets('no overflow at $width wide with text scale 2', (
       tester,

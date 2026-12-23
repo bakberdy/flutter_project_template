@@ -10,6 +10,7 @@ import 'package:shared/shared.dart';
     ...clientProfileRemoteDataSources,
     DeviceInfoRepository,
     LocalStorage,
+    Lock,
     TokenStorage,
   ],
 )

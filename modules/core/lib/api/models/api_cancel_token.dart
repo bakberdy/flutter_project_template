@@ -1,28 +1,15 @@
+import 'package:dio/dio.dart';
+
+/// Cancels the requests it is passed to. Dio's own token holds the state.
 class ApiCancelToken {
-  final List<void Function(String? reason)> _listeners = [];
-  String? _cancelReason;
-  bool _isCancelled = false;
+  final CancelToken _token = CancelToken();
 
   void cancel([String? reason]) {
-    if (_isCancelled) return;
-
-    _isCancelled = true;
-    _cancelReason = reason;
-
-    for (final listener in _listeners) {
-      listener(reason);
-    }
-    _listeners.clear();
+    if (!isCancelled) _token.cancel(reason);
   }
 
-  bool get isCancelled => _isCancelled;
+  bool get isCancelled => _token.isCancelled;
 
-  void addCancelListener(void Function(String? reason) listener) {
-    if (_isCancelled) {
-      listener(_cancelReason);
-      return;
-    }
-
-    _listeners.add(listener);
-  }
+  /// The token a request of this client carries.
+  CancelToken toCancelToken() => _token;
 }

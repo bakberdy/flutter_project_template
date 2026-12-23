@@ -1,4 +1,3 @@
-import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/app_notification.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/notification_list.dart';
 import 'package:client_notifications/src/features/notification_center/domain/entities/opened_notification.dart';
@@ -20,28 +19,27 @@ class OpenNotificationParams extends Equatable {
 }
 
 /// A tap on an item: marks it read, then names where it leads. A failed
-/// mark never blocks the target; the badge follows the data source's answer.
-/// Returns the list with the item read and the target, null when the item
-/// leads nowhere.
+/// mark never blocks the target. Returns the list with the item read, the
+/// target, null when the item leads nowhere, and the new unread count, null
+/// when none was read.
 @lazySingleton
 class OpenNotificationUseCase
     extends UseCase<OpenedNotification, OpenNotificationParams> {
-  OpenNotificationUseCase(this._repository, this._unread);
+  const OpenNotificationUseCase(this._repository);
 
   final NotificationRepository _repository;
-  final NotificationUnreadRepository _unread;
 
   @override
   FutureEither<OpenedNotification> call(OpenNotificationParams params) async {
     final tapped = params.tapped;
-    if (!tapped.isRead) {
-      final marked = await _repository.markRead(tapped.id);
-      marked.fold((_) {}, _unread.setCount);
-    }
+    final unread = tapped.isRead
+        ? null
+        : (await _repository.markRead(tapped.id)).toOption().toNullable();
     return Right(
       OpenedNotification(
         list: params.shown.withRead(tapped.id),
         target: tapped.target,
+        unread: unread,
       ),
     );
   }

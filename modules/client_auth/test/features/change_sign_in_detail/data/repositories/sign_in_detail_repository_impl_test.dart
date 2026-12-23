@@ -26,7 +26,7 @@ const _otherAccount = AccountSessionModel(
 void main() {
   late FakeBrowserAuthorizationDataSource browser;
   late _MockTokenStorage storage;
-  late SessionLock lock;
+  late Lock lock;
   late Talker talker;
   late SignInDetailRepositoryImpl repository;
 
@@ -36,7 +36,7 @@ void main() {
     when(storage.getRefreshToken).thenAnswer((_) async => _stored);
     when(() => storage.saveAccessToken(any())).thenAnswer((_) async {});
     when(() => storage.saveRefreshToken(any())).thenAnswer((_) async {});
-    lock = SessionLock();
+    lock = Lock();
     talker = Talker(settings: TalkerSettings(useConsoleLogs: false));
     repository = SignInDetailRepositoryImpl(
       browser,
@@ -252,10 +252,14 @@ void main() {
     });
 
     final changed = change();
-    await lock.run(() async => steps.add('renewed while the browser is open'));
+    await lock.synchronized(
+      () => steps.add('renewed while the browser is open'),
+    );
     open.complete();
     await pumpEventQueue();
-    final renewal = lock.run(() async => steps.add('renewed with the new one'));
+    final renewal = lock.synchronized(
+      () => steps.add('renewed with the new one'),
+    );
     await pumpEventQueue();
     written.complete();
     await Future.wait([changed, renewal]);

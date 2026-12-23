@@ -8,8 +8,8 @@ import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
-import 'package:shared/src/common/domain/entities/pending_resolution.dart';
-import 'package:shared/src/common/domain/usecases/resolve_pending_intent_use_case.dart';
+import 'package:shared/src/features/pending_intent/domain/entities/pending_resolution.dart';
+import 'package:shared/src/features/pending_intent/domain/usecases/resolve_pending_intent_use_case.dart';
 import 'package:shared/src/features/pending_intent/presentation/blocs/pending_intent/pending_intent_bloc.dart';
 
 import '../../../../../../../design_system/test/support/package_assets.dart';
@@ -84,7 +84,7 @@ void main() {
           nothingToResume += 1;
           requestedTab = null;
         },
-        child: navigator ?? const SizedBox.shrink(),
+        builder: (_, _) => navigator ?? const SizedBox.shrink(),
       ),
       home: const Scaffold(body: SizedBox.shrink()),
     ),

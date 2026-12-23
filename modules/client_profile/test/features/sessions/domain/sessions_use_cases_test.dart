@@ -30,10 +30,10 @@ void main() {
     analytics = _MockAnalyticsProvider();
     registerFallbackValue(const AnalyticsEvent(name: 'fallback'));
     when(() => analytics.track(any())).thenAnswer((_) async {});
-    Analytics.initialize([analytics]);
+    sl.registerSingleton(Analytics([analytics]));
   });
 
-  tearDown(() => Analytics.initialize([]));
+  tearDown(() => sl.unregister<Analytics>());
 
   test('GetSessionsUseCase lists the sessions; a failure is tracked', () async {
     when(

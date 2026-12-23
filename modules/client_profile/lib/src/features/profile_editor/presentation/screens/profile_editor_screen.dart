@@ -12,20 +12,31 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
 /// The profile editor: the name; the avatar is changed from the own profile
-/// only. Saving
-/// shows a "Saved" Snackbar and closes with `true`, so the profile reloads;
-/// leaving with unsaved changes asks first.
+/// only. Saving shows a "Saved" Snackbar and closes; leaving with unsaved
+/// changes asks first. Its Bloc comes from the Profile tab
+/// (`ProfileEditorHost`), so a save goes on when the person leaves.
 @RoutePage()
-class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
+class ProfileEditorScreen extends StatefulWidget {
   const ProfileEditorScreen({super.key});
 
   @override
-  Widget wrappedRoute(BuildContext context) => BlocProvider(
-    create: (_) =>
-        context.di<ProfileEditorBloc>()
-          ..add(const ProfileEditorEvent.started()),
-    child: this,
-  );
+  State<ProfileEditorScreen> createState() => _ProfileEditorScreenState();
+}
+
+class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
+  late final ProfileEditorBloc _bloc = context.read<ProfileEditorBloc>();
+
+  @override
+  void initState() {
+    super.initState();
+    _bloc.add(const ProfileEditorEvent.started());
+  }
+
+  @override
+  void dispose() {
+    _bloc.add(const ProfileEditorEvent.closed());
+    super.dispose();
+  }
 
   Future<bool?> _confirmDiscard(BuildContext context) => DsAlert.show<bool>(
     context,
@@ -43,8 +54,11 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
     ),
   );
 
-  /// The save ended: it went through or failed.
+  /// The save ended: it went through or failed. When the person has left
+  /// and the page is still closing, nothing is said and nothing closes: a
+  /// second pop would close the page below.
   void _onSaveEnded(BuildContext context, ProfileEditorState state) {
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
     final status = state.status;
     final l10n = context.l10n;
     switch (status) {
@@ -81,9 +95,7 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
         final draft = state.draft;
         final saving = state.saveButton.isLoading;
         final save = state.saveButton.isEnabled
-            ? () => context.read<ProfileEditorBloc>().add(
-                const ProfileEditorEvent.saved(),
-              )
+            ? () => _bloc.add(const ProfileEditorEvent.saved())
             : null;
         return PopScope(
           canPop: state.leaveFreely,
@@ -107,11 +119,12 @@ class ProfileEditorScreen extends StatelessWidget implements AutoRouteWrapper {
                   ? ProfileEditorLoadState(
                       status: state.status,
                       retryButton: state.retryButton,
-                      onRetry: () => context.read<ProfileEditorBloc>().add(
-                        const ProfileEditorEvent.retried(),
-                      ),
+                      onRetry: () =>
+                          _bloc.add(const ProfileEditorEvent.retried()),
                     )
                   : ProfileEditorForm(
+                      // The Bloc outlives the page: a form for each opening.
+                      key: ValueKey(state.opening),
                       draft: draft,
                       saving: saving,
                       nameError: state.name.failure?.displayNameMessage(

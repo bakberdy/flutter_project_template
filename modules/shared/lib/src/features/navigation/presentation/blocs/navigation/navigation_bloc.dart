@@ -9,8 +9,9 @@ part 'navigation_event.dart';
 part 'navigation_state.dart';
 
 /// Navigation and session commands that start outside a widget's own route:
-/// a session change, a push message, a screen that ends the session; and the
-/// main tab a session start or a resumed action asks for.
+/// a session change, a push message, a screen that ends the session; the main
+/// tab a session start or a resumed action asks for; and the link that waits
+/// until it may open.
 ///
 /// Its handlers call no use case: each only passes the command on, in order,
 /// to the one `NavigationListener` of the app, which runs it on the router or
@@ -32,6 +33,16 @@ class NavigationBloc extends Bloc<NavigationEvent, NavigationState> {
     on<NavigationPushPath>(
       (event, emit) => _send(emit, PushPathCommand(event.path)),
     );
+    on<NavigationLinkOpened>(
+      (event, emit) => state.linksReady
+          ? _send(emit, PushPathCommand(event.path))
+          : emit(state.copyWith(heldLink: event.path)),
+    );
+    on<NavigationLinksReady>((event, emit) {
+      final held = state.heldLink;
+      emit(state.copyWith(linksReady: true, heldLink: null));
+      if (held != null) _send(emit, PushPathCommand(held));
+    });
     on<NavigationPop>(
       (event, emit) => _send(emit, PopCommand(result: event.result)),
     );

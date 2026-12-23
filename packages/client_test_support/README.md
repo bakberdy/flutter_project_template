@@ -79,10 +79,9 @@ sample data for everything a realm does not answer
 - How the viewer reaches the app (nothing is mocked): `setViewer` writes or
   clears the refresh token in the real `TokenStorage`; the fake
   `UserRemoteDataSource` of `shared` (its current-user request) answers with the account
-  status and phone; the real current-user use cases turn that
-  into the `User` every screen reads; for a restricted viewer the real
-  `AccountRestrictionRepository` holds the reason and the end date. After `setViewer` on a pumped screen call
-  `await shell.refreshViewer(tester)`.
+  status and phone; the real `UserBloc` loads that as the `User` every screen
+  reads, and for a restricted viewer it also gets the reason and the end date.
+  After `setViewer` on a pumped screen call `await shell.refreshViewer(tester)`.
 - Fakes that play a server rule ("a guest gets 401") read
   `sl<ClientViewerSession>().viewer` when they answer.
 
@@ -303,8 +302,8 @@ class FakeSomeRemoteDataSource implements SomeRemoteDataSource {
 - **Real Dio needs the real clock:** a test body that awaits a use case which
   touches an unfaked data source must run it in `tester.runAsync`. Calls that go
   through fakes complete on the fake clock.
-- **Timers and streams:** the real blocs, the current-user timeout and the
-  repositories' streams run for real; close what you create (`addTearDown`).
+- **Timers and streams:** the real blocs and the current-user timeout run for
+  real; close what you create (`addTearDown`).
   `pumpClientRoutes` closes the blocs it creates.
 - **Plugins** (`image_picker`, `geolocator`, `url_launcher`, `share_plus`,
   `add_2_calendar`, `mobile_scanner`, `screen_brightness`, `app_settings`,
@@ -314,9 +313,8 @@ class FakeSomeRemoteDataSource implements SomeRemoteDataSource {
 - **Network images** load over the network; widget tests get HTTP 400 for
   them. Expect image error placeholders.
 - **Routes needing app-level providers** the pump does not give:
-  `PendingTabSelection` (a class of `apps/client_app`, read only by the app
-  shell), the app update and maintenance scopes. Pass what a screen needs with
-  `wrap:`.
+  `NotificationBadgeScope` (read by the app shell and the Notifications tab),
+  the app update and maintenance scopes. Pass what a screen needs with `wrap:`.
 - `GetIt` is global: tests of one package run sequentially, so
   `ClientFakeEnvironment.create` per test is safe; never run two environments at
   once.

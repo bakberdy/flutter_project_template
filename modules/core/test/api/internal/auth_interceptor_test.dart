@@ -34,11 +34,11 @@ void main() {
             refreshDio,
             tokenStorage,
             const PostingSessionRefresher(),
-            lock: SessionLock(),
+            lock: Lock(),
           ),
           tokenStorage,
           const SampleApiErrorInterpreter(),
-          onUnauthorized: (_) async => unauthorizedNotifications++,
+          onUnauthorized: (_) => unauthorizedNotifications++,
         ),
       );
 
@@ -81,7 +81,7 @@ void main() {
               refreshDio,
               tokenStorage,
               const PostingSessionRefresher(),
-              lock: SessionLock(),
+              lock: Lock(),
             ),
             tokenStorage,
             const SampleApiErrorInterpreter(),
@@ -132,11 +132,11 @@ void main() {
             refreshDio,
             tokenStorage,
             const PostingSessionRefresher(),
-            lock: SessionLock(),
+            lock: Lock(),
           ),
           tokenStorage,
           const SampleApiErrorInterpreter(),
-          onUnauthorized: (_) async => unauthorizedNotifications++,
+          onUnauthorized: (_) => unauthorizedNotifications++,
         ),
       );
     refreshDio.httpClientAdapter = refreshAdapter;
@@ -160,7 +160,6 @@ void main() {
     _stubTokenStorage(tokenStorage, tokenState);
     final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
     final refreshDio = Dio(BaseOptions(baseUrl: 'https://example.test'));
-    final notificationCompleter = Completer<void>();
     var unauthorizedNotifications = 0;
 
     final protectedAdapter = _MockHttpClientAdapter();
@@ -177,14 +176,11 @@ void main() {
             refreshDio,
             tokenStorage,
             const PostingSessionRefresher(),
-            lock: SessionLock(),
+            lock: Lock(),
           ),
           tokenStorage,
           const SampleApiErrorInterpreter(),
-          onUnauthorized: (_) async {
-            unauthorizedNotifications++;
-            await notificationCompleter.future;
-          },
+          onUnauthorized: (_) => unauthorizedNotifications++,
         ),
       );
     refreshDio.httpClientAdapter = refreshAdapter;
@@ -193,7 +189,6 @@ void main() {
       dio.get<void>('/account'),
       dio.get<void>('/account/profile'),
     ]);
-    unawaited(Future<void>.microtask(notificationCompleter.complete));
 
     await expectLater(requests, throwsA(isA<DioException>()));
     verify(tokenStorage.clearTokens).called(1);
@@ -267,7 +262,7 @@ void main() {
     () async {
       final harness = _Harness(refreshStatus: 200);
       final saved = Completer<void>();
-      final replacing = harness.lock.run(() async {
+      final replacing = harness.lock.synchronized(() async {
         await saved.future;
         harness.tokenState
           ..accessToken = 'access-from-the-browser'
@@ -290,6 +285,135 @@ void main() {
       verifyNever(harness.tokenStorage.clearTokens);
     },
   );
+
+  group('a new pair is not cleared for a request of the session before', () {
+    void saveNewPair(_Harness harness) => harness.tokenState
+      ..accessToken = 'access-from-the-browser'
+      ..refreshToken = 'refresh-from-the-browser';
+
+    test('when it is saved right after a refused refresh', () async {
+      final harness = _Harness(refreshStatus: 401);
+      when(harness.tokenStorage.getRefreshToken).thenAnswer((_) async {
+        // The refresh holds the lock now, so this one is the next in line.
+        unawaited(harness.lock.synchronized(() => saveNewPair(harness)));
+        return 'valid-refresh';
+      });
+
+      await expectLater(
+        harness.dio.get<void>('/account'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(harness.refreshState.calls, 1);
+      expect(harness.tokenState.accessToken, 'access-from-the-browser');
+      expect(harness.tokenState.refreshToken, 'refresh-from-the-browser');
+      expect(harness.reasons, isEmpty);
+    });
+
+    test('when a sign-in saves it while a guest is refused', () async {
+      final harness = _Harness(
+        refreshStatus: 200,
+        accessToken: null,
+        refreshToken: null,
+      );
+      final signedIn = Completer<void>();
+      final signIn = harness.lock.synchronized(() async {
+        await signedIn.future;
+        saveNewPair(harness);
+      });
+
+      final refused = expectLater(
+        harness.dio.get<void>('/account'),
+        throwsA(isA<DioException>()),
+      );
+      await pumpEventQueue();
+      signedIn.complete();
+      await signIn;
+      await refused;
+
+      expect(harness.tokenState.accessToken, 'access-from-the-browser');
+      expect(harness.tokenState.refreshToken, 'refresh-from-the-browser');
+      expect(harness.reasons, isEmpty);
+    });
+  });
+
+  test('a renewed pair that cannot be saved is cleared, and the next request '
+      'reports the ended session once', () async {
+    final harness = _Harness(refreshStatus: 200);
+    when(
+      () => harness.tokenStorage.saveAccessToken(any()),
+    ).thenThrow(Exception('storage'));
+    Future<void> isRefused(String path) => expectLater(
+      harness.dio.get<void>(path),
+      throwsA(isA<DioException>()),
+    );
+
+    await Future.wait([isRefused('/account'), isRefused('/account/profile')]);
+
+    expect(harness.refreshState.calls, 1);
+    expect(harness.tokenState.accessToken, isNull);
+    expect(harness.tokenState.refreshToken, isNull);
+    expect(harness.reasons, isEmpty);
+
+    await isRefused('/account/avatar');
+
+    expect(harness.reasons, [SessionEndReason.expired]);
+  });
+
+  for (final (status, answer, reasons) in [
+    (200, 200, <SessionEndReason>[]),
+    (401, 401, [SessionEndReason.expired]),
+  ]) {
+    test(
+      'a request cancelled while the refresh waits does not disturb the next '
+      'one (the refresh answers $status)',
+      () async {
+        final harness = _Harness(refreshStatus: status);
+        final released = Completer<void>();
+        final holding = harness.lock.synchronized(() => released.future);
+        final cancelToken = CancelToken();
+        Future<int?> statusOf(Future<Response<void>> request) => request.then(
+          (response) => response.statusCode,
+          onError: (Object error) =>
+              (error as DioException).response?.statusCode,
+        );
+        final cancelled = statusOf(
+          harness.dio.get<void>('/account', cancelToken: cancelToken),
+        );
+        final next = statusOf(harness.dio.get<void>('/account/profile'));
+
+        await pumpEventQueue();
+        cancelToken.cancel();
+        await pumpEventQueue();
+        released.complete();
+        await holding;
+
+        expect(await cancelled, isNull);
+        expect(await next, answer);
+        expect(harness.reasons, reasons);
+      },
+    );
+  }
+
+  test('a request without a token is reported every time', () async {
+    final harness = _Harness(
+      refreshStatus: 200,
+      accessToken: null,
+      refreshToken: null,
+    );
+
+    for (final path in ['/account', '/account/profile']) {
+      await expectLater(
+        harness.dio.get<void>(path),
+        throwsA(isA<DioException>()),
+      );
+    }
+
+    expect(harness.reasons, [
+      SessionEndReason.expired,
+      SessionEndReason.expired,
+    ]);
+  });
 
   test('a refresh network failure keeps the tokens and the session', () async {
     final harness = _Harness(refreshStatus: 200, connectionFails: true);
@@ -357,6 +481,8 @@ void main() {
       expect(harness.reports, [
         AccountDeletionPendingReport(dueOn: DateTime.parse('2026-12-27')),
       ]);
+      // The reload this report starts has to find a guest.
+      expect(harness.refreshTokensAtReport, [null]);
       verify(harness.tokenStorage.clearTokens).called(1);
     },
   );
@@ -518,6 +644,7 @@ class _Harness {
     required int refreshStatus,
     String errorCode = 'REFRESH_TOKEN_INVALID',
     bool connectionFails = false,
+    String? accessToken = 'expired-access',
     String? refreshToken = 'valid-refresh',
     String? retryErrorCode,
     bool malformedRefresh = false,
@@ -529,10 +656,15 @@ class _Harness {
     Map<String, Object?> protectedDetails = const {},
   }) {
     tokenState = _TokenState(
-      accessToken: 'expired-access',
+      accessToken: accessToken,
       refreshToken: refreshToken,
     );
     _stubTokenStorage(tokenStorage, tokenState);
+    void report(AccountStateReport report) {
+      reports.add(report);
+      refreshTokensAtReport.add(tokenState.refreshToken);
+    }
+
     final refreshAdapter = _MockHttpClientAdapter();
     refreshState = _stubRefreshAdapter(
       refreshAdapter,
@@ -585,20 +717,23 @@ class _Harness {
           tokenStorage,
           const PostingSessionRefresher(),
           lock: lock,
-          onAccountState: (report) async => reports.add(report),
+          onAccountState: report,
         ),
         tokenStorage,
         const SampleApiErrorInterpreter(),
-        onUnauthorized: (reason) async => reasons.add(reason),
-        onAccountState: (report) async => reports.add(report),
+        onUnauthorized: reasons.add,
+        onAccountState: report,
       ),
     );
   }
 
-  final lock = SessionLock();
+  final lock = Lock();
   final tokenStorage = _MockTokenStorage();
   final reasons = <SessionEndReason>[];
   final reports = <AccountStateReport>[];
+
+  /// The refresh token that was stored when each of the [reports] came.
+  final refreshTokensAtReport = <String?>[];
   late final _TokenState tokenState;
   late final _RefreshState refreshState;
   late final Dio dio;

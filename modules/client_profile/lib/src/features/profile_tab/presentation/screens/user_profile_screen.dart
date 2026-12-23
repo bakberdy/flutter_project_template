@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/src/common/config/constants/client_profile_navigation_paths.dart';
 import 'package:client_profile/src/features/own_profile/presentation/own_profile_presentation.dart';
+import 'package:client_profile/src/features/profile_editor/presentation/profile_editor_presentation.dart';
 import 'package:client_profile/src/features/profile_tab/presentation/blocs/user_profile/user_profile_bloc.dart';
 import 'package:client_profile/src/features/profile_tab/presentation/widgets/account_entries.dart';
 import 'package:client_profile/src/features/profile_tab/presentation/widgets/app_version_view.dart';
@@ -49,6 +50,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         controller: _scrollController,
         child: OwnProfilePage(
           controller: _scrollController,
+          revision: ProfileEditorHost.savesOf(context),
           slivers: [
             SliverToBoxAdapter(
               child: AccountEntries(

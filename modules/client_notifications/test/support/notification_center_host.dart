@@ -44,14 +44,20 @@ class _NotificationCenterHost extends StatelessWidget {
   final bool withPush;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: NotificationCenterView(
-      userId: notificationCenterHostUserId,
-      pathForTarget: (target) =>
-          target.type == NotificationTarget.notificationSettings
-          ? ClientNotificationsPaths.settings
-          : null,
-      banner: withPush ? const PushPromptBanner() : null,
+  Widget build(BuildContext context) => NotificationBadgeScope(
+    child: Builder(
+      builder: (context) => Scaffold(
+        body: NotificationCenterView(
+          onUnreadRead: (unread) =>
+              NotificationBadgeScope.report(context, unread),
+          userId: notificationCenterHostUserId,
+          pathForTarget: (target) =>
+              target.type == NotificationTarget.notificationSettings
+              ? ClientNotificationsPaths.settings
+              : null,
+          banner: withPush ? const PushPromptBanner() : null,
+        ),
+      ),
     ),
   );
 }

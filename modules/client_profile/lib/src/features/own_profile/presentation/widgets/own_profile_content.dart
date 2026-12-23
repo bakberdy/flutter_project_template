@@ -1,7 +1,7 @@
-import 'package:client_profile/src/common/presentation/helpers/profile_media.dart';
-import 'package:client_profile/src/common/presentation/models/own_profile_photos.dart';
 import 'package:client_profile/src/features/own_profile/domain/entities/own_profile.dart';
+import 'package:client_profile/src/features/own_profile/presentation/helpers/profile_media.dart';
 import 'package:client_profile/src/features/own_profile/presentation/widgets/account_header.dart';
+import 'package:client_profile/src/features/profile_photos/presentation/profile_photos_presentation.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 

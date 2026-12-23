@@ -54,7 +54,7 @@ class FakeAutoRoutePage extends Fake implements AutoRoutePage<dynamic> {
 /// path and reads what the guard did without building any screen.
 ///
 /// The mock stack is a list of route names ([openRoutes]): the guard reads it
-/// and removes from it. A frame passes when the test calls [endFrame].
+/// and removes from it.
 class PathNavigationHarness {
   PathNavigationHarness({this.signedIn = false}) {
     registerFallbackValue(const PendingAction(type: 'fallback'));
@@ -85,11 +85,6 @@ class PathNavigationHarness {
       saveIntent: saveIntent.call,
       accountStatus: () => status,
       sessionEnded: () => sessionEnded,
-      nextFrame: () {
-        final frame = Completer<void>();
-        frames.add(frame);
-        return frame.future;
-      },
     );
     router = ClientAppRouter(routeGuard: guard);
     addTearDown(router.dispose);
@@ -118,9 +113,6 @@ class PathNavigationHarness {
   /// query and arguments, which the guard compares with a new navigation.
   final Map<String, RouteMatch<dynamic>> _navigatedMatches = {};
 
-  /// The frames the guard waits for; [endFrame] completes them.
-  final List<Completer<void>> frames = [];
-
   /// The intents the guard wrote, in order.
   final List<PendingIntent> written = [];
 
@@ -148,7 +140,7 @@ class PathNavigationHarness {
     final completer = Completer<ResolverResult>();
     final route = match(path);
     final resolver = NavigationResolver(router, completer, route);
-    guard.onNavigation(resolver, stack);
+    await guard.onNavigation(resolver, stack);
     final result = await completer.future;
     await pumpEventQueue();
     if (result.continueNavigation) {
@@ -156,13 +148,5 @@ class PathNavigationHarness {
       _navigatedMatches[route.name] = route;
     }
     return result.continueNavigation;
-  }
-
-  /// A frame ends: the guard forgets the pushes it was waiting for.
-  Future<void> endFrame() async {
-    for (final frame in frames) {
-      if (!frame.isCompleted) frame.complete();
-    }
-    await pumpEventQueue();
   }
 }

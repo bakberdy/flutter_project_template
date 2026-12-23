@@ -1,5 +1,5 @@
-import 'package:client_profile/src/common/domain/repositories/support_contact_repository.dart';
-import 'package:client_profile/src/common/domain/support_contact.dart';
+import 'package:client_profile/src/features/support_contact/domain/entities/support_contact.dart';
+import 'package:client_profile/src/features/support_contact/domain/repositories/support_contact_repository.dart';
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 

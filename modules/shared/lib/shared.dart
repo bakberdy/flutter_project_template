@@ -13,9 +13,7 @@ export 'src/common/domain/entities/user.dart';
 export 'src/common/domain/entities/user_status.dart';
 export 'src/common/domain/failures/get_app_info_failure.dart';
 export 'src/common/domain/failures/get_device_info_failure.dart';
-export 'src/common/domain/repositories/account_restriction_repository.dart';
 export 'src/common/domain/repositories/pending_intent_repository.dart';
-export 'src/common/domain/usecases/clear_pending_intent_use_case.dart';
 export 'src/common/domain/usecases/save_pending_intent_use_case.dart';
 export 'src/common/extensions/di_context_x.dart';
 export 'src/common/extensions/string_x.dart';
@@ -49,8 +47,9 @@ export 'src/features/current_user/data/datasources/user_remote_data_source.dart'
 export 'src/features/current_user/data/models/account_model/account_model.dart';
 export 'src/features/current_user/domain/entities/current_user_state.dart';
 export 'src/features/current_user/domain/repositories/user_repository.dart';
-export 'src/features/current_user/domain/usecases/refresh_current_user_use_case.dart';
-export 'src/features/current_user/domain/usecases/watch_current_user_use_case.dart';
+export 'src/features/current_user/domain/usecases/load_current_user_use_case.dart';
+export 'src/features/current_user/domain/usecases/load_saved_user_use_case.dart';
+export 'src/features/current_user/domain/usecases/read_account_restriction_use_case.dart';
 export 'src/features/current_user/presentation/blocs/user/user_bloc.dart';
 export 'src/features/guest_access/presentation/widgets/common/registration_wall.dart';
 export 'src/features/navigation/domain/entities/navigation_command.dart';
@@ -58,5 +57,6 @@ export 'src/features/navigation/presentation/blocs/navigation/navigation_bloc.da
     show NavigationBloc, NavigationEvent, NavigationState;
 export 'src/features/navigation/presentation/widgets/navigation_listener.dart';
 export 'src/features/notifications/presentation/widgets/common/notification_item.dart';
+export 'src/features/pending_intent/domain/usecases/clear_pending_intent_use_case.dart';
 export 'src/features/pending_intent/presentation/widgets/common/pending_intent_listener.dart';
 export 'src/features/preferences/domain/entities/user_preferences.dart';

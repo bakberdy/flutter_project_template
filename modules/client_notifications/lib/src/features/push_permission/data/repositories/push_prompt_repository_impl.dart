@@ -1,42 +1,34 @@
+import 'package:client_notifications/src/features/push_permission/data/datasources/push_prompt_local_data_source.dart';
 import 'package:client_notifications/src/features/push_permission/domain/repositories/push_prompt_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
-/// The answers on the device's [LocalStorage]; they outlive a sign-out, as
-/// the OS permission does.
 @Singleton(as: PushPromptRepository)
 class PushPromptRepositoryImpl implements PushPromptRepository {
-  PushPromptRepositoryImpl(this._storage);
+  const PushPromptRepositoryImpl(this._local);
 
-  static const explanationKey = 'push_explanation_shown';
-  static const deniedBannerKey = 'push_denied_banner_dismissed';
-
-  final LocalStorage _storage;
+  final PushPromptLocalDataSource _local;
 
   @override
-  FutureEither<bool> explanationShown() => _guard(
-    'explanationShown',
-    () => _storage.containsKey(key: explanationKey),
-  );
+  FutureEither<bool> explanationShown() =>
+      _guard('explanationShown', _local.explanationShown);
 
   @override
   FutureEither<Unit> markExplanationShown() =>
       _guard('markExplanationShown', () async {
-        await _storage.write(key: explanationKey, value: 'true');
+        await _local.markExplanationShown();
         return unit;
       });
 
   @override
-  FutureEither<bool> deniedBannerDismissed() => _guard(
-    'deniedBannerDismissed',
-    () => _storage.containsKey(key: deniedBannerKey),
-  );
+  FutureEither<bool> deniedBannerDismissed() =>
+      _guard('deniedBannerDismissed', _local.deniedBannerDismissed);
 
   @override
   FutureEither<Unit> markDeniedBannerDismissed() =>
       _guard('markDeniedBannerDismissed', () async {
-        await _storage.write(key: deniedBannerKey, value: 'true');
+        await _local.markDeniedBannerDismissed();
         return unit;
       });
 

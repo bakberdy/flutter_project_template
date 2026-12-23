@@ -1,3 +1,4 @@
+import 'package:core/di/injection.dart';
 import 'package:core/monitoring/analytics/analytics_events.dart';
 
 abstract class AnalyticsProvider {
@@ -6,32 +7,26 @@ abstract class AnalyticsProvider {
   Future<void> setUserProperty(Map<String, dynamic> properties);
 }
 
+/// Passes what the app tracks to every provider it was built with. The static
+/// methods use the object registered in DI and do nothing without one.
 class Analytics {
-  static List<AnalyticsProvider> _providers = [];
-  static bool _enableAnalytics = true;
+  const Analytics(this._providers);
 
-  static void initialize(
-    List<AnalyticsProvider> providers, {
-    bool enableAnalytics = true,
-  }) {
-    _providers = providers;
-    _enableAnalytics = enableAnalytics;
-  }
+  final List<AnalyticsProvider> _providers;
 
-  static Future<void> track(AnalyticsEvent event) async {
-    if (!_enableAnalytics) return;
-    await Future.wait(_providers.map((provider) => provider.track(event)));
-  }
+  static Future<void> track(AnalyticsEvent event) =>
+      _tell((provider) => provider.track(event));
 
-  static Future<void> setUserId(String? userId) async {
-    if (!_enableAnalytics) return;
-    await Future.wait(_providers.map((provider) => provider.setUserId(userId)));
-  }
+  static Future<void> setUserId(String? userId) =>
+      _tell((provider) => provider.setUserId(userId));
 
-  static Future<void> setUserProperty(Map<String, dynamic> properties) async {
-    if (!_enableAnalytics) return;
-    await Future.wait(
-      _providers.map((provider) => provider.setUserProperty(properties)),
-    );
+  static Future<void> setUserProperty(Map<String, dynamic> properties) =>
+      _tell((provider) => provider.setUserProperty(properties));
+
+  static Future<void> _tell(
+    Future<void> Function(AnalyticsProvider provider) report,
+  ) async {
+    if (!sl.isRegistered<Analytics>()) return;
+    await Future.wait(sl<Analytics>()._providers.map(report));
   }
 }

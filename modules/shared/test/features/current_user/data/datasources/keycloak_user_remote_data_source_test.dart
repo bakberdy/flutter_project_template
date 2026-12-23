@@ -10,14 +10,17 @@ import '../../../../support/stub_realm.dart';
 void main() {
   late List<RealmRequest> requests;
   late RealmAnswer logout;
+  late RealmAnswer? Function() document;
   late _MockTokenStorage storage;
   late KeycloakUserRemoteDataSource source;
 
   setUp(() async {
     requests = [];
     logout = (status: 204, body: null);
+    document = () => null;
     final origin = await startStubRealm(
       requests: requests,
+      discovery: () => document(),
       answer: (request) => request.path == '/realms/app/logout'
           ? logout
           : (
@@ -46,8 +49,9 @@ void main() {
       tokenStorage: storage,
       talker: Talker(settings: TalkerSettings(useConsoleLogs: false)),
       refresher: _NoRefresh(),
-      sessionLock: SessionLock(),
+      sessionLock: Lock(),
       errors: _NoErrorBody(),
+      headersProviders: () => const [],
     );
     final apiConfig = ApiConfig(baseUrl: '$origin/api');
     source = KeycloakUserRemoteDataSource(
@@ -87,8 +91,24 @@ void main() {
     expect(request.authorization, isNull);
   });
 
+  test(
+    'ends the session with the token of a renewal that finished meanwhile',
+    () async {
+      var token = 'refresh-1';
+      when(storage.getRefreshToken).thenAnswer((_) async => token);
+      document = () {
+        token = 'refresh-2';
+        return null;
+      };
+
+      await source.logOut();
+
+      expect(requests.last.form['refresh_token'], 'refresh-2');
+    },
+  );
+
   test('asks nothing without a refresh token', () async {
-    when(storage.getRefreshToken).thenAnswer((_) async => null);
+    when(storage.containsRefreshToken).thenAnswer((_) async => false);
 
     await source.logOut();
 

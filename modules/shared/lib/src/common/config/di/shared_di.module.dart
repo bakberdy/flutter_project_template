@@ -13,18 +13,15 @@ import 'package:shared/src/common/config/constants/keycloak_config.dart'
 import 'package:shared/src/common/config/di/keycloak_module.dart' as _i373;
 import 'package:shared/src/common/data/datasources/keycloak_session_refresher.dart'
     as _i782;
+import 'package:shared/src/common/data/datasources/pending_intent_local_data_source.dart'
+    as _i659;
 import 'package:shared/src/common/data/repositories/pending_intent_repository_impl.dart'
     as _i589;
 import 'package:shared/src/common/data/support/keycloak_discovery_support.dart'
     as _i548;
-import 'package:shared/src/common/domain/repositories/account_restriction_repository.dart'
-    as _i843;
+import 'package:shared/src/common/domain/entities/user.dart' as _i955;
 import 'package:shared/src/common/domain/repositories/pending_intent_repository.dart'
     as _i612;
-import 'package:shared/src/common/domain/usecases/clear_pending_intent_use_case.dart'
-    as _i377;
-import 'package:shared/src/common/domain/usecases/resolve_pending_intent_use_case.dart'
-    as _i321;
 import 'package:shared/src/common/domain/usecases/save_pending_intent_use_case.dart'
     as _i509;
 import 'package:shared/src/features/app_info/data/repositories/device_info_repository_impl.dart'
@@ -43,34 +40,46 @@ import 'package:shared/src/features/current_user/data/repositories/user_reposito
     as _i12;
 import 'package:shared/src/features/current_user/domain/repositories/user_repository.dart'
     as _i96;
-import 'package:shared/src/features/current_user/domain/usecases/refresh_current_user_use_case.dart'
-    as _i122;
-import 'package:shared/src/features/current_user/domain/usecases/watch_current_user_use_case.dart'
-    as _i196;
+import 'package:shared/src/features/current_user/domain/usecases/load_current_user_use_case.dart'
+    as _i483;
+import 'package:shared/src/features/current_user/domain/usecases/load_saved_user_use_case.dart'
+    as _i888;
+import 'package:shared/src/features/current_user/domain/usecases/read_account_restriction_use_case.dart'
+    as _i5;
 import 'package:shared/src/features/current_user/presentation/blocs/user/user_bloc.dart'
     as _i422;
 import 'package:shared/src/features/guest_access/presentation/blocs/guest_wall/guest_wall_bloc.dart'
     as _i428;
 import 'package:shared/src/features/navigation/presentation/blocs/navigation/navigation_bloc.dart'
     as _i125;
+import 'package:shared/src/features/pending_intent/domain/usecases/clear_pending_intent_use_case.dart'
+    as _i95;
+import 'package:shared/src/features/pending_intent/domain/usecases/resolve_pending_intent_use_case.dart'
+    as _i121;
 import 'package:shared/src/features/pending_intent/presentation/blocs/pending_intent/pending_intent_bloc.dart'
     as _i588;
 
 class SharedPackageModule extends _i526.MicroPackageModule {
   // initializes the registration of main-scope dependencies inside of GetIt
   @override
-  _i687.FutureOr<void> init(_i526.GetItHelper gh) async {
+  _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     final keycloakModule = _$KeycloakModule();
-    gh.lazySingleton<_i494.SessionRefresher>(
-      () => _i782.KeycloakSessionRefresher(
-        gh<_i906.KeycloakConfig>(),
-        gh<_i548.KeycloakDiscoverySupport>(),
-      ),
-    );
     gh.factory<_i125.NavigationBloc>(() => _i125.NavigationBloc());
     gh.singleton<_i906.KeycloakConfig>(() => _i906.KeycloakConfig.fromEnv());
+    gh.lazySingleton<_i5.ReadAccountRestrictionUseCase>(
+      () => _i5.ReadAccountRestrictionUseCase(),
+    );
+    gh.lazySingleton<_i659.PendingIntentLocalDataSource>(
+      () => _i659.PendingIntentLocalDataSourceImpl(gh<_i494.LocalStorage>()),
+    );
     gh.lazySingleton<_i660.UserLocalDataSource>(
       () => _i660.UserLocalDataSourceImpl(gh<_i494.SecureStorage>()),
+    );
+    gh.singleton<_i612.PendingIntentRepository>(
+      () => _i589.PendingIntentRepositoryImpl(
+        gh<_i659.PendingIntentLocalDataSource>(),
+        gh<_i494.Talker>(),
+      ),
     );
     gh.lazySingleton<_i127.DeviceInfoRepository>(
       () => _i401.DeviceInfoRepositoryImpl(gh<_i494.DeviceInfoService>()),
@@ -78,29 +87,25 @@ class SharedPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i548.KeycloakDiscoverySupport>(
       () => keycloakModule.discovery(gh<_i906.KeycloakConfig>()),
     );
-    gh.singleton<_i612.PendingIntentRepository>(
-      () => _i589.PendingIntentRepositoryImpl(
-        gh<_i494.LocalStorage>(),
-        gh<_i494.Talker>(),
-      ),
-    );
-    gh.lazySingleton<_i377.ClearPendingIntentUseCase>(
-      () =>
-          _i377.ClearPendingIntentUseCase(gh<_i612.PendingIntentRepository>()),
-    );
-    gh.lazySingleton<_i321.ResolvePendingIntentUseCase>(
-      () => _i321.ResolvePendingIntentUseCase(
-        gh<_i612.PendingIntentRepository>(),
+    gh.lazySingleton<_i494.SessionRefresher>(
+      () => _i782.KeycloakSessionRefresher(
+        gh<_i906.KeycloakConfig>(),
+        gh<_i548.KeycloakDiscoverySupport>(),
       ),
     );
     gh.lazySingleton<_i509.SavePendingIntentUseCase>(
       () => _i509.SavePendingIntentUseCase(gh<_i612.PendingIntentRepository>()),
     );
+    gh.lazySingleton<_i95.ClearPendingIntentUseCase>(
+      () => _i95.ClearPendingIntentUseCase(gh<_i612.PendingIntentRepository>()),
+    );
+    gh.lazySingleton<_i121.ResolvePendingIntentUseCase>(
+      () => _i121.ResolvePendingIntentUseCase(
+        gh<_i612.PendingIntentRepository>(),
+      ),
+    );
     gh.lazySingleton<_i567.GetAppInfoUseCase>(
       () => _i567.GetAppInfoUseCase(gh<_i127.DeviceInfoRepository>()),
-    );
-    gh.factory<_i588.PendingIntentBloc>(
-      () => _i588.PendingIntentBloc(gh<_i321.ResolvePendingIntentUseCase>()),
     );
     gh.lazySingleton<_i964.UserRemoteDataSource>(
       () => _i75.KeycloakUserRemoteDataSource(
@@ -111,31 +116,34 @@ class SharedPackageModule extends _i526.MicroPackageModule {
         gh<_i494.TokenStorage>(),
       ),
     );
-    await gh.singletonAsync<_i96.UserRepository>(
-      () => _i12.UserRepositoryImpl.create(
-        gh<_i964.UserRemoteDataSource>(),
-        gh<_i660.UserLocalDataSource>(),
-        gh<_i494.TokenStorage>(),
-      ),
-      preResolve: true,
-      dispose: (i) => i.dispose(),
+    gh.factory<_i588.PendingIntentBloc>(
+      () => _i588.PendingIntentBloc(gh<_i121.ResolvePendingIntentUseCase>()),
     );
     gh.factory<_i428.GuestWallBloc>(
       () => _i428.GuestWallBloc(gh<_i509.SavePendingIntentUseCase>()),
     );
-    gh.lazySingleton<_i122.RefreshCurrentUserUseCase>(
-      () => _i122.RefreshCurrentUserUseCase(
-        gh<_i96.UserRepository>(),
-        gh<_i843.AccountRestrictionRepository>(),
+    gh.lazySingleton<_i96.UserRepository>(
+      () => _i12.UserRepositoryImpl(
+        gh<_i964.UserRemoteDataSource>(),
+        gh<_i660.UserLocalDataSource>(),
+        gh<_i494.TokenStorage>(),
+        gh<_i494.Lock>(),
       ),
     );
-    gh.lazySingleton<_i196.WatchCurrentUserUseCase>(
-      () => _i196.WatchCurrentUserUseCase(gh<_i96.UserRepository>()),
+    gh.lazySingleton<_i483.LoadCurrentUserUseCase>(
+      () => _i483.LoadCurrentUserUseCase(gh<_i96.UserRepository>()),
     );
-    gh.factory<_i422.UserBloc>(
-      () => _i422.UserBloc(
-        gh<_i196.WatchCurrentUserUseCase>(),
-        gh<_i122.RefreshCurrentUserUseCase>(),
+    gh.lazySingleton<_i888.LoadSavedUserUseCase>(
+      () => _i888.LoadSavedUserUseCase(gh<_i96.UserRepository>()),
+    );
+    gh.factoryParam<_i422.UserBloc, _i955.User?, dynamic>(
+      (
+        savedUser,
+        _,
+      ) => _i422.UserBloc(
+        gh<_i483.LoadCurrentUserUseCase>(),
+        gh<_i5.ReadAccountRestrictionUseCase>(),
+        savedUser,
       ),
     );
   }

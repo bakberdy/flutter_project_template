@@ -25,6 +25,8 @@ class SignInDetailAnswerModel extends Equatable {
     required this.code,
     required this.codeVerifier,
     required this.nonce,
+    required this.authorizationEndpoint,
+    required this.tokenEndpoint,
   });
 
   factory SignInDetailAnswerModel.fromJson(Map<String, dynamic> json) =>
@@ -42,8 +44,19 @@ class SignInDetailAnswerModel extends Equatable {
   /// The value the ID token has to repeat.
   final String nonce;
 
+  /// The addresses the page was opened with; the code is exchanged there.
+  final String authorizationEndpoint;
+  final String tokenEndpoint;
+
   Map<String, dynamic> toJson() => _$SignInDetailAnswerModelToJson(this);
 
   @override
-  List<Object?> get props => [outcome, code, codeVerifier, nonce];
+  List<Object?> get props => [
+    outcome,
+    code,
+    codeVerifier,
+    nonce,
+    authorizationEndpoint,
+    tokenEndpoint,
+  ];
 }

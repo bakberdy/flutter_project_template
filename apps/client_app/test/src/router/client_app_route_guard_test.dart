@@ -55,7 +55,6 @@ void main() {
   UserStatus? statusOf;
   late List<String> openRoutes;
   late List<String> pushed;
-  late List<Completer<void>> frames;
   late _MockSaveIntent saveIntent;
   late _MockStackRouter stackRouter;
   late ClientAppRouteGuard guard;
@@ -74,7 +73,6 @@ void main() {
     statusOf = null;
     openRoutes = [];
     pushed = [];
-    frames = [];
     saveIntent = _MockSaveIntent();
     when(() => saveIntent(any())).thenAnswer((_) async {
       // The sign-in flow must not be pushed before the intent is written.
@@ -102,11 +100,6 @@ void main() {
       saveIntent: saveIntent.call,
       accountStatus: () => statusOf,
       sessionEnded: () => sessionEnded,
-      nextFrame: () {
-        final frame = Completer<void>();
-        frames.add(frame);
-        return frame.future;
-      },
     );
     router = ClientAppRouter(routeGuard: guard);
     addTearDown(router.dispose);
@@ -125,7 +118,7 @@ void main() {
   Future<bool> navigate(String path) async {
     final match = matchOf(path);
     final completer = Completer<ResolverResult>();
-    guard.onNavigation(
+    await guard.onNavigation(
       NavigationResolver(stackRouter, completer, match),
       stackRouter,
     );
@@ -133,14 +126,6 @@ void main() {
     await pumpEventQueue();
     if (result.continueNavigation) openRoutes.add(match.name);
     return result.continueNavigation;
-  }
-
-  /// A frame ends: the guard forgets the pushes it waited for.
-  Future<void> frame() async {
-    for (final frame in frames) {
-      if (!frame.isCompleted) frame.complete();
-    }
-    await pumpEventQueue();
   }
 
   void expectNothingPushed() => verifyNever(
@@ -205,31 +190,20 @@ void main() {
 
     test('a flow that is open is not opened twice', () async {
       expect(await navigate(ClientAuthPaths.signInWith()), isTrue);
-      await frame();
 
       expect(await navigate(ClientAuthPaths.signInWith()), isFalse);
       expect(openRoutes, [AuthWrapperRoute.name]);
     });
 
-    test('two pushes in the same turn open one flow', () async {
-      final first = navigate(ClientAuthPaths.signInWith());
-      final second = navigate(ClientAuthPaths.signInWith());
+    test(
+      'a push that never reached the stack does not keep it closed',
+      () async {
+        expect(await navigate(ClientAuthPaths.signInWith()), isTrue);
+        openRoutes.clear();
 
-      expect(await first, isTrue);
-      expect(await second, isFalse);
-    });
-
-    test('a push that was refused or failed is forgotten after the '
-        'frame', () async {
-      expect(await navigate(ClientAuthPaths.signInWith()), isTrue);
-      // The route never reached the stack.
-      openRoutes.clear();
-      expect(await navigate(ClientAuthPaths.signInWith()), isFalse);
-
-      await frame();
-
-      expect(await navigate(ClientAuthPaths.signInWith()), isTrue);
-    });
+        expect(await navigate(ClientAuthPaths.signInWith()), isTrue);
+      },
+    );
 
     test(
       'is refused for a signed-in user whose session is intact',
@@ -255,7 +229,6 @@ void main() {
         for (final status in [UserStatus.suspended, UserStatus.banned]) {
           statusOf = status;
           openRoutes.clear();
-          await frame();
 
           expect(
             await navigate(ClientAuthPaths.signInWith()),
@@ -364,7 +337,6 @@ void main() {
         ClientPreferencesPaths.legalDocuments,
       ]) {
         expect(await navigate(path), isTrue, reason: path);
-        await frame();
       }
       verifyNever(() => saveIntent(any()));
       expectNothingPushed();

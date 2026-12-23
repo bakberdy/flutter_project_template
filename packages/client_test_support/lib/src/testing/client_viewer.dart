@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 
 /// The account states the app tells apart (as far as the app acts on
@@ -104,7 +105,7 @@ class ClientViewer extends Equatable {
   /// Whether the phone is verified.
   final bool phoneVerified;
 
-  /// The localized reason of a suspension or ban the holder keeps.
+  /// The localized reason of a suspension or ban the API layer reports.
   final String? restrictionReason;
 
   /// End of a suspension.
@@ -112,6 +113,15 @@ class ClientViewer extends Equatable {
 
   /// When a pending deletion runs out.
   final DateTime? deletionDueOn;
+
+  /// What the API layer reports about a restricted account; null for others.
+  AccountRestrictionReport? get restrictionReport => isRestricted
+      ? AccountRestrictionReport(
+          banned: status == ClientAccountStatus.banned,
+          statusReason: restrictionReason,
+          blockedUntil: blockedUntil,
+        )
+      : null;
 
   /// Suspended or banned.
   bool get isRestricted =>

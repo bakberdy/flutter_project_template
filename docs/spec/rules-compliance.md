@@ -1,5 +1,9 @@
 # Specification: bring the codebase in line with AGENTS.md
 
+The decisions about in-memory repositories, about what the route guard reads and
+about `common/` no longer apply. [`AGENTS.md`](../../AGENTS.md) says where state
+and code live now.
+
 This plan lists every gap between the code and the rules in
 [`AGENTS.md`](../../AGENTS.md), and the work that closes each one. It adds no
 rule: where it says what a rule requires, `AGENTS.md` is the authority. When

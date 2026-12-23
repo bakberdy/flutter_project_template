@@ -10,10 +10,9 @@ import 'package:shared/shared.dart';
 /// "Sign in" or "Create account" on the provider's page in the browser.
 @lazySingleton
 class SignInWithBrowserUseCase extends UseCase<void, SignInMode> {
-  SignInWithBrowserUseCase(this._repository, this._restrictions);
+  SignInWithBrowserUseCase(this._repository);
 
   final BrowserSignInRepository _repository;
-  final AccountRestrictionRepository _restrictions;
 
   @override
   FutureEither<void> call(SignInMode params) async {
@@ -26,14 +25,9 @@ class SignInWithBrowserUseCase extends UseCase<void, SignInMode> {
               : SignInWithBrowserUseCaseEvent.failure(params, failure),
         ),
       ),
-      (_) {
-        // A restriction held for an earlier account says nothing about this
-        // one.
-        _restrictions.clear();
-        unawaited(
-          Analytics.track(SignInWithBrowserUseCaseEvent.success(params)),
-        );
-      },
+      (_) => unawaited(
+        Analytics.track(SignInWithBrowserUseCaseEvent.success(params)),
+      ),
     );
     return result;
   }

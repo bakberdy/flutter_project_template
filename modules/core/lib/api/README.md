@@ -1,7 +1,7 @@
 # core/api
 
-Self-contained HTTP module. External dependencies: **Dio** and **flutter\_secure\_storage** only.  
-No knowledge of `Env`, `injectable`, or any feature layer.
+Self-contained HTTP module. External dependencies: **Dio**, **flutter\_secure\_storage**, **synchronized**, **equatable** and **talker** (the request log).  
+No knowledge of `Env` or any feature layer; of `injectable` only the annotation on `TokenStorageImpl`.
 
 ---
 
@@ -13,21 +13,33 @@ api/
   README.md
   client/
     api_client.dart             ← ApiClient
+    api_client_factory.dart     ← ApiClientFactory (creates the clients)
     api_config.dart             ← ApiConfig (value object)
+    api_request_headers_provider.dart ← headers for every request
+  errors/
+    api_error_interpreter.dart  ← ApiErrorInterpreter (reads an error answer)
+    status_api_error_interpreter.dart ← by the HTTP status alone
   models/
+    account_state_report.dart   ← restricted, or to be deleted
     api_cancel_token.dart       ← ApiCancelToken
     api_exception.dart          ← ApiException hierarchy
+    api_form_data.dart          ← multipart body
     api_options.dart            ← per-request options
     api_progress_callback.dart  ← typedef ApiProgressCallback
+    api_report.dart             ← ApiReport (what a client reports)
     api_request.dart            ← ApiRequest (attached to every response)
     api_response.dart           ← ApiResponse<T>
+    session_end_reason.dart     ← why a session ended
+  session/
+    session_refresher.dart      ← SessionRefresher (renews the tokens)
   storage/
     token_storage.dart          ← TokenStorage (abstract interface)
     token_storage_impl.dart     ← TokenStorageImpl (FlutterSecureStorage)
   internal/                     ← never import from outside api/
+    api_report_interceptor.dart
     auth_interceptor.dart
-    dio_adapter.dart
-    dio_exception_mapper.dart
+    auth_token_refresher.dart
+    extensions.dart
 ```
 
 ---
@@ -77,6 +89,26 @@ Multiple independent clients are supported:
 ```dart
 final mainApi = apiClientFactory.createProtected(config: mainConfig);
 final cdnApi = apiClientFactory.createPublic(config: cdnConfig);
+```
+
+---
+
+## `ApiClient.reports`
+
+`ApiClient.reports` tells the app what the API layer finds out: the session
+ended, the account is restricted or waits for its deletion, the service is
+unavailable. A report nobody listens to is lost, so listen to every client you
+create. A refused request that was sent without a token is reported as an ended
+session too, every time: only the app knows whether anyone was signed in.
+
+```dart
+final subscription = protectedApi.reports.listen((report) {
+  switch (report) {
+    case SessionEndedReport(:final reason): // the tokens are gone
+    case AccountStateApiReport(:final report): // restricted, or to be deleted
+    case ServiceUnavailableReport(): // planned maintenance
+  }
+});
 ```
 
 ---
@@ -295,14 +327,31 @@ abstract class AppModule {
   @lazySingleton
   FlutterSecureStorage get flutterSecureStorage => const FlutterSecureStorage();
 
-  // TokenStorageImpl is registered automatically via @LazySingleton(as: TokenStorage)
+  // TokenStorageImpl is registered automatically via @Singleton(as: TokenStorage)
 
   @lazySingleton
   ApiConfig get apiConfig => ApiConfig(baseUrl: Env.api.url);
 
+  // One lock for everything that saves or clears the tokens.
   @lazySingleton
-  ApiClientFactory apiClientFactory(TokenStorage storage) =>
-      ApiClientFactory(tokenStorage: storage);
+  Lock get sessionLock => Lock();
+
+  @lazySingleton
+  ApiClientFactory apiClientFactory(
+    TokenStorage tokenStorage,
+    Talker talker,
+    SessionRefresher refresher,
+    Lock sessionLock,
+    ApiErrorInterpreter errors,
+    List<ApiRequestHeadersProvider> headersProviders,
+  ) => ApiClientFactory(
+    tokenStorage: tokenStorage,
+    talker: talker,
+    refresher: refresher,
+    sessionLock: sessionLock,
+    errors: errors,
+    headersProviders: () => headersProviders,
+  );
 
   @lazySingleton
   @Named('protectedApiClient')

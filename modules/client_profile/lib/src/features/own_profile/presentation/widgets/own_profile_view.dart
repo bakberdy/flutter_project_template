@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:client_profile/src/common/presentation/models/own_profile_photos.dart';
 import 'package:client_profile/src/features/own_profile/presentation/blocs/own_profile/own_profile_bloc.dart';
 import 'package:client_profile/src/features/own_profile/presentation/widgets/own_profile_content.dart';
 import 'package:client_profile/src/features/own_profile/presentation/widgets/own_profile_load_state.dart';
+import 'package:client_profile/src/features/profile_photos/presentation/profile_photos_presentation.dart';
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';

@@ -160,9 +160,8 @@ main checkout.
   if it must know several modules or controls the whole app; a module gets
   what it lacks from the app as primitives or callbacks (`signedIn`, `userId`).
 - In `client_app`, each area with startup or cleanup has a scope: a widget that
-  creates, starts and disposes its own objects. `app.dart` lists only the
-  router, the scopes and `MaterialApp.router`. Objects that outlive a widget
-  are registered in DI.
+  creates, starts and disposes its own objects. `SessionScope` also creates the
+  router. `app.dart` lists only the scopes and `MaterialApp.router`.
 
 ### Feature modules
 
@@ -174,9 +173,13 @@ main checkout.
 - Keep one responsibility per file, avoid empty wrappers, and expose a minimal
   public API. The module barrel exports only the required localization, DI,
   routes, public types and app-composition widgets.
-- `lib/src/common/` is module-internal code used by several features, with the
-  same layers. It imports no feature (`common/config` is the exception for DI
-  and routes). Code used once stays in its feature.
+- Code lives in the feature that owns it, also when another feature needs it:
+  the other feature imports it as "Features inside a module" allows.
+  `lib/src/common/` holds module-internal code, with the same layers, only when
+  no single feature owns it or a cross-feature import would break those rules
+  (for example a loop, two features of `shared`, a repository or data source
+  both need, or code `common/` itself needs). It imports no feature
+  (`common/config` is the exception for DI and routes).
 - Configuration lives in `common/config/{constants,di,router}`, with one module
   constants file and one path file.
 - Use `resolution: workspace` and declare only used dependencies.
@@ -192,9 +195,9 @@ this section applies to the features of `shared` too.
 - Variants of one job are a parameter of its feature, not separate features:
   `pick_photo` takes a `PhotoSource` enum (`camera`, `gallery`).
 - A screen that combines several jobs is its own feature that depends on the
-  features it combines (`notifications_tab` combines `notification_center` and
-  `push_permission`). There is no composition folder beside `common` and
-  `features`.
+  features it combines (`notifications_tab` combines `notification_center`,
+  `push_permission` and `notification_badge`). There is no composition folder
+  beside `common` and `features`.
 - Every feature is listed under its module in `architecture.yaml` with the
   features it may import. A feature that is not listed imports no other
   feature, and the dependencies form a tree without loops:
@@ -205,9 +208,10 @@ this section applies to the features of `shared` too.
     allow:
       groups: [core, ui, shared, brand]
     features:
+      notification_badge: []
       notification_center: []
       push_permission: []
-      notifications_tab: [notification_center, push_permission]
+      notifications_tab: [notification_center, push_permission, notification_badge]
   ```
 
 - A feature that others depend on has one public file per layer, never one for
@@ -217,7 +221,8 @@ this section applies to the features of `shared` too.
   - `presentation/<feature>_presentation.dart` exports self-contained widgets:
     each creates its own Bloc from DI, takes its inputs through the
     constructor, reports through callbacks with public types and needs no
-    provider above it;
+    provider above it. One that keeps a Bloc for the pages below it may offer
+    them a static method with public types (`LocaleScope.languageOf(context)`);
   - `data/` has no public file; nothing from it leaves the feature.
 - A layer file lists each export with `show` and never exports Blocs, events,
   states, screens, repositories, data sources or models.
@@ -315,10 +320,7 @@ this section applies to the features of `shared` too.
 - A use case, a repository implementation and a data source implementation
   expose only the members they override from their interface or base class
   (`call`, `connect`, `disconnect`, the interface's methods). Every other
-  method is private (`_name`). The one exception is the `current` getter of
-  an observable use case over an in-memory repository
-  (`WatchCurrentUserUseCase`, `WatchSessionPhaseUseCase`): the route guard and
-  a Bloc's first state read the held state without waiting.
+  method is private (`_name`).
 
 ### Use cases
 
@@ -342,31 +344,31 @@ this section applies to the features of `shared` too.
 - Every repository interface returns `Either` (`FutureEither`, or a stream of
   `Either`) and never throws (`either_contracts`); its implementation in
   `data/` catches and maps the exception. A business fallback for a failure is
-  written on the result (`fold`, `getOrElse`), not as a `catch`. A repository
-  with no I/O that cannot fail (an in-memory one, such as the account
-  restriction repository, with getters and streams of current state) keeps
-  plain return types. A repository that also does I/O keeps its in-memory members (a
-  getter, a `void` write, the user repository's cache) plain too; every other
-  member returns `Either`.
-- The current user is cached by the user repository, not by a repository of its
-  own: the cache is saved on the device, written on every load and emptied at a
-  log-out. Use cases read and watch it.
+  written on the result (`fold`, `getOrElse`), not as a `catch`.
+- A use case keeps nothing between calls: what it needs to know of the current
+  state is a parameter (a closure when it must be the newest after a request),
+  and what must be kept is in its result, for the Bloc that called it.
 - A use case tracks business-operation success or failure after the repository
   result, with event definitions under its feature's `domain/analytics/`.
 
 ### Blocs
 
+- State lives only in Bloc states or, when it must survive a restart, in
+  storage through a data source (tokens through `TokenStorage`). A Bloc keeps
+  data only in its immutable state, never in a field.
 - Presentation state is always a `Bloc<Event, State>` in
   `presentation/blocs/`, never a `Cubit`, with the Bloc, its events and its
   state in separate files.
 - A Bloc holds the whole state of its screen and nothing else: the screen's
   `StateStatus` (initial, loading, success, error), the `FieldState<T>` of each
-  input, the data a use case returned, and one `ButtonStatus` per button.
+  input, the data a use case returned, what a later event must know, and one
+  `ButtonStatus` per button.
 - A handler receives an event, sets loading on the screen or on the pressed
   button, calls one use case, and emits the result. A Bloc may take several
-  use cases, one for each handler. It never coordinates them: no handler calls
-  one use case after another, passes the result of one to another or chooses
-  between them; that work belongs in a use case.
+  use cases, one for each event; events that must not overlap share one
+  handler, which calls the use case of its event. It never coordinates them:
+  for one event it never calls one use case after another, passes the result of
+  one to another or chooses between them; that work belongs in a use case.
 - A Bloc holds no business logic: no `if` or `switch` on business data
   (branching on a result's success or failure, or on a status, is allowed), no
   repository (it depends on use cases only) and no `Analytics.track`.
@@ -377,22 +379,24 @@ this section applies to the features of `shared` too.
   never decides it. The screen maps it onto the design system button:
   `loading: status.isLoading`, `onPressed: status.isEnabled ? ... : null`.
 - A widget only renders the state: it derives nothing from it and keeps no
-  `setState` copy of anything the Bloc owns.
+  `setState` copy of anything the Bloc owns. Except in a scope, its `State`
+  holds only what the widget itself needs on screen (controllers, focus,
+  animation, an open prompt, a subscription or timer that ends with it).
 - A Bloc serves one screen or one self-contained widget and is never a
   singleton. One module may provide a Bloc in a tab route for the pages of that
   tab. The only Blocs provided above the app are `NavigationBloc`, `UserBloc`,
-  `SessionBloc`, `ThemeBloc`, `LocaleBloc`, `MaintenanceBloc` and
-  `AppUpdateBloc`, each created once by the scope that owns it. A sheet may
-  reuse its screen's Bloc with `BlocProvider.value`
+  `SessionBloc`, `ThemeBloc`, `LocaleBloc`, `MaintenanceBloc`, `AppUpdateBloc`
+  and `NotificationBadgeBloc`, each created once by the scope that owns it. A
+  sheet may reuse its screen's Bloc with `BlocProvider.value`
   (`check_bloc_providers.dart`).
-- State that code outside the widget tree reads (the route guard, for example)
-  lives in an in-memory repository that use cases read and update, and the Bloc
-  follows it.
-- `NavigationBloc` is the one exception to "calls one use case": its handlers
-  call no use case and only pass navigation and session commands on.
-- A host widget with no visible state of its own (a push listener, a badge
-  sync) may call a use case directly for a background effect; it needs no
-  Bloc.
+- `UserBloc` holds the current user. The user repository loads the user and
+  saves the last one on the device; `main` reads it before the first route and
+  passes it to the Bloc as its first state.
+- A handler that only stores what its event carries calls no use case.
+  `NavigationBloc` has only such handlers: it passes navigation and session
+  commands on.
+- A host widget with no visible state of its own (a push listener) may call a
+  use case directly for a background effect; it needs no Bloc.
 
 ### Models
 
@@ -435,11 +439,22 @@ this section applies to the features of `shared` too.
 - An app registers its objects through `injectable` annotations only, like a
   module: a `@module` class builds what needs construction. No hand-written
   registration function.
+- Every class registered in DI, except a Bloc, is stateless. It is a
+  `@lazySingleton` or `@singleton`, never a factory (`@injectable`), and its
+  only fields are `final` injected dependencies and constants: no mutable or
+  `late` field, cache, in-memory collection, flag, saved `Future`, `Timer`,
+  `StreamController`, stored subscription or `current` getter. No static or
+  top-level variable of hand-written code is mutable. A variable inside a
+  method is fine while it ends with the call, or with the stream the call
+  returned. A third-party object that holds state (Dio, a database, a plugin)
+  is injected as it is, with no state of our own around it. Only test fakes and
+  samples keep state.
 - Use AutoRoute and `@RoutePage()`; root route composition stays in the app.
 - A route guard takes only closures and values (primitives, enums, entities)
   through its constructor; never a Bloc, use case, repository or any other
-  object with behaviour. Its closures call use cases, and the app DI module
-  builds them.
+  object with behaviour. `SessionScope` builds it: its closures read the
+  current states of `UserBloc` and `SessionBloc`, and one saves the pending
+  intent through its use case.
 - Name screens `*_screen.dart` / `*Screen` and routes `*Route`.
 
 ## UI

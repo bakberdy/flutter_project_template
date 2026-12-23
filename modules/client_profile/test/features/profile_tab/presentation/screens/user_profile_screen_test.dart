@@ -1,9 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_profile/client_profile.dart';
-import 'package:client_profile/src/common/domain/own_profile_changes.dart';
 import 'package:client_profile/src/features/own_profile/domain/entities/own_profile.dart';
 import 'package:client_profile/src/features/own_profile/domain/usecases/get_own_profile_use_case.dart';
 import 'package:client_profile/src/features/own_profile/presentation/blocs/own_profile/own_profile_bloc.dart';
+import 'package:client_profile/src/features/profile_editor/presentation/profile_editor_presentation.dart';
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart';
 import 'package:client_profile/src/features/profile_tab/presentation/blocs/user_profile/user_profile_bloc.dart';
 import 'package:client_profile/src/features/profile_tab/presentation/screens/user_profile_screen.dart';
@@ -114,6 +114,7 @@ Future<ClientTestRouter> _pumpTab(
       page('ChangePasswordRoute', ClientAuthPaths.changePassword),
       page('NotificationSettingsRoute', ClientNotificationsPaths.settings),
     ],
+    wrap: (app) => ProfileEditorHost(child: app),
   );
   shell.recording = true;
   return shell;
@@ -210,7 +211,7 @@ void main() {
       Future<void> registerDi() async {
         await GetIt.instance.unregister<OwnProfileBloc>();
         GetIt.instance.registerFactory<OwnProfileBloc>(
-          () => OwnProfileBloc(useCase, OwnProfileChanges()),
+          () => OwnProfileBloc(useCase),
         );
       }
 

@@ -25,10 +25,10 @@ void main() {
     repo = _MockRepo();
     analytics = _MockAnalyticsProvider();
     when(() => analytics.track(any())).thenAnswer((_) async {});
-    Analytics.initialize([analytics]);
+    sl.registerSingleton(Analytics([analytics]));
   });
 
-  tearDown(() => Analytics.initialize([]));
+  tearDown(() => sl.unregister<Analytics>());
 
   test('the DataExport lets a new request in only after expiry and 24 h', () {
     final expired = exportOf(DataExportStatus.expired);

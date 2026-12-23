@@ -24,7 +24,7 @@ class SignInDetailRepositoryImpl implements SignInDetailRepository {
   final BrowserAuthorizationDataSource _authorization;
   final BrowserFailureSupport _failures;
   final TokenStorage _tokenStorage;
-  final SessionLock _sessionLock;
+  final Lock _sessionLock;
 
   @override
   FutureEither<void> change(
@@ -40,7 +40,7 @@ class SignInDetailRepositoryImpl implements SignInDetailRepository {
     }
     // The lock starts here, not when the browser opens: a page may stay open
     // for as long as the person likes, and requests go on meanwhile.
-    final sameAccount = await _sessionLock.run(
+    final sameAccount = await _sessionLock.synchronized(
       () => _takeSession(answer, userId: userId),
     );
     return switch (answer.outcome) {

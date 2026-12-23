@@ -132,12 +132,16 @@ void main() {
         tokenStorage: storage,
         talker: Talker(settings: TalkerSettings(useConsoleLogs: false)),
         refresher: refresher,
-        sessionLock: SessionLock(),
+        sessionLock: Lock(),
         errors: _NoErrorBody(),
-      )..registerSessionEndHandler((reason) async => ended.add(reason));
+        headersProviders: () => const [],
+      );
       client = factory.createProtected(
         config: ApiConfig(baseUrl: '$origin/api'),
       );
+      client.reports.listen((report) {
+        if (report is SessionEndedReport) ended.add(report.reason);
+      });
       // The API takes the renewed token and refuses the old one.
       api = (request) => request.authorization == 'Bearer access-2'
           ? (status: 200, body: <String, Object?>{})

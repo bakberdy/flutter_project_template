@@ -2,9 +2,9 @@ import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:shared/src/common/domain/entities/pending_resolution.dart';
 import 'package:shared/src/common/domain/entities/user.dart';
-import 'package:shared/src/common/domain/usecases/resolve_pending_intent_use_case.dart';
+import 'package:shared/src/features/pending_intent/domain/entities/pending_resolution.dart';
+import 'package:shared/src/features/pending_intent/domain/usecases/resolve_pending_intent_use_case.dart';
 
 part 'pending_intent_bloc.freezed.dart';
 part 'pending_intent_event.dart';

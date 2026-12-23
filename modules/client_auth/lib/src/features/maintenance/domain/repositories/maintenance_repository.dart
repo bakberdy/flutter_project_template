@@ -5,7 +5,8 @@ import 'package:dartz/dartz.dart';
 /// Reads the maintenance window of the app config
 /// (`app_configs_get_config`).
 abstract interface class MaintenanceRepository {
-  /// The window; null when the server sent none. [force] skips the cache.
+  /// The window; null when the server sent none. [force] asks for a fresh
+  /// answer, past any HTTP cache on the way.
   FutureEither<MaintenanceWindow?> window({bool force = false});
 }
 

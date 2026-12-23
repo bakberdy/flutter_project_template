@@ -4,22 +4,26 @@ import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
+/// The notice left after a dismissal, and the version to hide for the rest of
+/// this run (null when nothing was dismissed).
+typedef DismissedAppUpdate = ({AppUpdate update, String? version});
+
 /// Dismisses the [AppUpdate] shown and returns the notice left. Only the
 /// optional banner can be dismissed: its version is remembered, so it shows
 /// again only for a different one, and it goes even when that cannot be
 /// stored (it then shows again next time). Any other notice stays.
 @lazySingleton
-class DismissAppUpdateUseCase extends UseCase<AppUpdate, AppUpdate> {
-  DismissAppUpdateUseCase(this._store);
+class DismissAppUpdateUseCase extends UseCase<DismissedAppUpdate, AppUpdate> {
+  const DismissAppUpdateUseCase(this._store);
 
   final AppUpdateDismissalRepository _store;
 
   @override
-  FutureEither<AppUpdate> call(AppUpdate params) async {
+  FutureEither<DismissedAppUpdate> call(AppUpdate params) async {
     if (params case AppUpdateOptional(:final latestVersion)) {
       await _store.write(latestVersion);
-      return const Right(AppUpdate.none());
+      return Right((update: const AppUpdate.none(), version: latestVersion));
     }
-    return Right(params);
+    return Right((update: params, version: null));
   }
 }

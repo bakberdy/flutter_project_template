@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/links/link_router.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -131,82 +130,6 @@ void main() {
           reason: path,
         );
       }
-    });
-  });
-
-  group('IncomingLinks', () {
-    test('holds a link until ready and opens it once', () {
-      final opened = <String>[];
-      final links = IncomingLinks(router: _router(), open: opened.add);
-
-      final uri = Uri.parse('https://example.test/e/a');
-      expect(links.observe(uri), uri);
-      expect(opened, isEmpty);
-      links
-        ..markReady()
-        ..markReady();
-      expect(opened, [_itemPath('a')]);
-    });
-
-    test('a later link replaces a held one', () {
-      final opened = <String>[];
-      IncomingLinks(router: _router(), open: opened.add)
-        ..observe(Uri.parse('https://example.test/e/a'))
-        ..observe(Uri.parse('https://example.test/e/b'))
-        ..markReady();
-      expect(opened, [_itemPath('b')]);
-    });
-
-    test('opens at once when ready; ignores unknown and internal paths', () {
-      final opened = <String>[];
-      IncomingLinks(router: _router(), open: opened.add)
-        ..markReady()
-        ..observe(Uri.parse('/home/profile'))
-        ..observe(Uri.parse('https://example.test/ru/about'))
-        ..observe(Uri.parse('https://example.test/e/c'));
-      expect(opened, [_itemPath('c')]);
-    });
-
-    test('an opener failure is reported, not thrown', () {
-      final errors = <Object>[];
-      final links = IncomingLinks(
-        router: _router(),
-        open: (_) => throw StateError('x'),
-        onError: (error, _) => errors.add(error),
-      )..markReady();
-      expect(
-        () => links.observe(Uri.parse('https://example.test/e/a')),
-        returnsNormally,
-      );
-      expect(errors, hasLength(1));
-    });
-
-    test('a tapped push is held until ready, then opened once', () {
-      final opened = <String>[];
-      final path = _itemPath('p1');
-      final links = IncomingLinks(router: _router(), open: opened.add)
-        ..open(path);
-      expect(opened, isEmpty);
-
-      links
-        ..markReady()
-        ..markReady();
-      expect(opened, [path]);
-
-      links.open(path);
-      expect(opened, [path, path]);
-    });
-
-    test('a failing push opener is reported, not thrown', () {
-      final errors = <Object>[];
-      IncomingLinks(
-          router: _router(),
-          open: (_) => throw StateError('x'),
-          onError: (error, _) => errors.add(error),
-        )
-        ..markReady()
-        ..open(_itemPath('p1'));
-      expect(errors, hasLength(1));
     });
   });
 }

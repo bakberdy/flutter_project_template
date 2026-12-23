@@ -20,12 +20,12 @@ part 'notification_center_state.dart';
 class NotificationCenterBloc
     extends Bloc<NotificationCenterEvent, NotificationCenterState> {
   NotificationCenterBloc(
-    @factoryParam this.userId,
+    @factoryParam String userId,
     this._load,
     this._loadNext,
     this._open,
     this._markAll,
-  ) : super(const NotificationCenterState()) {
+  ) : super(NotificationCenterState(userId: userId)) {
     on<NotificationCenterStarted>(
       (event, emit) => _onLoad(
         emit,
@@ -80,7 +80,6 @@ class NotificationCenterBloc
     );
   }
 
-  final String userId;
   final LoadNotificationsUseCase _load;
   final LoadNextNotificationsUseCase _loadNext;
   final OpenNotificationUseCase _open;
@@ -94,7 +93,10 @@ class NotificationCenterBloc
   }) async {
     emit(loading);
     final result = await _load(
-      LoadNotificationsParams(userId: userId, languageCode: languageCode),
+      LoadNotificationsParams(
+        userId: state.userId,
+        languageCode: languageCode,
+      ),
     );
     result.fold(
       (failure) => emit(
@@ -103,8 +105,8 @@ class NotificationCenterBloc
           retryButton: ButtonStatus.enabled,
         ),
       ),
-      (list) => emit(
-        _shown(list).copyWith(
+      (reading) => emit(
+        _shown(reading.list, reading.unread).copyWith(
           status: const StateStatus.success(),
           nextPageStatus: const StateStatus.initial(),
           retryButton: ButtonStatus.enabled,
@@ -151,7 +153,9 @@ class NotificationCenterBloc
     );
     result.fold(
       (_) {},
-      (opened) => emit(_shown(opened.list).copyWith(opening: opened.target)),
+      (opened) => emit(
+        _shown(opened.list, opened.unread).copyWith(opening: opened.target),
+      ),
     );
   }
 
@@ -168,13 +172,16 @@ class NotificationCenterBloc
           markAllFailure: failure,
         ),
       ),
-      (list) => emit(_shown(list)),
+      (reading) => emit(_shown(reading.list, reading.unread)),
     );
   }
 
-  NotificationCenterState _shown(NotificationList list) => state.copyWith(
-    list: list,
-    markAllButton: ButtonStatus.fromEnabled(enabled: list.hasUnread),
-    nextPageButton: ButtonStatus.fromEnabled(enabled: list.canLoadMore),
-  );
+  NotificationCenterState _shown(NotificationList list, [int? unread]) =>
+      state.copyWith(
+        list: list,
+        unread: unread,
+        unreadReads: state.unreadReads + (unread == null ? 0 : 1),
+        markAllButton: ButtonStatus.fromEnabled(enabled: list.hasUnread),
+        nextPageButton: ButtonStatus.fromEnabled(enabled: list.canLoadMore),
+      );
 }

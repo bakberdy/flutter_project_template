@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:client_preferences/src/common/config/constants/client_preferences_constants.dart';
 import 'package:client_preferences/src/features/app_language/domain/analytics/app_language_events.dart';
 import 'package:client_preferences/src/features/app_language/domain/repositories/app_language_repository.dart';
-import 'package:client_preferences/src/features/app_language/domain/repositories/selected_language_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
@@ -19,9 +18,8 @@ class SetUserLanguageUseCaseParams {
 @LazySingleton()
 class SetUserLanguageUseCase
     extends UseCase<void, SetUserLanguageUseCaseParams> {
-  SetUserLanguageUseCase(this._repo, this._selected);
+  const SetUserLanguageUseCase(this._repo);
   final AppLanguageRepository _repo;
-  final SelectedLanguageRepository _selected;
 
   /// Stores the language of [SetUserLanguageUseCaseParams.languageCode].
   /// A code the app does not support stores nothing and fails.
@@ -65,7 +63,6 @@ class SetUserLanguageUseCase
             return result;
           },
           (_) {
-            _selected.hold(language);
             unawaited(
               Analytics.track(
                 SetAppLocaleUseCaseEvent.success(

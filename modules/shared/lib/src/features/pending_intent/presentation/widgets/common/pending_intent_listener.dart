@@ -5,11 +5,11 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/src/common/domain/entities/pending_intent.dart';
-import 'package:shared/src/common/domain/entities/pending_resolution.dart';
 import 'package:shared/src/common/domain/entities/user.dart';
 import 'package:shared/src/common/extensions/di_context_x.dart';
 import 'package:shared/src/common/localization/shared_localization_context_x.dart';
 import 'package:shared/src/common/navigation/client_main_tab.dart';
+import 'package:shared/src/features/pending_intent/domain/entities/pending_resolution.dart';
 import 'package:shared/src/features/pending_intent/presentation/blocs/pending_intent/pending_intent_bloc.dart';
 
 /// Resumes what a signed-out person was about to do once sign-in or
@@ -42,7 +42,7 @@ class PendingIntentListener extends StatefulWidget {
     required this.onRunAction,
     required this.onOpenTab,
     required this.onNothingToResume,
-    required this.child,
+    required this.builder,
     super.key,
   });
 
@@ -70,7 +70,12 @@ class PendingIntentListener extends StatefulWidget {
   /// shell.
   final VoidCallback onNothingToResume;
 
-  final Widget child;
+  /// Builds what sits below, with the call that resumes the intent.
+  final Widget Function(
+    BuildContext context,
+    Future<void> Function(User user) resume,
+  )
+  builder;
 
   @override
   State<PendingIntentListener> createState() => PendingIntentListenerState();
@@ -165,5 +170,5 @@ class PendingIntentListenerState extends State<PendingIntentListener> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) => widget.builder(context, resume);
 }

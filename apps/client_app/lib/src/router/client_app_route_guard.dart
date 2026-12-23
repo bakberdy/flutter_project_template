@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
-import 'package:flutter/widgets.dart';
 import 'package:shared/shared.dart';
 
 /// The one place that decides what a path does for a guest and for the
@@ -12,8 +11,8 @@ import 'package:shared/shared.dart';
 ///   stack. It opens for a guest, or for a person whose session ended and whose
 ///   stale user is still shown ([sessionEnded]); that check comes before the
 ///   account status, so a suspended account whose session expired can sign in
-///   again. Opening it removes the deletion notice. A flow that is open, or
-///   whose push is still running, is not opened twice.
+///   again. Opening it removes the deletion notice. A flow that is open is not
+///   opened twice.
 /// - The deletion notice (`ClientProfilePaths.deletionNotice`) is a real
 ///   route for a guest only: it closes the sign-in and opens above whatever
 ///   the guest sees. A signed-in user never meets it.
@@ -25,17 +24,18 @@ import 'package:shared/shared.dart';
 ///   full-screen state instead of the app: every path is refused, except the
 ///   legal documents of a suspended or banned account.
 /// - A page is never stacked on itself: a navigation to the route already on
-///   top of its stack (same name, path, query and arguments), or to one whose
-///   push the guard approved in the same frame, is refused. A double tap on a
-///   card opens one page, and one Back leaves it.
+///   top of its stack (same name, path, query and arguments) is refused. A
+///   double tap on a card opens one page, and one Back leaves it.
+///
+/// It keeps nothing: who is signed in comes from its closures, and what is
+/// open from the router's stack.
 class ClientAppRouteGuard extends AutoRouteGuard {
   ClientAppRouteGuard({
     required this.isSignedIn,
     required this.saveIntent,
     this.accountStatus,
     this.sessionEnded,
-    Future<void> Function()? nextFrame,
-  }) : _nextFrame = nextFrame ?? _waitForFrame;
+  });
 
   /// The account status of the signed-in user; null for a guest or while
   /// unknown (treated as active).
@@ -50,29 +50,17 @@ class ClientAppRouteGuard extends AutoRouteGuard {
   /// Saves what the guest was heading to before the sign-in flow opens.
   final Future<void> Function(PendingIntent intent) saveIntent;
 
-  /// Completes after the next frame: by then a push that was approved is on
-  /// the stack, or was refused or failed.
-  final Future<void> Function() _nextFrame;
-
-  /// The auth flows whose push the guard approved and that the stack does not
-  /// show yet. Two pushes in the same turn both pass a check that only looks
-  /// at the stack; this closes that gap, also for the two different flows.
-  final Set<String> _pushing = {};
-
-  /// The routes whose navigation the guard approved and that the stack may
-  /// not show yet: a second navigation to the same route in that frame is a
-  /// duplicate as well.
-  final List<RouteMatch<dynamic>> _approved = [];
-
-  static Future<void> _waitForFrame() async {
-    final binding = WidgetsBinding.instance;
-    final done = binding.endOfFrame;
-    binding.scheduleFrame();
-    await done;
-  }
-
   @override
-  void onNavigation(NavigationResolver resolver, StackRouter router) {
+  Future<void> onNavigation(
+    NavigationResolver resolver,
+    StackRouter router,
+  ) async {
+    // The router puts an approved route on its stack within the turn that
+    // approved it, so one turn later the stack shows every earlier push. The
+    // first route has none before it and must not wait.
+    if (router.stack.isNotEmpty && !resolver.isReevaluating) {
+      await Future<void>.delayed(Duration.zero);
+    }
     final route = resolver.route;
     if (AuthFlowRoutes.isFlow(route.name)) {
       _onAuthFlow(resolver, router, route);
@@ -82,7 +70,6 @@ class ClientAppRouteGuard extends AutoRouteGuard {
       resolver.next(false);
       return;
     }
-    _approve(route);
     switch (route.path) {
       case ClientProfilePaths.deletionNotice:
         if (isSignedIn()) {
@@ -101,8 +88,10 @@ class ClientAppRouteGuard extends AutoRouteGuard {
     }
   }
 
-  /// Whether [route] is already on top of [router]'s stack, or its push is
-  /// still running. A re-evaluation of the stack is never a duplicate.
+  /// Whether [route] is the page on top of [router]'s stack, with the same
+  /// content: name, resolved path, query and arguments (generated route
+  /// arguments compare by value). A re-evaluation of the stack is never a
+  /// duplicate.
   bool _repeats(
     NavigationResolver resolver,
     StackRouter router,
@@ -110,51 +99,13 @@ class ClientAppRouteGuard extends AutoRouteGuard {
   ) {
     if (resolver.isReevaluating) return false;
     final top = router.stack.lastOrNull?.routeData;
-    if (top != null &&
-        _isSameRoute(
-          route,
-          name: top.name,
-          stringMatch: top.match,
-          params: top.params,
-          queryParams: top.queryParams,
-          args: top.args,
-        )) {
-      return true;
-    }
-    return _approved.any(
-      (approved) => _isSameRoute(
-        route,
-        name: approved.name,
-        stringMatch: approved.stringMatch,
-        params: approved.params,
-        queryParams: approved.queryParams,
-        args: approved.args,
-      ),
-    );
+    return top != null &&
+        route.name == top.name &&
+        route.stringMatch == top.match &&
+        route.params == top.params &&
+        route.queryParams == top.queryParams &&
+        route.args == top.args;
   }
-
-  /// Remembers [route] until the next frame, when the stack shows it (or the
-  /// navigation was refused further on).
-  void _approve(RouteMatch<dynamic> route) {
-    _approved.add(route);
-    unawaited(_nextFrame().whenComplete(() => _approved.remove(route)));
-  }
-
-  /// The same page with the same content: name, resolved path, query and
-  /// arguments (generated route arguments compare by value).
-  static bool _isSameRoute(
-    RouteMatch<dynamic> route, {
-    required String name,
-    required String stringMatch,
-    required Parameters params,
-    required Parameters queryParams,
-    required Object? args,
-  }) =>
-      route.name == name &&
-      route.stringMatch == stringMatch &&
-      route.params == params &&
-      route.queryParams == queryParams &&
-      route.args == args;
 
   /// What a guest may open without signing in: the legal documents.
   static final Set<String> _guestPaths = {
@@ -231,15 +182,11 @@ class ClientAppRouteGuard extends AutoRouteGuard {
   ) {
     final name = route.name;
     final canOpen = !isSignedIn() || (sessionEnded?.call() ?? false);
-    if (!canOpen ||
-        _pushing.isNotEmpty ||
-        AuthFlowRoutes.isOpenAs(router, name)) {
+    if (!canOpen || AuthFlowRoutes.isOpenAs(router, name)) {
       resolver.next(false);
       return;
     }
     AuthFlowRoutes.closeOthersOf(router, name);
-    _pushing.add(name);
-    unawaited(_nextFrame().whenComplete(() => _pushing.remove(name)));
     resolver.next();
   }
 }

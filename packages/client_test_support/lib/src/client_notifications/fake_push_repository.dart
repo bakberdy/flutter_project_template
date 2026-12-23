@@ -3,6 +3,8 @@
 
 import 'dart:async';
 
+import 'package:client_notifications/src/common/domain/entities/notification_kind.dart';
+import 'package:client_notifications/src/common/domain/entities/notification_target.dart';
 import 'package:client_notifications/src/common/domain/entities/push_message.dart';
 import 'package:client_notifications/src/common/domain/entities/push_permission.dart';
 import 'package:client_notifications/src/common/domain/failures/push_unavailable_failure.dart';
@@ -25,8 +27,9 @@ import 'package:dartz/dartz.dart';
 /// - [available] false reads as no push service on the build
 ///   ([PushUnavailableFailure]), the state of the interim gateway.
 ///
-/// A tapped push that started the app is set with [launchPush]. No timers: the
-/// streams are plain controllers.
+/// A tapped push that started the app is set with [launchPush]; [receive] and
+/// [tap] send one while the app runs. No timers: the streams are plain
+/// controllers.
 class FakePushRepository implements PushRepository {
   /// The operations a test holds, counts or fails with `FakeCallControl`.
   static const permissionOp = 'push_gateway.permission';
@@ -49,6 +52,31 @@ class FakePushRepository implements PushRepository {
 
   /// The push whose tap started the app, handed out once.
   PushMessage? launchPush;
+
+  /// A tap on a push that leads to [target] started the app.
+  void launchWith(NotificationTarget target) => launchPush = PushMessage(
+    notificationId: null,
+    kind: NotificationKind.security,
+    target: target,
+  );
+
+  /// A push arrives while the app is open.
+  void receive() => _foreground.add(
+    const Right(
+      PushMessage(notificationId: null, kind: NotificationKind.security),
+    ),
+  );
+
+  /// The push of the notification [notificationId] is tapped while the app
+  /// runs.
+  void tap(String notificationId) => _opened.add(
+    Right(
+      PushMessage(
+        notificationId: notificationId,
+        kind: NotificationKind.security,
+      ),
+    ),
+  );
 
   /// How many times the OS permission dialog opened.
   int dialogsShown = 0;
