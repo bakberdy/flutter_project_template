@@ -6,11 +6,11 @@ import 'package:client_app/src/shell/app_overlays.dart';
 import 'package:client_auth/client_auth.dart';
 import 'package:client_notifications/client_notifications.dart';
 import 'package:client_preferences/client_preferences.dart';
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
-import 'package:talker_flutter/talker_flutter.dart';
 
 /// The root of the app: the scopes (outermost first: session with the router,
 /// language, update, maintenance, notification badge, theme) and
@@ -60,7 +60,7 @@ class App extends StatelessWidget {
                           // Nested navigators inherit these: each asks for its
                           // own observers.
                           navigatorObservers: () => [
-                            TalkerRouteObserver(context.di<Talker>()),
+                            RouteLogObserver(context.di<Talker>()),
                             RouteEntryObserver(routeEntryTransitions),
                           ],
                         ),
