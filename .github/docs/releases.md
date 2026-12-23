@@ -23,6 +23,7 @@ the repository.
 | Workflow | Does |
 | --- | --- |
 | `pull-request-validation.yml` | The merge gate: repository checks, security checks and the dummy-brand build. Deploys nothing. |
+| `client-gradle-cache.yml` | Fills the Gradle cache for the Android builds of the merge gate. Runs on `main` and every third day. |
 | `update-goldens.yml` | Generates golden images on Linux when a pull request gets the label `update-goldens`. |
 | `widgetbook-pages.yml` | Builds the Widgetbook catalogue for the web and deploys it to GitHub Pages. Manual start only. |
 | `client-release.yml` | Validates the tag and starts both deliveries. |
@@ -36,6 +37,23 @@ Development and production are isolated with these GitHub environments:
 
 Production reviewer approvals are configured on the `client-production`
 environment.
+
+## Gradle cache of the merge gate
+
+Maven Central refuses a runner whose address downloaded too much (429, Too Many
+Requests). The two Android builds of the merge gate therefore restore the
+downloads of an earlier build with `.github/actions/restore-gradle-cache`.
+
+- A pull request restores only what its own runs or a run on `main` saved, so
+  `client-gradle-cache.yml` fills the cache on `main`. It builds only when `main`
+  has no cache for its current `.fvmrc`, `pubspec.lock` and Gradle files.
+- A pull request that changes one of these files starts from the last cache of
+  `main` and still downloads what is new.
+- Anyone can read the cache of a public repository through a pull request. Only
+  a job without secrets saves it, and the store delivery never restores it.
+- GitHub deletes a cache that nobody restored for 7 days, and switches off the
+  schedule of a public repository after 60 days without activity. Turn it on
+  again under Actions, or start the workflow by hand.
 
 ## Setup for a repository created from this template
 
