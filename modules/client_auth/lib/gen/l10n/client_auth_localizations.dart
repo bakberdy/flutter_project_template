@@ -236,31 +236,7 @@ abstract class ClientAuthLocalizations {
   /// **'Password changed'**
   String get authChangePasswordDone;
 
-  /// No description provided for @authChangeEmailTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Change e-mail address'**
-  String get authChangeEmailTitle;
-
-  /// No description provided for @authChangeEmailDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The page for the new address opens in your browser. Sign in there with this account first, then enter the new address.'**
-  String get authChangeEmailDescription;
-
-  /// Second paragraph of the page that opens the browser to change the e-mail address. The page in the browser ends with such a message and has no way back to the app.
-  ///
-  /// In en, this message translates to:
-  /// **'We will send a link to the new address. Until you open it, the old address stays. When the page says that the e-mail was sent, you can close the browser.'**
-  String get authChangeEmailConfirmation;
-
-  /// No description provided for @authChangeEmailCurrent.
-  ///
-  /// In en, this message translates to:
-  /// **'Current address'**
-  String get authChangeEmailCurrent;
-
-  /// Button that opens the browser to change the password or the e-mail address.
+  /// Button that opens the browser to change the password.
   ///
   /// In en, this message translates to:
   /// **'Continue in browser'**

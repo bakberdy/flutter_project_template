@@ -38,14 +38,14 @@ import 'package:client_auth/src/features/app_update/domain/usecases/open_store_u
     as _i664;
 import 'package:client_auth/src/features/app_update/presentation/blocs/app_update/app_update_bloc.dart'
     as _i986;
-import 'package:client_auth/src/features/change_sign_in_detail/data/repositories/sign_in_detail_repository_impl.dart'
-    as _i203;
-import 'package:client_auth/src/features/change_sign_in_detail/domain/repositories/sign_in_detail_repository.dart'
-    as _i253;
-import 'package:client_auth/src/features/change_sign_in_detail/domain/usecases/change_sign_in_detail_use_case.dart'
-    as _i212;
-import 'package:client_auth/src/features/change_sign_in_detail/presentation/blocs/change_sign_in_detail/change_sign_in_detail_bloc.dart'
-    as _i206;
+import 'package:client_auth/src/features/change_password/data/repositories/password_repository_impl.dart'
+    as _i156;
+import 'package:client_auth/src/features/change_password/domain/repositories/password_repository.dart'
+    as _i917;
+import 'package:client_auth/src/features/change_password/domain/usecases/change_password_use_case.dart'
+    as _i723;
+import 'package:client_auth/src/features/change_password/presentation/blocs/change_password/change_password_bloc.dart'
+    as _i823;
 import 'package:client_auth/src/features/maintenance/data/repositories/maintenance_dismissal_repository_impl.dart'
     as _i693;
 import 'package:client_auth/src/features/maintenance/data/repositories/maintenance_repository_impl.dart'
@@ -107,6 +107,14 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i811.KeycloakConfig>(),
       ),
     );
+    gh.lazySingleton<_i917.PasswordRepository>(
+      () => _i156.PasswordRepositoryImpl(
+        gh<_i521.BrowserAuthorizationDataSource>(),
+        gh<_i477.BrowserFailureSupport>(),
+        gh<_i494.TokenStorage>(),
+        gh<_i494.SessionLock>(),
+      ),
+    );
     gh.lazySingleton<_i1071.DismissAppUpdateUseCase>(
       () => _i1071.DismissAppUpdateUseCase(
         gh<_i933.AppUpdateDismissalRepository>(),
@@ -126,14 +134,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
       () => _i582.LoadMaintenanceUseCase(
         gh<_i313.MaintenanceRepository>(),
         gh<_i313.MaintenanceDismissalRepository>(),
-      ),
-    );
-    gh.lazySingleton<_i253.SignInDetailRepository>(
-      () => _i203.SignInDetailRepositoryImpl(
-        gh<_i521.BrowserAuthorizationDataSource>(),
-        gh<_i477.BrowserFailureSupport>(),
-        gh<_i494.TokenStorage>(),
-        gh<_i494.SessionLock>(),
       ),
     );
     gh.singleton<_i75.AppConfigRepository>(
@@ -157,8 +157,8 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i494.TokenStorage>(),
       ),
     );
-    gh.lazySingleton<_i212.ChangeSignInDetailUseCase>(
-      () => _i212.ChangeSignInDetailUseCase(gh<_i253.SignInDetailRepository>()),
+    gh.lazySingleton<_i723.ChangePasswordUseCase>(
+      () => _i723.ChangePasswordUseCase(gh<_i917.PasswordRepository>()),
     );
     gh.lazySingleton<_i1044.LoadAppUpdateUseCase>(
       () => _i1044.LoadAppUpdateUseCase(
@@ -172,9 +172,6 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i811.AccountRestrictionRepository>(),
       ),
     );
-    gh.factory<_i206.ChangeSignInDetailBloc>(
-      () => _i206.ChangeSignInDetailBloc(gh<_i212.ChangeSignInDetailUseCase>()),
-    );
     gh.factory<_i499.BrowserSignInBloc>(
       () => _i499.BrowserSignInBloc(gh<_i105.SignInWithBrowserUseCase>()),
     );
@@ -184,6 +181,9 @@ class ClientAuthPackageModule extends _i526.MicroPackageModule {
         gh<_i1071.DismissAppUpdateUseCase>(),
         gh<_i664.OpenStoreUseCase>(),
       ),
+    );
+    gh.factory<_i823.ChangePasswordBloc>(
+      () => _i823.ChangePasswordBloc(gh<_i723.ChangePasswordUseCase>()),
     );
   }
 }

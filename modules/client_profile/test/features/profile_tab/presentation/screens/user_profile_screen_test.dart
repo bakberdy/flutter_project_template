@@ -110,7 +110,6 @@ Future<ClientTestRouter> _pumpTab(
       page('AppearanceRoute', '/appearance'),
       page('LocaleRoute', '/locale'),
       page('SessionsRoute', ClientProfilePaths.devices),
-      page('ChangeEmailRoute', ClientAuthPaths.changeEmail),
       page('ChangePasswordRoute', ClientAuthPaths.changePassword),
       page('NotificationSettingsRoute', ClientNotificationsPaths.settings),
     ],
@@ -163,7 +162,6 @@ void main() {
   group('loaded profile', () {
     for (final (title, path) in [
       ('Edit profile', '/editor'),
-      ('Change e-mail address', ClientAuthPaths.changeEmail),
       ('Change password', ClientAuthPaths.changePassword),
       ('Devices', ClientProfilePaths.devices),
       ('Settings', '/${ClientPreferencesPaths.settings}'),

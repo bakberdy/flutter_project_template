@@ -362,9 +362,6 @@ class ClientProfileLocalizationsEn extends ClientProfileLocalizations {
   String get accountEditProfile => 'Edit profile';
 
   @override
-  String get accountChangeEmail => 'Change e-mail address';
-
-  @override
   String get accountChangePassword => 'Change password';
 
   @override
