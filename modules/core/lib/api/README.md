@@ -96,11 +96,20 @@ final cdnApi = apiClientFactory.createPublic(config: cdnConfig);
 ## A refused access token
 
 A protected client answers a 401 by renewing the tokens and sends the request
-once more. When another operation replaced the tokens meanwhile, it sends the
+again. When another operation replaced the tokens meanwhile, it sends the
 request with the stored access token instead, and only when
 `SessionRefresher.accountOf` names the same account for both. Otherwise the
 request fails with its own 401, the stored tokens stay and no ended session is
 reported.
+
+The new token can expire too before the request is sent, for example while the
+app is suspended, so a second 401 is answered like the first one. A request is
+sent three times at most, a form (`ApiFormData`) each time with all its fields
+and files.
+
+The session ends when a renewal is refused, or when the third sending is
+refused although its token was just renewed. A connection problem or a server
+failure during a renewal does not end it.
 
 ---
 
@@ -110,7 +119,10 @@ reported.
 ended, the account is restricted or waits for its deletion, the service is
 unavailable. A report nobody listens to is lost, so listen to every client you
 create. A refused request that was sent without a token is reported as an ended
-session too, every time: only the app knows whether anyone was signed in.
+session too, every time: only the app knows whether anyone was signed in. A
+restriction (a 403) belongs to the account its request was sent for: it is not
+reported when `SessionRefresher.accountOf` names another one for the stored
+access token.
 
 ```dart
 final subscription = protectedApi.reports.listen((report) {
