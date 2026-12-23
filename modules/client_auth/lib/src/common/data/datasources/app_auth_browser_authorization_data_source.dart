@@ -1,9 +1,8 @@
 import 'package:client_auth/src/common/data/datasources/browser_authorization_data_source.dart';
 import 'package:client_auth/src/common/data/models/account_session_model/account_session_model.dart';
+import 'package:client_auth/src/common/data/models/password_page_answer_model/password_page_answer_model.dart';
 import 'package:client_auth/src/common/data/models/session_tokens_model/session_tokens_model.dart';
-import 'package:client_auth/src/common/data/models/sign_in_detail_answer_model/sign_in_detail_answer_model.dart';
 import 'package:client_auth/src/common/data/models/token_claims_model/token_claims_model.dart';
-import 'package:client_auth/src/common/domain/entities/sign_in_detail.dart';
 import 'package:core/core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
@@ -71,7 +70,7 @@ class AppAuthBrowserAuthorizationDataSource
   }
 
   @override
-  Future<SignInDetailAnswerModel> openDetailPage(SignInDetail detail) async {
+  Future<PasswordPageAnswerModel> openPasswordPage() async {
     final server = await _server();
     final response = await _askAgainOnce(
       ({required again}) => _appAuth.authorize(
@@ -81,11 +80,7 @@ class AppAuthBrowserAuthorizationDataSource
           serviceConfiguration: server,
           scopes: _scopes,
           // An "application initiated action" of Keycloak.
-          additionalParameters: {
-            'kc_action': switch (detail) {
-              SignInDetail.password => 'UPDATE_PASSWORD',
-            },
-          },
+          additionalParameters: const {'kc_action': 'UPDATE_PASSWORD'},
           allowInsecureConnections: _config.allowsInsecureConnections,
         ),
       ),
@@ -98,10 +93,10 @@ class AppAuthBrowserAuthorizationDataSource
     }
     final status =
         response.authorizationAdditionalParameters?['kc_action_status'];
-    return SignInDetailAnswerModel(
+    return PasswordPageAnswerModel(
       outcome:
-          SignInDetailOutcome.values.asNameMap()[status] ??
-          SignInDetailOutcome.error,
+          PasswordPageOutcome.values.asNameMap()[status] ??
+          PasswordPageOutcome.error,
       code: code,
       codeVerifier: codeVerifier,
       nonce: nonce,
@@ -109,7 +104,7 @@ class AppAuthBrowserAuthorizationDataSource
   }
 
   @override
-  Future<AccountSessionModel> exchange(SignInDetailAnswerModel answer) async {
+  Future<AccountSessionModel> exchange(PasswordPageAnswerModel answer) async {
     final response = await _appAuth.token(
       TokenRequest(
         _config.clientId,

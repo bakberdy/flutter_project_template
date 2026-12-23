@@ -49,8 +49,8 @@ The app signs people in through Keycloak. The browser is
 the viewer signed in, `cancelNext()` closes it, `error` is thrown by the next
 try and `hold` keeps it open. For the page that changes the password,
 `outcome` says how it ends, `session` whose session it brings back,
-`openedPages` what was opened and `endedSessions` which sessions the app ended;
-`fakeToken` builds a token with the claims the app reads.
+`openedPasswordPages` how often it was opened and `endedSessions` which sessions
+the app ended; `fakeToken` builds a token with the claims the app reads.
 `registerSampleBackend(sl)` gives a running app
 sample data for everything a realm does not answer
 (`apps/client_app/dev/sample_backend_main.dart`).

@@ -8,8 +8,8 @@ Profile, sessions, account status and preferences do not belong to this module. 
 
 The `sign_in_with_browser` feature opens Keycloak's page in the system browser
 ([`docs/keycloak.md`](../../docs/keycloak.md)). The
-`change_sign_in_detail` feature opens the page for a new password the same way;
-other modules open its screen by path (`ClientAuthPaths.changePassword`).
+`change_password` feature opens the page for a new password the same way; other
+modules open its screen by path (`ClientAuthPaths.changePassword`).
 
 Both use `BrowserAuthorizationDataSource` (in `common`), which is implemented
 here with `flutter_appauth`; tests replace it with

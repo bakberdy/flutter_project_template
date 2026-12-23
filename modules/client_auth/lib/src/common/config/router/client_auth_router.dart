@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:client_auth/src/common/config/constants/client_auth_navigation_paths.dart';
-import 'package:client_auth/src/features/change_sign_in_detail/presentation/screens/change_password_screen.dart';
+import 'package:client_auth/src/features/change_password/presentation/screens/change_password_screen.dart';
 import 'package:client_auth/src/features/sign_in_with_browser/presentation/screens/auth_wrapper_screen.dart';
 import 'package:client_auth/src/features/sign_in_with_browser/presentation/screens/browser_sign_in_screen.dart';
 import 'package:material_ui/material_ui.dart';
