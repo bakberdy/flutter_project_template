@@ -24,7 +24,8 @@ works on an in-memory account (`SampleAccountState`, which follows the
 signed-in `SampleIdentity` of `SampleWorld`). Switches of the samples
 (`SampleCalls`): `delay`, `failNext`, `failNextOffline`, `failNextTimeout`,
 `hold(operation)` / `release(operation)` and `calls(operation)`. The avatar
-picture of the sample stays on the device (`SampleAvatarFiles`).
+picture of the sample stays on the device: `SampleAvatarFiles` serves it there
+over plain `http`, which only a development build accepts (`resolveMediaUrl`).
 
 The support contact on the restricted-account screen comes from the
 `SUPPORT_CONTACT` define (an e-mail address, an `https` web address or a phone

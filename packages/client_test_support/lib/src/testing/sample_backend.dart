@@ -19,9 +19,9 @@ import 'package:client_test_support/src/client_notifications/sample/sample_notif
 import 'package:client_test_support/src/client_notifications/sample/sample_push_token_data_source.dart';
 import 'package:client_test_support/src/client_preferences/sample/sample_documents_data_source.dart';
 import 'package:client_test_support/src/client_preferences/sample/sample_settings_data_source.dart';
-import 'package:client_test_support/src/client_profile/in_memory_avatar_files.dart';
 import 'package:client_test_support/src/client_profile/sample/sample_account_deletion_remote_data_source.dart';
 import 'package:client_test_support/src/client_profile/sample/sample_account_state.dart';
+import 'package:client_test_support/src/client_profile/sample/sample_avatar_files.dart';
 import 'package:client_test_support/src/client_profile/sample/sample_data_export_remote_data_source.dart';
 import 'package:client_test_support/src/client_profile/sample/sample_own_profile_remote_data_source.dart';
 import 'package:client_test_support/src/client_profile/sample/sample_profile_editor_remote_data_source.dart';
@@ -45,7 +45,7 @@ void registerSampleBackend(GetIt sl) {
   final world = SampleWorld();
   final calls = SampleCalls();
   final account = SampleAccountState(world);
-  final avatars = InMemoryAvatarFiles();
+  final avatars = SampleAvatarFiles();
   sl
     ..registerSingleton<ApiErrorInterpreter>(const SampleApiErrorInterpreter())
     ..registerSingleton<AppConfigRemoteDataSource>(SampleAppConfigDataSource())

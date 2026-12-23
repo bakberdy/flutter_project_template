@@ -89,6 +89,26 @@ void main() {
 
       expect(text('Aida Nur'), findsOneWidget);
     });
+
+    testWidgets('shows a picture with an https address', (tester) async {
+      answer(Right(profile(avatarUrl: 'https://cdn.example.test/a.jpg')));
+      await pump(tester);
+
+      expect(tester.widget<DsAvatar>(find.byType(DsAvatar)).image, isNotNull);
+    });
+
+    for (final address in const [
+      'http://cdn.example.test/a.jpg',
+      'file:///data/avatar.jpg',
+    ]) {
+      testWidgets('shows the initials for $address', (tester) async {
+        answer(Right(profile(avatarUrl: address)));
+        await pump(tester);
+
+        expect(tester.widget<DsAvatar>(find.byType(DsAvatar)).image, isNull);
+        expect(text('AN'), findsOneWidget);
+      });
+    }
   });
 
   group('refresh', () {
