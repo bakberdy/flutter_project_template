@@ -11,8 +11,7 @@ class OwnProfile extends Equatable {
 
   final String displayName;
 
-  /// Absolute address of the avatar, or a `file:` address of one on this
-  /// device; null when there is none.
+  /// Absolute address of the avatar; null when there is none.
   final String? avatarUrl;
 
   /// The phone number of the account; null when it has none.

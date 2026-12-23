@@ -42,6 +42,7 @@ class AppOverlays extends StatelessWidget {
       navigatorKey: router.navigatorKey,
       bannerColor: context.dsColors.primary,
       environment: Env.flavor,
+      talkerEnabled: Env.logging.enabled,
       child: MandatoryUpdateOverlay(
         child: MaintenanceOverlay(
           child: BlocBuilder<UserBloc, CurrentUserState>(

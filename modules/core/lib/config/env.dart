@@ -45,9 +45,15 @@ final class OidcEnv {
   bool get isConfigured => issuer.isNotEmpty;
 }
 
+/// The log of the app (Talker): requests, Bloc events, the pages that open
+/// and close, analytics and handled errors. It goes to the device console and
+/// to the screen behind the "Open Talker" button of a development build.
 final class LoggingEnv {
   const LoggingEnv._();
 
+  /// Whether the app writes its log. Off in a build without the define, the
+  /// tests included. An error nobody caught reaches the console either way
+  /// (`AppErrorHandler`).
   bool get enabled => const bool.fromEnvironment('ENABLE_LOGGING');
 }
 

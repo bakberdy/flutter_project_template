@@ -23,7 +23,7 @@ check need no secret.
 | `ANDROID_KEY_PASSWORD_<FLAVOR>` | Android delivery | `keyPassword` |
 | `PLAY_STORE_SERVICE_ACCOUNT_JSON` | Android delivery | Full Google Play service account JSON |
 | `<FLAVOR>_API_URL` | both | `API_URL` of `config/env/client/config.<flavor>.json` |
-| `<FLAVOR>_ENABLE_LOGGING` | both | `ENABLE_LOGGING` of the same file |
+| `<FLAVOR>_ENABLE_LOGGING` | both | `ENABLE_LOGGING` of the same file: `true` or `false`; `false` for production |
 | `<FLAVOR>_ENABLE_ANALYTICS` | both | `ENABLE_ANALYTICS` |
 | `<FLAVOR>_ANALYTICS_API_KEY` | both | `ANALYTICS_API_KEY` |
 | `<FLAVOR>_ENABLE_CRASHLYTICS` | both | `ENABLE_CRASHLYTICS` |

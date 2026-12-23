@@ -39,9 +39,16 @@ cp config/env/client/config.example.json config/env/client/config.development.js
 cp config/env/client/config.example.json config/env/client/config.production.json
 ```
 
-In `config.production.json` set `"FLAVOR": "production"`. Set `API_URL` to the
-address of your backend; leave the other values of the example as they are
-until you need them.
+In `config.production.json` set `"FLAVOR": "production"` and
+`"ENABLE_LOGGING": false`. Set `API_URL` to the address of your backend; leave
+the other values of the example as they are until you need them.
+
+`ENABLE_LOGGING` turns on the log of the app (Talker): requests, Bloc events,
+the pages that open and close, analytics and handled errors. The app writes it
+to the device console and keeps it for the screen behind the "Open Talker"
+button, which a development flavor or a debug build shows. With `false`, or
+without the key, the app writes no log and shows no button. An error nobody
+caught still reaches the console.
 
 ## First start
 

@@ -28,6 +28,7 @@ export 'src/common/navigation/paths/client_path_builder.dart';
 export 'src/common/navigation/paths/client_preferences_paths.dart';
 export 'src/common/navigation/paths/client_profile_paths.dart';
 export 'src/common/navigation/route_entry_transitions.dart';
+export 'src/common/navigation/route_log_observer.dart';
 export 'src/common/navigation/sign_in_entry_x.dart';
 export 'src/common/presentation/extensions/failure_ui_x.dart';
 export 'src/common/presentation/illustrations/illustration_colors.dart';
