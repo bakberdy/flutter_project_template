@@ -17,7 +17,11 @@ Failure _failure(FailureType? type) => BackendFailure(
   details: type == null ? null : FailureDetails(statusCode: 400, type: type),
 );
 
-Future<void> _pumpAndHandle(WidgetTester tester, FailureType? type) async {
+Future<void> _pumpAndHandle(
+  WidgetTester tester,
+  FailureType? type, {
+  String? message,
+}) async {
   tester.view.physicalSize = const Size(390, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -36,7 +40,11 @@ Future<void> _pumpAndHandle(WidgetTester tester, FailureType? type) async {
           // A plain detector: a Material button's ink-sparkle shader is not
           // bundled when the tests run from the workspace root.
           builder: (context) => GestureDetector(
-            onTap: () => _Handler().handleFailure(_failure(type), context),
+            onTap: () => _Handler().handleFailure(
+              _failure(type),
+              context,
+              message: message,
+            ),
             child: const Text('fail'),
           ),
         ),
@@ -51,7 +59,20 @@ Future<void> _pumpAndHandle(WidgetTester tester, FailureType? type) async {
 void main() {
   usePackageAssets();
 
-  for (final type in [null, FailureType.snackbar]) {
+  testWidgets('the text of the feature replaces the general one', (
+    tester,
+  ) async {
+    await _pumpAndHandle(tester, null, message: 'Feature text');
+    expect(find.text('Feature text'), findsOneWidget);
+    expect(find.text(_message), findsNothing);
+  });
+
+  testWidgets('silent shows nothing', (tester) async {
+    await _pumpAndHandle(tester, FailureType.silent);
+    expect(find.text(_message), findsNothing);
+  });
+
+  for (final type in [null, FailureType.snackbar, FailureType.inline]) {
     testWidgets('$type shows an error snackbar with the message', (
       tester,
     ) async {

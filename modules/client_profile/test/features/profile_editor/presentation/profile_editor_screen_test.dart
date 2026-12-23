@@ -140,6 +140,32 @@ void main() {
     );
   });
 
+  testWidgets('a name the backend rejects shows its message under the field', (
+    tester,
+  ) async {
+    when(() => save(any())).thenAnswer(
+      (_) async => const Left(
+        DisplayNameRejectedFailure(
+          source: 't',
+          details: FailureDetails(
+            statusCode: 422,
+            fieldErrors: [
+              BackendFieldFailure(fieldName: 'display_name', message: 'Taken'),
+            ],
+          ),
+        ),
+      ),
+    );
+    await pump(tester);
+
+    await tester.enterText(field('Name'), 'Aida');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(DsButton, 'Done'));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<DsTextField>(field('Name')).errorText, 'Taken');
+  });
+
   testWidgets('Done on the keyboard saves like the Done button', (
     tester,
   ) async {

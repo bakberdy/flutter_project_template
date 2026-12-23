@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:client_notifications/src/common/domain/failures/push_settings_not_opened_failure.dart';
 import 'package:client_notifications/src/features/push_permission/domain/entities/push_prompt.dart';
 import 'package:client_notifications/src/features/push_permission/domain/usecases/dismiss_push_prompt_use_case.dart';
 import 'package:client_notifications/src/features/push_permission/domain/usecases/enable_push_use_case.dart';
@@ -83,6 +84,23 @@ void main() {
     await settle();
     expect(bloc.state.settingsButton, ButtonStatus.enabled);
   });
+
+  test(
+    'settings that did not open leave a failure until the next press',
+    () async {
+      const failure = PushSettingsNotOpenedFailure(source: 't');
+      when(() => settings(any())).thenAnswer((_) async => const Left(failure));
+      bloc.add(const PushSettingsPressed());
+      await settle();
+      expect(bloc.state.settingsFailure, failure);
+      expect(bloc.state.settingsButton, ButtonStatus.enabled);
+
+      when(() => settings(any())).thenAnswer((_) async => const Right(null));
+      bloc.add(const PushSettingsPressed());
+      await settle();
+      expect(bloc.state.settingsFailure, isNull);
+    },
+  );
 
   test('a dismissal hides the prompt and remembers it', () async {
     bloc.add(const PushPromptChecked());

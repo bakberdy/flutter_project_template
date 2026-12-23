@@ -106,6 +106,8 @@ import 'package:client_profile/src/features/profile_photos/domain/usecases/open_
     as _i116;
 import 'package:client_profile/src/features/profile_photos/domain/usecases/remove_photo_use_case.dart'
     as _i1013;
+import 'package:client_profile/src/features/profile_photos/presentation/blocs/photo_access/photo_access_bloc.dart'
+    as _i540;
 import 'package:client_profile/src/features/profile_photos/presentation/blocs/profile_photos/profile_photos_bloc.dart'
     as _i29;
 import 'package:client_profile/src/features/profile_tab/domain/usecases/get_app_build_details_use_case.dart'
@@ -359,6 +361,9 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i550.LocalAccountDataRepository>(),
         gh<_i954.ProfilePhotoCacheRepository>(),
       ),
+    );
+    gh.factory<_i540.PhotoAccessBloc>(
+      () => _i540.PhotoAccessBloc(gh<_i116.OpenAppSettingsUseCase>()),
     );
     gh.factoryParam<_i690.DeleteAccountBloc, _i450.DeletionReason, dynamic>(
       (

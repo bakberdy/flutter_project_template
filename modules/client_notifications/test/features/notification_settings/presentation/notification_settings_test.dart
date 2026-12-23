@@ -51,7 +51,9 @@ void main() {
     expect(_server.updates, ['general:false']);
   });
 
-  testWidgets('a failed change says so and the kind stays on', (tester) async {
+  testWidgets('a change made offline says so and the kind stays on', (
+    tester,
+  ) async {
     await _start(tester);
     final l10n = await _l10n();
     _server.calls.failNextOffline(
@@ -59,7 +61,8 @@ void main() {
     );
     await tester.tap(find.text(l10n.notificationKindGeneral));
     await settleClient(tester);
-    expect(find.text(l10n.notificationSettingsSaveFailed), findsOneWidget);
+    expect(find.text('No internet connection'), findsOneWidget);
+    expect(find.text(l10n.notificationSettingsSaveFailed), findsNothing);
     expect(_server.updates, isEmpty);
   });
 

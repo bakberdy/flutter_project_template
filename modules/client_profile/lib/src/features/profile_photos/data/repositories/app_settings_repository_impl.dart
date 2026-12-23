@@ -1,4 +1,5 @@
 import 'package:client_profile/src/features/profile_photos/data/datasources/app_settings_data_source.dart';
+import 'package:client_profile/src/features/profile_photos/domain/failures/app_settings_not_opened_failure.dart';
 import 'package:client_profile/src/features/profile_photos/domain/repositories/app_settings_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
@@ -16,7 +17,7 @@ class AppSettingsRepositoryImpl implements AppSettingsRepository {
       await _dataSource.open();
       return const Right(unit);
     } on Object {
-      return Left(UnknownFailure(source: '$runtimeType.open'));
+      return Left(AppSettingsNotOpenedFailure(source: '$runtimeType.open'));
     }
   }
 }

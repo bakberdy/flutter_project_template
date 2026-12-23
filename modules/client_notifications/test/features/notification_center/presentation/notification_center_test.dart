@@ -87,13 +87,16 @@ void main() {
     );
   });
 
-  testWidgets('a failed read all says so and keeps the badge', (tester) async {
+  testWidgets('a read all made offline says so and keeps the badge', (
+    tester,
+  ) async {
     await _start(tester);
     final l10n = await _l10n();
     _server.calls.failNextOffline(SampleNotificationDataSource.markAllReadOp);
     await tester.tap(find.text(l10n.notificationsMarkAllRead).first);
     await settleClient(tester);
-    expect(find.text(l10n.notificationsMarkAllFailed), findsOneWidget);
+    expect(find.text('No internet connection'), findsOneWidget);
+    expect(find.text(l10n.notificationsMarkAllFailed), findsNothing);
     expect(_badge(tester), 3);
   });
 
@@ -132,6 +135,7 @@ void main() {
     );
     final l10n = await _l10n();
     expect(find.text(l10n.notificationsLoadFailedTitle), findsOneWidget);
+    expect(find.text('No internet connection'), findsOneWidget);
     await tester.tap(find.text(l10n.notificationsRetry));
     await settleClient(tester);
     expect(_item('New sign-in'), findsOneWidget);

@@ -380,6 +380,12 @@ abstract class ClientProfileLocalizations {
   /// **'The app needs access to your photos or camera to set a profile photo. Your profile has not changed.'**
   String get photoAccessDescription;
 
+  /// Shown when the system settings did not open.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the settings. Open them on your device yourself.'**
+  String get photoAccessSettingsNotOpened;
+
   /// Opens the system settings of the app.
   ///
   /// In en, this message translates to:
@@ -553,6 +559,12 @@ abstract class ClientProfileLocalizations {
   /// In en, this message translates to:
   /// **'The link has expired. You can request a new copy.'**
   String get dataExportExpired;
+
+  /// Shown when no app opened the download link.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the download link. Try again.'**
+  String get dataExportLinkNotOpened;
 
   /// Shown while a new request is not possible yet (24 h).
   ///

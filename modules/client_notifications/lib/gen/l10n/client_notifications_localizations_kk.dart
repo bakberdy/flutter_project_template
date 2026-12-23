@@ -40,10 +40,6 @@ class ClientNotificationsLocalizationsKk
       'Хабарландыруларды жүктеу мүмкін болмады';
 
   @override
-  String get notificationsLoadFailedDescription =>
-      'Байланысты тексеріп, қайталап көріңіз.';
-
-  @override
   String get notificationsRetry => 'Қайталау';
 
   @override
@@ -73,6 +69,10 @@ class ClientNotificationsLocalizationsKk
   @override
   String get pushDeniedMessage =>
       'Барлығы бұрынғыша осында болады. Телефонға хабарландыру алу үшін оларды жүйе параметрлерінен қосыңыз.';
+
+  @override
+  String get pushSettingsNotOpened =>
+      'Параметрлерді ашу мүмкін болмады. Оларды құрылғыда өзіңіз ашыңыз.';
 
   @override
   String get pushDeniedOpenSettings => 'Параметрлерді ашу';

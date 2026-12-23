@@ -2,8 +2,8 @@ import 'package:client_profile/src/features/profile_editor/domain/failures/displ
 import 'package:core/core.dart';
 
 /// Maps the failures of the profile editor to typed failures by the error
-/// code (never by message text). Any other code, and every
-/// transport failure, stays as it is.
+/// code (never by message text), then by a field error of the name. Any other
+/// answer, and every transport failure, stays as it is.
 extension ProfileEditorFailureMapper on Failure {
   Failure toProfileEditorFailure() {
     final failure = this;
@@ -18,6 +18,12 @@ extension ProfileEditorFailureMapper on Failure {
         source: source,
         details: details,
       ),
+      _
+          when details.fieldErrors?.backendMessageForAnyField(
+                DisplayNameRejectedFailure.fieldNames,
+              ) !=
+              null =>
+        DisplayNameRejectedFailure(source: source, details: details),
       _ => failure,
     };
   }

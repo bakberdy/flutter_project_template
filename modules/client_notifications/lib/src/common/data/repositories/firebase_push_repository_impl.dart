@@ -5,6 +5,7 @@ import 'package:client_notifications/src/common/data/datasources/firebase_push_s
 import 'package:client_notifications/src/common/data/models/push_message_model/push_message_model.dart';
 import 'package:client_notifications/src/common/domain/entities/push_message.dart';
 import 'package:client_notifications/src/common/domain/entities/push_permission.dart';
+import 'package:client_notifications/src/common/domain/failures/push_settings_not_opened_failure.dart';
 import 'package:client_notifications/src/common/domain/failures/push_unavailable_failure.dart';
 import 'package:client_notifications/src/common/domain/repositories/push_repository.dart';
 import 'package:core/core.dart';
@@ -151,7 +152,7 @@ class FirebasePushRepositoryImpl implements PushRepository {
       await AppSettings.openAppSettings(type: AppSettingsType.notification);
       return const Right(unit);
     } on Object {
-      return const Left(_failed);
+      return const Left(PushSettingsNotOpenedFailure(source: _source));
     }
   }
 

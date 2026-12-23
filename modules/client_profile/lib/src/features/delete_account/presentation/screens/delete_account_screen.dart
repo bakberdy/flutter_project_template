@@ -19,7 +19,9 @@ import 'package:shared/shared.dart';
 /// with the latest date of erasure; it ends the session and shows the
 /// deletion-pending state.
 @RoutePage()
-class DeleteAccountScreen extends StatelessWidget implements AutoRouteWrapper {
+class DeleteAccountScreen extends StatelessWidget
+    with UiFailureHandlerMixin
+    implements AutoRouteWrapper {
   const DeleteAccountScreen({@queryParam this.reason, super.key});
 
   /// The `name` of `DeleteAccountReason`; a request of the user when absent or
@@ -58,11 +60,7 @@ class DeleteAccountScreen extends StatelessWidget implements AutoRouteWrapper {
         }
         final status = state.status;
         if (status is ErrorStateStatus) {
-          DsSnackbar.show(
-            context,
-            message: status.failure.messageTextOrDefault(context),
-            tone: DsSnackbarTone.error,
-          );
+          unawaited(handleFailure(status.failure, context));
         }
       },
       builder: (context, state) {

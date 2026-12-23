@@ -170,6 +170,10 @@
   "@photoAccessDescription": {
     "description": "Explanation of the denied-access state."
   },
+  "photoAccessSettingsNotOpened": "Couldn't open the settings. Open them on your device yourself.",
+  "@photoAccessSettingsNotOpened": {
+    "description": "Shown when the system settings did not open."
+  },
   "photoAccessOpenSettings": "Open settings",
   "@photoAccessOpenSettings": {
     "description": "Opens the system settings of the app."
@@ -304,6 +308,10 @@
   "dataExportExpired": "The link has expired. You can request a new copy.",
   "@dataExportExpired": {
     "description": "Status Expired."
+  },
+  "dataExportLinkNotOpened": "Couldn't open the download link. Try again.",
+  "@dataExportLinkNotOpened": {
+    "description": "Shown when no app opened the download link."
   },
   "dataExportNextRequest": "You can request again after {when}.",
   "@dataExportNextRequest": {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:client_profile/gen/l10n/client_profile_localizations.dart';
+import 'package:client_profile/src/common/domain/link_not_opened_failure.dart';
 import 'package:client_profile/src/features/data_export/domain/entities/data_export.dart';
 import 'package:client_profile/src/features/data_export/presentation/blocs/data_export/data_export_bloc.dart';
 import 'package:client_profile/src/features/data_export/presentation/screens/data_export_screen.dart';
@@ -192,6 +193,22 @@ void main() {
     expect(find.text('No connection'), findsOneWidget);
     final page = tester.widget<DsAnswerPage>(find.byType(DsAnswerPage));
     expect(page.primaryActionLoading, isTrue);
+  });
+
+  testWidgets('a download link that did not open says so', (tester) async {
+    final before = loaded(exportOf(DataExportStatus.ready));
+    final failed = before.copyWith(
+      actionFailure: const LinkNotOpenedFailure(source: 't'),
+      failureSerial: 1,
+    );
+    when(() => bloc.stream).thenAnswer((_) => Stream.value(failed));
+    await pump(tester, before);
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(
+      find.text("Couldn't open the download link. Try again."),
+      findsOneWidget,
+    );
   });
 
   testWidgets('ru and kk are complete', (tester) async {
