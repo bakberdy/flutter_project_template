@@ -129,7 +129,7 @@ void main() {
           'modules/client_orders/lib/src/common/config/di/'
           'client_orders_di.dart',
         ),
-        contains('ignoreUnregisteredTypes: clientOrdersRemoteDataSources'),
+        contains('ignoreUnregisteredTypes: [ItemsDataSource]'),
       );
       expect(
         read('$feature/domain/repositories/items_repository.dart'),

@@ -52,10 +52,9 @@ caught still reaches the console.
 
 ## First start
 
-The app refuses to start until every remote data source has an implementation
-(see "Connect your backend"): without one it stops at once with a
-`MissingRemoteDataSourceError` that names the missing interfaces. Once they are
-registered, start an iOS simulator or an Android emulator, then:
+Every remote data source needs an implementation (see "Connect your backend"):
+a missing one fails with an error of the dependency injection when it is first
+used. Once they are registered, start an iOS simulator or an Android emulator, then:
 
 ```bash
 make client-dev
@@ -145,11 +144,9 @@ describes the structure and its rules.
 Add the module to the app:
 
 1. List the package under `dependencies` in `apps/client_app/pubspec.yaml`.
-2. Add `ExternalModule(<ModuleName>PackageModule)` to `@InjectableInit` and
-   the module's `<moduleName>RemoteDataSources` list to `appRemoteDataSources`
-   in `apps/client_app/lib/di/di.dart`, and run
-   `fvm dart run build_runner build --delete-conflicting-outputs` in
-   `apps/client_app`.
+2. Add `await <ModuleName>PackageModule().init(gh);` to
+   `configureDependencies` in `apps/client_app/lib/di/di.dart`, and register
+   your implementation of its data sources.
 3. Add the module's localizations delegate to
    `apps/client_app/lib/app/localization/app_localization_config.dart`.
 4. Add its screens to the router in `apps/client_app/lib/src/router/`, using
@@ -171,10 +168,7 @@ and register on Keycloak's page in the system browser; the template then
 answers the current user, log-out and token renewal itself
 ([`docs/keycloak.md`](docs/keycloak.md)).
 
-At start the app checks that every interface the modules list
-(`appRemoteDataSources` in `apps/client_app/lib/di/di.dart`) is registered, and
-throws `MissingRemoteDataSourceError`, naming the missing ones, when one is
-not. In-memory samples of every data source exist only for tests, in
+Register an implementation of every other interface. In-memory samples of every data source exist only for tests, in
 `packages/client_test_support`.
 
 **The worked example** is one feature end to end: the app configuration (the
@@ -188,7 +182,7 @@ update gate and the maintenance notice) of the `client_auth` module.
 - `apps/client_app/test/di/connect_backend_example_test.dart` tests it against
   a stub server on the loopback address.
 
-Copy that pattern for every other interface in `appRemoteDataSources`; domain
+Copy that pattern for every other data source; domain
 and presentation code do not change. `dart run tool/validation/check_leftovers.dart`
 fails when the repository holds an OpenAPI file or a generated API client.
 

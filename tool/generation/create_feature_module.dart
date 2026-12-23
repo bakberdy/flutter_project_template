@@ -97,7 +97,6 @@ void _createScaffold({
   required String assetGetter,
   required String description,
 }) {
-  final listName = _remoteDataSourcesListName(moduleName);
   final directories = [
     'assets/$moduleName/icons',
     'assets/$moduleName/images',
@@ -245,7 +244,6 @@ header: "// ignore_for_file: deprecated_member_use"
 library;
 
 export 'gen/l10n/${moduleName}_localizations.dart';
-export 'src/common/config/di/${moduleName}_data_sources.dart';
 export 'src/common/config/di/${moduleName}_di.dart';
 export 'src/common/config/di/${moduleName}_di.module.dart';
 ''',
@@ -285,10 +283,10 @@ extension ${moduleClass}ContextX on BuildContext {
     '''
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
-import 'package:$moduleName/src/common/config/di/${moduleName}_data_sources.dart';
 import 'package:$moduleName/src/common/config/di/${moduleName}_di.module.dart';
+import 'package:$moduleName/src/features/$featureName/data/datasources/${featureName}_data_source.dart';
 
-@InjectableInit.microPackage(ignoreUnregisteredTypes: $listName)
+@InjectableInit.microPackage(ignoreUnregisteredTypes: [${_toPascalCase(featureName)}DataSource])
 Future<void> configure${moduleClass}Dependencies() async =>
     ${moduleClass}PackageModule().init(GetItHelper(GetIt.instance));
 ''',
@@ -360,20 +358,6 @@ void _createFeatureSlice({
 abstract interface class ${feature}DataSource {
   Future<List<String>> loadItems();
 }
-''',
-  );
-  final listName = _remoteDataSourcesListName(moduleName);
-  _write(
-    moduleDirectory,
-    'lib/src/common/config/di/${moduleName}_data_sources.dart',
-    '''
-import '$import/data/datasources/${featureName}_data_source.dart';
-
-/// The interfaces of the data sources of this module. The module ships no
-/// implementation of them: the app registers its own, and adds this list to
-/// `appRemoteDataSources` (`apps/client_app/lib/di/di.dart`), so it refuses to
-/// start while one is missing. Add every new data source interface here.
-const $listName = <Type>[${feature}DataSource];
 ''',
   );
   _write(
@@ -468,14 +452,6 @@ void main() {
 }
 ''',
   );
-}
-
-/// The name of the module's list of data source interfaces, for example
-/// `clientOrdersRemoteDataSources`.
-String _remoteDataSourcesListName(String moduleName) {
-  final pascal = _toPascalCase(moduleName);
-  return '${pascal.substring(0, 1).toLowerCase()}${pascal.substring(1)}'
-      'RemoteDataSources';
 }
 
 void _write(Directory root, String path, String contents) {

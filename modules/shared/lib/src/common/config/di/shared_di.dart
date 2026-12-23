@@ -1,12 +1,12 @@
 import 'package:core/core.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
-import 'package:shared/src/common/config/di/shared_data_sources.dart';
 import 'package:shared/src/common/config/di/shared_di.module.dart';
+import 'package:shared/src/features/current_user/data/datasources/user_remote_data_source.dart';
 
 @InjectableInit.microPackage(
   ignoreUnregisteredTypes: [
-    ...sharedRemoteDataSources,
+    UserRemoteDataSource,
     ApiClient,
     DeviceInfoService,
     LocalStorage,

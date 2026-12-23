@@ -11,8 +11,7 @@ navigation paths must not be exported from the package barrel.
 
 The features talk to Dart interfaces in `data/datasources/`. The module ships
 no implementation of them: the app registers its own in the dependency
-injection (the module lists them in `clientNotificationsRemoteDataSources`,
-and the app refuses to start while one is missing). Each interface documents
+injection. Each interface documents
 what a real implementation must do, return and throw. For tests,
 `packages/client_test_support` holds an in-memory sample of each.
 

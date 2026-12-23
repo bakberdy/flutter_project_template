@@ -19,9 +19,7 @@ here with `flutter_appauth`; tests replace it with
 
 Every other remote call is a Dart interface in `data/datasources/`. Each
 interface documents what a real implementation must send, return and throw.
-The module ships no implementation of them: the app registers its own (the
-module lists them in `clientAuthRemoteDataSources`, and the app refuses to
-start while one is missing).
+The module ships no implementation of them: the app registers its own.
 
 For tests, `packages/client_test_support` holds an in-memory sample:
 

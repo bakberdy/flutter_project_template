@@ -2,8 +2,8 @@
 
 This is a Flutter app template: a Dart workspace with one app, a design system
 and its catalogue, shared code and feature modules. It ships no backend and no
-sample data: the app starts once it registers its own implementation of every
-remote data source. [`README.md`](README.md) is the path from a fresh clone to
+sample data: the app registers its own implementation of every remote data
+source. [`README.md`](README.md) is the path from a fresh clone to
 a running app under its own brand; [`docs/README.md`](docs/README.md) indexes
 the guides.
 
@@ -419,10 +419,9 @@ this section applies to the features of `shared` too.
   registers its own. Signing in is the exception: it goes through Keycloak
   only, and `shared` and `client_auth` ship its implementations
   ([`docs/keycloak.md`](docs/keycloak.md)).
-- A module lists its interfaces in `common/config/di/<module>_data_sources.dart`
-  (ignored by its `@InjectableInit`); the app gathers the lists in
-  `appRemoteDataSources` and refuses to start while one is not registered
-  (`ensureRemoteDataSourcesRegistered`).
+- A module names its interfaces in `ignoreUnregisteredTypes` of its
+  `@InjectableInit`. App and module code holds no list of them and no check at
+  start that each one is registered.
 - In-memory samples are for tests and for the development entry points in
   `apps/client_app/dev/`, never for a release: they live in
   `packages/client_test_support` and share one world through `SampleWorld`

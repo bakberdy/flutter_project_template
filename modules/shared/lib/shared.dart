@@ -2,7 +2,6 @@ library;
 
 export 'gen/l10n/shared_localizations.dart';
 export 'src/common/config/constants/keycloak_config.dart';
-export 'src/common/config/di/shared_data_sources.dart';
 export 'src/common/config/di/shared_di.dart';
 export 'src/common/config/di/shared_di.module.dart';
 export 'src/common/data/models/keycloak_server_model/keycloak_server_model.dart';

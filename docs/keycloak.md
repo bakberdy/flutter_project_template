@@ -62,7 +62,7 @@ verification of your own.
 
 ## What you still implement
 
-Every other data source in `appRemoteDataSources`
+Every other remote data source
 ([Connect your backend](connect-your-backend.md)) and an `ApiErrorInterpreter`
 (`StatusApiErrorInterpreter`, status codes only, is a ready one). A product
 that reads the current user or logs out in another way registers its own
@@ -163,7 +163,7 @@ Put the addresses into `config/env/client/config.development.json`:
 "OIDC_CLIENT_ID": "mobile-app"
 ```
 
-The app still refuses to start while another data source is missing. Until your
+The app still needs an implementation of every other data source. Until your
 backend implements them, run the development entry point
 `apps/client_app/dev/sample_backend_main.dart`: Keycloak is real, and every
 other data source answers with sample data. It never goes into a release.

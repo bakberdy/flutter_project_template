@@ -1,9 +1,9 @@
 # Connect your backend
 
 The template ships no backend and no sample data: every remote data source is
-an interface, and the app refuses to start until each one has an
-implementation. This guide moves one feature to a real server, then lists what
-is left. The pattern is the same for every other data source.
+an interface, and the app registers an implementation of each one. This guide
+moves one feature to a real server, then lists what is left. The pattern is the
+same for every other data source.
 
 ## What `core` expects from your app
 
@@ -13,7 +13,7 @@ through three interfaces.
 
 | Interface | Your job | Without your own |
 | --- | --- | --- |
-| `ApiErrorInterpreter` | Read an error answer: the typed `Failure` for a screen, why a session ended, whether the account is restricted or waits for its deletion, whether the service is unavailable. Return `null` for the request that reads the current user, so a refused answer cannot report itself again. | The app does not start. `StatusApiErrorInterpreter` (status code only) is a ready one to register while you write yours. |
+| `ApiErrorInterpreter` | Read an error answer: the typed `Failure` for a screen, why a session ended, whether the account is restricted or waits for its deletion, whether the service is unavailable. Return `null` for the request that reads the current user, so a refused answer cannot report itself again. | The dependency injection fails when the API client is first used. `StatusApiErrorInterpreter` (status code only) is a ready one to register while you write yours. |
 | `SessionRefresher` | Renew the tokens: post the refresh token with the `Dio` you are given and return the new pair (and the account state the answer carries). Name the account of an access token: `core` sends a request again only with a token of the same account. | The Keycloak one is registered. |
 | `ApiRequestHeadersProvider` | Add request headers (language, client version, anything your server wants). Add it to the list of header providers in `apps/client_app/lib/di/app_api_module.dart`. | `AcceptLanguageHeadersProvider` only |
 
@@ -47,8 +47,7 @@ planned?" through `AppConfigRemoteDataSource`. The example is
    await useHttpAppConfig(sl);
    ```
 
-   Add that line after the modules in `apps/client_app/lib/di/di.dart`, before
-   `ensureRemoteDataSourcesRegistered`, and put your address into `API_URL` of
+   Add that line after the modules in `apps/client_app/lib/di/di.dart`, and put your address into `API_URL` of
    `config/env/client/config.<flavor>.json`.
 3. **The test**
    (`apps/client_app/test/di/connect_backend_example_test.dart`) runs the
@@ -61,13 +60,15 @@ you have your own data sources.
 
 ## What is left
 
-`appRemoteDataSources` in `apps/client_app/lib/di/di.dart` lists every data
-source interface of `core`, `shared` (`sharedRemoteDataSources`: the current
-user, answered by Keycloak) and the modules. For each one the template does not
-answer itself: write the implementation (the interface documents what to send,
-return and throw), register it, and add a test like the one above. At start `ensureRemoteDataSourcesRegistered` throws
-`MissingRemoteDataSourceError`, naming every interface that has no
-implementation yet, so the app runs only once the list is complete.
+The remote data source interfaces of `shared` and the modules are in the
+`data/datasources/` folders, and each package names its own in
+`ignoreUnregisteredTypes` of its `common/config/di/<package>_di.dart`. For each
+one the template does not answer itself: write the implementation (the
+interface documents what to send, return and throw), register it, and add a
+test like the one above.
+
+Nothing checks the registrations at start: a missing one fails with an error of
+the dependency injection when it is first used.
 
 ## Push and Google services
 
