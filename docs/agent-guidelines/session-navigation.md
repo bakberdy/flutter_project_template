@@ -10,6 +10,12 @@ a localized logout label, add `NavigationEvent.loggedOut()` to the `NavigationBl
 (`context.read<NavigationBloc>()`). `SessionScope` forgets the pending
 intent first, then logs out; it is not a session end and shows no prompt.
 
+Once the person is signed out, `SessionScope` closes every page above the shell,
+as after an ended session, also one opened while the logout ran: a guest or the
+next person must not land on their screens. A screen that starts a logout closes
+nothing itself. Only `/sign-in` or the deletion notice stays if it opened in the
+meantime: it is for the guest.
+
 Never use the logout command for account deletion or any other non-logout
 operation.
 
