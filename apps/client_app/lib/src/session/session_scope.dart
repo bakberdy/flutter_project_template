@@ -178,8 +178,11 @@ class _SessionScopeState extends State<SessionScope> {
   }
 
   /// What the device keeps for the user belongs to the one who left: it goes
-  /// after a log-out, an ended session and an account deletion.
+  /// after a log-out, an ended session and an account deletion. The profile
+  /// photos go first, before the next frame shows somebody else. None of the
+  /// three waits for another.
   void _forgetKeptData() {
+    unawaited(sl<ForgetProfilePhotosUseCase>()(const NoParams()));
     unawaited(_forgetNotifications());
     unawaited(sl<ForgetDataExportUseCase>()(const NoParams()));
   }

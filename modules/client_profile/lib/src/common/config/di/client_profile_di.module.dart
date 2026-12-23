@@ -8,10 +8,16 @@ import 'dart:async' as _i687;
 
 import 'package:client_profile/src/common/data/datasources/data_export_id_local_data_source.dart'
     as _i787;
+import 'package:client_profile/src/common/data/datasources/profile_photo_local_data_source.dart'
+    as _i70;
 import 'package:client_profile/src/common/data/repositories/external_link_repository_impl.dart'
     as _i551;
+import 'package:client_profile/src/common/data/repositories/profile_photo_cache_repository_impl.dart'
+    as _i400;
 import 'package:client_profile/src/common/domain/repositories/external_link_repository.dart'
     as _i758;
+import 'package:client_profile/src/common/domain/repositories/profile_photo_cache_repository.dart'
+    as _i954;
 import 'package:client_profile/src/features/data_export/data/datasources/data_export_remote_data_source.dart'
     as _i140;
 import 'package:client_profile/src/features/data_export/data/repositories/data_export_repository_impl.dart'
@@ -94,6 +100,8 @@ import 'package:client_profile/src/features/profile_photos/domain/repositories/p
     as _i632;
 import 'package:client_profile/src/features/profile_photos/domain/usecases/change_photo_use_case.dart'
     as _i691;
+import 'package:client_profile/src/features/profile_photos/domain/usecases/forget_profile_photos_use_case.dart'
+    as _i577;
 import 'package:client_profile/src/features/profile_photos/domain/usecases/open_app_settings_use_case.dart'
     as _i116;
 import 'package:client_profile/src/features/profile_photos/domain/usecases/remove_photo_use_case.dart'
@@ -161,7 +169,7 @@ import 'package:shared/shared.dart' as _i811;
 class ClientProfilePackageModule extends _i526.MicroPackageModule {
   // initializes the registration of main-scope dependencies inside of GetIt
   @override
-  _i687.FutureOr<void> init(_i526.GetItHelper gh) {
+  _i687.FutureOr<void> init(_i526.GetItHelper gh) async {
     gh.lazySingleton<_i689.CanRequestDataExportUseCase>(
       () => _i689.CanRequestDataExportUseCase(),
     );
@@ -209,6 +217,9 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i630.AppSettingsDataSource>(
       () => const _i630.AppSettingsDataSourceImpl(),
     );
+    gh.lazySingleton<_i70.ProfilePhotoLocalDataSource>(
+      () => const _i70.ProfilePhotoLocalDataSourceImpl(),
+    );
     gh.singleton<_i632.ProfilePhotosRepository>(
       () => _i99.ProfilePhotosRepositoryImpl(
         gh<_i372.ProfilePhotosRemoteDataSource>(),
@@ -223,8 +234,11 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i758.ExternalLinkRepository>(
       () => const _i551.ExternalLinkRepositoryImpl(),
     );
-    gh.lazySingleton<_i63.LogOutUseCase>(
-      () => _i63.LogOutUseCase(gh<_i811.UserRepository>()),
+    await gh.singletonAsync<_i954.ProfilePhotoCacheRepository>(
+      () => _i400.ProfilePhotoCacheRepositoryImpl.create(
+        gh<_i70.ProfilePhotoLocalDataSource>(),
+      ),
+      preResolve: true,
     );
     gh.singleton<_i124.AppSettingsRepository>(
       () => _i466.AppSettingsRepositoryImpl(gh<_i630.AppSettingsDataSource>()),
@@ -249,6 +263,12 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i758.ExternalLinkRepository>(),
       ),
     );
+    gh.lazySingleton<_i63.LogOutUseCase>(
+      () => _i63.LogOutUseCase(
+        gh<_i811.UserRepository>(),
+        gh<_i954.ProfilePhotoCacheRepository>(),
+      ),
+    );
     gh.lazySingleton<_i353.SessionRepository>(
       () => _i287.SessionRepositoryImpl(
         gh<_i494.TokenStorage>(),
@@ -262,6 +282,11 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i363.ProfileEditorRepository>(
       () => _i365.ProfileEditorRepositoryImpl(
         gh<_i262.ProfileEditorRemoteDataSource>(),
+      ),
+    );
+    gh.lazySingleton<_i577.ForgetProfilePhotosUseCase>(
+      () => _i577.ForgetProfilePhotosUseCase(
+        gh<_i954.ProfilePhotoCacheRepository>(),
       ),
     );
     gh.singleton<_i210.DataExportRepository>(
@@ -332,6 +357,7 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
       () => _i981.SubmitAccountDeletionUseCase(
         gh<_i555.AccountDeletionRepository>(),
         gh<_i550.LocalAccountDataRepository>(),
+        gh<_i954.ProfilePhotoCacheRepository>(),
       ),
     );
     gh.factoryParam<_i690.DeleteAccountBloc, _i450.DeletionReason, dynamic>(

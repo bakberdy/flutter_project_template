@@ -8,7 +8,8 @@ import 'package:core/core.dart';
 /// there and tells the service it is done; the repository does not care which.
 abstract interface class ProfilePhotosRemoteDataSource {
   /// Stores [file] as the picture of the profile, replacing the one it has,
-  /// and calls [onProgress] with the share (0..1) of the bytes sent. Nothing
+  /// and calls [onProgress] with the share (0..1) of the bytes sent. Send its
+  /// `bytes`: the file at its `sourcePath` is deleted once it was read. Nothing
   /// changes unless every step succeeds, so the previous picture stays on a
   /// failure. Throws a bad response with the error code `MEDIA_TOO_LARGE` for
   /// a file the service will not take, and `MEDIA_UNSUPPORTED_FORMAT` or
