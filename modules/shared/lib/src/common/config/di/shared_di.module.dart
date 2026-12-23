@@ -69,11 +69,14 @@ class SharedPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i5.ReadAccountRestrictionUseCase>(
       () => _i5.ReadAccountRestrictionUseCase(),
     );
+    gh.lazySingleton<_i660.UserLocalDataSource>(
+      () => _i660.UserLocalDataSourceImpl(
+        gh<_i494.SecureStorage>(),
+        gh<_i494.LocalStorage>(),
+      ),
+    );
     gh.lazySingleton<_i659.PendingIntentLocalDataSource>(
       () => _i659.PendingIntentLocalDataSourceImpl(gh<_i494.LocalStorage>()),
-    );
-    gh.lazySingleton<_i660.UserLocalDataSource>(
-      () => _i660.UserLocalDataSourceImpl(gh<_i494.SecureStorage>()),
     );
     gh.singleton<_i612.PendingIntentRepository>(
       () => _i589.PendingIntentRepositoryImpl(

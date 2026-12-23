@@ -115,6 +115,9 @@ Future<void> settleApp(WidgetTester tester, {int seconds = 2}) async {
 /// [registerApp] registers what the app adds to the container
 /// (`AppApiModule`), as `configureDependencies` does. A restricted [viewer]
 /// has its restriction reported while the app starts.
+///
+/// With [restartOf] that app is closed first and this one starts on its
+/// device, with what it saved there; [viewer] is then not used.
 Future<ClientAppHandle> pumpClientApp(
   WidgetTester tester, {
   required Widget app,
@@ -125,6 +128,7 @@ Future<ClientAppHandle> pumpClientApp(
   double textScale = 1.0,
   String? initialLink,
   Future<void> Function(ClientFakeEnvironment env)? seed,
+  ClientAppHandle? restartOf,
 }) async {
   tester.view
     ..physicalSize = size * 3
@@ -145,7 +149,10 @@ Future<ClientAppHandle> pumpClientApp(
 
   mockCameraPlugin(tester);
   mockPathProviderPlugin(tester);
-  final env = await ClientFakeEnvironment.create(viewer: viewer);
+  if (restartOf != null) await _closeApp(tester);
+  final env =
+      await restartOf?.environment.restart() ??
+      await ClientFakeEnvironment.create(viewer: viewer);
   addTearDown(env.dispose);
   await registerApp(sl);
   if (seed != null) await seed(env);
@@ -153,14 +160,16 @@ Future<ClientAppHandle> pumpClientApp(
   await tester.pumpWidget(app);
   if (viewer.isRestricted) await reportRestrictionThroughTheApp(tester, viewer);
   await settleApp(tester);
-  // Unmount the app before the environment goes (blocs, timers, streams).
-  addTearDown(() async {
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 1));
-    // The dying screens are laid out once more with no room (a RenderFlex
-    // of a leaving page reports an overflow): what a screen does while it
-    // is shown is asserted by the test, not by the unmount.
-    tester.takeException();
-  });
+  addTearDown(() => _closeApp(tester));
   return ClientAppHandle._(tester, env);
+}
+
+/// Unmounts the app before the environment goes (blocs, timers, streams).
+Future<void> _closeApp(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump(const Duration(seconds: 1));
+  // The dying screens are laid out once more with no room (a RenderFlex
+  // of a leaving page reports an overflow): what a screen does while it
+  // is shown is asserted by the test, not by the unmount.
+  tester.takeException();
 }

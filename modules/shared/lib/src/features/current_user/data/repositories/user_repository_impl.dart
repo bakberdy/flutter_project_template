@@ -75,15 +75,19 @@ class UserRepositoryImpl implements UserRepository {
       error = e;
     }
     String? last;
-    // An error of the clearing is not caught: with the tokens still on the
-    // device the person is not signed out.
     await _sessionLock.synchronized(() async {
       try {
         last = await _tokenStorage.getRefreshToken();
       } on Object catch (e) {
         error = e;
       }
-      await _tokenStorage.clearTokens();
+      // Tokens the device refuses to delete count as absent (`TokenStorage`):
+      // the person is signed out all the same.
+      try {
+        await _tokenStorage.clearTokens();
+      } on Object catch (e) {
+        error = e;
+      }
       await forgetSavedUser();
     });
     // A renewal that ran meanwhile saved another one. Not waited for: the

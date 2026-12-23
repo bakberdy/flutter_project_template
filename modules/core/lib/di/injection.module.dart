@@ -48,8 +48,18 @@ class CorePackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i791.Crashlytics>(
       () => coreModule.crashlytics(gh<_i207.Talker>()),
     );
-    gh.singleton<_i610.TokenStorage>(
-      () => _i511.TokenStorageImpl(gh<_i558.FlutterSecureStorage>()),
+    gh.singleton<_i2.LocalStorage>(
+      () => _i862.SharedPreferencesStorage(gh<_i460.SharedPreferences>()),
+    );
+    gh.singleton<_i19.DeviceInfoService>(
+      () => _i19.DeviceInfoService(gh<_i833.DeviceInfoPlugin>()),
+    );
+    await gh.singletonAsync<_i610.TokenStorage>(
+      () => _i511.TokenStorageImpl.create(
+        gh<_i423.SecureStorage>(),
+        gh<_i2.LocalStorage>(),
+      ),
+      preResolve: true,
     );
     gh.lazySingleton<_i229.ApiClientFactory>(
       () => coreModule.apiClientFactory(
@@ -59,12 +69,6 @@ class CorePackageModule extends _i526.MicroPackageModule {
         gh<_i409.Lock>(),
         gh<_i325.ApiErrorInterpreter>(),
       ),
-    );
-    gh.singleton<_i2.LocalStorage>(
-      () => _i862.SharedPreferencesStorage(gh<_i460.SharedPreferences>()),
-    );
-    gh.singleton<_i19.DeviceInfoService>(
-      () => _i19.DeviceInfoService(gh<_i833.DeviceInfoPlugin>()),
     );
     gh.lazySingleton<_i229.ApiClient>(
       () => coreModule.protectedApiClient(gh<_i229.ApiClientFactory>()),

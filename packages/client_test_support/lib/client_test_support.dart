@@ -9,6 +9,7 @@ export 'src/client_notifications/client_notifications_fakes.dart';
 export 'src/client_preferences/client_preferences_fakes.dart';
 export 'src/client_profile/account_fakes.dart';
 export 'src/client_profile/profile_fakes.dart';
+export 'src/testing/breakable_storage_values.dart';
 export 'src/testing/client_api_error.dart';
 export 'src/testing/client_fake_environment.dart';
 export 'src/testing/client_layout.dart';

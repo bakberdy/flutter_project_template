@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:core/core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
@@ -8,11 +9,23 @@ import 'package:shared/src/features/current_user/data/datasources/user_local_dat
 
 void main() {
   late _MockSecureStorage storage;
+  late _MockLocalStorage notes;
+  late Set<Object?> noted;
   late UserLocalDataSourceImpl source;
 
   setUp(() {
     storage = _MockSecureStorage();
-    source = UserLocalDataSourceImpl(storage);
+    notes = _MockLocalStorage();
+    noted = {};
+    when(() => notes.containsKey(key: any(named: 'key')))
+        .thenAnswer((call) async => noted.contains(call.namedArguments[#key]));
+    when(
+      () => notes.write(
+        key: any(named: 'key'),
+        value: any(named: 'value'),
+      ),
+    ).thenAnswer((call) async => noted.add(call.namedArguments[#key]));
+    source = UserLocalDataSourceImpl(storage, notes);
     when(
       () => storage.write(
         key: any(named: 'key'),
@@ -54,6 +67,18 @@ void main() {
     expect(await source.read(), isNull);
     verify(() => storage.delete(key: UserLocalDataSourceImpl.key)).called(1);
   });
+
+  test('a user the device refuses to delete reads as null', () async {
+    when(() => storage.read(key: UserLocalDataSourceImpl.key))
+        .thenAnswer((_) async => jsonEncode(_account.toJson()));
+    when(() => storage.delete(key: UserLocalDataSourceImpl.key))
+        .thenThrow(PlatformException(code: 'storage'));
+    expect(await source.read(), _account);
+
+    await expectLater(source.delete(), throwsA(isA<PlatformException>()));
+
+    expect(await source.read(), isNull);
+  });
 }
 
 final _account = AccountModel(
@@ -65,3 +90,5 @@ final _account = AccountModel(
 );
 
 class _MockSecureStorage extends Mock implements SecureStorage {}
+
+class _MockLocalStorage extends Mock implements LocalStorage {}

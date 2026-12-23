@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
@@ -189,17 +190,47 @@ void main() {
       second.completeError(Exception('refused'));
       await pumpEventQueue();
     });
+  });
 
-    test('throws when the device cannot be cleared, and keeps the saved '
-        'user', () async {
-      final error = Exception('storage');
-      when(tokenStorage.clearTokens).thenThrow(error);
+  group('logout on a device that refuses to delete the tokens', () {
+    setUp(
+      () =>
+          when(tokenStorage.clearTokens)
+              .thenThrow(PlatformException(code: 'storage')),
+    );
 
-      await expectLater(repository.logOut(), throwsA(same(error)));
+    test('is a failure and still empties the saved user', () async {
+      expect((await repository.logOut()).isLeft(), isTrue);
 
       verify(() => remote.logOut(refreshToken: 'refresh-1')).called(1);
-      verifyNever(local.delete);
+      verify(local.delete).called(1);
       expect(sessionLock.locked, isFalse);
+    });
+
+    test('is a failure when the request fails too', () async {
+      when(() => remote.logOut(refreshToken: any(named: 'refreshToken')))
+          .thenThrow(Exception('offline'));
+
+      expect((await repository.logOut()).isLeft(), isTrue);
+
+      verify(local.delete).called(1);
+    });
+
+    test('is a failure when the saved user stays too', () async {
+      when(local.delete).thenThrow(PlatformException(code: 'storage'));
+
+      expect((await repository.logOut()).isLeft(), isTrue);
+    });
+
+    test('still ends the session a renewal saved meanwhile', () async {
+      final tokens = ['old', 'new'];
+      when(
+        tokenStorage.getRefreshToken,
+      ).thenAnswer((_) async => tokens.removeAt(0));
+
+      expect((await repository.logOut()).isLeft(), isTrue);
+
+      verify(() => remote.logOut(refreshToken: 'new')).called(1);
     });
   });
 
