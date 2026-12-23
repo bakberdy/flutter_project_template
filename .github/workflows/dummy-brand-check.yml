@@ -42,6 +42,11 @@ jobs:
           }
           test "$(git rev-parse HEAD)" = "${SOURCE_SHA}"
 
+      # Before the workspace is set up: the key depends on committed files only.
+      # client-services-check.yml saves this cache.
+      - name: Restore the Gradle cache
+        uses: ./.github/actions/restore-gradle-cache
+
       - name: Set up Flutter workspace once
         uses: ./.github/actions/setup-flutter
 

@@ -1,0 +1,41 @@
+name: Restore Gradle Cache
+description: Restore what the Android builds of the client app download.
+
+# The only place that names the cached folders and what the key depends on.
+# client-services-check.yml saves the cache with the outputs below.
+#
+# The repository is public, so anyone can read this cache through a pull
+# request: only a job without secrets may save it, and only these two folders,
+# which hold downloads and what Gradle derives from them. The store delivery
+# signs the app, so it keeps a cache of its own under another name.
+
+outputs:
+  cache-hit:
+    description: '"true" if the cache saved for exactly these files was restored.'
+    value: ${{ steps.restore.outputs.cache-hit }}
+  key:
+    description: The key to save the cache under.
+    value: ${{ steps.restore.outputs.cache-primary-key }}
+  path:
+    description: The cached folders, the same as in the step below.
+    value: |
+      ~/.gradle/caches
+      ~/.gradle/wrapper
+
+runs:
+  using: composite
+  steps:
+    - name: Restore the Gradle cache
+      id: restore
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.0.3
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        # What decides the downloads: the Flutter SDK, whose own Gradle build
+        # is part of the app build, the plugins, and the app's Gradle files.
+        key: client-android-gradle-${{ runner.os }}-${{ hashFiles('.fvmrc', 'pubspec.lock', 'apps/client_app/android/**/*.gradle.kts', 'apps/client_app/android/**/gradle*.properties') }}
+        # A pull request that changes these files starts from the last cache
+        # of main and downloads only what is new. main starts empty, so its
+        # cache does not grow with every change.
+        restore-keys: ${{ github.ref != 'refs/heads/main' && format('client-android-gradle-{0}-', runner.os) || '' }}

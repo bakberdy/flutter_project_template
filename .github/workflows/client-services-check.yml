@@ -5,6 +5,9 @@ name: Client Services Check
 # and the classes each APK defines are listed. The gms APK must define
 # Google services and Firebase classes (the check sees them), the nogms APK
 # none.
+#
+# client-gradle-cache.yml runs the same check on main, because its builds fill
+# the Gradle cache that pull requests restore.
 
 on:
   workflow_call:
@@ -42,6 +45,11 @@ jobs:
             exit 1
           }
           test "$(git rev-parse HEAD)" = "${SOURCE_SHA}"
+
+      # Before the workspace is set up: the key depends on committed files only.
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: ./.github/actions/restore-gradle-cache
 
       - name: Set up Flutter workspace once
         uses: ./.github/actions/setup-flutter
@@ -83,6 +91,17 @@ jobs:
             [ -n "${apk}" ] || { echo "::error::No APK for ${flavor}."; exit 1; }
             cp "${apk}" "${RUNNER_TEMP}/${services}.apk"
           done
+
+      # These builds download all that the dummy brand build needs, so only
+      # this job saves. It saves only after they passed: Gradle also remembers
+      # for a day that a file is missing, and a server that limits downloads
+      # answers so for files that exist.
+      - name: Save the Gradle cache
+        if: steps.gradle-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.0.3
+        with:
+          path: ${{ steps.gradle-cache.outputs.path }}
+          key: ${{ steps.gradle-cache.outputs.key }}
 
       - name: Check the classes each APK defines
         run: |
