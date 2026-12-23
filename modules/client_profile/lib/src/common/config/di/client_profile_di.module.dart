@@ -34,6 +34,8 @@ import 'package:client_profile/src/features/data_export/domain/usecases/can_requ
     as _i689;
 import 'package:client_profile/src/features/data_export/domain/usecases/download_data_export_use_case.dart'
     as _i287;
+import 'package:client_profile/src/features/data_export/domain/usecases/forget_data_export_use_case.dart'
+    as _i896;
 import 'package:client_profile/src/features/data_export/domain/usecases/load_data_export_use_case.dart'
     as _i263;
 import 'package:client_profile/src/features/data_export/domain/usecases/request_data_export_use_case.dart'
@@ -353,11 +355,17 @@ class ClientProfilePackageModule extends _i526.MicroPackageModule {
         gh<_i346.UpdateProfileDraftUseCase>(),
       ),
     );
+    gh.lazySingleton<_i343.RequestDataExportUseCase>(
+      () => _i343.RequestDataExportUseCase(
+        gh<_i210.DataExportRepository>(),
+        gh<_i811.UserRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i896.ForgetDataExportUseCase>(
+      () => _i896.ForgetDataExportUseCase(gh<_i210.DataExportRepository>()),
+    );
     gh.lazySingleton<_i263.LoadDataExportUseCase>(
       () => _i263.LoadDataExportUseCase(gh<_i210.DataExportRepository>()),
-    );
-    gh.lazySingleton<_i343.RequestDataExportUseCase>(
-      () => _i343.RequestDataExportUseCase(gh<_i210.DataExportRepository>()),
     );
     gh.lazySingleton<_i527.RequestAccountDeletionUseCase>(
       () => _i527.RequestAccountDeletionUseCase(
