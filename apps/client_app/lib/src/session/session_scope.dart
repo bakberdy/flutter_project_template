@@ -177,19 +177,24 @@ class _SessionScopeState extends State<SessionScope> {
     await sl<UnregisterPushTokenUseCase>()(const NoParams());
   }
 
-  /// The notifications kept on the device belong to the user who left: they go
+  /// What the device keeps for the user belongs to the one who left: it goes
   /// after a log-out, an ended session and an account deletion.
+  void _forgetKeptData() {
+    unawaited(_forgetNotifications());
+    unawaited(sl<ForgetDataExportUseCase>()(const NoParams()));
+  }
+
   Future<void> _forgetNotifications() async {
     if (!sl.isRegistered<ForgetNotificationsUseCase>()) return;
     await sl<ForgetNotificationsUseCase>()(const NoParams());
   }
 
   /// The deletion flow closes and the session handles the request. The kept
-  /// notifications go at once: the reload that finds the guest may fail.
+  /// data goes at once: the reload that finds the guest may fail.
   void _onAccountDeletionRequested(DateTime dueOn) {
     if (!mounted) return;
     _router.removeWhere((route) => route.name == DeleteAccountRoute.name);
-    unawaited(_forgetNotifications());
+    _forgetKeptData();
     _user.add(const UserEvent.restrictionEnded());
     _session.add(SessionEvent.deletionRequested(dueOn: dueOn));
   }
@@ -228,7 +233,7 @@ class _SessionScopeState extends State<SessionScope> {
       listeners: [
         BlocListener<UserBloc, CurrentUserState>(
           listenWhen: _userLeft,
-          listener: (_, _) => unawaited(_forgetNotifications()),
+          listener: (_, _) => _forgetKeptData(),
         ),
         BlocListener<UserBloc, CurrentUserState>(listener: _onUserChanged),
         BlocListener<SessionBloc, SessionState>(

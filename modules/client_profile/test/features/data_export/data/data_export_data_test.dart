@@ -93,6 +93,19 @@ void main() {
     verify(store.clear).called(1);
   });
 
+  test('an unknown export that cannot be forgotten is no failure', () async {
+    when(store.read).thenAnswer((_) async => 'e-1');
+    when(
+      () => remote.get(any()),
+    ).thenThrow(_backend(404, 'DATA_EXPORT_NOT_FOUND'));
+    when(store.clear).thenThrow(Exception('storage'));
+
+    final result = await repository.current();
+
+    expect(result.isRight(), isTrue);
+    expect(result.toOption().toNullable(), isNull);
+  });
+
   test('another error is a failure and the id stays', () async {
     when(store.read).thenAnswer((_) async => 'e-1');
     when(() => remote.get(any())).thenThrow(_backend(503, 'DEPENDENCY'));
@@ -108,22 +121,38 @@ void main() {
     verifyNever(() => remote.get(any()));
   });
 
-  test('a request whose id cannot be stored is a failure', () async {
-    when(() => remote.request())
-        .thenAnswer((_) async => _response(DataExportStatus.preparing));
-    when(() => store.write(any())).thenThrow(Exception('storage'));
-
-    expect((await repository.request()).isLeft(), isTrue);
-  });
-
-  test('a request stores the id of the export it returns', () async {
+  test('a request returns the export and stores nothing', () async {
     when(() => remote.request())
         .thenAnswer((_) async => _response(DataExportStatus.preparing));
 
     final export = (await repository.request()).toOption().toNullable();
 
     expect(export?.status, DataExportStatus.preparing);
+    verifyNever(() => store.write(any()));
+  });
+
+  test('a remembered export is stored by its id', () async {
+    expect((await repository.remember('e-1')).isRight(), isTrue);
+
     verify(() => store.write('e-1')).called(1);
+  });
+
+  test('an id that cannot be stored is a failure', () async {
+    when(() => store.write(any())).thenThrow(Exception('storage'));
+
+    expect((await repository.remember('e-1')).isLeft(), isTrue);
+  });
+
+  test('a forgotten export is removed from the store', () async {
+    expect((await repository.forget()).isRight(), isTrue);
+
+    verify(store.clear).called(1);
+  });
+
+  test('an id that cannot be removed is a failure', () async {
+    when(store.clear).thenThrow(Exception('storage'));
+
+    expect((await repository.forget()).isLeft(), isTrue);
   });
 
   test('the download link is the link the data source gives', () async {
