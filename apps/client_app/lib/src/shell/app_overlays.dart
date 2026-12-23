@@ -1,4 +1,3 @@
-import 'package:client_app/src/links/incoming_links.dart';
 import 'package:client_app/src/router/client_app_router.dart';
 import 'package:client_app/src/session/auth_flow_routes.dart';
 import 'package:client_auth/client_auth.dart';
@@ -27,13 +26,11 @@ import 'package:shared/shared.dart';
 class AppOverlays extends StatelessWidget {
   const AppOverlays({
     required this.router,
-    required this.incomingLinks,
     required this.child,
     super.key,
   });
 
   final ClientAppRouter router;
-  final IncomingLinks incomingLinks;
 
   /// The navigator.
   final Widget child;
@@ -52,9 +49,11 @@ class AppOverlays extends StatelessWidget {
             builder: (context, userState) => PushHost(
               signedIn: userState.user != null,
               pathForTarget: pathForNotificationTarget,
-              onOpen: incomingLinks.open,
+              onOpen: (path) =>
+                  navigation.add(NavigationEvent.linkOpened(path)),
+              onUnreadRead: (unread) =>
+                  NotificationBadgeScope.report(context, unread),
               child: PendingIntentListener(
-                key: sl<GlobalKey<PendingIntentListenerState>>(),
                 navigatorKey: router.navigatorKey,
                 // The template ships no pending action: add the type of each
                 // action a guest may start, its label and what it runs here.
@@ -65,7 +64,7 @@ class AppOverlays extends StatelessWidget {
                     navigation.add(NavigationEvent.tabRequested(tab)),
                 onNothingToResume: () =>
                     navigation.add(const NavigationEvent.tabTaken()),
-                child: SessionListener(
+                builder: (context, resume) => SessionListener(
                   navigatorKey: router.navigatorKey,
                   openPath: (path) async {
                     await router.pushPath<Object?>(path);
@@ -73,11 +72,7 @@ class AppOverlays extends StatelessWidget {
                   closeFlows: () => AuthFlowRoutes.close(router),
                   flowLeft: AuthFlowRoutes.untilLeft,
                   closePages: router.popUntilRoot,
-                  resumeIntent: (user) async {
-                    await sl<GlobalKey<PendingIntentListenerState>>()
-                        .currentState
-                        ?.resume(user);
-                  },
+                  resumeIntent: resume,
                   selectTab: (tab) => navigation.add(
                     tab == null
                         ? const NavigationEvent.tabTaken()

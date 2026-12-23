@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:client_profile/src/common/domain/own_profile_changes.dart';
 import 'package:client_profile/src/features/profile_editor/domain/analytics/profile_editor_events.dart';
 import 'package:client_profile/src/features/profile_editor/domain/entities/editable_profile.dart';
 import 'package:client_profile/src/features/profile_editor/domain/failures/display_name_failure.dart';
@@ -13,14 +12,12 @@ import 'package:injectable/injectable.dart';
 /// Saves the edited profile. The name is checked first (2–40 characters
 /// after trimming): an invalid name sends nothing and returns a
 /// [DisplayNameFailure]. A failed save is tracked once, without any profile
-/// value. A saved profile tells [OwnProfileChanges], so the own profile
-/// reloads.
+/// value.
 @lazySingleton
 class SaveProfileUseCase extends UseCase<EditableProfile, EditableProfile> {
-  SaveProfileUseCase(this._repository, this._changes);
+  SaveProfileUseCase(this._repository);
 
   final ProfileEditorRepository _repository;
-  final OwnProfileChanges _changes;
 
   @override
   FutureEither<EditableProfile> call(EditableProfile params) async {
@@ -46,7 +43,7 @@ class SaveProfileUseCase extends UseCase<EditableProfile, EditableProfile> {
       (failure) => unawaited(
         Analytics.track(ProfileEditorUseCaseEvent.saveFailure(failure)),
       ),
-      (_) => _changes.notify(),
+      (_) {},
     );
     return result;
   }

@@ -22,8 +22,8 @@ class CommonFeatureImportRule extends AnalysisRule {
     'common_feature_import',
     'Common code cannot import feature "{0}".',
     correctionMessage:
-        'Reverse the dependency or move the shared contract into common. '
-        'Only common/config may compose features.',
+        'Reverse the dependency, or keep the code with the feature that owns '
+        'it. Only common/config may compose features.',
     uniqueName: 'ProjectLints.commonFeatureImport',
   );
 

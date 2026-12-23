@@ -32,10 +32,10 @@ void main() {
   setUp(() {
     final analytics = _MockAnalyticsProvider();
     when(() => analytics.track(any())).thenAnswer((_) async {});
-    Analytics.initialize([analytics]);
+    sl.registerSingleton(Analytics([analytics]));
   });
 
-  tearDown(() => Analytics.initialize([]));
+  tearDown(() => sl.unregister<Analytics>());
 
   group('MaintenanceWindow', () {
     test('notice is due from 24 h before until the end', () {
@@ -56,8 +56,13 @@ void main() {
     late _MockRepo repo;
     late _MockDismissalRepository store;
     late LoadMaintenanceUseCase useCase;
+    // What the Bloc keeps between two reads.
+    late MaintenanceWindow? known;
+    late String? dismissedKey;
 
     setUp(() {
+      known = null;
+      dismissedKey = null;
       repo = _MockRepo();
       store = _MockDismissalRepository();
       when(store.read).thenAnswer((_) async => const Right(null));
@@ -74,10 +79,17 @@ void main() {
     }) async {
       final result = await withClock(
         Clock.fixed(time),
-        () => useCase(LoadMaintenanceParams(force: force)),
+        () => useCase(
+          LoadMaintenanceParams(
+            knownWindow: () => known,
+            dismissedKey: () => dismissedKey,
+            force: force,
+          ),
+        ),
       );
       return result.map((status) {
         expect(status.blocking, isFalse);
+        known = status.window;
         return status.notice;
       });
     }
@@ -137,6 +149,19 @@ void main() {
         expect(ended.toOption().toNullable(), const MaintenanceNotice.none());
       },
     );
+
+    test('a window dismissed while the read runs stays hidden, also when it '
+        'could not be stored', () async {
+      when(() => repo.window(force: any(named: 'force'))).thenAnswer((_) async {
+        dismissedKey = _window.key;
+        return Right(_window);
+      });
+      expect(
+        (await at(DateTime.utc(2026, 12, 1, 21))).toOption().toNullable(),
+        const MaintenanceNotice.none(),
+      );
+      verifyNever(() => store.read());
+    });
   });
 
   group('ResolveOutageUseCase', () {
@@ -181,7 +206,10 @@ void main() {
 
       expect(
         result,
-        const Right<Failure, MaintenanceNotice>(MaintenanceNotice.none()),
+        Right<Failure, DismissedMaintenance>((
+          notice: const MaintenanceNotice.none(),
+          key: _window.key,
+        )),
       );
       verify(() => store.write(_window.key)).called(1);
     });
@@ -195,7 +223,10 @@ void main() {
 
       expect(
         result,
-        const Right<Failure, MaintenanceNotice>(MaintenanceNotice.none()),
+        Right<Failure, DismissedMaintenance>((
+          notice: const MaintenanceNotice.none(),
+          key: _window.key,
+        )),
       );
     });
 
@@ -204,7 +235,10 @@ void main() {
 
       expect(
         result,
-        const Right<Failure, MaintenanceNotice>(MaintenanceNotice.none()),
+        const Right<Failure, DismissedMaintenance>((
+          notice: MaintenanceNotice.none(),
+          key: null,
+        )),
       );
       verifyNever(() => store.write(any()));
     });

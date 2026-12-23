@@ -58,6 +58,24 @@ class SelectiveGetItHelper extends GetItHelper {
   }
 
   @override
+  Future<void> lazySingletonAsync<T extends Object>(
+    FactoryFuncAsync<T> factoryFunc, {
+    String? instanceName,
+    bool preResolve = false,
+    Set<String>? registerFor,
+    DisposingFunc<T>? dispose,
+  }) {
+    if (_skips<T>()) return Future<void>.value();
+    return super.lazySingletonAsync<T>(
+      factoryFunc,
+      instanceName: instanceName,
+      preResolve: preResolve,
+      registerFor: registerFor,
+      dispose: dispose,
+    );
+  }
+
+  @override
   void factory<T extends Object>(
     FactoryFunc<T> factoryFunc, {
     String? instanceName,

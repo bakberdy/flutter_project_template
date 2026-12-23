@@ -1,11 +1,9 @@
-import 'package:client_notifications/src/common/domain/repositories/notification_unread_repository.dart';
-import 'package:core/core.dart';
+import 'package:client_notifications/src/features/notification_badge/presentation/blocs/notification_badge/notification_badge_bloc.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Builds [builder] with the unread items of the notification center: the
-/// count of the [NotificationUnreadRepository] for a signed-in user, null for
-/// a guest or without the repository in the container (a test shell). It
-/// rebuilds on every change of the count.
+/// Builds [builder] with the unread items of the notification center for a
+/// signed-in user, null for a guest. It rebuilds on every change of the count.
 class NotificationsBadge extends StatelessWidget {
   const NotificationsBadge({
     required this.signedIn,
@@ -20,15 +18,9 @@ class NotificationsBadge extends StatelessWidget {
   final Widget Function(BuildContext context, int? badge) builder;
 
   @override
-  Widget build(BuildContext context) {
-    if (!sl.isRegistered<NotificationUnreadRepository>()) {
-      return builder(context, null);
-    }
-    final unread = sl<NotificationUnreadRepository>();
-    return StreamBuilder<int>(
-      stream: unread.changes,
-      initialData: unread.count,
-      builder: (context, _) => builder(context, signedIn ? unread.count : null),
-    );
-  }
+  Widget build(BuildContext context) =>
+      BlocBuilder<NotificationBadgeBloc, NotificationBadgeState>(
+        builder: (context, state) =>
+            builder(context, signedIn ? state.unread : null),
+      );
 }

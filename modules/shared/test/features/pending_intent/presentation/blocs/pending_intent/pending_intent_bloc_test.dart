@@ -3,8 +3,8 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
-import 'package:shared/src/common/domain/entities/pending_resolution.dart';
-import 'package:shared/src/common/domain/usecases/resolve_pending_intent_use_case.dart';
+import 'package:shared/src/features/pending_intent/domain/entities/pending_resolution.dart';
+import 'package:shared/src/features/pending_intent/domain/usecases/resolve_pending_intent_use_case.dart';
 import 'package:shared/src/features/pending_intent/presentation/blocs/pending_intent/pending_intent_bloc.dart';
 
 class _MockResolve extends Mock implements ResolvePendingIntentUseCase {}

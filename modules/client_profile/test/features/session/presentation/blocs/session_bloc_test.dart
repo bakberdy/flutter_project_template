@@ -1,14 +1,4 @@
 import 'package:client_profile/src/features/session/domain/entities/session_phase.dart';
-import 'package:client_profile/src/features/session/domain/usecases/acknowledge_session_notice_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/answer_session_prompt_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/change_session_user_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/close_session_flow_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/end_sign_in_push_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/report_account_state_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/report_session_ended_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/request_account_deletion_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/start_session_use_case.dart';
-import 'package:client_profile/src/features/session/domain/usecases/watch_session_phase_use_case.dart';
 import 'package:client_profile/src/features/session/presentation/blocs/session/session_bloc.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,40 +6,17 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/session_harness.dart';
 
 void main() {
-  late SessionHarness harness;
   late SessionBloc bloc;
 
-  setUp(() {
-    harness = SessionHarness();
-    final repository = harness.repository;
-    bloc = SessionBloc(
-      WatchSessionPhaseUseCase(repository),
-      ReportSessionEndedUseCase(repository, harness.restrictions),
-      AnswerSessionPromptUseCase(repository),
-      AcknowledgeSessionNoticeUseCase(repository),
-      CloseSessionFlowUseCase(repository),
-      EndSignInPushUseCase(repository),
-      StartSessionUseCase(repository),
-      ChangeSessionUserUseCase(repository),
-      ReportAccountStateUseCase(repository, harness.restrictions),
-      RequestAccountDeletionUseCase(repository, harness.users),
-    )..add(const SessionEvent.started());
-  });
+  setUp(() => bloc = SessionHarness().bloc());
 
   tearDown(() => bloc.close());
 
   Future<void> settle() => pumpEventQueue();
 
-  test('starts on the phase the session holds', () {
+  test('starts active', () {
     expect(bloc.state.phase, const SessionActive());
     expect(bloc.state.userReloads, 0);
-  });
-
-  test('follows the phase', () async {
-    harness.start(const SessionStarting());
-    await settle();
-
-    expect(bloc.state.phase, const SessionStarting());
   });
 
   test('a session that ended with a shown user opens the prompt', () async {

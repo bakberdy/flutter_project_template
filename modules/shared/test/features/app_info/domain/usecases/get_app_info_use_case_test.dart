@@ -16,10 +16,10 @@ void main() {
     analyticsProvider = _MockAnalyticsProvider();
     repository = _MockDeviceInfoRepository();
     when(() => analyticsProvider.track(any())).thenAnswer((_) async {});
-    Analytics.initialize([analyticsProvider]);
+    sl.registerSingleton(Analytics([analyticsProvider]));
   });
 
-  tearDown(() => Analytics.initialize([]));
+  tearDown(() => sl.unregister<Analytics>());
 
   test('tracks app version and build number on success', () async {
     const appInfo = AppInfo(

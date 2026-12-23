@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:client_test_support/src/client_app/client_app_restriction.dart';
 import 'package:client_test_support/src/testing/client_fake_environment.dart';
 import 'package:client_test_support/src/testing/client_viewer.dart';
 import 'package:core/core.dart';
@@ -111,8 +112,9 @@ Future<void> settleApp(WidgetTester tester, {int seconds = 2}) async {
 /// The system locale and the text scale are reset after the test. [initialLink]
 /// is a link that starts the app (a cold start from an app link).
 ///
-/// [registerApp] registers what the app adds to the container (its session
-/// objects, `AppSessionModule`), as `configureDependencies` does.
+/// [registerApp] registers what the app adds to the container
+/// (`AppApiModule`), as `configureDependencies` does. A restricted [viewer]
+/// has its restriction reported while the app starts.
 Future<ClientAppHandle> pumpClientApp(
   WidgetTester tester, {
   required Widget app,
@@ -149,6 +151,7 @@ Future<ClientAppHandle> pumpClientApp(
   if (seed != null) await seed(env);
 
   await tester.pumpWidget(app);
+  if (viewer.isRestricted) await reportRestrictionThroughTheApp(tester, viewer);
   await settleApp(tester);
   // Unmount the app before the environment goes (blocs, timers, streams).
   addTearDown(() async {

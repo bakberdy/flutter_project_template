@@ -6,6 +6,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
+import 'package:shared/src/common/data/datasources/pending_intent_local_data_source.dart';
 import 'package:shared/src/common/data/repositories/pending_intent_repository_impl.dart';
 import 'package:shared/src/common/domain/failures/pending_intent_storage_failure.dart';
 
@@ -38,7 +39,10 @@ void main() {
       (invocation) async =>
           values.remove(invocation.namedArguments[#key] as String),
     );
-    store = PendingIntentRepositoryImpl(storage, talker);
+    store = PendingIntentRepositoryImpl(
+      PendingIntentLocalDataSourceImpl(storage),
+      talker,
+    );
   });
 
   Future<T> at<T>(DateTime time, Future<T> Function() body) =>
@@ -149,7 +153,7 @@ void main() {
     '{"kind":"action","saved_at":"2026-11-28T10:00:00Z"}',
   ]) {
     test('unreadable $raw reads as empty and is removed (corrupt)', () async {
-      values[PendingIntentRepositoryImpl.key] = raw;
+      values[PendingIntentLocalDataSourceImpl.key] = raw;
 
       expect(await at(savedAt, take), isNull);
       expect(values, isEmpty);

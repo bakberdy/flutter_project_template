@@ -1,4 +1,3 @@
-import 'package:client_profile/src/common/domain/own_profile_changes.dart';
 import 'package:client_profile/src/features/profile_editor/domain/entities/editable_profile.dart';
 import 'package:client_profile/src/features/profile_editor/domain/failures/display_name_failure.dart';
 import 'package:client_profile/src/features/profile_editor/domain/repositories/profile_editor_repository.dart';
@@ -28,10 +27,10 @@ void main() {
     repo = _MockRepo();
     analytics = _MockAnalyticsProvider();
     when(() => analytics.track(any())).thenAnswer((_) async {});
-    Analytics.initialize([analytics]);
+    sl.registerSingleton(Analytics([analytics]));
   });
 
-  tearDown(() => Analytics.initialize([]));
+  tearDown(() => sl.unregister<Analytics>());
 
   group('LoadProfileEditorUseCase', () {
     late LoadProfileEditorUseCase useCase;
@@ -61,15 +60,10 @@ void main() {
   });
 
   group('SaveProfileUseCase', () {
-    late OwnProfileChanges changes;
     late SaveProfileUseCase useCase;
-    late int notified;
 
     setUp(() {
-      changes = OwnProfileChanges();
-      notified = 0;
-      changes.stream.listen((_) => notified++);
-      useCase = SaveProfileUseCase(repo, changes);
+      useCase = SaveProfileUseCase(repo);
       when(() => repo.save(any())).thenAnswer(
         (invocation) async =>
             Right(invocation.positionalArguments.first as EditableProfile),
@@ -84,7 +78,6 @@ void main() {
         isA<DisplayNameTooShortFailure>(),
       );
       verifyNever(() => repo.save(any()));
-      expect(notified, 0);
     });
 
     test('a name over 40 characters sends nothing', () async {
@@ -108,16 +101,15 @@ void main() {
       expect(result.isRight(), isTrue);
     });
 
-    test('a saved profile is returned and tells the own profile', () async {
+    test('a saved profile is returned', () async {
       final edited = savedProfile.copyWith(displayName: 'Aida');
 
       final result = await useCase(edited);
 
       expect(result.toOption().toNullable(), edited);
-      expect(notified, 1);
     });
 
-    test('a failed save is tracked once and tells nothing', () async {
+    test('a failed save is tracked once', () async {
       when(() => repo.save(any())).thenAnswer(
         (_) async => const Left(DisplayNameNotAllowedFailure(source: 't')),
       );
@@ -125,7 +117,6 @@ void main() {
       final result = await useCase(savedProfile);
 
       expect(result.isLeft(), isTrue);
-      expect(notified, 0);
       verify(() => analytics.track(any())).called(1);
     });
   });

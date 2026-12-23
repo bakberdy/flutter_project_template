@@ -6,6 +6,7 @@ import 'package:client_app/di/di.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared/shared.dart';
 
 Future<void> main() => AppErrorHandler.run(() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,15 +14,13 @@ Future<void> main() => AppErrorHandler.run(() async {
   // navigation and app bar icons show in the first frame.
   final iconsPrecached = DsIcons.precache(clientFirstFrameIcons);
   await configureDependencies();
-  initializeCoreMonitoring(
-    sl<Talker>(),
-    enableAnalytics: Env.analytics.enabled,
-    enableCrashlytics: Env.crashlytics.enabled,
-  );
+  initializeCoreMonitoring(sl<Talker>());
 
   unawaited(
     Analytics.track(const AnalyticsEvent(name: AnalyticsEventNames.appOpened)),
   );
+  // Before the first route is decided; a storage failure counts as no user.
+  final saved = await sl<LoadSavedUserUseCase>()(const NoParams());
   await iconsPrecached;
-  runApp(const App());
+  runApp(App(savedUser: saved.getOrElse(() => null)));
 });

@@ -21,7 +21,7 @@ class RequestDataExportUseCase extends UseCase<DataExport, NoParams> {
 
   @override
   FutureEither<DataExport> call(NoParams params) async {
-    final userId = _users.state.user?.id;
+    final userId = await _savedUserId();
     final requested = await _repository.request();
     final result = await requested.fold<FutureEither<DataExport>>(
       (failure) => Future.value(Left(failure)),
@@ -38,8 +38,12 @@ class RequestDataExportUseCase extends UseCase<DataExport, NoParams> {
 
   /// Remembers [export] while [userId], who asked for it, is signed in.
   FutureEither<DataExport> _remember(DataExport export, String? userId) async {
-    if (userId == null || _users.state.user?.id != userId) return Right(export);
+    if (userId == null || await _savedUserId() != userId) return Right(export);
     final remembered = await _repository.remember(export.id);
     return remembered.map((_) => export);
   }
+
+  /// The user saved on the device; a log-out removes them.
+  Future<String?> _savedUserId() async =>
+      (await _users.savedUser()).getOrElse(() => null)?.id;
 }

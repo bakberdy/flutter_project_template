@@ -2,6 +2,7 @@
 // changes and the loading state of Done, on the real route, bloc, use cases
 // and repositories with the sample data sources.
 import 'package:client_profile/client_profile.dart';
+import 'package:client_profile/src/features/profile_editor/presentation/profile_editor_presentation.dart';
 import 'package:client_test_support/client_test_support.dart';
 import 'package:core/core.dart' show sl;
 import 'package:design_system/design_system.dart';
@@ -39,6 +40,7 @@ Future<ClientTestRouter> _pump(
     locale: locale,
     size: size,
     textScale: textScale,
+    wrap: (app) => ProfileEditorHost(child: app),
   );
 }
 
@@ -249,6 +251,87 @@ void main() {
     });
   });
 
+  group('leaving while a save runs', () {
+    const op = SampleProfileEditorRemoteDataSource.updateOp;
+
+    Future<void> saveSlowly(WidgetTester tester, String name) async {
+      await _pump(tester, path: OwnProfileTestPaths.host);
+      await tester.tap(find.widgetWithText(DsButton, _l10n.accountEditProfile));
+      await settleClient(tester);
+      await _enterName(tester, name);
+      FakeCallControl.instance.hold(op);
+      await tester.tap(_done());
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.binding.handlePopRoute();
+    }
+
+    testWidgets('closes the editor; the own profile reloads with the new name '
+        'when the save is done', (tester) async {
+      await saveSlowly(tester, 'Aigerim K');
+      await settleClient(tester);
+      expect(find.byType(DsModalAppBar), findsNothing);
+      expect(find.text('Aigerim'), findsOneWidget);
+
+      FakeCallControl.instance.release(op);
+      await settleClient(tester);
+
+      expect(find.text('Aigerim K'), findsOneWidget);
+      expect(findSnackbar(), findsNothing);
+    });
+
+    testWidgets('a save that ends while the editor closes keeps the own '
+        'profile open', (tester) async {
+      await saveSlowly(tester, 'Aigerim K');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(find.byType(DsModalAppBar), findsOneWidget);
+
+      FakeCallControl.instance.release(op);
+      await settleClient(tester);
+
+      expect(find.byType(DsModalAppBar), findsNothing);
+      expect(find.text('Aigerim K'), findsOneWidget);
+      expect(findSnackbar(), findsNothing);
+    });
+
+    testWidgets('a save that fails says nothing', (tester) async {
+      await saveSlowly(tester, 'Aigerim K');
+      await settleClient(tester);
+
+      FakeCallControl.instance
+        ..failNext(op)
+        ..release(op);
+      await settleClient(tester);
+
+      expect(find.text('Aigerim'), findsOneWidget);
+      expect(findSnackbar(), findsNothing);
+    });
+
+    testWidgets('the editor opened again keeps its own name', (tester) async {
+      await saveSlowly(tester, 'Aigerim K');
+      await settleClient(tester);
+      await tester.tap(find.widgetWithText(DsButton, _l10n.accountEditProfile));
+      await settleClient(tester);
+      await _enterName(tester, 'Aigerim N');
+
+      FakeCallControl.instance.release(op);
+      await settleClient(tester);
+
+      expect(find.byType(DsModalAppBar), findsOneWidget);
+      expect(
+        tester.widget<EditableText>(_nameInput()).controller.text,
+        'Aigerim N',
+      );
+      expect(findSnackbar(), findsNothing);
+
+      await tester.tap(_done());
+      await settleClient(tester);
+
+      expect(find.byType(DsModalAppBar), findsNothing);
+      expect(find.text('Aigerim N'), findsOneWidget);
+    });
+  });
+
   group('leaving with unsaved changes', () {
     Future<ClientTestRouter> pumpEditorOnProfile(WidgetTester tester) async {
       final shell = await _pump(tester, path: OwnProfileTestPaths.host);
@@ -296,6 +379,58 @@ void main() {
       );
       expect(sl<SampleAccountState>().displayName, 'Aigerim');
       expect(find.text('Aigerim'), findsOneWidget);
+    });
+
+    testWidgets('the editor opened again loads and shows the saved name', (
+      tester,
+    ) async {
+      await pumpEditorOnProfile(tester);
+      await _enterName(tester, 'Aigerim K');
+      await tester.tap(_cancel());
+      await settleClient(tester);
+      await tester.tap(find.text(_l10n.profileEditDiscardChanges));
+      await settleClient(tester);
+
+      await tester.tap(find.widgetWithText(DsButton, _l10n.accountEditProfile));
+      // The page's first frame, offstage here; with reduced motion it is seen.
+      await tester.pump();
+      expect(
+        find.text(_l10n.ownProfileLoadingTitle, skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(find.byType(DsTextField, skipOffstage: false), findsNothing);
+      await settleClient(tester);
+
+      expect(
+        tester.widget<EditableText>(_nameInput()).controller.text,
+        'Aigerim',
+      );
+    });
+
+    testWidgets('so does the editor opened again while the page closes', (
+      tester,
+    ) async {
+      await pumpEditorOnProfile(tester);
+      await _enterName(tester, 'Aigerim K');
+      await tester.tap(_cancel());
+      await settleClient(tester);
+      await tester.tap(find.text(_l10n.profileEditDiscardChanges));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      await tester.tap(find.widgetWithText(DsButton, _l10n.accountEditProfile));
+      await tester.pump();
+      expect(
+        find.byType(DsModalAppBar, skipOffstage: false),
+        findsNWidgets(2),
+      );
+      await settleClient(tester);
+
+      expect(find.byType(DsModalAppBar), findsOneWidget);
+      expect(
+        tester.widget<EditableText>(_nameInput()).controller.text,
+        'Aigerim',
+      );
     });
   });
 
@@ -394,6 +529,7 @@ void main() {
         tester,
         routes: _routes,
         path: OwnProfileTestPaths.editor,
+        wrap: (app) => ProfileEditorHost(child: app),
       );
       expect(find.byType(DsTextField), findsOneWidget);
     });

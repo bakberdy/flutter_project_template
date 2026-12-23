@@ -25,45 +25,31 @@ class Helper {
 }
 ''';
 
-const _inMemory = '''
-class Either<L, R> {}
-
-class Failure {}
-
-typedef FutureEither<T> = Future<Either<Failure, T>>;
-
+const _stateful = '''
 abstract interface class HeldRepository {
   int? get current;
   Stream<int?> get changes;
   void hold(int value);
 }
-
-abstract interface class MixedRepository {
-  int? get current;
-  void hold(int value);
-  Future<void> write();
-  Stream<int> changes();
-}
 ''';
 
 void main() {
-  test(
-    'exempts in-memory members and a repository with none asynchronous',
-    () async {
-      final harness = _ContractFileTest()..setUp();
-      addTearDown(harness.tearDown);
-      await harness.assertDiagnostics(_inMemory, [
-        harness.lint(_inMemory.indexOf('write'), 5),
-        harness.lint(_inMemory.lastIndexOf('changes'), 7),
-      ]);
-    },
-  );
+  test('reports a repository that holds state: getters, void writes', () async {
+    final harness = _ContractFileTest()..setUp();
+    addTearDown(harness.tearDown);
+    await harness.assertDiagnostics(_stateful, [
+      harness.lint(_stateful.indexOf('current'), 7),
+      harness.lint(_stateful.indexOf('changes'), 7),
+      harness.lint(_stateful.indexOf('hold('), 4),
+    ]);
+  });
 
   test('reports members that do not return Either', () async {
     final harness = _ContractFileTest()..setUp();
     addTearDown(harness.tearDown);
     await harness.assertDiagnostics(_contract, [
       harness.lint(_contract.indexOf('write'), 5),
+      harness.lint(_contract.indexOf('isReady'), 7),
       harness.lint(_contract.indexOf('changes'), 7),
     ]);
   });

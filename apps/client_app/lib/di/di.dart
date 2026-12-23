@@ -40,8 +40,5 @@ Future<void> configureDependencies() async {
     sl,
     remoteDataSources: appRemoteDataSources,
   );
-  sl<ApiClientFactory>().registerHeadersProvider(
-    sl<AcceptLanguageHeadersProvider>(),
-  );
   await ClientAppPackageModule().init(gh);
 }

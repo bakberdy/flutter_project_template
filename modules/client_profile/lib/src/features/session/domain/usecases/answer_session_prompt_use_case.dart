@@ -1,5 +1,4 @@
 import 'package:client_profile/src/features/session/domain/entities/session_phase.dart';
-import 'package:client_profile/src/features/session/domain/repositories/session_repository.dart';
 import 'package:core/core.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
@@ -8,21 +7,20 @@ import 'package:injectable/injectable.dart';
 /// opens the sign-in flow over the same screen, "Not now" (or dismissing the
 /// dialog) ends in guest mode.
 @lazySingleton
-class AnswerSessionPromptUseCase extends UseCase<void, bool> {
-  AnswerSessionPromptUseCase(this._repository);
+class AnswerSessionPromptUseCase
+    extends UseCase<SessionPhase, ({SessionPhase phase, bool signIn})> {
+  const AnswerSessionPromptUseCase();
 
-  final SessionRepository _repository;
-
-  /// [signIn] is true for "Sign in", false for "Not now".
+  /// `signIn` is true for "Sign in", false for "Not now". Returns the next
+  /// phase.
   @override
-  FutureEither<void> call(bool signIn) async {
-    final phase = _repository.phase;
-    if (phase is! SessionExpiredPrompt) return const Right(null);
-    _repository.hold(
-      signIn
-          ? SessionReSigningIn(staleUserId: phase.staleUserId)
-          : SessionEndedSettling(staleUserId: phase.staleUserId),
-    );
-    return const Right(null);
-  }
+  FutureEither<SessionPhase> call(
+    ({SessionPhase phase, bool signIn}) params,
+  ) async => Right(switch (params.phase) {
+    SessionExpiredPrompt(:final staleUserId) =>
+      params.signIn
+          ? SessionReSigningIn(staleUserId: staleUserId)
+          : SessionEndedSettling(staleUserId: staleUserId),
+    final phase => phase,
+  });
 }

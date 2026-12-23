@@ -3,45 +3,54 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:design_system/design_system.dart';
 import 'package:design_system/src/common/pickers/internal/ds_cupertino_picker_sheet.dart';
 import 'package:design_system/src/common/pickers/internal/native/messages.g.dart';
-import 'package:design_system/src/common/pickers/internal/native/native_pickers.dart';
 import 'package:design_system/ui_mobile.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'picker_harness.dart';
 
-/// A host that answers like the operating system and records the request.
-class _SystemPickers extends NativePickersHostApi {
+/// Answers the picker channels like the operating system and records the
+/// request. Without it the channels are unanswered, as on a platform without
+/// the plugin.
+class _SystemPickers {
+  _SystemPickers(WidgetTester tester) {
+    _answer(tester, 'pickDate', (arguments) {
+      first = arguments[1] as NativeDay?;
+      initial = arguments[3] as NativeDay?;
+      return NativeDay(year: 2026, month: 10, day: 20);
+    });
+    _answer(tester, 'pickTime', (arguments) {
+      time = arguments[1] as NativeTime?;
+      minuteInterval = arguments[2] as int?;
+      return NativeTime(hour: 9, minute: 47);
+    });
+  }
+
   NativePickerStyle? style;
   NativeDay? first;
   NativeDay? initial;
   NativeTime? time;
   int? minuteInterval;
 
-  @override
-  Future<NativeDay?> pickDate(
-    NativePickerStyle style,
-    NativeDay first,
-    NativeDay last,
-    NativeDay? initial,
-  ) async {
-    this.style = style;
-    this.first = first;
-    this.initial = initial;
-    return NativeDay(year: 2026, month: 10, day: 20);
-  }
-
-  @override
-  Future<NativeTime?> pickTime(
-    NativePickerStyle style,
-    NativeTime initial,
-    int minuteInterval,
-    bool use24Hour,
-  ) async {
-    this.style = style;
-    time = initial;
-    this.minuteInterval = minuteInterval;
-    return NativeTime(hour: 9, minute: 47);
+  void _answer(
+    WidgetTester tester,
+    String method,
+    Object? Function(List<Object?> arguments) reply,
+  ) {
+    final channel = BasicMessageChannel<Object?>(
+      'dev.flutter.pigeon.design_system.NativePickersHostApi.$method',
+      NativePickersHostApi.pigeonChannelCodec,
+    );
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockDecodedMessageHandler<Object?>(channel, (message) async {
+        final arguments = message as List<Object?>? ?? const [];
+        style = arguments[0] as NativePickerStyle?;
+        return <Object?>[reply(arguments)];
+      });
+    addTearDown(
+      () => messenger.setMockDecodedMessageHandler<Object?>(channel, null),
+    );
   }
 }
 
@@ -60,7 +69,6 @@ void main() {
     testWidgets('DatePicker: the design system sheet, no system picker', (
       tester,
     ) async {
-      final host = _SystemPickers();
       DateTime? result;
       await pumpPickerApp(
         tester,
@@ -76,7 +84,7 @@ void main() {
           );
         },
       );
-      NativePickers.useHostApi(host);
+      final host = _SystemPickers(tester);
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       expect(find.byType(DsBottomSheet<DateTime>), findsOneWidget);
@@ -92,7 +100,6 @@ void main() {
     testWidgets('TimePicker: the design system sheet, no system picker', (
       tester,
     ) async {
-      final host = _SystemPickers();
       await pumpPickerApp(
         tester,
         open: (context) => DsTimePicker.show(
@@ -102,7 +109,7 @@ void main() {
           minuteStep: 5,
         ),
       );
-      NativePickers.useHostApi(host);
+      final host = _SystemPickers(tester);
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       expect(find.byType(DsBottomSheet<TimeOfDay>), findsOneWidget);
@@ -277,8 +284,7 @@ void main() {
             );
           },
         );
-        final host = _SystemPickers();
-        NativePickers.useHostApi(host);
+        final host = _SystemPickers(tester);
         await tester.tap(find.text('open'));
         await tester.pumpAndSettle();
         expect(find.byType(DatePickerDialog), findsNothing);
@@ -307,8 +313,7 @@ void main() {
           );
         },
       );
-      final host = _SystemPickers();
-      NativePickers.useHostApi(host);
+      final host = _SystemPickers(tester);
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       expect(find.byType(TimePickerDialog), findsNothing);
@@ -317,7 +322,6 @@ void main() {
     }, variant: iOS);
 
     testWidgets('a day predicate keeps the Flutter wheels', (tester) async {
-      final host = _SystemPickers();
       await pumpPickerApp(
         tester,
         open: (context) => DsDatePicker.show(
@@ -329,7 +333,7 @@ void main() {
           selectableDayPredicate: (day) => day.weekday != DateTime.sunday,
         ),
       );
-      NativePickers.useHostApi(host);
+      final host = _SystemPickers(tester);
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       expect(find.byType(DsCupertinoPickerSheet), findsOneWidget);

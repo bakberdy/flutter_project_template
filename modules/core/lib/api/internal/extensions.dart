@@ -64,11 +64,3 @@ extension OptionsX on Options {
     maxRedirects: maxRedirects,
   );
 }
-
-extension CancelTokenX on ApiCancelToken {
-  CancelToken? toCancelToken() {
-    final cancelToken = CancelToken();
-    addCancelListener(cancelToken.cancel);
-    return cancelToken;
-  }
-}

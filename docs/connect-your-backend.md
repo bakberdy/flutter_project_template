@@ -15,7 +15,7 @@ through three interfaces.
 | --- | --- | --- |
 | `ApiErrorInterpreter` | Read an error answer: the typed `Failure` for a screen, why a session ended, whether the account is restricted or waits for its deletion, whether the service is unavailable. Return `null` for the request that reads the current user, so a refused answer cannot report itself again. | The app does not start. `StatusApiErrorInterpreter` (status code only) is a ready one to register while you write yours. |
 | `SessionRefresher` | Renew the tokens: post the refresh token with the `Dio` you are given and return the new pair (and the account state the answer carries). | The Keycloak one is registered. |
-| `ApiRequestHeadersProvider` | Add request headers (language, client version, anything your server wants). Register it on `ApiClientFactory` in `configureDependencies`. | `AcceptLanguageHeadersProvider` only |
+| `ApiRequestHeadersProvider` | Add request headers (language, client version, anything your server wants). Add it to the list of header providers in `apps/client_app/lib/di/app_api_module.dart`. | `AcceptLanguageHeadersProvider` only |
 
 Sign-in goes through Keycloak, and the template answers token renewal and the
 current user from it, so it brings its own `SessionRefresher`: see
@@ -24,7 +24,8 @@ renews tokens in another way.
 
 Register your implementations as singletons for the interface, in the app (or a
 module of yours): with an `@Singleton(as: ...)` annotation in a package the
-app's `@InjectableInit` includes, or after `sl.init()` as the example does.
+app's `@InjectableInit` includes, or in `configureDependencies` after the
+modules, as the example does.
 
 ## The worked example: the app configuration
 
@@ -33,7 +34,7 @@ planned?" through `AppConfigRemoteDataSource`. The example is
 `HttpAppConfigRemoteDataSource`:
 
 1. **The implementation**
-   (`modules/client_auth/lib/src/features/common/data/datasources/http_app_config_remote_data_source.dart`)
+   (`modules/client_auth/lib/src/common/data/datasources/http_app_config_remote_data_source.dart`)
    calls `GET /app-config` with the public `ApiClient`, reads the JSON of its
    doc comment into `AppConfigModel` and throws `FormatException` for an answer
    it cannot read. The repository above it already turns `ApiException` and
@@ -46,7 +47,7 @@ planned?" through `AppConfigRemoteDataSource`. The example is
    await useHttpAppConfig(sl);
    ```
 
-   Add that line after `sl.init()` in `apps/client_app/lib/di/di.dart`, before
+   Add that line after the modules in `apps/client_app/lib/di/di.dart`, before
    `ensureRemoteDataSourcesRegistered`, and put your address into `API_URL` of
    `config/env/client/config.<flavor>.json`.
 3. **The test**

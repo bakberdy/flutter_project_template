@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:client_profile/src/common/domain/own_profile_changes.dart';
 import 'package:client_profile/src/features/own_profile/domain/entities/own_profile.dart';
 import 'package:client_profile/src/features/own_profile/domain/usecases/get_own_profile_use_case.dart';
 import 'package:client_profile/src/features/own_profile/presentation/blocs/own_profile/own_profile_bloc.dart';
@@ -21,7 +20,7 @@ void main() {
   setUp(() => useCase = _MockUseCase());
 
   OwnProfileBloc build() {
-    final bloc = OwnProfileBloc(useCase, OwnProfileChanges());
+    final bloc = OwnProfileBloc(useCase);
     addTearDown(bloc.close);
     return bloc;
   }
@@ -40,20 +39,6 @@ void main() {
 
     expect(states.first.status.isLoading, isTrue);
     expect(bloc.state.profile, profile());
-  });
-
-  test('a saved edit loads the profile again', () async {
-    answerWith(Right(profile()));
-    final changes = OwnProfileChanges();
-    final bloc = OwnProfileBloc(useCase, changes);
-    addTearDown(bloc.close);
-    bloc.add(const OwnProfileEvent.started());
-    await bloc.stream.firstWhere((s) => s.status.isSuccess);
-
-    changes.notify();
-    await pumpEventQueue();
-
-    verify(() => useCase(any())).called(2);
   });
 
   test('a failure shows the error and Retry reloads', () async {

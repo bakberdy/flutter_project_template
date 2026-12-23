@@ -11,8 +11,8 @@ The module ships two implementations, and the build's services value
 
 Both are registered in the dependency injection with the injectable
 environment of their value (`@gmsServices`, `@noGmsServices` from `core`); the
-app builds it with `sl.init(environment: Env.services.name)`. The notification
-center works in either build.
+app passes this value in `configureDependencies`. The notification center works
+in either build.
 
 `FirebasePushRepositoryImpl` works on iOS and Android only. Anywhere else, and while
 the Firebase project is not configured, it answers as `UnavailablePushRepositoryImpl`

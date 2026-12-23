@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:client_auth/src/common/domain/entities/app_version_gate.dart';
 import 'package:client_auth/src/common/domain/failures/app_update_storage_failure.dart';
 import 'package:client_auth/src/features/app_update/domain/entities/app_update.dart';
+import 'package:client_auth/src/features/app_update/domain/entities/app_update_check.dart';
 import 'package:client_auth/src/features/app_update/domain/failures/app_store_unavailable_failure.dart';
 import 'package:client_auth/src/features/app_update/domain/repositories/app_config_repository.dart';
 import 'package:client_auth/src/features/app_update/domain/repositories/app_store_repository.dart';
@@ -41,15 +40,18 @@ void main() {
   setUp(() {
     analytics = _MockAnalyticsProvider();
     when(() => analytics.track(any())).thenAnswer((_) async {});
-    Analytics.initialize([analytics]);
+    sl.registerSingleton(Analytics([analytics]));
   });
 
-  tearDown(() => Analytics.initialize([]));
+  tearDown(() => sl.unregister<Analytics>());
 
   group('LoadAppUpdateUseCase', () {
     late _MockConfig config;
     late _MockDismissal dismissal;
     late LoadAppUpdateUseCase useCase;
+    // What the Bloc keeps between two checks.
+    late AppUpdateCheck check;
+    late String? dismissedVersion;
     final start = DateTime.utc(2026, 11, 28, 10);
 
     setUp(() {
@@ -57,20 +59,30 @@ void main() {
       dismissal = _MockDismissal();
       when(() => dismissal.read()).thenAnswer((_) async => const Right(null));
       useCase = LoadAppUpdateUseCase(config, dismissal);
+      check = const AppUpdateCheck();
+      dismissedVersion = null;
     });
 
     void answer(AppVersionGate? gate) =>
         when(() => config.versionGate()).thenAnswer((_) async => Right(gate));
 
-    Future<Either<Failure, AppUpdate>> at(DateTime time) =>
-        withClock(Clock.fixed(time), () => useCase(const NoParams()));
+    /// The notice to show; null when the server gave no answer.
+    Future<AppUpdate?> at(DateTime time) async {
+      final result = await withClock(
+        Clock.fixed(time),
+        () => useCase((check: check, dismissedVersion: dismissedVersion)),
+      );
+      final answer = result.getOrElse(() => fail('the use case failed'));
+      check = answer.check;
+      return answer.update;
+    }
 
     test('up to date shows nothing', () async {
       answer(_gate(AppUpdateKind.none));
 
       expect(
         await at(start),
-        const Right<Failure, AppUpdate>(AppUpdate.none()),
+        const AppUpdate.none(),
       );
     });
 
@@ -79,7 +91,7 @@ void main() {
 
       expect(
         await at(start),
-        const Right<Failure, AppUpdate>(AppUpdate.none()),
+        const AppUpdate.none(),
       );
     });
 
@@ -88,9 +100,7 @@ void main() {
 
       expect(
         await at(start),
-        const Right<Failure, AppUpdate>(
-          AppUpdate.optional(latestVersion: '1.4.0', storeUrl: _storeUrl),
-        ),
+        const AppUpdate.optional(latestVersion: '1.4.0', storeUrl: _storeUrl),
       );
     });
 
@@ -99,9 +109,7 @@ void main() {
 
       expect(
         await at(start),
-        const Right<Failure, AppUpdate>(
-          AppUpdate.mandatory(storeUrl: _storeUrl),
-        ),
+        const AppUpdate.mandatory(storeUrl: _storeUrl),
       );
     });
 
@@ -112,7 +120,7 @@ void main() {
       answer(_gate(AppUpdateKind.optional));
       expect(
         await at(start),
-        const Right<Failure, AppUpdate>(AppUpdate.none()),
+        const AppUpdate.none(),
       );
 
       // The cached gate is re-judged against the dismissal.
@@ -121,9 +129,7 @@ void main() {
       ).thenAnswer((_) async => const Right('1.3.0'));
       expect(
         await at(start),
-        const Right<Failure, AppUpdate>(
-          AppUpdate.optional(latestVersion: '1.4.0', storeUrl: _storeUrl),
-        ),
+        const AppUpdate.optional(latestVersion: '1.4.0', storeUrl: _storeUrl),
       );
     });
 
@@ -135,9 +141,7 @@ void main() {
 
       expect(
         await at(start),
-        const Right<Failure, AppUpdate>(
-          AppUpdate.optional(latestVersion: '1.5.0', storeUrl: _storeUrl),
-        ),
+        const AppUpdate.optional(latestVersion: '1.5.0', storeUrl: _storeUrl),
       );
     });
 
@@ -149,9 +153,7 @@ void main() {
 
       expect(
         await at(start),
-        const Right<Failure, AppUpdate>(
-          AppUpdate.mandatory(storeUrl: _storeUrl),
-        ),
+        const AppUpdate.mandatory(storeUrl: _storeUrl),
       );
     });
 
@@ -161,11 +163,8 @@ void main() {
       );
       answer(_gate(AppUpdateKind.optional));
 
-      expect((await at(start)).isRight(), isTrue);
-      expect(
-        (await at(start)).getOrElse(() => const AppUpdate.none()),
-        isA<AppUpdateOptional>(),
-      );
+      expect(await at(start), isA<AppUpdateOptional>());
+      expect(await at(start), isA<AppUpdateOptional>());
     });
 
     test('reuses the answer within 5 minutes and reads again after', () async {
@@ -183,12 +182,12 @@ void main() {
       const failure = NoConnectionFailure(source: 'test');
       when(() => config.versionGate())
           .thenAnswer((_) async => const Left(failure));
-      expect(await at(start), const Left<Failure, AppUpdate>(failure));
+      expect(await at(start), isNull);
 
       answer(_gate(AppUpdateKind.none));
       expect(
         await at(start.add(const Duration(minutes: 1, seconds: 1))),
-        const Right<Failure, AppUpdate>(AppUpdate.none()),
+        const AppUpdate.none(),
       );
       verify(() => config.versionGate()).called(2);
     });
@@ -204,7 +203,7 @@ void main() {
         final again = await at(start.add(const Duration(seconds: 59)));
         await pumpEventQueue();
 
-        expect(again, const Left<Failure, AppUpdate>(failure));
+        expect(again, isNull);
         verify(() => config.versionGate()).called(1);
         verify(() => analytics.track(any())).called(1);
       },
@@ -224,16 +223,24 @@ void main() {
       verify(() => config.versionGate()).called(2);
     });
 
-    test('calls made while a read runs share it', () async {
-      final slow = Completer<Either<Failure, AppVersionGate?>>();
-      when(() => config.versionGate()).thenAnswer((_) => slow.future);
+    test('a version dismissed in this run stays hidden when it could not '
+        'be stored', () async {
+      answer(_gate(AppUpdateKind.optional));
+      dismissedVersion = '1.4.0';
 
-      final first = at(start);
-      final second = at(start);
-      slow.complete(Right(_gate(AppUpdateKind.none)));
-      await Future.wait([first, second]);
+      expect(await at(start), const AppUpdate.none());
+      verifyNever(() => dismissal.read());
+    });
 
-      verify(() => config.versionGate()).called(1);
+    test('a failure keeps the last answer', () async {
+      answer(_gate(AppUpdateKind.optional));
+      await at(start);
+      when(() => config.versionGate()).thenAnswer(
+        (_) async => const Left(NoConnectionFailure(source: 'test')),
+      );
+
+      expect(await at(start.add(const Duration(minutes: 6))), isNull);
+      expect(check.gate, _gate(AppUpdateKind.optional));
     });
   });
 
@@ -250,12 +257,15 @@ void main() {
       latestVersion: '1.4.0',
       storeUrl: _storeUrl,
     );
-    const none = Right<Failure, AppUpdate>(AppUpdate.none());
+    const hidden = Right<Failure, DismissedAppUpdate>((
+      update: AppUpdate.none(),
+      version: '1.4.0',
+    ));
 
     test('stores the dismissed version and hides the banner', () async {
       when(() => store.write(any())).thenAnswer((_) async => const Right(unit));
 
-      expect(await useCase(optional), none);
+      expect(await useCase(optional), hidden);
       verify(() => store.write('1.4.0')).called(1);
     });
 
@@ -264,7 +274,7 @@ void main() {
         (_) async => const Left(AppUpdateStorageFailure(source: 'store')),
       );
 
-      expect(await useCase(optional), none);
+      expect(await useCase(optional), hidden);
     });
 
     test('a mandatory update or none stays and stores nothing', () async {
@@ -272,7 +282,10 @@ void main() {
         AppUpdate.mandatory(storeUrl: _storeUrl),
         AppUpdate.none(),
       ]) {
-        expect(await useCase(update), Right<Failure, AppUpdate>(update));
+        expect(
+          await useCase(update),
+          Right<Failure, DismissedAppUpdate>((update: update, version: null)),
+        );
       }
       verifyNever(() => store.write(any()));
     });
@@ -396,7 +409,7 @@ void main() {
         ),
       );
 
-      await useCase(const NoParams());
+      await useCase((check: const AppUpdateCheck(), dismissedVersion: null));
       await pumpEventQueue();
 
       final event =
@@ -414,7 +427,7 @@ void main() {
       for (final kind in AppUpdateKind.values) {
         when(() => config.versionGate())
             .thenAnswer((_) async => Right(_gate(kind)));
-        await LoadAppUpdateUseCase(config, dismissal)(const NoParams());
+        await useCase((check: const AppUpdateCheck(), dismissedVersion: null));
       }
       await DismissAppUpdateUseCase(dismissal)(
         const AppUpdate.optional(latestVersion: '1.4.0', storeUrl: null),

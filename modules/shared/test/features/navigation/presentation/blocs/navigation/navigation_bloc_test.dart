@@ -64,4 +64,64 @@ void main() {
     await pumpEventQueue();
     expect(bloc.state.requestedTab, isNull);
   });
+
+  group('a link', () {
+    late List<String> opened;
+
+    setUp(() {
+      opened = [];
+      var count = 0;
+      bloc.stream.listen((state) {
+        if (state.commandCount == count) return;
+        count = state.commandCount;
+        if (state.command case PushPathCommand(:final path)) opened.add(path);
+      });
+    });
+
+    test('waits until links may open, then opens once', () async {
+      bloc.add(const NavigationEvent.linkOpened('/a'));
+      await pumpEventQueue();
+      expect(opened, isEmpty);
+      expect(bloc.state.heldLink, '/a');
+
+      bloc
+        ..add(const NavigationEvent.linksReady())
+        ..add(const NavigationEvent.linksReady());
+      await pumpEventQueue();
+
+      expect(opened, ['/a']);
+      expect(bloc.state.heldLink, isNull);
+    });
+
+    test('replaces the one that waits', () async {
+      bloc
+        ..add(const NavigationEvent.linkOpened('/a'))
+        ..add(const NavigationEvent.linkOpened('/b'))
+        ..add(const NavigationEvent.linksReady());
+      await pumpEventQueue();
+
+      expect(opened, ['/b']);
+    });
+
+    test('opens at once when links may open', () async {
+      bloc
+        ..add(const NavigationEvent.linksReady())
+        ..add(const NavigationEvent.linkOpened('/a'))
+        ..add(const NavigationEvent.linkOpened('/a'));
+      await pumpEventQueue();
+
+      expect(opened, ['/a', '/a']);
+      expect(bloc.state.heldLink, isNull);
+    });
+
+    test('that waits keeps no command back', () async {
+      bloc
+        ..add(const NavigationEvent.linkOpened('/a'))
+        ..add(const NavigationEvent.pushPath('/b'));
+      await pumpEventQueue();
+
+      expect(opened, ['/b']);
+      expect(bloc.state.heldLink, '/a');
+    });
+  });
 }

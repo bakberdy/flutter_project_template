@@ -1,5 +1,3 @@
-// ignore_for_file: use_setters_to_change_properties, document_ignores
-
 part of 'api_client.dart';
 
 class ApiClientFactory {
@@ -9,6 +7,7 @@ class ApiClientFactory {
     required this.refresher,
     required this.sessionLock,
     required this.errors,
+    required this.headersProviders,
   });
 
   final TokenStorage tokenStorage;
@@ -18,73 +17,26 @@ class ApiClientFactory {
   final SessionRefresher refresher;
 
   /// Keeps a renewal apart from everything else that replaces the tokens.
-  final SessionLock sessionLock;
+  final Lock sessionLock;
 
   /// Reads the error answers of the backend.
   final ApiErrorInterpreter errors;
-  final List<ApiRequestHeadersProvider> _headersProviders = [];
-  Future<void> Function(SessionEndReason reason)? _sessionEndHandler;
-  Future<void> Function(AccountStateReport report)? _accountStateHandler;
-  void Function()? _serviceUnavailableHandler;
 
-  void registerHeadersProvider(ApiRequestHeadersProvider provider) {
-    if (_headersProviders.any((item) => identical(item, provider))) {
-      return;
-    }
-    _headersProviders.add(provider);
-  }
-
-  /// Called when the session ended, with the reason.
-  void registerSessionEndHandler(
-    Future<void> Function(SessionEndReason reason) handler,
-  ) {
-    _sessionEndHandler = handler;
-  }
-
-  void unregisterSessionEndHandler(
-    Future<void> Function(SessionEndReason reason) handler,
-  ) {
-    if (identical(_sessionEndHandler, handler)) {
-      _sessionEndHandler = null;
-    }
-  }
-
-  /// Called when an answer shows the account is restricted or pending
-  /// deletion.
-  void registerAccountStateHandler(
-    Future<void> Function(AccountStateReport report) handler,
-  ) {
-    _accountStateHandler = handler;
-  }
-
-  void unregisterAccountStateHandler(
-    Future<void> Function(AccountStateReport report) handler,
-  ) {
-    if (identical(_accountStateHandler, handler)) {
-      _accountStateHandler = null;
-    }
-  }
-
-  /// Called when an answer shows the whole service is unavailable (see
-  /// [ApiErrorInterpreter.isServiceUnavailable]), the signal of planned
-  /// maintenance. The request still fails.
-  void registerServiceUnavailableHandler(void Function() handler) {
-    _serviceUnavailableHandler = handler;
-  }
-
-  void unregisterServiceUnavailableHandler(void Function() handler) {
-    if (identical(_serviceUnavailableHandler, handler)) {
-      _serviceUnavailableHandler = null;
-    }
-  }
+  /// Read when a request starts: what adds headers to it.
+  final List<ApiRequestHeadersProvider> Function() headersProviders;
 
   ApiClient createPublic({required ApiConfig config}) {
-    return ApiClient._(_createDio(config: config));
+    final dio = _createDio(config: config);
+    _configure(dio, tell: dio.tell);
+    return ApiClient._(dio);
   }
 
   ApiClient createProtected({required ApiConfig config}) {
     final dio = _createDio(config: config);
     final refreshDio = _createDio(config: config);
+    // Who listens to the client also hears what its renewals report.
+    _configure(dio, tell: dio.tell);
+    _configure(refreshDio, tell: dio.tell);
     dio.interceptors.add(
       AuthInterceptor(
         dio,
@@ -93,40 +45,34 @@ class ApiClientFactory {
           tokenStorage,
           refresher,
           lock: sessionLock,
-          onAccountState: _notifyAccountState,
+          onAccountState: (report) => dio.tell(AccountStateApiReport(report)),
         ),
         tokenStorage,
         errors,
-        onUnauthorized: _notifyUnauthorized,
-        onAccountState: _notifyAccountState,
+        onUnauthorized: (reason) => dio.tell(SessionEndedReport(reason)),
+        onAccountState: (report) => dio.tell(AccountStateApiReport(report)),
       ),
     );
 
     return ApiClient._(dio);
   }
 
-  Future<void> _notifyAccountState(AccountStateReport report) async =>
-      _accountStateHandler?.call(report);
+  static Dio _createDio({required ApiConfig config}) => Dio(
+    BaseOptions(
+      baseUrl: config.baseUrl,
+      connectTimeout: config.connectTimeout,
+      receiveTimeout: config.receiveTimeout,
+      sendTimeout: config.sendTimeout,
+      headers: config.defaultHeaders,
+    ),
+  );
 
-  Future<void> _notifyUnauthorized(SessionEndReason reason) async {
-    await _sessionEndHandler?.call(reason);
-  }
-
-  Dio _createDio({required ApiConfig config}) {
-    final dio = Dio(
-      BaseOptions(
-        baseUrl: config.baseUrl,
-        connectTimeout: config.connectTimeout,
-        receiveTimeout: config.receiveTimeout,
-        sendTimeout: config.sendTimeout,
-        headers: config.defaultHeaders,
-      ),
-    );
+  void _configure(Dio dio, {required void Function(ApiReport report) tell}) {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
           try {
-            for (final provider in _headersProviders) {
+            for (final provider in headersProviders()) {
               options.headers.addAll(await provider.headers());
             }
           } on Object catch (error, stackTrace) {
@@ -152,7 +98,7 @@ class ApiClientFactory {
           final response = error.response;
           if (response != null &&
               errors.isServiceUnavailable(response.toApiResponse())) {
-            _serviceUnavailableHandler?.call();
+            tell(const ServiceUnavailableReport());
           }
           handler.next(error);
         },
@@ -170,8 +116,6 @@ class ApiClientFactory {
         ),
       ),
     );
-
-    return dio;
   }
 
   /// Secrets stay out of the log (`ApiConstants.sensitiveRequestExtra`).

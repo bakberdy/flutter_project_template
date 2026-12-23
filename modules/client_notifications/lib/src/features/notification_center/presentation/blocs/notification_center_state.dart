@@ -2,6 +2,7 @@ part of 'notification_center_bloc.dart';
 
 class NotificationCenterState extends Equatable {
   const NotificationCenterState({
+    required this.userId,
     this.status = const StateStatus.initial(),
     this.list = const NotificationList(items: []),
     this.nextPageStatus = const StateStatus.initial(),
@@ -11,7 +12,12 @@ class NotificationCenterState extends Equatable {
     this.markAllButton = ButtonStatus.disabled,
     this.markAllFailure,
     this.opening,
+    this.unread,
+    this.unreadReads = 0,
   });
+
+  /// The signed-in user the center belongs to.
+  final String userId;
 
   /// The first page. An error keeps its failure while Retry runs.
   final StateStatus status;
@@ -42,6 +48,13 @@ class NotificationCenterState extends Equatable {
   /// The screen a tap opens, once.
   final NotificationTarget? opening;
 
+  /// The unread count last read, for the tab badge; null before the first.
+  final int? unread;
+
+  /// How often [unread] was read: the badge gets every answer, also an
+  /// unchanged one.
+  final int unreadReads;
+
   NotificationCenterState copyWith({
     StateStatus? status,
     NotificationList? list,
@@ -54,7 +67,10 @@ class NotificationCenterState extends Equatable {
     bool clearMarkAllFailure = false,
     NotificationTarget? opening,
     bool clearOpening = false,
+    int? unread,
+    int? unreadReads,
   }) => NotificationCenterState(
+    userId: userId,
     status: status ?? this.status,
     list: list ?? this.list,
     nextPageStatus: nextPageStatus ?? this.nextPageStatus,
@@ -66,10 +82,13 @@ class NotificationCenterState extends Equatable {
         ? null
         : markAllFailure ?? this.markAllFailure,
     opening: clearOpening ? null : opening ?? this.opening,
+    unread: unread ?? this.unread,
+    unreadReads: unreadReads ?? this.unreadReads,
   );
 
   @override
   List<Object?> get props => [
+    userId,
     status,
     list,
     nextPageStatus,
@@ -79,5 +98,7 @@ class NotificationCenterState extends Equatable {
     markAllButton,
     markAllFailure,
     opening,
+    unread,
+    unreadReads,
   ];
 }

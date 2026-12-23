@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -22,14 +23,19 @@ void main() {
       tokenStorage: tokenStorage,
       talker: Talker(),
       refresher: const PostingSessionRefresher(),
-      sessionLock: SessionLock(),
+      sessionLock: Lock(),
       errors: const SampleApiErrorInterpreter(),
+      headersProviders: () => const [],
     );
   });
 
   /// Ends the session: every call, the refresh included, answers 401 with
-  /// [errorCode] from a local server.
-  Future<void> endSession(String errorCode) async {
+  /// [errorCode] from a local server. [listen] starts to listen to the client
+  /// before the call.
+  Future<void> endSession(
+    String errorCode, {
+    required FutureOr<void> Function(ApiClient client) listen,
+  }) async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
     server.listen((request) async {
@@ -49,6 +55,7 @@ void main() {
     final client = factory.createProtected(
       config: ApiConfig(baseUrl: 'http://127.0.0.1:${server.port}'),
     );
+    await listen(client);
     try {
       await client.get<void>('/me');
     } on Object {
@@ -77,10 +84,12 @@ void main() {
       await request.response.close();
     });
     var told = 0;
-    factory.registerServiceUnavailableHandler(() => told++);
     final client = factory.createPublic(
       config: ApiConfig(baseUrl: 'http://127.0.0.1:${server.port}'),
     );
+    client.reports.listen((report) {
+      if (report is ServiceUnavailableReport) told++;
+    });
     try {
       await client.get<void>('/config');
     } on Object {
@@ -112,22 +121,21 @@ void main() {
     });
   });
 
-  test('delivers the reason to the session-end handler', () async {
-    final reasons = <SessionEndReason>[];
-    factory.registerSessionEndHandler((reason) async => reasons.add(reason));
+  test('reports the end of the session with its reason', () async {
+    final reports = <ApiReport>[];
 
-    await endSession('SESSION_REVOKED');
+    await endSession(
+      'SESSION_REVOKED',
+      listen: (client) => client.reports.listen(reports.add),
+    );
 
-    expect(reasons, [SessionEndReason.revoked]);
+    expect(reports, const [SessionEndedReport(SessionEndReason.revoked)]);
   });
 
   test(
-    'delivers a refused restricted operation to the account handler',
+    'reports a refused operation of a restricted account',
     () async {
       final reports = <AccountStateReport>[];
-      factory.registerAccountStateHandler(
-        (report) async => reports.add(report),
-      );
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       addTearDown(() => server.close(force: true));
       server.listen((request) async {
@@ -151,6 +159,9 @@ void main() {
       final client = factory.createProtected(
         config: ApiConfig(baseUrl: 'http://127.0.0.1:${server.port}'),
       );
+      client.reports.listen((report) {
+        if (report is AccountStateApiReport) reports.add(report.report);
+      });
 
       await expectLater(client.get<void>('/items'), throwsA(isA<Object>()));
 
@@ -175,9 +186,6 @@ void main() {
           });
       when(() => tokenStorage.saveRefreshToken(any())).thenAnswer((_) async {});
       final reports = <AccountStateReport>[];
-      factory.registerAccountStateHandler(
-        (report) async => reports.add(report),
-      );
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       addTearDown(() => server.close(force: true));
       server.listen((request) async {
@@ -216,6 +224,9 @@ void main() {
       final client = factory.createProtected(
         config: ApiConfig(baseUrl: 'http://127.0.0.1:${server.port}'),
       );
+      client.reports.listen((report) {
+        if (report is AccountStateApiReport) reports.add(report.report);
+      });
 
       await client.get<void>('/items');
 
@@ -234,8 +245,9 @@ void main() {
       tokenStorage: tokenStorage,
       talker: talker,
       refresher: const PostingSessionRefresher(),
-      sessionLock: SessionLock(),
+      sessionLock: Lock(),
       errors: const SampleApiErrorInterpreter(),
+      headersProviders: () => const [],
     );
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
@@ -266,24 +278,80 @@ void main() {
     expect(log, isNot(contains('old-secret')));
   });
 
-  test('unregister removes only the identical handler', () async {
-    final first = <SessionEndReason>[];
-    final second = <SessionEndReason>[];
-    Future<void> firstHandler(SessionEndReason reason) async =>
-        first.add(reason);
-    Future<void> secondHandler(SessionEndReason reason) async =>
-        second.add(reason);
-    factory
-      ..registerSessionEndHandler(firstHandler)
-      ..unregisterSessionEndHandler(secondHandler);
+  test('everyone who listens hears a report, until they cancel', () async {
+    final first = <ApiReport>[];
+    final second = <ApiReport>[];
+    late int interceptors;
 
-    await endSession('SESSION_REVOKED');
-    expect(first, hasLength(1));
+    await endSession(
+      'SESSION_REVOKED',
+      listen: (client) async {
+        interceptors = client.dio.interceptors.length;
+        client.reports.listen(first.add);
+        final cancelled = client.reports.listen(second.add);
+        expect(client.dio.interceptors, hasLength(interceptors + 2));
+        await cancelled.cancel();
+        expect(client.dio.interceptors, hasLength(interceptors + 1));
+      },
+    );
 
-    factory.unregisterSessionEndHandler(firstHandler);
-    await endSession('SESSION_REVOKED');
-    expect(first, hasLength(1));
+    expect(first, const [SessionEndedReport(SessionEndReason.revoked)]);
+    expect(second, isEmpty);
+  });
+
+  test(
+    'a listener that fails disturbs neither the request nor the others',
+    () async {
+      final uncaught = <Object>[];
+      final heard = <ApiReport>[];
+
+      await runZonedGuarded(
+        () => endSession(
+          'SESSION_REVOKED',
+          listen: (client) {
+            client.reports.listen((_) => throw StateError('listener'));
+            client.reports.listen(heard.add);
+          },
+        ),
+        (error, _) => uncaught.add(error),
+      );
+
+      expect(uncaught, [isA<StateError>()]);
+      expect(heard, const [SessionEndedReport(SessionEndReason.revoked)]);
+    },
+  );
+
+  test('every request reads the header providers anew', () async {
+    final providers = <ApiRequestHeadersProvider>[];
+    final language = _MockHeadersProvider();
+    when(language.headers).thenAnswer((_) async => {'x-language': 'kk'});
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    final languages = <String?>[];
+    server.listen((request) async {
+      languages.add(request.headers.value('x-language'));
+      await request.response.close();
+    });
+    final client =
+        ApiClientFactory(
+          tokenStorage: tokenStorage,
+          talker: Talker(settings: TalkerSettings(enabled: false)),
+          refresher: const PostingSessionRefresher(),
+          sessionLock: Lock(),
+          errors: const SampleApiErrorInterpreter(),
+          headersProviders: () => providers,
+        ).createPublic(
+          config: ApiConfig(baseUrl: 'http://127.0.0.1:${server.port}'),
+        );
+
+    await client.get<void>('/config');
+    providers.add(language);
+    await client.get<void>('/config');
+
+    expect(languages, [null, 'kk']);
   });
 }
+
+class _MockHeadersProvider extends Mock implements ApiRequestHeadersProvider {}
 
 class _MockTokenStorage extends Mock implements TokenStorage {}

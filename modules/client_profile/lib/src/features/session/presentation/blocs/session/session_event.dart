@@ -2,15 +2,14 @@ part of 'session_bloc.dart';
 
 @Freezed(copyWith: false)
 sealed class SessionEvent with _$SessionEvent {
-  /// The scope started: the state follows the phase from now on.
-  const factory SessionEvent.started() = SessionStarted;
-
   /// The API layer reported that the session ended. [userId] is the shown
-  /// user, null for a guest; [canShow] tells that a screen can show a prompt.
+  /// user, null for a guest; [canShow] tells that a screen can show a prompt,
+  /// and [guestKnown] that the app already knows nobody is signed in.
   const factory SessionEvent.ended({
     required SessionEndReason reason,
     required String? userId,
     required bool canShow,
+    @Default(false) bool guestKnown,
   }) = SessionEnded;
 
   /// The person answered the "Sign in" dialog.
@@ -22,6 +21,9 @@ sealed class SessionEvent with _$SessionEvent {
 
   /// A flow of the session is closed.
   const factory SessionEvent.flowClosed() = SessionFlowClosed;
+
+  /// `/sign-in` is on the root stack while the person signs in again.
+  const factory SessionEvent.flowSeen() = SessionFlowSeen;
 
   /// The push of `/sign-in` ended.
   const factory SessionEvent.signInPushEnded() = SessionSignInPushEnded;

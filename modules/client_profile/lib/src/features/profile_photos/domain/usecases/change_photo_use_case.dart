@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:client_profile/src/common/domain/own_profile_changes.dart';
 import 'package:client_profile/src/features/profile_photos/domain/analytics/profile_photos_events.dart';
 import 'package:client_profile/src/features/profile_photos/domain/entities/photo_outcome.dart';
 import 'package:client_profile/src/features/profile_photos/domain/failures/photo_access_denied_failure.dart';
@@ -35,14 +34,13 @@ class ChangePhotoParams extends Equatable {
 
 /// Changes the avatar: the user picks and crops a photo, the file is checked
 /// (JPEG, PNG or HEIC, at most 10 MB), uploaded and attached. Nothing is
-/// attached unless every step succeeds, so the previous photo stays. A changed
-/// photo tells [OwnProfileChanges], so the own profile reloads. A failure is
-/// tracked once, without any file value. The [PhotoOutcome] says what to
+/// attached unless every step succeeds, so the previous photo stays. A failure
+/// is tracked once, without any file value. The [PhotoOutcome] says what to
 /// show: a cancelled picker is unchanged, and denied access to the library or
 /// the camera is its own outcome; any other failure is returned.
 @lazySingleton
 class ChangePhotoUseCase extends UseCase<PhotoOutcome, ChangePhotoParams> {
-  ChangePhotoUseCase(this._selector, this._repository, this._changes);
+  ChangePhotoUseCase(this._selector, this._repository);
 
   /// The largest photo a service is expected to take.
   static const maxBytes = 10 * 1024 * 1024;
@@ -51,7 +49,6 @@ class ChangePhotoUseCase extends UseCase<PhotoOutcome, ChangePhotoParams> {
 
   final PhotoSelectionRepository _selector;
   final ProfilePhotosRepository _repository;
-  final OwnProfileChanges _changes;
 
   @override
   FutureEither<PhotoOutcome> call(ChangePhotoParams params) async {
@@ -69,10 +66,10 @@ class ChangePhotoUseCase extends UseCase<PhotoOutcome, ChangePhotoParams> {
           file: file,
           onProgress: params.onProgress,
         );
-        return uploaded.fold(_failed, (_) {
-          _changes.notify();
-          return const Right(PhotoOutcome.updated());
-        });
+        return uploaded.fold(
+          _failed,
+          (_) => const Right(PhotoOutcome.updated()),
+        );
       },
     );
   }
