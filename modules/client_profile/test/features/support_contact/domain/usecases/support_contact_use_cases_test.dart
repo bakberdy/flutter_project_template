@@ -35,15 +35,46 @@ void main() {
   });
 
   test('opening hands the contact link to the launcher', () async {
-    final launcher = FakeExternalLinkRepository();
+    const links = {
+      'help@example.com': 'mailto:help@example.com',
+      '+1 202 555 0100': 'tel:+12025550100',
+      'https://example.com/help': 'https://example.com/help',
+    };
+    for (final MapEntry(key: value, value: link) in links.entries) {
+      final launcher = FakeExternalLinkRepository();
 
-    final result = await OpenSupportContactUseCase(
-      _source('help@example.com'),
-      launcher,
-    )(const NoParams());
+      final result = await OpenSupportContactUseCase(_source(value), launcher)(
+        const NoParams(),
+      );
 
-    expect(result.isRight(), isTrue);
-    expect(launcher.opened, [Uri.parse('mailto:help@example.com')]);
+      expect(result.isRight(), isTrue, reason: value);
+      expect(launcher.opened, [Uri.parse(link)], reason: value);
+    }
+  });
+
+  test('a contact with any other link fails and opens nothing', () async {
+    for (final value in [
+      'http://example.com/help',
+      'javascript:alert(1)',
+      'intent://example.com/#Intent;scheme=https;package=com.example;end',
+      'file:///etc/hosts',
+      'exampleapp://open',
+      'https:///help',
+      'https:help',
+    ]) {
+      final launcher = FakeExternalLinkRepository();
+
+      final result = await OpenSupportContactUseCase(_source(value), launcher)(
+        const NoParams(),
+      );
+
+      expect(
+        result.fold((failure) => failure, (_) => null),
+        isA<LinkNotOpenedFailure>(),
+        reason: value,
+      );
+      expect(launcher.opened, isEmpty, reason: value);
+    }
   });
 
   test('opening without a contact fails and opens nothing', () async {

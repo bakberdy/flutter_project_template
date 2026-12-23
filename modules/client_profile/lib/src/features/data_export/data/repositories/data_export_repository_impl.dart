@@ -68,11 +68,8 @@ class DataExportRepositoryImpl implements DataExportRepository {
   }
 
   @override
-  FutureEither<Uri> downloadLink(String exportId) => _run('download', () async {
-    final link = await _remote.downloadLink(exportId);
-    if (!link.hasScheme) throw const FormatException('download url');
-    return link;
-  });
+  FutureEither<Uri> downloadLink(String exportId) =>
+      _run('download', () => _remote.downloadLink(exportId));
 
   FutureEither<T> _run<T>(String operation, Future<T> Function() body) async {
     try {

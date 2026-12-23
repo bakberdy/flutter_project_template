@@ -27,5 +27,5 @@ signed-in `SampleIdentity` of `SampleWorld`). Switches of the samples
 picture of the sample stays on the device (`SampleAvatarFiles`).
 
 The support contact on the restricted-account screen comes from the
-`SUPPORT_CONTACT` define (an e-mail address, a web address or a phone
+`SUPPORT_CONTACT` define (an e-mail address, an `https` web address or a phone
 number); without it the entry is hidden.

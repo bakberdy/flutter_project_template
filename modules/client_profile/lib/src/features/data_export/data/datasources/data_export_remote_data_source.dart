@@ -16,7 +16,8 @@ abstract interface class DataExportRemoteDataSource {
   /// not know it.
   Future<DataExportModel> get(String exportId);
 
-  /// A fresh, short-lived link to the file of the ready export [exportId].
+  /// A fresh, short-lived link to the file of the ready export [exportId]:
+  /// `https` with a host, the app opens no other.
   /// Throws `DATA_EXPORT_NOT_READY` while the file is being prepared,
   /// `DATA_EXPORT_EXPIRED` once the file was removed and
   /// `DATA_EXPORT_NOT_FOUND` for an unknown id.
