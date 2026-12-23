@@ -12,7 +12,7 @@ The public localization configuration is the single locale source of truth for t
 
 ## Data sources
 
-Two data sources talk to a backend. Each is a Dart interface in `data/datasources/` that documents what an implementation must do, return and throw. The module ships no implementation of them: the app registers its own (the module lists them in `clientPreferencesRemoteDataSources`, and the app refuses to start while one is missing). For tests, `packages/client_test_support` holds a sample of each that answers from memory:
+Two data sources talk to a backend. Each is a Dart interface in `data/datasources/` that documents what an implementation must do, return and throw. The module ships no implementation of them: the app registers its own. For tests, `packages/client_test_support` holds a sample of each that answers from memory:
 
 | Interface | Sample (tests only) | What it answers |
 | --- | --- | --- |

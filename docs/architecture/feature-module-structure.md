@@ -87,8 +87,8 @@ data sources, DI and routing). This guide shows the layout and the checklist.
 
 The data source rules are under "Data sources and backend" in
 [`AGENTS.md`](../../AGENTS.md). The module generator creates the first slice
-for the first feature: a data source interface listed in
-`common/config/di/<module>_data_sources.dart`, a repository, a use case and
+for the first feature: a data source interface named in
+`common/config/di/<module>_di.dart`, a repository, a use case and
 tests. An in-memory sample for tests goes in `packages/client_test_support`.
 
 ## Validation
@@ -124,8 +124,8 @@ A review checklist drawn from the rules in [`AGENTS.md`](../../AGENTS.md).
       use case, Bloc, screen, widget, scope, DI module, route or path class;
       none takes another of its own kind.
 - [ ] Every class registered in DI, except a Bloc, is stateless.
-- [ ] Every remote data source is an interface listed in
-      `<module>_data_sources.dart`, with no implementation in the module; the
+- [ ] Every remote data source is an interface named in
+      `ignoreUnregisteredTypes` of `<module>_di.dart`, with no implementation in the module; the
       module holds no sample data, OpenAPI file, generated client or server
       path.
 - [ ] Every data model extends its domain entity, uses generated JSON

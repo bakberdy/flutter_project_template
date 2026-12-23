@@ -1,7 +1,6 @@
 library;
 
 export 'gen/l10n/client_notifications_localizations.dart';
-export 'src/common/config/di/client_notifications_data_sources.dart';
 export 'src/common/config/di/client_notifications_di.dart';
 export 'src/common/config/di/client_notifications_di.module.dart';
 export 'src/common/config/router/client_notifications_router.dart';

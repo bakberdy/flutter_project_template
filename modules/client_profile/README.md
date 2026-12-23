@@ -15,9 +15,7 @@ Features: `profile_tab`, `own_profile`, `profile_editor`, `profile_photos`,
 Every remote data source is a Dart interface in a feature's
 `data/datasources/`. Its comments say what a real implementation must do,
 return and throw. The module ships no implementation of them: the app
-registers its own class under the interface type (the module lists them in
-`clientProfileRemoteDataSources`, and the app refuses to start while one is
-missing).
+registers its own class under the interface type.
 
 For tests, `packages/client_test_support` holds a `Sample<Name>` of each that
 works on an in-memory account (`SampleAccountState`, which follows the
