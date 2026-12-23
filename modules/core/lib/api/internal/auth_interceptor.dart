@@ -58,9 +58,11 @@ class AuthInterceptor extends QueuedInterceptor {
     final refused = err.response;
     if (refused != null && refused.statusCode == 403) {
       // A restricted session refused an operation it may not use: the app
-      // switches to the restricted state. The request fails as before.
+      // switches to the restricted state, unless another account is signed in
+      // by now. The request fails as before.
       final report = _errors.accountStateOf(refused.toApiResponse());
-      if (report is AccountRestrictionReport) {
+      if (report is AccountRestrictionReport &&
+          !await _tokenRefresher.isOfAnotherAccount(err.requestOptions)) {
         onAccountState?.call(report);
       }
     }

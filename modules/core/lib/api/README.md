@@ -119,7 +119,10 @@ failure during a renewal does not end it.
 ended, the account is restricted or waits for its deletion, the service is
 unavailable. A report nobody listens to is lost, so listen to every client you
 create. A refused request that was sent without a token is reported as an ended
-session too, every time: only the app knows whether anyone was signed in.
+session too, every time: only the app knows whether anyone was signed in. A
+restriction (a 403) belongs to the account its request was sent for: it is not
+reported when `SessionRefresher.accountOf` names another one for the stored
+access token.
 
 ```dart
 final subscription = protectedApi.reports.listen((report) {

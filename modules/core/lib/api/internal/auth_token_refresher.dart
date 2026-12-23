@@ -75,6 +75,19 @@ class AuthTokenRefresher {
     return true;
   });
 
+  /// Whether the stored access token is of another account than the one
+  /// [request] was sent with. False when that cannot be told: one of the two
+  /// accounts cannot be read, or the storage fails.
+  Future<bool> isOfAnotherAccount(RequestOptions request) async {
+    try {
+      final sent = _accountOf(_sentToken(request));
+      final stored = _accountOf(await _tokenStorage.getAccessToken());
+      return sent != null && stored != null && sent != stored;
+    } on Object {
+      return false;
+    }
+  }
+
   static bool _wasSentWith(RequestOptions request, String accessToken) =>
       _sentToken(request) == accessToken;
 
@@ -88,11 +101,12 @@ class AuthTokenRefresher {
   }
 
   bool _isOfSameAccount(RequestOptions request, String accessToken) {
-    final sent = _sentToken(request);
-    if (sent == null) return false;
-    final account = _refresher.accountOf(sent);
-    return account != null && account == _refresher.accountOf(accessToken);
+    final sent = _accountOf(_sentToken(request));
+    return sent != null && sent == _accountOf(accessToken);
   }
+
+  String? _accountOf(String? accessToken) =>
+      accessToken == null ? null : _refresher.accountOf(accessToken);
 
   /// Exchanges the stored refresh token and saves the new pair.
   Future<RefreshedSession> _rotate() async {

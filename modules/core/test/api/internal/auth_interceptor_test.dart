@@ -261,6 +261,10 @@ void main() {
       ..accessToken = '$name-access'
       ..refreshToken = '$name-refresh';
 
+    void logOut(_Harness harness) => harness.tokenState
+      ..accessToken = null
+      ..refreshToken = null;
+
     Future<void> failsWithItsOwn401(Future<Response<void>> request) =>
         expectLater(
           request,
@@ -559,9 +563,7 @@ void main() {
 
       test('is not sent again after a log-out', () async {
         final harness = await sendTwo(
-          change: (harness) => harness.tokenState
-            ..accessToken = null
-            ..refreshToken = null,
+          change: logOut,
           expects: failsWithItsOwn401,
         );
 
@@ -615,6 +617,82 @@ void main() {
       expect(harness.refreshState.calls, 2);
       expect(harness.reasons, [SessionEndReason.expired]);
       verify(harness.tokenStorage.clearTokens).called(1);
+    });
+
+    group('of a restricted account', () {
+      const restriction = AccountRestrictionReport(
+        banned: true,
+        blockedOperation: true,
+      );
+
+      /// Sends a request with the access token of [sent] and answers it with
+      /// the restriction, after [change].
+      Future<_Harness> refuse(
+        void Function(_Harness harness) change, {
+        String sent = 'expired',
+      }) async {
+        final harness =
+            _Harness(
+                refreshStatus: 200,
+                accessToken: '$sent-access',
+                protectedStatus: 403,
+                protectedErrorCode: 'ACCOUNT_BANNED',
+              )
+              ..expired.add('Bearer $sent-access')
+              ..beforeAnswer = change;
+
+        await expectLater(
+          harness.dio.get<void>('/items'),
+          throwsA(
+            isA<DioException>().having(
+              (error) => error.response?.statusCode,
+              'status',
+              403,
+            ),
+          ),
+        );
+        expect(harness.sent, ['Bearer $sent-access']);
+        expect(harness.reasons, isEmpty);
+        return harness;
+      }
+
+      for (final (moment, change) in <(String, void Function(_Harness))>[
+        (
+          'after its tokens were renewed',
+          (harness) => savePair(harness, 'new'),
+        ),
+        ('after a log-out', logOut),
+        (
+          'when the stored account cannot be read',
+          (harness) => savePair(harness, 'opaque'),
+        ),
+        (
+          'when the storage fails',
+          (harness) => when(
+            harness.tokenStorage.getAccessToken,
+          ).thenThrow(Exception('storage')),
+        ),
+      ]) {
+        test('is reported $moment', () async {
+          expect((await refuse(change)).reports, [restriction]);
+        });
+      }
+
+      test('is reported when its own account cannot be read', () async {
+        final harness = await refuse(
+          (harness) => savePair(harness, 'other'),
+          sent: 'opaque',
+        );
+
+        expect(harness.reports, [restriction]);
+      });
+
+      test('is not reported when another account is signed in', () async {
+        final harness = await refuse((harness) => savePair(harness, 'other'));
+
+        expect(harness.reports, isEmpty);
+        expectPairKept(harness, 'other');
+      });
     });
   });
 
