@@ -115,7 +115,7 @@ class _SessionScopeState extends State<SessionScope> {
     final knownGuest = userId == null && state.status.isSuccess;
     final replaced = _userId != null && userId != _userId;
     _userId = userId;
-    if (knownGuest || replaced) unawaited(_forgetNotifications());
+    if (knownGuest || replaced) _forgetKeptData();
     _session.add(
       SessionEvent.userChanged(
         userId: userId,
@@ -181,19 +181,24 @@ class _SessionScopeState extends State<SessionScope> {
     await sl<UnregisterPushTokenUseCase>()(const NoParams());
   }
 
-  /// The notifications kept on the device belong to the user who left: they go
+  /// What the device keeps for the user belongs to the one who left: it goes
   /// after a log-out, an ended session and an account deletion.
+  void _forgetKeptData() {
+    unawaited(_forgetNotifications());
+    unawaited(sl<ForgetDataExportUseCase>()(const NoParams()));
+  }
+
   Future<void> _forgetNotifications() async {
     if (!sl.isRegistered<ForgetNotificationsUseCase>()) return;
     await sl<ForgetNotificationsUseCase>()(const NoParams());
   }
 
   /// The deletion flow closes and the session handles the request. The kept
-  /// notifications go at once: the reload that finds the guest may fail.
+  /// data goes at once: the reload that finds the guest may fail.
   void _onAccountDeletionRequested(DateTime dueOn) {
     if (_disposed) return;
     _router.removeWhere((route) => route.name == DeleteAccountRoute.name);
-    unawaited(_forgetNotifications());
+    _forgetKeptData();
     _session.add(SessionEvent.deletionRequested(dueOn: dueOn));
   }
 
