@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,10 +39,10 @@ Future<(int, int)> _load(ImageProvider? image) {
 void main() {
   const base = 'https://api.example.test/v1/';
 
-  test('a media URL gives a provider of the resolved URL', () {
+  test('a media URL gives a provider of the resolved URL', () async {
     final image = resolveMediaImage('/media/a.png', baseUrl: base);
     expect(
-      image,
+      await image?.obtainKey(ImageConfiguration.empty),
       isA<NetworkImage>().having(
         (provider) => provider.url,
         'url',
@@ -64,6 +65,14 @@ void main() {
   test('an unresolvable URL gives no provider', () {
     expect(resolveMediaImage(null, baseUrl: base), isNull);
     expect(resolveMediaImage('   ', baseUrl: base), isNull);
+  });
+
+  test('an address that is refused gives no provider', () {
+    expect(resolveMediaImage('http://cdn.example.test/a.png'), isNull);
+    expect(
+      resolveMediaImage('http://localhost/a.png'),
+      Env.isDevelopment ? isNotNull : isNull,
+    );
   });
 
   test('a version is part of the cache key: a new upload is fetched', () {
@@ -130,29 +139,105 @@ void main() {
     });
 
     test('is kept in memory, and no file of it is written', () async {
-      await _load(resolveMediaImage(url));
-      await _load(resolveMediaImage(url));
+      await _load(resolveMediaImage(url, isDevelopment: true));
+      await _load(resolveMediaImage(url, isDevelopment: true));
 
       expect(requested, ['/media/a.png'], reason: 'the second is not loaded');
       expect(device.listSync(recursive: true), isEmpty);
     });
 
     test('is asked for without its version', () async {
-      await _load(resolveMediaImage(url, version: 1));
-      await _load(resolveMediaImage(url, version: 2));
+      await _load(resolveMediaImage(url, version: 1, isDevelopment: true));
+      await _load(resolveMediaImage(url, version: 2, isDevelopment: true));
 
       expect(requested, ['/media/a.png', '/media/a.png']);
     });
 
     test('is decoded to fit the box, at its own aspect ratio', () async {
-      final box = resolveMediaImage(url, maxWidth: 10, maxHeight: 10);
+      final box = resolveMediaImage(
+        url,
+        maxWidth: 10,
+        maxHeight: 10,
+        isDevelopment: true,
+      );
       expect(await _load(box), (10, 5));
 
-      final wide = resolveMediaImage(url, maxWidth: 20);
+      final wide = resolveMediaImage(url, maxWidth: 20, isDevelopment: true);
       expect(await _load(wide), (20, 10));
 
-      final larger = resolveMediaImage(url, maxWidth: 400);
+      final larger = resolveMediaImage(url, maxWidth: 400, isDevelopment: true);
       expect(await _load(larger), (40, 20), reason: 'it is never enlarged');
+    });
+  });
+
+  group('the connection of a picture', () {
+    const url = 'https://media.example.test/a.png';
+
+    /// Where the server of [url] redirects to.
+    late String target;
+
+    /// The origin of every connection.
+    late List<String> connected;
+
+    setUp(() async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final overrides = HttpOverrides.current;
+      HttpOverrides.global = null;
+      addTearDown(() => HttpOverrides.global = overrides);
+      final picture = await _png(40, 20);
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0)
+        ..listen((request) async {
+          if (request.headers.host == 'media.example.test') {
+            await request.response.redirect(Uri.parse(target));
+          } else {
+            request.response.add(picture);
+            await request.response.close();
+          }
+        });
+      addTearDown(() => server.close(force: true));
+
+      // This one server answers for every host, without a certificate.
+      connected = [];
+      final client = HttpClient()
+        ..findProxy = null
+        ..connectionFactory = (address, _, _) {
+          connected.add(address.origin);
+          return Socket.startConnect(server.address, server.port);
+        };
+      addTearDown(() => client.close(force: true));
+      debugNetworkImageHttpClientProvider = () => client;
+      addTearDown(() => debugNetworkImageHttpClientProvider = null);
+      addTearDown(imageCache.clear);
+    });
+
+    test('follows a redirect to another https address', () async {
+      target = 'https://cdn.example.test/a.png';
+
+      expect(await _load(resolveMediaImage(url, maxWidth: 20)), (20, 10));
+      expect(connected, [
+        'https://media.example.test',
+        'https://cdn.example.test',
+      ]);
+    });
+
+    test('does not follow a redirect to plain http', () async {
+      target = 'http://cdn.example.test/a.png';
+
+      await expectLater(
+        _load(resolveMediaImage(url, maxWidth: 20)),
+        throwsUnsupportedError,
+      );
+      expect(connected, ['https://media.example.test']);
+    });
+
+    test('is plain http to a local server in development', () async {
+      const local = 'http://192.168.1.20:8082/a.png';
+
+      expect(
+        await _load(resolveMediaImage(local, isDevelopment: true)),
+        (40, 20),
+      );
+      expect(connected, ['http://192.168.1.20:8082']);
     });
   });
 }

@@ -1,15 +1,8 @@
-import 'dart:io';
-
 import 'package:client_test_support/src/client_profile/sample/sample_avatar_files.dart';
 
-/// Keeps the picture of the sample account in memory: a widget test cannot
-/// wait for file writes. Writes answer a new address each time.
+/// Keeps the picture of the sample account without serving it: a widget test
+/// cannot wait for a server. Writes answer a new address each time.
 class InMemoryAvatarFiles extends SampleAvatarFiles {
-  InMemoryAvatarFiles() : super.inDirectory(_unused);
-
-  static Future<Directory> _unused() =>
-      throw UnsupportedError('The pictures stay in memory.');
-
   /// The bytes of the picture now, null when there is none.
   List<int>? stored;
 
