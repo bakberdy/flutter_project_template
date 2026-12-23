@@ -74,30 +74,38 @@ class UserRepositoryImpl implements UserRepository {
     } on Object catch (e) {
       error = e;
     }
-    try {
-      final last = await _sessionLock.synchronized(_forgetSession);
-      // A renewal that ran meanwhile saved another one.
-      if (last != null && last != ended) {
-        await _endSession(last);
-        error = null;
+    String? last;
+    // An error of the clearing is not caught: with the tokens still on the
+    // device the person is not signed out.
+    await _sessionLock.synchronized(() async {
+      try {
+        last = await _tokenStorage.getRefreshToken();
+      } on Object catch (e) {
+        error = e;
       }
-    } on Object catch (e) {
-      error = e;
+      await _tokenStorage.clearTokens();
+      await forgetSavedUser();
+    });
+    // A renewal that ran meanwhile saved another one. Not waited for: the
+    // device is signed out now.
+    if (last case final token? when token != ended) {
+      unawaited(_endReplacedSession(token));
     }
-    if (error == null) return const Right(null);
-    return Left(await _failureOf(error, source: '$runtimeType.logOut'));
+    if (error case final e?) {
+      return Left(await _failureOf(e, source: '$runtimeType.logOut'));
+    }
+    return const Right(null);
   }
 
   Future<void> _endSession(String refreshToken) =>
       _remote.logOut(refreshToken: refreshToken).timeout(logOutRequestTimeout);
 
-  /// Clears the device. Returns the refresh token it held.
-  Future<String?> _forgetSession() async {
+  /// A failure only means the service lists the session until it expires.
+  Future<void> _endReplacedSession(String refreshToken) async {
     try {
-      return await _tokenStorage.getRefreshToken();
-    } finally {
-      await forgetSavedUser();
-      await _tokenStorage.clearTokens();
+      await _endSession(refreshToken);
+    } on Object {
+      return;
     }
   }
 

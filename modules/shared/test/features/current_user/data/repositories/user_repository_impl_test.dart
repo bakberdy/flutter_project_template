@@ -132,7 +132,7 @@ void main() {
           await sessionLock.synchronized(() => stored = 'new');
           answers ? answer.complete() : answer.completeError(Exception('used'));
 
-          expect((await loggedOut).isRight(), isTrue);
+          expect((await loggedOut).isRight(), answers);
           verifyInOrder([
             () => remote.logOut(refreshToken: 'old'),
             () => remote.logOut(refreshToken: 'new'),
@@ -171,13 +171,34 @@ void main() {
       verify(local.delete).called(1);
     });
 
-    test('ends the session when the device cannot be cleared', () async {
-      when(tokenStorage.clearTokens).thenThrow(Exception('storage'));
+    test('does not wait for the second answer, and a refusal of it is no '
+        'error', () async {
+      final second = Completer<void>();
+      final tokens = ['old', 'new'];
+      when(
+        tokenStorage.getRefreshToken,
+      ).thenAnswer((_) async => tokens.removeAt(0));
+      when(
+        () => remote.logOut(refreshToken: 'new'),
+      ).thenAnswer((_) => second.future);
 
-      expect((await repository.logOut()).isLeft(), isTrue);
+      expect((await repository.logOut()).isRight(), isTrue);
+
+      verify(tokenStorage.clearTokens).called(1);
+      verify(() => remote.logOut(refreshToken: 'new')).called(1);
+      second.completeError(Exception('refused'));
+      await pumpEventQueue();
+    });
+
+    test('throws when the device cannot be cleared, and keeps the saved '
+        'user', () async {
+      final error = Exception('storage');
+      when(tokenStorage.clearTokens).thenThrow(error);
+
+      await expectLater(repository.logOut(), throwsA(same(error)));
 
       verify(() => remote.logOut(refreshToken: 'refresh-1')).called(1);
-      verify(local.delete).called(1);
+      verifyNever(local.delete);
       expect(sessionLock.locked, isFalse);
     });
   });

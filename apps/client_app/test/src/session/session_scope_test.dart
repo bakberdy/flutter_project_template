@@ -12,11 +12,14 @@ import 'package:client_test_support/src/client_app/client_app_restriction.dart';
 import 'package:client_test_support/src/client_app/client_app_session_end.dart';
 import 'package:client_test_support/src/client_app/client_app_sign_in.dart';
 import 'package:core/core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared/shared.dart';
+import 'package:shared/src/features/current_user/data/datasources/user_local_data_source.dart';
+import 'package:shared/src/features/current_user/data/repositories/user_repository_impl.dart';
 
 import '../../support/register_app_objects.dart';
 
@@ -31,6 +34,22 @@ final _savedUser = User(
 );
 
 class _MockSessionRefresher extends Mock implements SessionRefresher {}
+
+/// The tokens of [_tokens], which cannot be deleted.
+class _KeptTokenStorage extends Fake implements TokenStorage {
+  _KeptTokenStorage(this._tokens);
+
+  final TokenStorage _tokens;
+
+  @override
+  Future<String?> getRefreshToken() => _tokens.getRefreshToken();
+
+  @override
+  Future<bool> containsRefreshToken() => _tokens.containsRefreshToken();
+
+  @override
+  Future<void> clearTokens() async => throw PlatformException(code: 'storage');
+}
 
 BuildContext _context() => find.byType(Navigator).evaluate().first;
 
@@ -133,6 +152,30 @@ void main() {
       await app.settle();
       expect(app.shows(MainNavigationRoute.name), isTrue);
     });
+  });
+
+  testWidgets('a log-out that cannot clear the device keeps the person signed '
+      'in', (tester) async {
+    final errors = <Object>[];
+    // The app reports what nothing in it catches.
+    await runZonedGuarded(() => pump(tester), (error, _) => errors.add(error));
+    final tokens = sl<TokenStorage>();
+    await sl.unregister<UserRepository>();
+    sl.registerSingleton<UserRepository>(
+      UserRepositoryImpl(
+        sl<UserRemoteDataSource>(),
+        sl<UserLocalDataSource>(),
+        _KeptTokenStorage(tokens),
+        sl<Lock>(),
+      ),
+    );
+    await sl.resetLazySingleton<LogOutUseCase>();
+
+    await signOutThroughTheApp(tester);
+
+    expect(errors, [isA<PlatformException>()]);
+    expect(_user().user?.id, 'user-1');
+    expect(await tester.runAsync(tokens.containsRefreshToken), isTrue);
   });
 
   group('what the API layer reports', () {

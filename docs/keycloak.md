@@ -71,10 +71,12 @@ that reads the current user or logs out in another way registers its own
 it keeps the session of a changed password, and refuses it when they differ.
 
 - `UserRemoteDataSource.logOut` gets the refresh token. It is called a second
-  time when a renewal replaced that token meanwhile.
+  time when a renewal replaced that token meanwhile; the device holds no access
+  token any more then.
 - `SessionRefresher.accountOf` names the account of an access token. When it
   answers null, a request that finds another access token stored than its own
-  fails with its 401 and is not sent again.
+  fails with its 401 and is not sent again: of several requests in flight when
+  the token expires, only the first is.
 
 ## Configuration
 
@@ -103,7 +105,8 @@ The client of the app needs:
   `offline_access`. Keycloak gives the `offline_access` role to new users;
   a user imported without it cannot sign in.
 - The `sub` claim in the access token. The default client scope `basic` adds it;
-  keep that scope on the client.
+  keep that scope on the client. If the client gets lightweight access tokens,
+  turn on **Add to lightweight access token** in the scope's `sub` mapper.
 - An audience mapper for every service the app calls, if the service checks
   the audience of the token.
 - Optional: a "User Property" mapper of `createdTimestamp` to the claim

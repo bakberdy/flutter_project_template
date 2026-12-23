@@ -29,7 +29,8 @@ class AuthTokenRefresher {
   /// The access token to send the refused [request] again with: the stored one
   /// when another operation replaced it since, otherwise that of a renewal.
   /// Null when it belongs to another account than the request, or when that
-  /// cannot be told.
+  /// cannot be told. That includes a request that went out without a token
+  /// while one is stored now.
   ///
   /// The caller sends this token and does not read the storage again: the
   /// check holds for this token only.
