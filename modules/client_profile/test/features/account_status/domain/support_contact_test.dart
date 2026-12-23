@@ -16,10 +16,22 @@ void main() {
       expect(contact?.uri, Uri.parse('mailto:help@example.com'));
     });
 
-    test('a web address opens as it is', () {
-      final contact = SupportContact.tryParse('https://example.com/help');
+    test('an address with a scheme stays as it is', () {
+      for (final value in [
+        'https://example.com/help',
+        'http://example.com/help',
+        'mailto:help@example.com',
+        'tel:+12025550100',
+        'exampleapp://open',
+      ]) {
+        final contact = SupportContact.tryParse(value);
 
-      expect(contact?.uri, Uri.parse('https://example.com/help'));
+        expect(contact?.uri, Uri.parse(value), reason: value);
+      }
+    });
+
+    test('an address that cannot be read means no contact', () {
+      expect(SupportContact.tryParse('https://example.com:port'), isNull);
     });
 
     test('anything else is a phone number', () {

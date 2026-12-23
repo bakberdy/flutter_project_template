@@ -11,9 +11,11 @@ import 'package:injectable/injectable.dart';
 
 /// "Download" on the [DataExport] shown. Only a ready export opens, with a
 /// fresh link (short-lived, so the file is never reachable by a long-lived
-/// one). When the link has expired or the export is not ready after all, the
-/// export is read again, so the screen shows where it is now; a read that
-/// fails keeps the one shown. A failure is tracked once.
+/// one). The link comes from the server, so only `https` with a host is
+/// opened; any other is an [InvalidResponseFailure]. When the link has expired
+/// or the export is not ready after all, the export is read again, so the
+/// screen shows where it is now; a read that fails keeps the one shown. A
+/// failure is tracked once.
 @lazySingleton
 class DownloadDataExportUseCase
     extends UseCase<DataExportDownload, DataExport> {
@@ -32,7 +34,9 @@ class DownloadDataExportUseCase
     final link = await _repository.downloadLink(params.id);
     final opened = await link.fold<FutureEither<Unit>>(
       (failure) => Future.value(Left(failure)),
-      _launcher.open,
+      (url) async => _allowed(url)
+          ? _launcher.open(url)
+          : Left(InvalidResponseFailure(source: '$runtimeType')),
     );
     return opened.fold((failure) async {
       unawaited(
@@ -56,4 +60,6 @@ class DownloadDataExportUseCase
       );
     }, (_) => Future.value(Right(DataExportDownload(export: params))));
   }
+
+  static bool _allowed(Uri url) => url.scheme == 'https' && url.host.isNotEmpty;
 }

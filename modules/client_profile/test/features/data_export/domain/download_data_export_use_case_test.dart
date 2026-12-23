@@ -116,4 +116,31 @@ void main() {
     );
     verifyNever(() => launcher.open(any()));
   });
+
+  test('a link that is not https with a host opens nothing', () async {
+    const failure = InvalidResponseFailure(source: 'DownloadDataExportUseCase');
+    for (final link in [
+      'http://files.example/export.json',
+      'javascript:alert(1)',
+      'intent://files.example/#Intent;scheme=https;package=com.example;end',
+      'file:///etc/hosts',
+      'exampleapp://open',
+      'https:///export.json',
+      'https:export.json',
+      '//files.example/export.json',
+      '',
+    ]) {
+      when(
+        () => repo.downloadLink(any()),
+      ).thenAnswer((_) async => Right(Uri.parse(link)));
+
+      expect(
+        await run(ready),
+        DataExportDownload(export: ready, failure: failure),
+        reason: link,
+      );
+    }
+    verifyNever(() => launcher.open(any()));
+    verifyNever(() => repo.current());
+  });
 }
