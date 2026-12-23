@@ -1,0 +1,54 @@
+name: Client Gradle Cache
+
+# Keeps a Gradle cache on main for the Android builds of the pull request
+# checks. Maven Central refuses a runner whose address downloaded too much
+# (429, Too Many Requests), and a build that needs a single file from it fails
+# there. A pull request restores only what its own runs or a run on main saved.
+#
+# The builds run only when main has no cache for its current files: after a
+# change to them, or when GitHub deleted the cache.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # GitHub deletes a cache that nobody restored for 7 days. Every third day
+    # leaves room for one run that fails or is skipped.
+    - cron: "43 2 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: client-gradle-cache-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  lookup:
+    name: Cache Lookup
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      cache-hit: ${{ steps.gradle-cache.outputs.cache-hit }}
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # Restoring it also counts as a use, which keeps it for 7 more days.
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: ./.github/actions/restore-gradle-cache
+
+  client-services:
+    name: Client Services
+    needs: lookup
+    if: needs.lookup.outputs.cache-hit != 'true'
+    uses: ./.github/workflows/client-services-check.yml
+    with:
+      source_sha: ${{ github.sha }}
