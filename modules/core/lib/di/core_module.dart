@@ -25,8 +25,11 @@ abstract class CoreModule {
   @singleton
   FlutterSecureStorage get secureStorage => const FlutterSecureStorage();
 
+  /// The log of the app; `ENABLE_LOGGING` turns it on ([LoggingEnv]).
   @singleton
-  Talker get talker => TalkerFlutter.init();
+  Talker get talker => TalkerFlutter.init(
+    settings: TalkerSettings(enabled: Env.logging.enabled),
+  );
 
   @lazySingleton
   DeviceInfoPlugin get deviceInfoPlugin => DeviceInfoPlugin();

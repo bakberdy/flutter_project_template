@@ -10,7 +10,7 @@ A lightweight, provider-agnostic analytics layer. Events are tracked once and fa
 Analytics.track(event)
     ├── FirebaseAnalyticsProvider
     ├── MixpanelAnalyticsProvider
-    └── TalkerAnalyticsProvider  ← dev/debug only
+    └── TalkerAnalyticsProvider  ← only with ENABLE_LOGGING
 ```
 
 | File | Purpose |
@@ -122,13 +122,13 @@ on<LoginSubmitted>((event, emit) async {
 
 ## Screen Tracking
 
-Route changes are logged through `TalkerRouteObserver`. Add analytics screen tracking as a normal analytics provider concern when product analytics needs it.
+`RouteLogObserver` of `shared` logs the pages that open and close: their names, never their arguments. Add analytics screen tracking as a normal analytics provider concern when product analytics needs it.
 
-Register the Talker route observer in your router:
+Register the route log observer in your router:
 
 ```dart
 AutoRouter(
-  navigatorObservers: () => [TalkerRouteObserver(sl<Talker>())],
+  navigatorObservers: () => [RouteLogObserver(sl<Talker>())],
 )
 ```
 
